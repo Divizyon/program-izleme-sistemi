@@ -1,0 +1,55 @@
+import { z } from "zod";
+
+// Tarayıcıya giden değişkenler. Next.js yalnızca NEXT_PUBLIC_ ile başlayanları
+// istemci paketine koyar; bu yüzden her biri aşağıda tek tek okunuyor.
+const clientSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+});
+
+// Yalnızca sunucuda okunan değişkenler. Secret key geliştiricilere verilmez,
+// Vercel'de DevOps girer; bu yüzden yerelde boş kalabilir.
+const serverSchema = z.object({
+  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+});
+
+function parse<T extends z.ZodType>(
+  schema: T,
+  values: Record<string, string | undefined>,
+  kind: string,
+): z.infer<T> {
+  const result = schema.safeParse(values);
+  if (!result.success) {
+    const names = [...new Set(result.error.issues.map((i) => i.path.join(".")))];
+    throw new Error(
+      `${kind} ortam değişkenleri eksik ya da hatalı: ${names.join(", ")}. ` +
+        "Değişkenlerin listesi için .env.example dosyasına bakın.",
+    );
+  }
+  return result.data;
+}
+
+// Boş bırakılmış satırları (KEY=) tanımsız say.
+const value = (v: string | undefined) => (v === "" ? undefined : v);
+
+export const clientEnv = parse(
+  clientSchema,
+  {
+    NEXT_PUBLIC_SUPABASE_URL: value(process.env.NEXT_PUBLIC_SUPABASE_URL),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: value(
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    ),
+  },
+  "Tarayıcı",
+);
+
+export function getServerEnv() {
+  if (typeof window !== "undefined") {
+    throw new Error("Sunucu ortam değişkenleri tarayıcıda okunamaz.");
+  }
+  return parse(
+    serverSchema,
+    { SUPABASE_SECRET_KEY: value(process.env.SUPABASE_SECRET_KEY) },
+    "Sunucu",
+  );
+}
