@@ -12,14 +12,13 @@ Katkı veren herkes [Davranış Kuralları](CODE_OF_CONDUCT.md)'na uymayı kabul
 
 ## Dallar
 
-| Dal                      | Rolü                           | Kim yazar                  |
-| ------------------------ | ------------------------------ | -------------------------- |
-| `main`                   | Canlı ortam                    | Yalnızca `test`'ten PR ile |
-| `test`                   | QA'nın doğruladığı test ortamı | Yalnızca `dev`'den PR ile  |
-| `dev`                    | Geliştirme, varsayılan dal     | Task dallarından PR ile    |
-| `feature/CU-xxx-kisa-ad` | Bir task'ın çalışma dalı       | Task'ın sahibi             |
+| Dal                      | Rolü                       | Kim yazar                           |
+| ------------------------ | -------------------------- | ----------------------------------- |
+| `main`                   | Canlı ortam                | `dev`'den; geçiş kuralı konuşulacak |
+| `dev`                    | Geliştirme, varsayılan dal | Task dallarından PR ile             |
+| `feature/CU-xxx-kisa-ad` | Bir task'ın çalışma dalı   | Task'ın sahibi                      |
 
-Üç ana dal korumalıdır: doğrudan push, force push ve dal silme kapalıdır.
+Ayrı bir test dalı yoktur: test, `dev`'e açılan PR'da yapılır. İki ana dal (`main`, `dev`) korumalıdır: doğrudan push, force push ve dal silme kapalıdır.
 
 ## Adım adım
 
@@ -30,14 +29,16 @@ Katkı veren herkes [Davranış Kuralları](CODE_OF_CONDUCT.md)'na uymayı kabul
    ```
 2. **Çalış ve commit'le.** Commit mesajları **Türkçe** yazılır ve ne yapıldığını söyler (ör. `Davet formuna e-posta doğrulaması eklendi`).
 3. **Bir task, bir PR.** Birden çok task'ı aynı PR'a koyma; büyük bir task'ı gerekirse alt task'lara böl.
-4. **PR'ı `dev`'e aç.** Hiçbir zaman doğrudan `main`'e ya da `test`'e PR açma.
-5. **PR açıklamasını doldur:**
-   - Ne yapıldı (kısa özet)
+4. **PR'ı `dev`'e aç.** Hiçbir zaman doğrudan `main`'e PR açma. PR başlığı `CU-<clickup-id> · <Türkçe özet>` biçimindedir; squash merge'de `dev`'deki commit mesajı olur.
+5. **PR şablonunu doldur.** PR açınca [şablon](.github/pull_request_template.md) kendiliğinden gelir:
+   - Değişiklik (kısa özet)
    - ClickUp task'ının linki
-   - Nasıl test edildi; [PR test kontrol listesi](docs/qa/pr-test-kontrol-listesi.md)'ne göre
+   - Nasıl test edildi; QA için [PR test kontrol listesi](docs/qa/pr-test-kontrol-listesi.md)
+   - AI notu (yapay zekâ aracı kullanmadıysan "Kullanılmadı")
+   - Ekran görüntüsü (arayüz değişmediyse "Yok")
    - Varsa açık sorular
 6. **Kontrolleri yeşile çek.** PR açmadan önce yerelde `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` ve `npm run build` hatasız geçmeli. Kırmızı CI'lı PR merge edilmez.
-7. **Onay ve merge.** PR'ı TL ya da TL'nin atadığı reviewer inceler. Merge'ü yalnızca TL yapar (TL yoksa DevOps); `dev`'e **squash merge** edilir.
+7. **Onay ve merge.** Şimdilik yalnızca TL onayı zorunludur; QA, PR'ı önizleme linkinde test edip yorum bırakabilir, QA onayı karar netleşince eklenecek. Yeni commit gelince eski onaylar düşer. Merge'ü yalnızca TL yapar (TL yoksa DevOps); `dev`'e **squash merge** edilir.
 8. **ClickUp'ı güncelle.** İşe başlayınca task'ı `in progress`, PR açınca `in review` yap; kanıtı (ör. PR linki) task'a yorum olarak ekle. TL merge edince task `completed` olur.
 
 ## Güvenlik ve veri

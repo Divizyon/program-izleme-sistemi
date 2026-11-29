@@ -93,11 +93,11 @@ Ayrıntılı kurallar [CONTRIBUTING.md](CONTRIBUTING.md)'de. Katkı veren herkes
 | [AGENTS.md](AGENTS.md)                   | Yapay zekâ kod asistanları için kurallar (Next.js 16 uyarıları) |
 | [SECURITY.md](SECURITY.md)               | Güvenlik açığı bildirme ve secret key sızıntısında yapılacaklar |
 | [LICENSE](LICENSE)                       | MIT lisans metni                                                |
-| CLAUDE.md                                | Claude Code'a özel proje notları _(eklenecek)_                  |
+| [CLAUDE.md](CLAUDE.md)                   | Claude Code'a özel proje notları                                |
 | [CONTRIBUTING.md](CONTRIBUTING.md)       | Katkı kuralları ve PR süreci                                    |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Davranış kuralları                                              |
-| DESIGN.md                                | Tasarım dili ve arayüz kuralları _(eklenecek)_                  |
-| ADR                                      | Mimari karar kayıtları _(eklenecek)_                            |
+| [DESIGN.md](DESIGN.md)                   | Tasarım dili, design token'ları ve arayüz kuralları             |
+| [ADR.md](ADR.md)                         | Mimari karar kayıtları                                          |
 
 ## Lisans
 
