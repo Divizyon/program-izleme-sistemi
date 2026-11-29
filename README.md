@@ -4,7 +4,7 @@
 
 Program İzleme, katılımcıların günlük kayıtlarından ve 360° değerlendirmelerinden katılım, gelişim, üretim ve program sağlığını gösteren bir **karar destek panosudur**. Faaliyetleri değil, oluşturdukları değeri gösterir. Program ekibi ve mentorlar katılımcıların durumunu izlemek ve zamanında destek vermek için kullanır.
 
-Mimari, kararlar ve çalışma akışının ayrıntısı **dev docs**'ta durur: <!-- TODO: dev docs bağlantısı (TL'den alınacak) --> _bağlantı eklenecek_.
+Mimari, kararlar ve çalışma akışının ayrıntısı **[dev docs](https://claude.ai/artifact/FeZmzLWJyJkhu2xKmgCvsT)**'ta durur.
 
 ## Teknolojiler
 
