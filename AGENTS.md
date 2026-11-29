@@ -19,10 +19,11 @@ npm run lint
 npm run format:check        # düzeltmek için: npm run format
 npm run typecheck
 npm run build
+npm test                    # Vitest birim testleri · izleme modu: npm run test:watch
 ```
 
-PR açmadan önce `lint`, `format:check`, `typecheck` ve `build` yeşil olmalı.
-`npm test` (Vitest) ve `npm run e2e` (Playwright) ilgili kurulum task'larıyla eklenecek; eklenince bu listeye girer.
+PR açmadan önce `lint`, `format:check`, `typecheck`, `build` ve `test` yeşil olmalı.
+`npm run e2e` (Playwright) kurulum task'ıyla eklenecek; eklenince bu listeye girer.
 
 ## Kurallar
 
@@ -52,3 +53,13 @@ PR açmadan önce `lint`, `format:check`, `typecheck` ve `build` yeşil olmalı.
 ## Next.js 16 uyarısı
 
 Bu repodaki Next.js, eğitim verilerindeki sürümden farklıdır: API'ler, kurallar ve dosya yapısı değişmiş olabilir. Kod yazmadan önce `node_modules/next/dist/docs/` altındaki ilgili rehberi oku ve kullanımdan kalkma (deprecation) uyarılarına uy.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
