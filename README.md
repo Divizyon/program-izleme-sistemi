@@ -84,17 +84,20 @@ e2e/            Uçtan uca testler
 3. PR'ı **`dev`'e** aç; açıklamaya ClickUp task'ının linkini koy.
 4. TL onaylayınca squash merge edilir. `main` canlı ortamdır; doğrudan `main`'e PR açılmaz.
 
+Ayrıntılı kurallar [CONTRIBUTING.md](CONTRIBUTING.md)'de. Katkı veren herkes [Davranış Kuralları](CODE_OF_CONDUCT.md)'na uyar.
+
 ## Diğer belgeler
 
-| Belge                      | İçerik                                                          |
-| -------------------------- | --------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)     | Yapay zekâ kod asistanları için kurallar (Next.js 16 uyarıları) |
-| [SECURITY.md](SECURITY.md) | Güvenlik açığı bildirme ve secret key sızıntısında yapılacaklar |
-| [LICENSE](LICENSE)         | MIT lisans metni                                                |
-| CLAUDE.md                  | Claude Code'a özel proje notları _(eklenecek)_                  |
-| CONTRIBUTING.md            | Katkı kuralları ve PR süreci _(eklenecek)_                      |
-| DESIGN.md                  | Tasarım dili ve arayüz kuralları _(eklenecek)_                  |
-| ADR                        | Mimari karar kayıtları _(eklenecek)_                            |
+| Belge                                    | İçerik                                                          |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                   | Yapay zekâ kod asistanları için kurallar (Next.js 16 uyarıları) |
+| [SECURITY.md](SECURITY.md)               | Güvenlik açığı bildirme ve secret key sızıntısında yapılacaklar |
+| [LICENSE](LICENSE)                       | MIT lisans metni                                                |
+| [CLAUDE.md](CLAUDE.md)                   | Claude Code'a özel proje notları                                |
+| [CONTRIBUTING.md](CONTRIBUTING.md)       | Katkı kuralları ve PR süreci                                    |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Davranış kuralları                                              |
+| [DESIGN.md](DESIGN.md)                   | Tasarım dili, design token'ları ve arayüz kuralları             |
+| [ADR.md](ADR.md)                         | Mimari karar kayıtları                                          |
 
 ## Lisans
 
