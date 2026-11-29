@@ -1,26 +1,136 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Karanlık tema: <html class="dark"> ile açılır */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tasarım token'ları — açıklamaları ve kaynakları için bkz. DESIGN.md
+ *
+ * ⚠️ GEÇİCİ DEĞERLER: Tasarım dosyası ve programın ortak teması netleşene
+ * kadar NVIDIA Elements renkleri ile Newsreader/Inter yazı tipleri yer tutucu
+ * olarak kullanılmaktadır. Token adları kalıcıdır; yalnızca değerler değişecektir.
+ *
+ * Bileşenlerde ham renk kodu ya da piksel değeri yazılmaz, token kullanılır.
+ * Bu dosya ve DESIGN.md aynı PR'da birlikte güncellenir.
+ */
+
+@theme {
+  /* ---------- Renkler (aydınlık tema) ---------- */
+
+  /* Marka */
+  --color-primary: #0071df;
+  --color-primary-hover: #0060bd;
+  --color-primary-foreground: #ffffff;
+
+  /* Zemin ve metin */
+  --color-background: #ebeff2;
+  --color-foreground: #141619;
+  --color-card: #ffffff;
+  --color-muted: #f3f5f7;
+  --color-muted-foreground: #696c6f;
+
+  /* Çizgi */
+  --color-border: #dbdee2;
+  --color-ring: #0071df;
+
+  /* Durum renkleri */
+  --color-success: #237033;
+  --color-success-subtle: #dff1e0;
+  --color-warning: #7a5f00;
+  --color-warning-subtle: #fff9d3;
+  --color-destructive: #b82a40;
+  --color-destructive-subtle: #fce0e0;
+  --color-info: #0060bd;
+  --color-info-subtle: #e0f1ff;
+
+  /* ---------- Yazı boyutu ölçeği ---------- */
+  --text-display: 1.75rem; /* 28px — özet kartı sayısı */
+  --text-display--line-height: 2.125rem;
+  --text-display--font-weight: 600;
+
+  --text-heading-lg: 1.75rem; /* 28px — sayfa başlığı (font-serif ile) */
+  --text-heading-lg--line-height: 2.125rem;
+  --text-heading-lg--font-weight: 500;
+
+  --text-heading-md: 1.125rem; /* 18px */
+  --text-heading-md--line-height: 1.5rem;
+  --text-heading-md--font-weight: 600;
+
+  --text-heading-sm: 0.875rem; /* 14px */
+  --text-heading-sm--line-height: 1.25rem;
+  --text-heading-sm--font-weight: 600;
+
+  --text-body-md: 0.875rem; /* 14px */
+  --text-body-md--line-height: 1.25rem;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 0.8125rem; /* 13px */
+  --text-body-sm--line-height: 1.125rem;
+  --text-body-sm--font-weight: 400;
+
+  --text-label: 0.75rem; /* 12px */
+  --text-label--line-height: 1rem;
+  --text-label--font-weight: 500;
+
+  /* ---------- Köşe yarıçapı ---------- */
+  --radius-sm: 0.375rem; /* 6px — buton, input */
+  --radius-md: 0.5rem; /* 8px — kutu, panel */
+  --radius-lg: 0.875rem; /* 14px — modal */
+  --radius-full: 9999px; /* badge, avatar */
+
+  /* ---------- Gölge ---------- */
+  /* Kutular gölge kullanmaz; yalnızca açılır öğeler için.
+     Renk :root / .dark içinde, çünkü Tailwind gölge değerini sınıfa gömer. */
+  --shadow-md: 0 4px 16px var(--shadow-md-color);
+
+  /* ---------- Boşluk ---------- */
+  --spacing: 0.25rem; /* 4px — p-4 = 16px */
 }
 
+/* Yazı tipleri: next/font'un tanımladığı değişkenlere bağlanır (layout.tsx) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Gölge rengi (aydınlık tema) */
+:root {
+  --shadow-md-color: rgb(20 22 25 / 0.12);
+}
+
+/* ---------- Karanlık tema: aynı token adları, farklı değerler ---------- */
+.dark {
+  --color-primary: #3d95f0;
+  --color-primary-hover: #5aa7f3;
+  --color-primary-foreground: #0f1114;
+
+  --color-background: #0f1114;
+  --color-foreground: #eceff2;
+  --color-card: #1a1d21;
+  --color-muted: #24282d;
+  --color-muted-foreground: #9ba0a6;
+
+  --color-border: #2e3238;
+  --color-ring: #3d95f0;
+
+  --color-success: #5fbf6e;
+  --color-success-subtle: #16301b;
+  --color-warning: #e3be00;
+  --color-warning-subtle: #332b05;
+  --color-destructive: #f0707f;
+  --color-destructive-subtle: #3d1820;
+  --color-info: #6ab0f5;
+  --color-info-subtle: #12263d;
+
+  --shadow-md-color: rgb(0 0 0 / 0.5);
+}
+
+/* Varsayılan sayfa görünümü */
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
