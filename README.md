@@ -42,11 +42,11 @@ Sonra <http://localhost:3000> adresini aç.
 
 `.env.local` içindeki değerleri doldur. Değişkenlerin listesi ve açıklaması [`.env.example`](.env.example)'da:
 
-| Değişken | Nereden alınır |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase dev projesi, TL'den |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dev projesi, TL'den |
-| `SUPABASE_SECRET_KEY` | Geliştiricilere verilmez; yerelde boş bırak |
+| Değişken                               | Nereden alınır                              |
+| -------------------------------------- | ------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase dev projesi, TL'den                |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dev projesi, TL'den                |
+| `SUPABASE_SECRET_KEY`                  | Geliştiricilere verilmez; yerelde boş bırak |
 
 Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, değişkenin adını söyleyen bir hatayla durur ([`lib/env.ts`](lib/env.ts)).
 
@@ -54,17 +54,18 @@ Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, deği
 
 ## Komutlar
 
-| Komut | Ne yapar |
-|---|---|
-| `npm run dev` | Geliştirme sunucusunu başlatır (<http://localhost:3000>) |
-| `npm run build` | Üretim derlemesi alır |
-| `npm run lint` | ESLint ile kodu denetler |
-| `npm run format:check` | Prettier biçimini denetler _(ESLint/Prettier task'ıyla eklenecek)_ |
-| `npm run typecheck` | Rota tiplerini üretir ve TypeScript tip kontrolü yapar |
-| `npm test` | Vitest birim testlerini çalıştırır _(Vitest task'ıyla eklenecek)_ |
-| `npm run e2e` | Uçtan uca testleri çalıştırır _(e2e kurulumuyla eklenecek)_ |
+| Komut                  | Ne yapar                                                          |
+| ---------------------- | ----------------------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>)          |
+| `npm run build`        | Üretim derlemesi alır                                             |
+| `npm run lint`         | ESLint ile kodu denetler                                          |
+| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir                        |
+| `npm run format:check` | Prettier biçimini denetler                                        |
+| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar            |
+| `npm test`             | Vitest birim testlerini çalıştırır _(Vitest task'ıyla eklenecek)_ |
+| `npm run e2e`          | Uçtan uca testleri çalıştırır _(e2e kurulumuyla eklenecek)_       |
 
-PR açmadan önce `lint`, `typecheck` ve `build` yeşil olmalı.
+PR açmadan önce `lint`, `format:check`, `typecheck` ve `build` yeşil olmalı.
 
 ## Klasör düzeni
 
@@ -85,15 +86,15 @@ e2e/            Uçtan uca testler
 
 ## Diğer belgeler
 
-| Belge | İçerik |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Yapay zekâ kod asistanları için kurallar (Next.js 16 uyarıları) |
+| Belge                      | İçerik                                                          |
+| -------------------------- | --------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)     | Yapay zekâ kod asistanları için kurallar (Next.js 16 uyarıları) |
 | [SECURITY.md](SECURITY.md) | Güvenlik açığı bildirme ve secret key sızıntısında yapılacaklar |
-| [LICENSE](LICENSE) | MIT lisans metni |
-| CLAUDE.md | Claude Code'a özel proje notları _(eklenecek)_ |
-| CONTRIBUTING.md | Katkı kuralları ve PR süreci _(eklenecek)_ |
-| DESIGN.md | Tasarım dili ve arayüz kuralları _(eklenecek)_ |
-| ADR | Mimari karar kayıtları _(eklenecek)_ |
+| [LICENSE](LICENSE)         | MIT lisans metni                                                |
+| CLAUDE.md                  | Claude Code'a özel proje notları _(eklenecek)_                  |
+| CONTRIBUTING.md            | Katkı kuralları ve PR süreci _(eklenecek)_                      |
+| DESIGN.md                  | Tasarım dili ve arayüz kuralları _(eklenecek)_                  |
+| ADR                        | Mimari karar kayıtları _(eklenecek)_                            |
 
 ## Lisans
 

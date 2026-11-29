@@ -1,0 +1,13 @@
+# Derleme çıktıları
+.next/
+out/
+build/
+coverage/
+
+# Bağımlılıklar ve kilit dosyası
+node_modules/
+package-lock.json
+
+# Üretilen dosyalar
+next-env.d.ts
+*.tsbuildinfo

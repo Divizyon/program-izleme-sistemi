@@ -20,7 +20,9 @@ function parse<T extends z.ZodType>(
 ): z.infer<T> {
   const result = schema.safeParse(values);
   if (!result.success) {
-    const names = [...new Set(result.error.issues.map((i) => i.path.join(".")))];
+    const names = [
+      ...new Set(result.error.issues.map((i) => i.path.join("."))),
+    ];
     throw new Error(
       `${kind} ortam değişkenleri eksik ya da hatalı: ${names.join(", ")}. ` +
         "Değişkenlerin listesi için .env.example dosyasına bakın.",

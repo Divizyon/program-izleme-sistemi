@@ -1,0 +1,12 @@
+# Metin dosyaları her işletim sisteminde LF satır sonuyla tutulur ve çıkarılır.
+* text=auto eol=lf
+
+# İkili dosyalar dönüştürülmez.
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
