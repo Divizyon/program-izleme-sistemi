@@ -1,9 +1,54 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md · program-izleme
 
-## This is NOT the Next.js you know
+Bu dosya insanlar ve yapay zekâ araçları için ortak kurallardır. Araca özel notlar (ör. `CLAUDE.md`) bu dosyayı içe aktarır; kuralları kopyalamaz.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Proje
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+Program İzleme web uygulaması: program ekibi ve Direktörlük için panel.
+Kayıt kapalı; hesaplar davetle açılır.
+Mimari ve kararların ayrıntısı [dev docs](https://claude.ai/artifact/FeZmzLWJyJkhu2xKmgCvsT)'ta durur.
 
-<!-- END:nextjs-agent-rules -->
+## Komutlar
+
+```bash
+nvm install && nvm use      # Node 26 (.nvmrc) · nvm-windows: nvm install 26 && nvm use 26
+npm ci                      # package-lock.json'daki sürümlerle kurar
+cp .env.example .env.local  # değerleri TL'den al; boşken dev, typecheck ve build durur
+npm run dev                 # http://localhost:3000
+npm run lint
+npm run format:check        # düzeltmek için: npm run format
+npm run typecheck
+npm run build
+```
+
+PR açmadan önce `lint`, `format:check`, `typecheck` ve `build` yeşil olmalı.
+`npm test` (Vitest) ve `npm run e2e` (Playwright) ilgili kurulum task'larıyla eklenecek; eklenince bu listeye girer.
+
+## Kurallar
+
+- Veri Supabase'ten, kullanıcının oturumuyla okunur; yetkiyi RLS verir.
+- Panel sayfalarında sunucuda rol kontrolü yapılır. Middleware yalnızca oturumu tazeler ve yönlendirir; yetki kontrolü orada yapılmaz.
+- Yetki kontrolünde `getUser()` kullanılır, `getSession()` değil.
+- `service_role` / secret key yalnızca `server-only` dosyada; `NEXT_PUBLIC_` değişkenlerine girmez.
+- Ortam değişkenleri `lib/env.ts` üzerinden okunur; yeni değişken hem orada hem `.env.example`'da tanımlanır.
+- Server Action girdisi Zod ile doğrulanır.
+- Kişiye özel veri paylaşılan önbelleğe girmez.
+- Yalnızca Node runtime; Edge runtime ve Pages Router yok.
+- Tipler `lib/database.types.ts`'ten gelir; bu dosya elle düzenlenmez.
+- Başka ürünün verisi yalnızca `pizle_*_v1` görünümlerinden okunur. Veritabanı değişikliği bu repoda değil, `divizyon-veri`'de PR ile yapılır.
+- Klasör yönü: `app/` → `features/` → `components/`, `lib/`. Bir özellik (`features/<ad>/`) başka bir özelliği içe aktarmaz.
+- Birim testler test ettiği dosyanın yanında durur (`*.test.ts`); `tests/` yalnızca ortak kurulum içindir, uçtan uca testler `e2e/`'de.
+- Renk, boşluk, yazı tipi ve köşe gibi görsel değerler [DESIGN.md](DESIGN.md)'deki design token'larından gelir; değer elle yazılmaz.
+- Tarihler `lib/tarih.ts` ile tr-TR ve Europe/Istanbul olarak gösterilir.
+- Commit mesajı Türkçe. Dal: `feature/CU-xxx-kisa-ad`, `dev`'den açılır; PR `dev`'e. Bir PR, bir task.
+- Bir iş kuralından emin değilsen uydurma; soruyu PR açıklamasına yaz.
+
+## Yasaklar
+
+- Gizli anahtar, gerçek kişi verisi, `.env` / `.env.local` commit'lemek.
+- force push; `main` ya da `dev`'e doğrudan push.
+- Uygulanmış bir migration'ı ya da paylaşılan veritabanını elle değiştirmek.
+
+## Next.js 16 uyarısı
+
+Bu repodaki Next.js, eğitim verilerindeki sürümden farklıdır: API'ler, kurallar ve dosya yapısı değişmiş olabilir. Kod yazmadan önce `node_modules/next/dist/docs/` altındaki ilgili rehberi oku ve kullanımdan kalkma (deprecation) uyarılarına uy.
