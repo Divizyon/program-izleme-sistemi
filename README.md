@@ -54,18 +54,18 @@ Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, deği
 
 ## Komutlar
 
-| Komut                  | Ne yapar                                                          |
-| ---------------------- | ----------------------------------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>)          |
-| `npm run build`        | Üretim derlemesi alır                                             |
-| `npm run lint`         | ESLint ile kodu denetler                                          |
-| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir                        |
-| `npm run format:check` | Prettier biçimini denetler                                        |
-| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar            |
-| `npm test`             | Vitest birim testlerini çalıştırır _(Vitest task'ıyla eklenecek)_ |
-| `npm run e2e`          | Uçtan uca testleri çalıştırır _(e2e kurulumuyla eklenecek)_       |
+| Komut                  | Ne yapar                                                    |
+| ---------------------- | ----------------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>)    |
+| `npm run build`        | Üretim derlemesi alır                                       |
+| `npm run lint`         | ESLint ile kodu denetler                                    |
+| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir                  |
+| `npm run format:check` | Prettier biçimini denetler                                  |
+| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar      |
+| `npm test`             | Vitest birim testlerini çalıştırır                          |
+| `npm run e2e`          | Uçtan uca testleri çalıştırır _(e2e kurulumuyla eklenecek)_ |
 
-PR açmadan önce `lint`, `format:check`, `typecheck` ve `build` yeşil olmalı.
+PR açmadan önce `lint`, `format:check`, `typecheck`, `test` ve `build` yeşil olmalı.
 
 ## Klasör düzeni
 
