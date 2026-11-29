@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+
+import { formatTarih, formatTarihSaat } from "./tarih";
+
+describe("formatTarih", () => {
+  it("gün, Türkçe ay adı ve yılı yazar", () => {
+    expect(formatTarih("2026-11-29T11:30:00Z")).toBe("29 Kasım 2026");
+  });
+
+  it("gece yarısından sonraki UTC saatini İstanbul'un ertesi gününe çevirir", () => {
+    // UTC 28 Kasım 22:15 = İstanbul 29 Kasım 01:15
+    expect(formatTarih("2026-11-28T22:15:00Z")).toBe("29 Kasım 2026");
+  });
+
+  it("İstanbul gece yarısından hemen önceki anı aynı günde tutar", () => {
+    // UTC 28 Kasım 20:59 = İstanbul 28 Kasım 23:59
+    expect(formatTarih("2026-11-28T20:59:00Z")).toBe("28 Kasım 2026");
+  });
+
+  it("Date ve milisaniye girdisini de kabul eder", () => {
+    const an = new Date("2026-01-05T08:05:00Z");
+    expect(formatTarih(an)).toBe("5 Ocak 2026");
+    expect(formatTarih(an.getTime())).toBe("5 Ocak 2026");
+  });
+
+  it("geçersiz tarihte RangeError atar", () => {
+    expect(() => formatTarih("tarih değil")).toThrow(RangeError);
+  });
+});
+
+describe("formatTarihSaat", () => {
+  it("İstanbul saatine göre gg.aa.yyyy ss:dd yazar", () => {
+    expect(formatTarihSaat("2026-11-29T11:30:00Z")).toBe("29.11.2026 14:30");
+  });
+
+  it("gece yarısını 24 saatlik biçimde 00 olarak yazar ve günü ilerletir", () => {
+    expect(formatTarihSaat("2026-11-29T21:30:00Z")).toBe("30.11.2026 00:30");
+  });
+
+  it("geçersiz tarihte RangeError atar", () => {
+    expect(() => formatTarihSaat(Number.NaN)).toThrow(RangeError);
+  });
+});
