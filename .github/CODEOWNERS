@@ -1,0 +1,8 @@
+# Kod sahipleri: açılan her PR'da buradaki kişiler otomatik olarak inceleyici atanır.
+# Sonraki eşleşen satır öncekini ezer; özel kurallar en altta durur.
+
+# Bütün repo: Tech Lead (Selçuk Dinç)
+* @selcukdinc
+
+# .github/ klasörü (CI, şablonlar, bu dosya): Tech Lead + DevOps (Halim Atmaca)
+/.github/ @selcukdinc @halimatmaca46-dev
