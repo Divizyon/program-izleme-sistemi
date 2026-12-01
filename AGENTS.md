@@ -20,10 +20,11 @@ npm run format:check        # düzeltmek için: npm run format
 npm run typecheck
 npm run build
 npm test                    # Vitest birim testleri · izleme modu: npm run test:watch
+npx playwright install chromium  # Playwright tarayıcısı, bir kez
+npm run e2e                 # Playwright uçtan uca testleri; uygulamayı kendisi başlatır
 ```
 
-PR açmadan önce `lint`, `format:check`, `typecheck`, `build` ve `test` yeşil olmalı.
-`npm run e2e` (Playwright) kurulum task'ıyla eklenecek; eklenince bu listeye girer.
+PR açmadan önce `lint`, `format:check`, `typecheck`, `build`, `test` ve `e2e` yeşil olmalı.
 
 ## Kurallar
 

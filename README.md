@@ -75,7 +75,7 @@ npx playwright install chromium
 
 `npm run e2e` uygulamayı `npm run dev` ile kendisi başlatır; bu yüzden `.env.local` dolu olmalı. Zaten açık bir `npm run dev` varsa onu kullanır. Testler `e2e/` altında `*.spec.ts` olarak durur.
 
-PR açmadan önce `lint`, `format:check`, `typecheck`, `test` ve `build` yeşil olmalı.
+PR açmadan önce `lint`, `format:check`, `typecheck`, `test`, `build` ve `e2e` yeşil olmalı.
 
 ## Klasör düzeni
 
