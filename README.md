@@ -54,18 +54,28 @@ Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, deği
 
 ## Komutlar
 
-| Komut                  | Ne yapar                                                    |
-| ---------------------- | ----------------------------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>)    |
-| `npm run build`        | Üretim derlemesi alır                                       |
-| `npm run lint`         | ESLint ile kodu denetler                                    |
-| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir                  |
-| `npm run format:check` | Prettier biçimini denetler                                  |
-| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar      |
-| `npm test`             | Vitest birim testlerini çalıştırır                          |
-| `npm run e2e`          | Uçtan uca testleri çalıştırır _(e2e kurulumuyla eklenecek)_ |
+| Komut                  | Ne yapar                                                 |
+| ---------------------- | -------------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>) |
+| `npm run build`        | Üretim derlemesi alır                                    |
+| `npm run lint`         | ESLint ile kodu denetler                                 |
+| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir               |
+| `npm run format:check` | Prettier biçimini denetler                               |
+| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar   |
+| `npm test`             | Vitest birim testlerini çalıştırır                       |
+| `npm run e2e`          | Playwright uçtan uca testlerini çalıştırır               |
 
-PR açmadan önce `lint`, `format:check`, `typecheck`, `test` ve `build` yeşil olmalı.
+### Uçtan uca testler (Playwright)
+
+Playwright yalnızca Chromium kullanır. `npm ci`'dan sonra tarayıcıyı bir kez kur:
+
+```bash
+npx playwright install chromium
+```
+
+`npm run e2e` uygulamayı `npm run dev` ile kendisi başlatır; bu yüzden `.env.local` dolu olmalı. Zaten açık bir `npm run dev` varsa onu kullanır. Testler `e2e/` altında `*.spec.ts` olarak durur.
+
+PR açmadan önce `lint`, `format:check`, `typecheck`, `test`, `build` ve `e2e` yeşil olmalı.
 
 ## Klasör düzeni
 
