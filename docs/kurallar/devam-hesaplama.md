@@ -79,3 +79,4 @@ Oran bir ondalıkla ve Türkçe biçimde gösterilir: `%77,8`, `%80,0`, `%100,0`
 3. **Çelişen kayıtlar:** Aynı katılımcı ve gün için hem Katıldı hem Katılmadı kaydı gelirse Katıldı sayılıyor. Günlük'ten gelen veride bu durum olabilir mi, olursa hangisi geçerli olmalı (ör. en son güncellenen)?
 4. **Pasif olma tarihi:** Pasif üye bütün hesaplardan çıkarılıyor. Pasif olmadan önceki günleri geçmiş haftaların oranında sayılmalı mı? (`users.ekip_uyelik` tablosundaki `baslangic` / `bitis` aralığı kullanılabilir.)
 5. **Senkron kaynağı:** "Kaynağın o gün başarılı senkronu" bilgisi hangi tablo ya da görünümden okunacak? `pizle_katilim_v1` sözleşmesinde böyle bir alan henüz yok.
+6. **Bugün sayılmalı mı:** Bugün de gerçekleşmiş gün sayılıyor. Kaynağın bugün için başarılı bir senkronu varsa, henüz kaydı girilmemiş katılımcı gün bitmeden Katılmadı görünür. Bugün yalnızca kaydı olanlar için mi sayılmalı, yoksa hesap bir önceki günde mi kesilmeli?
