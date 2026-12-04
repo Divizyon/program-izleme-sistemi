@@ -18,6 +18,9 @@ export const HATA_KODLARI = {
   E03: "Takvimde olmayan tarih",
   E04: "İzin verilmeyen değer",
   E05: "Desteklenmeyen şema sürümü",
+  // E06–E08 CSV dosya düzeyi hataları için ayrıldı (T-1.4).
+  E09: "Görev kimliği eksik",
+  E10: "Görev adı eksik",
 } as const;
 
 export type HataKodu = keyof typeof HATA_KODLARI;
@@ -32,11 +35,12 @@ export type DogrulamaHatasi = {
 export type DogrulamaSonucu<T> =
   { basarili: true; veri: T } | { basarili: false; hatalar: DogrulamaHatasi[] };
 
-// Alan hiç yoksa E01, varsa ama türü ya da değeri uymuyorsa verilen kod.
+// Alan hiç yoksa eksik kodu (varsayılan E01), varsa ama türü ya da değeri
+// uymuyorsa verilen kod.
 const eksikYaDa =
-  (kod: HataKodu) =>
+  (kod: HataKodu, eksikKodu: HataKodu = "E01") =>
   (sorun: { input?: unknown }): HataKodu =>
-    sorun.input === undefined ? "E01" : kod;
+    sorun.input === undefined ? eksikKodu : kod;
 
 // CSV ve formlardan boş alan "" ya da yalnızca boşluk olarak gelir; bunları
 // eksik say ki E01 dönsün. Diğer metinlerin baştaki ve sondaki boşluğu atılır.
@@ -58,9 +62,15 @@ function takvimdeVar(deger: string): boolean {
   );
 }
 
-/** Boş olmayan metin. Eksik ya da boşsa E01, metin değilse E02. */
-export function zorunluMetin() {
-  return z.preprocess(bosuEksikSay, z.string({ error: eksikYaDa("E02") }));
+/**
+ * Boş olmayan metin. Eksik ya da boşsa E01 (ya da verilen eksik kodu),
+ * metin değilse E02.
+ */
+export function zorunluMetin(eksikKodu: HataKodu = "E01") {
+  return z.preprocess(
+    bosuEksikSay,
+    z.string({ error: eksikYaDa("E02", eksikKodu) }),
+  );
 }
 
 /** UUID biçiminde kimlik. Eksikse E01, UUID değilse E02. */
@@ -128,3 +138,14 @@ export function dogrula<S extends z.ZodType>(
   });
   return { basarili: false, hatalar };
 }
+
+/**
+ * ClickUp API'den gelen görev (T-11.1). Aktarım her görevi kaydetmeden önce
+ * bu şemayla kontrol eder. Kimliği eksik görev E09, adı eksik görev E10 alır;
+ * ikisi de yoksa iki hata birlikte döner. Kimlik ya da ad metin değilse E02.
+ * Görevin diğer alanları olduğu gibi korunur.
+ */
+export const clickupGorevSemasi = z.looseObject({
+  id: zorunluMetin("E09"),
+  name: zorunluMetin("E10"),
+});

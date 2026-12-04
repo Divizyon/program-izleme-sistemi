@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
+  clickupGorevSemasi,
   dogrula,
   HATA_KODLARI,
   izinliDeger,
@@ -163,5 +164,82 @@ describe("HATA_KODLARI", () => {
     for (const mesaj of Object.values(HATA_KODLARI)) {
       expect(mesaj.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("clickupGorevSemasi · T-11.1", () => {
+  const gorevHatalari = (girdi: unknown) => {
+    const sonuc = dogrula(clickupGorevSemasi, girdi);
+    return sonuc.basarili ? [] : sonuc.hatalar.map((h) => [h.alan, h.kod]);
+  };
+
+  it("kimliği ve adı olan görevi kabul eder, diğer alanları korur", () => {
+    const sonuc = dogrula(clickupGorevSemasi, {
+      id: "86c1abcde",
+      name: "  Giriş ekranını yap  ",
+      status: { status: "in progress" },
+    });
+    expect(sonuc).toEqual({
+      basarili: true,
+      veri: {
+        id: "86c1abcde",
+        name: "Giriş ekranını yap",
+        status: { status: "in progress" },
+      },
+    });
+  });
+
+  describe("E09 · görev kimliği eksik", () => {
+    it.each([[undefined], [""], ["   "]])("kimlik %j ise", (id) => {
+      expect(gorevHatalari({ id, name: "Görev" })).toEqual([["id", "E09"]]);
+    });
+
+    it("kimlik alanı hiç yoksa", () => {
+      expect(gorevHatalari({ name: "Görev" })).toEqual([["id", "E09"]]);
+    });
+
+    it("mesajı sabit", () => {
+      const sonuc = dogrula(clickupGorevSemasi, { name: "Görev" });
+      expect(!sonuc.basarili && sonuc.hatalar[0].mesaj).toBe(
+        "Görev kimliği eksik",
+      );
+    });
+  });
+
+  describe("E10 · görev adı eksik", () => {
+    it.each([[undefined], [""], ["   "]])("ad %j ise", (name) => {
+      expect(gorevHatalari({ id: "86c1abcde", name })).toEqual([
+        ["name", "E10"],
+      ]);
+    });
+
+    it("ad alanı hiç yoksa", () => {
+      expect(gorevHatalari({ id: "86c1abcde" })).toEqual([["name", "E10"]]);
+    });
+
+    it("mesajı sabit", () => {
+      const sonuc = dogrula(clickupGorevSemasi, { id: "86c1abcde" });
+      expect(!sonuc.basarili && sonuc.hatalar[0].mesaj).toBe("Görev adı eksik");
+    });
+  });
+
+  it("kimlik ve ad ikisi de yoksa iki hatayı birlikte döner", () => {
+    expect(gorevHatalari({})).toEqual([
+      ["id", "E09"],
+      ["name", "E10"],
+    ]);
+  });
+
+  it("kimlik ya da ad metin değilse E02 döner", () => {
+    expect(gorevHatalari({ id: 123, name: ["Görev"] })).toEqual([
+      ["id", "E02"],
+      ["name", "E02"],
+    ]);
+  });
+
+  it("zorunluMetin varsayılan olarak E01 dönmeye devam eder", () => {
+    expect(dogrula(z.object({ a: zorunluMetin() }), {})).toMatchObject({
+      hatalar: [{ alan: "a", kod: "E01" }],
+    });
   });
 });
