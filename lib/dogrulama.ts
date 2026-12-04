@@ -1,0 +1,130 @@
+import { z } from "zod";
+
+// Dışarıdan gelen kayıtların (manuel giriş, CSV, ileride diğer kaynaklar)
+// ortak doğrulama kuralları ve sabit hata kodları. Bir kaynağın şeması bu
+// dosyadaki kurallarla kurulur; böylece aynı hata her kaynakta aynı kodla döner.
+//
+// Örnek:
+//   const sema = z.object({ katilimci_id: kimlik(), program_gunu: tarih() });
+//   dogrula(sema, { program_gunu: "2026-02-30" })
+//   → { basarili: false, hatalar: [
+//        { alan: "katilimci_id", kod: "E01", mesaj: "Zorunlu alan eksik" },
+//        { alan: "program_gunu", kod: "E03", mesaj: "Takvimde olmayan tarih" } ] }
+
+/** Sabit hata kodları. Kodlar değişmez; yeni hata yeni kod alır. */
+export const HATA_KODLARI = {
+  E01: "Zorunlu alan eksik",
+  E02: "Alanın biçimi hatalı",
+  E03: "Takvimde olmayan tarih",
+  E04: "İzin verilmeyen değer",
+  E05: "Desteklenmeyen şema sürümü",
+} as const;
+
+export type HataKodu = keyof typeof HATA_KODLARI;
+
+export type DogrulamaHatasi = {
+  /** Hatalı alanın yolu, ör. "program_gunu". Kaydın tamamı için boş metin. */
+  alan: string;
+  kod: HataKodu;
+  mesaj: string;
+};
+
+export type DogrulamaSonucu<T> =
+  { basarili: true; veri: T } | { basarili: false; hatalar: DogrulamaHatasi[] };
+
+// Alan hiç yoksa E01, varsa ama türü ya da değeri uymuyorsa verilen kod.
+const eksikYaDa =
+  (kod: HataKodu) =>
+  (sorun: { input?: unknown }): HataKodu =>
+    sorun.input === undefined ? "E01" : kod;
+
+// CSV ve formlardan boş alan "" ya da yalnızca boşluk olarak gelir; bunları
+// eksik say ki E01 dönsün. Diğer metinlerin baştaki ve sondaki boşluğu atılır.
+function bosuEksikSay(deger: unknown): unknown {
+  if (typeof deger !== "string") return deger;
+  const kirpilmis = deger.trim();
+  return kirpilmis === "" ? undefined : kirpilmis;
+}
+
+const TARIH_BICIMI = /^\d{4}-\d{2}-\d{2}$/;
+
+function takvimdeVar(deger: string): boolean {
+  const [yil, ay, gun] = deger.split("-").map(Number);
+  const an = new Date(Date.UTC(yil, ay - 1, gun));
+  return (
+    an.getUTCFullYear() === yil &&
+    an.getUTCMonth() === ay - 1 &&
+    an.getUTCDate() === gun
+  );
+}
+
+/** Boş olmayan metin. Eksik ya da boşsa E01, metin değilse E02. */
+export function zorunluMetin() {
+  return z.preprocess(bosuEksikSay, z.string({ error: eksikYaDa("E02") }));
+}
+
+/** UUID biçiminde kimlik. Eksikse E01, UUID değilse E02. */
+export function kimlik() {
+  return z.preprocess(bosuEksikSay, z.uuid({ error: eksikYaDa("E02") }));
+}
+
+/**
+ * YYYY-AA-GG biçiminde takvim günü (saat ve saat dilimi yok).
+ * Eksikse E01, biçim uymuyorsa E02, takvimde yoksa (ör. 2026-02-30) E03.
+ */
+export function tarih() {
+  return z.preprocess(
+    bosuEksikSay,
+    z
+      .string({ error: eksikYaDa("E02") })
+      .regex(TARIH_BICIMI, { error: "E02", abort: true })
+      .refine(takvimdeVar, { error: "E03" }),
+  );
+}
+
+/**
+ * Yalnızca verilen değerlerden biri (durum, kaynak gibi sözlük alanları).
+ * Eksikse E01, listede yoksa E04. Büyük/küçük harf farkı hata sayılır.
+ */
+export function izinliDeger<const T extends readonly [string, ...string[]]>(
+  degerler: T,
+) {
+  return z.preprocess(
+    bosuEksikSay,
+    z.enum(degerler, { error: eksikYaDa("E04") }),
+  );
+}
+
+/** Kaydın şema sürümü. Eksikse E01, desteklenenler arasında değilse E05. */
+export function semaSurumu<const T extends readonly [string, ...string[]]>(
+  desteklenenler: T,
+) {
+  return z.preprocess(
+    bosuEksikSay,
+    z.enum(desteklenenler, { error: eksikYaDa("E05") }),
+  );
+}
+
+function hataKoduMu(deger: string): deger is HataKodu {
+  return Object.hasOwn(HATA_KODLARI, deger);
+}
+
+/**
+ * Girdiyi şemaya göre doğrular. Hata varsa hepsini birden, alan ve sabit
+ * kodla döner; ilk hatada durmaz (CSV hata raporu bütün satırı göstersin diye).
+ */
+export function dogrula<S extends z.ZodType>(
+  sema: S,
+  girdi: unknown,
+): DogrulamaSonucu<z.infer<S>> {
+  const sonuc = sema.safeParse(girdi);
+  if (sonuc.success) return { basarili: true, veri: sonuc.data };
+
+  const hatalar = sonuc.error.issues.map((sorun): DogrulamaHatasi => {
+    // Bu dosyadaki kurallar mesaja kodu yazar. Kodsuz bir sorun (ör. kaydın
+    // nesne olmaması) biçim hatası sayılır.
+    const kod = hataKoduMu(sorun.message) ? sorun.message : "E02";
+    return { alan: sorun.path.join("."), kod, mesaj: HATA_KODLARI[kod] };
+  });
+  return { basarili: false, hatalar };
+}
