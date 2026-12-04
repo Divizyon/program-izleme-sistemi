@@ -5,6 +5,7 @@ Bir ekibin sprintinde kaç işin tamamlandığını ve kaç işin beklediğini s
 - **Kaynak:** US-53 · T-53.0
 - **Karşıladığı AC'ler:** AC-53.2, AC-47.1
 - **Bu kuralı kullananlar:** US-47, US-53, US-54, US-55, US-58
+- **Kod:** [`lib/is-sayim.ts`](../../lib/is-sayim.ts) · testler: [`lib/is-sayim.test.ts`](../../lib/is-sayim.test.ts)
 - **Durum:** Önerildi, Tech Lead onayı bekleniyor
 
 ## Kural
@@ -26,7 +27,7 @@ Bir ekibin sprintinde kaç işin tamamlandığını ve kaç işin beklediğini s
 - **Aktif sprint:** Başlangıç tarihi bugün ya da daha önce olan, bitiş tarihi bugün ya da daha sonra olan sprint.
 - **Güncel kapsam:** Sayımın yapıldığı anda sprintte bulunan kartlar. Sprint ortasında eklenen kart sayılır, sprintten çıkarılan kart sayılmaz.
 
-## Örnek
+## Örnek (testlerde var)
 
 Bir sprintte 10 US kartı ve bu kartlara bağlı 2 alt görev var. Kartlardan 3'ü `CLOSED`, kalan 7'si başka durumlarda.
 
@@ -40,12 +41,14 @@ Bir sprintte 10 US kartı ve bu kartlara bağlı 2 alt görev var. Kartlardan 3'
 
 ## Kenar durumları
 
-| Durum                                       | Sonuç                                      |
-| ------------------------------------------- | ------------------------------------------ |
-| Ekibin aktif sprinti yok                    | Sayı gösterilmez, "Aktif sprint yok" yazar |
-| Aktif sprintte hiç kart yok                 | 0 tamamlanan / 0 bekleyen / 0 toplam       |
-| Kart `CLOSED` olduktan sonra yeniden açıldı | Yeni durumuna göre bekleyen sayılır        |
-| Kart silindi                                | Sayılmaz                                   |
+| Durum                                       | Sonuç                                           |
+| ------------------------------------------- | ----------------------------------------------- |
+| Ekibin aktif sprinti yok                    | Sayı gösterilmez, "Aktif sprint yok" yazar      |
+| Aktif sprintte hiç kart yok                 | 0 tamamlanan / 0 bekleyen / 0 toplam            |
+| Kart `CLOSED` olduktan sonra yeniden açıldı | Yeni durumuna göre bekleyen sayılır             |
+| Kart silindi                                | Sayılmaz                                        |
+| Aynı kart veride iki kez geldi              | Bir kez, son gelen durumuyla sayılır            |
+| Durum adı küçük harfle geldi (`closed`)     | Büyük/küçük harf fark etmez, tamamlanan sayılır |
 
 ## Açık sorular
 
