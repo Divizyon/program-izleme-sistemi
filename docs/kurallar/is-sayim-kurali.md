@@ -21,6 +21,8 @@ Bir ekibin sprintinde kaç işin tamamlandığını ve kaç işin beklediğini s
 
 ## Terimler
 
+> **Öneri:** Bu bölüm ve "Kenar durumları" bölümü görev tanımında yer almıyor; tarafımdan öneri olarak eklendi. Tech Lead onayıyla kesinleşecek.
+
 - **Aktif sprint:** Başlangıç tarihi bugün ya da daha önce olan, bitiş tarihi bugün ya da daha sonra olan sprint.
 - **Güncel kapsam:** Sayımın yapıldığı anda sprintte bulunan kartlar. Sprint ortasında eklenen kart sayılır, sprintten çıkarılan kart sayılmaz.
 
