@@ -27,7 +27,7 @@ Denemeler 4 Aralık 2026'da "Divizyon x 021" space'indeki **Program İzleme Sist
 
 - `GET /task/{task_id}/time_in_status` çağrısı `Time In Status is not available on your plan` hatası verdi.
 - Toplu sürüm (`GET /task/bulk_time_in_status/task_ids`) de veri döndürmedi. "Total time in Status" ClickApp'i workspace'te açık değil ve plan buna izin vermiyor.
-- **Açılsa bile yetmez:** Bu uç her durum için yalnızca o durumda geçen toplam süreyi ve duruma ilk giriş zamanını verir. Bir görev `in progress` → `blocked` → `in progress` giderse iki ayrı geçiş değil, `in progress` için tek bir toplam süre döner. T-18.3'ün "durumu iki kez değişen görev için geçmişte iki satır" koşulu bu veriyle sağlanamaz.
+- **Açılsa bile yetmez:** ClickUp API belgelerine göre bu uç her durum için yalnızca o durumda geçen toplam süreyi ve bir başlangıç zamanını verir; plan izin vermediği için canlı yanıt görülemedi. Bir görev `in progress` → `blocked` → `in progress` giderse iki ayrı geçiş değil, `in progress` için tek bir toplam süre döner. T-18.3'ün "durumu iki kez değişen görev için geçmişte iki satır" koşulu bu veriyle sağlanamaz.
 
 ### 2. Bitiş tarihi geçmişi
 
