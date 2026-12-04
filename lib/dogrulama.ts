@@ -18,6 +18,9 @@ export const HATA_KODLARI = {
   E03: "Takvimde olmayan tarih",
   E04: "İzin verilmeyen değer",
   E05: "Desteklenmeyen şema sürümü",
+  E06: "Satırın sütun sayısı başlıkla uyuşmuyor",
+  E07: "Başlıkta zorunlu sütun eksik",
+  E08: "Dosya okunamadı",
 } as const;
 
 export type HataKodu = keyof typeof HATA_KODLARI;
