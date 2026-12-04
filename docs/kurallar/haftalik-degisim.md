@@ -17,10 +17,12 @@ Değişim = mevcut hafta oranı − önceki hafta oranı   (puan)
 
 1. Oranlar ortak devam hesaplama kuralından gelir. Ekip için ekip ortalaması, katılımcı için bireysel oran kullanılır.
 2. Hafta **Pazartesi–Pazar**, günler **Türkiye saatine** göredir (devam kuralıyla aynı).
-3. Fark, ekranda gösterilen **bir ondalığa yuvarlanmış** oranlar üzerinden hesaplanır. Böylece kullanıcı ekrandaki iki sayıyı çıkardığında aynı sonucu bulur.
+3. _(Öneri)_ Fark, ekranda gösterilen **bir ondalığa yuvarlanmış** oranlar üzerinden hesaplanır. Böylece kullanıcı ekrandaki iki sayıyı çıkardığında aynı sonucu bulur.
 4. Değişim **puan** olarak yazılır, yüzde olarak yazılmaz. %80'den %74'e düşüş **6 puan**dır, %7,5 değildir.
 5. **Önceki hafta oranı yoksa** (ilk hafta ya da önceki haftanın verisi yok) değişim gösterilmez, **—** yazılır.
-6. **Mevcut hafta oranı yoksa** da **—** yazılır.
+6. _(Öneri)_ **Mevcut hafta oranı yoksa** da **—** yazılır.
+
+> **Öneri olarak işaretlenenler:** Görev tanımında yalnızca formül, düşüş örneği ve ilk hafta için "—" var. _(Öneri)_ ile işaretlenen maddeler ve aşağıdaki artış / değişmedi gösterimleri tarafımdan öneri olarak eklendi; Tech Lead onayıyla kesinleşecek.
 
 ## Gösterim
 
