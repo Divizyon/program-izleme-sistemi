@@ -4,7 +4,7 @@ import { listeVerisiniOku } from "./veri";
 
 /**
  * Katılımcı devam listesi ekranı (T-21.1, US-21). Rol sunucuda kontrol edilir;
- * program ekibi dışındaki rollere ekran hiç render edilmez.
+ * Direktörlük dışındaki hesaplara ekran hiç render edilmez.
  */
 export async function KatilimciListesiEkrani({
   ekip,

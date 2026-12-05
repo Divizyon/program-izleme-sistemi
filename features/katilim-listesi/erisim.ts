@@ -5,9 +5,9 @@ import {
   type Rol,
 } from "@/lib/yetki";
 
-// Katılımcı devam listesi bireysel veri gösterir: yalnızca program ekibi açar,
-// Direktörlük ve diğer roller 403 alır (T-21.0, Kural 5 ve 6). Sonuç
-// lib/yetki.ts'ten gelir.
+// Katılımcı devam listesi kişiye ait veri gösterir. Tek rol Direktörlük
+// (`direktor`, PO kararı 5 Aralık); o açar, rolü olmayan hesap 403 alır.
+// Kural lib/yetki.ts'te; burada yazılmaz.
 
 export type Oturum = { rol: Rol | null } | null;
 
