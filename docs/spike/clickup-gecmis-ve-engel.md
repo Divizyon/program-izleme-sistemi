@@ -59,6 +59,46 @@ Listedeki durumlar ve ClickUp'taki tipleri:
 
 **Öneri:** Aktarım durumları adıyla değil, ClickUp durum kimliğiyle (`status.id`, ör. `sc1100340000208627_2PhLgPj8` = blocked) ya da en azından `NFC` + küçük harfe çevrilmiş adla eşleştirsin. Geçmiş tablosu durumun adını ve tipini birlikte saklasın.
 
+### 5. Program ekiplerinin listeleri (ek kontrol, 4 Aralık 2026)
+
+PR #36'nın incelemesinde Tech Lead, senkronun okuyacağı program ekibi listelerinin de kontrol edilmesini istedi. "Divizyon x 021" space'indeki dört liste salt okunur olarak karşılaştırıldı: Günlük (`1100340000208512`), 360° Değerlendirme (`1100340000208511`), Marketplace (`1100340000208626`) ve Program İzleme Sistemi (`1100340000208627`).
+
+**Durum adları listeden listeye farklı:**
+
+| Anlam        | Program İzleme     | Günlük         | 360° Değerlendirme                      | Marketplace   |
+| ------------ | ------------------ | -------------- | --------------------------------------- | ------------- |
+| Bekleyen iş  | `backlog list`     | `backlog list` | `backlog lıst` (**noktasız ı**, U+0131) | `backlog`     |
+| Açık         | `Open`             | `Open`         | `Open`                                  | `Open`        |
+| Beklemede    | `pendi̇ng` (U+0307) | **yok**        | `pending`                               | `pending`     |
+| Devam ediyor | `in progress`      | `in progress`  | `in progress`                           | `in progress` |
+| Engelli      | `blocked`          | `blocked`      | `blocked`                               | **yok**       |
+| Tamamlandı   | `completed`        | `completed`    | `complated` (**yazım hatası**)          | `complete`    |
+| İncelemede   | `in review`        | `in review`    | `in review`                             | `in review`   |
+| Kabul edildi | `accepted`         | `accepted`     | `accepted`                              | `accepted`    |
+| Reddedildi   | `rejected`         | `rejected`     | `rejected`                              | `rejected`    |
+| Kapalı       | `Closed`           | `Closed`       | `Closed`                                | `Closed`      |
+
+**Durum tipleri de tutarsız.** Program İzleme'de `completed`, `in review`, `rejected` ve `accepted` `done` tipinde. Günlük ve Marketplace'te bunların hepsi `custom`. 360°'ta `Open` ve `pending` `unstarted`, geri kalanı `custom`. Bu yüzden "iş bitti mi?" sorusu ClickUp'ın `status.type` alanından cevaplanamaz.
+
+**Özel alanlar:**
+
+- Program İzleme: "Geliştirme Alanı" (açılır liste)
+- Günlük: hiç özel alan yok
+- 360°: "Development Area" (İngilizce, seçenekleri farklı)
+- Marketplace: "Teknik Liderlik Onayı" (onay kutusu)
+
+Hiçbir listede engel açıklaması ya da çözüm sorumlusu için alan yok.
+
+**Engelli görevler:** Günlük'te 5 `blocked` görev var; 360° ve Marketplace'te `blocked` ya da `rejected` görev yok. Günlük'te bakılan üç engelli görevin ikisinde sebep yorum olarak yazılmış, belli bir kalıpla: `Durum (2 Aralık): …` satırının ardından `Neden: …`. Sebep metninde engelleyen görev de anılıyor (ör. "bkz. T16"). Çözüm sorumlusu hiçbir yorumda yok.
+
+**Bu kontrolün sonuçları:**
+
+1. **Durum sözlüğü gerekiyor.** Her listenin durum kimlikleri (`status.id`) tek bir ortak durum listesine eşlenmeli. Ör. `completed`, `complated` ve `complete` → "Tamamlandı". Bu, dev docs'taki **ADR-0006 · Durum sözlükleri** (Önerildi, PO kararı bekliyor) ile aynı konu; eşleme tablosu orada karara bağlanmalı. Yeni bir durum eklenince eşlemede yoksa aktarım onu "bilinmiyor" diye kaydetmeli, durmamalı.
+2. **Marketplace'te `blocked` durumu yok.** Bu listede engel bilgisi (AC-18.5–18.7) hiç oluşmaz. Ya listeye durum eklenmeli ya da bu ekip için AC'nin kapsam dışı olduğu yazılmalı.
+3. **Özel alanlar space düzeyinde açılmalı.** Engel açıklaması ve çözüm sorumlusu alanları liste yerine "Divizyon x 021" space'ine eklenirse dört listede de aynı alan kimliğiyle gelir; aktarım dört ayrı alanla uğraşmaz.
+4. **Günlük'ün yorum kalıbı geçici bir kaynak olabilir.** Özel alanlar doldurulana kadar `Neden:` ile başlayan son yorum engel açıklaması olarak okunabilir (bkz. "Engel bilgisi için" · B). Diğer listelerde böyle bir alışkanlık henüz yok.
+5. **Yazım hataları liste sahiplerine iletilmeli** (`complated`, `backlog lıst`). Düzeltilse bile aktarım ada değil kimliğe baktığı sürece etkilenmez.
+
 ## Seçenekler
 
 ### Geçmiş için
