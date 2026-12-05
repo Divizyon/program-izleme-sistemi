@@ -49,6 +49,8 @@ Ayrı bir test dalı yoktur: test, `dev`'e açılan PR'da yapılır. İki ana da
    | PR merge edilince            | TL          | `accepted`    |
    | PR reddedilince              | TL          | `rejected`    |
 
+   `completed`, işi bitirip incelemeye sunduğunu gösterir; işin incelendiği ya da kabul edildiği anlamına gelmez. Kabul `accepted`'tır.
+
    PR açınca kanıtı (PR linki) task'a yorum olarak ekle. Claude Code kullanıyorsan ilk iki adımı ve yorumu hook yapar (aşağıda); TL'nin adımları elle yapılır.
 
 ## Claude Code ile ClickUp otomasyonu
@@ -63,30 +65,30 @@ Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/c
 - Kart **senin kendi ClickUp hesabınla** taşınır. Program İzleme bu geçişi senin adınla ve zamanıyla kaydeder; görevlerin yolculuğu bu kayıttan çıkar.
 - Kart yalnızca ileri taşınır: `completed` ya da `in review`'daki bir kart, aynı dal yeniden açılınca `in progress`'e dönmez. TL'nin durumlarına (`in review`, `accepted`, `rejected`) hook dokunmaz.
 - Program ekiplerinin listelerinde `completed` farklı yazılmış olabilir (Marketplace `complete`, 360° `complated`); hook bunları da tanır.
-- Hook Claude'u hiçbir zaman durdurmaz. Token yoksa ya da ClickUp'a ulaşılamazsa yalnızca kısa bir uyarı gösterir; o durumda kartı elle taşı.
+- Hook Claude'u hiçbir zaman durdurmaz. Token yoksa ya da ClickUp'a ulaşılamazsa yalnızca kısa bir uyarı gösterir; o durumda kartı elle taşı. Hook en çok 4 istek atar, her biri 5 saniyede zaman aşımına uğrar; hook'un toplam süresi 30 saniyedir.
 
 **Kurulum (bir kez):**
 
 1. ClickUp'ta **Settings → Apps → API Token → Generate** ile kendi kişisel token'ını üret (`pk_` ile başlar). Bu token yalnızca senindir; kimseyle paylaşma, repoya yazma.
-2. Token'ı kullanıcı düzeyindeki Claude ayarına ekle: `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`).
+2. Token'ı ev klasöründeki `~/.config/divizyon/clickup-token` dosyasına yaz. Dosyada yalnızca token olsun.
 
-   ```json
-   {
-     "env": {
-       "CLICKUP_KISISEL_TOKEN": "pk_..."
-     }
-   }
+   macOS / Linux (token'ı yapıştır, Enter'a bas; ekranda ve komut geçmişinde görünmez):
+
+   ```bash
+   mkdir -p ~/.config/divizyon
+   read -rs T && printf %s "$T" > ~/.config/divizyon/clickup-token && unset T
+   chmod 600 ~/.config/divizyon/clickup-token
    ```
 
-   Yalnızca bu repo için istersen aynı bloğu `.claude/settings.local.json`'a koyabilirsin; bu dosya `.gitignore`'da.
-
-   > **`CLAUDE_CONFIG_DIR` kullanıyorsan** (ör. birden çok Claude hesabı için `~/.claude-is` gibi ayrı bir klasör), `~/.claude/settings.json` okunmaz. Token'ı o klasördeki `settings.json`'a yaz. Hangi klasörün kullanıldığını `echo $CLAUDE_CONFIG_DIR` ile görebilirsin (Windows: `echo %CLAUDE_CONFIG_DIR%`). Boşsa varsayılan `~/.claude`'dur.
+   Windows: `%USERPROFILE%\.config\divizyon\clickup-token` dosyasını oluşturup içine token'ı yaz.
 
 3. Claude Code'u yeniden başlat. Bir sonraki `feature/CU-…` dalında kartın taşındığını gör.
 
-Hook'u istemiyorsan token'ı tanımlama; hook her seferinde kartı elle taşımanı hatırlatır.
+Hook'u istemiyorsan token dosyasını oluşturma; hook her seferinde kartı elle taşımanı hatırlatır.
 
-**Token'ın görünürlüğü:** `env` bloğuna yazılan değer, Claude'un çalıştırdığı her terminal komutunun ortamına da geçer. Claude'dan ortam değişkenlerini yazdırmasını (`env`, `printenv`, `echo $CLICKUP_KISISEL_TOKEN`) isteme ve böyle bir çıktıyı PR'a, issue'ya ya da sohbete yapıştırma. Token sızdığını düşünürsen ClickUp'ta **Settings → Apps → API Token → Regenerate** ile hemen yenile.
+**Neden dosya:** Claude ayarlarının `env` bloğuna yazılan değer, Claude'un çalıştırdığı her terminal komutunun ortamına geçer. Dosyayı ise yalnızca hook okur; repodaki `.claude/settings.json` Claude'un bu dosyayı okumasını da engeller (`permissions.deny`). Yine de dosya senin kullanıcınla okunabilir: Claude'dan bu dosyayı göstermesini isteme, içeriğini PR'a, issue'ya ya da sohbete yapıştırma. Token sızdığını düşünürsen ClickUp'ta **Settings → Apps → API Token → Regenerate** ile hemen yenile ve dosyaya yenisini yaz.
+
+**Eski kurulum:** Token'ı daha önce Claude ayarlarındaki `env` bloğuna `CLICKUP_KISISEL_TOKEN` olarak yazdıysan hook onu da okur, ama her kart geçişinde dosyaya taşımanı hatırlatır. Dosyayı oluşturduktan sonra `CLICKUP_KISISEL_TOKEN` satırını `settings.json`'dan sil (`CLAUDE_CONFIG_DIR` kullanıyorsan o klasördeki `settings.json`; boşsa `~/.claude/settings.json`) ve Claude Code'u yeniden başlat.
 
 ## Güvenlik ve veri
 

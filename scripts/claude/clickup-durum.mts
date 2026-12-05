@@ -6,7 +6,12 @@
 // Akışın geri kalanı elle yürür: TL PR'ı incelemeye alınca kartı "in review" yapar; merge edilince
 // "accepted", reddedilirse "rejected" olur. Hook bu durumlara dokunmaz.
 //
-// Kart geliştiricinin kendi ClickUp token'ıyla taşınır (CLICKUP_KISISEL_TOKEN). Geçişi ClickUp
+// "completed", geliştiricinin işi bitirip incelemeye sunduğunu gösterir; incelendiği ya da kabul
+// edildiği anlamına gelmez. Kabul "accepted"tır.
+//
+// Kart geliştiricinin kendi ClickUp token'ıyla taşınır. Token yalnızca bu hook'un okuduğu
+// ~/.config/divizyon/clickup-token dosyasından alınır; dosya yoksa eski kurulumdaki
+// CLICKUP_KISISEL_TOKEN ortam değişkenine bakılır. Geçişi ClickUp
 // webhook'u ve saatlik senkron, değiştiren kişi ve zamanla birlikte Program İzleme'ye kaydeder.
 // Bu hook Supabase'e yazmaz.
 //
@@ -15,11 +20,48 @@
 // Node 26 bu dosyayı derlemeden çalıştırır (type stripping); bu yüzden yalnızca silinebilir TS sözdizimi kullanılır.
 
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
+// Hook en çok 4 istek atar (task oku, liste oku, taşı, yorum ekle): 4 × 5 sn = 20 sn.
+// .claude/settings.json'daki hook timeout'u (30 sn) bundan büyük olmalı.
 const ISTEK_ZAMAN_ASIMI_MS = 5000;
+
+/**
+ * Token dosyası. Ortam değişkeni Claude'un çalıştırdığı her komuta geçer; dosyayı ise yalnızca
+ * bu hook okur. Windows'ta %USERPROFILE%\.config\divizyon\clickup-token.
+ */
+export const TOKEN_DOSYASI = join(
+  homedir(),
+  ".config",
+  "divizyon",
+  "clickup-token",
+);
+
+export type TokenKaynagi = "dosya" | "env";
+
+/** Token'ı önce dosyadan, yoksa eski kurulumdaki ortam değişkeninden alır. */
+export function tokenBul(kaynak: {
+  dosya: string | null;
+  env: string | undefined;
+}): { token: string; kaynak: TokenKaynagi } | null {
+  const dosya = kaynak.dosya?.trim();
+  if (dosya) return { token: dosya, kaynak: "dosya" };
+  const env = kaynak.env?.trim();
+  if (env) return { token: env, kaynak: "env" };
+  return null;
+}
+
+function tokenDosyasiniOku(): string | null {
+  try {
+    return readFileSync(TOKEN_DOSYASI, "utf8");
+  } catch {
+    return null;
+  }
+}
 
 export type Olay = { tur: "dal"; dal: string | null } | { tur: "pr" };
 
@@ -167,6 +209,8 @@ export async function calistir(
   girdi: HookGirdisi,
   ortam: {
     token: string | undefined;
+    /** "env" ise kullanıcıya token'ı dosyaya taşıması hatırlatılır. */
+    tokenKaynagi?: TokenKaynagi;
     dalOku: (cwd: string) => string | null;
     istek: Istek;
   },
@@ -187,7 +231,7 @@ export async function calistir(
 
   if (!ortam.token) {
     return bildir(
-      `CLICKUP_KISISEL_TOKEN tanımlı değil; CU-${taskId} kartını elle "${HEDEF[olay.tur][0]}" yap. Kurulum: CONTRIBUTING.md.`,
+      `ClickUp token'ı bulunamadı (${TOKEN_DOSYASI}); CU-${taskId} kartını elle "${HEDEF[olay.tur][0]}" yap. Kurulum: CONTRIBUTING.md.`,
     );
   }
 
@@ -223,8 +267,12 @@ export async function calistir(
       });
       mesaj += " · PR linki yorum olarak eklendi";
     }
+    const hatirlatma =
+      ortam.tokenKaynagi === "env"
+        ? ` · Token ortam değişkeninden okundu; ${TOKEN_DOSYASI} dosyasına taşı (CONTRIBUTING.md).`
+        : "";
     return bildir(
-      mesaj,
+      mesaj + hatirlatma,
       `ClickUp kartı CU-${taskId} hook tarafından güncellendi (${mesaj}). Kartı elle taşımana gerek yok.`,
     );
   } catch (hata) {
@@ -244,8 +292,13 @@ async function stdinOku(): Promise<string> {
 async function ana() {
   try {
     const girdi = JSON.parse(await stdinOku()) as HookGirdisi;
+    const bulunan = tokenBul({
+      dosya: tokenDosyasiniOku(),
+      env: process.env.CLICKUP_KISISEL_TOKEN,
+    });
     const cikti = await calistir(girdi, {
-      token: process.env.CLICKUP_KISISEL_TOKEN,
+      token: bulunan?.token,
+      tokenKaynagi: bulunan?.kaynak,
       dalOku: gecerliDal,
       istek: clickup,
     });

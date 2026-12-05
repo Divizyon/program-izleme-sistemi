@@ -8,6 +8,8 @@ import {
   ileriMi,
   komutOlayi,
   prAdresi,
+  TOKEN_DOSYASI,
+  tokenBul,
   type ClickUpDurum,
 } from "./clickup-durum.mjs";
 
@@ -154,6 +156,40 @@ describe("prAdresi", () => {
   });
 });
 
+describe("tokenBul", () => {
+  it("önce dosyadaki token'ı alır", () => {
+    expect(tokenBul({ dosya: "pk_dosya", env: "pk_env" })).toEqual({
+      token: "pk_dosya",
+      kaynak: "dosya",
+    });
+  });
+
+  it("dosyadaki satır sonunu ve boşlukları atar", () => {
+    expect(tokenBul({ dosya: "  pk_dosya\n", env: undefined })?.token).toBe(
+      "pk_dosya",
+    );
+  });
+
+  it("dosya yoksa ya da boşsa ortam değişkenine düşer", () => {
+    expect(tokenBul({ dosya: null, env: "pk_env" })).toEqual({
+      token: "pk_env",
+      kaynak: "env",
+    });
+    expect(tokenBul({ dosya: "\n", env: "pk_env" })?.kaynak).toBe("env");
+  });
+
+  it("ikisi de yoksa null döner", () => {
+    expect(tokenBul({ dosya: null, env: undefined })).toBeNull();
+    expect(tokenBul({ dosya: "", env: " " })).toBeNull();
+  });
+
+  it("token dosyası kullanıcının ev klasöründe", () => {
+    expect(TOKEN_DOSYASI.replaceAll("\\", "/")).toMatch(
+      /\.config\/divizyon\/clickup-token$/,
+    );
+  });
+});
+
 describe("calistir", () => {
   const dalGirdisi = {
     tool_name: "Bash",
@@ -282,8 +318,32 @@ describe("calistir", () => {
       dalOku: () => "feature/CU-abc123-ad",
       istek,
     });
-    expect(cikti?.systemMessage).toContain("CLICKUP_KISISEL_TOKEN");
+    expect(cikti?.systemMessage).toContain("token'ı bulunamadı");
+    expect(cikti?.systemMessage).toContain(TOKEN_DOSYASI);
     expect(istek).not.toHaveBeenCalled();
+  });
+
+  it("token ortam değişkeninden geldiyse dosyaya taşımayı hatırlatır", async () => {
+    const istek = sahteIstek(durum("Open"));
+    const cikti = await calistir(dalGirdisi, {
+      token: "pk_x",
+      tokenKaynagi: "env",
+      dalOku: () => "feature/CU-abc123-ad",
+      istek,
+    });
+    expect(cikti?.systemMessage).toContain("in progress");
+    expect(cikti?.systemMessage).toContain(TOKEN_DOSYASI);
+  });
+
+  it("token dosyadan geldiyse hatırlatma yok", async () => {
+    const istek = sahteIstek(durum("Open"));
+    const cikti = await calistir(dalGirdisi, {
+      token: "pk_x",
+      tokenKaynagi: "dosya",
+      dalOku: () => "feature/CU-abc123-ad",
+      istek,
+    });
+    expect(cikti?.systemMessage).not.toContain(TOKEN_DOSYASI);
   });
 
   it("ClickUp hatasında Claude'u durdurmaz, uyarı döner", async () => {
