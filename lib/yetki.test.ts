@@ -36,6 +36,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
     direktorluk: false,
     mentor: false,
   },
+  csv_yukleme: { program_ekibi: true, direktorluk: false, mentor: false },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
@@ -149,6 +150,7 @@ describe("ekranBul", () => {
     ["/katilim/haftalik", "haftalik_grafik"],
     ["/katilim/degisim", "ekip_haftalik_degisim"],
     ["/katilim/degisim/katilimcilar", "katilimci_haftalik_degisim"],
+    ["/katilim/csv-yukleme", "csv_yukleme"],
   ] as const)("%s → %s", (adres, ekran) => {
     expect(ekranBul(adres)).toBe(ekran);
   });

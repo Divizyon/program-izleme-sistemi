@@ -83,6 +83,14 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/degisim/katilimcilar",
   },
+  // Kişiye ait katılım kaydı girildiği için bireysel; yalnızca program ekibi
+  // yükleyebilir (AC-01.7).
+  csv_yukleme: {
+    story: "US-1",
+    ad: "CSV ile toplu katılım yükleme",
+    veri: "bireysel",
+    adres: "/katilim/csv-yukleme",
+  },
 } as const satisfies Record<string, EkranTanimi>;
 
 export type Ekran = keyof typeof EKRANLAR;
