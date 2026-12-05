@@ -1,8 +1,12 @@
+import { kimlik } from "@/lib/dogrulama";
+
 import type { ErisimKaydiDeposu } from "./erisim-kaydi";
 import { katilimciDetayiErisimi, type Oturum } from "./erisim";
 
 // Katılımcı detayına erişim (T-23.2). Ekran ve servis aynı akıştan geçer:
-// önce rol kontrolü, sonra erişim kaydı, en son veri.
+// önce rol kontrolü, sonra kimlik biçimi, sonra erişim kaydı, en son veri.
+// Rol kontrolü önce yapılır; yetkisi olmayan, kimliğin geçerli olup
+// olmadığını öğrenemez.
 
 export interface KatilimciDetayi {
   katilimciId: string;
@@ -10,8 +14,11 @@ export interface KatilimciDetayi {
 
 export type DetayErisimSonucu =
   | { durum: 200; detay: KatilimciDetayi }
-  /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
-  | { durum: 401 | 403 | 503 };
+  /**
+   * 401 oturum yok · 403 rol yetmiyor · 404 kimlik UUID değil ·
+   * 503 erişim kaydı yazılamadı
+   */
+  | { durum: 401 | 403 | 404 | 503 };
 
 export interface DetayErisimGirdisi {
   oturum: Oturum;
@@ -32,6 +39,8 @@ export async function katilimciDetayinaEris({
   const erisim = katilimciDetayiErisimi(oturum);
   if (erisim === 401) return { durum: 401 };
   if (erisim !== 200) return { durum: 403 };
+  // Katılımcı kimliği UUID'dir (bkz. features/katilim-csv/sema.ts).
+  if (!kimlik().safeParse(katilimciId).success) return { durum: 404 };
   // Kimin baktığı bilinmeden bireysel veri gösterilmez.
   if (kullaniciId === null) return { durum: 401 };
 

@@ -8,6 +8,7 @@ import {
 import type { ErisimKaydi, ErisimKaydiDeposu } from "./erisim-kaydi";
 
 const ZAMAN = new Date("2026-12-05T10:00:00Z");
+const KATILIMCI = "00000000-0000-4000-8000-000000000007";
 
 function sahteDepo() {
   const kayitlar: ErisimKaydi[] = [];
@@ -29,7 +30,7 @@ function girdi(ek: Partial<DetayErisimGirdisi>): DetayErisimGirdisi {
   return {
     oturum: { rol: "program_ekibi" },
     kullaniciId: "kullanici-1",
-    katilimciId: "katilimci-7",
+    katilimciId: KATILIMCI,
     depo: sahteDepo().depo,
     simdi: () => ZAMAN,
     ...ek,
@@ -43,12 +44,12 @@ describe("katilimciDetayinaEris", () => {
 
     expect(sonuc).toEqual({
       durum: 200,
-      detay: { katilimciId: "katilimci-7" },
+      detay: { katilimciId: KATILIMCI },
     });
     expect(kayitlar).toEqual([
       {
         kullaniciId: "kullanici-1",
-        katilimciId: "katilimci-7",
+        katilimciId: KATILIMCI,
         ekran: "katilimci_detayi",
         zaman: ZAMAN,
       },
@@ -86,6 +87,24 @@ describe("katilimciDetayinaEris", () => {
     expect(kayitlar).toEqual([]);
   });
 
+  it("kimlik UUID değilse 404 ve kayıt yazılmaz", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    const sonuc = await katilimciDetayinaEris(
+      girdi({ katilimciId: "abc", depo }),
+    );
+
+    expect(sonuc).toEqual({ durum: 404 });
+    expect(kayitlar).toEqual([]);
+  });
+
+  it("yetkisiz rol geçersiz kimlikte de 403 alır", async () => {
+    const sonuc = await katilimciDetayinaEris(
+      girdi({ oturum: { rol: "direktorluk" }, katilimciId: "abc" }),
+    );
+
+    expect(sonuc).toEqual({ durum: 403 });
+  });
+
   it("kayıt yazılamazsa veri gösterilmez (503)", async () => {
     const sonuc = await katilimciDetayinaEris(girdi({ depo: bozukDepo }));
 
@@ -103,6 +122,14 @@ describe("katilimciDetayiCevabi", () => {
     expect(await cevap.text()).toBe("");
   });
 
+  it("geçersiz kimlikte servis 404 döner", async () => {
+    const cevap = katilimciDetayiCevabi(
+      await katilimciDetayinaEris(girdi({ katilimciId: "abc" })),
+    );
+
+    expect(cevap.status).toBe(404);
+  });
+
   it("oturumsuz istek 401 alır", async () => {
     const cevap = katilimciDetayiCevabi(
       await katilimciDetayinaEris(girdi({ oturum: null })),
@@ -116,6 +143,6 @@ describe("katilimciDetayiCevabi", () => {
 
     expect(cevap.status).toBe(200);
     expect(cevap.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(await cevap.json()).toEqual({ katilimciId: "katilimci-7" });
+    expect(await cevap.json()).toEqual({ katilimciId: KATILIMCI });
   });
 });

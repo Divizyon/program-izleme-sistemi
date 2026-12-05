@@ -5,6 +5,7 @@ import { oturumuOku } from "./erisim";
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
   403: "403 Yetkisiz Erişim",
+  404: "Katılımcı bulunamadı.",
   503: "Erişim kaydı yazılamadığı için katılımcı bilgisi gösterilemiyor.",
 } as const;
 
