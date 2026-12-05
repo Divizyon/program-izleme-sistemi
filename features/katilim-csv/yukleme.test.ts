@@ -129,16 +129,13 @@ describe("csvDosyasiniIsle", () => {
 });
 
 describe("csvYuklemeErisimi (AC-01.7)", () => {
-  it("program ekibi açabilir", () => {
-    expect(csvYuklemeErisimi({ rol: "program_ekibi" })).toBe(200);
+  it("Direktörlük açabilir", () => {
+    expect(csvYuklemeErisimi({ rol: "direktor" })).toBe(200);
   });
 
-  it.each(["direktorluk", "mentor", null] as const)(
-    "%s rolü göremez (403)",
-    (rol) => {
-      expect(csvYuklemeErisimi({ rol })).toBe(403);
-    },
-  );
+  it("rolü olmayan hesap göremez (403)", () => {
+    expect(csvYuklemeErisimi({ rol: null })).toBe(403);
+  });
 
   it("oturum yoksa 401", () => {
     expect(csvYuklemeErisimi(null)).toBe(401);
@@ -150,8 +147,8 @@ describe("csvYuklemeErisimi (AC-01.7)", () => {
 });
 
 describe("sablonCevabi", () => {
-  it("program ekibine yalnızca başlık satırını CSV dosyası olarak verir", async () => {
-    const cevap = sablonCevabi({ rol: "program_ekibi" });
+  it("Direktörlüğe yalnızca başlık satırını CSV dosyası olarak verir", async () => {
+    const cevap = sablonCevabi({ rol: "direktor" });
 
     expect(cevap.status).toBe(200);
     expect(cevap.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
@@ -163,7 +160,7 @@ describe("sablonCevabi", () => {
   });
 
   it("indirilen şablon doldurulup yüklenebilir", async () => {
-    const sablon = await sablonCevabi({ rol: "program_ekibi" }).text();
+    const sablon = await sablonCevabi({ rol: "direktor" }).text();
     const sonuc = await csvDosyasiniIsle(
       csvDosyasi(`${sablon}${ID(1)},2026-12-05,Online`),
     );
@@ -172,8 +169,8 @@ describe("sablonCevabi", () => {
     );
   });
 
-  it("Direktörlük 403, oturumsuz istek 401 alır", () => {
-    expect(sablonCevabi({ rol: "direktorluk" }).status).toBe(403);
+  it("rolü olmayan hesap 403, oturumsuz istek 401 alır", () => {
+    expect(sablonCevabi({ rol: null }).status).toBe(403);
     expect(sablonCevabi(null).status).toBe(401);
   });
 });
