@@ -39,7 +39,36 @@ Ayrı bir test dalı yoktur: test, `dev`'e açılan PR'da yapılır. İki ana da
    - Varsa açık sorular
 6. **Kontrolleri yeşile çek.** PR açmadan önce yerelde `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` ve `npm run build` hatasız geçmeli. Kırmızı CI'lı PR merge edilmez.
 7. **Onay ve merge.** Şimdilik yalnızca TL onayı zorunludur; QA, PR'ı önizleme linkinde test edip yorum bırakabilir, QA onayı karar netleşince eklenecek. Yeni commit gelince eski onaylar düşer. Merge'ü yalnızca TL yapar (TL yoksa DevOps); `dev`'e **squash merge** edilir.
-8. **ClickUp'ı güncelle.** İşe başlayınca task'ı `in progress`, PR açınca `in review` yap; kanıtı (ör. PR linki) task'a yorum olarak ekle. TL merge edince task `completed` olur.
+8. **ClickUp'ı güncelle.** İşe başlayınca task'ı `in progress`, PR açınca `in review` yap; kanıtı (ör. PR linki) task'a yorum olarak ekle. TL merge edince task `completed` olur. Claude Code kullanıyorsan bu adımı hook yapar (aşağıda).
+
+## Claude Code ile ClickUp otomasyonu
+
+Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/clickup-durum.mts`). Claude ile çalışırken:
+
+| Claude'un çalıştırdığı komut                         | ClickUp'ta olan                                      |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| `git switch -c` / `git checkout -b feature/CU-xxx-…` | Kart `in progress` olur                              |
+| `gh pr create` (dal `feature/CU-xxx-…`)              | Kart `in review` olur, PR linki yorum olarak eklenir |
+
+- Kart **senin kendi ClickUp hesabınla** taşınır. Program İzleme bu geçişi senin adınla ve zamanıyla kaydeder; görevlerin yolculuğu bu kayıttan çıkar.
+- Kart yalnızca ileri taşınır: `in review`'daki bir kart, aynı dal yeniden açılınca `in progress`'e dönmez. `completed`'ı TL merge sonrasında yapar.
+- Hook Claude'u hiçbir zaman durdurmaz. Token yoksa ya da ClickUp'a ulaşılamazsa yalnızca kısa bir uyarı gösterir; o durumda kartı elle taşı.
+
+**Kurulum (bir kez):**
+
+1. ClickUp'ta **Settings → Apps → API Token → Generate** ile kendi kişisel token'ını üret (`pk_` ile başlar). Bu token yalnızca senindir; kimseyle paylaşma, repoya yazma.
+2. Token'ı kullanıcı düzeyindeki Claude ayarına ekle: `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`).
+   ```json
+   {
+     "env": {
+       "CLICKUP_KISISEL_TOKEN": "pk_..."
+     }
+   }
+   ```
+   Yalnızca bu repo için istersen aynı bloğu `.claude/settings.local.json`'a koyabilirsin; bu dosya `.gitignore`'da.
+3. Claude Code'u yeniden başlat. Bir sonraki `feature/CU-…` dalında kartın taşındığını gör.
+
+Hook'u istemiyorsan token'ı tanımlama; hook her seferinde kartı elle taşımanı hatırlatır.
 
 ## Güvenlik ve veri
 
