@@ -75,6 +75,8 @@ Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/c
 
 Hook'u istemiyorsan token'ı tanımlama; hook her seferinde kartı elle taşımanı hatırlatır.
 
+**Token'ın görünürlüğü:** `env` bloğuna yazılan değer, Claude'un çalıştırdığı her terminal komutunun ortamına da geçer. Claude'dan ortam değişkenlerini yazdırmasını (`env`, `printenv`, `echo $CLICKUP_KISISEL_TOKEN`) isteme ve böyle bir çıktıyı PR'a, issue'ya ya da sohbete yapıştırma. Token sızdığını düşünürsen ClickUp'ta **Settings → Apps → API Token → Regenerate** ile hemen yenile.
+
 ## Güvenlik ve veri
 
 - Gerçek bir secret key'i, token'ı ya da `.env.local` dosyasını asla commit'leme. Sızarsa ne yapılacağı [SECURITY.md](SECURITY.md)'de.
