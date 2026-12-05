@@ -1,9 +1,9 @@
 # Ortak doğrulama hata kodları
 
-- **Task'lar:** [CU-z8r3fe99h3 · 038 · T-1.2 · Doğrulama kurallarını ve hata kodlarını yaz](https://app.clickup.com/t/z8r3fe99h3) · [CU-z8r3fe99jg · 072 · T-11.1 · Görev doğrulama kurallarını ekle](https://app.clickup.com/t/z8r3fe99jg)
+- **Task'lar:** [CU-z8r3fe99h3 · 038 · T-1.2 · Doğrulama kurallarını ve hata kodlarını yaz](https://app.clickup.com/t/z8r3fe99h3) · [CU-z8r3fe99jg · 072 · T-11.1 · Görev doğrulama kurallarını ekle](https://app.clickup.com/t/z8r3fe99jg) · [CU-z8r3fe99hf · 048 · T-1.4 · CSV ile toplu yüklemeyi ve hata raporunu yap](https://app.clickup.com/t/z8r3fe99hf)
 - **Kullanan story'ler:** US-1-O (ekrandan ve CSV ile katılım), US-11-CP (ClickUp görevleri); US-2, US-3 ve US-4 de eksik ya da hatalı alanlar için bu kodları kullanır
 - **Karşıladığı AC'ler:** AC-01.1, AC-11.1, AC-11.2
-- **Kod:** [`lib/dogrulama.ts`](../../lib/dogrulama.ts) · testler: [`lib/dogrulama.test.ts`](../../lib/dogrulama.test.ts)
+- **Kod:** [`lib/dogrulama.ts`](../../lib/dogrulama.ts), [`lib/csv.ts`](../../lib/csv.ts) · testler: [`lib/dogrulama.test.ts`](../../lib/dogrulama.test.ts), [`lib/csv.test.ts`](../../lib/csv.test.ts)
 - **Durum:** Tech Lead onayı bekliyor
 
 Dışarıdan gelen her kayıt (ekrandan giriş, CSV, ClickUp ve diğer kaynaklar) aynı kurallarla doğrulanır. Aynı hata hangi kaynaktan gelirse gelsin aynı kodla raporlanır. Kaynak kendi hata mesajını uydurmaz.
@@ -18,16 +18,18 @@ Dışarıdan gelen her kayıt (ekrandan giriş, CSV, ClickUp ve diğer kaynaklar
 
 ## Kodlar
 
-| Kod     | Açıklama                                 | Ne zaman döner                                                                              | Kural (`lib/dogrulama.ts`)                                               |
-| ------- | ---------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| E01     | Zorunlu alan eksik                       | Zorunlu alan hiç yok, boş ya da yalnızca boşluk                                             | `zorunluMetin()`, `kimlik()`, `tarih()`, `izinliDeger()`, `semaSurumu()` |
-| E02     | Alanın biçimi hatalı                     | Alan var ama türü ya da biçimi uymuyor (UUID değil, `YYYY-AA-GG` değil, metin değil)        | `zorunluMetin()`, `kimlik()`, `tarih()`                                  |
-| E03     | Takvimde olmayan tarih                   | Biçim doğru ama gün takvimde yok (ör. `2026-02-30`)                                         | `tarih()`                                                                |
-| E04     | İzin verilmeyen değer                    | Değer izin verilen listede yok (ör. katılım durumu). Büyük/küçük harf farkı da hata sayılır | `izinliDeger()`                                                          |
-| E05     | Desteklenmeyen şema sürümü               | Kaydın şema sürümü desteklenenler arasında değil                                            | `semaSurumu()`                                                           |
-| E06–E08 | _CSV dosya düzeyi hataları için ayrıldı_ | T-1.4 ile eklenecek                                                                         |                                                                          |
-| E09     | Görev kimliği eksik                      | ClickUp görevinde `id` yok, boş ya da yalnızca boşluk                                       | `clickupGorevSemasi`                                                     |
-| E10     | Görev adı eksik                          | ClickUp görevinde `name` yok, boş ya da yalnızca boşluk                                     | `clickupGorevSemasi`                                                     |
+| Kod | Açıklama                                | Ne zaman döner                                                                              | Kural                                                                    |
+| --- | --------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| E01 | Zorunlu alan eksik                      | Zorunlu alan hiç yok, boş ya da yalnızca boşluk                                             | `zorunluMetin()`, `kimlik()`, `tarih()`, `izinliDeger()`, `semaSurumu()` |
+| E02 | Alanın biçimi hatalı                    | Alan var ama türü ya da biçimi uymuyor (UUID değil, `YYYY-AA-GG` değil, metin değil)        | `zorunluMetin()`, `kimlik()`, `tarih()`                                  |
+| E03 | Takvimde olmayan tarih                  | Biçim doğru ama gün takvimde yok (ör. `2026-02-30`)                                         | `tarih()`                                                                |
+| E04 | İzin verilmeyen değer                   | Değer izin verilen listede yok (ör. katılım durumu). Büyük/küçük harf farkı da hata sayılır | `izinliDeger()`                                                          |
+| E05 | Desteklenmeyen şema sürümü              | Kaydın şema sürümü desteklenenler arasında değil                                            | `semaSurumu()`                                                           |
+| E06 | Satırın sütun sayısı başlıkla uyuşmuyor | CSV satırında başlıktan az ya da fazla sütun var. Yalnızca o satır reddedilir               | `csvDogrula()`                                                           |
+| E07 | Başlıkta zorunlu sütun eksik            | CSV başlığında şemanın bir sütunu yok ya da dosya boş. Hiçbir satır işlenmez                | `csvDogrula()`                                                           |
+| E08 | Dosya okunamadı                         | CSV okunamıyor (ör. kapanmamış tırnak). Hiçbir satır işlenmez                               | `csvDogrula()`                                                           |
+| E09 | Görev kimliği eksik                     | ClickUp görevinde `id` yok, boş ya da yalnızca boşluk                                       | `clickupGorevSemasi`                                                     |
+| E10 | Görev adı eksik                         | ClickUp görevinde `name` yok, boş ya da yalnızca boşluk                                     | `clickupGorevSemasi`                                                     |
 
 ClickUp görevinde kimlik ya da ad var ama metin değilse E02 döner. Görevde ikisi de eksikse E09 ve E10 birlikte raporlanır.
 

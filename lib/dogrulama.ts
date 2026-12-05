@@ -19,7 +19,9 @@ export const HATA_KODLARI = {
   E03: "Takvimde olmayan tarih",
   E04: "İzin verilmeyen değer",
   E05: "Desteklenmeyen şema sürümü",
-  // E06–E08 CSV dosya düzeyi hataları için ayrıldı (T-1.4).
+  E06: "Satırın sütun sayısı başlıkla uyuşmuyor",
+  E07: "Başlıkta zorunlu sütun eksik",
+  E08: "Dosya okunamadı",
   E09: "Görev kimliği eksik",
   E10: "Görev adı eksik",
 } as const;
