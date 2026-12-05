@@ -14,9 +14,9 @@ function csvDosyasi(icerik: string, ad = "katilim.csv") {
 
 describe("katilimCsvSemasi", () => {
   it.each([
-    ["Katıldı", "katildi"],
-    ["Katılmadı", "katilmadi"],
-    ["Mazeretli", "mazeretli"],
+    ["Katıldı", "attended"],
+    ["Katılmadı", "absent"],
+    ["Mazeretli", "excused"],
     ["Online", "online"],
   ])("'%s' durumu '%s' koduna çevrilir", (etiket, kod) => {
     const sonuc = katilimCsvSemasi.safeParse({
@@ -28,7 +28,18 @@ describe("katilimCsvSemasi", () => {
   });
 
   it("listede olmayan ya da harfi farklı yazılmış durum kabul edilmez", () => {
-    for (const durum of ["katildi", "KATILDI", "Geldi"]) {
+    for (const durum of ["katildi", "KATILDI", "Geldi", "online", "ONLINE"]) {
+      const sonuc = katilimCsvSemasi.safeParse({
+        katilimci_id: ID(1),
+        program_gunu: "2026-12-05",
+        durum,
+      });
+      expect(sonuc.success).toBe(false);
+    }
+  });
+
+  it("veritabanı kodu CSV'de durum olarak kabul edilmez", () => {
+    for (const durum of ["attended", "absent", "excused"]) {
       const sonuc = katilimCsvSemasi.safeParse({
         katilimci_id: ID(1),
         program_gunu: "2026-12-05",
@@ -78,7 +89,7 @@ describe("csvDosyasiniIsle", () => {
         veri: {
           katilimci_id: ID(1),
           program_gunu: "2026-12-05",
-          durum: "mazeretli",
+          durum: "excused",
         },
       },
     ]);
