@@ -39,7 +39,17 @@ Ayrı bir test dalı yoktur: test, `dev`'e açılan PR'da yapılır. İki ana da
    - Varsa açık sorular
 6. **Kontrolleri yeşile çek.** PR açmadan önce yerelde `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` ve `npm run build` hatasız geçmeli. Kırmızı CI'lı PR merge edilmez.
 7. **Onay ve merge.** Şimdilik yalnızca TL onayı zorunludur; QA, PR'ı önizleme linkinde test edip yorum bırakabilir, QA onayı karar netleşince eklenecek. Yeni commit gelince eski onaylar düşer. Merge'ü yalnızca TL yapar (TL yoksa DevOps); `dev`'e **squash merge** edilir.
-8. **ClickUp'ı güncelle.** İşe başlayınca task'ı `in progress`, PR açınca `in review` yap; kanıtı (ör. PR linki) task'a yorum olarak ekle. TL merge edince task `completed` olur. Claude Code kullanıyorsan bu adımı hook yapar (aşağıda).
+8. **ClickUp'ı güncelle.** Durumlar şu sırayla ilerler:
+
+   | Ne zaman                     | Kim         | Durum         |
+   | ---------------------------- | ----------- | ------------- |
+   | İşe başlayınca (dalı açınca) | Geliştirici | `in progress` |
+   | PR'ı açınca                  | Geliştirici | `completed`   |
+   | PR'ı incelemeye alınca       | TL          | `in review`   |
+   | PR merge edilince            | TL          | `accepted`    |
+   | PR reddedilince              | TL          | `rejected`    |
+
+   PR açınca kanıtı (PR linki) task'a yorum olarak ekle. Claude Code kullanıyorsan ilk iki adımı ve yorumu hook yapar (aşağıda); TL'nin adımları elle yapılır.
 
 ## Claude Code ile ClickUp otomasyonu
 
@@ -48,10 +58,11 @@ Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/c
 | Claude'un çalıştırdığı komut                         | ClickUp'ta olan                                      |
 | ---------------------------------------------------- | ---------------------------------------------------- |
 | `git switch -c` / `git checkout -b feature/CU-xxx-…` | Kart `in progress` olur                              |
-| `gh pr create` (dal `feature/CU-xxx-…`)              | Kart `in review` olur, PR linki yorum olarak eklenir |
+| `gh pr create` (dal `feature/CU-xxx-…`)              | Kart `completed` olur, PR linki yorum olarak eklenir |
 
 - Kart **senin kendi ClickUp hesabınla** taşınır. Program İzleme bu geçişi senin adınla ve zamanıyla kaydeder; görevlerin yolculuğu bu kayıttan çıkar.
-- Kart yalnızca ileri taşınır: `in review`'daki bir kart, aynı dal yeniden açılınca `in progress`'e dönmez. `completed`'ı TL merge sonrasında yapar.
+- Kart yalnızca ileri taşınır: `completed` ya da `in review`'daki bir kart, aynı dal yeniden açılınca `in progress`'e dönmez. TL'nin durumlarına (`in review`, `accepted`, `rejected`) hook dokunmaz.
+- Program ekiplerinin listelerinde `completed` farklı yazılmış olabilir (Marketplace `complete`, 360° `complated`); hook bunları da tanır.
 - Hook Claude'u hiçbir zaman durdurmaz. Token yoksa ya da ClickUp'a ulaşılamazsa yalnızca kısa bir uyarı gösterir; o durumda kartı elle taşı.
 
 **Kurulum (bir kez):**

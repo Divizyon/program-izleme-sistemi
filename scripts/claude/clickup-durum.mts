@@ -1,7 +1,10 @@
 // Claude Code hook'u: geliştirici Claude ile dal ya da PR açınca ClickUp kartını taşır.
 //
 // - `git checkout -b` / `git switch -c feature/CU-<id>-...` → kart "in progress"
-// - `gh pr create` (dal feature/CU-<id>-...)               → kart "in review", PR linki yorum olarak eklenir
+// - `gh pr create` (dal feature/CU-<id>-...)               → kart "completed", PR linki yorum olarak eklenir
+//
+// Akışın geri kalanı elle yürür: TL PR'ı incelemeye alınca kartı "in review" yapar; merge edilince
+// "accepted", reddedilirse "rejected" olur. Hook bu durumlara dokunmaz.
 //
 // Kart geliştiricinin kendi ClickUp token'ıyla taşınır (CLICKUP_KISISEL_TOKEN). Geçişi ClickUp
 // webhook'u ve saatlik senkron, değiştiren kişi ve zamanla birlikte Program İzleme'ye kaydeder.
@@ -33,9 +36,14 @@ export type HookGirdisi = {
   tool_response?: unknown;
 };
 
-const HEDEF: Record<Olay["tur"], string> = {
-  dal: "in progress",
-  pr: "in review",
+/**
+ * Her olayın hedef durumu. İlk ad asıl addır; diğerleri program ekiplerinin listelerinde aynı
+ * durumun farklı yazılışlarıdır (T-18.1 spike raporu, bölüm 5: Marketplace "complete",
+ * 360° "complated").
+ */
+const HEDEF: Record<Olay["tur"], readonly [string, ...string[]]> = {
+  dal: ["in progress"],
+  pr: ["completed", "complete", "complated"],
 };
 
 /** Bash komutunun dal açma ya da PR açma olup olmadığını bulur. */
@@ -69,16 +77,26 @@ export function durumAdiSade(ad: string): string {
     .trim();
 }
 
-/** Listenin durumları arasından hedef durumu bulur; yoksa null döner ve kart taşınmaz. */
+/**
+ * Listenin durumları arasından hedef durumu bulur. Birden çok ad verilirse sırayla denenir.
+ * Hiçbiri yoksa null döner ve kart taşınmaz.
+ */
 export function hedefDurumuBul(
   durumlar: ClickUpDurum[],
-  hedef: string,
+  hedef: string | readonly string[],
 ): ClickUpDurum | null {
-  const aranan = durumAdiSade(hedef);
-  return durumlar.find((d) => durumAdiSade(d.status) === aranan) ?? null;
+  for (const ad of typeof hedef === "string" ? [hedef] : hedef) {
+    const aranan = durumAdiSade(ad);
+    const bulunan = durumlar.find((d) => durumAdiSade(d.status) === aranan);
+    if (bulunan) return bulunan;
+  }
+  return null;
 }
 
-/** Kart yalnızca ileri taşınır: in review'daki kart dal açılınca in progress'e geri dönmez. */
+/**
+ * Kart yalnızca ileri taşınır: completed ya da in review'daki kart, dal yeniden açılınca
+ * in progress'e dönmez. done / closed tipindeki karta hiç dokunulmaz.
+ */
 export function ileriMi(mevcut: ClickUpDurum, hedef: ClickUpDurum): boolean {
   if (mevcut.type === "closed" || mevcut.type === "done") return false;
   return Number(hedef.orderindex) > Number(mevcut.orderindex);
@@ -169,7 +187,7 @@ export async function calistir(
 
   if (!ortam.token) {
     return bildir(
-      `CLICKUP_KISISEL_TOKEN tanımlı değil; CU-${taskId} kartını elle "${HEDEF[olay.tur]}" yap. Kurulum: CONTRIBUTING.md.`,
+      `CLICKUP_KISISEL_TOKEN tanımlı değil; CU-${taskId} kartını elle "${HEDEF[olay.tur][0]}" yap. Kurulum: CONTRIBUTING.md.`,
     );
   }
 
@@ -185,7 +203,7 @@ export async function calistir(
     const hedef = hedefDurumuBul(liste.statuses, HEDEF[olay.tur]);
     if (!hedef)
       return bildir(
-        `"${task.name}" listesinde "${HEDEF[olay.tur]}" durumu yok; kart taşınmadı.`,
+        `"${task.name}" listesinde "${HEDEF[olay.tur][0]}" durumu yok; kart taşınmadı.`,
       );
 
     let mesaj: string;

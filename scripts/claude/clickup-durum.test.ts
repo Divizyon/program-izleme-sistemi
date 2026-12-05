@@ -12,8 +12,9 @@ import {
 } from "./clickup-durum.mjs";
 
 // Program İzleme Sistemi listesinin durumları, ClickUp'taki sırası ve tipiyle
-// (T-18.1 spike raporu). Dikkat: completed, in review'dan önce gelir ve
-// in review "done" tipindedir.
+// (T-18.1 spike raporu). Akış: dal açılınca in progress, PR açılınca completed
+// (hook), TL incelemeye alınca in review, merge edilince accepted.
+// completed ve in review "done" tipindedir.
 const DURUMLAR: ClickUpDurum[] = [
   { status: "backlog list", orderindex: 0, type: "open" },
   { status: "Open", orderindex: 1, type: "unstarted" },
@@ -102,20 +103,42 @@ describe("durum eşleştirme", () => {
     ).toBeNull();
   });
 
+  it("birden çok ad verilince sırayla dener (ekip listelerindeki farklı yazılışlar)", () => {
+    const adlar = ["completed", "complete", "complated"];
+    expect(hedefDurumuBul(DURUMLAR, adlar)?.status).toBe("completed");
+    // Marketplace
+    expect(
+      hedefDurumuBul([{ status: "complete", orderindex: 5 }], adlar)?.status,
+    ).toBe("complete");
+    // 360° Değerlendirme
+    expect(
+      hedefDurumuBul([{ status: "complated", orderindex: 5 }], adlar)?.status,
+    ).toBe("complated");
+    expect(
+      hedefDurumuBul([{ status: "Open", orderindex: 1 }], adlar),
+    ).toBeNull();
+  });
+
   it("kart yalnızca ileri taşınır", () => {
     expect(ileriMi(durum("Open"), durum("in progress"))).toBe(true);
     expect(ileriMi(durum("pendi̇ng"), durum("in progress"))).toBe(true);
-    expect(ileriMi(durum("in progress"), durum("in review"))).toBe(true);
-    expect(ileriMi(durum("in review"), durum("in progress"))).toBe(false);
+    expect(ileriMi(durum("in progress"), durum("completed"))).toBe(true);
+    expect(ileriMi(durum("blocked"), durum("completed"))).toBe(true);
     // blocked, in progress'ten sonra gelir; dal yeniden açılınca geri dönmez.
     expect(ileriMi(durum("blocked"), durum("in progress"))).toBe(false);
   });
 
   it("done ve closed tipindeki karta dokunulmaz", () => {
-    // completed sırada in review'dan önce olsa da done tipinde olduğu için taşınmaz.
-    expect(ileriMi(durum("completed"), durum("in review"))).toBe(false);
-    expect(ileriMi(durum("accepted"), durum("in review"))).toBe(false);
-    expect(ileriMi(durum("Closed"), durum("in review"))).toBe(false);
+    for (const ad of [
+      "completed",
+      "in review",
+      "rejected",
+      "accepted",
+      "Closed",
+    ])
+      expect(ileriMi(durum(ad), durum("in progress"))).toBe(false);
+    // TL kartı in review'a aldıysa yeni PR açılınca completed'a geri inmez.
+    expect(ileriMi(durum("in review"), durum("completed"))).toBe(false);
   });
 });
 
@@ -138,7 +161,10 @@ describe("calistir", () => {
     tool_input: { command: "git switch -c feature/CU-abc123-ad" },
   };
 
-  function sahteIstek(mevcutDurum: ClickUpDurum) {
+  function sahteIstek(
+    mevcutDurum: ClickUpDurum,
+    durumlar: ClickUpDurum[] = DURUMLAR,
+  ) {
     return vi.fn(
       async (
         _token: string,
@@ -152,7 +178,7 @@ describe("calistir", () => {
             status: mevcutDurum,
             list: { id: "L1" },
           };
-        return { statuses: DURUMLAR };
+        return { statuses: durumlar };
       },
     );
   }
@@ -192,19 +218,22 @@ describe("calistir", () => {
     expect(istek).not.toHaveBeenCalled();
   });
 
-  it("PR açılınca kartı in review yapar ve PR linkini yorum olarak ekler", async () => {
+  const prGirdisi = {
+    tool_name: "Bash",
+    tool_input: { command: "gh pr create --base dev" },
+    tool_response: { stdout: "https://github.com/Divizyon/x/pull/7" },
+  };
+
+  it("PR açılınca kartı completed yapar ve PR linkini yorum olarak ekler", async () => {
     const istek = sahteIstek(durum("in progress"));
-    await calistir(
-      {
-        tool_name: "Bash",
-        tool_input: { command: "gh pr create --base dev" },
-        tool_response: { stdout: "https://github.com/Divizyon/x/pull/7" },
-      },
-      { token: "pk_x", dalOku: () => "feature/CU-abc123-ad", istek },
-    );
+    await calistir(prGirdisi, {
+      token: "pk_x",
+      dalOku: () => "feature/CU-abc123-ad",
+      istek,
+    });
     expect(istek).toHaveBeenCalledWith("pk_x", "/task/abc123", {
       method: "PUT",
-      body: { status: "in review" },
+      body: { status: "completed" },
     });
     expect(istek).toHaveBeenCalledWith("pk_x", "/task/abc123/comment", {
       method: "POST",
@@ -212,6 +241,37 @@ describe("calistir", () => {
         comment_text: "PR açıldı: https://github.com/Divizyon/x/pull/7",
         notify_all: false,
       },
+    });
+  });
+
+  it("kart TL tarafından in review'a alındıysa PR açılınca taşımaz, yalnızca linki ekler", async () => {
+    const istek = sahteIstek(durum("in review"));
+    const cikti = await calistir(prGirdisi, {
+      token: "pk_x",
+      dalOku: () => "feature/CU-abc123-ad",
+      istek,
+    });
+    expect(istek.mock.calls.some((c) => c[2]?.method === "PUT")).toBe(false);
+    expect(istek.mock.calls.some((c) => c[2]?.method === "POST")).toBe(true);
+    expect(cikti?.systemMessage).toContain("kart taşınmadı");
+  });
+
+  it("listede completed farklı yazılmışsa (Marketplace: complete) onu kullanır", async () => {
+    const marketplace: ClickUpDurum[] = [
+      { status: "Open", orderindex: 1, type: "custom" },
+      { status: "in progress", orderindex: 3, type: "custom" },
+      { status: "complete", orderindex: 4, type: "custom" },
+      { status: "in review", orderindex: 5, type: "custom" },
+    ];
+    const istek = sahteIstek(marketplace[1], marketplace);
+    await calistir(prGirdisi, {
+      token: "pk_x",
+      dalOku: () => "feature/CU-abc123-ad",
+      istek,
+    });
+    expect(istek).toHaveBeenCalledWith("pk_x", "/task/abc123", {
+      method: "PUT",
+      body: { status: "complete" },
     });
   });
 
