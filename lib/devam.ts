@@ -4,6 +4,9 @@
 // kuralın yazılı hali docs/kurallar/devam-hesaplama.md'de.
 //
 // Özet:
+//   Katılım durumu dört değer alır (PO kararı, 5 Aralık 2026):
+//     Katıldı (attended) ve Online (online) katıldı sayılır: paya ve paydaya girer.
+//     Katılmadı (absent) ve Mazeretli (excused) katılmadı sayılır: yalnızca paydaya girer.
 //   Bireysel oran  = Katıldı / (program günü − Kayıt eksik) × 100
 //   Ekip ortalaması = aktif üyelerin Katıldı toplamı / aktif üyelerin paydaları toplamı × 100
 //                     (Kayıt eksik gün yoksa payda = aktif üye sayısı × program günü)
@@ -17,8 +20,23 @@
 
 export type Gun = string;
 
-export type KayitDurumu = "katildi" | "katilmadi";
+/**
+ * Kaydın durumu; değerler izleme.attendance.status kısıtındaki kodlarla aynı.
+ * attended · Katıldı, absent · Katılmadı, excused · Mazeretli, online · Online.
+ */
+export type KayitDurumu = "attended" | "absent" | "excused" | "online";
 export type GunDurumu = KayitDurumu | "kayit_eksik";
+
+/** Devam oranında katıldı sayılan durumlar: Katıldı ve Online. */
+const KATILDI_SAYILAN: ReadonlySet<KayitDurumu> = new Set([
+  "attended",
+  "online",
+]);
+
+/** Durum devam oranında katıldı mı sayılır? Mazeretli katılmadı sayılır. */
+export function katildiSayilir(durum: GunDurumu): boolean {
+  return durum !== "kayit_eksik" && KATILDI_SAYILAN.has(durum);
+}
 
 export interface DevamKaydi {
   /** Eşleşmemiş kayıtta null; bu kayıtlar sayılmaz. */
@@ -44,8 +62,14 @@ export interface DevamGirdisi {
 }
 
 export interface DevamSonucu {
+  /** Katıldı sayılan günler: Katıldı + Online. */
   katildi: number;
+  /** Katılmadı sayılan günler: Katılmadı + Mazeretli (kaydı olmayan günler dahil). */
   katilmadi: number;
+  /** katildi'nin içindeki Online günler. */
+  online: number;
+  /** katilmadi'nin içindeki Mazeretli günler. */
+  mazeretli: number;
   kayitEksik: number;
   /** Oranın paydası: Katıldı + Katılmadı. */
   payda: number;
@@ -72,7 +96,7 @@ export function gunDurumu(
   senkronBasarili: boolean,
 ): GunDurumu {
   if (kayit) return kayit;
-  return senkronBasarili ? "katilmadi" : "kayit_eksik";
+  return senkronBasarili ? "absent" : "kayit_eksik";
 }
 
 /** Gerçekleşmiş program günleri: tekrarsız, bugün dahil, gelecek hariç. */
@@ -93,7 +117,8 @@ export function oranHesapla(pay: number, payda: number): number | null {
 
 /**
  * Katılımcının günlük kayıtlarını gün → durum haritasına çevirir.
- * Aynı gün için birden çok kayıt tek gün sayılır; biri Katıldı ise gün Katıldı'dır.
+ * Aynı gün için birden çok kayıt tek gün sayılır; biri katıldı sayılıyorsa
+ * (Katıldı ya da Online) gün katıldı sayılır.
  */
 function kayitHaritasi(
   kayitlar: readonly DevamKaydi[],
@@ -102,7 +127,8 @@ function kayitHaritasi(
   const harita = new Map<Gun, KayitDurumu>();
   for (const kayit of kayitlar) {
     if (kayit.katilimciId !== katilimciId) continue;
-    if (harita.get(kayit.gun) === "katildi") continue;
+    const onceki = harita.get(kayit.gun);
+    if (onceki !== undefined && katildiSayilir(onceki)) continue;
     harita.set(kayit.gun, kayit.durum);
   }
   return harita;
@@ -118,21 +144,27 @@ export function bireyselDevam(
 
   let katildi = 0;
   let katilmadi = 0;
+  let online = 0;
+  let mazeretli = 0;
   let kayitEksik = 0;
   for (const gun of gunler) {
     const durum = gunDurumu(
       harita.get(gun),
       girdi.basariliSenkronGunleri.has(gun),
     );
-    if (durum === "katildi") katildi++;
-    else if (durum === "katilmadi") katilmadi++;
-    else kayitEksik++;
+    if (durum === "kayit_eksik") kayitEksik++;
+    else if (katildiSayilir(durum)) katildi++;
+    else katilmadi++;
+    if (durum === "online") online++;
+    if (durum === "excused") mazeretli++;
   }
 
   const payda = katildi + katilmadi;
   return {
     katildi,
     katilmadi,
+    online,
+    mazeretli,
     kayitEksik,
     payda,
     oran: oranHesapla(katildi, payda),
@@ -148,11 +180,20 @@ export function ekipDevami(
     ...new Map(uyeler.filter((u) => u.aktif).map((u) => [u.id, u])).values(),
   ];
 
-  const toplam = { katildi: 0, katilmadi: 0, kayitEksik: 0, payda: 0 };
+  const toplam = {
+    katildi: 0,
+    katilmadi: 0,
+    online: 0,
+    mazeretli: 0,
+    kayitEksik: 0,
+    payda: 0,
+  };
   for (const uye of aktifler) {
     const sonuc = bireyselDevam(uye.id, girdi);
     toplam.katildi += sonuc.katildi;
     toplam.katilmadi += sonuc.katilmadi;
+    toplam.online += sonuc.online;
+    toplam.mazeretli += sonuc.mazeretli;
     toplam.kayitEksik += sonuc.kayitEksik;
     toplam.payda += sonuc.payda;
   }
