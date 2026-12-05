@@ -1,7 +1,7 @@
 # Ortak rol ve ekran yetkileri
 
 - **Task:** [CU-z8r3fe99f7 · 005 · T-21.0 · Ortak rol ve ekran yetkilerini yaz](https://app.clickup.com/t/z8r3fe99f7)
-- **Kullanan story'ler:** US-21, 22, 23, 27, 30, 31 (US-20 ekranı da matriste)
+- **Kullanan story'ler:** US-21, 22, 23, 27, 30, 31 (US-20 ekranı da matriste); US-1 CSV yükleme ekranı (T-1.4, AC-01.7)
 - **Karşıladığı AC'ler:** AC-21.3, AC-23.2, AC-23.3, AC-27.3, AC-30.3
 - **Dayanak:** Ortak Kararlar, Kural 2, 5 ve 6 · [ADR-0007](../../ADR.md) (davetli giriş, rol `users.kullanici_rol`'den) · [ADR-0016](../../ADR.md) (RLS + sunucuda rol kontrolü)
 - **Kod:** [`lib/yetki.ts`](../../lib/yetki.ts) · testler: [`lib/yetki.test.ts`](../../lib/yetki.test.ts)
@@ -53,6 +53,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Haftalık ortalama devam grafiği          | US-30 | Toplu    |       ✓       |      ✓      |   ✗    |    ✗     |
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |       ✓       |      ✓      |   ✗    |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |       ✓       |      ✗      |   ✗    |    ✗     |
+| CSV ile toplu katılım yükleme            | US-1  | Bireysel |       ✓       |      ✗      |   ✗    |    ✗     |
 
 Kişisel veri (Kural 5) ekrandan bağımsız olarak şöyle sorulur: program ekibi herkesi görür, mentor yalnızca kendi mentee'sini görür, Direktörlük kimseyi görmez. Bugün mentor Program İzleme'ye giremediği için bu yalnızca kuralın tek kaynağı olsun diye kodda var (`kisiselVeriyiGorebilir`).
 
@@ -75,16 +76,17 @@ Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
 Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rotalar açılırken farklı bir adres seçilirse yalnızca `EKRANLAR` güncellenir.
 
-| Ekran                       | Adres                           |
-| --------------------------- | ------------------------------- |
-| Ekip özet tablosu           | `/katilim`                      |
-| Katılımcı devam listesi     | `/katilim/katilimcilar`         |
-| Katılımcı detayı            | `/katilim/katilimcilar/[id]`    |
-| Direktörlük toplu görünümü  | `/katilim/toplu`                |
-| Kritik devamsızlık          | `/katilim/kritik`               |
-| Haftalık grafik             | `/katilim/haftalik`             |
-| Ekip haftalık değişimi      | `/katilim/degisim`              |
-| Katılımcı haftalık değişimi | `/katilim/degisim/katilimcilar` |
+| Ekran                         | Adres                           |
+| ----------------------------- | ------------------------------- |
+| Ekip özet tablosu             | `/katilim`                      |
+| Katılımcı devam listesi       | `/katilim/katilimcilar`         |
+| Katılımcı detayı              | `/katilim/katilimcilar/[id]`    |
+| Direktörlük toplu görünümü    | `/katilim/toplu`                |
+| Kritik devamsızlık            | `/katilim/kritik`               |
+| Haftalık grafik               | `/katilim/haftalik`             |
+| Ekip haftalık değişimi        | `/katilim/degisim`              |
+| Katılımcı haftalık değişimi   | `/katilim/degisim/katilimcilar` |
+| CSV ile toplu katılım yükleme | `/katilim/csv-yukleme`          |
 
 ## Tamamlanma koşulları ve testler
 
