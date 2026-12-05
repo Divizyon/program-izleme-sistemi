@@ -3,6 +3,7 @@ import { z } from "zod";
 // Dışarıdan gelen kayıtların (manuel giriş, CSV, ileride diğer kaynaklar)
 // ortak doğrulama kuralları ve sabit hata kodları. Bir kaynağın şeması bu
 // dosyadaki kurallarla kurulur; böylece aynı hata her kaynakta aynı kodla döner.
+// Kodların yazılı hali: docs/kurallar/hata-kodlari.md
 //
 // Örnek:
 //   const sema = z.object({ katilimci_id: kimlik(), program_gunu: tarih() });
