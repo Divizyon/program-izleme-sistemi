@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { csvDogrula, type CsvSatirHatasi } from "@/lib/csv";
+import { csvDogrula, csvMetniniCoz, type CsvSatirHatasi } from "@/lib/csv";
 
 import { katilimCsvSemasi, type KatilimCsvSatiri } from "./sema";
 
@@ -53,7 +53,10 @@ export async function csvDosyasiniIsle(girdi: unknown): Promise<YuklemeSonucu> {
     return { durum: "dosya_hatasi", mesaj: dosya.error.issues[0].message };
   }
 
-  const sonuc = csvDogrula(katilimCsvSemasi, await dosya.data.text());
+  const sonuc = csvDogrula(
+    katilimCsvSemasi,
+    csvMetniniCoz(await dosya.data.arrayBuffer()),
+  );
   if (!sonuc.basarili) {
     return { durum: "dosya_reddedildi", hatalar: sonuc.hatalar };
   }
