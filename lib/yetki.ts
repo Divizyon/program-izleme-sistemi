@@ -12,14 +12,21 @@
 //   Yetkisiz erişim 403 döner.
 //
 // Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getUser() ile
-// bulunan kullanıcı için okunur ve buraya verilir. Rol anahtarı
-// divizyon-veri'deki izleme rol kataloğuyla aynıdır (`direktor`, T-21.2).
+// bulunan kullanıcı için ortak.user_roles'tan (izleme uygulaması) okunur ve
+// buraya verilir: lib/oturum.ts. Rol anahtarı divizyon-veri'deki izleme rol
+// kataloğuyla aynıdır (`direktor`, T-21.2).
 // Asıl veri koruması RLS'tedir; buradaki kontrol ekranın hiç render edilmemesini
 // ve servisin 403 dönmesini sağlar.
 
 /** Program İzleme'nin tanıdığı roller. Diğer her değer "rol yok" sayılır. */
 export const ROLLER = ["direktor"] as const;
 export type Rol = (typeof ROLLER)[number];
+
+/**
+ * Oturumdaki kullanıcı: getUser() ile bulunan kimlik ve izleme rolü.
+ * Oturum yoksa null. Rolü olmayan kullanıcıda rol null'dır.
+ */
+export type Oturum = { kullaniciId: string; rol: Rol | null } | null;
 
 /** Ekranın gösterdiği verinin türü. */
 export type VeriTuru = "toplu" | "bireysel";
@@ -172,4 +179,28 @@ export function erisimDurumu(
   const ekran = ekranBul(adres);
   if (ekran === null) return 404;
   return ekraniGorebilir(oturum.rol, ekran) ? 200 : 403;
+}
+
+/** ortak.user_roles'tan gelen, izleme uygulamasına ait bir rol ataması. */
+export interface IzlemeRolSatiri {
+  /** ortak.roles.key */
+  anahtar: string;
+  /** Süresi yoksa null. */
+  bitis: string | null;
+}
+
+/**
+ * Kullanıcının izleme rol atamalarından geçerli rolü seçer. Süresi dolmuş ya
+ * da tanınmayan rol sayılmaz; hiçbiri geçerli değilse null.
+ */
+export function izlemeRolunuSec(
+  satirlar: readonly IzlemeRolSatiri[],
+  simdi: Date,
+): Rol | null {
+  for (const { anahtar, bitis } of satirlar) {
+    if (bitis !== null && new Date(bitis) <= simdi) continue;
+    const rol = rolCoz(anahtar);
+    if (rol !== null) return rol;
+  }
+  return null;
 }

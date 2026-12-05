@@ -3,7 +3,12 @@ import { z } from "zod";
 // Tarayıcıya giden değişkenler. Next.js yalnızca NEXT_PUBLIC_ ile başlayanları
 // istemci paketine koyar; bu yüzden her biri aşağıda tek tek okunuyor.
 const clientSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  // Projenin kök adresi (https://<ref>.supabase.co). Supabase istemcisi
+  // /rest/v1 ve /auth/v1 yollarını kendisi ekler; adreste yol olmamalı.
+  NEXT_PUBLIC_SUPABASE_URL: z.url().refine((v) => {
+    const { pathname, search, hash } = new URL(v);
+    return pathname === "/" && search === "" && hash === "";
+  }, "Supabase adresi yolsuz olmalı: https://<ref>.supabase.co"),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
 });
 

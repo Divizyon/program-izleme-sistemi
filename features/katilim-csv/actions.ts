@@ -1,6 +1,8 @@
 "use server";
 
-import { csvYuklemeErisimi, oturumuOku } from "./erisim";
+import { oturumuOku } from "@/lib/oturum";
+
+import { csvYuklemeErisimi } from "./erisim";
 import { csvDosyasiniIsle, type YuklemeSonucu } from "./yukleme";
 
 /**
