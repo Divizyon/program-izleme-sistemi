@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { csvDogrula, csvMetniniCoz, csvOku, csvSablonu } from "./csv";
-import { izinliDeger, kimlik, tarih } from "./dogrulama";
+import { csvTarihi, izinliDeger, kimlik, tarih } from "./dogrulama";
 
 // Testlerde kullanılan örnek şema; gerçek katılım şeması değildir.
 const ornekSema = z.object({
@@ -135,6 +135,45 @@ describe("csvDogrula", () => {
     ]);
     expect(sonuc.gecerliSatirlar.map((s) => s.satir)).toEqual([
       2, 3, 4, 6, 7, 8, 9, 11,
+    ]);
+  });
+
+  it("Excel'in Türkçe tarihini çevirir; geçersiz tarihli satırı numarasıyla reddeder", () => {
+    const sema = z.object({
+      katilimci_id: kimlik(),
+      program_gunu: csvTarihi(),
+    });
+    const metin = [
+      "katilimci_id;program_gunu",
+      `${ID(1)};2026-12-05`,
+      `${ID(2)};05.12.2026`,
+      `${ID(3)};31.02.2026`,
+      `${ID(4)};5/12/2026`,
+      `${ID(5)};12-05-2026`,
+    ].join("\r\n");
+
+    const sonuc = csvDogrula(sema, metin);
+
+    expect(sonuc.basarili).toBe(true);
+    if (!sonuc.basarili) return;
+    expect(sonuc.gecerliSatirlar).toEqual([
+      { satir: 2, veri: { katilimci_id: ID(1), program_gunu: "2026-12-05" } },
+      { satir: 3, veri: { katilimci_id: ID(2), program_gunu: "2026-12-05" } },
+      { satir: 5, veri: { katilimci_id: ID(4), program_gunu: "2026-12-05" } },
+    ]);
+    expect(sonuc.hatalar).toEqual([
+      {
+        satir: 4,
+        alan: "program_gunu",
+        kod: "E03",
+        mesaj: "Takvimde olmayan tarih",
+      },
+      {
+        satir: 6,
+        alan: "program_gunu",
+        kod: "E02",
+        mesaj: "Alanın biçimi hatalı",
+      },
     ]);
   });
 
