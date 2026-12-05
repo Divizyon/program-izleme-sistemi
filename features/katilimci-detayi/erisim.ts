@@ -18,7 +18,7 @@ export function katilimciDetayiErisimi(oturum: Oturum): ErisimDurumu {
  * Oturumdaki kullanıcının rolü.
  *
  * Oturum altyapısı (Supabase sunucu istemcisi, getUser() ve
- * users.kullanici_rol okuması) henüz repoda yok. Gelene kadar oturum yok
+ * rol okuması) henüz repoda yok. Gelene kadar oturum yok
  * sayılır: ekran ve servis kimseye açılmaz (401). İmza
  * features/katilim-csv/erisim.ts ile aynı; altyapı gelince ikisi birlikte
  * lib/'e taşınacak.

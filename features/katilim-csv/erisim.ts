@@ -6,7 +6,8 @@ import {
 } from "@/lib/yetki";
 
 // CSV yükleme ekranı, şablon indirme ve yükleme işlemi aynı kontrolden geçer:
-// yalnızca program ekibi (AC-01.7, rol matrisi). Sonuç lib/yetki.ts'ten gelir.
+// yalnızca Direktörlük (rol matrisi; katılımı kimin gireceği PO'ya soruldu).
+// Sonuç lib/yetki.ts'ten gelir.
 
 export type Oturum = { rol: Rol | null } | null;
 
@@ -18,7 +19,7 @@ export function csvYuklemeErisimi(oturum: Oturum): ErisimDurumu {
  * Oturumdaki kullanıcının rolü.
  *
  * Oturum altyapısı (Supabase sunucu istemcisi, getUser() ve
- * users.kullanici_rol okuması) henüz repoda yok. Gelene kadar oturum yok
+ * rol okuması) henüz repoda yok. Gelene kadar oturum yok
  * sayılır: ekran, şablon ve yükleme kimseye açılmaz (401). Altyapı gelince
  * bu fonksiyon getUser() ile bulunan kullanıcının rolünü rolCoz() ile dönecek.
  */

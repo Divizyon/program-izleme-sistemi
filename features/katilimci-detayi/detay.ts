@@ -3,7 +3,8 @@ import { kimlik } from "@/lib/dogrulama";
 import type { ErisimKaydiDeposu } from "./erisim-kaydi";
 import { katilimciDetayiErisimi, type Oturum } from "./erisim";
 
-// Katılımcı detayına erişim (T-23.2). Ekran ve servis aynı akıştan geçer:
+// Katılımcı detayına erişim (T-23.2). Detay Direktörlüğe açık (PO kararı,
+// 5 Aralık 2026); her erişim kayda geçer. Ekran ve servis aynı akıştan geçer:
 // önce rol kontrolü, sonra kimlik biçimi, sonra erişim kaydı, en son veri.
 // Rol kontrolü önce yapılır; yetkisi olmayan, kimliğin geçerli olup
 // olmadığını öğrenemez.
@@ -61,6 +62,13 @@ export async function katilimciDetayinaEris({
 
 /** Servisin cevabı. Hata durumunda gövde boş döner. */
 export function katilimciDetayiCevabi(sonuc: DetayErisimSonucu): Response {
+  if (sonuc.durum === 503) {
+    // Kayıt yazılamadı; hata cevabı da önbelleğe girmez.
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
   if (sonuc.durum !== 200) {
     return new Response(null, { status: sonuc.durum });
   }

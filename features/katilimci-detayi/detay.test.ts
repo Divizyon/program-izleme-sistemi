@@ -28,7 +28,7 @@ const bozukDepo: ErisimKaydiDeposu = {
 
 function girdi(ek: Partial<DetayErisimGirdisi>): DetayErisimGirdisi {
   return {
-    oturum: { rol: "program_ekibi" },
+    oturum: { rol: "direktor" },
     kullaniciId: "kullanici-1",
     katilimciId: KATILIMCI,
     depo: sahteDepo().depo,
@@ -38,7 +38,7 @@ function girdi(ek: Partial<DetayErisimGirdisi>): DetayErisimGirdisi {
 }
 
 describe("katilimciDetayinaEris", () => {
-  it("izinli rol detayı görür ve erişim kaydedilir", async () => {
+  it("Direktörlük detayı görür ve erişim kaydedilir", async () => {
     const { depo, kayitlar } = sahteDepo();
     const sonuc = await katilimciDetayinaEris(girdi({ depo }));
 
@@ -56,18 +56,23 @@ describe("katilimciDetayinaEris", () => {
     ]);
   });
 
-  it.each(["direktorluk", "mentor", null] as const)(
-    "%s rolü 403 alır ve kayıt yazılmaz",
-    async (rol) => {
-      const { depo, kayitlar } = sahteDepo();
-      const sonuc = await katilimciDetayinaEris(
-        girdi({ oturum: { rol }, depo }),
-      );
+  it("rolü olmayan hesap 403 alır ve kayıt yazılmaz", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    const sonuc = await katilimciDetayinaEris(
+      girdi({ oturum: { rol: null }, depo }),
+    );
 
-      expect(sonuc).toEqual({ durum: 403 });
-      expect(kayitlar).toEqual([]);
-    },
-  );
+    expect(sonuc).toEqual({ durum: 403 });
+    expect(kayitlar).toEqual([]);
+  });
+
+  it("her erişim ayrı kayda geçer", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    await katilimciDetayinaEris(girdi({ depo }));
+    await katilimciDetayinaEris(girdi({ depo }));
+
+    expect(kayitlar).toHaveLength(2);
+  });
 
   it("oturum yoksa 401 ve kayıt yazılmaz", async () => {
     const { depo, kayitlar } = sahteDepo();
@@ -99,7 +104,7 @@ describe("katilimciDetayinaEris", () => {
 
   it("yetkisiz rol geçersiz kimlikte de 403 alır", async () => {
     const sonuc = await katilimciDetayinaEris(
-      girdi({ oturum: { rol: "direktorluk" }, katilimciId: "abc" }),
+      girdi({ oturum: { rol: null }, katilimciId: "abc" }),
     );
 
     expect(sonuc).toEqual({ durum: 403 });
@@ -113,9 +118,9 @@ describe("katilimciDetayinaEris", () => {
 });
 
 describe("katilimciDetayiCevabi", () => {
-  it("Direktörlük rolüyle servis 403 döner ve veri göndermez", async () => {
+  it("rolü olmayan hesaba servis 403 döner ve veri göndermez", async () => {
     const cevap = katilimciDetayiCevabi(
-      await katilimciDetayinaEris(girdi({ oturum: { rol: "direktorluk" } })),
+      await katilimciDetayinaEris(girdi({ oturum: { rol: null } })),
     );
 
     expect(cevap.status).toBe(403);
@@ -136,6 +141,16 @@ describe("katilimciDetayiCevabi", () => {
     );
 
     expect(cevap.status).toBe(401);
+  });
+
+  it("kayıt yazılamazsa servis 503 döner, veri göndermez ve önbelleğe girmez", async () => {
+    const cevap = katilimciDetayiCevabi(
+      await katilimciDetayinaEris(girdi({ depo: bozukDepo })),
+    );
+
+    expect(cevap.status).toBe(503);
+    expect(cevap.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await cevap.text()).toBe("");
   });
 
   it("izinli cevap veriyi döner ve önbelleğe girmez", async () => {

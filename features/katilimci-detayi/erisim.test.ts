@@ -4,16 +4,13 @@ import { erisimKaydiDeposu } from "./erisim-kaydi";
 import { katilimciDetayiErisimi, oturumuOku } from "./erisim";
 
 describe("katilimciDetayiErisimi", () => {
-  it("program ekibi katılımcı detayını görür", () => {
-    expect(katilimciDetayiErisimi({ rol: "program_ekibi" })).toBe(200);
+  it("Direktörlük katılımcı detayını görür", () => {
+    expect(katilimciDetayiErisimi({ rol: "direktor" })).toBe(200);
   });
 
-  it.each(["direktorluk", "mentor", null] as const)(
-    "%s rolü 403 alır",
-    (rol) => {
-      expect(katilimciDetayiErisimi({ rol })).toBe(403);
-    },
-  );
+  it("rolü olmayan hesap 403 alır", () => {
+    expect(katilimciDetayiErisimi({ rol: null })).toBe(403);
+  });
 
   it("oturum yoksa 401", () => {
     expect(katilimciDetayiErisimi(null)).toBe(401);

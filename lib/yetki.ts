@@ -3,19 +3,22 @@
 // US-21, 22, 23, 27, 30 ve 31 "kim neyi görür" sorusunu buradan cevaplar;
 // kuralın yazılı hali docs/kurallar/rol-ve-ekran-yetkileri.md'de.
 //
-// Özet (Ortak Kararlar):
-//   Kural 2 · Program İzleme'ye yalnızca program ekibi ve Direktörlük girer.
-//   Kural 5 · Kişiye ait veri yalnızca program ekibine ve ilgili mentora açılır.
-//   Kural 6 · Direktörlük yalnızca toplu sonucu görür.
-//   Bireysel ekranlara yetkisiz erişim 403 döner.
+// Özet (Ortak Kararlar, PO kararı 5 Aralık 2026):
+//   Uygulamada tek rol var: Direktörlük (`direktor`). Programı yürüten ekip
+//   de Direktörlük sayılır; program ekibi, mentor ve katılımcı rolü yoktur.
+//   Kural 2 · Program İzleme'ye yalnızca Direktörlük girer.
+//   Kural 5 · Kişiye ait veri Direktörlüğe açılır; her erişim kayda geçer.
+//   Kural 6 (Direktörlük yalnızca toplu sonucu görür) kaldırıldı.
+//   Yetkisiz erişim 403 döner.
 //
 // Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getUser() ile
-// bulunan kullanıcının users.kullanici_rol satırından okunur ve buraya verilir.
+// bulunan kullanıcı için okunur ve buraya verilir. Rol anahtarı
+// divizyon-veri'deki izleme rol kataloğuyla aynıdır (`direktor`, T-21.2).
 // Asıl veri koruması RLS'tedir; buradaki kontrol ekranın hiç render edilmemesini
 // ve servisin 403 dönmesini sağlar.
 
 /** Program İzleme'nin tanıdığı roller. Diğer her değer "rol yok" sayılır. */
-export const ROLLER = ["program_ekibi", "direktorluk", "mentor"] as const;
+export const ROLLER = ["direktor"] as const;
 export type Rol = (typeof ROLLER)[number];
 
 /** Ekranın gösterdiği verinin türü. */
@@ -83,8 +86,9 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/degisim/katilimcilar",
   },
-  // Kişiye ait katılım kaydı girildiği için bireysel; yalnızca program ekibi
-  // yükleyebilir (AC-01.7).
+  // Kişiye ait katılım kaydı girildiği için bireysel. AC-01.7 "yalnızca
+  // program ekibi" diyordu; program ekibi Direktörlük sayıldığı için ekran
+  // Direktörlüğe açık. Katılımı kimin gireceği PO'ya soruldu (T-1.1, T-1.3).
   csv_yukleme: {
     story: "US-1",
     ad: "CSV ile toplu katılım yükleme",
@@ -96,15 +100,12 @@ export const EKRANLAR = {
 export type Ekran = keyof typeof EKRANLAR;
 
 /** Kural 2: Program İzleme'ye girebilen roller. */
-const GIRIS_ROLLERI: ReadonlySet<Rol> = new Set([
-  "program_ekibi",
-  "direktorluk",
-]);
+const GIRIS_ROLLERI: ReadonlySet<Rol> = new Set(["direktor"]);
 
-/** Hangi rol hangi veri türünü görür (Kural 5 ve 6). */
+/** Hangi rol hangi veri türünü görür (Kural 5). */
 const VERI_YETKISI: Record<VeriTuru, ReadonlySet<Rol>> = {
-  toplu: new Set(["program_ekibi", "direktorluk"]),
-  bireysel: new Set(["program_ekibi"]),
+  toplu: new Set(["direktor"]),
+  bireysel: new Set(["direktor"]),
 };
 
 /**
@@ -122,36 +123,19 @@ export function programIzlemeyeGirebilir(rol: Rol | null): boolean {
   return rol !== null && GIRIS_ROLLERI.has(rol);
 }
 
-/** Bu rol bu ekranı görebilir mi? Önce giriş (Kural 2), sonra veri türü (Kural 5, 6). */
+/** Bu rol bu ekranı görebilir mi? Önce giriş (Kural 2), sonra veri türü (Kural 5). */
 export function ekraniGorebilir(rol: Rol | null, ekran: Ekran): boolean {
   if (!programIzlemeyeGirebilir(rol)) return false;
   return VERI_YETKISI[EKRANLAR[ekran].veri].has(rol as Rol);
 }
 
-export interface KisiselVeriBaglami {
-  /** Verisi istenen katılımcı. */
-  katilimciId: string;
-  /** Rol mentor ise mentorun bağlı olduğu katılımcılar (users verisinden). */
-  menteeIdleri?: ReadonlySet<string>;
-}
-
 /**
- * Kural 5: Bir katılımcının kişisel verisini görebilir mi?
- * Program ekibi herkesi görür; mentor yalnızca kendi mentee'sini;
- * Direktörlük ve diğer roller hiç kimseyi.
- *
- * Not: Kural 2 gereği mentor bugün Program İzleme'ye giremez; bu fonksiyon
- * kişisel veriyi paylaşan başka bir yüzey (ör. ileride mentor ekranı) için
- * kuralın tek kaynağı olsun diye mentoru da cevaplar.
+ * Kural 5: Katılımcıların kişisel verisini görebilir mi?
+ * Direktörlük bütün katılımcıları görür; rolü olmayan kimseyi göremez.
+ * Erişimin kayda geçmesi çağıranın işidir (ör. features/katilimci-detayi).
  */
-export function kisiselVeriyiGorebilir(
-  rol: Rol | null,
-  baglam: KisiselVeriBaglami,
-): boolean {
-  if (rol === "program_ekibi") return true;
-  if (rol === "mentor")
-    return baglam.menteeIdleri?.has(baglam.katilimciId) ?? false;
-  return false;
+export function kisiselVeriyiGorebilir(rol: Rol | null): boolean {
+  return rol === "direktor";
 }
 
 /** Erişim sonucu; servis bu kodla döner. */
@@ -177,8 +161,7 @@ export function ekranBul(adres: string): Ekran | null {
  *   404 · bilinen bir Program İzleme ekranı değil
  *   200 · izin var
  *
- * Rolü olmayan ya da Program İzleme'ye giremeyen kullanıcı, var olmayan bir
- * adreste bile 403 alır; böylece hangi ekranların var olduğunu öğrenemez.
+ * Rolü olmayan kullanıcı, var olmayan bir adreste bile 403 alır; böylece hangi ekranların var olduğunu öğrenemez.
  */
 export function erisimDurumu(
   oturum: { rol: Rol | null } | null,
