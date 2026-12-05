@@ -11,17 +11,28 @@ import {
   type ClickUpDurum,
 } from "./clickup-durum.mjs";
 
-// Program İzleme Sistemi listesinin durumları (T-18.1 spike raporu), sırasıyla.
+// Program İzleme Sistemi listesinin durumları, ClickUp'taki sırası ve tipiyle
+// (T-18.1 spike raporu). Dikkat: completed, in review'dan önce gelir ve
+// in review "done" tipindedir.
 const DURUMLAR: ClickUpDurum[] = [
   { status: "backlog list", orderindex: 0, type: "open" },
   { status: "Open", orderindex: 1, type: "unstarted" },
   { status: "pendi̇ng", orderindex: 2, type: "custom" },
   { status: "in progress", orderindex: 3, type: "custom" },
   { status: "blocked", orderindex: 4, type: "custom" },
-  { status: "in review", orderindex: 5, type: "done" },
-  { status: "completed", orderindex: 6, type: "done" },
-  { status: "Closed", orderindex: 7, type: "closed" },
+  { status: "completed", orderindex: 5, type: "done" },
+  { status: "in review", orderindex: 6, type: "done" },
+  { status: "rejected", orderindex: 7, type: "done" },
+  { status: "accepted", orderindex: 8, type: "done" },
+  { status: "Closed", orderindex: 9, type: "closed" },
 ];
+
+/** Durumu sıra numarasıyla değil adıyla alır; liste değişince testler kaymaz. */
+function durum(ad: string): ClickUpDurum {
+  const bulunan = DURUMLAR.find((d) => d.status === ad);
+  if (!bulunan) throw new Error(`Test listesinde "${ad}" durumu yok`);
+  return bulunan;
+}
 
 describe("komutOlayi", () => {
   it("dal açan komutları tanır", () => {
@@ -92,10 +103,19 @@ describe("durum eşleştirme", () => {
   });
 
   it("kart yalnızca ileri taşınır", () => {
-    const [, open, , inProgress, , inReview, completed] = DURUMLAR;
-    expect(ileriMi(open, inProgress)).toBe(true);
-    expect(ileriMi(inReview, inProgress)).toBe(false);
-    expect(ileriMi(completed, inReview)).toBe(false);
+    expect(ileriMi(durum("Open"), durum("in progress"))).toBe(true);
+    expect(ileriMi(durum("pendi̇ng"), durum("in progress"))).toBe(true);
+    expect(ileriMi(durum("in progress"), durum("in review"))).toBe(true);
+    expect(ileriMi(durum("in review"), durum("in progress"))).toBe(false);
+    // blocked, in progress'ten sonra gelir; dal yeniden açılınca geri dönmez.
+    expect(ileriMi(durum("blocked"), durum("in progress"))).toBe(false);
+  });
+
+  it("done ve closed tipindeki karta dokunulmaz", () => {
+    // completed sırada in review'dan önce olsa da done tipinde olduğu için taşınmaz.
+    expect(ileriMi(durum("completed"), durum("in review"))).toBe(false);
+    expect(ileriMi(durum("accepted"), durum("in review"))).toBe(false);
+    expect(ileriMi(durum("Closed"), durum("in review"))).toBe(false);
   });
 });
 
@@ -138,7 +158,7 @@ describe("calistir", () => {
   }
 
   it("dal açılınca kartı in progress yapar", async () => {
-    const istek = sahteIstek(DURUMLAR[1]);
+    const istek = sahteIstek(durum("Open"));
     const cikti = await calistir(dalGirdisi, {
       token: "pk_x",
       dalOku: () => "feature/CU-abc123-ad",
@@ -152,7 +172,7 @@ describe("calistir", () => {
   });
 
   it("kart ilerideyse geri taşımaz", async () => {
-    const istek = sahteIstek(DURUMLAR[5]);
+    const istek = sahteIstek(durum("in review"));
     await calistir(dalGirdisi, {
       token: "pk_x",
       dalOku: () => "feature/CU-abc123-ad",
@@ -162,7 +182,7 @@ describe("calistir", () => {
   });
 
   it("komut başarısızsa (dal değişmediyse) hiçbir şey yapmaz", async () => {
-    const istek = sahteIstek(DURUMLAR[1]);
+    const istek = sahteIstek(durum("Open"));
     const cikti = await calistir(dalGirdisi, {
       token: "pk_x",
       dalOku: () => "dev",
@@ -173,7 +193,7 @@ describe("calistir", () => {
   });
 
   it("PR açılınca kartı in review yapar ve PR linkini yorum olarak ekler", async () => {
-    const istek = sahteIstek(DURUMLAR[3]);
+    const istek = sahteIstek(durum("in progress"));
     await calistir(
       {
         tool_name: "Bash",
@@ -196,7 +216,7 @@ describe("calistir", () => {
   });
 
   it("token yoksa uyarır, istek atmaz", async () => {
-    const istek = sahteIstek(DURUMLAR[1]);
+    const istek = sahteIstek(durum("Open"));
     const cikti = await calistir(dalGirdisi, {
       token: undefined,
       dalOku: () => "feature/CU-abc123-ad",

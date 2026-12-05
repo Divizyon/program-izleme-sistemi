@@ -58,6 +58,7 @@ Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/c
 
 1. ClickUp'ta **Settings → Apps → API Token → Generate** ile kendi kişisel token'ını üret (`pk_` ile başlar). Bu token yalnızca senindir; kimseyle paylaşma, repoya yazma.
 2. Token'ı kullanıcı düzeyindeki Claude ayarına ekle: `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`).
+
    ```json
    {
      "env": {
@@ -65,7 +66,11 @@ Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/c
      }
    }
    ```
+
    Yalnızca bu repo için istersen aynı bloğu `.claude/settings.local.json`'a koyabilirsin; bu dosya `.gitignore`'da.
+
+   > **`CLAUDE_CONFIG_DIR` kullanıyorsan** (ör. birden çok Claude hesabı için `~/.claude-is` gibi ayrı bir klasör), `~/.claude/settings.json` okunmaz. Token'ı o klasördeki `settings.json`'a yaz. Hangi klasörün kullanıldığını `echo $CLAUDE_CONFIG_DIR` ile görebilirsin (Windows: `echo %CLAUDE_CONFIG_DIR%`). Boşsa varsayılan `~/.claude`'dur.
+
 3. Claude Code'u yeniden başlat. Bir sonraki `feature/CU-…` dalında kartın taşındığını gör.
 
 Hook'u istemiyorsan token'ı tanımlama; hook her seferinde kartı elle taşımanı hatırlatır.
