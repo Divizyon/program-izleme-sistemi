@@ -120,4 +120,30 @@ describe("iki aktarım üst üste çalışınca", () => {
       updated_at: 2,
     });
   });
+
+  // AC-10.4: webhook'lar sırasız gelebilir.
+  it("önce yeni sonra eski tarihli değişiklik gelirse görevde yeni değer kalır", () => {
+    const tablo = new Map<string, Satir>();
+
+    aktar(tablo, [{ id: "g1", name: "Yeni ad", date_updated: T1 }], 1);
+    aktar(tablo, [{ id: "g1", name: "Eski ad", date_updated: T0 }], 2);
+
+    expect(tablo.size).toBe(1);
+    expect(tablo.get("g1")).toEqual({
+      ad: "Yeni ad",
+      kaynak_guncellenme: "2026-12-04T10:01:00.000Z",
+      updated_at: 1,
+    });
+  });
+
+  it("güncellemeden sonra eski değişiklik yeniden gelirse yeni değer korunur", () => {
+    const tablo = new Map<string, Satir>();
+
+    aktar(tablo, [{ id: "g1", name: "İlk ad", date_updated: T0 }], 1);
+    aktar(tablo, [{ id: "g1", name: "Yeni ad", date_updated: T1 }], 2);
+    aktar(tablo, [{ id: "g1", name: "İlk ad", date_updated: T0 }], 3);
+
+    expect(tablo.get("g1")?.ad).toBe("Yeni ad");
+    expect(tablo.get("g1")?.updated_at).toBe(2);
+  });
 });
