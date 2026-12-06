@@ -26,6 +26,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   ekip_haftalik_degisim: { direktor: true },
   katilimci_haftalik_degisim: { direktor: true },
   csv_yukleme: { direktor: true },
+  ekip_listesi: { direktor: true },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
