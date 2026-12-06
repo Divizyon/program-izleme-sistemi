@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { csvYuklemeErisimi, oturumuOku } from "./erisim";
+import { csvYuklemeErisimi } from "./erisim";
 import { sablonCevabi, SABLON_DOSYA_ADI } from "./sablon";
 import { katilimCsvSemasi } from "./sema";
 import { csvDosyasiniIsle, EN_BUYUK_DOSYA_BAYT } from "./yukleme";
@@ -14,9 +14,9 @@ function csvDosyasi(icerik: string, ad = "katilim.csv") {
 
 describe("katilimCsvSemasi", () => {
   it.each([
-    ["Katıldı", "katildi"],
-    ["Katılmadı", "katilmadi"],
-    ["Mazeretli", "mazeretli"],
+    ["Katıldı", "attended"],
+    ["Katılmadı", "absent"],
+    ["Mazeretli", "excused"],
     ["Online", "online"],
   ])("'%s' durumu '%s' koduna çevrilir", (etiket, kod) => {
     const sonuc = katilimCsvSemasi.safeParse({
@@ -28,7 +28,18 @@ describe("katilimCsvSemasi", () => {
   });
 
   it("listede olmayan ya da harfi farklı yazılmış durum kabul edilmez", () => {
-    for (const durum of ["katildi", "KATILDI", "Geldi"]) {
+    for (const durum of ["katildi", "KATILDI", "Geldi", "online", "ONLINE"]) {
+      const sonuc = katilimCsvSemasi.safeParse({
+        katilimci_id: ID(1),
+        program_gunu: "2026-12-05",
+        durum,
+      });
+      expect(sonuc.success).toBe(false);
+    }
+  });
+
+  it("veritabanı kodu CSV'de durum olarak kabul edilmez", () => {
+    for (const durum of ["attended", "absent", "excused"]) {
       const sonuc = katilimCsvSemasi.safeParse({
         katilimci_id: ID(1),
         program_gunu: "2026-12-05",
@@ -78,7 +89,7 @@ describe("csvDosyasiniIsle", () => {
         veri: {
           katilimci_id: ID(1),
           program_gunu: "2026-12-05",
-          durum: "mazeretli",
+          durum: "excused",
         },
       },
     ]);
@@ -129,29 +140,24 @@ describe("csvDosyasiniIsle", () => {
 });
 
 describe("csvYuklemeErisimi (AC-01.7)", () => {
-  it("program ekibi açabilir", () => {
-    expect(csvYuklemeErisimi({ rol: "program_ekibi" })).toBe(200);
+  it("Direktörlük açabilir", () => {
+    expect(csvYuklemeErisimi({ kullaniciId: "k-1", rol: "direktor" })).toBe(
+      200,
+    );
   });
 
-  it.each(["direktorluk", "mentor", null] as const)(
-    "%s rolü göremez (403)",
-    (rol) => {
-      expect(csvYuklemeErisimi({ rol })).toBe(403);
-    },
-  );
+  it("rolü olmayan hesap göremez (403)", () => {
+    expect(csvYuklemeErisimi({ kullaniciId: "k-1", rol: null })).toBe(403);
+  });
 
   it("oturum yoksa 401", () => {
     expect(csvYuklemeErisimi(null)).toBe(401);
   });
-
-  it("oturum altyapısı gelene kadar ekran kimseye açılmaz", async () => {
-    expect(csvYuklemeErisimi(await oturumuOku())).toBe(401);
-  });
 });
 
 describe("sablonCevabi", () => {
-  it("program ekibine yalnızca başlık satırını CSV dosyası olarak verir", async () => {
-    const cevap = sablonCevabi({ rol: "program_ekibi" });
+  it("Direktörlüğe yalnızca başlık satırını CSV dosyası olarak verir", async () => {
+    const cevap = sablonCevabi({ kullaniciId: "k-1", rol: "direktor" });
 
     expect(cevap.status).toBe(200);
     expect(cevap.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
@@ -163,7 +169,10 @@ describe("sablonCevabi", () => {
   });
 
   it("indirilen şablon doldurulup yüklenebilir", async () => {
-    const sablon = await sablonCevabi({ rol: "program_ekibi" }).text();
+    const sablon = await sablonCevabi({
+      kullaniciId: "k-1",
+      rol: "direktor",
+    }).text();
     const sonuc = await csvDosyasiniIsle(
       csvDosyasi(`${sablon}${ID(1)},2026-12-05,Online`),
     );
@@ -172,8 +181,8 @@ describe("sablonCevabi", () => {
     );
   });
 
-  it("Direktörlük 403, oturumsuz istek 401 alır", () => {
-    expect(sablonCevabi({ rol: "direktorluk" }).status).toBe(403);
+  it("rolü olmayan hesap 403, oturumsuz istek 401 alır", () => {
+    expect(sablonCevabi({ kullaniciId: "k-1", rol: null }).status).toBe(403);
     expect(sablonCevabi(null).status).toBe(401);
   });
 });

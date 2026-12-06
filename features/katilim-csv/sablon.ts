@@ -1,6 +1,8 @@
 import { csvSablonu } from "@/lib/csv";
 
-import { csvYuklemeErisimi, type Oturum } from "./erisim";
+import type { Oturum } from "@/lib/yetki";
+
+import { csvYuklemeErisimi } from "./erisim";
 import { katilimCsvSemasi } from "./sema";
 
 export const SABLON_DOSYA_ADI = "katilim-sablonu.csv";

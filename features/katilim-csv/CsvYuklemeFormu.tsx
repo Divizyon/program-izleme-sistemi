@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { csvYukle } from "./actions";
 import { HataRaporu } from "./HataRaporu";
-import type { YuklemeSonucu } from "./yukleme";
+import type { CsvYuklemeSonucu } from "./kaydetme";
 
 export function CsvYuklemeFormu() {
   const [sonuc, gonder, gonderiliyor] = useActionState(csvYukle, null);
@@ -36,7 +36,7 @@ export function CsvYuklemeFormu() {
   );
 }
 
-function Sonuc({ sonuc }: { sonuc: YuklemeSonucu }) {
+function Sonuc({ sonuc }: { sonuc: CsvYuklemeSonucu }) {
   switch (sonuc.durum) {
     case "yetkisiz":
       return (
@@ -61,13 +61,22 @@ function Sonuc({ sonuc }: { sonuc: YuklemeSonucu }) {
           <HataRaporu hatalar={sonuc.hatalar} />
         </section>
       );
-    case "tamamlandi":
+    case "kayit_hatasi":
+      return (
+        <section className="flex flex-col gap-3">
+          <p role="alert" className="text-body-md text-destructive">
+            {sonuc.mesaj}
+          </p>
+          <HataRaporu hatalar={sonuc.hatalar} />
+        </section>
+      );
+    case "kaydedildi":
       return (
         <section className="flex flex-col gap-3">
           <h2 className="text-heading-md">Yükleme sonucu</h2>
           <p className="text-body-md">
             <span className="text-success">
-              {sonuc.gecerliSatirlar.length} satır geçerli
+              {sonuc.kaydedilenSayisi} satır kaydedildi
             </span>
             {sonuc.reddedilenSatirSayisi > 0 && (
               <>
