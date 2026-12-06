@@ -1,4 +1,10 @@
 import type { Gun } from "@/lib/devam";
+import {
+  planDurumu,
+  planDurumuEtiketi,
+  type PlanDurumu,
+  type PlanKarti,
+} from "@/lib/plan-durumu";
 import { formatTarih } from "@/lib/tarih";
 
 // Ekip listesi ve aktif sprintleri · T-46.1 (US-46)
@@ -11,7 +17,9 @@ import { formatTarih } from "@/lib/tarih";
 //            değişirse yalnızca orası değişir.
 //   Aktif sprint: ekibin işi olan sprintlerden bugünü kapsayanı. Yoksa
 //            "Aktif sprint yok".
-//   İlerleme: T-47.1'in Geride / Planında değeri. #57 birleşene kadar "—".
+//   İlerleme: T-47.1'in Geride / Planında değeri (lib/plan-durumu.ts), ekibin
+//            aktif sprintindeki kartlara göre. Karar verilemiyorsa ya da aktif
+//            sprint yoksa "—" ("Veri eksik" gibi durumlar T-48.1'de).
 
 /** Program (şimdilik dönem, ortak.iterations). */
 export interface Program {
@@ -45,13 +53,22 @@ export interface EkipSprinti {
   sprintId: number;
 }
 
+/** Bir ekibin bir sprintteki kartı (izleme.tasks); plan durumu bunlardan hesaplanır. */
+export interface EkipKarti extends PlanKarti {
+  ekip: string;
+  sprintId: number;
+}
+
 export interface EkipListesiGirdisi {
   programlar: readonly Program[];
   ekipler: readonly Ekip[];
   sprintler: readonly Sprint[];
   ekipSprintleri: readonly EkipSprinti[];
+  kartlar: readonly EkipKarti[];
   /** Bugün (Türkiye saati), "YYYY-AA-GG". */
   bugun: Gun;
+  /** Şu an; gecikme hesabı için (lib/gecikme.ts). */
+  simdi: Date | string;
 }
 
 export interface EkipSatiri {
@@ -63,7 +80,9 @@ export interface EkipSatiri {
   sprintMetni: string;
   /** Ekranda: "12 Aralık 2026" ya da "—". */
   bitisMetni: string;
-  /** Ekranda: Geride / Planında; T-47.1 bağlanana kadar "—". */
+  /** Geride / Planında; karar verilemiyorsa ya da aktif sprint yoksa null. */
+  ilerleme: PlanDurumu | null;
+  /** Ekranda: "Geride", "Planında" ya da "—". */
   ilerlemeMetni: string;
 }
 
@@ -128,13 +147,22 @@ export function ekipListesi(
   return [...tekil.values()]
     .map((ekip) => {
       const sprint = aktifSprint(girdi, programId, ekip.anahtar);
+      const ilerleme = sprint
+        ? planDurumu(
+            girdi.kartlar.filter(
+              (k) => k.ekip === ekip.anahtar && k.sprintId === sprint.id,
+            ),
+            girdi.simdi,
+          )
+        : null;
       return {
         anahtar: ekip.anahtar,
         ad: ekip.ad,
         aktifSprint: sprint ? { ad: sprint.ad, bitis: sprint.bitis } : null,
         sprintMetni: sprint?.ad ?? AKTIF_SPRINT_YOK,
         bitisMetni: sprint ? formatTarih(`${sprint.bitis}T12:00:00Z`) : BOS,
-        ilerlemeMetni: BOS,
+        ilerleme,
+        ilerlemeMetni: planDurumuEtiketi(ilerleme)?.metin ?? BOS,
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
