@@ -109,6 +109,15 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program",
   },
+  // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
+  // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
+  // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
+  eslesmeyen_kayitlar: {
+    story: "US-17",
+    ad: "Eşleşmeyen kayıtlar",
+    veri: "toplu",
+    adres: "/eslesmeyen-kayitlar",
+  },
 } as const satisfies Record<string, EkranTanimi>;
 
 export type Ekran = keyof typeof EKRANLAR;
