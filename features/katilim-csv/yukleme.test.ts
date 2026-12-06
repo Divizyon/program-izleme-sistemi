@@ -21,7 +21,7 @@ describe("katilimCsvSemasi", () => {
   ])("'%s' durumu '%s' koduna çevrilir", (etiket, kod) => {
     const sonuc = katilimCsvSemasi.safeParse({
       katilimci_id: ID(1),
-      program_gunu: "2026-12-05",
+      etkinlik_id: "1",
       durum: etiket,
     });
     expect(sonuc.success && sonuc.data.durum).toBe(kod);
@@ -31,7 +31,7 @@ describe("katilimCsvSemasi", () => {
     for (const durum of ["katildi", "KATILDI", "Geldi", "online", "ONLINE"]) {
       const sonuc = katilimCsvSemasi.safeParse({
         katilimci_id: ID(1),
-        program_gunu: "2026-12-05",
+        etkinlik_id: "1",
         durum,
       });
       expect(sonuc.success).toBe(false);
@@ -42,7 +42,7 @@ describe("katilimCsvSemasi", () => {
     for (const durum of ["attended", "absent", "excused"]) {
       const sonuc = katilimCsvSemasi.safeParse({
         katilimci_id: ID(1),
-        program_gunu: "2026-12-05",
+        etkinlik_id: "1",
         durum,
       });
       expect(sonuc.success).toBe(false);
@@ -54,11 +54,11 @@ describe("csvDosyasiniIsle", () => {
   it("10 satırlık dosyada 2 satır hatalıysa 8 satır geçerli, rapor 2 satırı gösterir", async () => {
     const satirlar = Array.from(
       { length: 10 },
-      (_, i) => `${ID(i + 1)},2026-12-05,Katıldı`,
+      (_, i) => `${ID(i + 1)},1,Katıldı`,
     );
-    satirlar[3] = `${ID(4)},2026-02-30,Katıldı`; // dosyada 5. satır
-    satirlar[7] = `${ID(8)},2026-12-05,Geldi`; // dosyada 9. satır
-    const icerik = ["katilimci_id,program_gunu,durum", ...satirlar].join("\n");
+    satirlar[3] = `${ID(4)},0,Katıldı`; // dosyada 5. satır
+    satirlar[7] = `${ID(8)},1,Geldi`; // dosyada 9. satır
+    const icerik = ["katilimci_id,etkinlik_id,durum", ...satirlar].join("\n");
 
     const sonuc = await csvDosyasiniIsle(csvDosyasi(icerik));
 
@@ -69,9 +69,9 @@ describe("csvDosyasiniIsle", () => {
     expect(sonuc.hatalar).toEqual([
       {
         satir: 5,
-        alan: "program_gunu",
-        kod: "E03",
-        mesaj: "Takvimde olmayan tarih",
+        alan: "etkinlik_id",
+        kod: "E02",
+        mesaj: "Alanın biçimi hatalı",
       },
       { satir: 9, alan: "durum", kod: "E04", mesaj: "İzin verilmeyen değer" },
     ]);
@@ -79,16 +79,14 @@ describe("csvDosyasiniIsle", () => {
 
   it("geçerli satırda durum veritabanı koduyla döner", async () => {
     const sonuc = await csvDosyasiniIsle(
-      csvDosyasi(
-        `katilimci_id;program_gunu;durum\n${ID(1)};2026-12-05;Mazeretli`,
-      ),
+      csvDosyasi(`katilimci_id;etkinlik_id;durum\n${ID(1)};12;Mazeretli`),
     );
     expect(sonuc.durum === "tamamlandi" && sonuc.gecerliSatirlar).toEqual([
       {
         satir: 2,
         veri: {
           katilimci_id: ID(1),
-          program_gunu: "2026-12-05",
+          etkinlik_id: 12,
           durum: "excused",
         },
       },
@@ -104,7 +102,7 @@ describe("csvDosyasiniIsle", () => {
       hatalar: [
         {
           satir: 1,
-          alan: "program_gunu",
+          alan: "etkinlik_id",
           kod: "E07",
           mesaj: "Başlıkta zorunlu sütun eksik",
         },
@@ -133,7 +131,7 @@ describe("csvDosyasiniIsle", () => {
 
   it("büyük harfli .CSV uzantısı kabul edilir", async () => {
     const sonuc = await csvDosyasiniIsle(
-      csvDosyasi("katilimci_id,program_gunu,durum\n", "KATILIM.CSV"),
+      csvDosyasi("katilimci_id,etkinlik_id,durum\n", "KATILIM.CSV"),
     );
     expect(sonuc.durum).toBe("tamamlandi");
   });
@@ -165,7 +163,7 @@ describe("sablonCevabi", () => {
       `attachment; filename="${SABLON_DOSYA_ADI}"`,
     );
     expect(cevap.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(await cevap.text()).toBe("katilimci_id,program_gunu,durum\r\n");
+    expect(await cevap.text()).toBe("katilimci_id,etkinlik_id,durum\r\n");
   });
 
   it("indirilen şablon doldurulup yüklenebilir", async () => {
@@ -174,7 +172,7 @@ describe("sablonCevabi", () => {
       rol: "direktor",
     }).text();
     const sonuc = await csvDosyasiniIsle(
-      csvDosyasi(`${sablon}${ID(1)},2026-12-05,Online`),
+      csvDosyasi(`${sablon}${ID(1)},1,Online`),
     );
     expect(sonuc.durum === "tamamlandi" && sonuc.gecerliSatirlar).toHaveLength(
       1,

@@ -25,6 +25,9 @@ export const HATA_KODLARI = {
   E09: "Görev kimliği eksik",
   E10: "Görev adı eksik",
   E11: "Aynı katılımcı ve gün dosyada birden fazla",
+  E12: "Katılımcı bulunamadı",
+  E13: "Etkinlik bulunamadı",
+  E14: "Etkinlik türü katılıma uygun değil",
 } as const;
 
 export type HataKodu = keyof typeof HATA_KODLARI;
@@ -74,6 +77,20 @@ export function zorunluMetin(eksikKodu: HataKodu = "E01") {
   return z.preprocess(
     bosuEksikSay,
     z.string({ error: eksikYaDa("E02", eksikKodu) }),
+  );
+}
+
+/**
+ * Pozitif tam sayı kimlik (ör. ortak.events.id). Sayıya çevrilir.
+ * Eksikse E01, pozitif tam sayı değilse E02.
+ */
+export function tamSayiKimlik() {
+  return z.preprocess(
+    bosuEksikSay,
+    z
+      .string({ error: eksikYaDa("E02") })
+      .regex(/^[1-9]\d{0,14}$/, { error: "E02" })
+      .transform(Number),
   );
 }
 
