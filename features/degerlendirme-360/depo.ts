@@ -1,0 +1,148 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Json } from "@/lib/database.types";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { servisIstemcisi } from "@/lib/supabase/servis";
+import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+
+import type { Izinler, Kisi, OkumaBagimliliklari } from "./okuma";
+
+/** Bir istekte sorulan kimlik sayısı; 36 karakterlik UUID'lerle URL kısa kalır. */
+const PARCA = 100;
+
+/** import_log ve unmatched_records'ta 360°'ın kaynak adı (ortak.apps kimliği). */
+const KAYNAK = "degerlendirme";
+
+/**
+ * Katalogdaki izin kaynakları (ortak.has_permission('izleme', kaynak, 'read')).
+ *
+ * GEÇİCİ / SORU: İzin kataloğunda 360° için kaynak yok (20261209180100'da yok,
+ * 20261209220000'de assessment% izinleri silindi). Adlar öneridir; katalog
+ * divizyon-veri'de eklenene kadar has_permission false döner ve ekran 403 verir.
+ */
+export const IZIN_KAYNAKLARI = {
+  sonuc: "degerlendirme_sonuc",
+  kisi: "degerlendirme_kisi_sonuc",
+  iliski: "degerlendirme_iliski",
+} as const;
+
+const SONUC_KOLONLARI =
+  "period_id, period_title, period_source, result_status, team_id, team_name, participant_id, competency_name, indicator, level_label, level_rank, source_updated_at";
+
+/**
+ * deg360 şeması database.types.ts'te yok (görünümler yalnızca service_role'e
+ * açık, tip üretimine girmiyor). Satırlar okuma.ts'te Zod ile doğrulandığı için
+ * şema burada tipsiz okunur.
+ */
+function deg360(): ReturnType<SupabaseClient["schema"]> {
+  return (servisIstemcisi() as unknown as SupabaseClient).schema("deg360");
+}
+
+async function hepsiniOku(
+  gorunum: string,
+  kolonlar: string,
+): Promise<unknown[]> {
+  const { data, error } = await deg360().from(gorunum).select(kolonlar);
+  if (error) throw new Error(`${gorunum} okunamadı: ${error.message}`);
+  return data ?? [];
+}
+
+/**
+ * 360° ekranının bağımlılıkları.
+ *
+ * - Görünümler, eşleşmeyen kayıt ve aktarım log'u service_role ile (yalnız
+ *   sunucuda; AGENTS.md). Okumadan önce okuma.ts rolü ve izni kontrol eder.
+ * - İzin ve kişi listesi kullanıcının oturumuyla: has_permission auth.uid()'e
+ *   bakar; ortak.users oturum açan herkese açık.
+ */
+export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
+  async oku() {
+    const [sonuclar, iliskiler, seviyeler] = await Promise.all([
+      hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
+      hepsiniOku(
+        "pizle_360_iliski_v1",
+        "period_id, period_source, rater_id, ratee_id, rater_type",
+      ),
+      hepsiniOku("pizle_360_seviye_v1", "period_id, level_label, level_rank"),
+    ]);
+    return { sonuclar, iliskiler, seviyeler };
+  },
+
+  async kisiler(kimlikler) {
+    const supabase = await sunucuIstemcisi();
+    const kisiler = new Map<string, Kisi>();
+    for (let i = 0; i < kimlikler.length; i += PARCA) {
+      const { data, error } = await supabase
+        .schema("ortak")
+        .from("users")
+        .select("id, name, surname, is_active")
+        .in("id", kimlikler.slice(i, i + PARCA));
+      if (error) throw new Error(`Kişiler okunamadı: ${error.message}`);
+      for (const u of data) {
+        kisiler.set(u.id, {
+          ad: `${u.name} ${u.surname}`.trim(),
+          aktif: u.is_active,
+        });
+      }
+    }
+    return kisiler;
+  },
+
+  async izinler(): Promise<Izinler> {
+    const supabase = await sunucuIstemcisi();
+    const sor = async (kaynak: string) => {
+      const { data, error } = await supabase
+        .schema("ortak")
+        .rpc("has_permission", {
+          p_app: "izleme",
+          p_resource: kaynak,
+          p_action: "read",
+        });
+      if (error) throw new Error(`İzin okunamadı: ${error.message}`);
+      return data === true;
+    };
+    const [sonucOkur, kisiOkur, iliskiOkur] = await Promise.all([
+      sor(IZIN_KAYNAKLARI.sonuc),
+      sor(IZIN_KAYNAKLARI.kisi),
+      sor(IZIN_KAYNAKLARI.iliski),
+    ]);
+    return { sonucOkur, kisiOkur, iliskiOkur };
+  },
+
+  async eslesmeyenleriYaz(kayitlar) {
+    const izleme = servisIstemcisi().schema("izleme");
+    // Fonksiyon kayıt başına çağrılır (tek satırlık upsert); eşleşmeyen kayıt
+    // sayısı küçük olduğu için sırayla gönderilir.
+    for (const k of kayitlar) {
+      const { error } = await izleme.rpc("record_unmatched", {
+        p_source: KAYNAK,
+        p_source_record_id: k.kaynakKayitKimligi,
+        p_field: k.alan,
+        p_reason: k.neden,
+      });
+      if (error)
+        throw new Error(`Eşleşmeyen kayıt yazılamadı: ${error.message}`);
+    }
+  },
+
+  async logYaz(log) {
+    const { error } = await servisIstemcisi()
+      .schema("izleme")
+      .from("import_log")
+      .insert({
+        source: KAYNAK,
+        mode: "scheduled",
+        started_at: log.baslangic.toISOString(),
+        finished_at: log.bitis.toISOString(),
+        result: log.sonuc,
+        processed: log.islenen,
+        rejected: log.reddedilen,
+        errors: log.hatalar as unknown as NonNullable<Json>,
+      });
+    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
+  },
+
+  erisimDeposu: erisimKaydiDeposu,
+};

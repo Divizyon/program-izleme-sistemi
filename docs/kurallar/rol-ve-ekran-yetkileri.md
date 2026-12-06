@@ -56,6 +56,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | CSV ile toplu katılım yükleme            | US-1  | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46 | Toplu    |      ✓      |    ✗     |
 | Eşleşmeyen kayıtlar                      | US-17 | Toplu    |      ✓      |    ✗     |
+| 360° değerlendirme sonuçları             | US-3  | Bireysel |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
 
@@ -92,6 +93,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | CSV ile toplu katılım yükleme | `/katilim/csv-yukleme`          |
 | Ekip listesi                  | `/program`                      |
 | Eşleşmeyen kayıtlar           | `/eslesmeyen-kayitlar`          |
+| 360° değerlendirme sonuçları  | `/degerlendirme`                |
 
 ## Tamamlanma koşulları ve testler
 

@@ -118,6 +118,15 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/eslesmeyen-kayitlar",
   },
+  // 360° sonuçları pizle_360_* görünümlerinden okunur (T-3.3). Kişi düzeyi
+  // seviyeler ve kimin kimi değerlendirdiği gösterildiği için bireysel; kişi
+  // düzeyi veri ayrıca kisiselVeriyiGorebilir ve izinle süzülür.
+  degerlendirme_360: {
+    story: "US-3",
+    ad: "360° değerlendirme sonuçları",
+    veri: "bireysel",
+    adres: "/degerlendirme",
+  },
 } as const satisfies Record<string, EkranTanimi>;
 
 export type Ekran = keyof typeof EKRANLAR;
