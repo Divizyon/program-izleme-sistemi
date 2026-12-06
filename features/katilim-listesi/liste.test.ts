@@ -31,7 +31,7 @@ const kisi = (
 const kayit = (
   katilimciId: string | null,
   gun: string,
-  durum: DevamKaydi["durum"] = "katildi",
+  durum: DevamKaydi["durum"] = "attended",
 ): DevamKaydi => ({ katilimciId, gun, durum });
 
 function girdi(
@@ -76,7 +76,7 @@ describe("katılımcı devam listesi (T-21.1)", () => {
       girdi(
         [kisi("a", "Ayşe Kaya", "Ekip 1")],
         [
-          kayit("a", "2026-12-01", "katilmadi"),
+          kayit("a", "2026-12-01", "absent"),
           kayit("a", "2026-12-03"),
           kayit("a", "2026-12-05"), // bugünden sonra
         ],
