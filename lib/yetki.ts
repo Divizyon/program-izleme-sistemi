@@ -102,13 +102,13 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/csv-yukleme",
   },
-  // Kayıt özeti kaynaktaki kişi adını içerebildiği için bireysel. Kayıt bir
-  // katılımcıya bağlanamadığı için (eşleşmemiş) erişim kaydı yazılamıyor;
-  // PO'ya soruldu (T-17.2).
+  // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
+  // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
+  // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
   eslesmeyen_kayitlar: {
     story: "US-17",
     ad: "Eşleşmeyen kayıtlar",
-    veri: "bireysel",
+    veri: "toplu",
     adres: "/eslesmeyen-kayitlar",
   },
 } as const satisfies Record<string, EkranTanimi>;

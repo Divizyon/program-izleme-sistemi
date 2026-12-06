@@ -10,7 +10,6 @@ const KAYIT: EslesmeyenKayit = {
   id: 1,
   kaynak: "gunluk",
   kaynakKaydi: "r-1",
-  ozet: "Özet",
   alan: "participant",
   neden: "no_match",
   ilkGorulme: "2026-12-01T07:30:00Z",

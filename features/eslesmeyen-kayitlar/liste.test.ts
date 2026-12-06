@@ -12,7 +12,6 @@ const satir = (ek: Partial<GorunumSatiri> = {}): GorunumSatiri => ({
   id: 1,
   source: "gunluk",
   source_record_id: "u-7:2026-12-01",
-  summary: "Ayşe Kaya · 1 Aralık",
   field: "participant",
   reason: "no_match",
   status: "unmatched",
@@ -24,7 +23,6 @@ const kayit = (ek: Partial<EslesmeyenKayit>): EslesmeyenKayit => ({
   id: 1,
   kaynak: "gunluk",
   kaynakKaydi: "r-1",
-  ozet: "Özet",
   alan: "participant",
   neden: "no_match",
   ilkGorulme: "2026-12-01T07:30:00Z",
@@ -32,12 +30,20 @@ const kayit = (ek: Partial<EslesmeyenKayit>): EslesmeyenKayit => ({
 });
 
 describe("kayitOlustur", () => {
+  it("görünümde özet gelse bile kayda alınmıyor (kişisel veri)", () => {
+    const k = kayitOlustur({
+      ...satir(),
+      summary: "Ayşe Kaya",
+    } as GorunumSatiri);
+    expect(k).not.toHaveProperty("ozet");
+    expect(JSON.stringify(k)).not.toContain("Ayşe");
+  });
+
   it("görünüm satırını kayda çeviriyor", () => {
     expect(kayitOlustur(satir())).toEqual({
       id: 1,
       kaynak: "gunluk",
       kaynakKaydi: "u-7:2026-12-01",
-      ozet: "Ayşe Kaya · 1 Aralık",
       alan: "participant",
       neden: "no_match",
       ilkGorulme: "2026-12-01T07:30:00Z",
@@ -92,17 +98,17 @@ describe("eslesmeyenListesi (T-17.2)", () => {
       neden: "multiple_candidates",
       ilkGorulme: "2026-12-03T09:00:00Z",
     }),
-    kayit({ id: 3, kaynak: "gunluk", alan: "team", ozet: null }),
+    kayit({ id: 3, kaynak: "gunluk", alan: "team", kaynakKaydi: "r-3" }),
   ];
 
-  it("her satırda kaynak, özet, alan, neden ve Türkiye saatiyle ilk görülme var", () => {
+  it("her satırda kaynak, kaynak kaydı, alan, neden ve Türkiye saatiyle ilk görülme var", () => {
     expect(
       eslesmeyenListesi(kayitlar, { kaynak: "clickup", alan: null }),
     ).toEqual([
       {
         id: 2,
         kaynak: "ClickUp",
-        ozet: "Özet",
+        kaynakKaydi: "r-1",
         alan: "Sprint",
         neden: "Birden fazla aday",
         ilkGorulme: "03.12.2026 12:00",
@@ -131,11 +137,12 @@ describe("eslesmeyenListesi (T-17.2)", () => {
     expect(satirlar.map((s) => s.id)).toEqual([2, 1, 3]);
   });
 
-  it("özeti olmayan kayıtta kaynak kaydının kimliği gösteriliyor", () => {
-    const [s] = eslesmeyenListesi([kayit({ id: 3, ozet: null })], {
+  it("satırda kayıt özeti yok, kaynak kaydının kimliği var", () => {
+    const [s] = eslesmeyenListesi([kayit({ kaynakKaydi: "u-7:2026-12-01" })], {
       kaynak: null,
       alan: null,
     });
-    expect(s?.ozet).toBe("Kayıt r-1");
+    expect(s).not.toHaveProperty("ozet");
+    expect(s?.kaynakKaydi).toBe("u-7:2026-12-01");
   });
 });

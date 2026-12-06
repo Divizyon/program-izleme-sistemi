@@ -8,6 +8,11 @@ import { formatTarihSaat } from "@/lib/tarih";
 //   - sonradan eşleşen kayıt (status = matched) görünmez,
 //   - kaynakta silinmiş ve son başarılı okumada görülmemiş kayıt görünmez.
 // Bu dosya görünümden gelen satırları ekran satırına çevirir ve süzer.
+//
+// Kayıt özeti (summary) gösterilmez ve okunmaz: kaynaktaki kişi adını
+// içerebilir, kişisel veri PO'nun açık onayı olmadan ekranda gösterilmez
+// (Selçuk, 6 Aralık). Satırda kaynak ve kaynak kaydının kimliği görünür.
+// Ekranda kişisel veri kalmadığı için erişim kaydı (Kural 5) uygulanmaz.
 
 /** Kaynak sistemler; anahtarlar unmatched_records.source kısıtıyla aynı. */
 export const KAYNAKLAR = {
@@ -39,7 +44,6 @@ export interface GorunumSatiri {
   id: number | null;
   source: string | null;
   source_record_id: string | null;
-  summary: string | null;
   field: string | null;
   reason: string | null;
   status: string | null;
@@ -50,7 +54,6 @@ export interface EslesmeyenKayit {
   id: number;
   kaynak: Kaynak;
   kaynakKaydi: string;
-  ozet: string | null;
   alan: Alan;
   neden: Neden;
   /** ISO zaman damgası. */
@@ -65,7 +68,8 @@ export interface Suzme {
 export interface ListeSatiri {
   id: number;
   kaynak: string;
-  ozet: string;
+  /** Kaynak sistemdeki kaydın kimliği. */
+  kaynakKaydi: string;
   alan: string;
   neden: string;
   /** Türkiye saatiyle: "06.12.2026 11:30". */
@@ -96,7 +100,6 @@ export function kayitOlustur(satir: GorunumSatiri): EslesmeyenKayit | null {
     id,
     kaynak: source,
     kaynakKaydi: source_record_id,
-    ozet: satir.summary,
     alan: field,
     neden: reason,
     ilkGorulme: first_seen_at,
@@ -142,7 +145,7 @@ export function eslesmeyenListesi(
     .map((k) => ({
       id: k.id,
       kaynak: KAYNAKLAR[k.kaynak],
-      ozet: k.ozet ?? `Kayıt ${k.kaynakKaydi}`,
+      kaynakKaydi: k.kaynakKaydi,
       alan: ALANLAR[k.alan],
       neden: NEDENLER[k.neden],
       ilkGorulme: formatTarihSaat(k.ilkGorulme),

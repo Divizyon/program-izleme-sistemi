@@ -15,6 +15,7 @@ const secimSinifi =
 /**
  * Eşleşmeyen kayıtlar ekranı (T-17.2, US-17). Yalnızca gösterir: eşleştirme,
  * onaylama ya da yok sayma düğmesi yoktur. Rol sunucuda kontrol edilir.
+ * Kayıt özeti gösterilmez (kişisel veri, PO onayı yok).
  */
 export async function EslesmeyenKayitlarEkrani({
   kaynak,
@@ -109,7 +110,7 @@ export async function EslesmeyenKayitlarEkrani({
                   Kaynak
                 </th>
                 <th scope="col" className="px-3 py-2">
-                  Kayıt özeti
+                  Kaynak kaydı
                 </th>
                 <th scope="col" className="px-3 py-2">
                   Alan
@@ -129,7 +130,7 @@ export async function EslesmeyenKayitlarEkrani({
                   className="border-b border-border hover:bg-muted"
                 >
                   <td className="px-3 py-2">{s.kaynak}</td>
-                  <td className="px-3 py-2">{s.ozet}</td>
+                  <td className="px-3 py-2 tabular-nums">{s.kaynakKaydi}</td>
                   <td className="px-3 py-2">{s.alan}</td>
                   <td className="px-3 py-2">{s.neden}</td>
                   <td className="px-3 py-2 tabular-nums">{s.ilkGorulme}</td>
