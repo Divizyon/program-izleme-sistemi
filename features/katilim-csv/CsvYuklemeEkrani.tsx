@@ -29,11 +29,11 @@ export async function CsvYuklemeEkrani() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-heading-lg">CSV ile katılım yükleme</h1>
         <p className="text-body-md text-muted-foreground">
-          Şablonu indirip katılımcı, program günü ve durum sütunlarını doldurun.
-          Durum Katıldı, Katılmadı, Mazeretli ya da Online olmalı. Program günü
-          2026-12-05, 05.12.2026 ya da 05/12/2026 biçiminde yazılabilir; noktalı
-          ve eğik çizgili tarihler gün.ay.yıl okunur. Hatalı satırlar atlanır ve
-          aşağıda listelenir.
+          Şablonu indirip katılımcı, etkinlik ve durum sütunlarını doldurun.
+          Etkinlik, etkinliğin numarasıdır; program günü etkinlikten alınır.
+          Durum Katıldı, Katılmadı, Mazeretli ya da Online olmalı. Aynı kişi ve
+          etkinlik dosyada birden fazla varsa son satır kaydedilir. Hatalı
+          satırlar atlanır ve aşağıda listelenir.
         </p>
       </header>
 

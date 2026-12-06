@@ -1,8 +1,10 @@
 import type { CsvSatirHatasi } from "@/lib/csv";
-import { HATA_KODLARI } from "@/lib/dogrulama";
+import { istanbulGunu } from "@/lib/devam";
+import { HATA_KODLARI, type HataKodu } from "@/lib/dogrulama";
 
 import {
   KATILIM_CSV_SEMA_SURUMU,
+  KATILIM_ETKINLIK_TURLERI,
   type KatilimCsvSatiri,
   type KatilimDurumKodu,
 } from "./sema";
@@ -12,11 +14,17 @@ import type { YuklemeSonucu } from "./yukleme";
 // bilmez: satırları izleme.attendance kaydına çevirir ve depoya verir. Gerçek
 // depo katilim-deposu.ts'te (kullanıcının oturumuyla Supabase); testler sahte
 // depo kullanır.
+//
+// Katılım etkinlik bazındadır (PO, Sıla Ergezen, 6 Aralık 12:45): tekil
+// anahtar katılımcı + etkinlik. Aynı kişinin aynı gündeki farklı etkinlikleri
+// ayrı kayıttır.
 
 /** izleme.attendance'a yazılacak bir kayıt. Alan adları tablodaki gibi. */
 export type KatilimKaydi = {
   participant_id: string;
-  /** YYYY-AA-GG takvim günü. */
+  /** ortak.events.id */
+  event_id: number;
+  /** Etkinliğin günü, Europe/Istanbul'a göre (YYYY-AA-GG). */
   program_day: string;
   status: KatilimDurumKodu;
   entry_method: "csv";
@@ -29,32 +37,49 @@ export type KatilimKaydi = {
   is_active: true;
 };
 
+/** Depodan okunan etkinlik: türü ve başlangıç anı. */
+export type Etkinlik = { tur: string; baslangic: string };
+
 /**
- * Katılım kayıtlarını saklayan yer. Uygulama aynı katılımcı ve gün için
- * kayıt varsa günceller, yoksa ekler (participant_id + program_day tekildir).
+ * Katılım kayıtlarını saklayan yer. Uygulama aynı katılımcı ve etkinlik için
+ * kayıt varsa günceller, yoksa ekler (participant_id + event_id tekildir).
  * Kayıtlar tek seferde yazılır: hata olursa hiçbiri yazılmamış olmalı ve
- * fonksiyon hata fırlatmalı.
+ * fonksiyon hata fırlatmalı. Okuma fonksiyonları okuyamazsa hata fırlatır.
  */
 export interface KatilimDeposu {
   kaydet(kayitlar: readonly KatilimKaydi[]): Promise<void>;
-  /**
-   * Verilen kimliklerden ortak.users'ta bulunanları döner. Okunamazsa
-   * hata fırlatır.
-   */
+  /** Verilen kimliklerden ortak.users'ta bulunanlar. */
   bulunanKatilimcilar(
     kimlikler: readonly string[],
   ): Promise<ReadonlySet<string>>;
+  /** Verilen kimliklerden ortak.events'te bulunanlar, kimliğe göre. */
+  bulunanEtkinlikler(
+    kimlikler: readonly number[],
+  ): Promise<ReadonlyMap<number, Etkinlik>>;
 }
 
 export type GecerliSatir = { satir: number; veri: KatilimCsvSatiri };
+
+/**
+ * Dosyada aynı katılımcı ve etkinlik birden çok satırdaysa ve durumları
+ * farklıysa verilen uyarı. Son satır kaydedilir, öncekiler yok sayılır.
+ */
+export type CsvSatirUyarisi = {
+  /** Kaydedilen (son) satır. */
+  satir: number;
+  /** Aynı katılımcı ve etkinliğin bütün satırları, sıralı. */
+  satirlar: number[];
+  mesaj: string;
+};
 
 export type KaydetmeSonucu =
   | {
       durum: "kaydedildi";
       kaydedilenSayisi: number;
-      /** Kaydetmeden önce reddedilen satırlar (tekrar eden kayıt, bulunamayan katılımcı). */
+      /** Kaydetmeden önce reddedilen satırlar (E12, E13, E14). */
       reddedilenSatirSayisi: number;
       hatalar: CsvSatirHatasi[];
+      uyarilar: CsvSatirUyarisi[];
     }
   | {
       /** Depo okuyamadı ya da yazamadı; hiçbir satır kaydedilmedi. */
@@ -66,46 +91,60 @@ export const KAYIT_HATASI_MESAJI =
   "Kayıtlar kaydedilemedi; hiçbir satır kaydedilmedi. Lütfen tekrar deneyin.";
 
 const anahtar = (veri: KatilimCsvSatiri) =>
-  `${veri.katilimci_id}|${veri.program_gunu}`;
+  `${veri.katilimci_id}|${veri.etkinlik_id}`;
+
+/** [3, 7] → "3. ve 7.", [3, 5, 7] → "3., 5. ve 7." */
+function satirListesi(satirlar: readonly number[]): string {
+  const yazi = satirlar.map((s) => `${s}.`);
+  return yazi.length === 1
+    ? yazi[0]
+    : `${yazi.slice(0, -1).join(", ")} ve ${yazi.at(-1)}`;
+}
 
 /**
- * Aynı katılımcı ve gün dosyada birden çok satırda varsa o satırların hepsi
- * E11 ile reddedilir; hangisinin doğru olduğu tahmin edilmez.
+ * Aynı katılımcı ve etkinlik dosyada birden çok satırdaysa son satır kalır
+ * (PO kararı). Durumlar farklıysa uyarı verilir; hepsi aynıysa kayıt bir kez
+ * yazılır ve uyarı verilmez. Kalan satırlar satır sırasıyla döner.
  */
-export function tekrarlariAyir(satirlar: readonly GecerliSatir[]): {
+export function tekrarlariBirlestir(satirlar: readonly GecerliSatir[]): {
   tekil: GecerliSatir[];
-  hatalar: CsvSatirHatasi[];
+  uyarilar: CsvSatirUyarisi[];
 } {
-  const sayac = new Map<string, number>();
-  for (const { veri } of satirlar) {
-    sayac.set(anahtar(veri), (sayac.get(anahtar(veri)) ?? 0) + 1);
+  const gruplar = new Map<string, GecerliSatir[]>();
+  for (const s of satirlar) {
+    const grup = gruplar.get(anahtar(s.veri));
+    if (grup) grup.push(s);
+    else gruplar.set(anahtar(s.veri), [s]);
   }
 
   const tekil: GecerliSatir[] = [];
-  const hatalar: CsvSatirHatasi[] = [];
-  for (const s of satirlar) {
-    if (sayac.get(anahtar(s.veri)) === 1) {
-      tekil.push(s);
-    } else {
-      hatalar.push({
-        satir: s.satir,
-        alan: "",
-        kod: "E11",
-        mesaj: HATA_KODLARI.E11,
+  const uyarilar: CsvSatirUyarisi[] = [];
+  for (const grup of gruplar.values()) {
+    const son = grup.at(-1)!;
+    tekil.push(son);
+    if (grup.some((s) => s.veri.durum !== son.veri.durum)) {
+      const numaralar = grup.map((s) => s.satir);
+      uyarilar.push({
+        satir: son.satir,
+        satirlar: numaralar,
+        mesaj: `${satirListesi(numaralar)} satırda aynı katılımcı ve etkinlik var; ${son.satir}. satır kaydedildi.`,
       });
     }
   }
-  return { tekil, hatalar };
+  tekil.sort((a, b) => a.satir - b.satir);
+  uyarilar.sort((a, b) => a.satir - b.satir);
+  return { tekil, uyarilar };
 }
 
 /** Doğrulanmış CSV satırını izleme.attendance kaydına çevirir. */
 export function kayitaCevir(
   veri: KatilimCsvSatiri,
-  baglam: { kullaniciId: string; zaman: Date },
+  baglam: { etkinlik: Etkinlik; kullaniciId: string; zaman: Date },
 ): KatilimKaydi {
   return {
     participant_id: veri.katilimci_id,
-    program_day: veri.program_gunu,
+    event_id: veri.etkinlik_id,
+    program_day: istanbulGunu(new Date(baglam.etkinlik.baslangic)),
     status: veri.durum,
     entry_method: "csv",
     schema_version: KATILIM_CSV_SEMA_SURUMU,
@@ -115,35 +154,46 @@ export function kayitaCevir(
   };
 }
 
-/**
- * Katılımcısı ortak.users'ta olmayan satırları E12 ile ayırır. Biçimi doğru
- * ama var olmayan bir kimlik sessizce kaydedilmesin diye (TL kararı, 6 Aralık).
- */
-export function bulunamayanlariAyir(
-  satirlar: readonly GecerliSatir[],
-  bulunanlar: ReadonlySet<string>,
-): { bulunan: GecerliSatir[]; hatalar: CsvSatirHatasi[] } {
-  const bulunan: GecerliSatir[] = [];
-  const hatalar: CsvSatirHatasi[] = [];
-  for (const s of satirlar) {
-    if (bulunanlar.has(s.veri.katilimci_id)) {
-      bulunan.push(s);
-    } else {
-      hatalar.push({
-        satir: s.satir,
-        alan: "katilimci_id",
-        kod: "E12",
-        mesaj: HATA_KODLARI.E12,
-      });
-    }
-  }
-  return { bulunan, hatalar };
+function hata(satir: number, alan: string, kod: HataKodu): CsvSatirHatasi {
+  return { satir, alan, kod, mesaj: HATA_KODLARI[kod] };
 }
 
 /**
- * Geçerli satırları kaydeder. Dosyada tekrar eden satırlar (E11) ve
- * katılımcısı bulunamayan satırlar (E12) reddedilir, kalanlar tek seferde
- * depoya yazılır. Kaydedilecek satır yoksa depoya yazılmaz.
+ * Satırların katılımcısını ve etkinliğini kontrol eder. Katılımcı
+ * ortak.users'ta yoksa E12 (TL kararı, 6 Aralık), etkinlik ortak.events'te
+ * yoksa E13, etkinliğin türü katılıma uygun değilse E14. Bir satır en fazla
+ * bir hata alır.
+ */
+export function satirlariKontrolEt(
+  satirlar: readonly GecerliSatir[],
+  katilimcilar: ReadonlySet<string>,
+  etkinlikler: ReadonlyMap<number, Etkinlik>,
+): {
+  gecenler: Array<GecerliSatir & { etkinlik: Etkinlik }>;
+  hatalar: CsvSatirHatasi[];
+} {
+  const gecenler: Array<GecerliSatir & { etkinlik: Etkinlik }> = [];
+  const hatalar: CsvSatirHatasi[] = [];
+  for (const s of satirlar) {
+    const etkinlik = etkinlikler.get(s.veri.etkinlik_id);
+    if (!katilimcilar.has(s.veri.katilimci_id)) {
+      hatalar.push(hata(s.satir, "katilimci_id", "E12"));
+    } else if (!etkinlik) {
+      hatalar.push(hata(s.satir, "etkinlik_id", "E13"));
+    } else if (!KATILIM_ETKINLIK_TURLERI.has(etkinlik.tur)) {
+      hatalar.push(hata(s.satir, "etkinlik_id", "E14"));
+    } else {
+      gecenler.push({ ...s, etkinlik });
+    }
+  }
+  return { gecenler, hatalar };
+}
+
+/**
+ * Geçerli satırları kaydeder. Dosyada tekrar eden katılımcı + etkinlik
+ * birleştirilir (son satır), katılımcısı ya da etkinliği uygun olmayan
+ * satırlar reddedilir, kalanlar tek seferde depoya yazılır. Kaydedilecek
+ * satır yoksa depoya yazılmaz.
  */
 export async function katilimlariKaydet(girdi: {
   gecerliSatirlar: readonly GecerliSatir[];
@@ -151,25 +201,33 @@ export async function katilimlariKaydet(girdi: {
   depo: KatilimDeposu;
   simdi?: () => Date;
 }): Promise<KaydetmeSonucu> {
-  const tekrar = tekrarlariAyir(girdi.gecerliSatirlar);
+  const { tekil, uyarilar } = tekrarlariBirlestir(girdi.gecerliSatirlar);
   const zaman = (girdi.simdi ?? (() => new Date()))();
 
-  let bulunan: GecerliSatir[] = [];
-  let bulunamayanHatalari: CsvSatirHatasi[] = [];
+  let kontrol: ReturnType<typeof satirlariKontrolEt> = {
+    gecenler: [],
+    hatalar: [],
+  };
   try {
-    if (tekrar.tekil.length > 0) {
-      const kimlikler = [
-        ...new Set(tekrar.tekil.map((s) => s.veri.katilimci_id)),
-      ];
-      ({ bulunan, hatalar: bulunamayanHatalari } = bulunamayanlariAyir(
-        tekrar.tekil,
-        await girdi.depo.bulunanKatilimcilar(kimlikler),
-      ));
+    if (tekil.length > 0) {
+      const [katilimcilar, etkinlikler] = await Promise.all([
+        girdi.depo.bulunanKatilimcilar([
+          ...new Set(tekil.map((s) => s.veri.katilimci_id)),
+        ]),
+        girdi.depo.bulunanEtkinlikler([
+          ...new Set(tekil.map((s) => s.veri.etkinlik_id)),
+        ]),
+      ]);
+      kontrol = satirlariKontrolEt(tekil, katilimcilar, etkinlikler);
     }
-    if (bulunan.length > 0) {
+    if (kontrol.gecenler.length > 0) {
       await girdi.depo.kaydet(
-        bulunan.map(({ veri }) =>
-          kayitaCevir(veri, { kullaniciId: girdi.kullaniciId, zaman }),
+        kontrol.gecenler.map(({ veri, etkinlik }) =>
+          kayitaCevir(veri, {
+            etkinlik,
+            kullaniciId: girdi.kullaniciId,
+            zaman,
+          }),
         ),
       );
     }
@@ -177,15 +235,12 @@ export async function katilimlariKaydet(girdi: {
     return { durum: "kayit_hatasi", mesaj: KAYIT_HATASI_MESAJI };
   }
 
-  const hatalar = [...tekrar.hatalar, ...bulunamayanHatalari].sort(
-    (a, b) => a.satir - b.satir,
-  );
-
   return {
     durum: "kaydedildi",
-    kaydedilenSayisi: bulunan.length,
-    reddedilenSatirSayisi: hatalar.length,
-    hatalar,
+    kaydedilenSayisi: kontrol.gecenler.length,
+    reddedilenSatirSayisi: kontrol.hatalar.length,
+    hatalar: kontrol.hatalar,
+    uyarilar,
   };
 }
 
@@ -195,10 +250,12 @@ export type CsvYuklemeSonucu =
   | {
       durum: "kaydedildi";
       kaydedilenSayisi: number;
-      /** Doğrulamada ve tekrar kontrolünde reddedilen satırlar. */
+      /** Doğrulamada ve kaydetmeden önceki kontrollerde reddedilen satırlar. */
       reddedilenSatirSayisi: number;
       /** Satır numarasına göre sıralı. */
       hatalar: CsvSatirHatasi[];
+      /** Dosyada tekrar eden katılımcı + etkinlik; satır sırasıyla. */
+      uyarilar: CsvSatirUyarisi[];
     }
   | {
       /** Depo yazamadı; hiçbir satır kaydedilmedi. Satır hataları yine gösterilir. */
@@ -210,7 +267,7 @@ export type CsvYuklemeSonucu =
 /**
  * Doğrulama sonucunu kaydeder. Dosya hatası ya da yetkisizlik olduğu gibi
  * döner; doğrulama tamamlandıysa geçerli satırlar kaydedilir ve doğrulama
- * hatalarıyla tekrar hataları birleştirilir.
+ * hatalarıyla kaydetme öncesi hatalar birleştirilir.
  */
 export async function yuklemeyiKaydet(
   sonuc: YuklemeSonucu,
@@ -237,5 +294,6 @@ export async function yuklemeyiKaydet(
     hatalar: [...sonuc.hatalar, ...kayit.hatalar].sort(
       (a, b) => a.satir - b.satir,
     ),
+    uyarilar: kayit.uyarilar,
   };
 }

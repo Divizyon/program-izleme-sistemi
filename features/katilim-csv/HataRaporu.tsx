@@ -1,5 +1,7 @@
 import type { CsvSatirHatasi } from "@/lib/csv";
 
+import type { CsvSatirUyarisi } from "./kaydetme";
+
 /** Reddedilen satırların raporu: satır no, alan, hata kodu ve açıklama. */
 export function HataRaporu({ hatalar }: { hatalar: CsvSatirHatasi[] }) {
   if (hatalar.length === 0) return null;
@@ -40,5 +42,21 @@ export function HataRaporu({ hatalar }: { hatalar: CsvSatirHatasi[] }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * Dosyada tekrar eden katılımcı + etkinlik uyarıları: son satır kaydedildi,
+ * öncekiler yok sayıldı.
+ */
+export function UyariRaporu({ uyarilar }: { uyarilar: CsvSatirUyarisi[] }) {
+  if (uyarilar.length === 0) return null;
+
+  return (
+    <ul className="flex flex-col gap-1 rounded-sm bg-warning-subtle px-3 py-2 text-body-md text-warning">
+      {uyarilar.map((u) => (
+        <li key={u.satir}>{u.mesaj}</li>
+      ))}
+    </ul>
   );
 }

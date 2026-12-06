@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { csvYukle } from "./actions";
-import { HataRaporu } from "./HataRaporu";
+import { HataRaporu, UyariRaporu } from "./HataRaporu";
 import type { CsvYuklemeSonucu } from "./kaydetme";
 
 export function CsvYuklemeFormu() {
@@ -86,7 +86,16 @@ function Sonuc({ sonuc }: { sonuc: CsvYuklemeSonucu }) {
                 </span>
               </>
             )}
+            {sonuc.uyarilar.length > 0 && (
+              <>
+                {" · "}
+                <span className="text-warning">
+                  {sonuc.uyarilar.length} uyarı
+                </span>
+              </>
+            )}
           </p>
+          <UyariRaporu uyarilar={sonuc.uyarilar} />
           <HataRaporu hatalar={sonuc.hatalar} />
         </section>
       );
