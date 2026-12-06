@@ -1,4 +1,4 @@
-import type { ErisimKaydiDeposu } from "@/lib/erisim-kaydi";
+import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   EKRANLAR,
   erisimDurumu,
@@ -40,7 +40,7 @@ export interface ListeErisimGirdisi {
   /** Adresteki ?ekip= değeri. */
   ekip: string | string[] | undefined;
   veriOku: () => Promise<ListeGirdisi | null>;
-  depo: ErisimKaydiDeposu;
+  depo: TopluErisimKaydiDeposu;
   simdi?: () => Date;
 }
 
@@ -49,7 +49,8 @@ export interface ListeErisimGirdisi {
  *
  * Kişisel veriye her erişim kayda geçer (PO kararı, 5 Aralık 2026): listede
  * görünen her katılımcı için bir satır yazılır (ekran `katilimci_listesi`).
- * Kayıt yazılamazsa liste gösterilmez (503); katılımcı detayıyla aynı kural.
+ * Satırların hepsi tek istekle yazılır (ya hepsi ya hiçbiri). Kayıt
+ * yazılamazsa liste gösterilmez (503); katılımcı detayıyla aynı kural.
  * Rolü olmayan veri okumaz, kayıt da yazılmaz.
  */
 export async function katilimciListesineEris({
@@ -71,15 +72,13 @@ export async function katilimciListesineEris({
   if (satirlar.length > 0) {
     const zaman = simdi();
     try {
-      await Promise.all(
-        satirlar.map((s) =>
-          depo.ekle({
-            kullaniciId: oturum.kullaniciId,
-            katilimciId: s.id,
-            ekran: "katilimci_listesi",
-            zaman,
-          }),
-        ),
+      await depo.ekleHepsi(
+        satirlar.map((s) => ({
+          kullaniciId: oturum.kullaniciId,
+          katilimciId: s.id,
+          ekran: "katilimci_listesi" as const,
+          zaman,
+        })),
       );
     } catch {
       return { durum: 503 };

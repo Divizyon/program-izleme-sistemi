@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ErisimKaydi, ErisimKaydiDeposu } from "@/lib/erisim-kaydi";
+import type { ErisimKaydi, TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 
 import {
   katilimciListesiErisimi,
@@ -28,16 +28,18 @@ const VERI: ListeGirdisi = {
 
 function sahteDepo() {
   const kayitlar: ErisimKaydi[] = [];
-  const depo: ErisimKaydiDeposu = {
-    async ekle(kayit) {
-      kayitlar.push(kayit);
+  let istek = 0;
+  const depo: TopluErisimKaydiDeposu = {
+    async ekleHepsi(yeni) {
+      istek++;
+      kayitlar.push(...yeni);
     },
   };
-  return { depo, kayitlar };
+  return { depo, kayitlar, istekSayisi: () => istek };
 }
 
-const bozukDepo: ErisimKaydiDeposu = {
-  async ekle() {
+const bozukDepo: TopluErisimKaydiDeposu = {
+  async ekleHepsi() {
     throw new Error("yazılamadı");
   },
 };
@@ -70,11 +72,12 @@ describe("katılımcı devam listesi erişimi (T-21.0 matrisi)", () => {
 });
 
 describe("katilimciListesineEris (T-21.1)", () => {
-  it("listede görünen her katılımcı için erişim kaydı yazılıyor", async () => {
-    const { depo, kayitlar } = sahteDepo();
+  it("listede görünen her katılımcı için erişim kaydı tek istekle yazılıyor", async () => {
+    const { depo, kayitlar, istekSayisi } = sahteDepo();
     const sonuc = await katilimciListesineEris(girdi({ depo }));
 
     expect(sonuc.durum).toBe(200);
+    expect(istekSayisi()).toBe(1);
     expect(kayitlar).toEqual([
       {
         kullaniciId: "kullanici-1",
@@ -131,7 +134,7 @@ describe("katilimciListesineEris (T-21.1)", () => {
   });
 
   it("veri yoksa boş liste dönüyor ve kayıt yazılmıyor", async () => {
-    const { depo, kayitlar } = sahteDepo();
+    const { depo, kayitlar, istekSayisi } = sahteDepo();
     const sonuc = await katilimciListesineEris(
       girdi({ depo, veriOku: async () => null }),
     );
@@ -144,5 +147,6 @@ describe("katilimciListesineEris (T-21.1)", () => {
       satirlar: [],
     });
     expect(kayitlar).toEqual([]);
+    expect(istekSayisi()).toBe(0);
   });
 });
