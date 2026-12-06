@@ -20,14 +20,20 @@ const KULLANICI = ID(999);
 const ZAMAN = new Date("2026-12-06T09:30:00.000Z");
 const simdi = () => ZAMAN;
 
-/** izleme.attendance gibi davranan sahte depo: participant_id + program_day tekil. */
-function sahteDepo(): KatilimDeposu & {
+/**
+ * izleme.attendance gibi davranan sahte depo: participant_id + program_day
+ * tekil. Verilen kimlikler dışındaki herkes ortak.users'ta var sayılır.
+ */
+function sahteDepo(bilinmeyenler: string[] = []): KatilimDeposu & {
   satirlar: Map<string, KatilimKaydi>;
   cagriSayisi: number;
 } {
   return {
     satirlar: new Map(),
     cagriSayisi: 0,
+    async bulunanKatilimcilar(kimlikler) {
+      return new Set(kimlikler.filter((k) => !bilinmeyenler.includes(k)));
+    },
     async kaydet(kayitlar) {
       this.cagriSayisi++;
       for (const k of kayitlar) {
@@ -60,6 +66,7 @@ describe("kayitaCevir", () => {
       schema_version: "1",
       entered_by: KULLANICI,
       source_updated_at: "2026-12-06T09:30:00.000Z",
+      is_active: true,
     });
   });
 });
@@ -161,6 +168,7 @@ describe("katilimlariKaydet", () => {
 
   it("depo hata verirse anlaşılır bir mesaj döner", async () => {
     const depo: KatilimDeposu = {
+      bulunanKatilimcilar: async (kimlikler) => new Set(kimlikler),
       async kaydet() {
         throw new Error("bağlantı koptu");
       },
@@ -248,6 +256,7 @@ describe("yuklemeyiKaydet", () => {
 
   it("depo hata verirse mesaj ve doğrulama hataları birlikte döner", async () => {
     const depo: KatilimDeposu = {
+      bulunanKatilimcilar: async (kimlikler) => new Set(kimlikler),
       async kaydet() {
         throw new Error("izin yok");
       },
@@ -266,5 +275,102 @@ describe("yuklemeyiKaydet", () => {
       mesaj: KAYIT_HATASI_MESAJI,
     });
     expect(sonuc.durum === "kayit_hatasi" && sonuc.hatalar).toHaveLength(1);
+  });
+});
+
+describe("katılımcı kontrolü (E12)", () => {
+  it("ortak.users'ta olmayan katılımcının satırı E12 alır, diğerleri kaydedilir", async () => {
+    const depo = sahteDepo([ID(2)]);
+    const sonuc = await katilimlariKaydet({
+      gecerliSatirlar: gecerliSatirlar(
+        [
+          BASLIK,
+          `${ID(1)},2026-12-05,Katıldı`,
+          `${ID(2)},2026-12-05,Katıldı`,
+          `${ID(3)},2026-12-05,Online`,
+        ].join("\n"),
+      ),
+      kullaniciId: KULLANICI,
+      depo,
+      simdi,
+    });
+
+    expect(sonuc).toEqual({
+      durum: "kaydedildi",
+      kaydedilenSayisi: 2,
+      reddedilenSatirSayisi: 1,
+      hatalar: [
+        {
+          satir: 3,
+          alan: "katilimci_id",
+          kod: "E12",
+          mesaj: "Katılımcı bulunamadı",
+        },
+      ],
+    });
+    expect([...depo.satirlar.keys()]).toEqual([
+      `${ID(1)}|2026-12-05`,
+      `${ID(3)}|2026-12-05`,
+    ]);
+  });
+
+  it("hiçbir katılımcı bulunamazsa depoya yazılmaz", async () => {
+    const depo = sahteDepo([ID(1)]);
+    const sonuc = await katilimlariKaydet({
+      gecerliSatirlar: gecerliSatirlar(
+        `${BASLIK}\n${ID(1)},2026-12-05,Katıldı`,
+      ),
+      kullaniciId: KULLANICI,
+      depo,
+      simdi,
+    });
+
+    expect(sonuc).toMatchObject({ durum: "kaydedildi", kaydedilenSayisi: 0 });
+    expect(depo.cagriSayisi).toBe(0);
+  });
+
+  it("katılımcılar okunamazsa hiçbir satır kaydedilmez", async () => {
+    const depo = sahteDepo();
+    depo.bulunanKatilimcilar = async () => {
+      throw new Error("okunamadı");
+    };
+    const sonuc = await katilimlariKaydet({
+      gecerliSatirlar: gecerliSatirlar(
+        `${BASLIK}\n${ID(1)},2026-12-05,Katıldı`,
+      ),
+      kullaniciId: KULLANICI,
+      depo,
+      simdi,
+    });
+
+    expect(sonuc).toEqual({
+      durum: "kayit_hatasi",
+      mesaj: KAYIT_HATASI_MESAJI,
+    });
+    expect(depo.cagriSayisi).toBe(0);
+  });
+
+  it("pasif kayıt yeniden yüklenince aktif olarak yazılır", async () => {
+    const depo = sahteDepo();
+    depo.satirlar.set(`${ID(1)}|2026-12-05`, {
+      ...kayitaCevir(
+        { katilimci_id: ID(1), program_gunu: "2026-12-05", durum: "absent" },
+        { kullaniciId: KULLANICI, zaman: ZAMAN },
+      ),
+      is_active: false as unknown as true,
+    });
+    await katilimlariKaydet({
+      gecerliSatirlar: gecerliSatirlar(
+        `${BASLIK}\n${ID(1)},2026-12-05,Katıldı`,
+      ),
+      kullaniciId: KULLANICI,
+      depo,
+      simdi,
+    });
+
+    expect(depo.satirlar.get(`${ID(1)}|2026-12-05`)).toMatchObject({
+      status: "attended",
+      is_active: true,
+    });
   });
 });

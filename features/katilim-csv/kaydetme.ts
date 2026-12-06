@@ -25,6 +25,8 @@ export type KatilimKaydi = {
   entered_by: string;
   /** ISO 8601 zaman. */
   source_updated_at: string;
+  /** Yükleme kaydın güncel halidir; pasif kayıt yeniden yüklenince aktifleşir. */
+  is_active: true;
 };
 
 /**
@@ -35,6 +37,13 @@ export type KatilimKaydi = {
  */
 export interface KatilimDeposu {
   kaydet(kayitlar: readonly KatilimKaydi[]): Promise<void>;
+  /**
+   * Verilen kimliklerden ortak.users'ta bulunanları döner. Okunamazsa
+   * hata fırlatır.
+   */
+  bulunanKatilimcilar(
+    kimlikler: readonly string[],
+  ): Promise<ReadonlySet<string>>;
 }
 
 export type GecerliSatir = { satir: number; veri: KatilimCsvSatiri };
@@ -43,12 +52,12 @@ export type KaydetmeSonucu =
   | {
       durum: "kaydedildi";
       kaydedilenSayisi: number;
-      /** Kaydetmeden önce reddedilen satırlar (dosyada tekrar eden kayıt). */
+      /** Kaydetmeden önce reddedilen satırlar (tekrar eden kayıt, bulunamayan katılımcı). */
       reddedilenSatirSayisi: number;
       hatalar: CsvSatirHatasi[];
     }
   | {
-      /** Depo yazamadı; hiçbir satır kaydedilmedi. */
+      /** Depo okuyamadı ya da yazamadı; hiçbir satır kaydedilmedi. */
       durum: "kayit_hatasi";
       mesaj: string;
     };
@@ -102,12 +111,39 @@ export function kayitaCevir(
     schema_version: KATILIM_CSV_SEMA_SURUMU,
     entered_by: baglam.kullaniciId,
     source_updated_at: baglam.zaman.toISOString(),
+    is_active: true,
   };
 }
 
 /**
- * Geçerli satırları kaydeder. Dosyada tekrar eden satırlar reddedilir, kalanlar
- * tek seferde depoya yazılır. Kaydedilecek satır yoksa depo çağrılmaz.
+ * Katılımcısı ortak.users'ta olmayan satırları E12 ile ayırır. Biçimi doğru
+ * ama var olmayan bir kimlik sessizce kaydedilmesin diye (TL kararı, 6 Aralık).
+ */
+export function bulunamayanlariAyir(
+  satirlar: readonly GecerliSatir[],
+  bulunanlar: ReadonlySet<string>,
+): { bulunan: GecerliSatir[]; hatalar: CsvSatirHatasi[] } {
+  const bulunan: GecerliSatir[] = [];
+  const hatalar: CsvSatirHatasi[] = [];
+  for (const s of satirlar) {
+    if (bulunanlar.has(s.veri.katilimci_id)) {
+      bulunan.push(s);
+    } else {
+      hatalar.push({
+        satir: s.satir,
+        alan: "katilimci_id",
+        kod: "E12",
+        mesaj: HATA_KODLARI.E12,
+      });
+    }
+  }
+  return { bulunan, hatalar };
+}
+
+/**
+ * Geçerli satırları kaydeder. Dosyada tekrar eden satırlar (E11) ve
+ * katılımcısı bulunamayan satırlar (E12) reddedilir, kalanlar tek seferde
+ * depoya yazılır. Kaydedilecek satır yoksa depoya yazılmaz.
  */
 export async function katilimlariKaydet(girdi: {
   gecerliSatirlar: readonly GecerliSatir[];
@@ -115,23 +151,39 @@ export async function katilimlariKaydet(girdi: {
   depo: KatilimDeposu;
   simdi?: () => Date;
 }): Promise<KaydetmeSonucu> {
-  const { tekil, hatalar } = tekrarlariAyir(girdi.gecerliSatirlar);
+  const tekrar = tekrarlariAyir(girdi.gecerliSatirlar);
   const zaman = (girdi.simdi ?? (() => new Date()))();
-  const kayitlar = tekil.map(({ veri }) =>
-    kayitaCevir(veri, { kullaniciId: girdi.kullaniciId, zaman }),
-  );
 
-  if (kayitlar.length > 0) {
-    try {
-      await girdi.depo.kaydet(kayitlar);
-    } catch {
-      return { durum: "kayit_hatasi", mesaj: KAYIT_HATASI_MESAJI };
+  let bulunan: GecerliSatir[] = [];
+  let bulunamayanHatalari: CsvSatirHatasi[] = [];
+  try {
+    if (tekrar.tekil.length > 0) {
+      const kimlikler = [
+        ...new Set(tekrar.tekil.map((s) => s.veri.katilimci_id)),
+      ];
+      ({ bulunan, hatalar: bulunamayanHatalari } = bulunamayanlariAyir(
+        tekrar.tekil,
+        await girdi.depo.bulunanKatilimcilar(kimlikler),
+      ));
     }
+    if (bulunan.length > 0) {
+      await girdi.depo.kaydet(
+        bulunan.map(({ veri }) =>
+          kayitaCevir(veri, { kullaniciId: girdi.kullaniciId, zaman }),
+        ),
+      );
+    }
+  } catch {
+    return { durum: "kayit_hatasi", mesaj: KAYIT_HATASI_MESAJI };
   }
+
+  const hatalar = [...tekrar.hatalar, ...bulunamayanHatalari].sort(
+    (a, b) => a.satir - b.satir,
+  );
 
   return {
     durum: "kaydedildi",
-    kaydedilenSayisi: kayitlar.length,
+    kaydedilenSayisi: bulunan.length,
     reddedilenSatirSayisi: hatalar.length,
     hatalar,
   };

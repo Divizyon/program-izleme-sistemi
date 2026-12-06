@@ -31,6 +31,7 @@ Dışarıdan gelen her kayıt (ekrandan giriş, CSV, ClickUp ve diğer kaynaklar
 | E09 | Görev kimliği eksik                        | ClickUp görevinde `id` yok, boş ya da yalnızca boşluk                                                                     | `clickupGorevSemasi`                                                     |
 | E10 | Görev adı eksik                            | ClickUp görevinde `name` yok, boş ya da yalnızca boşluk                                                                   | `clickupGorevSemasi`                                                     |
 | E11 | Aynı katılımcı ve gün dosyada birden fazla | CSV dosyasında aynı katılımcı ve program günü birden çok satırda var. O satırların hepsi reddedilir, diğerleri kaydedilir | `katilimlariKaydet()`                                                    |
+| E12 | Katılımcı bulunamadı                       | Katılımcı kimliğinin biçimi doğru ama `ortak.users`'ta böyle bir kişi yok. O satır reddedilir, diğerleri kaydedilir       | `katilimlariKaydet()`                                                    |
 
 ClickUp görevinde kimlik ya da ad var ama metin değilse E02 döner. Görevde ikisi de eksikse E09 ve E10 birlikte raporlanır.
 
