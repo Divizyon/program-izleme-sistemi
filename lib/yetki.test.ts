@@ -26,6 +26,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   ekip_haftalik_degisim: { direktor: true },
   katilimci_haftalik_degisim: { direktor: true },
   csv_yukleme: { direktor: true },
+  manuel_katilim: { direktor: true },
   ekip_listesi: { direktor: true },
   eslesmeyen_kayitlar: { direktor: true },
 };
@@ -111,6 +112,8 @@ describe("ekranBul", () => {
     ["/katilim/degisim", "ekip_haftalik_degisim"],
     ["/katilim/degisim/katilimcilar", "katilimci_haftalik_degisim"],
     ["/katilim/csv-yukleme", "csv_yukleme"],
+    ["/katilim/giris", "manuel_katilim"],
+    ["/katilim/giris?gun=2026-12-01&etkinlik=12", "manuel_katilim"],
     ["/eslesmeyen-kayitlar", "eslesmeyen_kayitlar"],
     ["/eslesmeyen-kayitlar?kaynak=gunluk", "eslesmeyen_kayitlar"],
   ] as const)("%s → %s", (adres, ekran) => {

@@ -90,6 +90,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Ekip haftalık değişimi        | `/katilim/degisim`              |
 | Katılımcı haftalık değişimi   | `/katilim/degisim/katilimcilar` |
 | CSV ile toplu katılım yükleme | `/katilim/csv-yukleme`          |
+| Elle katılım girişi           | `/katilim/giris`                |
 | Ekip listesi                  | `/program`                      |
 | Eşleşmeyen kayıtlar           | `/eslesmeyen-kayitlar`          |
 
