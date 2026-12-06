@@ -23,7 +23,7 @@ Yetkisiz erişim **403** döner.
 
 ## Roller
 
-Rol anahtarı divizyon-veri'deki izleme rol kataloğuyla aynıdır (T-21.2). Kod yalnızca bu değeri tanır:
+Rol, `getUser()` ile bulunan kullanıcının `ortak.user_roles` atamalarından (izleme uygulaması) kullanıcının oturumuyla okunur: [`lib/oturum.ts`](../../lib/oturum.ts). Süresi dolmuş atama sayılmaz. Rol anahtarı divizyon-veri'deki izleme rol kataloğuyla aynıdır (T-21.2). Kod yalnızca bu değeri tanır:
 
 | Değer           | Kim                                       | Program İzleme'ye girer mi? |
 | --------------- | ----------------------------------------- | --------------------------- |
@@ -70,7 +70,7 @@ US-22 ve US-23'ün katılımcı detayı aynı ekrandır (`/katilim/katilimcilar/
 
 Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
-1. **Sunucuda:** sayfa ve servis, `getUser()` ile bulunan kullanıcının rolünü `erisimDurumu()`'na verir; 403'te ekran hiç render edilmez, servis 403 döner. Middleware'de yetki kontrolü yapılmaz.
+1. **Sunucuda:** sayfa ve servis, `getUser()` ile bulunan kullanıcının rolünü `erisimDurumu()`'na verir; 403'te ekran hiç render edilmez, servis 403 döner. `proxy.ts`'te (Next 16'da middleware'in adı) yetki kontrolü yapılmaz; orada yalnızca oturum tazelenir ve oturumu olmayan sayfa isteği girişe yönlenir.
 2. **Veritabanında:** RLS ve `has_permission`, satırları yalnızca `direktor` rolüne döndürür (divizyon-veri, T-21.2).
 
 ## Ekran adresleri (öneri)

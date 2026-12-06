@@ -1,6 +1,7 @@
+import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+
 import { katilimciDetayinaEris } from "./detay";
-import { erisimKaydiDeposu } from "./erisim-kaydi";
-import { oturumuOku } from "./erisim";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -21,8 +22,6 @@ export async function KatilimciDetayiEkrani({
   const { id } = await params;
   const sonuc = await katilimciDetayinaEris({
     oturum: await oturumuOku(),
-    // Oturum altyapısı gelince getUser() ile bulunan kullanıcı.
-    kullaniciId: null,
     katilimciId: id,
     depo: erisimKaydiDeposu,
   });

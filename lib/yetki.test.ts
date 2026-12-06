@@ -6,6 +6,7 @@ import {
   ROLLER,
   type Rol,
   ekranBul,
+  izlemeRolunuSec,
   ekraniGorebilir,
   erisimDurumu,
   kisiselVeriyiGorebilir,
@@ -155,5 +156,49 @@ describe("erisimDurumu (tamamlanma koşulları)", () => {
 
   it("yetkili rol bilinmeyen adreste 404 alır", () => {
     expect(erisimDurumu({ rol: "direktor" }, "/yok")).toBe(404);
+  });
+});
+
+describe("izlemeRolunuSec", () => {
+  const simdi = new Date("2026-12-06T10:00:00Z");
+
+  it("direktor atamasını rol olarak verir", () => {
+    expect(izlemeRolunuSec([{ anahtar: "direktor", bitis: null }], simdi)).toBe(
+      "direktor",
+    );
+  });
+
+  it("ataması olmayan kullanıcının rolü yok", () => {
+    expect(izlemeRolunuSec([], simdi)).toBeNull();
+  });
+
+  it("süresi dolmuş atama sayılmaz", () => {
+    expect(
+      izlemeRolunuSec(
+        [{ anahtar: "direktor", bitis: "2026-12-06T09:59:59Z" }],
+        simdi,
+      ),
+    ).toBeNull();
+  });
+
+  it("süresi henüz dolmamış atama sayılır", () => {
+    expect(
+      izlemeRolunuSec(
+        [{ anahtar: "direktor", bitis: "2026-12-07T00:00:00Z" }],
+        simdi,
+      ),
+    ).toBe("direktor");
+  });
+
+  it("tanınmayan anahtar atlanır, geçerli olan seçilir", () => {
+    expect(
+      izlemeRolunuSec(
+        [
+          { anahtar: "program_ekibi", bitis: null },
+          { anahtar: "direktor", bitis: null },
+        ],
+        simdi,
+      ),
+    ).toBe("direktor");
   });
 });

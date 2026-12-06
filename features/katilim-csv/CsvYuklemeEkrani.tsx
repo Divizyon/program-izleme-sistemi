@@ -1,5 +1,7 @@
+import { oturumuOku } from "@/lib/oturum";
+
 import { CsvYuklemeFormu } from "./CsvYuklemeFormu";
-import { csvYuklemeErisimi, oturumuOku } from "./erisim";
+import { csvYuklemeErisimi } from "./erisim";
 
 export const SABLON_ADRESI = "/katilim/csv-yukleme/sablon";
 
