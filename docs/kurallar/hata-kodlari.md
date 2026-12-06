@@ -18,18 +18,19 @@ Dışarıdan gelen her kayıt (ekrandan giriş, CSV, ClickUp ve diğer kaynaklar
 
 ## Kodlar
 
-| Kod | Açıklama                                | Ne zaman döner                                                                              | Kural                                                                    |
-| --- | --------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| E01 | Zorunlu alan eksik                      | Zorunlu alan hiç yok, boş ya da yalnızca boşluk                                             | `zorunluMetin()`, `kimlik()`, `tarih()`, `izinliDeger()`, `semaSurumu()` |
-| E02 | Alanın biçimi hatalı                    | Alan var ama türü ya da biçimi uymuyor (UUID değil, `YYYY-AA-GG` değil, metin değil)        | `zorunluMetin()`, `kimlik()`, `tarih()`                                  |
-| E03 | Takvimde olmayan tarih                  | Biçim doğru ama gün takvimde yok (ör. `2026-02-30`)                                         | `tarih()`                                                                |
-| E04 | İzin verilmeyen değer                   | Değer izin verilen listede yok (ör. katılım durumu). Büyük/küçük harf farkı da hata sayılır | `izinliDeger()`                                                          |
-| E05 | Desteklenmeyen şema sürümü              | Kaydın şema sürümü desteklenenler arasında değil                                            | `semaSurumu()`                                                           |
-| E06 | Satırın sütun sayısı başlıkla uyuşmuyor | CSV satırında başlıktan az ya da fazla sütun var. Yalnızca o satır reddedilir               | `csvDogrula()`                                                           |
-| E07 | Başlıkta zorunlu sütun eksik            | CSV başlığında şemanın bir sütunu yok ya da dosya boş. Hiçbir satır işlenmez                | `csvDogrula()`                                                           |
-| E08 | Dosya okunamadı                         | CSV okunamıyor (ör. kapanmamış tırnak). Hiçbir satır işlenmez                               | `csvDogrula()`                                                           |
-| E09 | Görev kimliği eksik                     | ClickUp görevinde `id` yok, boş ya da yalnızca boşluk                                       | `clickupGorevSemasi`                                                     |
-| E10 | Görev adı eksik                         | ClickUp görevinde `name` yok, boş ya da yalnızca boşluk                                     | `clickupGorevSemasi`                                                     |
+| Kod | Açıklama                                   | Ne zaman döner                                                                                                            | Kural                                                                    |
+| --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| E01 | Zorunlu alan eksik                         | Zorunlu alan hiç yok, boş ya da yalnızca boşluk                                                                           | `zorunluMetin()`, `kimlik()`, `tarih()`, `izinliDeger()`, `semaSurumu()` |
+| E02 | Alanın biçimi hatalı                       | Alan var ama türü ya da biçimi uymuyor (UUID değil, `YYYY-AA-GG` değil, metin değil)                                      | `zorunluMetin()`, `kimlik()`, `tarih()`                                  |
+| E03 | Takvimde olmayan tarih                     | Biçim doğru ama gün takvimde yok (ör. `2026-02-30`)                                                                       | `tarih()`                                                                |
+| E04 | İzin verilmeyen değer                      | Değer izin verilen listede yok (ör. katılım durumu). Büyük/küçük harf farkı da hata sayılır                               | `izinliDeger()`                                                          |
+| E05 | Desteklenmeyen şema sürümü                 | Kaydın şema sürümü desteklenenler arasında değil                                                                          | `semaSurumu()`                                                           |
+| E06 | Satırın sütun sayısı başlıkla uyuşmuyor    | CSV satırında başlıktan az ya da fazla sütun var. Yalnızca o satır reddedilir                                             | `csvDogrula()`                                                           |
+| E07 | Başlıkta zorunlu sütun eksik               | CSV başlığında şemanın bir sütunu yok ya da dosya boş. Hiçbir satır işlenmez                                              | `csvDogrula()`                                                           |
+| E08 | Dosya okunamadı                            | CSV okunamıyor (ör. kapanmamış tırnak). Hiçbir satır işlenmez                                                             | `csvDogrula()`                                                           |
+| E09 | Görev kimliği eksik                        | ClickUp görevinde `id` yok, boş ya da yalnızca boşluk                                                                     | `clickupGorevSemasi`                                                     |
+| E10 | Görev adı eksik                            | ClickUp görevinde `name` yok, boş ya da yalnızca boşluk                                                                   | `clickupGorevSemasi`                                                     |
+| E11 | Aynı katılımcı ve gün dosyada birden fazla | CSV dosyasında aynı katılımcı ve program günü birden çok satırda var. O satırların hepsi reddedilir, diğerleri kaydedilir | `katilimlariKaydet()`                                                    |
 
 ClickUp görevinde kimlik ya da ad var ama metin değilse E02 döner. Görevde ikisi de eksikse E09 ve E10 birlikte raporlanır.
 

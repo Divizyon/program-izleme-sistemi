@@ -24,6 +24,7 @@ export const HATA_KODLARI = {
   E08: "Dosya okunamadı",
   E09: "Görev kimliği eksik",
   E10: "Görev adı eksik",
+  E11: "Aynı katılımcı ve gün dosyada birden fazla",
 } as const;
 
 export type HataKodu = keyof typeof HATA_KODLARI;

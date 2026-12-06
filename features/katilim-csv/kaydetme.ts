@@ -1,0 +1,137 @@
+import type { CsvSatirHatasi } from "@/lib/csv";
+import { HATA_KODLARI } from "@/lib/dogrulama";
+
+import {
+  KATILIM_CSV_SEMA_SURUMU,
+  type KatilimCsvSatiri,
+  type KatilimDurumKodu,
+} from "./sema";
+
+// CSV'den doğrulanan satırların kaydedilmesi (T-1.4). Bu dosya veritabanını
+// bilmez: satırları izleme.attendance kaydına çevirir ve depoya verir. Gerçek
+// depo (Supabase) oturum altyapısı (T-0.3) gelince ayrı dosyada yazılacak;
+// testler sahte depo kullanır.
+
+/** izleme.attendance'a yazılacak bir kayıt. Alan adları tablodaki gibi. */
+export type KatilimKaydi = {
+  participant_id: string;
+  /** YYYY-AA-GG takvim günü. */
+  program_day: string;
+  status: KatilimDurumKodu;
+  entry_method: "csv";
+  schema_version: typeof KATILIM_CSV_SEMA_SURUMU;
+  /** Yükleyen kullanıcı; RLS bunun auth.uid() olmasını ister. */
+  entered_by: string;
+  /** ISO 8601 zaman. */
+  source_updated_at: string;
+};
+
+/**
+ * Katılım kayıtlarını saklayan yer. Uygulama aynı katılımcı ve gün için
+ * kayıt varsa günceller, yoksa ekler (participant_id + program_day tekildir).
+ * Kayıtlar tek seferde yazılır: hata olursa hiçbiri yazılmamış olmalı ve
+ * fonksiyon hata fırlatmalı.
+ */
+export interface KatilimDeposu {
+  kaydet(kayitlar: readonly KatilimKaydi[]): Promise<void>;
+}
+
+export type GecerliSatir = { satir: number; veri: KatilimCsvSatiri };
+
+export type KaydetmeSonucu =
+  | {
+      durum: "kaydedildi";
+      kaydedilenSayisi: number;
+      /** Kaydetmeden önce reddedilen satırlar (dosyada tekrar eden kayıt). */
+      reddedilenSatirSayisi: number;
+      hatalar: CsvSatirHatasi[];
+    }
+  | {
+      /** Depo yazamadı; hiçbir satır kaydedilmedi. */
+      durum: "kayit_hatasi";
+      mesaj: string;
+    };
+
+export const KAYIT_HATASI_MESAJI =
+  "Kayıtlar kaydedilemedi; hiçbir satır kaydedilmedi. Lütfen tekrar deneyin.";
+
+const anahtar = (veri: KatilimCsvSatiri) =>
+  `${veri.katilimci_id}|${veri.program_gunu}`;
+
+/**
+ * Aynı katılımcı ve gün dosyada birden çok satırda varsa o satırların hepsi
+ * E11 ile reddedilir; hangisinin doğru olduğu tahmin edilmez.
+ */
+export function tekrarlariAyir(satirlar: readonly GecerliSatir[]): {
+  tekil: GecerliSatir[];
+  hatalar: CsvSatirHatasi[];
+} {
+  const sayac = new Map<string, number>();
+  for (const { veri } of satirlar) {
+    sayac.set(anahtar(veri), (sayac.get(anahtar(veri)) ?? 0) + 1);
+  }
+
+  const tekil: GecerliSatir[] = [];
+  const hatalar: CsvSatirHatasi[] = [];
+  for (const s of satirlar) {
+    if (sayac.get(anahtar(s.veri)) === 1) {
+      tekil.push(s);
+    } else {
+      hatalar.push({
+        satir: s.satir,
+        alan: "",
+        kod: "E11",
+        mesaj: HATA_KODLARI.E11,
+      });
+    }
+  }
+  return { tekil, hatalar };
+}
+
+/** Doğrulanmış CSV satırını izleme.attendance kaydına çevirir. */
+export function kayitaCevir(
+  veri: KatilimCsvSatiri,
+  baglam: { kullaniciId: string; zaman: Date },
+): KatilimKaydi {
+  return {
+    participant_id: veri.katilimci_id,
+    program_day: veri.program_gunu,
+    status: veri.durum,
+    entry_method: "csv",
+    schema_version: KATILIM_CSV_SEMA_SURUMU,
+    entered_by: baglam.kullaniciId,
+    source_updated_at: baglam.zaman.toISOString(),
+  };
+}
+
+/**
+ * Geçerli satırları kaydeder. Dosyada tekrar eden satırlar reddedilir, kalanlar
+ * tek seferde depoya yazılır. Kaydedilecek satır yoksa depo çağrılmaz.
+ */
+export async function katilimlariKaydet(girdi: {
+  gecerliSatirlar: readonly GecerliSatir[];
+  kullaniciId: string;
+  depo: KatilimDeposu;
+  simdi?: () => Date;
+}): Promise<KaydetmeSonucu> {
+  const { tekil, hatalar } = tekrarlariAyir(girdi.gecerliSatirlar);
+  const zaman = (girdi.simdi ?? (() => new Date()))();
+  const kayitlar = tekil.map(({ veri }) =>
+    kayitaCevir(veri, { kullaniciId: girdi.kullaniciId, zaman }),
+  );
+
+  if (kayitlar.length > 0) {
+    try {
+      await girdi.depo.kaydet(kayitlar);
+    } catch {
+      return { durum: "kayit_hatasi", mesaj: KAYIT_HATASI_MESAJI };
+    }
+  }
+
+  return {
+    durum: "kaydedildi",
+    kaydedilenSayisi: kayitlar.length,
+    reddedilenSatirSayisi: hatalar.length,
+    hatalar,
+  };
+}
