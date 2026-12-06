@@ -30,9 +30,10 @@ export async function CsvYuklemeEkrani() {
         <h1 className="font-serif text-heading-lg">CSV ile katılım yükleme</h1>
         <p className="text-body-md text-muted-foreground">
           Şablonu indirip katılımcı, program günü ve durum sütunlarını doldurun.
-          Durum Katıldı, Katılmadı, Mazeretli ya da Online olmalı; program günü
-          YYYY-AA-GG biçiminde yazılır. Hatalı satırlar atlanır ve aşağıda
-          listelenir.
+          Durum Katıldı, Katılmadı, Mazeretli ya da Online olmalı. Program günü
+          2026-12-05, 05.12.2026 ya da 05/12/2026 biçiminde yazılabilir; noktalı
+          ve eğik çizgili tarihler gün.ay.yıl okunur. Hatalı satırlar atlanır ve
+          aşağıda listelenir.
         </p>
       </header>
 
