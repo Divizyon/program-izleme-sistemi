@@ -5,7 +5,7 @@ export const SABLON_ADRESI = "/katilim/csv-yukleme/sablon";
 
 /**
  * CSV ile toplu katılım yükleme ekranı (T-1.4). Rol sunucuda kontrol edilir;
- * program ekibi dışındaki rollere ekran hiç render edilmez.
+ * Direktörlük dışındaki hesaplara ekran hiç render edilmez.
  */
 export async function CsvYuklemeEkrani() {
   const erisim = csvYuklemeErisimi(await oturumuOku());
