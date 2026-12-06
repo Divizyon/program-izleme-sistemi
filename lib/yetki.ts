@@ -102,6 +102,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/csv-yukleme",
   },
+  // Kayıt özeti kaynaktaki kişi adını içerebildiği için bireysel. Kayıt bir
+  // katılımcıya bağlanamadığı için (eşleşmemiş) erişim kaydı yazılamıyor;
+  // PO'ya soruldu (T-17.2).
+  eslesmeyen_kayitlar: {
+    story: "US-17",
+    ad: "Eşleşmeyen kayıtlar",
+    veri: "bireysel",
+    adres: "/eslesmeyen-kayitlar",
+  },
 } as const satisfies Record<string, EkranTanimi>;
 
 export type Ekran = keyof typeof EKRANLAR;

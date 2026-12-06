@@ -1,0 +1,144 @@
+import { oturumuOku } from "@/lib/oturum";
+
+import { eslesmeyenKayitlaraEris } from "./erisim";
+import { ALANLAR, KAYNAKLAR, suzmeCoz } from "./liste";
+import { eslesmeyenKayitlariOku } from "./veri";
+
+const UYARILAR = {
+  401: "Bu ekranı görmek için giriş yapın.",
+  403: "403 Yetkisiz Erişim",
+} as const;
+
+const secimSinifi =
+  "rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+/**
+ * Eşleşmeyen kayıtlar ekranı (T-17.2, US-17). Yalnızca gösterir: eşleştirme,
+ * onaylama ya da yok sayma düğmesi yoktur. Rol sunucuda kontrol edilir.
+ */
+export async function EslesmeyenKayitlarEkrani({
+  kaynak,
+  alan,
+}: {
+  kaynak: string | string[] | undefined;
+  alan: string | string[] | undefined;
+}) {
+  const suzme = suzmeCoz({ kaynak, alan });
+  const sonuc = await eslesmeyenKayitlaraEris({
+    oturum: await oturumuOku(),
+    suzme,
+    veriOku: eslesmeyenKayitlariOku,
+  });
+
+  if (sonuc.durum !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p role="alert" className="text-heading-md text-destructive">
+          {UYARILAR[sonuc.durum]}
+        </p>
+      </main>
+    );
+  }
+
+  const { veriVar, satirlar } = sonuc;
+
+  return (
+    <main className="flex flex-1 flex-col gap-6 p-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="font-serif text-heading-lg">Eşleşmeyen kayıtlar</h1>
+        <p className="text-body-md text-muted-foreground">
+          Kaynak sistemlerden gelip ortak katılımcı, ekip ya da sprint
+          listesinde karşılığı bulunamayan kayıtlar. Kayıt sonradan eşleşirse
+          listeden kendiliğinden kalkar.
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+        <form method="get" className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            Kaynak
+            <select
+              name="kaynak"
+              defaultValue={suzme.kaynak ?? ""}
+              className={secimSinifi}
+            >
+              <option value="">Hepsi</option>
+              {Object.entries(KAYNAKLAR).map(([anahtar, ad]) => (
+                <option key={anahtar} value={anahtar}>
+                  {ad}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            Alan
+            <select
+              name="alan"
+              defaultValue={suzme.alan ?? ""}
+              className={secimSinifi}
+            >
+              <option value="">Hepsi</option>
+              {Object.entries(ALANLAR).map(([anahtar, ad]) => (
+                <option key={anahtar} value={anahtar}>
+                  {ad}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Süz
+          </button>
+        </form>
+
+        {!veriVar ? (
+          <p className="text-body-md text-muted-foreground">
+            Eşleşmeyen kayıtlar okunamadı.
+          </p>
+        ) : satirlar.length === 0 ? (
+          <p className="text-body-md text-muted-foreground">
+            Bu seçimde eşleşmeyen kayıt yok.
+          </p>
+        ) : (
+          <table className="w-full text-left text-body-md">
+            <thead className="text-label text-muted-foreground">
+              <tr className="border-b border-border">
+                <th scope="col" className="px-3 py-2">
+                  Kaynak
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Kayıt özeti
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Alan
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Neden
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  İlk görülme
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {satirlar.map((s) => (
+                <tr
+                  key={s.id}
+                  className="border-b border-border hover:bg-muted"
+                >
+                  <td className="px-3 py-2">{s.kaynak}</td>
+                  <td className="px-3 py-2">{s.ozet}</td>
+                  <td className="px-3 py-2">{s.alan}</td>
+                  <td className="px-3 py-2">{s.neden}</td>
+                  <td className="px-3 py-2 tabular-nums">{s.ilkGorulme}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </main>
+  );
+}

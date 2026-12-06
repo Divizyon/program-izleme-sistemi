@@ -54,6 +54,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |      ✓      |    ✗     |
 | CSV ile toplu katılım yükleme            | US-1  | Bireysel |      ✓      |    ✗     |
+| Eşleşmeyen kayıtlar                      | US-17 | Bireysel |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
 
@@ -88,6 +89,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Ekip haftalık değişimi        | `/katilim/degisim`              |
 | Katılımcı haftalık değişimi   | `/katilim/degisim/katilimcilar` |
 | CSV ile toplu katılım yükleme | `/katilim/csv-yukleme`          |
+| Eşleşmeyen kayıtlar           | `/eslesmeyen-kayitlar`          |
 
 ## Tamamlanma koşulları ve testler
 
@@ -106,3 +108,4 @@ Sayfa ve servise bağlama ile erişim kaydı T-23.2'nin işi (`features/katilimc
 1. **Katılımı kim girer?** T-1.1 ve T-1.3 "katılımı yalnızca program ekibi girer" diyor. Program ekibi Direktörlük sayıldığı için CSV yükleme ekranı şimdilik Direktörlüğe açık. Kimin gireceği PO'ya soruldu.
 2. **Toplu ekranlar da kayda geçsin mi?** Kural 5 yalnızca kişisel veriyi kayda geçiriyor. Toplu ekranlar (US-20, 23, 30, 31 ekip) kaydedilmiyor.
 3. **Story metinleri:** US-21, 22 ve 27 "Direktör olarak" yazılmıştı; karar bunlarla artık uyumlu. Önceki AC düzeltme önerileri (AC-21.3, AC-23.2, AC-27.3) geçersiz.
+4. **Eşleşmeyen kayıtlar kayda geçsin mi?** Ekran kaynaktaki kayıt özetini (kişi adı olabilir) gösterdiği için bireysel sayıldı. Kayıt hiçbir katılımcıya bağlanamadığı için `participant_access_log`'a (katılımcı kimliği zorunlu) yazılamıyor; ekran şimdilik kaydetmiyor (T-17.2).
