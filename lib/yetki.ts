@@ -102,6 +102,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/csv-yukleme",
   },
+  // Etkinliğin katılımcıları adıyla ve önceki katılım kaydıyla listelenip
+  // elle girildiği için bireysel (T-1.3). Gösterilen her katılımcı erişim
+  // kaydına yazılır.
+  manuel_katilim: {
+    story: "US-1",
+    ad: "Etkinlik bazında elle katılım girişi",
+    veri: "bireysel",
+    adres: "/katilim/giris",
+  },
   // Ekiplerin adı, aktif sprinti, bitiş tarihi ve ilerlemesi; kişi yok.
   ekip_listesi: {
     story: "US-46",

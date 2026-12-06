@@ -59,6 +59,14 @@ export async function PanelAnaSayfasi() {
               {EKRANLAR.csv_yukleme.ad}
             </Link>
           </li>
+          <li>
+            <Link
+              href={EKRANLAR.manuel_katilim.adres}
+              className="text-body-md text-primary hover:text-primary-hover"
+            >
+              {EKRANLAR.manuel_katilim.ad}
+            </Link>
+          </li>
         </ul>
       </nav>
     </main>
