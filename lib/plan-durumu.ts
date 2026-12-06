@@ -36,7 +36,7 @@ export const PLAN_DURUMU_ETIKETLERI: Record<PlanDurumu, PlanDurumuEtiketi> = {
  * Ortak iş sayım kuralının kapsamı: yalnızca US kartları, her kart bir kez
  * (son gelen haliyle), silinenler hariç. Alt görevler sayılmaz.
  */
-function kapsamdakiKartlar(kartlar: readonly PlanKarti[]): PlanKarti[] {
+export function kapsamdakiKartlar(kartlar: readonly PlanKarti[]): PlanKarti[] {
   const tekil = new Map<string, PlanKarti>();
   for (const kart of kartlar) {
     if (kart.tur !== "us") continue;
