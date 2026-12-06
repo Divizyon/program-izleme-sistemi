@@ -644,54 +644,21 @@ export type Database = {
         };
         Relationships: [];
       };
-      task_assignees: {
-        Row: {
-          clickup_task_id: string;
-          clickup_user_id: number;
-          participant_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          clickup_task_id: string;
-          clickup_user_id: number;
-          participant_id?: string | null;
-        };
-        Update: {
-          clickup_task_id?: string;
-          clickup_user_id?: number;
-          participant_id?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "task_assignees_clickup_task_id_fkey";
-            columns: ["clickup_task_id"];
-            isOneToOne: false;
-            referencedRelation: "tasks";
-            referencedColumns: ["source_record_id"];
-          },
-        ];
-      };
       task_blockers: {
         Row: {
           clickup_task_id: string;
           description: string | null;
-          resolver_clickup_user_id: number | null;
-          resolver_participant_id: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           clickup_task_id: string;
           description?: string | null;
-          resolver_clickup_user_id?: number | null;
-          resolver_participant_id?: string | null;
           updated_at?: string;
         };
         Update: {
           clickup_task_id?: string;
           description?: string | null;
-          resolver_clickup_user_id?: number | null;
-          resolver_participant_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -706,9 +673,7 @@ export type Database = {
       };
       task_changes: {
         Row: {
-          assignees_at_change: number[];
           changed_at: string;
-          changed_by_clickup_id: number | null;
           clickup_event_id: string | null;
           clickup_task_id: string;
           common_status: string | null;
@@ -728,9 +693,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          assignees_at_change?: number[];
           changed_at: string;
-          changed_by_clickup_id?: number | null;
           clickup_event_id?: string | null;
           clickup_task_id: string;
           common_status?: string | null;
@@ -749,9 +712,7 @@ export type Database = {
           time_precision: string;
         };
         Update: {
-          assignees_at_change?: number[];
           changed_at?: string;
-          changed_by_clickup_id?: number | null;
           clickup_event_id?: string | null;
           clickup_task_id?: string;
           common_status?: string | null;
@@ -781,7 +742,6 @@ export type Database = {
       };
       task_snapshots: {
         Row: {
-          assignees: number[];
           clickup_task_id: string;
           common_status: string | null;
           due_date: string | null;
@@ -796,7 +756,6 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          assignees?: number[];
           clickup_task_id: string;
           common_status?: string | null;
           due_date?: string | null;
@@ -810,7 +769,6 @@ export type Database = {
           team?: string | null;
         };
         Update: {
-          assignees?: number[];
           clickup_task_id?: string;
           common_status?: string | null;
           due_date?: string | null;
@@ -984,18 +942,8 @@ export type Database = {
       };
     };
     Views: {
-      participant_sprints: {
-        Row: {
-          participant_id: string | null;
-          sprint_id: number | null;
-          sprint_list_id: string | null;
-        };
-        ComputedFields: never;
-        Relationships: [];
-      };
       task_snapshot_runs: {
         Row: {
-          assignees: number[] | null;
           clickup_task_id: string | null;
           common_status: string | null;
           due_date: string | null;
