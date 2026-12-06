@@ -1,34 +1,43 @@
-import { katilimciListesiErisimi, oturumuOku } from "./erisim";
-import { ekipSecenekleri, katilimciListesi, seciliEkip } from "./liste";
+import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+
+import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
+
+const UYARILAR = {
+  401: "Bu ekranı görmek için giriş yapın.",
+  403: "403 Yetkisiz Erişim",
+  503: "Erişim kaydı yazılamadığı için liste gösterilemiyor.",
+} as const;
 
 /**
  * Katılımcı devam listesi ekranı (T-21.1, US-21). Rol sunucuda kontrol edilir;
- * Direktörlük dışındaki hesaplara ekran hiç render edilmez.
+ * Direktörlük dışındaki hesaplara ekran hiç render edilmez. Listede görünen
+ * her katılımcı için erişim kaydı yazılır.
  */
 export async function KatilimciListesiEkrani({
   ekip,
 }: {
   ekip: string | string[] | undefined;
 }) {
-  const erisim = katilimciListesiErisimi(await oturumuOku());
+  const sonuc = await katilimciListesineEris({
+    oturum: await oturumuOku(),
+    ekip,
+    veriOku: listeVerisiniOku,
+    depo: erisimKaydiDeposu,
+  });
 
-  if (erisim !== 200) {
+  if (sonuc.durum !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
         <p role="alert" className="text-heading-md text-destructive">
-          {erisim === 401
-            ? "Bu ekranı görmek için giriş yapın."
-            : "403 Yetkisiz Erişim"}
+          {UYARILAR[sonuc.durum]}
         </p>
       </main>
     );
   }
 
-  const veri = await listeVerisiniOku();
-  const secenekler = veri ? ekipSecenekleri(veri.katilimcilar) : [];
-  const secili = seciliEkip(ekip, secenekler);
-  const satirlar = veri ? katilimciListesi(veri, secili) : [];
+  const { veriVar, secenekler, secili, satirlar } = sonuc;
   const kayitEksikVar = satirlar.some((s) => s.kayitEksikGun > 0);
 
   return (
@@ -66,7 +75,7 @@ export async function KatilimciListesiEkrani({
           </button>
         </form>
 
-        {veri === null ? (
+        {!veriVar ? (
           <p className="text-body-md text-muted-foreground">
             Katılım verisi henüz bağlı değil.
           </p>

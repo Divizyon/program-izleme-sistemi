@@ -24,6 +24,7 @@ export const HATA_KODLARI = {
   E08: "Dosya okunamadı",
   E09: "Görev kimliği eksik",
   E10: "Görev adı eksik",
+  E11: "Aynı katılımcı ve gün dosyada birden fazla",
 } as const;
 
 export type HataKodu = keyof typeof HATA_KODLARI;
@@ -86,12 +87,38 @@ export function kimlik() {
  * Eksikse E01, biçim uymuyorsa E02, takvimde yoksa (ör. 2026-02-30) E03.
  */
 export function tarih() {
+  return z.preprocess(bosuEksikSay, takvimGunu());
+}
+
+const takvimGunu = () =>
+  z
+    .string({ error: eksikYaDa("E02") })
+    .regex(TARIH_BICIMI, { error: "E02", abort: true })
+    .refine(takvimdeVar, { error: "E03" });
+
+// Excel'in Türkçe tarihi: gün.ay.yıl ya da gün/ay/yıl; gün ve ay bir ya da iki
+// hane, yıl dört hane. Ayırıcı iki yerde aynı olmalı.
+const GUN_AY_YIL_BICIMI = /^(\d{1,2})([./])(\d{1,2})\2(\d{4})$/;
+
+function gunAyYiliCevir(deger: unknown): unknown {
+  if (typeof deger !== "string") return deger;
+  const parca = GUN_AY_YIL_BICIMI.exec(deger);
+  if (!parca) return deger;
+  const [, gun, , ay, yil] = parca;
+  return `${yil}-${ay.padStart(2, "0")}-${gun.padStart(2, "0")}`;
+}
+
+/**
+ * CSV'deki takvim günü. YYYY-AA-GG'ye ek olarak Excel'in Türkçe biçimlerini de
+ * kabul eder ve YYYY-AA-GG'ye çevirir: 05.12.2026, 5.12.2026, 05/12/2026,
+ * 5/12/2026. Noktalı ve eğik çizgili biçimler her zaman gün.ay.yıl okunur
+ * (PO kararı, Sıla Ergezen, 5 Aralık). Hata kodları tarih() ile aynı:
+ * eksikse E01, biçim tanınmıyorsa E02, takvimde yoksa (ör. 31.02.2026) E03.
+ */
+export function csvTarihi() {
   return z.preprocess(
-    bosuEksikSay,
-    z
-      .string({ error: eksikYaDa("E02") })
-      .regex(TARIH_BICIMI, { error: "E02", abort: true })
-      .refine(takvimdeVar, { error: "E03" }),
+    (deger) => gunAyYiliCevir(bosuEksikSay(deger)),
+    takvimGunu(),
   );
 }
 
