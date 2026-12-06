@@ -1,7 +1,8 @@
 import { kimlik } from "@/lib/dogrulama";
+import type { ErisimKaydiDeposu } from "@/lib/erisim-kaydi";
+import type { Oturum } from "@/lib/yetki";
 
-import type { ErisimKaydiDeposu } from "./erisim-kaydi";
-import { katilimciDetayiErisimi, type Oturum } from "./erisim";
+import { katilimciDetayiErisimi } from "./erisim";
 
 // Katılımcı detayına erişim (T-23.2). Detay Direktörlüğe açık (PO kararı,
 // 5 Aralık 2026); her erişim kayda geçer. Ekran ve servis aynı akıştan geçer:
@@ -23,8 +24,6 @@ export type DetayErisimSonucu =
 
 export interface DetayErisimGirdisi {
   oturum: Oturum;
-  /** Kaydı yazılacak kullanıcı; oturum altyapısıyla birlikte gelecek. */
-  kullaniciId: string | null;
   katilimciId: string;
   depo: ErisimKaydiDeposu;
   simdi?: () => Date;
@@ -32,22 +31,18 @@ export interface DetayErisimGirdisi {
 
 export async function katilimciDetayinaEris({
   oturum,
-  kullaniciId,
   katilimciId,
   depo,
   simdi = () => new Date(),
 }: DetayErisimGirdisi): Promise<DetayErisimSonucu> {
   const erisim = katilimciDetayiErisimi(oturum);
-  if (erisim === 401) return { durum: 401 };
+  if (erisim === 401 || oturum === null) return { durum: 401 };
   if (erisim !== 200) return { durum: 403 };
   // Katılımcı kimliği UUID'dir (bkz. features/katilim-csv/sema.ts).
   if (!kimlik().safeParse(katilimciId).success) return { durum: 404 };
-  // Kimin baktığı bilinmeden bireysel veri gösterilmez.
-  if (kullaniciId === null) return { durum: 401 };
-
   try {
     await depo.ekle({
-      kullaniciId,
+      kullaniciId: oturum.kullaniciId,
       katilimciId,
       ekran: "katilimci_detayi",
       zaman: simdi(),

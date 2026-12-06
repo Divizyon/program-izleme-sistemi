@@ -4,8 +4,8 @@ import {
   katilimciDetayiCevabi,
   katilimciDetayinaEris,
 } from "@/features/katilimci-detayi/detay";
-import { erisimKaydiDeposu } from "@/features/katilimci-detayi/erisim-kaydi";
-import { oturumuOku } from "@/features/katilimci-detayi/erisim";
+import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 export async function GET(
   _istek: NextRequest,
@@ -14,8 +14,6 @@ export async function GET(
   const { id } = await ctx.params;
   const sonuc = await katilimciDetayinaEris({
     oturum: await oturumuOku(),
-    // Oturum altyapısı gelince getUser() ile bulunan kullanıcı.
-    kullaniciId: null,
     katilimciId: id,
     depo: erisimKaydiDeposu,
   });

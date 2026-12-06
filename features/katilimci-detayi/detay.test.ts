@@ -5,7 +5,7 @@ import {
   katilimciDetayinaEris,
   type DetayErisimGirdisi,
 } from "./detay";
-import type { ErisimKaydi, ErisimKaydiDeposu } from "./erisim-kaydi";
+import type { ErisimKaydi, ErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 
 const ZAMAN = new Date("2026-12-05T10:00:00Z");
 const KATILIMCI = "00000000-0000-4000-8000-000000000007";
@@ -28,8 +28,7 @@ const bozukDepo: ErisimKaydiDeposu = {
 
 function girdi(ek: Partial<DetayErisimGirdisi>): DetayErisimGirdisi {
   return {
-    oturum: { rol: "direktor" },
-    kullaniciId: "kullanici-1",
+    oturum: { kullaniciId: "kullanici-1", rol: "direktor" },
     katilimciId: KATILIMCI,
     depo: sahteDepo().depo,
     simdi: () => ZAMAN,
@@ -59,7 +58,7 @@ describe("katilimciDetayinaEris", () => {
   it("rolü olmayan hesap 403 alır ve kayıt yazılmaz", async () => {
     const { depo, kayitlar } = sahteDepo();
     const sonuc = await katilimciDetayinaEris(
-      girdi({ oturum: { rol: null }, depo }),
+      girdi({ oturum: { kullaniciId: "kullanici-1", rol: null }, depo }),
     );
 
     expect(sonuc).toEqual({ durum: 403 });
@@ -82,16 +81,6 @@ describe("katilimciDetayinaEris", () => {
     expect(kayitlar).toEqual([]);
   });
 
-  it("kullanıcı bilinmiyorsa veri gösterilmez", async () => {
-    const { depo, kayitlar } = sahteDepo();
-    const sonuc = await katilimciDetayinaEris(
-      girdi({ kullaniciId: null, depo }),
-    );
-
-    expect(sonuc).toEqual({ durum: 401 });
-    expect(kayitlar).toEqual([]);
-  });
-
   it("kimlik UUID değilse 404 ve kayıt yazılmaz", async () => {
     const { depo, kayitlar } = sahteDepo();
     const sonuc = await katilimciDetayinaEris(
@@ -104,7 +93,10 @@ describe("katilimciDetayinaEris", () => {
 
   it("yetkisiz rol geçersiz kimlikte de 403 alır", async () => {
     const sonuc = await katilimciDetayinaEris(
-      girdi({ oturum: { rol: null }, katilimciId: "abc" }),
+      girdi({
+        oturum: { kullaniciId: "kullanici-1", rol: null },
+        katilimciId: "abc",
+      }),
     );
 
     expect(sonuc).toEqual({ durum: 403 });
@@ -120,7 +112,9 @@ describe("katilimciDetayinaEris", () => {
 describe("katilimciDetayiCevabi", () => {
   it("rolü olmayan hesaba servis 403 döner ve veri göndermez", async () => {
     const cevap = katilimciDetayiCevabi(
-      await katilimciDetayinaEris(girdi({ oturum: { rol: null } })),
+      await katilimciDetayinaEris(
+        girdi({ oturum: { kullaniciId: "kullanici-1", rol: null } }),
+      ),
     );
 
     expect(cevap.status).toBe(403);
