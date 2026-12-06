@@ -2,7 +2,8 @@
 
 - **Task:** [CU-z8r3fe99hb · 044 · T-47.1 · Ekiplere Geride / Planında durumunu ata](https://app.clickup.com/t/1100340000034725/z8r3fe99hb)
 - **Story:** US-47 · Direktör, hangi ekibin planının gerisinde kaldığını her ekip için aynı kuralla görmek ister.
-- **Karşıladığı AC'ler:** AC-47.3
+- **Karşıladığı AC'ler:** AC-47.3. US-47'nin diğer AC'leri ortak kurallarda karşılanıyor: AC-47.1 iş sayım kuralında (T-53.0), AC-47.2 gecikme kuralında (T-47.0). Bu kart ikisini yeniden tanımlamadan kullanır.
+- **İlgili story:** US-49 (gecikmiş kart sayısı) bu kuralı kullanır; sayı T-49.1'de eklenir.
 - **Dayandığı kurallar:** Ortak iş sayım kuralı (T-53.0, [`is-sayim-kurali.md`](is-sayim-kurali.md)) · Ortak gecikme kuralı (T-47.0, [`gecikme-kurali.md`](gecikme-kurali.md))
 - **Kod:** [`lib/plan-durumu.ts`](../../lib/plan-durumu.ts) · testler: [`lib/plan-durumu.test.ts`](../../lib/plan-durumu.test.ts)
 - **Durum:** Tech Lead onayı bekliyor
@@ -12,6 +13,21 @@ Ekibin Geride ya da Planında olduğunu gösteren her ekran bu kuralı kullanır
 ## Hangi kartlara bakılır
 
 Ortak iş sayım kuralındaki kapsam: ekibin **aktif sprintinin güncel kapsamındaki US kartları**. Her kart bir kez, son gelen haliyle değerlendirilir. Alt görevler ve silinen kartlar değerlendirmeye girmez.
+
+## Veri kaynağı
+
+Kural ekrana bağlandığında kart ve sprint bilgisi `dev`'deki şu alanlardan okunur:
+
+| Kuraldaki alan | Kaynak                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| `id`           | `izleme.tasks.source_record_id`                                       |
+| `tur`          | `izleme.tasks.parent_task_id` boşsa `us`, doluysa `alt_gorev`         |
+| `silindi`      | `izleme.tasks.is_active = false` ya da `izleme.tasks.archived = true` |
+| `durum`        | `izleme.tasks.status_name`                                            |
+| `hedefTarih`   | `izleme.tasks.due_date` (Europe/Istanbul günü)                        |
+
+- **Aktif sprint:** Sprint tarihleri yalnızca `ortak.sprints`'ten (`starts_on`, `ends_on`) gelir. Aktif sprint, bugünü kapsayan `ortak.sprints` satırıdır.
+- **Kartın sprintle eşleşmesi:** Kartın hangi sprinte ait olduğunun nasıl eşleşeceği PO'da açık; eşleşme yöntemi PO kararıyla netleşecek.
 
 ## Kural
 
@@ -48,7 +64,11 @@ Bugün: 10 Aralık 2026
 | açık · 20 Aralık + gecikmiş alt görev             | Planında  |
 | kart yok                                          | karar yok |
 
-## Açık sorular (Tech Lead / PO)
+## Kapsam notları
 
-1. **Gecikmiş kart sayısı:** T-49.1 satırda gecikmiş kart sayısını, T-48.1 tarihi eksik kartların kimliklerini istiyor. Bu fonksiyon şu an yalnızca durumu döndürüyor; bu ayrıntılar o task'larda mı eklensin, yoksa burada mı dönsün?
-2. **Veri kaynağı:** Hedef tarih T-7.1 ile aktarıma ekleniyor; ekip listesi T-46.1'de geliyor. İkisi bitmeden bu kural ekrana bağlanamıyor.
+- **Gecikmiş kart sayısı ve tarihi eksik kartlar:** Bu fonksiyon yalnızca durumu döndürür. Gecikmiş kart sayısı T-49.1'de, tarihi eksik kartların kimlikleri T-48.1'de eklenir.
+- **Ekrana bağlama:** Ekip listesi T-46.1'de geliyor; kural ekrana orada bağlanır.
+
+## Açık sorular (PO)
+
+1. **Kartın sprintle eşleşmesi:** Kartın aktif sprinte nasıl eşleşeceği PO kararıyla netleşecek (bkz. Veri kaynağı).
