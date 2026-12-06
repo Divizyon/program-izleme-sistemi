@@ -17,3 +17,12 @@ export interface ErisimKaydi {
 export interface ErisimKaydiDeposu {
   ekle(kayit: ErisimKaydi): Promise<void>;
 }
+
+/**
+ * Birden çok katılımcıyı aynı anda gösteren ekranlar (ör. devam listesi) için:
+ * kayıtların hepsi tek istekle yazılır. Ya hepsi yazılır ya hiçbiri; yarım
+ * kayıtla ekran gösterilmez.
+ */
+export interface TopluErisimKaydiDeposu {
+  ekleHepsi(kayitlar: readonly ErisimKaydi[]): Promise<void>;
+}

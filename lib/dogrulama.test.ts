@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   clickupGorevSemasi,
+  csvTarihi,
   dogrula,
   HATA_KODLARI,
   izinliDeger,
@@ -130,6 +131,75 @@ describe("E03 · takvimde olmayan tarih", () => {
 
   it("artık yılın 29 Şubat'ını kabul eder", () => {
     expect(kodlar({ ...gecerliKayit, program_gunu: "2028-02-29" })).toEqual([]);
+  });
+});
+
+describe("csvTarihi · Türkçe tarih biçimleri", () => {
+  const sema = z.object({ program_gunu: csvTarihi() });
+  const sonuc = (deger: unknown) => dogrula(sema, { program_gunu: deger });
+
+  it.each([
+    ["2026-12-05"],
+    ["05.12.2026"],
+    ["5.12.2026"],
+    ["05/12/2026"],
+    ["5/12/2026"],
+    [" 05.12.2026 "],
+  ])("%s → 2026-12-05", (deger) => {
+    expect(sonuc(deger)).toEqual({
+      basarili: true,
+      veri: { program_gunu: "2026-12-05" },
+    });
+  });
+
+  it("noktalı ve eğik çizgili biçimi her zaman gün.ay.yıl okur", () => {
+    expect(sonuc("03.04.2026")).toMatchObject({
+      veri: { program_gunu: "2026-04-03" },
+    });
+    expect(sonuc("3/4/2026")).toMatchObject({
+      veri: { program_gunu: "2026-04-03" },
+    });
+  });
+
+  it.each([["31.02.2026"], ["29/02/2025"], ["5.13.2026"], ["00.12.2026"]])(
+    "takvimde olmayan %s E03 verir",
+    (deger) => {
+      expect(sonuc(deger)).toMatchObject({
+        basarili: false,
+        hatalar: [{ alan: "program_gunu", kod: "E03" }],
+      });
+    },
+  );
+
+  it.each([
+    ["05.12.26"],
+    ["05-12-2026"],
+    ["05.12/2026"],
+    ["2026/12/05"],
+    ["2026.12.05"],
+    ["005.12.2026"],
+    ["5 Aralık 2026"],
+    ["2026-12-5"],
+  ])("tanınmayan biçim %s E02 verir", (deger) => {
+    expect(sonuc(deger)).toMatchObject({
+      basarili: false,
+      hatalar: [{ alan: "program_gunu", kod: "E02" }],
+    });
+  });
+
+  it("boşsa E01 verir", () => {
+    expect(sonuc("")).toMatchObject({
+      basarili: false,
+      hatalar: [{ alan: "program_gunu", kod: "E01" }],
+    });
+  });
+
+  it("tarih() Türkçe biçimi kabul etmez (yalnızca CSV'de çevrilir)", () => {
+    expect(
+      dogrula(z.object({ program_gunu: tarih() }), {
+        program_gunu: "05.12.2026",
+      }),
+    ).toMatchObject({ basarili: false, hatalar: [{ kod: "E02" }] });
   });
 });
 

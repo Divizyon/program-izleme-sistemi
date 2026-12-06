@@ -1,21 +1,152 @@
 import { describe, expect, it } from "vitest";
 
-import { katilimciListesiErisimi, oturumuOku } from "./erisim";
+import type { ErisimKaydi, TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
+
+import {
+  katilimciListesiErisimi,
+  katilimciListesineEris,
+  type ListeErisimGirdisi,
+} from "./erisim";
+import type { ListeGirdisi } from "./liste";
+
+const ZAMAN = new Date("2026-12-06T09:00:00Z");
+const DIREKTOR = { kullaniciId: "kullanici-1", rol: "direktor" as const };
+
+const VERI: ListeGirdisi = {
+  katilimcilar: [
+    { id: "a", ad: "Ayşe Kaya", rol: "Üye", ekip: "Ekip 1", aktif: true },
+    { id: "b", ad: "Burak Er", rol: "Üye", ekip: "Ekip 2", aktif: true },
+    { id: "c", ad: "Cem Ak", rol: "Üye", ekip: "Ekip 1", aktif: false },
+  ],
+  programGunleri: ["2026-12-01", "2026-12-02"],
+  basariliSenkronGunleri: new Set(["2026-12-01", "2026-12-02"]),
+  // Kayıt yok, senkron var: günler Katılmadı sayılır. Durum kodlarına
+  // bağlı kalmamak için kayıt verilmedi (#62 kodları değiştiriyor).
+  kayitlar: [],
+  bugun: "2026-12-06",
+};
+
+function sahteDepo() {
+  const kayitlar: ErisimKaydi[] = [];
+  let istek = 0;
+  const depo: TopluErisimKaydiDeposu = {
+    async ekleHepsi(yeni) {
+      istek++;
+      kayitlar.push(...yeni);
+    },
+  };
+  return { depo, kayitlar, istekSayisi: () => istek };
+}
+
+const bozukDepo: TopluErisimKaydiDeposu = {
+  async ekleHepsi() {
+    throw new Error("yazılamadı");
+  },
+};
+
+function girdi(ek: Partial<ListeErisimGirdisi>): ListeErisimGirdisi {
+  return {
+    oturum: DIREKTOR,
+    ekip: undefined,
+    veriOku: async () => VERI,
+    depo: sahteDepo().depo,
+    simdi: () => ZAMAN,
+    ...ek,
+  };
+}
 
 describe("katılımcı devam listesi erişimi (T-21.0 matrisi)", () => {
   it("Direktörlük listeyi açıyor", () => {
-    expect(katilimciListesiErisimi({ rol: "direktor" })).toBe(200);
+    expect(katilimciListesiErisimi(DIREKTOR)).toBe(200);
   });
 
   it("rolü olmayan hesap 403 alıyor", () => {
-    expect(katilimciListesiErisimi({ rol: null })).toBe(403);
+    expect(katilimciListesiErisimi({ kullaniciId: "k-2", rol: null })).toBe(
+      403,
+    );
   });
 
   it("oturum yoksa 401", () => {
     expect(katilimciListesiErisimi(null)).toBe(401);
   });
+});
 
-  it("oturum altyapısı gelene kadar liste kimseye açılmıyor", async () => {
-    expect(katilimciListesiErisimi(await oturumuOku())).toBe(401);
+describe("katilimciListesineEris (T-21.1)", () => {
+  it("listede görünen her katılımcı için erişim kaydı tek istekle yazılıyor", async () => {
+    const { depo, kayitlar, istekSayisi } = sahteDepo();
+    const sonuc = await katilimciListesineEris(girdi({ depo }));
+
+    expect(sonuc.durum).toBe(200);
+    expect(istekSayisi()).toBe(1);
+    expect(kayitlar).toEqual([
+      {
+        kullaniciId: "kullanici-1",
+        katilimciId: "a",
+        ekran: "katilimci_listesi",
+        zaman: ZAMAN,
+      },
+      {
+        kullaniciId: "kullanici-1",
+        katilimciId: "b",
+        ekran: "katilimci_listesi",
+        zaman: ZAMAN,
+      },
+    ]);
+  });
+
+  it("ekip seçilince yalnızca o ekipte görünenler kaydediliyor", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    const sonuc = await katilimciListesineEris(girdi({ depo, ekip: "Ekip 2" }));
+
+    expect(sonuc).toMatchObject({ durum: 200, secili: "Ekip 2" });
+    expect(kayitlar.map((k) => k.katilimciId)).toEqual(["b"]);
+  });
+
+  it("kayıt yazılamazsa liste gösterilmiyor (503)", async () => {
+    expect(await katilimciListesineEris(girdi({ depo: bozukDepo }))).toEqual({
+      durum: 503,
+    });
+  });
+
+  it("rolü olmayan veri okumuyor, kayıt da yazılmıyor", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    let okundu = false;
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        oturum: { kullaniciId: "k-2", rol: null },
+        depo,
+        veriOku: async () => {
+          okundu = true;
+          return VERI;
+        },
+      }),
+    );
+
+    expect(sonuc).toEqual({ durum: 403 });
+    expect(okundu).toBe(false);
+    expect(kayitlar).toEqual([]);
+  });
+
+  it("oturum yoksa 401", async () => {
+    expect(await katilimciListesineEris(girdi({ oturum: null }))).toEqual({
+      durum: 401,
+    });
+  });
+
+  it("veri yoksa boş liste dönüyor ve kayıt yazılmıyor", async () => {
+    const { depo, kayitlar, istekSayisi } = sahteDepo();
+    const sonuc = await katilimciListesineEris(
+      girdi({ depo, veriOku: async () => null }),
+    );
+
+    expect(sonuc).toEqual({
+      durum: 200,
+      veriVar: false,
+      secenekler: [],
+      secili: null,
+      satirlar: [],
+    });
+    expect(kayitlar).toEqual([]);
+    expect(istekSayisi()).toBe(0);
   });
 });

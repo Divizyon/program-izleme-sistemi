@@ -11,8 +11,10 @@ import type { ListeGirdisi } from "./liste";
  *     önce rol getUser() + ortak.has_permission ile kontrol edilir (AGENTS.md)
  *   - başarılı senkron günleri: izleme.import_log
  *
- * Veriyi kullanıcının oturumuyla okuyacak Supabase sunucu istemcisi henüz repoda
- * yok; gelene kadar veri yok sayılır (null). Ekran o durumda bunu söyler.
+ * Sunucu istemcisi (lib/supabase/sunucu.ts, T-0.3) hazır; okuma henüz yazılmadı.
+ * "Kaynağın o gün başarılı senkronu" elle/CSV katılım için nereden okunacak
+ * (docs/kurallar/devam-hesaplama.md, 5. açık soru) netleşince bağlanacak. O zamana
+ * kadar veri yok sayılır (null); ekran bunu söyler ve erişim kaydı yazılmaz.
  */
 export async function listeVerisiniOku(): Promise<ListeGirdisi | null> {
   return null;

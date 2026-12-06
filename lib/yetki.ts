@@ -1,6 +1,6 @@
 // Ortak rol ve ekran yetkileri · T-21.0
 //
-// US-21, 22, 23, 27, 30 ve 31 "kim neyi görür" sorusunu buradan cevaplar;
+// US-21, 22, 23, 27, 30, 31 ve 46 "kim neyi görür" sorusunu buradan cevaplar;
 // kuralın yazılı hali docs/kurallar/rol-ve-ekran-yetkileri.md'de.
 //
 // Özet (Ortak Kararlar, PO kararı 5 Aralık 2026):
@@ -101,6 +101,13 @@ export const EKRANLAR = {
     ad: "CSV ile toplu katılım yükleme",
     veri: "bireysel",
     adres: "/katilim/csv-yukleme",
+  },
+  // Ekiplerin adı, aktif sprinti, bitiş tarihi ve ilerlemesi; kişi yok.
+  ekip_listesi: {
+    story: "US-46",
+    ad: "Ekip listesi ve aktif sprintleri",
+    veri: "toplu",
+    adres: "/program",
   },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden

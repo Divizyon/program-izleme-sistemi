@@ -1,7 +1,7 @@
 # Ortak rol ve ekran yetkileri
 
 - **Task:** [CU-z8r3fe99f7 · 005 · T-21.0 · Ortak rol ve ekran yetkilerini yaz](https://app.clickup.com/t/z8r3fe99f7)
-- **Kullanan story'ler:** US-21, 22, 23, 27, 30, 31 (US-20 ekranı da matriste); US-1 CSV yükleme ekranı (T-1.4, AC-01.7)
+- **Kullanan story'ler:** US-21, 22, 23, 27, 30, 31 (US-20 ekranı da matriste); US-1 CSV yükleme ekranı (T-1.4, AC-01.7); US-46 ekip listesi (T-46.1)
 - **Karşıladığı AC'ler:** AC-21.3, AC-23.2, AC-23.3, AC-27.3, AC-30.3
 - **Dayanak:** Ortak Kararlar, Kural 2 ve 5 · PO kararı (5 Aralık 2026, tek rol) · [ADR-0007](../../ADR.md) (davetli giriş, rol `users.kullanici_rol`'den) · [ADR-0016](../../ADR.md) (RLS + sunucuda rol kontrolü)
 - **Kod:** [`lib/yetki.ts`](../../lib/yetki.ts) · testler: [`lib/yetki.test.ts`](../../lib/yetki.test.ts)
@@ -54,6 +54,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |      ✓      |    ✗     |
 | CSV ile toplu katılım yükleme            | US-1  | Bireysel |      ✓      |    ✗     |
+| Ekip listesi ve aktif sprintleri         | US-46 | Toplu    |      ✓      |    ✗     |
 | Eşleşmeyen kayıtlar                      | US-17 | Toplu    |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
@@ -89,6 +90,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Ekip haftalık değişimi        | `/katilim/degisim`              |
 | Katılımcı haftalık değişimi   | `/katilim/degisim/katilimcilar` |
 | CSV ile toplu katılım yükleme | `/katilim/csv-yukleme`          |
+| Ekip listesi                  | `/program`                      |
 | Eşleşmeyen kayıtlar           | `/eslesmeyen-kayitlar`          |
 
 ## Tamamlanma koşulları ve testler

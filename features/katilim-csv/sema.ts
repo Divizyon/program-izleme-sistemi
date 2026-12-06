@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { izinliDeger, kimlik, tarih } from "@/lib/dogrulama";
+import { csvTarihi, izinliDeger, kimlik } from "@/lib/dogrulama";
 
 // CSV ile toplu katılım yüklemenin satır şeması (T-1.4). Sütunlar task'taki
 // gibi katılımcı, program günü ve durum. Doğrulama kuralları ve hata kodları
@@ -35,7 +35,7 @@ export const KATILIM_CSV_SEMA_SURUMU = "1";
  */
 export const katilimCsvSemasi = z.object({
   katilimci_id: kimlik(),
-  program_gunu: tarih(),
+  program_gunu: csvTarihi(),
   durum: izinliDeger(DURUM_ETIKETLERI).transform((e) => KATILIM_DURUMLARI[e]),
 });
 

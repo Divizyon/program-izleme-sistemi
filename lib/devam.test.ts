@@ -9,7 +9,9 @@ import {
   haftaAraligi,
   istanbulGunu,
   type DevamGirdisi,
+  katildiSayilir,
   type DevamKaydi,
+  type KayitDurumu,
 } from "./devam";
 
 // 1–12 Aralık 2025 arasında hafta içi 10 program günü (sentetik veri).
@@ -30,7 +32,7 @@ const HEPSI_SENKRONLU = new Set(GUNLER);
 
 function kayitlar(
   katilimciId: string | null,
-  durumlar: Record<string, "katildi" | "katilmadi">,
+  durumlar: Record<string, KayitDurumu>,
 ): DevamKaydi[] {
   return Object.entries(durumlar).map(([gun, durum]) => ({
     katilimciId,
@@ -43,18 +45,20 @@ function katildigiGunler(katilimciId: string, adet: number): DevamKaydi[] {
   return GUNLER.slice(0, adet).map((gun) => ({
     katilimciId,
     gun,
-    durum: "katildi" as const,
+    durum: "attended" as const,
   }));
 }
 
 describe("gunDurumu", () => {
   it("kayıt varsa kaydın durumunu verir", () => {
-    expect(gunDurumu("katildi", false)).toBe("katildi");
-    expect(gunDurumu("katilmadi", true)).toBe("katilmadi");
+    expect(gunDurumu("attended", false)).toBe("attended");
+    expect(gunDurumu("absent", true)).toBe("absent");
+    expect(gunDurumu("excused", true)).toBe("excused");
+    expect(gunDurumu("online", false)).toBe("online");
   });
 
   it("kayıt yoksa ve senkron başarılıysa Katılmadı sayar", () => {
-    expect(gunDurumu(undefined, true)).toBe("katilmadi");
+    expect(gunDurumu(undefined, true)).toBe("absent");
   });
 
   it("kayıt yoksa ve senkron yoksa Kayıt eksik sayar", () => {
@@ -62,7 +66,105 @@ describe("gunDurumu", () => {
   });
 });
 
+describe("katildiSayilir", () => {
+  it("Katıldı ve Online katıldı sayılır", () => {
+    expect(katildiSayilir("attended")).toBe(true);
+    expect(katildiSayilir("online")).toBe(true);
+  });
+
+  it("Katılmadı, Mazeretli ve Kayıt eksik katıldı sayılmaz", () => {
+    expect(katildiSayilir("absent")).toBe(false);
+    expect(katildiSayilir("excused")).toBe(false);
+    expect(katildiSayilir("kayit_eksik")).toBe(false);
+  });
+});
+
 describe("bireyselDevam", () => {
+  it("Mazeretli gün katılmadı sayılır: paydaya girer, paya girmez", () => {
+    const sonuc = bireyselDevam("ayse", {
+      programGunleri: GUNLER,
+      basariliSenkronGunleri: HEPSI_SENKRONLU,
+      kayitlar: [
+        ...katildigiGunler("ayse", 9),
+        ...kayitlar("ayse", { [GUNLER[9]]: "excused" }),
+      ],
+      bugun: BUGUN,
+    });
+
+    expect(sonuc).toMatchObject({
+      katildi: 9,
+      katilmadi: 1,
+      mazeretli: 1,
+      online: 0,
+      payda: 10,
+      oran: 90,
+    });
+  });
+
+  it("Online gün katıldı sayılır: paya ve paydaya girer", () => {
+    const sonuc = bireyselDevam("ayse", {
+      programGunleri: GUNLER,
+      basariliSenkronGunleri: HEPSI_SENKRONLU,
+      kayitlar: GUNLER.map((gun) => ({
+        katilimciId: "ayse",
+        gun,
+        durum: "online" as const,
+      })),
+      bugun: BUGUN,
+    });
+
+    expect(sonuc).toMatchObject({
+      katildi: 10,
+      online: 10,
+      katilmadi: 0,
+      payda: 10,
+      oran: 100,
+    });
+  });
+
+  it("karışık: 5 Katıldı, 2 Online, 1 Katılmadı, 1 Mazeretli, 1 Kayıt eksik → %77,8 (7/9)", () => {
+    // 9. gün kaynağın senkronu yok ve kayıt da yok → Kayıt eksik.
+    const girdi: DevamGirdisi = {
+      programGunleri: GUNLER,
+      basariliSenkronGunleri: new Set(GUNLER.filter((g) => g !== GUNLER[8])),
+      kayitlar: [
+        ...katildigiGunler("ayse", 5),
+        ...kayitlar("ayse", {
+          [GUNLER[5]]: "online",
+          [GUNLER[6]]: "online",
+          [GUNLER[7]]: "absent",
+          [GUNLER[9]]: "excused",
+        }),
+      ],
+      bugun: BUGUN,
+    };
+
+    const sonuc = bireyselDevam("ayse", girdi);
+
+    expect(sonuc).toMatchObject({
+      katildi: 7,
+      online: 2,
+      katilmadi: 2,
+      mazeretli: 1,
+      kayitEksik: 1,
+      payda: 9,
+    });
+    expect(formatOran(sonuc.oran)).toBe("%77,8");
+  });
+
+  it("aynı gün Mazeretli ve Online kaydı varsa gün katıldı sayılır", () => {
+    const sonuc = bireyselDevam("ayse", {
+      programGunleri: [GUNLER[0]],
+      basariliSenkronGunleri: HEPSI_SENKRONLU,
+      kayitlar: kayitlar("ayse", { [GUNLER[0]]: "excused" }).concat(
+        kayitlar("ayse", { [GUNLER[0]]: "online" }),
+      ),
+      bugun: BUGUN,
+    });
+
+    expect(sonuc).toMatchObject({ katildi: 1, online: 1, mazeretli: 0 });
+  });
+
   it("7 Katıldı, 2 Katılmadı, 1 Kayıt eksik → %77,8 (7/9)", () => {
     // 8. gün kaynağın senkronu yok ve kayıt da yok → Kayıt eksik.
     // 9. gün kayıt yok ama senkron var → Katılmadı.
@@ -71,7 +173,7 @@ describe("bireyselDevam", () => {
       basariliSenkronGunleri: new Set(GUNLER.filter((g) => g !== GUNLER[7])),
       kayitlar: [
         ...katildigiGunler("ayse", 7),
-        ...kayitlar("ayse", { [GUNLER[9]]: "katilmadi" }),
+        ...kayitlar("ayse", { [GUNLER[9]]: "absent" }),
       ],
       bugun: BUGUN,
     };
@@ -128,7 +230,7 @@ describe("bireyselDevam", () => {
       basariliSenkronGunleri: HEPSI_SENKRONLU,
       kayitlar: [
         ...katildigiGunler("ayse", 10),
-        ...kayitlar("ayse", { "2025-12-06": "katildi" }), // Cumartesi
+        ...kayitlar("ayse", { "2025-12-06": "attended" }), // Cumartesi
       ],
       bugun: BUGUN,
     });
@@ -207,7 +309,7 @@ describe("ekipDevami", () => {
         ...GUNLER.map((gun) => ({
           katilimciId: null,
           gun,
-          durum: "katildi" as const,
+          durum: "attended" as const,
         })),
       ]),
     );
