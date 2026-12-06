@@ -7,6 +7,7 @@ import {
   kayitaCevir,
   katilimlariKaydet,
   tekrarlariAyir,
+  yuklemeyiKaydet,
   type GecerliSatir,
   type KatilimDeposu,
   type KatilimKaydi,
@@ -190,5 +191,80 @@ describe("katilimlariKaydet", () => {
 
     expect(sonuc).toMatchObject({ durum: "kaydedildi", kaydedilenSayisi: 0 });
     expect(depo.cagriSayisi).toBe(0);
+  });
+});
+
+describe("yuklemeyiKaydet", () => {
+  function dogrulamaSonucu(csv: string) {
+    const sonuc = csvDogrula(katilimCsvSemasi, csv);
+    if (!sonuc.basarili) throw new Error("CSV okunamadı");
+    return {
+      durum: "tamamlandi" as const,
+      gecerliSatirlar: sonuc.gecerliSatirlar,
+      reddedilenSatirSayisi: sonuc.reddedilenSatirSayisi,
+      hatalar: sonuc.hatalar,
+    };
+  }
+
+  it("dosya hatası ve yetkisizlik olduğu gibi döner, depo çağrılmaz", async () => {
+    const depo = sahteDepo();
+    for (const sonuc of [
+      { durum: "dosya_hatasi" as const, mesaj: "Dosya boş." },
+      { durum: "yetkisiz" as const, kod: 403 as const },
+      { durum: "dosya_reddedildi" as const, hatalar: [] },
+    ]) {
+      expect(
+        await yuklemeyiKaydet(sonuc, { kullaniciId: KULLANICI, depo, simdi }),
+      ).toBe(sonuc);
+    }
+    expect(depo.cagriSayisi).toBe(0);
+  });
+
+  it("doğrulama ve tekrar hataları satır sırasıyla birleşir, sayılar toplanır", async () => {
+    const depo = sahteDepo();
+    const sonuc = await yuklemeyiKaydet(
+      dogrulamaSonucu(
+        [
+          BASLIK,
+          `${ID(1)},2026-12-05,Katıldı`,
+          `kimlik-degil,2026-12-05,Katıldı`,
+          `${ID(1)},2026-12-05,Online`,
+          `${ID(2)},2026-12-05,Katıldı`,
+        ].join("\n"),
+      ),
+      { kullaniciId: KULLANICI, depo, simdi },
+    );
+
+    expect(sonuc.durum).toBe("kaydedildi");
+    if (sonuc.durum !== "kaydedildi") return;
+    expect(sonuc.kaydedilenSayisi).toBe(1);
+    expect(sonuc.reddedilenSatirSayisi).toBe(3);
+    expect(sonuc.hatalar.map((h) => [h.satir, h.kod])).toEqual([
+      [2, "E11"],
+      [3, "E02"],
+      [4, "E11"],
+    ]);
+  });
+
+  it("depo hata verirse mesaj ve doğrulama hataları birlikte döner", async () => {
+    const depo: KatilimDeposu = {
+      async kaydet() {
+        throw new Error("izin yok");
+      },
+    };
+    const sonuc = await yuklemeyiKaydet(
+      dogrulamaSonucu(
+        [BASLIK, `${ID(1)},2026-12-05,Katıldı`, `x,2026-12-05,Katıldı`].join(
+          "\n",
+        ),
+      ),
+      { kullaniciId: KULLANICI, depo, simdi },
+    );
+
+    expect(sonuc).toMatchObject({
+      durum: "kayit_hatasi",
+      mesaj: KAYIT_HATASI_MESAJI,
+    });
+    expect(sonuc.durum === "kayit_hatasi" && sonuc.hatalar).toHaveLength(1);
   });
 });

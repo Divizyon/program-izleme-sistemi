@@ -6,11 +6,12 @@ import {
   type KatilimCsvSatiri,
   type KatilimDurumKodu,
 } from "./sema";
+import type { YuklemeSonucu } from "./yukleme";
 
 // CSV'den doğrulanan satırların kaydedilmesi (T-1.4). Bu dosya veritabanını
 // bilmez: satırları izleme.attendance kaydına çevirir ve depoya verir. Gerçek
-// depo (Supabase) oturum altyapısı (T-0.3) gelince ayrı dosyada yazılacak;
-// testler sahte depo kullanır.
+// depo katilim-deposu.ts'te (kullanıcının oturumuyla Supabase); testler sahte
+// depo kullanır.
 
 /** izleme.attendance'a yazılacak bir kayıt. Alan adları tablodaki gibi. */
 export type KatilimKaydi = {
@@ -133,5 +134,56 @@ export async function katilimlariKaydet(girdi: {
     kaydedilenSayisi: kayitlar.length,
     reddedilenSatirSayisi: hatalar.length,
     hatalar,
+  };
+}
+
+/** Yükleme ekranının gördüğü sonuç: doğrulama ve kaydetme birlikte. */
+export type CsvYuklemeSonucu =
+  | Exclude<YuklemeSonucu, { durum: "tamamlandi" }>
+  | {
+      durum: "kaydedildi";
+      kaydedilenSayisi: number;
+      /** Doğrulamada ve tekrar kontrolünde reddedilen satırlar. */
+      reddedilenSatirSayisi: number;
+      /** Satır numarasına göre sıralı. */
+      hatalar: CsvSatirHatasi[];
+    }
+  | {
+      /** Depo yazamadı; hiçbir satır kaydedilmedi. Satır hataları yine gösterilir. */
+      durum: "kayit_hatasi";
+      mesaj: string;
+      hatalar: CsvSatirHatasi[];
+    };
+
+/**
+ * Doğrulama sonucunu kaydeder. Dosya hatası ya da yetkisizlik olduğu gibi
+ * döner; doğrulama tamamlandıysa geçerli satırlar kaydedilir ve doğrulama
+ * hatalarıyla tekrar hataları birleştirilir.
+ */
+export async function yuklemeyiKaydet(
+  sonuc: YuklemeSonucu,
+  baglam: { kullaniciId: string; depo: KatilimDeposu; simdi?: () => Date },
+): Promise<CsvYuklemeSonucu> {
+  if (sonuc.durum !== "tamamlandi") return sonuc;
+
+  const kayit = await katilimlariKaydet({
+    gecerliSatirlar: sonuc.gecerliSatirlar,
+    ...baglam,
+  });
+  if (kayit.durum === "kayit_hatasi") {
+    return {
+      durum: "kayit_hatasi",
+      mesaj: kayit.mesaj,
+      hatalar: sonuc.hatalar,
+    };
+  }
+  return {
+    durum: "kaydedildi",
+    kaydedilenSayisi: kayit.kaydedilenSayisi,
+    reddedilenSatirSayisi:
+      sonuc.reddedilenSatirSayisi + kayit.reddedilenSatirSayisi,
+    hatalar: [...sonuc.hatalar, ...kayit.hatalar].sort(
+      (a, b) => a.satir - b.satir,
+    ),
   };
 }
