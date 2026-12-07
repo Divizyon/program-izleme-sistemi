@@ -33,7 +33,7 @@ Kural ekrana bağlandığında kart ve sprint bilgisi `dev`'deki şu alanlardan 
 
 1. Kapsamda **en az bir gecikmiş kart** varsa ekip **Geride**dir. Gecikme ortak gecikme kuralına göredir: hedef günü geçmiş ve CLOSED olmayan kart.
 2. Gecikmiş kart yoksa ve **bütün açık kartların hedef tarihi** varsa ekip **Planında**dır.
-3. Bu iki durumun dışında kalan ekip için bu kural karar vermez. Bunlar T-48.1'de ele alınır:
+3. Bu iki durumun dışında kalan ekip için bu kural karar vermez. Bunlar T-48.1'de ele alınır ([`ekip-durumu.md`](ekip-durumu.md)):
    - Gecikmiş kartı olmayan ama hedef tarihi eksik açık kartı olan ekip → "Veri eksik"
    - Aktif sprintinde hiç kart olmayan ekip → "Sprintte kart yok"
    - Aktif sprinti olmayan ekip → "Aktif sprint yok"
