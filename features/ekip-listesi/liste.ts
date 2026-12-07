@@ -25,6 +25,10 @@ import { formatTarih } from "@/lib/tarih";
 //            Tamamlanan, Bekleyen ve Toplam; sayım ortak iş sayım kuralıyla
 //            (lib/is-sayim.ts, T-53.0) yapılır, burada ayrıca yazılmaz. Aktif
 //            sprint yoksa sayı gösterilmez ("—").
+//   Sprint / Ekip filtresi (T-59.1, US-59): varsayılan "Aktif sprintler" ve
+//            "Tüm ekipler". Tek bir sprint seçilince her ekip o sprintle
+//            gösterilir; ekibin o sprintte kartı yoksa sayılar 0. Ekip seçimi
+//            ortak filtreden (lib/ortak-filtre.ts, ?ekip=) gelir.
 
 /** Program (şimdilik dönem, ortak.iterations). */
 export interface Program {
@@ -79,7 +83,7 @@ export interface EkipListesiGirdisi {
 export interface EkipSatiri {
   anahtar: string;
   ad: string;
-  /** Bugünü kapsayan sprint; yoksa null. */
+  /** Gösterilen sprint: ekibin aktif sprinti ya da filtrede seçilen sprint; yoksa null. */
   aktifSprint: { ad: string; baslangic: Gun; bitis: Gun } | null;
   /** Ekranda: sprint adı ya da "Aktif sprint yok". */
   sprintMetni: string;
@@ -97,6 +101,18 @@ export interface EkipSatiri {
 }
 
 export const AKTIF_SPRINT_YOK = "Aktif sprint yok";
+export const AKTIF_SPRINTLER = "Aktif sprintler";
+export const TUM_EKIPLER = "Tüm ekipler";
+
+/** Adreste sprint seçimi: ?sprint=<id>; yoksa "Aktif sprintler". */
+export const SPRINT_PARAMETRESI = "sprint";
+
+/** Sprint filtresi: her ekibin kendi aktif sprinti ya da tek bir sprint. */
+export type SprintSecimi = { tur: "aktif" } | { tur: "sprint"; sprint: Sprint };
+
+export const SPRINT_SECIMI_VARSAYILAN: SprintSecimi = Object.freeze({
+  tur: "aktif",
+});
 const BOS = "—";
 
 const siralama = new Intl.Collator("tr", { sensitivity: "base" });
@@ -151,17 +167,24 @@ export function aktifSprint(
   );
 }
 
-/** Listenin satırları; ekip adına göre (Türkçe alfabe) sıralı. */
+/**
+ * Listenin satırları; ekip adına göre (Türkçe alfabe) sıralı. Sprint seçimi
+ * verilmezse her ekip kendi aktif sprintiyle gösterilir.
+ */
 export function ekipListesi(
   girdi: EkipListesiGirdisi,
   programId: number,
+  sprintSecimi: SprintSecimi = SPRINT_SECIMI_VARSAYILAN,
 ): EkipSatiri[] {
   const tekil = new Map<string, Ekip>();
   for (const e of programinEkipleri(girdi, programId)) tekil.set(e.anahtar, e);
 
   return [...tekil.values()]
     .map((ekip) => {
-      const sprint = aktifSprint(girdi, programId, ekip.anahtar);
+      const sprint =
+        sprintSecimi.tur === "sprint"
+          ? sprintSecimi.sprint
+          : aktifSprint(girdi, programId, ekip.anahtar);
       const sprintKartlari = sprint
         ? girdi.kartlar.filter(
             (k) => k.ekip === ekip.anahtar && k.sprintId === sprint.id,
@@ -184,6 +207,47 @@ export function ekipListesi(
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
+}
+
+/** Sprint seçicisinin seçenekleri: programın sprintleri, en yeni başta. */
+export function sprintSecenekleri(
+  girdi: Pick<EkipListesiGirdisi, "sprintler">,
+  programId: number,
+): Sprint[] {
+  return girdi.sprintler
+    .filter((s) => s.programId === programId)
+    .sort((a, b) => b.baslangic.localeCompare(a.baslangic));
+}
+
+/**
+ * Adresteki ?sprint= değerini çözer. Programın sprintlerinden birinin kimliği
+ * değilse (yoksa, bozuksa, başka programınsa) "Aktif sprintler".
+ */
+export function sprintSecimiOku(
+  deger: string | string[] | undefined,
+  girdi: Pick<EkipListesiGirdisi, "sprintler">,
+  programId: number,
+): SprintSecimi {
+  if (typeof deger !== "string") return SPRINT_SECIMI_VARSAYILAN;
+  const sprint = sprintSecenekleri(girdi, programId).find(
+    (s) => String(s.id) === deger,
+  );
+  return sprint ? { tur: "sprint", sprint } : SPRINT_SECIMI_VARSAYILAN;
+}
+
+/**
+ * Ekrandaki sayıların kapsamı: "Aktif sprintler · Tüm ekipler" ya da
+ * "Sprint 6 · Program İzleme, Günlük". Seçili ekip yoksa Tüm ekipler.
+ */
+export function kapsamMetni(
+  sprintSecimi: SprintSecimi,
+  seciliEkipler: readonly string[],
+): string {
+  const sprint =
+    sprintSecimi.tur === "aktif" ? AKTIF_SPRINTLER : sprintSecimi.sprint.ad;
+  const ekipler =
+    seciliEkipler.length === 0 ? TUM_EKIPLER : seciliEkipler.join(", ");
+  return `${sprint} · ${ekipler}`;
 }
 
 /** Program seçicisi: en yeni program başta. */

@@ -2,8 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   AKTIF_SPRINT_YOK,
+  AKTIF_SPRINTLER,
   aktifSprint,
   ekipListesi,
+  kapsamMetni,
+  SPRINT_SECIMI_VARSAYILAN,
+  sprintSecenekleri,
+  sprintSecimiOku,
+  TUM_EKIPLER,
   programinEkipleri,
   programSecenekleri,
   seciliProgram,
@@ -355,5 +361,98 @@ describe("ekip satırındaki iş sayıları (T-53.1)", () => {
     });
     // Program 1'de bugün (5 Şubat) aktif sprint yok.
     expect(izleme(1)?.isSayisi).toBeNull();
+  });
+});
+
+describe("Sprint / Ekip filtresi (T-59.1, AC-59.1–59.3)", () => {
+  // 7 Aralık: Program İzleme'nin aktif sprinti Sprint 6; Günlük'ün aktif sprinti yok.
+  const yedisi = {
+    ...girdi,
+    bugun: "2026-12-07",
+    kartlar: [
+      kart("U-1", "Closed", "2026-12-10", { sprintId: 11 }),
+      kart("U-2", "Open", "2026-12-15", { sprintId: 11 }),
+      kart("G-1", "Closed", "2026-12-01", { ekip: "gunluk" }),
+    ],
+  };
+  const sprint5 = girdi.sprintler.find((s) => s.id === 10)!;
+
+  it("ilk açılışta 'Aktif sprintler' ve 'Tüm ekipler'", () => {
+    expect(sprintSecimiOku(undefined, girdi, 1)).toEqual(
+      SPRINT_SECIMI_VARSAYILAN,
+    );
+    expect(kapsamMetni(SPRINT_SECIMI_VARSAYILAN, [])).toBe(
+      `${AKTIF_SPRINTLER} · ${TUM_EKIPLER}`,
+    );
+    expect(kapsamMetni(SPRINT_SECIMI_VARSAYILAN, [])).toBe(
+      "Aktif sprintler · Tüm ekipler",
+    );
+  });
+
+  it("varsayılan seçimle liste, seçimsiz listeyle aynı", () => {
+    expect(ekipListesi(yedisi, 1, SPRINT_SECIMI_VARSAYILAN)).toEqual(
+      ekipListesi(yedisi, 1),
+    );
+  });
+
+  it("sprint seçenekleri yalnızca programın sprintleri, en yeni başta", () => {
+    expect(sprintSecenekleri(girdi, 1).map((s) => s.ad)).toEqual([
+      "Sprint 6",
+      "Sprint 5",
+    ]);
+  });
+
+  it("geçerli sprint kimliği seçilir; bozuk, başka programın ya da çoklu değer varsayılana döner", () => {
+    expect(sprintSecimiOku("10", girdi, 1)).toEqual({
+      tur: "sprint",
+      sprint: sprint5,
+    });
+    for (const deger of ["", "abc", "20", "999", ["10", "11"]]) {
+      expect(sprintSecimiOku(deger, girdi, 1)).toEqual(
+        SPRINT_SECIMI_VARSAYILAN,
+      );
+    }
+  });
+
+  it("aktif sprintlerde her ekip satırında kendi sprintinin adı ve tarihi var", () => {
+    const izleme = ekipListesi(yedisi, 1).find((s) => s.anahtar === "izleme");
+    expect(izleme).toMatchObject({
+      sprintMetni: "Sprint 6",
+      aktifSprint: { baslangic: "2026-12-07", bitis: "2026-12-20" },
+    });
+    expect(izleme?.sprintAraligiMetni).toContain("2026");
+  });
+
+  it("aktif sprinti olmayan ekipte sayılar '—' (null)", () => {
+    const gunluk = ekipListesi(yedisi, 1).find((s) => s.anahtar === "gunluk");
+    expect(gunluk).toMatchObject({
+      aktifSprint: null,
+      isSayisi: null,
+      ilerlemeMetni: "—",
+    });
+  });
+
+  it("tek sprint seçilince her ekip o sprintle; kartı olmayan ekipte sayılar 0", () => {
+    const satirlar = ekipListesi(yedisi, 1, { tur: "sprint", sprint: sprint5 });
+    const izleme = satirlar.find((s) => s.anahtar === "izleme");
+    const gunluk = satirlar.find((s) => s.anahtar === "gunluk");
+    // Program İzleme'nin Sprint 5'te kartı yok (kartları Sprint 6'da).
+    expect(izleme).toMatchObject({
+      sprintMetni: "Sprint 5",
+      isSayisi: { tamamlanan: 0, bekleyen: 0, toplam: 0 },
+    });
+    expect(gunluk).toMatchObject({
+      sprintMetni: "Sprint 5",
+      isSayisi: { tamamlanan: 1, bekleyen: 0, toplam: 1 },
+    });
+  });
+
+  it("seçili ekipler kapsam metninde yazıyor", () => {
+    expect(
+      kapsamMetni({ tur: "sprint", sprint: sprint5 }, [
+        "Günlük",
+        "Program İzleme",
+      ]),
+    ).toBe("Sprint 5 · Günlük, Program İzleme");
   });
 });
