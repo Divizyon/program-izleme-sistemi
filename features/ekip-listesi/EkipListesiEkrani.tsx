@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { oturumuOku } from "@/lib/oturum";
 
 import { EkipDurumuHucresi, EkipDurumuOzeti } from "./EkipDurumu";
@@ -137,7 +139,17 @@ export async function EkipListesiEkrani({
                       {s.isSayisi?.tamamlanan ?? "—"}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {s.isSayisi?.bekleyen ?? "—"}
+                      {s.isSayisi ? (
+                        <Link
+                          href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}`}
+                          aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
+                          className="text-primary underline hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          {s.isSayisi.bekleyen}
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {s.isSayisi?.toplam ?? "—"}
