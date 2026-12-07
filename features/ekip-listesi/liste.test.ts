@@ -145,7 +145,11 @@ describe("ekipListesi (AC-46.1–46.3)", () => {
       ad: "Program İzleme",
       sprintMetni: "Sprint 5",
       bitisMetni: "6 Aralık 2026",
-      aktifSprint: { ad: "Sprint 5", bitis: "2026-12-06" },
+      aktifSprint: {
+        ad: "Sprint 5",
+        baslangic: "2026-11-23",
+        bitis: "2026-12-06",
+      },
     });
   });
 
@@ -265,5 +269,91 @@ describe("program seçimi", () => {
 
   it("program yoksa null", () => {
     expect(seciliProgram("1", [], girdi.bugun)).toBeNull();
+  });
+});
+
+describe("ekip satırındaki iş sayıları (T-53.1)", () => {
+  it("T-53.0 örneği: 10 US kartı, 3'ü CLOSED, 2 alt görev → 3 / 7 / 10", () => {
+    const kartlar = [
+      ...["1", "2", "3"].map((id) => kart(id, "CLOSED", null)),
+      ...["4", "5", "6", "7", "8", "9", "10"].map((id) =>
+        kart(id, "in progress", null),
+      ),
+      kart("a1", "CLOSED", null, { tur: "alt_gorev" }),
+      kart("a2", "Open", null, { tur: "alt_gorev" }),
+    ];
+    const satir = izlemeIlerlemesi(kartlar);
+    expect(satir?.isSayisi).toEqual({ tamamlanan: 3, bekleyen: 7, toplam: 10 });
+  });
+
+  it("Tamamlanan + Bekleyen = Toplam; yalnızca aktif sprintin kartları sayılır", () => {
+    const satir = izlemeIlerlemesi([
+      kart("1", "closed", null),
+      kart("2", "Open", null),
+      // Aynı ekibin diğer sprintteki kartı ve başka ekibin kartı sayılmaz.
+      kart("3", "CLOSED", null, { sprintId: 11 }),
+      kart("4", "Open", null, { ekip: "gunluk" }),
+    ]);
+    const sayi = satir?.isSayisi;
+    expect(sayi).toEqual({ tamamlanan: 1, bekleyen: 1, toplam: 2 });
+    expect(sayi && sayi.tamamlanan + sayi.bekleyen).toBe(sayi?.toplam);
+  });
+
+  it("aktif sprintte kart yoksa 0 / 0 / 0", () => {
+    expect(izlemeIlerlemesi([])?.isSayisi).toEqual({
+      tamamlanan: 0,
+      bekleyen: 0,
+      toplam: 0,
+    });
+  });
+
+  it("aktif sprint yoksa sayı ve tarih aralığı gösterilmiyor", () => {
+    const gunluk = ekipListesi(
+      {
+        ...girdi,
+        bugun: "2026-12-07",
+        kartlar: [kart("1", "Open", null, { ekip: "gunluk" })],
+      },
+      1,
+    ).find((s) => s.anahtar === "gunluk");
+    expect(gunluk).toMatchObject({ isSayisi: null, sprintAraligiMetni: "—" });
+  });
+
+  it("satırda sprint adı ve tarih aralığı var", () => {
+    expect(izlemeIlerlemesi([])).toMatchObject({
+      sprintMetni: "Sprint 5",
+      sprintAraligiMetni: "23 Kasım 2026 – 6 Aralık 2026",
+      aktifSprint: {
+        ad: "Sprint 5",
+        baslangic: "2026-11-23",
+        bitis: "2026-12-06",
+      },
+    });
+  });
+
+  it("program değişince sayılar da değişiyor", () => {
+    const veri: EkipListesiGirdisi = {
+      ...girdi,
+      bugun: "2026-02-05",
+      ekipSprintleri: [
+        ...girdi.ekipSprintleri,
+        { ekip: "izleme", sprintId: 20 },
+      ],
+      kartlar: [
+        kart("1", "CLOSED", null, { sprintId: 20 }),
+        kart("2", "CLOSED", null, { sprintId: 20 }),
+        kart("3", "Open", null, { sprintId: 10 }),
+      ],
+    };
+    const izleme = (programId: number) =>
+      ekipListesi(veri, programId).find((s) => s.anahtar === "izleme");
+
+    expect(izleme(2)?.isSayisi).toEqual({
+      tamamlanan: 2,
+      bekleyen: 0,
+      toplam: 2,
+    });
+    // Program 1'de bugün (5 Şubat) aktif sprint yok.
+    expect(izleme(1)?.isSayisi).toBeNull();
   });
 });

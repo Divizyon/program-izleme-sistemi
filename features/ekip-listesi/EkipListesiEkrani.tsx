@@ -39,8 +39,8 @@ export async function EkipListesiEkrani({
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-heading-lg">Ekipler</h1>
         <p className="text-body-md text-muted-foreground">
-          Seçilen programdaki ekipler, aktif sprintleri ve sprintlerin bitiş
-          tarihi.
+          Seçilen programdaki ekipler, aktif sprintleri, sprintlerin bitiş
+          tarihi ve aktif sprintteki iş sayıları.
         </p>
       </header>
 
@@ -98,6 +98,15 @@ export async function EkipListesiEkrani({
                 <th scope="col" className="px-3 py-2">
                   İlerleme
                 </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Tamamlanan
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Bekleyen
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Toplam
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -115,9 +124,23 @@ export async function EkipListesiEkrani({
                     }
                   >
                     {s.sprintMetni}
+                    {s.aktifSprint && (
+                      <span className="block text-body-sm text-muted-foreground tabular-nums">
+                        {s.sprintAraligiMetni}
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2 tabular-nums">{s.bitisMetni}</td>
                   <td className="px-3 py-2">{s.ilerlemeMetni}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {s.isSayisi?.tamamlanan ?? "—"}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {s.isSayisi?.bekleyen ?? "—"}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {s.isSayisi?.toplam ?? "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>
