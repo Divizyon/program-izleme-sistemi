@@ -60,4 +60,4 @@ izleme.sprint_start_plans
 
 1. **Tetikleme:** Saatlik senkron (ADR-0005), sprintin başlangıç günündeki ilk çalışmada kaydı alır (`planKaydiAlinmali`). Planlama sprint başlamadan bitmiş olmalı; sonradan eklenen epic plana girmez.
 2. **Epic tanımı:** Üst görevi olmayan kart. Ekip `pi-epic-N` etiketini esas alırsa yalnızca `epicMi()` değişir (T-45.1'de de aynı soru açık).
-3. **İlk teslim tarihi:** Görevin ClickUp bitiş tarihi (Due date). Görev tarihlerinin uygulama tarafındaki dönüşümü T-7.1'de; senkron bu alanı zaten Türkiye günü olarak yazıyor.
+3. **İlk teslim tarihi:** Görevin ClickUp bitiş tarihi (Due date). `izleme.tasks.due_date`, Türkiye saatine göre gün (T-7.1).
