@@ -24,17 +24,38 @@ const ham: HamVeri = {
     { list_id: "L-eslesmemis", sprint_id: null },
   ],
   gorevler: [
-    { team: "izleme", sprint_list_id: "L10" },
-    { team: "izleme", sprint_list_id: "L10" },
-    { team: "gunluk", sprint_list_id: "L-eslesmemis" },
-    { team: "gunluk", sprint_list_id: "L-bilinmeyen" },
-    { team: null, sprint_list_id: "L10" },
-    { team: "marketplace", sprint_list_id: null },
+    gorev("U-1", { team: "izleme", sprint_list_id: "L10" }),
+    gorev("A-1", {
+      team: "izleme",
+      sprint_list_id: "L10",
+      parent_task_id: "U-1",
+      status_name: null,
+      due_date: null,
+    }),
+    gorev("G-1", { team: "gunluk", sprint_list_id: "L-eslesmemis" }),
+    gorev("G-2", { team: "gunluk", sprint_list_id: "L-bilinmeyen" }),
+    gorev("X-1", { team: null, sprint_list_id: "L10" }),
+    gorev("M-1", { team: "marketplace", sprint_list_id: null }),
   ],
 };
 
+function gorev(
+  id: string,
+  digerleri: Partial<HamVeri["gorevler"][number]>,
+): HamVeri["gorevler"][number] {
+  return {
+    source_record_id: id,
+    parent_task_id: null,
+    status_name: "in progress",
+    due_date: "2026-12-10",
+    team: null,
+    sprint_list_id: null,
+    ...digerleri,
+  };
+}
+
 describe("girdiyiKur", () => {
-  const girdi = girdiyiKur(ham, "2026-12-06");
+  const girdi = girdiyiKur(ham, "2026-12-06", "2026-12-06T09:00:00Z");
 
   it("programlar, sprintler ve bugün aynen taşınıyor", () => {
     expect(girdi.programlar).toEqual([
@@ -60,5 +81,27 @@ describe("girdiyiKur", () => {
 
   it("aynı ekip × sprint bir kez; eşleşmemiş, bilinmeyen ya da eksik alanlı görev atlanıyor", () => {
     expect(girdi.ekipSprintleri).toEqual([{ ekip: "izleme", sprintId: 10 }]);
+  });
+
+  it("sprinte eşlenmiş görevler kart oluyor; üst görevi olan alt görev, boş durum boş metin", () => {
+    expect(girdi.kartlar).toEqual([
+      {
+        id: "U-1",
+        tur: "us",
+        durum: "in progress",
+        hedefTarih: "2026-12-10",
+        ekip: "izleme",
+        sprintId: 10,
+      },
+      {
+        id: "A-1",
+        tur: "alt_gorev",
+        durum: "",
+        hedefTarih: null,
+        ekip: "izleme",
+        sprintId: 10,
+      },
+    ]);
+    expect(girdi.simdi).toBe("2026-12-06T09:00:00Z");
   });
 });
