@@ -51,7 +51,8 @@ export interface PlanEpigi {
 }
 
 export interface SprintBaslangicPlani {
-  sprintId: string;
+  /** ortak.sprints.id */
+  sprintId: number;
   /** Kaydın alındığı an (ISO 8601, UTC). */
   kayitZamani: string;
   /** Sprintte teslimi planlanan epic'ler, her biri bir kez. */
@@ -59,7 +60,8 @@ export interface SprintBaslangicPlani {
 }
 
 export interface PlanKaydiGirdisi {
-  sprintId: string;
+  /** ortak.sprints.id */
+  sprintId: number;
   /** Sprint listesindeki görevler; sprint başladıktan sonra okunmuş olmalı. */
   gorevler: readonly PlanGoreviGirdisi[];
   /** Kaydın alındığı an. Testlerde sabit bir an vermek içindir. */
@@ -89,7 +91,7 @@ const epicSemasi = z.strictObject({
  * doğrulanarak gelir; şemada olmayan alan hatadır.
  */
 export const planKaydiSemasi = z.strictObject({
-  sprintId: z.string().trim().min(1),
+  sprintId: z.number().int().positive(),
   kayitZamani: z.iso.datetime({ offset: true }),
   epicler: z.array(epicSemasi),
 });
@@ -117,9 +119,9 @@ function dondur(kayit: SprintBaslangicPlani): SprintBaslangicPlani {
  * sprintte olan epic de bu yüzden kayda girmez.
  */
 export function planKaydiAl(girdi: PlanKaydiGirdisi): SprintBaslangicPlani {
-  const sprintId = girdi.sprintId.trim();
-  if (!sprintId)
-    throw new Error("Sprint başlangıç planı: sprint kimliği eksik.");
+  const { sprintId } = girdi;
+  if (!Number.isInteger(sprintId) || sprintId <= 0)
+    throw new Error("Sprint başlangıç planı: sprint kimliği geçersiz.");
 
   const tekil = new Map<string, PlanGoreviGirdisi>();
   for (const gorev of girdi.gorevler) tekil.set(gorev.id, gorev);
@@ -143,17 +145,19 @@ export function planKaydiAl(girdi: PlanKaydiGirdisi): SprintBaslangicPlani {
 }
 
 /**
- * Plan kaydı şimdi alınmalı mı? Sprint başlamışsa (başlangıç günü dahil,
- * Türkiye saati) ve bu sprint için kayıt yoksa evet. Bitmiş sprint için
- * alınmaz: geriye dönük oluşturulamaz.
+ * Plan kaydı şimdi alınmalı mı? Yalnızca sprintin başlangıç gününde (Türkiye
+ * saati) ve bu sprint için kayıt yoksa evet. Sprint ortasında ya da bittikten
+ * sonra alınmaz: geriye dönük oluşturulamaz.
  */
 export function planKaydiAlinmali(
-  sprint: { id: string; baslangic: string; bitis: string },
+  sprint: { id: number; baslangic: string },
   bugun: string,
   mevcut: readonly Pick<SprintBaslangicPlani, "sprintId">[],
 ): boolean {
   if (mevcut.some((kayit) => kayit.sprintId === sprint.id)) return false;
-  return sprint.baslangic <= bugun && bugun <= sprint.bitis;
+  // Yalnızca sprintin başlangıç günü: sonraki günlerde tarihler ertelenmiş
+  // olabilir, o zaman alınan kayıt "başlangıç planı" olmaz.
+  return bugun === sprint.baslangic;
 }
 
 /**

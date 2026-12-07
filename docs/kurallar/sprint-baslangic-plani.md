@@ -55,9 +55,10 @@ izleme.sprint_start_plans
 
 - Yalnızca ekleme: `update`, `delete` ve `truncate` hiçbir role açık değil (erişim kaydındaki gibi, `izleme.participant_access_log`). Kaydı senkron (Edge Function, `service_role`) yazar, panel yalnızca okur.
 - Panel kaydı okuyup `planGorunumu()` ile doğrular.
+- Koddaki `sprintId` sayıdır (`number`) ve doğrudan `ortak.sprints.id` (`bigint`) değeridir; dönüşüm gerekmez. Sprint kimlikleri JavaScript'in güvenli tamsayı sınırının çok altında kalır.
 
 ## Açık noktalar (varsayımlar)
 
-1. **Tetikleme:** Saatlik senkron (ADR-0005), sprintin başlangıç günündeki ilk çalışmada kaydı alır (`planKaydiAlinmali`). Planlama sprint başlamadan bitmiş olmalı; sonradan eklenen epic plana girmez.
+1. **Tetikleme:** Saatlik senkron (ADR-0005), **yalnızca sprintin başlangıç gününde** (Türkiye saati) kaydı alır (`planKaydiAlinmali`). Sprint ortasında ya da sonra kayıt alınmaz: o günlerdeki tarihler ertelenmiş olabilir ve kayıt geriye dönük oluşturulamaz. Başlangıç günü kaçırılırsa o sprintin planı "Başlangıç planı bulunmuyor" olarak kalır. Planlama sprint başlamadan bitmiş olmalı; sonradan eklenen epic plana girmez.
 2. **Epic tanımı:** Üst görevi olmayan kart. Ekip `pi-epic-N` etiketini esas alırsa yalnızca `epicMi()` değişir (T-45.1'de de aynı soru açık).
 3. **İlk teslim tarihi:** Görevin ClickUp bitiş tarihi (Due date). `izleme.tasks.due_date`, Türkiye saatine göre gün (T-7.1).

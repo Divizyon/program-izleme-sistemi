@@ -37,12 +37,12 @@ describe("epicMi", () => {
 describe("planKaydiAl (AC-41.1)", () => {
   it("yeni başlayan sprintte kimlik, ad, sorumlu ekip ve ilk teslim tarihiyle kayıt oluşuyor", () => {
     const kayit = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1"), gorev("E-2", { ekip: null, bitisTarihi: null })],
       kayitZamani: AN,
     });
     expect(kayit).toEqual({
-      sprintId: "6",
+      sprintId: 6,
       kayitZamani: AN,
       epicler: [
         {
@@ -58,7 +58,7 @@ describe("planKaydiAl (AC-41.1)", () => {
 
   it("teslim tarihi sonradan değişince kayıttaki ilk teslim tarihi değişmiyor", () => {
     const gorevler = [gorev("E-1")];
-    const kayit = planKaydiAl({ sprintId: "6", gorevler, kayitZamani: AN });
+    const kayit = planKaydiAl({ sprintId: 6, gorevler, kayitZamani: AN });
 
     // ClickUp'ta tarih ertelendi; senkron görevi yeni tarihle güncelledi.
     gorevler[0] = gorev("E-1", { bitisTarihi: "2026-12-25" });
@@ -75,7 +75,7 @@ describe("planKaydiAl (AC-41.1)", () => {
   it("yalnızca alt görevi sprintte olan epic kayıtta yer almıyor", () => {
     // E-9'un kendisi başka sprintte; yalnızca alt görevi A-1 bu sprintte.
     const kayit = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1"), gorev("A-1", { ustGorevId: "E-9" })],
       kayitZamani: AN,
     });
@@ -84,7 +84,7 @@ describe("planKaydiAl (AC-41.1)", () => {
 
   it("alt görevleri de sprintte olan epic bir kez yer alıyor", () => {
     const kayit = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1"), gorev("A-1", { ustGorevId: "E-1" })],
       kayitZamani: AN,
     });
@@ -93,7 +93,7 @@ describe("planKaydiAl (AC-41.1)", () => {
 
   it("aynı epic iki kez gelirse bir kez, son haliyle", () => {
     const kayit = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1"), gorev("E-1", { ad: "Yeni ad" })],
       kayitZamani: AN,
     });
@@ -103,7 +103,7 @@ describe("planKaydiAl (AC-41.1)", () => {
 
   it("silinen ya da arşivlenen epic alınmıyor", () => {
     const kayit = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1"), gorev("E-2", { aktif: false })],
       kayitZamani: AN,
     });
@@ -112,31 +112,37 @@ describe("planKaydiAl (AC-41.1)", () => {
 
   it("epic'i olmayan sprintte boş plan kaydı oluşuyor", () => {
     expect(
-      planKaydiAl({ sprintId: "6", gorevler: [], kayitZamani: AN }).epicler,
+      planKaydiAl({ sprintId: 6, gorevler: [], kayitZamani: AN }).epicler,
     ).toEqual([]);
   });
 
-  it("sprint kimliği boşsa, tarih biçimi bozuksa ya da zaman geçersizse hata", () => {
-    expect(() => planKaydiAl({ sprintId: " ", gorevler: [] })).toThrow();
+  it("sprint kimliği geçersizse, tarih biçimi bozuksa ya da zaman geçersizse hata", () => {
+    for (const sprintId of [0, -1, 1.5, Number.NaN]) {
+      expect(() => planKaydiAl({ sprintId, gorevler: [] })).toThrow();
+    }
     expect(() =>
       planKaydiAl({
-        sprintId: "6",
+        sprintId: 6,
         gorevler: [gorev("E-1", { bitisTarihi: "18.12.2026" })],
         kayitZamani: AN,
       }),
     ).toThrow();
     expect(() =>
-      planKaydiAl({ sprintId: "6", gorevler: [], kayitZamani: "dün" }),
+      planKaydiAl({ sprintId: 6, gorevler: [], kayitZamani: "dün" }),
     ).toThrow(RangeError);
   });
 });
 
 describe("planKaydiAlinmali", () => {
-  const sprint = { id: "6", baslangic: "2026-12-07", bitis: "2026-12-20" };
+  const sprint = { id: 6, baslangic: "2026-12-07" };
 
-  it("sprint başladıysa ve kayıt yoksa alınır; başlangıç günü dahil", () => {
+  it("sprintin başlangıç gününde ve kayıt yoksa alınır", () => {
     expect(planKaydiAlinmali(sprint, "2026-12-07", [])).toBe(true);
-    expect(planKaydiAlinmali(sprint, "2026-12-10", [])).toBe(true);
+  });
+
+  it("sprint ortasında alınmaz (tarihler ertelenmiş olabilir)", () => {
+    expect(planKaydiAlinmali(sprint, "2026-12-08", [])).toBe(false);
+    expect(planKaydiAlinmali(sprint, "2026-12-10", [])).toBe(false);
   });
 
   it("sprint başlamadıysa alınmaz", () => {
@@ -148,7 +154,7 @@ describe("planKaydiAlinmali", () => {
   });
 
   it("kayıt zaten varsa yeniden alınmaz", () => {
-    expect(planKaydiAlinmali(sprint, "2026-12-10", [{ sprintId: "6" }])).toBe(
+    expect(planKaydiAlinmali(sprint, "2026-12-07", [{ sprintId: 6 }])).toBe(
       false,
     );
   });
@@ -156,7 +162,7 @@ describe("planKaydiAlinmali", () => {
 
 describe("planKaydiEkle", () => {
   const kayit = planKaydiAl({
-    sprintId: "6",
+    sprintId: 6,
     gorevler: [gorev("E-1")],
     kayitZamani: AN,
   });
@@ -167,7 +173,7 @@ describe("planKaydiEkle", () => {
 
   it("aynı sprint için ikinci kayıt reddediliyor; ilk kayıt değişmiyor", () => {
     const ikinci = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1", { bitisTarihi: "2026-12-25" })],
       kayitZamani: AN,
     });
@@ -186,7 +192,7 @@ describe("planGorunumu", () => {
 
   it("geçerli kayıt doğrulanıp dondurulmuş döner", () => {
     const kayit = planKaydiAl({
-      sprintId: "6",
+      sprintId: 6,
       gorevler: [gorev("E-1")],
       kayitZamani: AN,
     });
@@ -197,9 +203,9 @@ describe("planGorunumu", () => {
   });
 
   it("bozuk kayıt sessizce gösterilmiyor", () => {
-    expect(() => planGorunumu({ sprintId: "6" })).toThrow();
+    expect(() => planGorunumu({ sprintId: 6 })).toThrow();
     expect(() =>
-      planGorunumu({ sprintId: "6", kayitZamani: AN, epicler: [], fazla: 1 }),
+      planGorunumu({ sprintId: 6, kayitZamani: AN, epicler: [], fazla: 1 }),
     ).toThrow();
   });
 });
