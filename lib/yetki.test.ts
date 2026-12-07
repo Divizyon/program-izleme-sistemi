@@ -6,6 +6,7 @@ import {
   ROLLER,
   type Rol,
   ekranBul,
+  izlemeRolunuSec,
   ekraniGorebilir,
   erisimDurumu,
   kisiselVeriyiGorebilir,
@@ -16,26 +17,17 @@ import {
 // docs/kurallar/rol-ve-ekran-yetkileri.md'deki matrisin birebir kopyası.
 // Matris değişirse önce belge, sonra bu tablo değişir.
 const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
-  ekip_ozeti: { program_ekibi: true, direktorluk: true, mentor: false },
-  katilimci_listesi: { program_ekibi: true, direktorluk: false, mentor: false },
-  katilimci_detayi: { program_ekibi: true, direktorluk: false, mentor: false },
-  direktorluk_ozeti: { program_ekibi: true, direktorluk: true, mentor: false },
-  kritik_devamsizlik: {
-    program_ekibi: true,
-    direktorluk: false,
-    mentor: false,
-  },
-  haftalik_grafik: { program_ekibi: true, direktorluk: true, mentor: false },
-  ekip_haftalik_degisim: {
-    program_ekibi: true,
-    direktorluk: true,
-    mentor: false,
-  },
-  katilimci_haftalik_degisim: {
-    program_ekibi: true,
-    direktorluk: false,
-    mentor: false,
-  },
+  ekip_ozeti: { direktor: true },
+  katilimci_listesi: { direktor: true },
+  katilimci_detayi: { direktor: true },
+  direktorluk_ozeti: { direktor: true },
+  kritik_devamsizlik: { direktor: true },
+  haftalik_grafik: { direktor: true },
+  ekip_haftalik_degisim: { direktor: true },
+  katilimci_haftalik_degisim: { direktor: true },
+  csv_yukleme: { direktor: true },
+  ekip_listesi: { direktor: true },
+  eslesmeyen_kayitlar: { direktor: true },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
@@ -51,21 +43,22 @@ describe("rolCoz", () => {
     "",
     "katilimci",
     "admin",
-    "Direktorluk",
-    " program_ekibi",
+    "Direktor",
+    " direktor",
+    "direktorluk",
+    "program_ekibi",
+    "mentor",
   ])("%j değerini rol saymaz", (deger) => {
     expect(rolCoz(deger)).toBeNull();
   });
 });
 
 describe("programIzlemeyeGirebilir (Kural 2)", () => {
-  it("program ekibi ve Direktörlük girer", () => {
-    expect(programIzlemeyeGirebilir("program_ekibi")).toBe(true);
-    expect(programIzlemeyeGirebilir("direktorluk")).toBe(true);
+  it("Direktörlük girer", () => {
+    expect(programIzlemeyeGirebilir("direktor")).toBe(true);
   });
 
-  it("mentor ve rolü olmayan kullanıcı giremez", () => {
-    expect(programIzlemeyeGirebilir("mentor")).toBe(false);
+  it("rolü olmayan kullanıcı giremez", () => {
     expect(programIzlemeyeGirebilir(null)).toBe(false);
   });
 });
@@ -87,53 +80,21 @@ describe("ekraniGorebilir: rol × ekran matrisi", () => {
     expect(ekraniGorebilir(null, ekran)).toBe(false);
   });
 
-  it("Direktörlük hiçbir bireysel ekranı göremez (Kural 6)", () => {
+  it("Direktörlük bireysel ekranları da görür (Kural 6 kaldırıldı)", () => {
     const bireysel = ekranlar.filter((e) => EKRANLAR[e].veri === "bireysel");
     expect(bireysel.length).toBeGreaterThan(0);
     for (const ekran of bireysel)
-      expect(ekraniGorebilir("direktorluk", ekran)).toBe(false);
-  });
-
-  it("program ekibi her ekranı görür", () => {
-    for (const ekran of ekranlar)
-      expect(ekraniGorebilir("program_ekibi", ekran)).toBe(true);
+      expect(ekraniGorebilir("direktor", ekran)).toBe(true);
   });
 });
 
 describe("kisiselVeriyiGorebilir (Kural 5)", () => {
-  const menteeIdleri = new Set(["k-1", "k-2"]);
-
-  it("program ekibi herkesin verisini görür", () => {
-    expect(
-      kisiselVeriyiGorebilir("program_ekibi", { katilimciId: "k-9" }),
-    ).toBe(true);
+  it("Direktörlük katılımcıların kişisel verisini görür", () => {
+    expect(kisiselVeriyiGorebilir("direktor")).toBe(true);
   });
 
-  it("mentor yalnızca kendi mentee'sini görür", () => {
-    expect(
-      kisiselVeriyiGorebilir("mentor", { katilimciId: "k-1", menteeIdleri }),
-    ).toBe(true);
-    expect(
-      kisiselVeriyiGorebilir("mentor", { katilimciId: "k-9", menteeIdleri }),
-    ).toBe(false);
-  });
-
-  it("mentee listesi verilmemiş mentor kimseyi görmez", () => {
-    expect(kisiselVeriyiGorebilir("mentor", { katilimciId: "k-1" })).toBe(
-      false,
-    );
-  });
-
-  it("Direktörlük ve rolü olmayan kullanıcı kimsenin verisini görmez", () => {
-    expect(
-      kisiselVeriyiGorebilir("direktorluk", {
-        katilimciId: "k-1",
-        menteeIdleri,
-      }),
-    ).toBe(false);
-    expect(
-      kisiselVeriyiGorebilir(null, { katilimciId: "k-1", menteeIdleri }),
-    ).toBe(false);
+  it("rolü olmayan kullanıcı kimsenin verisini görmez", () => {
+    expect(kisiselVeriyiGorebilir(null)).toBe(false);
   });
 });
 
@@ -149,6 +110,9 @@ describe("ekranBul", () => {
     ["/katilim/haftalik", "haftalik_grafik"],
     ["/katilim/degisim", "ekip_haftalik_degisim"],
     ["/katilim/degisim/katilimcilar", "katilimci_haftalik_degisim"],
+    ["/katilim/csv-yukleme", "csv_yukleme"],
+    ["/eslesmeyen-kayitlar", "eslesmeyen_kayitlar"],
+    ["/eslesmeyen-kayitlar?kaynak=gunluk", "eslesmeyen_kayitlar"],
   ] as const)("%s → %s", (adres, ekran) => {
     expect(ekranBul(adres)).toBe(ekran);
   });
@@ -164,31 +128,25 @@ describe("ekranBul", () => {
 describe("erisimDurumu (tamamlanma koşulları)", () => {
   const katilimciAdresi = "/katilim/katilimcilar/3f2b-uuid";
 
-  it("Direktörlük rolüyle bireysel katılımcı adresi 403 döner", () => {
-    expect(erisimDurumu({ rol: "direktorluk" }, katilimciAdresi)).toBe(403);
-    expect(erisimDurumu({ rol: "direktorluk" }, "/katilim/katilimcilar")).toBe(
-      403,
+  it("Direktörlük bireysel katılımcı adreslerini açar", () => {
+    expect(erisimDurumu({ rol: "direktor" }, katilimciAdresi)).toBe(200);
+    expect(erisimDurumu({ rol: "direktor" }, "/katilim/katilimcilar")).toBe(
+      200,
     );
-    expect(erisimDurumu({ rol: "direktorluk" }, "/katilim/kritik")).toBe(403);
+    expect(erisimDurumu({ rol: "direktor" }, "/katilim/kritik")).toBe(200);
     expect(
-      erisimDurumu({ rol: "direktorluk" }, "/katilim/degisim/katilimcilar"),
-    ).toBe(403);
+      erisimDurumu({ rol: "direktor" }, "/katilim/degisim/katilimcilar"),
+    ).toBe(200);
   });
 
   it("Direktörlük toplu ekranları açar", () => {
-    expect(erisimDurumu({ rol: "direktorluk" }, "/katilim/toplu")).toBe(200);
-    expect(erisimDurumu({ rol: "direktorluk" }, "/katilim/haftalik")).toBe(200);
-  });
-
-  it("program ekibi bireysel katılımcı adresini açar", () => {
-    expect(erisimDurumu({ rol: "program_ekibi" }, katilimciAdresi)).toBe(200);
+    expect(erisimDurumu({ rol: "direktor" }, "/katilim/toplu")).toBe(200);
+    expect(erisimDurumu({ rol: "direktor" }, "/katilim/haftalik")).toBe(200);
   });
 
   it("yetkisiz roller Program İzleme'yi açamıyor", () => {
-    for (const rol of ["mentor", null] as const) {
-      for (const { adres } of Object.values(EKRANLAR)) {
-        expect(erisimDurumu({ rol }, adres.replace("[id]", "x"))).toBe(403);
-      }
+    for (const { adres } of Object.values(EKRANLAR)) {
+      expect(erisimDurumu({ rol: null }, adres.replace("[id]", "x"))).toBe(403);
     }
   });
 
@@ -201,6 +159,50 @@ describe("erisimDurumu (tamamlanma koşulları)", () => {
   });
 
   it("yetkili rol bilinmeyen adreste 404 alır", () => {
-    expect(erisimDurumu({ rol: "program_ekibi" }, "/yok")).toBe(404);
+    expect(erisimDurumu({ rol: "direktor" }, "/yok")).toBe(404);
+  });
+});
+
+describe("izlemeRolunuSec", () => {
+  const simdi = new Date("2026-12-06T10:00:00Z");
+
+  it("direktor atamasını rol olarak verir", () => {
+    expect(izlemeRolunuSec([{ anahtar: "direktor", bitis: null }], simdi)).toBe(
+      "direktor",
+    );
+  });
+
+  it("ataması olmayan kullanıcının rolü yok", () => {
+    expect(izlemeRolunuSec([], simdi)).toBeNull();
+  });
+
+  it("süresi dolmuş atama sayılmaz", () => {
+    expect(
+      izlemeRolunuSec(
+        [{ anahtar: "direktor", bitis: "2026-12-06T09:59:59Z" }],
+        simdi,
+      ),
+    ).toBeNull();
+  });
+
+  it("süresi henüz dolmamış atama sayılır", () => {
+    expect(
+      izlemeRolunuSec(
+        [{ anahtar: "direktor", bitis: "2026-12-07T00:00:00Z" }],
+        simdi,
+      ),
+    ).toBe("direktor");
+  });
+
+  it("tanınmayan anahtar atlanır, geçerli olan seçilir", () => {
+    expect(
+      izlemeRolunuSec(
+        [
+          { anahtar: "program_ekibi", bitis: null },
+          { anahtar: "direktor", bitis: null },
+        ],
+        simdi,
+      ),
+    ).toBe("direktor");
   });
 });

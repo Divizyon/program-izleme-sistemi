@@ -1,0 +1,96 @@
+import { expect, test } from "@playwright/test";
+
+// Giriş akışı (T-0.3).
+//
+// İlk test her zaman çalışır: oturumu olmayan istek Supabase'e gitmeden
+// girişe yönlenir. Diğerleri gerçek dev hesaplarıyla giriş yapar; hesap
+// bilgileri ortam değişkeniyle verilmezse atlanır. Parolalar repoya yazılmaz.
+//
+//   E2E_DIREKTOR_EPOSTA / E2E_DIREKTOR_PAROLA · direktor rolündeki hesap
+//   E2E_ROLSUZ_EPOSTA / E2E_ROLSUZ_PAROLA     · izleme rolü olmayan hesap
+
+const direktor = {
+  eposta: process.env.E2E_DIREKTOR_EPOSTA,
+  parola: process.env.E2E_DIREKTOR_PAROLA,
+};
+const rolsuz = {
+  eposta: process.env.E2E_ROLSUZ_EPOSTA,
+  parola: process.env.E2E_ROLSUZ_PAROLA,
+};
+
+test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async ({
+  page,
+}) => {
+  await page.goto("/katilim/csv-yukleme");
+
+  await expect(page).toHaveURL(/\/giris\?sonra=%2Fkatilim%2Fcsv-yukleme$/);
+  await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
+});
+
+test.describe("dev hesaplarıyla", () => {
+  test("direktor giriş yapar, paneli görür ve çıkış yapar", async ({
+    page,
+  }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/giris$/);
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill(direktor.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByText("Direktörlük olarak giriş yaptınız."),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Çıkış yap" }).click();
+    await expect(page).toHaveURL(/\/giris$/);
+  });
+
+  test("girişten sonra istenen sayfaya döner", async ({ page }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/katilim/csv-yukleme");
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill(direktor.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+
+    await expect(page).toHaveURL(/\/katilim\/csv-yukleme$/);
+    await expect(
+      page.getByRole("heading", { name: "CSV ile katılım yükleme" }),
+    ).toBeVisible();
+  });
+
+  test("yanlış parola girişe izin vermez", async ({ page }) => {
+    test.skip(!direktor.eposta, "E2E_DIREKTOR_EPOSTA tanımlı değil");
+
+    await page.goto("/giris");
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill("yanlis-parola");
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+
+    await expect(page.getByText("E-posta ya da parola hatalı.")).toBeVisible();
+    await expect(page).toHaveURL(/\/giris$/);
+  });
+
+  test("izleme rolü olmayan hesap panelde 403 alır", async ({ page }) => {
+    test.skip(
+      !rolsuz.eposta || !rolsuz.parola,
+      "E2E_ROLSUZ_EPOSTA ve E2E_ROLSUZ_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/giris");
+    await page.getByLabel("E-posta").fill(rolsuz.eposta!);
+    await page.getByLabel("Parola").fill(rolsuz.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+
+    await expect(page.getByText("403 Yetkisiz Erişim")).toBeVisible();
+  });
+});

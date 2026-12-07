@@ -1,0 +1,269 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  AKTIF_SPRINT_YOK,
+  aktifSprint,
+  ekipListesi,
+  programinEkipleri,
+  programSecenekleri,
+  seciliProgram,
+  type EkipListesiGirdisi,
+} from "./liste";
+
+const girdi: EkipListesiGirdisi = {
+  programlar: [
+    { id: 1, ad: "2026 Güz", baslangic: "2026-09-01", bitis: "2026-12-31" },
+    { id: 2, ad: "2026 Bahar", baslangic: "2026-02-01", bitis: "2026-06-30" },
+  ],
+  ekipler: [
+    { anahtar: "izleme", ad: "Program İzleme" },
+    { anahtar: "gunluk", ad: "Günlük" },
+    { anahtar: "marketplace", ad: "Marketplace" },
+    { anahtar: "degerlendirme", ad: "Değerlendirme" },
+  ],
+  sprintler: [
+    {
+      id: 10,
+      programId: 1,
+      ad: "Sprint 5",
+      baslangic: "2026-11-23",
+      bitis: "2026-12-06",
+    },
+    {
+      id: 11,
+      programId: 1,
+      ad: "Sprint 6",
+      baslangic: "2026-12-07",
+      bitis: "2026-12-20",
+    },
+    {
+      id: 20,
+      programId: 2,
+      ad: "Sprint 1",
+      baslangic: "2026-02-01",
+      bitis: "2026-02-14",
+    },
+  ],
+  ekipSprintleri: [
+    // Program İzleme'nin aynı sprintte birden çok görevi var: tek satır kalmalı.
+    { ekip: "izleme", sprintId: 10 },
+    { ekip: "izleme", sprintId: 10 },
+    { ekip: "izleme", sprintId: 11 },
+    // Günlük'ün yalnızca geçmiş sprintte işi var: aktif sprinti yok.
+    { ekip: "gunluk", sprintId: 10 },
+    // Marketplace yalnızca diğer programda.
+    { ekip: "marketplace", sprintId: 20 },
+  ],
+  kartlar: [],
+  bugun: "2026-12-06",
+  simdi: "2026-12-06T09:00:00Z",
+};
+
+/** Program İzleme'nin aktif sprintteki (Sprint 5) kartları. */
+function kart(
+  id: string,
+  durum: string,
+  hedefTarih: string | null,
+  digerleri: Partial<EkipListesiGirdisi["kartlar"][number]> = {},
+): EkipListesiGirdisi["kartlar"][number] {
+  return {
+    id,
+    tur: "us",
+    durum,
+    hedefTarih,
+    ekip: "izleme",
+    sprintId: 10,
+    ...digerleri,
+  };
+}
+
+function izlemeIlerlemesi(kartlar: EkipListesiGirdisi["kartlar"]) {
+  return ekipListesi({ ...girdi, kartlar }, 1).find(
+    (s) => s.anahtar === "izleme",
+  );
+}
+
+describe("programinEkipleri (program = dönem)", () => {
+  it("programın sprintlerinde işi olan ekipler", () => {
+    expect(programinEkipleri(girdi, 1).map((e) => e.anahtar)).toEqual([
+      "izleme",
+      "gunluk",
+    ]);
+  });
+
+  it("başka programdaki ekip ve hiç işi olmayan ekip yok", () => {
+    const anahtarlar = programinEkipleri(girdi, 1).map((e) => e.anahtar);
+    expect(anahtarlar).not.toContain("marketplace");
+    expect(anahtarlar).not.toContain("degerlendirme");
+  });
+});
+
+describe("aktifSprint", () => {
+  it("bugünü kapsayan sprint; bitiş günü dahil", () => {
+    expect(aktifSprint(girdi, 1, "izleme")?.ad).toBe("Sprint 5");
+  });
+
+  it("başlangıç günü dahil", () => {
+    expect(
+      aktifSprint({ ...girdi, bugun: "2026-12-07" }, 1, "izleme")?.ad,
+    ).toBe("Sprint 6");
+  });
+
+  it("ekibin bugünkü sprintte işi yoksa null", () => {
+    expect(
+      aktifSprint({ ...girdi, bugun: "2026-12-07" }, 1, "gunluk"),
+    ).toBeNull();
+  });
+
+  it("çakışan iki sprintte en son başlayan", () => {
+    const cakisan: EkipListesiGirdisi = {
+      ...girdi,
+      sprintler: [
+        ...girdi.sprintler,
+        {
+          id: 12,
+          programId: 1,
+          ad: "Ara sprint",
+          baslangic: "2026-12-01",
+          bitis: "2026-12-10",
+        },
+      ],
+      ekipSprintleri: [
+        ...girdi.ekipSprintleri,
+        { ekip: "izleme", sprintId: 12 },
+      ],
+    };
+    expect(aktifSprint(cakisan, 1, "izleme")?.ad).toBe("Ara sprint");
+  });
+});
+
+describe("ekipListesi (AC-46.1–46.3)", () => {
+  it("her ekip bir kez; satırda aktif sprint adı ve bitiş tarihi", () => {
+    const satirlar = ekipListesi(girdi, 1);
+    expect(satirlar.map((s) => s.anahtar)).toEqual(["gunluk", "izleme"]);
+    expect(satirlar[1]).toMatchObject({
+      ad: "Program İzleme",
+      sprintMetni: "Sprint 5",
+      bitisMetni: "6 Aralık 2026",
+      aktifSprint: { ad: "Sprint 5", bitis: "2026-12-06" },
+    });
+  });
+
+  it("aktif sprinti olmayan ekip 'Aktif sprint yok' ile görünüyor", () => {
+    const gunluk = ekipListesi({ ...girdi, bugun: "2026-12-07" }, 1).find(
+      (s) => s.anahtar === "gunluk",
+    );
+    expect(gunluk).toMatchObject({
+      aktifSprint: null,
+      sprintMetni: AKTIF_SPRINT_YOK,
+      bitisMetni: "—",
+    });
+  });
+
+  it("ilerleme: aktif sprintte gecikmiş kart varsa Geride", () => {
+    expect(
+      izlemeIlerlemesi([
+        kart("U-1", "in progress", "2026-12-05"),
+        kart("U-2", "Closed", "2026-12-01"),
+      ]),
+    ).toMatchObject({ ilerleme: "geride", ilerlemeMetni: "Geride" });
+  });
+
+  it("ilerleme: gecikmiş kart yok ve açık kartların tarihi varsa Planında", () => {
+    expect(
+      izlemeIlerlemesi([
+        kart("U-1", "in progress", "2026-12-06"),
+        kart("U-2", "Open", "2026-12-10"),
+      ]),
+    ).toMatchObject({ ilerleme: "planinda", ilerlemeMetni: "Planında" });
+  });
+
+  it("ilerleme: karar verilemiyorsa '—' (tarihi olmayan açık kart, kart yok)", () => {
+    expect(izlemeIlerlemesi([kart("U-1", "Open", null)])?.ilerlemeMetni).toBe(
+      "—",
+    );
+    expect(izlemeIlerlemesi([])).toMatchObject({
+      ilerleme: null,
+      ilerlemeMetni: "—",
+    });
+  });
+
+  it("ilerleme yalnızca ekibin aktif sprintindeki US kartlarına bakar", () => {
+    expect(
+      izlemeIlerlemesi([
+        kart("U-1", "Open", "2026-12-10"),
+        // Geçmiş sprint, başka ekip ve alt görev: hesaba girmez.
+        kart("U-9", "Open", "2026-11-01", { sprintId: 11 }),
+        kart("G-1", "Open", "2026-11-01", { ekip: "gunluk" }),
+        kart("A-1", "Open", "2026-11-01", { tur: "alt_gorev" }),
+      ])?.ilerlemeMetni,
+    ).toBe("Planında");
+  });
+
+  it("aktif sprinti olmayan ekipte ilerleme '—'", () => {
+    const gunluk = ekipListesi(
+      {
+        ...girdi,
+        bugun: "2026-12-07",
+        kartlar: [kart("G-1", "Open", "2026-11-01", { ekip: "gunluk" })],
+      },
+      1,
+    ).find((s) => s.anahtar === "gunluk");
+    expect(gunluk).toMatchObject({ ilerleme: null, ilerlemeMetni: "—" });
+  });
+
+  it("program değişince liste değişiyor", () => {
+    expect(ekipListesi(girdi, 2).map((s) => s.anahtar)).toEqual([
+      "marketplace",
+    ]);
+  });
+
+  it("ekibi olmayan programda liste boş", () => {
+    expect(ekipListesi({ ...girdi, ekipSprintleri: [] }, 1)).toEqual([]);
+    expect(ekipListesi(girdi, 99)).toEqual([]);
+  });
+
+  it("ekipler Türkçe alfabeye göre sıralı", () => {
+    const hepsi: EkipListesiGirdisi = {
+      ...girdi,
+      ekipSprintleri: girdi.ekipler.map((e) => ({
+        ekip: e.anahtar,
+        sprintId: 10,
+      })),
+    };
+    expect(ekipListesi(hepsi, 1).map((s) => s.ad)).toEqual([
+      "Değerlendirme",
+      "Günlük",
+      "Marketplace",
+      "Program İzleme",
+    ]);
+  });
+});
+
+describe("program seçimi", () => {
+  it("seçenekler en yeni program başta", () => {
+    expect(programSecenekleri(girdi.programlar).map((p) => p.id)).toEqual([
+      1, 2,
+    ]);
+  });
+
+  it("adresteki geçerli program seçiliyor", () => {
+    expect(seciliProgram("2", girdi.programlar, girdi.bugun)?.id).toBe(2);
+  });
+
+  it("geçersiz, boş ya da çoklu değerde bugünü kapsayan program", () => {
+    for (const deger of ["99", "", "abc", ["1", "2"], undefined]) {
+      expect(seciliProgram(deger, girdi.programlar, "2026-03-01")?.id).toBe(2);
+    }
+  });
+
+  it("bugünü kapsayan program yoksa en yeni program", () => {
+    expect(seciliProgram(undefined, girdi.programlar, "2027-03-01")?.id).toBe(
+      1,
+    );
+  });
+
+  it("program yoksa null", () => {
+    expect(seciliProgram("1", [], girdi.bugun)).toBeNull();
+  });
+});

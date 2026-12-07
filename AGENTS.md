@@ -28,7 +28,7 @@ PR açmadan önce `lint`, `format:check`, `typecheck`, `build`, `test` ve `e2e` 
 
 ## Kurallar
 
-- Veri Supabase'ten, kullanıcının oturumuyla okunur; yetkiyi RLS verir.
+- Veri Supabase'ten, kullanıcının oturumuyla okunur; yetkiyi RLS verir. Tek istisna başka ürünlerin `pizle_*_v1` görünümleridir (aşağıda).
 - Panel sayfalarında sunucuda rol kontrolü yapılır. Middleware yalnızca oturumu tazeler ve yönlendirir; yetki kontrolü orada yapılmaz.
 - Yetki kontrolünde `getUser()` kullanılır, `getSession()` değil.
 - `service_role` / secret key yalnızca `server-only` dosyada; `NEXT_PUBLIC_` değişkenlerine girmez.
@@ -38,6 +38,7 @@ PR açmadan önce `lint`, `format:check`, `typecheck`, `build`, `test` ve `e2e` 
 - Yalnızca Node runtime; Edge runtime ve Pages Router yok.
 - Tipler `lib/database.types.ts`'ten gelir; bu dosya elle düzenlenmez.
 - Başka ürünün verisi yalnızca `pizle_*_v1` görünümlerinden okunur. Veritabanı değişikliği bu repoda değil, `divizyon-veri`'de PR ile yapılır.
+- `pizle_*_v1` görünümleri yalnızca `service_role`'e açıktır; sunucuda, `server-only` bir dosyada `service_role` ile okunur. Okumadan önce kişinin rolü `getUser()` ve `ortak.has_permission` ile kontrol edilir; veri rol matrisine göre sunucuda süzülür, yetkisiz role kişi düzeyindeki veri gönderilmez. Okumada bulunan eşleşmeyen kayıtlar da aynı yerde `service_role` ile yazılır.
 - Klasör yönü: `app/` → `features/` → `components/`, `lib/`. Bir özellik (`features/<ad>/`) başka bir özelliği içe aktarmaz.
 - Birim testler test ettiği dosyanın yanında durur (`*.test.ts`); `tests/` yalnızca ortak kurulum içindir, uçtan uca testler `e2e/`'de.
 - Renk, boşluk, yazı tipi ve köşe gibi görsel değerler [DESIGN.md](DESIGN.md)'deki design token'larından gelir; değer elle yazılmaz.
