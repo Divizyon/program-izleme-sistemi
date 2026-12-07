@@ -21,9 +21,9 @@ const rolsuz = {
 test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async ({
   page,
 }) => {
-  await page.goto("/katilim/csv-yukleme");
+  await page.goto("/program");
 
-  await expect(page).toHaveURL(/\/giris\?sonra=%2Fkatilim%2Fcsv-yukleme$/);
+  await expect(page).toHaveURL(/\/giris\?sonra=%2Fprogram$/);
   await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
 });
 
@@ -57,15 +57,13 @@ test.describe("dev hesaplarıyla", () => {
       "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
     );
 
-    await page.goto("/katilim/csv-yukleme");
+    await page.goto("/program");
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: "Giriş yap" }).click();
 
-    await expect(page).toHaveURL(/\/katilim\/csv-yukleme$/);
-    await expect(
-      page.getByRole("heading", { name: "CSV ile katılım yükleme" }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/program$/);
+    await expect(page.getByRole("heading", { name: "Ekipler" })).toBeVisible();
   });
 
   test("yanlış parola girişe izin vermez", async ({ page }) => {
