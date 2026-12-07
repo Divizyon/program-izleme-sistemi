@@ -138,13 +138,13 @@ describe("aktifSprint", () => {
 });
 
 describe("ekipListesi (AC-46.1–46.3)", () => {
-  it("her ekip bir kez; satırda aktif sprint adı ve bitiş tarihi", () => {
+  it("her ekip bir kez; satırda aktif sprint adı ve tarih aralığı (bitiş dahil)", () => {
     const satirlar = ekipListesi(girdi, 1);
     expect(satirlar.map((s) => s.anahtar)).toEqual(["gunluk", "izleme"]);
     expect(satirlar[1]).toMatchObject({
       ad: "Program İzleme",
       sprintMetni: "Sprint 5",
-      bitisMetni: "6 Aralık 2026",
+      sprintAraligiMetni: "23 Kasım 2026 – 6 Aralık 2026",
       aktifSprint: {
         ad: "Sprint 5",
         baslangic: "2026-11-23",
@@ -160,7 +160,7 @@ describe("ekipListesi (AC-46.1–46.3)", () => {
     expect(gunluk).toMatchObject({
       aktifSprint: null,
       sprintMetni: AKTIF_SPRINT_YOK,
-      bitisMetni: "—",
+      sprintAraligiMetni: "—",
     });
   });
 
