@@ -1,17 +1,19 @@
 // Direktörlük toplu katılım görünümü · T-23.1
 //
 // US-23: Direktörlük, bireysel katılımcı verisine girmeden program geneli
-// ortalama devamı ve squad bazlı toplu oranları görür (Kural 6).
+// ortalama devamı ve squad bazlı toplu oranları görür.
 // Squad, US-20'deki ekiptir; kodda repodaki diğer kurallar gibi "ekip" denir.
 // Kuralın yazılı hali docs/kurallar/direktorluk-toplu-gorunum.md'de.
 //
-// Veri, kişi bilgisi içermeyen ayrı bir görünümden okunur: her satır bir
-// ekibin toplamıdır (ekip, Katıldı toplamı, payda toplamı). Bu dosya
-//   1. görünümden gelen satırı sıkı şemayla doğrular: kişiye ait bir alan
+// Ekrana yalnızca ekip toplamları gelir: her satır bir ekibin toplamıdır
+// (ekip, Katıldı toplamı, payda toplamı). Katılım Dijital Günlük'ten okunur
+// (PO, 6 Aralık; pizle_gunluk_v1, sunucuda); toplam ekipToplami() ile
+// sunucuda çıkarılır. Bu dosya
+//   1. ekrana giden satırı sıkı şemayla doğrular: kişiye ait bir alan
 //      (ad, kimlik, kişi bazlı sayı ya da uyarı) gelirse satır reddedilir;
 //   2. program geneli ortalamayı ve ekip oranlarını ortak devam kuralıyla
 //      (lib/devam.ts) hesaplar;
-//   3. görünümün hesaplaması gereken ekip toplamının referansını verir.
+//   3. ekip toplamını ortak devam kuralıyla çıkarır (ekipToplami).
 
 import { z } from "zod";
 
@@ -31,7 +33,7 @@ import {
 export const topluSatirSemasi = z.strictObject({
   ekip_id: z.string().min(1),
   ekip_adi: z.string().trim().min(1),
-  /** Ekibin aktif üyelerinin Katıldı günleri toplamı. */
+  /** Ekibin aktif üyelerinin Katıldı sayısı (ortak devam kuralı). */
   katildi: z.number().int().nonnegative(),
   /** Ekibin aktif üyelerinin paydaları toplamı (Katıldı + Katılmadı). */
   payda: z.number().int().nonnegative(),
@@ -133,9 +135,9 @@ export interface EkipUyeleri {
 }
 
 /**
- * Görünümün bir ekip için üretmesi gereken satır. Görünüm veritabanında
- * (divizyon-veri) yazılır; bu fonksiyon onun referansıdır ve testlerde
- * görünümle aynı sonucu verdiğini göstermek için kullanılır.
+ * Bir ekibin ekrana giden toplam satırı. Katılım verisi (Günlük) sunucuda
+ * okunur, kişi düzeyindeki kayıtlar burada ekip toplamına indirilir; ekrana
+ * yalnızca bu satır gider.
  * Ortak devam kuralının ekip ortalamasıyla (US-20) aynı sayımı yapar: pasif üyeler
  * ve eşleşmemiş kayıtlar girmez, Kayıt eksik günler paydadan düşer.
  */

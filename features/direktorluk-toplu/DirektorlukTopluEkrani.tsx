@@ -4,7 +4,9 @@ import {
   type DirektorlukOzeti,
 } from "@/lib/direktorluk-toplu";
 
-import { direktorlukTopluErisimi, oturumuOku } from "./erisim";
+import { oturumuOku } from "@/lib/oturum";
+
+import { direktorlukTopluErisimi } from "./erisim";
 import { TopluOranlar } from "./TopluOranlar";
 import { topluSatirlariOku } from "./veri";
 
@@ -42,14 +44,14 @@ export async function DirektorlukTopluEkrani() {
         <h1 className="font-serif text-heading-lg">Toplu katılım</h1>
         <p className="text-body-md text-muted-foreground">
           Program geneli ve squad bazlı ortalama devam. Oranlar programın
-          başından bugüne, Katıldı günlerinin Katıldı ve Katılmadı günlerine
-          oranıdır; kişi bazlı veri gösterilmez.
+          başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri
+          gösterilmez.
         </p>
       </header>
 
       {ozet === null ? (
         <p role="alert" className="text-body-md text-destructive">
-          Toplu veriler okunamadı. Lütfen program ekibine bildirin.
+          Toplu veriler okunamadı. Lütfen Direktörlüğe bildirin.
         </p>
       ) : (
         <TopluOranlar ozet={ozet} />

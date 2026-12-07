@@ -20,14 +20,16 @@ function render(veri: readonly TopluSatir[]): string {
 }
 
 describe("Direktörlük toplu ekranı · erişim", () => {
-  it("Direktörlük ve program ekibi açar", () => {
-    expect(direktorlukTopluErisimi({ rol: "direktorluk" })).toBe(200);
-    expect(direktorlukTopluErisimi({ rol: "program_ekibi" })).toBe(200);
+  it("Direktörlük açar", () => {
+    expect(
+      direktorlukTopluErisimi({ kullaniciId: "u-1", rol: "direktor" }),
+    ).toBe(200);
   });
 
-  it("mentor ve rolsüz kullanıcı 403, oturumsuz 401 alır", () => {
-    expect(direktorlukTopluErisimi({ rol: "mentor" })).toBe(403);
-    expect(direktorlukTopluErisimi({ rol: null })).toBe(403);
+  it("rolsüz kullanıcı 403, oturumsuz 401 alır", () => {
+    expect(direktorlukTopluErisimi({ kullaniciId: "u-2", rol: null })).toBe(
+      403,
+    );
     expect(direktorlukTopluErisimi(null)).toBe(401);
   });
 });

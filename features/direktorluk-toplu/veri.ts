@@ -1,17 +1,17 @@
 // Direktörlük toplu görünümünün veri kaynağı.
 //
-// Satırlar kişi bilgisi içermeyen ayrı bir görünümden okunur (her satır bir
-// ekibin toplamı: ekip_id, ekip_adi, katildi, payda). Sözleşme:
-// docs/kurallar/direktorluk-toplu-gorunum.md → "Görünüm sözleşmesi".
+// Katılım Program İzleme'de tutulmaz, Dijital Günlük'ten okunur (PO kararı,
+// 6 Aralık; pizle_gunluk_v1, K4: sunucuda, server-only dosyada service_role
+// ile). Günlük'ün kişi düzeyindeki kayıtları burada ekip toplamına indirilir
+// (lib/direktorluk-toplu.ts · ekipToplami); ekrana yalnızca toplam satırları
+// (ekip_id, ekip_adi, katildi, payda) gider ve her durumda
+// topluSatirlariDogrula()'dan geçer.
 //
-// Görünüm divizyon-veri'de açılacak; Supabase sunucu istemcisi
-// (lib/supabase/server.ts) ve lib/database.types.ts de henüz repoda yok.
-// Hepsi gelene kadar boş liste döner; ekran "henüz veri yok" gösterir.
-// Bağlanınca burada yalnızca görünümün dört kolonu seçilir
-// (select("ekip_id, ekip_adi, katildi, payda")); dönen değer her durumda
-// ekranda topluSatirlariDogrula()'dan geçer.
+// Görünüm dev'de henüz yok; bağlama T-1.1 ("Dijital Günlük'ten katılım
+// durumunu oku") ile yapılacak. O zamana kadar boş liste döner, ekran
+// "Henüz devam verisi yok." gösterir.
 
-/** Görünümün ham satırları; doğrulanmamıştır. */
+/** Ekip toplamı satırları; doğrulanmamıştır. */
 export async function topluSatirlariOku(): Promise<unknown[]> {
   return [];
 }

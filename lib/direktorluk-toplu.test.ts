@@ -129,7 +129,7 @@ describe("ekipToplami (görünümün referansı)", () => {
   const kayit = (
     katilimciId: string | null,
     gun: string,
-    durum: "katildi" | "katilmadi" = "katildi",
+    durum: "attended" | "absent" = "attended",
   ): DevamKaydi => ({ katilimciId, gun, durum });
 
   const uyeler = [
@@ -142,7 +142,7 @@ describe("ekipToplami (görünümün referansı)", () => {
     kayit("k-1", "2025-12-02"),
     kayit("k-1", "2025-12-03"),
     kayit("k-2", "2025-12-01"),
-    kayit("k-2", "2025-12-02", "katilmadi"),
+    kayit("k-2", "2025-12-02", "absent"),
     kayit("k-3", "2025-12-01"), // pasif
     kayit(null, "2025-12-02"), // eşleşmemiş
   ];
@@ -173,12 +173,14 @@ describe("ekipToplami (görünümün referansı)", () => {
 });
 
 describe("Direktörlük erişimi (T-21.0 matrisiyle)", () => {
-  it("toplu görünüm Direktörlüğe ve program ekibine açık", () => {
-    expect(ekraniGorebilir("direktorluk", "direktorluk_ozeti")).toBe(true);
-    expect(ekraniGorebilir("program_ekibi", "direktorluk_ozeti")).toBe(true);
+  it("toplu görünüm Direktörlüğe açık, rolsüz hesaba kapalı", () => {
+    expect(ekraniGorebilir("direktor", "direktorluk_ozeti")).toBe(true);
     expect(
-      erisimDurumu({ rol: "direktorluk" }, EKRANLAR.direktorluk_ozeti.adres),
+      erisimDurumu({ rol: "direktor" }, EKRANLAR.direktorluk_ozeti.adres),
     ).toBe(200);
+    expect(erisimDurumu({ rol: null }, EKRANLAR.direktorluk_ozeti.adres)).toBe(
+      403,
+    );
   });
 
   it("toplu görünüm 'toplu' veri türünde kalıyor", () => {

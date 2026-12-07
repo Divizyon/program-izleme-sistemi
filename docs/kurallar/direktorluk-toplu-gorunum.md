@@ -5,7 +5,7 @@
 - **Bağlı olduğu task'lar:** T-20.0 ([ortak devam kuralı](devam-hesaplama.md)), T-21.0 ([rol ve ekran yetkileri](rol-ve-ekran-yetkileri.md))
 - **Kod:** hesap [`lib/direktorluk-toplu.ts`](../../lib/direktorluk-toplu.ts) · ekran [`features/direktorluk-toplu/`](../../features/direktorluk-toplu/) · sayfa [`app/katilim/toplu/page.tsx`](../../app/katilim/toplu/page.tsx)
 - **Testler:** [`lib/direktorluk-toplu.test.ts`](../../lib/direktorluk-toplu.test.ts) · [`features/direktorluk-toplu/ekran.test.ts`](../../features/direktorluk-toplu/ekran.test.ts)
-- **Durum:** Hesap, doğrulama ve ekran hazır · oturum (Supabase sunucu istemcisi) ve görünüm (`divizyon-veri`) gelince veri bağlanır
+- **Durum:** Hesap, doğrulama, ekran ve oturum hazır · katılım verisi Dijital Günlük görünümü (`pizle_gunluk_v1`) dev'e gelince T-1.1 ile bağlanır
 
 > Direktör olarak, bireysel katılımcı verilerine girmeden program genelindeki ve squad bazındaki toplu devam oranlarını görmek istiyorum. Böylece programın genel sağlığını gizlilik kurallarına uygun şekilde izleyebilirim.
 
@@ -13,7 +13,7 @@
 
 ## Ekranda ne var
 
-Ekran: `/katilim/toplu` (T-21.0'daki `direktorluk_ozeti`). Direktörlük ve program ekibi açabilir; diğer roller 403 alır.
+Ekran: `/katilim/toplu` (T-21.0'daki `direktorluk_ozeti`). Uygulamada tek rol var: `direktor` (PO kararı, 5 Aralık). Direktörlük açar; rolü olmayan hesap 403, oturumu olmayan 401 alır.
 
 | Bölüm                         | İçerik                                    | Örnek            |
 | ----------------------------- | ----------------------------------------- | ---------------- |
@@ -32,50 +32,48 @@ Program geneli ortalama = bütün ekiplerin Katıldı toplamı / bütün ekipler
 ```
 
 - Ekip oranı, US-20'deki ekip ortalamasıyla aynı sayıdır; iki ekranda aynı ekip için farklı oran görünmez.
-- Program geneli ortalama **ekip oranlarının ortalaması değildir**; günler üzerinden hesaplanır. Örnek: A ekibi 9/10 (%90), B ekibi 30/60 (%50) → program 39/70 = **%55,7** (oranların ortalaması %70 olurdu).
+- Program geneli ortalama **ekip oranlarının ortalaması değildir**; kayıtlar üzerinden hesaplanır. Örnek: A ekibi 9/10 (%90), B ekibi 30/60 (%50) → program 39/70 = **%55,7** (oranların ortalaması %70 olurdu).
 - Pasif üyeler, eşleşmemiş kayıtlar ve Kayıt eksik günler ortak kuraldaki gibi sayılmaz.
 - Payda 0 ise oran **—** gösterilir. Böyle bir ekip program ortalamasını değiştirmez.
 - Gösterim: bir ondalık, Türkçe (`%80,0`).
 
-## Görünüm sözleşmesi (öneri · `divizyon-veri`)
+## Veri kaynağı ve toplam satırı
 
-Veri, kişi bilgisi içermeyen ayrı bir görünümden okunur. Görünüm bu repoda değil, `divizyon-veri`'de PR ile **`izleme` şemasında** açılır. Ekipler `ortak.squads` tablosundan gelir. Her satır bir ekibin toplamıdır:
+Katılım Program İzleme'de tutulmaz; **Dijital Günlük'ten okunur** (PO kararı, 6 Aralık; `pizle_gunluk_v1`, kopyalanmaz). Görünüm, K4'e göre sunucuda, `server-only` bir dosyada `service_role` ile okunur. Kişi düzeyindeki kayıtlar sunucuda `ekipToplami` ile ekip toplamına indirilir; ekrana yalnızca bu satırlar gider:
 
-| Kolon      | Tip    | Anlamı                                                 |
-| ---------- | ------ | ------------------------------------------------------ |
-| `ekip_id`  | `text` | Ekibin `ortak.squads`'taki kimliği                     |
-| `ekip_adi` | `text` | Ekibin `ortak.squads`'taki adı; ekranda bu görünür     |
-| `katildi`  | `int`  | Aktif üyelerin Katıldı günleri toplamı                 |
-| `payda`    | `int`  | Aktif üyelerin paydaları toplamı (Katıldı + Katılmadı) |
+| Alan       | Tip    | Anlamı                                             |
+| ---------- | ------ | -------------------------------------------------- |
+| `ekip_id`  | `text` | Ekibin `ortak.squads`'taki kimliği                 |
+| `ekip_adi` | `text` | Ekibin `ortak.squads`'taki adı; ekranda bu görünür |
+| `katildi`  | `int`  | Aktif üyelerin Katıldı sayısı (ortak devam kuralı) |
+| `payda`    | `int`  | Aktif üyelerin paydası (Katıldı + Katılmadı)       |
 
 Kurallar:
 
-- Ekip listesi ve adları yalnızca `ortak.squads`'tan okunur; görünüm ekipleri kendi içinde ayrıca tanımlamaz.
-- Görünümde katılımcı kimliği, adı ya da kişi bazlı herhangi bir değer **olmaz**; kolonlar yalnızca bunlardır.
-- Direktörlük rolü bu görünümü okuyabilir; bireysel tablolara ve görünümlere RLS ile hiç erişemez (T-21.0, Kural 6).
-- Hesap, `lib/direktorluk-toplu.ts`'teki `ekipToplami` ile aynı sonucu vermelidir. Bu fonksiyon görünümün referansıdır; testleri ortak devam kuralındaki ekip ortalamasıyla aynı sayımı yaptığını gösterir.
+- Ekip listesi ve adları yalnızca `ortak.squads`'tan okunur.
+- Ekrana giden satırda katılımcı kimliği, adı ya da kişi bazlı herhangi bir değer **olmaz**; alanlar yalnızca bunlardır. Kişi düzeyindeki veri sunucuda kalır, bu ekran için erişim kaydı gerekmez.
+- Sayım ortak devam kuralıyla (`lib/devam.ts`, T-20.0) yapılır. PO katılımı **etkinlik bazında** istedi (6 Aralık); T-20.0 etkinlik bazına geçince birim gün yerine etkinlik olur, bu ekranın kodu değişmez.
 
-Uygulama tarafında `topluSatirlariDogrula` görünümden gelen satırı **sıkı şemayla** doğrular: tabloda olmayan bir kolon (ör. `katilimci_id`, `ad_soyad`) gelirse ekran açılmaz ve hata döner. Böylece görünüme yanlışlıkla kişi alanı eklenirse veri Direktörlüğe ulaşmaz. Katıldı paydadan büyükse ya da aynı ekip iki kez gelirse de satırlar reddedilir.
+`topluSatirlariDogrula` ekrana giden satırı **sıkı şemayla** doğrular: tabloda olmayan bir alan (ör. `katilimci_id`, `ad_soyad`) gelirse ekran açılmaz ve hata döner. Katıldı paydadan büyükse ya da aynı ekip iki kez gelirse de satırlar reddedilir.
 
 ## Tamamlanma koşulları
 
-| Koşul                                                                                         | Nerede                                                                                                                                                 | Durum                                                     |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Direktörlük girişinde 'Program Geneli Ortalama Devam' ve 'Squad Bazlı Toplu Oranlar' açılıyor | `direktorlukOzeti` testleri · `ekran.test.ts`: "iki bölüm başlığını gösterir", "Direktörlük ve program ekibi açar"                                     | ✓ Ekran ve erişim · gerçek veri oturum ve görünüm gelince |
-| Ekranda ve görünümde kişi adı, bireysel sayı ve kişi bazlı uyarı yok                          | "çıktıda yalnızca program ve ekip düzeyinde alan var", "kişiye ait … alanı gelirse reddeder", "katılımcı detayına bağlantı ve kişi bazlı sayı içermez" | ✓ · görünümün kendisi `divizyon-veri`'de                  |
+| Koşul                                                                                         | Nerede                                                                                                                                                 | Durum                                                           |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Direktörlük girişinde 'Program Geneli Ortalama Devam' ve 'Squad Bazlı Toplu Oranlar' açılıyor | `direktorlukOzeti` testleri · `ekran.test.ts`: "iki bölüm başlığını gösterir", "Direktörlük açar"                                                      | ✓ Ekran, erişim ve oturum · gerçek veri Günlük görünümü gelince |
+| Ekranda ve görünümde kişi adı, bireysel sayı ve kişi bazlı uyarı yok                          | "çıktıda yalnızca program ve ekip düzeyinde alan var", "kişiye ait … alanı gelirse reddeder", "katılımcı detayına bağlantı ve kişi bazlı sayı içermez" | ✓                                                               |
 
 ### Ekran
 
 `app/katilim/toplu/page.tsx` → `features/direktorluk-toplu/DirektorlukTopluEkrani.tsx`:
 
 1. Rolü sunucuda `direktorlukTopluErisimi()` (→ `erisimDurumu()`) ile kontrol eder. Oturum yoksa "giriş yapın", rol yetmiyorsa "403 Yetkisiz Erişim" gösterir; veri hiç okunmaz. (403 sayfasının son hali T-23.2'de.)
-2. Görünümün satırlarını `topluSatirlariOku()` ile okur, `topluSatirlariDogrula` → `direktorlukOzeti` ile ekrana verir. Doğrulama hata verirse veri yerine "Toplu veriler okunamadı" gösterilir.
+2. Ekip toplamlarını `topluSatirlariOku()` ile okur, `topluSatirlariDogrula` → `direktorlukOzeti` ile ekrana verir. Doğrulama hata verirse veri yerine "Toplu veriler okunamadı" gösterilir.
 3. `TopluOranlar` yalnızca program oranını ve ekip adı + oran tablosunu çizer; bağlantı, kişi adı ya da gün sayısı yoktur. Veri yoksa "Henüz devam verisi yok." gösterilir.
 
-Veri bağlanınca yapılacaklar (bu PR'ın dışında):
+Oturum `lib/oturum.ts`'teki `oturumuOku()` ile okunur (T-0.3); sayfa bu yüzden `<Suspense>` içinde.
 
-- `features/direktorluk-toplu/erisim.ts` → `oturumuOku()`: `getUser()` ve `users.kullanici_rol` ile rolü döner (CSV ekranındakiyle birlikte `lib/`'teki ortak fonksiyona bağlanmalı). Oturum okununca sayfa dinamik olur; şu an oturum olmadığı için statik derleniyor.
-- `features/direktorluk-toplu/veri.ts` → `topluSatirlariOku()`: görünümden yalnızca dört kolonu seçer. Bugün boş liste döner.
+Veri bağlanınca yapılacak (bu PR'ın dışında, T-1.1): `features/direktorluk-toplu/veri.ts` → `topluSatirlariOku()` Günlük görünümünü sunucuda okuyup ekip toplamlarını döner. Bugün boş liste döner.
 
 ## AC düzeltmesi
 
@@ -86,5 +84,5 @@ Görevdeki nota göre **AC-23.2** "yer almamalıdır" olarak düzeltilmeli. Öne
 1. **Küçük ekip:** Aktif üyesi çok az olan bir ekibin oranı fiilen kişiyi gösterir (1 üyeli ekip = bireysel oran). Bir alt sınır (ör. 3 üyeden azsa oran yerine "—") gerekli mi? Kural olmadığı için bu PR sınır koymadı.
 2. **Program ortalamasının yöntemi:** Günler üzerinden toplam (bu PR) mı, ekip oranlarının ortalaması mı? Ekipler farklı büyüklükteyse sonuç farklıdır.
 3. **İki ekipte olan katılımcı:** Bir katılımcı aynı anda iki ekipte olabilir mi? Olursa program toplamında iki kez sayılır.
-4. **Görünümün adı:** Şema belli: görünüm `izleme` şemasında açılır, ekipler `ortak.squads`'tan gelir. Görünümün `izleme` şemasındaki adı ne olmalı?
+4. ~~**Görünümün adı:**~~ Katılım Günlük'ten okunduğu için `izleme`'de ayrı görünüm açılmıyor (PO, 6 Aralık).
 5. **Tarih aralığı:** Oran programın başından bugüne mi, yoksa seçilen bir haftaya/sprinte göre mi? Görevde filtre yok; bu PR programın başından bugüne aldı.
