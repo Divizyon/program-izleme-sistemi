@@ -10,8 +10,8 @@ import { formatTarih } from "@/lib/tarih";
 
 // Ekip listesi ve aktif sprintleri · T-46.1 (US-46)
 //
-// Seçilen programdaki her ekip bir satırda: ekip adı, aktif sprintin adı, bitiş
-// tarihi ve ilerleme durumu.
+// Seçilen programdaki her ekip bir satırda: ekip adı, aktif sprintin adı ve
+// tarih aralığı (bitiş tarihi aralığın sonunda) ve ilerleme durumu.
 //
 //   Program: şimdilik ortak.iterations'taki bir dönem (PO kararı bekleniyor).
 //            "Programın ekipleri" kuralı yalnızca programinEkipleri()'nde; karar
@@ -90,8 +90,6 @@ export interface EkipSatiri {
    * Toplam. Aktif sprint yoksa null.
    */
   isSayisi: IsSayisi | null;
-  /** Ekranda: "12 Aralık 2026" ya da "—". */
-  bitisMetni: string;
   /** Geride / Planında; karar verilemiyorsa ya da aktif sprint yoksa null. */
   ilerleme: PlanDurumu | null;
   /** Ekranda: "Geride", "Planında" ya da "—". */
@@ -181,7 +179,6 @@ export function ekipListesi(
           ? `${gunMetni(sprint.baslangic)} – ${gunMetni(sprint.bitis)}`
           : BOS,
         isSayisi: sprint ? isSay(sprintKartlari) : null,
-        bitisMetni: sprint ? gunMetni(sprint.bitis) : BOS,
         ilerleme,
         ilerlemeMetni: planDurumuEtiketi(ilerleme)?.metin ?? BOS,
       };

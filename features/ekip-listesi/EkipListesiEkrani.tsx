@@ -39,8 +39,8 @@ export async function EkipListesiEkrani({
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-heading-lg">Ekipler</h1>
         <p className="text-body-md text-muted-foreground">
-          Seçilen programdaki ekipler, aktif sprintleri, sprintlerin bitiş
-          tarihi ve aktif sprintteki iş sayıları.
+          Seçilen programdaki ekipler, aktif sprintleri, sprintlerin tarih
+          aralığı ve aktif sprintteki iş sayıları.
         </p>
       </header>
 
@@ -93,9 +93,6 @@ export async function EkipListesiEkrani({
                   Aktif Sprint
                 </th>
                 <th scope="col" className="px-3 py-2">
-                  Bitiş Tarihi
-                </th>
-                <th scope="col" className="px-3 py-2">
                   İlerleme
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
@@ -130,7 +127,6 @@ export async function EkipListesiEkrani({
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-2 tabular-nums">{s.bitisMetni}</td>
                   <td className="px-3 py-2">{s.ilerlemeMetni}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {s.isSayisi?.tamamlanan ?? "—"}
