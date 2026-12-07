@@ -47,7 +47,7 @@ const bozukDepo: TopluErisimKaydiDeposu = {
 function girdi(ek: Partial<ListeErisimGirdisi>): ListeErisimGirdisi {
   return {
     oturum: DIREKTOR,
-    ekip: undefined,
+    parametreler: {},
     veriOku: async () => VERI,
     depo: sahteDepo().depo,
     simdi: () => ZAMAN,
@@ -96,10 +96,51 @@ describe("katilimciListesineEris (T-21.1)", () => {
 
   it("ekip seçilince yalnızca o ekipte görünenler kaydediliyor", async () => {
     const { depo, kayitlar } = sahteDepo();
-    const sonuc = await katilimciListesineEris(girdi({ depo, ekip: "Ekip 2" }));
+    const sonuc = await katilimciListesineEris(
+      girdi({ depo, parametreler: { ekip: "Ekip 2" } }),
+    );
 
-    expect(sonuc).toMatchObject({ durum: 200, secili: "Ekip 2" });
+    expect(sonuc).toMatchObject({
+      durum: 200,
+      filtre: { ekipler: ["Ekip 2"] },
+    });
     expect(kayitlar.map((k) => k.katilimciId)).toEqual(["b"]);
+  });
+
+  it("iki ekip seçilince ikisinin katılımcıları gösterilip kaydediliyor", async () => {
+    const veri: ListeGirdisi = {
+      ...VERI,
+      katilimcilar: [
+        ...VERI.katilimcilar,
+        { id: "d", ad: "Deniz Tan", rol: "Üye", ekip: "Ekip 3", aktif: true },
+      ],
+    };
+    const { depo, kayitlar } = sahteDepo();
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        depo,
+        veriOku: async () => veri,
+        parametreler: { ekip: ["Ekip 3", "Ekip 1"] },
+      }),
+    );
+
+    expect(sonuc).toMatchObject({
+      durum: 200,
+      secenekler: ["Ekip 1", "Ekip 2", "Ekip 3"],
+      filtre: { ekipler: ["Ekip 1", "Ekip 3"] },
+    });
+    expect(sonuc.durum === 200 && sonuc.satirlar.map((s) => s.id)).toEqual([
+      "a",
+      "d",
+    ]);
+    expect(kayitlar.map((k) => k.katilimciId)).toEqual(["a", "d"]);
+  });
+
+  it("bütün ekipler seçilince Tümü sayılıyor", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({ parametreler: { ekip: ["Ekip 1", "Ekip 2"] } }),
+    );
+    expect(sonuc).toMatchObject({ durum: 200, filtre: { ekipler: [] } });
   });
 
   it("kayıt yazılamazsa liste gösterilmiyor (503)", async () => {
@@ -143,7 +184,12 @@ describe("katilimciListesineEris (T-21.1)", () => {
       durum: 200,
       veriVar: false,
       secenekler: [],
-      secili: null,
+      filtre: {
+        ekipler: [],
+        tarih: { tur: "tum-program" },
+        devamFiltresi: false,
+        siralama: null,
+      },
       satirlar: [],
     });
     expect(kayitlar).toEqual([]);
