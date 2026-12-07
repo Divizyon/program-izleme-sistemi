@@ -44,6 +44,7 @@ function girdi(
     basariliSenkronGunleri: SENKRON,
     kayitlar,
     bugun: "2026-12-04",
+    sprintler: [],
   };
 }
 
