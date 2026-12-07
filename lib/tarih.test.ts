@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatTarih, formatTarihSaat } from "./tarih";
+import { formatGun, formatTarih, formatTarihSaat } from "./tarih";
 
 describe("formatTarih", () => {
   it("gün, Türkçe ay adı ve yılı yazar", () => {
@@ -39,5 +39,16 @@ describe("formatTarihSaat", () => {
 
   it("geçersiz tarihte RangeError atar", () => {
     expect(() => formatTarihSaat(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe("formatGun", () => {
+  it("günü yalnızca sayıyla GG.AA.YYYY yazar, ay adı yok", () => {
+    expect(formatGun("2026-12-07")).toBe("07.12.2026");
+    expect(formatGun("2027-01-31")).toBe("31.01.2027");
+  });
+
+  it("geçersiz girdide hata verir", () => {
+    expect(() => formatGun("7.12.2026")).toThrow(RangeError);
   });
 });

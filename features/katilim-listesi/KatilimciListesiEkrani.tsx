@@ -1,6 +1,8 @@
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
 import {
   filtreyiDegistir,
+  ORTAK_FILTRE_VARSAYILAN,
   ortakFiltreSorgusu,
   type AdresParametreleri,
 } from "@/lib/ortak-filtre";
@@ -43,12 +45,17 @@ export async function KatilimciListesiEkrani({
     );
   }
 
-  const { veriVar, secenekler, filtre, satirlar } = sonuc;
-  // Ekip dışındaki ortak filtreler (tarih, devam, sıralama) form gönderilince
-  // kaybolmasın diye gizli alan olarak taşınır.
+  const { veriVar, secenekler, filtre, sinir, satirlar } = sonuc;
+  // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
+  // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
   const digerFiltreler = [
     ...new URLSearchParams(
-      ortakFiltreSorgusu(filtreyiDegistir(filtre, { ekipler: [] })),
+      ortakFiltreSorgusu(
+        filtreyiDegistir(filtre, {
+          ekipler: [],
+          tarih: ORTAK_FILTRE_VARSAYILAN.tarih,
+        }),
+      ),
     ),
   ];
   const kayitEksikVar = satirlar.some((s) => s.kayitEksikGun > 0);
@@ -69,6 +76,15 @@ export async function KatilimciListesiEkrani({
             key={filtre.ekipler.join("|")}
             secenekler={secenekler}
             secili={filtre.ekipler}
+          />
+          <TarihAraligiSecici
+            key={ortakFiltreSorgusu(
+              filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, {
+                tarih: filtre.tarih,
+              }),
+            )}
+            tarih={filtre.tarih}
+            sinir={sinir}
           />
           {digerFiltreler.map(([ad, deger], i) => (
             <input key={`${ad}-${i}`} type="hidden" name={ad} value={deger} />
