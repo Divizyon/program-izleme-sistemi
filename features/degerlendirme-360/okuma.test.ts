@@ -6,6 +6,7 @@ import {
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
+  type EslesmeyenAnahtari,
   type EslesmeyenKayit,
   type HamVeri,
   type Izinler,
@@ -134,10 +135,14 @@ function bagimliliklar(
     erisimHatasi?: boolean;
     logHatasi?: boolean;
     eslesmeyenHatasi?: boolean;
+    acikEslesmeyenler?: EslesmeyenAnahtari[];
+    isaretlemeHatasi?: boolean;
   } = {},
 ) {
   const loglar: AktarimLogu[] = [];
   const eslesmeyenler: EslesmeyenKayit[] = [];
+  const isaretlenenler: EslesmeyenAnahtari[] = [];
+  let acikOkumaSayisi = 0;
   const erisimler: ErisimKaydi[] = [];
   let okumaSayisi = 0;
   const girdi: Omit<OkumaGirdisi, "oturum"> = {
@@ -162,6 +167,14 @@ function bagimliliklar(
       if (secenekler.eslesmeyenHatasi) throw new Error("yazılamadı");
       eslesmeyenler.push(...kayitlar);
     },
+    async acikEslesmeyenler() {
+      acikOkumaSayisi++;
+      return secenekler.acikEslesmeyenler ?? [];
+    },
+    async eslesenleriIsaretle(kayitlar) {
+      if (secenekler.isaretlemeHatasi) throw new Error("yazılamadı");
+      isaretlenenler.push(...kayitlar);
+    },
     async logYaz(log) {
       if (secenekler.logHatasi) throw new Error("yazılamadı");
       loglar.push(log);
@@ -178,8 +191,10 @@ function bagimliliklar(
     girdi,
     loglar,
     eslesmeyenler,
+    isaretlenenler,
     erisimler,
     okumaSayisi: () => okumaSayisi,
+    acikOkumaSayisi: () => acikOkumaSayisi,
   };
 }
 
@@ -422,6 +437,58 @@ describe("eşleşmeyen kişiler", () => {
     expect(veri.iliskiler?.map((i) => i.degerlendiren)).toEqual([
       "Buse Öztürk",
     ]);
+  });
+
+  it("daha önce eşleşmeyen yazılıp bu okumada kişisi bulunan kayıt matched olur; bulunamayan açık kalır", async () => {
+    const iliski = `${D1}:${BUSE}:${ALI}:teammate`;
+    const { isaretlenenler, acikOkumaSayisi, loglar } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [
+          sonuc({ participant_id: ALI }),
+          sonuc({ participant_id: YABANCI }),
+        ],
+        iliskiler: [
+          {
+            period_id: D1,
+            period_source: "system",
+            rater_id: BUSE,
+            ratee_id: ALI,
+            rater_type: "teammate",
+          },
+        ],
+      },
+      acikEslesmeyenler: [
+        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+        { kaynakKayitKimligi: `${D1}:${YABANCI}`, alan: "participant_id" },
+        { kaynakKayitKimligi: iliski, alan: "rater_id" },
+        // Bu okumada görünümde olmayan kayıt dokunulmadan kalır.
+        { kaynakKayitKimligi: `${D2}:${CEM}`, alan: "participant_id" },
+      ],
+    });
+    expect(acikOkumaSayisi()).toBe(1);
+    expect(isaretlenenler).toEqual([
+      { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+      { kaynakKayitKimligi: iliski, alan: "rater_id" },
+    ]);
+    expect(loglar[0]?.sonuc).toBe("partial"); // YABANCI hâlâ eşleşmiyor
+  });
+
+  it("açık eşleşmeyen kaydı olmayan okumada işaretleme yapılmaz", async () => {
+    const { isaretlenenler, loglar } = await veriOku();
+    expect(isaretlenenler).toEqual([]);
+    expect(loglar[0]?.sonuc).toBe("success");
+  });
+
+  it("eşleşen kayıt işaretlenemezse ekran durmaz, log kısmi olur", async () => {
+    const { sonuc, loglar } = await oku({
+      isaretlemeHatasi: true,
+      acikEslesmeyenler: [
+        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+      ],
+    });
+    expect(sonuc.durum).toBe(200);
+    expect(loglar[0]?.sonuc).toBe("partial");
   });
 });
 

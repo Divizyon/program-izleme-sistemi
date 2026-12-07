@@ -134,6 +134,12 @@ export interface EslesmeyenKayit {
   neden: string;
 }
 
+/** izleme.unmatched_records'ta bir kaydın anahtarı (kaynak: degerlendirme). */
+export type EslesmeyenAnahtari = Pick<
+  EslesmeyenKayit,
+  "kaynakKayitKimligi" | "alan"
+>;
+
 /** izleme.import_log'a yazılacak satır (kaynak: degerlendirme). */
 export interface AktarimLogu {
   baslangic: Date;
@@ -213,6 +219,10 @@ export interface OkumaBagimliliklari {
   kisiler(kimlikler: readonly string[]): Promise<ReadonlyMap<string, Kisi>>;
   izinler(): Promise<Izinler>;
   eslesmeyenleriYaz(kayitlar: readonly EslesmeyenKayit[]): Promise<void>;
+  /** 360°'ın açık (status = unmatched) eşleşmeyen kayıtları. */
+  acikEslesmeyenler(): Promise<readonly EslesmeyenAnahtari[]>;
+  /** Bu okumada eşleşen kayıtları izleme.mark_unmatched_matched ile kapatır. */
+  eslesenleriIsaretle(kayitlar: readonly EslesmeyenAnahtari[]): Promise<void>;
   logYaz(log: AktarimLogu): Promise<void>;
   erisimDeposu: TopluErisimKaydiDeposu;
 }
@@ -323,7 +333,8 @@ function seviyeSirasi(a: SeviyeSatiri, b: SeviyeSatiri): number {
  *   3. Satırlar doğrulanır; yalnızca yayımlanmış dönemler kalır. Tamamlanma
  *      oranı satırları gösterilmez (K3: oran gösterilmez; durum düzeyi K7'de).
  *   4. Kişiler ortak.users'ta aranır; olmayan ya da pasif kişinin kaydı
- *      gösterilmez, eşleşmeyen kayıtlara yazılır.
+ *      gösterilmez, eşleşmeyen kayıtlara yazılır. Daha önce eşleşmeyen yazılıp
+ *      bu okumada kişisi bulunan kayıt matched olur.
  *   5. Kişi düzeyi sonuçlar yalnızca kişisel veriyi görebilen ve izni olan
  *      role, kim kimi değerlendirdi yalnızca Direktörlüğe gider.
  *   6. Gösterilen her kişi için erişim kaydı (Kural 5); yazılamazsa 503.
@@ -371,7 +382,9 @@ export async function degerlendirmeyiOku(
     ({ veri }) => veri.result_status === GORUNEN_SONUC_DURUMU,
   );
   // İlişki görünümünde sonuç durumu yok; yayımlanmış dönem sonuç
-  // görünümünden alınır.
+  // görünümünden alınır. Bilinen sınır: yayımlanmış ama hiç sonuç satırı
+  // olmayan dönemin ilişkileri görünmez. result_status ilişki görünümüne
+  // eklenince (360'tan istendi) doğrudan ondan süzülecek.
   const yayimlanan = new Set(sonuclar.map(({ veri }) => veri.period_id));
   const iliskiler = dogrulanmis.iliskiler.filter(({ veri }) =>
     yayimlanan.has(veri.period_id),
@@ -395,6 +408,9 @@ export async function degerlendirmeyiOku(
   }
 
   const eslesmeyen = new Map<string, EslesmeyenKayit>();
+  // Bu okumada kişisi bulunan kayıtlar; daha önce eşleşmeyen yazıldıysa
+  // kapatılır.
+  const bulunan = new Set<string>();
   const reddedilen = new Set(
     dogrulanmis.hatalar.map((h) => `${h.gorunum}:${h.sira}`),
   );
@@ -406,8 +422,11 @@ export async function degerlendirmeyiOku(
     kisiId: string,
   ): boolean => {
     const neden = kisiSorunu(kisiler.get(kisiId));
-    if (!neden) return false;
-    eslesmeyen.set(`${kaynakKayitKimligi}|${alan}`, {
+    if (!neden) {
+      bulunan.add(anahtar({ kaynakKayitKimligi, alan }));
+      return false;
+    }
+    eslesmeyen.set(anahtar({ kaynakKayitKimligi, alan }), {
       kaynakKayitKimligi,
       alan,
       neden,
@@ -450,6 +469,18 @@ export async function degerlendirmeyiOku(
   if (eslesmeyen.size > 0) {
     try {
       await girdi.eslesmeyenleriYaz([...eslesmeyen.values()]);
+    } catch {
+      eslesmeyenYazildi = false;
+    }
+  }
+  // Açık eşleşmeyen kayıtlar her okumada bir kez okunur; kişisi artık
+  // bulunanlar matched olur ve listeden çıkar. Hata ekranı durdurmaz.
+  if (bulunan.size > 0) {
+    try {
+      const kapanacak = (await girdi.acikEslesmeyenler()).filter((k) =>
+        bulunan.has(anahtar(k)),
+      );
+      if (kapanacak.length > 0) await girdi.eslesenleriIsaretle(kapanacak);
     } catch {
       eslesmeyenYazildi = false;
     }
@@ -567,6 +598,10 @@ export async function degerlendirmeyiOku(
       okunduguAn: baslangic.toISOString(),
     },
   };
+}
+
+function anahtar(k: EslesmeyenAnahtari): string {
+  return `${k.kaynakKayitKimligi}|${k.alan}`;
 }
 
 /** Log'a yalnız yer ve kod yazılır; değer (kişisel veri olabilir) yazılmaz. */
