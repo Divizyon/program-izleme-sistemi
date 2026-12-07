@@ -1,5 +1,6 @@
 import { oturumuOku } from "@/lib/oturum";
 
+import { EkipDurumuHucresi, EkipDurumuOzeti } from "./EkipDurumu";
 import { ekipListesiErisimi } from "./erisim";
 import { ekipListesi, programSecenekleri, seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
@@ -39,8 +40,8 @@ export async function EkipListesiEkrani({
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-heading-lg">Ekipler</h1>
         <p className="text-body-md text-muted-foreground">
-          Seçilen programdaki ekipler, aktif sprintleri, sprintlerin tarih
-          aralığı ve aktif sprintteki iş sayıları.
+          Seçilen programdaki ekipler, programın aktif sprinti, ekiplerin durumu
+          ve aktif sprintteki iş sayıları.
         </p>
       </header>
 
@@ -83,64 +84,69 @@ export async function EkipListesiEkrani({
             Bu programda ekip yok.
           </p>
         ) : (
-          <table className="w-full text-left text-body-md">
-            <thead className="text-label text-muted-foreground">
-              <tr className="border-b border-border">
-                <th scope="col" className="px-3 py-2">
-                  Ekip
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Aktif Sprint
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  İlerleme
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Tamamlanan
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Bekleyen
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Toplam
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {satirlar.map((s) => (
-                <tr
-                  key={s.anahtar}
-                  className="border-b border-border hover:bg-muted"
-                >
-                  <td className="px-3 py-2">{s.ad}</td>
-                  <td
-                    className={
-                      s.aktifSprint
-                        ? "px-3 py-2"
-                        : "px-3 py-2 text-muted-foreground"
-                    }
-                  >
-                    {s.sprintMetni}
-                    {s.aktifSprint && (
-                      <span className="block text-body-sm text-muted-foreground tabular-nums">
-                        {s.sprintAraligiMetni}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">{s.ilerlemeMetni}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {s.isSayisi?.tamamlanan ?? "—"}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {s.isSayisi?.bekleyen ?? "—"}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {s.isSayisi?.toplam ?? "—"}
-                  </td>
+          <>
+            <EkipDurumuOzeti durumlar={satirlar.map((s) => s.durum)} />
+            <table className="w-full text-left text-body-md">
+              <thead className="text-label text-muted-foreground">
+                <tr className="border-b border-border">
+                  <th scope="col" className="px-3 py-2">
+                    Ekip
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Aktif Sprint
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Durum
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Tamamlanan
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Bekleyen
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Toplam
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {satirlar.map((s) => (
+                  <tr
+                    key={s.anahtar}
+                    className="border-b border-border hover:bg-muted"
+                  >
+                    <td className="px-3 py-2">{s.ad}</td>
+                    <td
+                      className={
+                        s.aktifSprint
+                          ? "px-3 py-2"
+                          : "px-3 py-2 text-muted-foreground"
+                      }
+                    >
+                      {s.sprintMetni}
+                      {s.aktifSprint && (
+                        <span className="block text-body-sm text-muted-foreground tabular-nums">
+                          {s.sprintAraligiMetni}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      <EkipDurumuHucresi durum={s.durum} metin={s.durumMetni} />
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {s.isSayisi?.tamamlanan ?? "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {s.isSayisi?.bekleyen ?? "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {s.isSayisi?.toplam ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
       </section>
     </main>
