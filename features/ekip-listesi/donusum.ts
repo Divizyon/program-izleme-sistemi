@@ -28,6 +28,8 @@ export interface HamVeri {
   /** izleme.tasks: aktif görevler. */
   gorevler: readonly {
     source_record_id: string;
+    /** Kart başlığı. */
+    name: string;
     parent_task_id: string | null;
     status_name: string | null;
     /** Türkiye saatine göre gün ("YYYY-AA-GG"); senkron yazar. */
@@ -63,6 +65,7 @@ export function girdiyiKur(
       hedefTarih: g.due_date,
       ekip: g.team,
       sprintId,
+      baslik: g.name,
     });
   }
 

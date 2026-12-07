@@ -2,6 +2,7 @@ import { oturumuOku } from "@/lib/oturum";
 
 import { EkipDurumuHucresi, EkipDurumuOzeti } from "./EkipDurumu";
 import { ekipListesiErisimi } from "./erisim";
+import { gecikmisKartlarAdresi } from "./gecikmis";
 import { ekipListesi, programSecenekleri, seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
 
@@ -131,7 +132,15 @@ export async function EkipListesiEkrani({
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      <EkipDurumuHucresi durum={s.durum} metin={s.durumMetni} />
+                      <EkipDurumuHucresi
+                        durum={s.durum}
+                        metin={s.durumMetni}
+                        gecikmisAdresi={
+                          secili
+                            ? gecikmisKartlarAdresi(secili.id, s.anahtar)
+                            : undefined
+                        }
+                      />
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {s.isSayisi?.tamamlanan ?? "—"}

@@ -66,6 +66,8 @@ export interface EkipSprinti {
 export interface EkipKarti extends PlanKarti {
   ekip: string;
   sprintId: number;
+  /** Kart başlığı (izleme.tasks.name); gecikmiş kartlar listesinde gösterilir. */
+  baslik?: string;
 }
 
 export interface EkipListesiGirdisi {
