@@ -7,7 +7,12 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import type { Izinler, Kisi, OkumaBagimliliklari } from "./okuma";
+import type {
+  EslesmeyenAnahtari,
+  Izinler,
+  Kisi,
+  OkumaBagimliliklari,
+} from "./okuma";
 
 /** Bir istekte sorulan kimlik sayısı; 36 karakterlik UUID'lerle URL kısa kalır. */
 const PARCA = 100;
@@ -15,12 +20,12 @@ const PARCA = 100;
 /** import_log ve unmatched_records'ta 360°'ın kaynak adı (ortak.apps kimliği). */
 const KAYNAK = "degerlendirme";
 
+/** 360°'ın eşleşmeyen kayıtlara yazdığı alanlar. */
+const ALANLAR = new Set<string>(["participant_id", "rater_id", "ratee_id"]);
+
 /**
  * Katalogdaki izin kaynakları (ortak.has_permission('izleme', kaynak, 'read')).
- *
- * GEÇİCİ / SORU: İzin kataloğunda 360° için kaynak yok (20261209180100'da yok,
- * 20261209220000'de assessment% izinleri silindi). Adlar öneridir; katalog
- * divizyon-veri'de eklenene kadar has_permission false döner ve ekran 403 verir.
+ * divizyon-veri 20261211000200 ile direktor'e verildi.
  */
 export const IZIN_KAYNAKLARI = {
   sonuc: "degerlendirme_sonuc",
@@ -127,13 +132,48 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
     }
   },
 
+  async acikEslesmeyenler() {
+    const { data, error } = await servisIstemcisi()
+      .schema("izleme")
+      .from("unmatched_records")
+      .select("source_record_id, field")
+      .eq("source", KAYNAK)
+      .eq("status", "unmatched");
+    if (error)
+      throw new Error(`Eşleşmeyen kayıtlar okunamadı: ${error.message}`);
+    return data.flatMap((k) =>
+      ALANLAR.has(k.field)
+        ? [
+            {
+              kaynakKayitKimligi: k.source_record_id,
+              alan: k.field as EslesmeyenAnahtari["alan"],
+            },
+          ]
+        : [],
+    );
+  },
+
+  async eslesenleriIsaretle(kayitlar) {
+    const izleme = servisIstemcisi().schema("izleme");
+    for (const k of kayitlar) {
+      const { error } = await izleme.rpc("mark_unmatched_matched", {
+        p_source: KAYNAK,
+        p_source_record_id: k.kaynakKayitKimligi,
+        p_field: k.alan,
+      });
+      if (error)
+        throw new Error(`Eşleşen kayıt işaretlenemedi: ${error.message}`);
+    }
+  },
+
   async logYaz(log) {
     const { error } = await servisIstemcisi()
       .schema("izleme")
       .from("import_log")
       .insert({
         source: KAYNAK,
-        mode: "scheduled",
+        // Ekran açılışı ve Yenile (divizyon-veri 20261211000200).
+        mode: "screen",
         started_at: log.baslangic.toISOString(),
         finished_at: log.bitis.toISOString(),
         result: log.sonuc,
