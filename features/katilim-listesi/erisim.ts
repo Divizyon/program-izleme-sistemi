@@ -1,9 +1,15 @@
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
+  programGunleriniSuz,
   type AdresParametreleri,
   type OrtakFiltre,
 } from "@/lib/ortak-filtre";
+import {
+  programSiniri,
+  tarihiProgramaSinirla,
+  type ProgramSiniri,
+} from "@/lib/tarih-araligi";
 import {
   EKRANLAR,
   erisimDurumu,
@@ -38,6 +44,8 @@ export type ListeErisimSonucu =
       secenekler: string[];
       /** Adresten okunan ortak filtre; filtre.ekipler boşsa Tümü. */
       filtre: OrtakFiltre;
+      /** Programın ilk ve son günü (tarih seçicinin sınırı); veri yoksa null. */
+      sinir: ProgramSiniri | null;
       satirlar: ListeSatiri[];
     }
   /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
@@ -74,8 +82,22 @@ export async function katilimciListesineEris({
 
   const veri = await veriOku();
   const secenekler = veri ? ekipSecenekleri(veri.katilimcilar) : [];
-  const filtre = ortakFiltreyiOku(parametreler, { ekipler: secenekler });
-  const satirlar = veri ? katilimciListesi(veri, filtre.ekipler) : [];
+  const sinir = veri ? programSiniri(veri.programGunleri) : null;
+  // Program dışına taşan aralık Tüm Program'a düşer (T-36.1); oranlar yalnızca
+  // seçili aralığın program günleriyle hesaplanır.
+  const filtre = tarihiProgramaSinirla(
+    ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
+    sinir,
+  );
+  const satirlar = veri
+    ? katilimciListesi(
+        {
+          ...veri,
+          programGunleri: programGunleriniSuz(filtre, veri.programGunleri),
+        },
+        filtre.ekipler,
+      )
+    : [];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
@@ -93,5 +115,12 @@ export async function katilimciListesineEris({
     }
   }
 
-  return { durum: 200, veriVar: veri !== null, secenekler, filtre, satirlar };
+  return {
+    durum: 200,
+    veriVar: veri !== null,
+    secenekler,
+    filtre,
+    sinir,
+    satirlar,
+  };
 }
