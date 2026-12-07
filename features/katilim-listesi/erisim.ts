@@ -1,7 +1,7 @@
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
-  programGunleriniSuz,
+  tarihAraligindaMi,
   type AdresParametreleri,
   type OrtakFiltre,
 } from "@/lib/ortak-filtre";
@@ -84,7 +84,7 @@ export async function katilimciListesineEris({
   const secenekler = veri ? ekipSecenekleri(veri.katilimcilar) : [];
   const sinir = veri ? programSiniri(veri.programGunleri) : null;
   // Program dışına taşan aralık Tüm Program'a düşer (T-36.1); oranlar yalnızca
-  // seçili aralığın program günleriyle hesaplanır.
+  // seçili aralıktaki etkinliklerle hesaplanır.
   const filtre = tarihiProgramaSinirla(
     ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
     sinir,
@@ -93,7 +93,9 @@ export async function katilimciListesineEris({
     ? katilimciListesi(
         {
           ...veri,
-          programGunleri: programGunleriniSuz(filtre, veri.programGunleri),
+          etkinlikler: veri.etkinlikler.filter((e) =>
+            tarihAraligindaMi(filtre, e.gun),
+          ),
         },
         filtre.ekipler,
       )

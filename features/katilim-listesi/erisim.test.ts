@@ -14,14 +14,37 @@ const DIREKTOR = { kullaniciId: "kullanici-1", rol: "direktor" as const };
 
 const VERI: ListeGirdisi = {
   katilimcilar: [
-    { id: "a", ad: "Ayşe Kaya", rol: "Üye", ekip: "Ekip 1", aktif: true },
-    { id: "b", ad: "Burak Er", rol: "Üye", ekip: "Ekip 2", aktif: true },
-    { id: "c", ad: "Cem Ak", rol: "Üye", ekip: "Ekip 1", aktif: false },
+    {
+      id: "a",
+      ad: "Ayşe Kaya",
+      rol: "Üye",
+      ekip: "Ekip 1",
+      baslangic: "2026-12-01",
+      aktif: true,
+    },
+    {
+      id: "b",
+      ad: "Burak Er",
+      rol: "Üye",
+      ekip: "Ekip 2",
+      baslangic: "2026-12-01",
+      aktif: true,
+    },
+    {
+      id: "c",
+      ad: "Cem Ak",
+      rol: "Üye",
+      ekip: "Ekip 1",
+      baslangic: "2026-12-01",
+      aktif: false,
+    },
   ],
   programGunleri: ["2026-12-01", "2026-12-02"],
-  basariliSenkronGunleri: new Set(["2026-12-01", "2026-12-02"]),
-  // Kayıt yok, senkron var: günler Katılmadı sayılır. Durum kodlarına
-  // bağlı kalmamak için kayıt verilmedi (#62 kodları değiştiriyor).
+  etkinlikler: [
+    { id: "e1", gun: "2026-12-01", senkronBasarili: true },
+    { id: "e2", gun: "2026-12-02", senkronBasarili: true },
+  ],
+  // Kayıt yok, senkron var: etkinlikler Katılmadı sayılır.
   kayitlar: [],
   bugun: "2026-12-06",
 };
@@ -112,7 +135,14 @@ describe("katilimciListesineEris (T-21.1)", () => {
       ...VERI,
       katilimcilar: [
         ...VERI.katilimcilar,
-        { id: "d", ad: "Deniz Tan", rol: "Üye", ekip: "Ekip 3", aktif: true },
+        {
+          id: "d",
+          ad: "Deniz Tan",
+          rol: "Üye",
+          ekip: "Ekip 3",
+          baslangic: "2026-12-01",
+          aktif: true,
+        },
       ],
     };
     const { depo, kayitlar } = sahteDepo();
@@ -206,7 +236,7 @@ describe("tarih aralığı (T-36.1)", () => {
     });
   });
 
-  it("aralıkta oranlar yalnızca aralığın program günleriyle hesaplanıyor", async () => {
+  it("aralıkta oranlar yalnızca aralıktaki etkinliklerle hesaplanıyor", async () => {
     const sonuc = await katilimciListesineEris(
       girdi({ parametreler: { baslangic: "2026-12-02", bitis: "2026-12-02" } }),
     );
@@ -216,12 +246,12 @@ describe("tarih aralığı (T-36.1)", () => {
       baslangic: "2026-12-02",
       bitis: "2026-12-02",
     });
-    // Kayıt yok: aralıktaki tek program günü Katılmadı sayılır.
+    // Kayıt yok: aralıktaki tek etkinlik Katılmadı sayılır.
     for (const s of sonuc.satirlar) {
       expect(s).toMatchObject({
-        katildigiGun: 0,
-        devamsizGun: 1,
-        sayilanGun: 1,
+        katildigiEtkinlik: 0,
+        devamsizEtkinlik: 1,
+        sayilanEtkinlik: 1,
       });
     }
   });
@@ -232,6 +262,6 @@ describe("tarih aralığı (T-36.1)", () => {
     );
     if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
     expect(sonuc.filtre.tarih).toEqual({ tur: "tum-program" });
-    expect(sonuc.satirlar[0]).toMatchObject({ sayilanGun: 2 });
+    expect(sonuc.satirlar[0]).toMatchObject({ sayilanEtkinlik: 2 });
   });
 });

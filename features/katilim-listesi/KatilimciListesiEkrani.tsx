@@ -59,7 +59,7 @@ export async function KatilimciListesiEkrani({
       ),
     ),
   ];
-  const kayitEksikVar = satirlar.some((s) => s.kayitEksikGun > 0);
+  const kayitEksikVar = satirlar.some((s) => s.kayitEksikEtkinlik > 0);
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -67,7 +67,8 @@ export async function KatilimciListesiEkrani({
         <h1 className="font-serif text-heading-lg">Katılımcı devam listesi</h1>
         <p className="text-body-md text-muted-foreground">
           Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve
-          devamsız olduğu program günleri ile devam oranı.
+          devamsız olduğu etkinlikler ile devam oranı. Her katılımcı için
+          programa başladığı tarihten sonraki etkinlikler sayılır.
         </p>
       </header>
 
@@ -121,10 +122,10 @@ export async function KatilimciListesiEkrani({
                   Ekip
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
-                  Katıldığı Program Günü
+                  Katıldığı Etkinlik
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
-                  Devamsız Olduğu Gün
+                  Devamsız Olduğu Etkinlik
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
                   Devam Oranı (%)
@@ -141,10 +142,10 @@ export async function KatilimciListesiEkrani({
                   <td className="px-3 py-2">{s.rol}</td>
                   <td className="px-3 py-2">{s.ekip ?? "—"}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {s.katildigiGun}
+                    {s.katildigiEtkinlik}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {s.devamsizGun}
+                    {s.devamsizEtkinlik}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {s.oranMetni}
@@ -157,8 +158,9 @@ export async function KatilimciListesiEkrani({
 
         {kayitEksikVar && (
           <p className="text-body-sm text-muted-foreground">
-            Kaydı eksik olan günler (o gün kaynağın başarılı senkronu yok)
-            katıldığı ya da devamsız günlere ve orana sayılmaz.
+            Kaydı eksik olan etkinlikler (kaynağın o etkinlik için başarılı
+            senkronu yok) katıldığı ya da devamsız etkinliklere ve orana
+            sayılmaz.
           </p>
         )}
       </section>
