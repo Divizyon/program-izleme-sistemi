@@ -25,7 +25,6 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   haftalik_grafik: { direktor: true },
   ekip_haftalik_degisim: { direktor: true },
   katilimci_haftalik_degisim: { direktor: true },
-  csv_yukleme: { direktor: true },
   ekip_listesi: { direktor: true },
   eslesmeyen_kayitlar: { direktor: true },
   degerlendirme_360: { direktor: true },
@@ -111,7 +110,6 @@ describe("ekranBul", () => {
     ["/katilim/haftalik", "haftalik_grafik"],
     ["/katilim/degisim", "ekip_haftalik_degisim"],
     ["/katilim/degisim/katilimcilar", "katilimci_haftalik_degisim"],
-    ["/katilim/csv-yukleme", "csv_yukleme"],
     ["/eslesmeyen-kayitlar", "eslesmeyen_kayitlar"],
     ["/eslesmeyen-kayitlar?kaynak=gunluk", "eslesmeyen_kayitlar"],
     ["/degerlendirme", "degerlendirme_360"],
@@ -119,12 +117,16 @@ describe("ekranBul", () => {
     expect(ekranBul(adres)).toBe(ekran);
   });
 
-  it.each(["/", "/baska", "/katilim/katilimcilar/a/b", "/katilimxyz"])(
-    "%s bir ekran değil",
-    (adres) => {
-      expect(ekranBul(adres)).toBeNull();
-    },
-  );
+  it.each([
+    "/",
+    "/baska",
+    "/katilim/katilimcilar/a/b",
+    "/katilimxyz",
+    // Kapatılan CSV yükleme ekranı (Selçuk, 7 Aralık).
+    "/katilim/csv-yukleme",
+  ])("%s bir ekran değil", (adres) => {
+    expect(ekranBul(adres)).toBeNull();
+  });
 });
 
 describe("erisimDurumu (tamamlanma koşulları)", () => {
