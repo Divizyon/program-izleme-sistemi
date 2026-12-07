@@ -8,7 +8,8 @@
 
 ## Kural
 
-- **Seçenekler:** Aktif ekipler. Ekibin kendi aktiflik alanı yok (`ortak.squads`: `id`, `key`, `name`, `app_id`); aktif katılımcısı olan ekip aktif sayılır. Aktif katılımcısı olmayan ekip listede görünmez, adreste gelse de yok sayılır. (Açık soru 1.)
+- **Seçenekler:** Aktif ekipler. Ekibin kendi aktiflik alanı yok (`ortak.squads`: `id`, `key`, `name`, `app_id`); aktif katılımcısı olan ekip aktif sayılır (PO kararı, 7 Aralık 2026). Aktif katılımcısı olmayan ekip listede görünmez, adreste gelse de yok sayılır.
+- **Kapsam:** Direktörlük bütün aktif ekipleri görür ve seçebilir; seçenekler role göre daraltılmaz (PO kararı, 7 Aralık 2026).
 - **Arama:** Ada göre, adın herhangi bir yerinde. Büyük/küçük harf ve Türkçe harfler (İ/i, I/ı) ayırt edilmez. Arama yalnızca listeyi daraltır; aramada görünmeyen işaretli ekipler seçili kalır.
 - **Tümünü Seç:** Hepsi işaretli değilse bütün ekipleri işaretler, hepsi işaretliyse hepsini kaldırır. Arama açıkken de bütün ekiplere uygulanır.
 - **Tümü:** Hiçbir ekip işaretli değilse ya da hepsi işaretliyse filtre Tümü'dür (ortak filtre kuralı). Tümü seçiliyken seçicide bütün ekipler işaretli görünür.
@@ -20,11 +21,11 @@
 
 | Koşul                                                                                | Nerede                                                                  | Durum                                        |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------- |
-| Pasif ekip listede yok                                                               | `ekip seçici` testi (`features/katilim-listesi/liste.test.ts`)          | ✓ "Aktif katılımcısı olan ekip" yorumuyla    |
+| Pasif ekip listede yok                                                               | `ekip seçici` testi (`features/katilim-listesi/liste.test.ts`)          | ✓                                            |
 | Ad aramasıyla ekip bulunuyor, 'Tümünü Seç' hepsini seçiyor                           | `ekipleriAra`, `Tümünü Seç` testleri                                    | ✓                                            |
 | İki ekip seçilince kartlar, tablo, liste ve grafikler yalnızca o ekipleri gösteriyor | `iki ekip seçilince…` testi (`features/katilim-listesi/erisim.test.ts`) | ✓ Katılım ekranında şu an yalnızca tablo var |
 
-## Açık sorular (PO / Tech Lead)
+## PO kararları (7 Aralık 2026)
 
-1. **Pasif ekip:** `ortak.squads`'ta aktiflik alanı yok. "Aktif katılımcısı olan ekip aktiftir" yorumu doğru mu, yoksa Ortak Veri'ye bir alan mı eklenmeli?
-2. **Direktörün sorumlu olduğu squad'lar:** US-35 "sadece sorumlu olduğum squad'lar" diyor. Direktörlük bütün ekipleri görüyor (tek rol, 5 Aralık PO kararı); seçici bütün aktif ekipleri listeliyor.
+1. **Pasif ekip:** `ortak.squads`'ta aktiflik alanı yok. Aktif katılımcısı olan ekip aktif sayılır; Ortak Veri'ye ayrı bir alan eklenmez.
+2. **Sorumlu olunan squad'lar:** US-35'teki "sadece sorumlu olduğum squad'lar" ifadesi seçenekleri daraltmaz. Direktörlük tek rol (5 Aralık PO kararı) ve seçicide bütün aktif ekipler listelenir.

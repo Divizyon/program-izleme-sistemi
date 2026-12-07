@@ -98,7 +98,8 @@ export function katilimciListesi(
 /**
  * Ekip seçicisindeki ekipler: aktif katılımcısı olan ekipler, tekrarsız ve
  * sıralı. Ekibin kendi aktiflik alanı yok (ortak.squads); aktif katılımcısı
- * olmayan ekip listede görünmez (PR'daki açık soru).
+ * olmayan ekip listede görünmez (PO kararı, 7 Aralık 2026). Direktörlük
+ * bütün aktif ekipleri görür; seçenekler role göre daraltılmaz.
  */
 export function ekipSecenekleri(
   katilimcilar: readonly ListeKatilimcisi[],
