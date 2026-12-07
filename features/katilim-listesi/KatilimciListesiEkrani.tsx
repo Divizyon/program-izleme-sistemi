@@ -1,4 +1,5 @@
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
 import {
   filtreyiDegistir,
@@ -95,6 +96,7 @@ export async function KatilimciListesiEkrani({
           >
             Göster
           </button>
+          <FiltreleriSifirla filtre={filtre} />
         </form>
 
         {!veriVar ? (
