@@ -46,3 +46,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude Code: kişisel ayarlar (token vb.) repoya girmez
+.claude/settings.local.json
