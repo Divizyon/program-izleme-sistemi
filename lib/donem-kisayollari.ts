@@ -20,8 +20,9 @@ import type { ProgramSiniri } from "./tarih-araligi";
 //          haftaya geçer.
 //   Son 2 Hafta: geçen haftanın Pazartesi'si – bu haftanın Pazar'ı.
 //   Aktif Sprint: programın bugünü kapsayan ortak sprinti (lib/aktif-sprint.ts).
-//   Program dışı: aralık program sınırına kırpılır; programla hiç kesişmeyen
-//   kısayol seçilemez.
+//   Program dışı: program dışındaki günler alınmaz; aralık program sınırına
+//   kırpılır (PO kararı, 7 Aralık 2026). Programla hiç kesişmeyen kısayol
+//   seçilemez.
 
 export const KISAYOLLAR = [
   { kod: "bu-hafta", ad: "Bu Hafta" },

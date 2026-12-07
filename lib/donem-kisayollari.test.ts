@@ -104,8 +104,15 @@ describe("Aktif Sprint (AC-37.3)", () => {
   });
 });
 
-describe("program sınırı", () => {
+describe("program sınırı (PO kararı, 7 Aralık 2026)", () => {
   const sinir = { ilk: "2026-12-02", son: "2026-12-11" };
+
+  it("program geçen haftanın ortasında başladıysa Son 2 Hafta programın ilk gününden başlıyor", () => {
+    // Program 2 Aralık Çarşamba başladı; bugün 9 Aralık Çarşamba.
+    expect(kisayolTarihi("son-2-hafta", { ...GIRDI, sinir })).toEqual(
+      aralik("2026-12-02", "2026-12-11"),
+    );
+  });
 
   it("aralık program sınırına kırpılıyor", () => {
     const girdi = { ...GIRDI, sinir };

@@ -13,7 +13,7 @@
 - **Geçen Hafta:** Bu haftadan bir önceki Pazartesi–Pazar.
 - **Son 2 Hafta:** Geçen haftanın Pazartesi'si – bu haftanın Pazar'ı (iki takvim haftası).
 - **Aktif Sprint:** Programın bugünü kapsayan ortak sprinti (`ortak.sprints`); birden çoksa en son başlayan (PO kararı, Sıla Aktaş, 7 Aralık 2026). Kural `lib/aktif-sprint.ts`'te; ekip listesi (T-48.1) de aynı fonksiyonu kullanır. Aktif sprint yoksa kısayol pasif.
-- **Program sınırı:** Kısayolun aralığı programın ilk ve son gününe kırpılır (ör. program Cuma bitiyorsa Bu Hafta Pazartesi–Cuma). Programla hiç kesişmeyen kısayol pasif. Kırpılmasaydı aralık tarih seçicinin kuralıyla (T-36.1) Tüm Program'a düşerdi.
+- **Program sınırı:** Program dışındaki günler alınmaz; kısayolun aralığı programın ilk ve son gününe kırpılır. Bu Hafta, Geçen Hafta, Son 2 Hafta ve Aktif Sprint için aynı kural geçerli (PO kararı, Sıla Aktaş, 7 Aralık 2026). Örnekler: program Cuma bitiyorsa Bu Hafta Pazartesi–Cuma; program geçen haftanın ortasında başladıysa Son 2 Hafta programın başladığı günden itibaren. Programla hiç kesişmeyen kısayol pasif.
 - **Uygula yok:** Kısayol bir bağlantıdır; tıklanınca adres değişir, veri sunucuda hemen yeniden okunur. Yalnızca tarih değişir; ekip, devam filtresi ve sıralama korunur.
 - **Seçili kısayol:** Şu anki tarih filtresi bir kısayolun aralığıyla aynıysa o kısayol seçili görünür (`aria-current`). Aynı aralığa düşen iki kısayol birlikte seçili görünebilir.
 
@@ -26,7 +26,10 @@
 | 'Aktif Sprint' Ortak Veri'deki güncel sprint tarihlerini seçiyor | `Aktif Sprint (AC-37.3)` testleri · erişim testleri                            | ✓ (veri bağlanınca) |
 | Testleri var                                                     | `lib/donem-kisayollari.test.ts`, `features/katilim-listesi/erisim.test.ts`     | ✓                   |
 
-## Açık sorular
+## PO kararı (7 Aralık 2026)
 
-1. **Son 2 Hafta:** İki takvim haftası (geçen haftanın Pazartesi'si – bu haftanın Pazar'ı) olarak yazıldı. "Son 14 gün" (bugün dahil geriye 14 gün) isteniyorsa `kisayolTarihi` değişir.
-2. **Veri:** Katılım listesinin verisi henüz bağlı değil (`listeVerisiniOku`); sprintler (`ortak.sprints`) veri bağlanınca okunacak. O zamana kadar Aktif Sprint pasif, haftalar bugünün tarihinden hesaplanır.
+1. **Program dışı günler:** Kısayollar program dışındaki günleri almaz; Bu Hafta, Geçen Hafta ve Son 2 Hafta programın ilk/son gününe kırpılır. Program geçen haftanın ortasında başladıysa Son 2 Hafta programın başladığı günden itibaren seçilir (Sıla Aktaş, Slack, 17:05).
+
+## Açık soru
+
+1. **Veri:** Katılım listesinin verisi henüz bağlı değil (`listeVerisiniOku`); sprintler (`ortak.sprints`) veri bağlanınca okunacak. O zamana kadar Aktif Sprint pasif, haftalar bugünün tarihinden hesaplanır.
