@@ -1,3 +1,5 @@
+import { bosSonucDurumu, type BosSonuc } from "@/lib/bos-sonuc";
+import type { DevamKaydi, Gun } from "@/lib/devam";
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
@@ -46,6 +48,11 @@ export type ListeErisimSonucu =
       filtre: OrtakFiltre;
       /** Programın ilk ve son günü (tarih seçicinin sınırı); veri yoksa null. */
       sinir: ProgramSiniri | null;
+      /**
+       * Seçimde gösterilecek veri yoksa hangi mesajın çıkacağı (T-39.1);
+       * veri varsa ya da kaynak bağlı değilse null. Mesaj varken satır yoktur.
+       */
+      bosSonuc: BosSonuc | null;
       satirlar: ListeSatiri[];
     }
   /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
@@ -89,15 +96,21 @@ export async function katilimciListesineEris({
     ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
     sinir,
   );
-  const satirlar = veri
-    ? katilimciListesi(
-        {
-          ...veri,
-          programGunleri: programGunleriniSuz(filtre, veri.programGunleri),
-        },
-        filtre.ekipler,
-      )
+  const programGunleri = veri
+    ? programGunleriniSuz(filtre, veri.programGunleri)
     : [];
+  const hesaplanan = veri
+    ? katilimciListesi({ ...veri, programGunleri }, filtre.ekipler)
+    : [];
+  // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
+  // satırlar için erişim kaydı da yazılmaz.
+  const bosSonuc = veri
+    ? bosSonucDurumu({
+        programGunleri,
+        kayitVar: katilimKaydiVarMi(veri.kayitlar, hesaplanan, programGunleri),
+      })
+    : null;
+  const satirlar = bosSonuc === null ? hesaplanan : [];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
@@ -121,6 +134,27 @@ export async function katilimciListesineEris({
     secenekler,
     filtre,
     sinir,
+    bosSonuc,
     satirlar,
   };
+}
+
+/**
+ * Seçimde görünen katılımcıların seçili program günlerinde en az bir
+ * eşleşmiş kaydı var mı (T-39.1)? Eşleşmemiş kayıtlar ve aralık dışındaki
+ * günler sayılmaz.
+ */
+function katilimKaydiVarMi(
+  kayitlar: readonly DevamKaydi[],
+  satirlar: readonly ListeSatiri[],
+  programGunleri: readonly Gun[],
+): boolean {
+  const katilimcilar = new Set(satirlar.map((s) => s.id));
+  const gunler = new Set(programGunleri);
+  return kayitlar.some(
+    (k) =>
+      k.katilimciId !== null &&
+      katilimcilar.has(k.katilimciId) &&
+      gunler.has(k.gun),
+  );
 }
