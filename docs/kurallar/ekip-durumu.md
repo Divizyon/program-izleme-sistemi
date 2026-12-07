@@ -5,7 +5,7 @@
 - **Karşıladığı AC'ler:** AC-48.1, AC-48.2, AC-48.3
 - **Dayandığı kurallar:** Ekip plan durumu (T-47.1, [`plan-durumu.md`](plan-durumu.md)) · Ortak iş sayım kuralı (T-53.0, [`is-sayim-kurali.md`](is-sayim-kurali.md)) · Ortak gecikme kuralı (T-47.0, [`gecikme-kurali.md`](gecikme-kurali.md))
 - **Kod:** [`lib/ekip-durumu.ts`](../../lib/ekip-durumu.ts) · testler: [`lib/ekip-durumu.test.ts`](../../lib/ekip-durumu.test.ts)
-- **Durum:** Tech Lead onayı bekliyor
+- **Durum:** Kural kabul edildi (#76) · ekip listesine bağlandı
 
 Her ekip aşağıdaki beş durumdan **yalnızca birinde** sayılır. Bu yüzden durum sayılarının toplamı ekip sayısına eşittir. Ekip durumunu gösteren her ekran bu kuralı kullanır; durumu kendi içinde ayrıca hesaplamaz.
 
@@ -22,7 +22,7 @@ Sırayla bakılır; ilk tutan durum ekibin durumudur.
 - **Kapsam:** Ortak iş sayım kuralındaki kapsam: aktif sprintin güncel kapsamındaki US kartları, her kart bir kez. Alt görevler ve silinen kartlar girmez. Yalnızca alt görevi ya da silinen kartı olan ekip **Sprintte kart yok** görünür.
 - **Geride / Planında:** Karar T-47.1'in `planDurumu` fonksiyonundan gelir; burada yeniden tanımlanmaz.
 - **CLOSED kart:** Hedef tarihi olmasa da **Veri eksik** yapmaz; tarih koşulu yalnızca açık kartlara bakar.
-- **Aktif sprint:** Bugünü kapsayan `ortak.sprints` satırıdır (bkz. [`plan-durumu.md`](plan-durumu.md), Veri kaynağı).
+- **Aktif sprint:** Programın bugünü kapsayan `ortak.sprints` satırıdır; bütün ekipler için aynıdır. Ekibin o sprintte kartı olup olmaması tanımı değiştirmez: kartı yoksa ekip **Sprintte kart yok**, bugünü kapsayan sprint yoksa **Aktif sprint yok** görünür (PO kararı, Sıla Aktaş, 7 Aralık 2026; AC-46.3, AC-48.3).
 
 ## Detay: kart grupları
 
@@ -60,11 +60,9 @@ Bugün: 10 Aralık 2026
 | açık · 20 Aralık, CLOSED · tarih yok                        | Planında                              |
 | açık · 20 Aralık, alt görev · tarih yok                     | Planında                              |
 
-## Kapsam notları
+## Ekrana bağlama
 
-- **Ekrana bağlama:** Bu task kuralı ve sayımı verir. Ekip listesinde (T-46.1) ilerleme sütunu şimdilik "—" gösteriyor; T-47.1 ile birlikte ekrana bağlanması, kartların ekibe ve aktif sprinte nasıl eşleşeceğine bağlı (aşağıdaki açık soru).
+Ekip listesinde (T-46.1, `/program`) her ekip satırının **Durum** sütunu bu kuralı gösterir; tablonun üstünde her durumdaki ekip sayısı ve toplam ekip sayısı yazar (`features/ekip-listesi/EkipDurumu.tsx`). Veri eksik ve Geride durumlarında kart kimlikleri hücrede ayrı gruplar olarak listelenir ("Gecikmiş (n): …", "Tarihi eksik (n): …").
 
-## Açık sorular (PO)
-
-1. **Kartın sprintle eşleşmesi:** T-47.1'deki soruyla aynı; eşleşme yöntemi netleşince kural ekrana bağlanır.
-2. **İki "aktif sprint" tanımı:** Ekip listesi (T-46.1) aktif sprinti ekibin işi olan sprintlerden bugünü kapsayanı olarak buluyor; bu kural bugünü kapsayan `ortak.sprints` satırını kullanıyor. Ekip listesindeki tanımla, sprintte hiç görevi olmayan ekip "Aktif sprint yok" görünür; "Sprintte kart yok" yalnızca ekibin o sprintte yalnızca alt görevi varsa çıkar. Hangi tanımın geçerli olacağı netleşmeli.
+- Ekip listesinin aktif sprinti de aynı tanıma çekildi (`aktifSprint()`, `features/ekip-listesi/liste.ts`); T-53.1'in iş sayıları bu sprintten sayılır, kartı olmayan ekipte 0 / 0 / 0.
+- Kartın sprintle eşleşmesi ClickUp sprint listesinin ortak sprinte eşlenmesinden gelir (`izleme.clickup_lists.sprint_id`, T-16.2). Eşlenmemiş listedeki kartlar hiçbir sprinte sayılmaz. Programın ekipleri de bu eşleşmeden bulunduğu için (`programinEkipleri()`), eşleşme olmayan programda liste boş kalır.

@@ -1,33 +1,39 @@
 import type { Gun } from "@/lib/devam";
 import { isSay, type IsSayisi } from "@/lib/is-sayim";
 import {
-  planDurumu,
-  planDurumuEtiketi,
-  type PlanDurumu,
-  type PlanKarti,
-} from "@/lib/plan-durumu";
+  ekipDurumu,
+  ekipDurumuMetni,
+  type EkipDurumu,
+} from "@/lib/ekip-durumu";
+import type { PlanKarti } from "@/lib/plan-durumu";
 import { formatTarih } from "@/lib/tarih";
 
 // Ekip listesi ve aktif sprintleri · T-46.1 (US-46)
 //
 // Seçilen programdaki her ekip bir satırda: ekip adı, aktif sprintin adı ve
-// tarih aralığı (bitiş tarihi aralığın sonunda) ve ilerleme durumu.
+// tarih aralığı (bitiş tarihi aralığın sonunda), ekip durumu ve iş sayıları.
 //
 //   Program: şimdilik ortak.iterations'taki bir dönem (PO kararı bekleniyor).
 //            "Programın ekipleri" kuralı yalnızca programinEkipleri()'nde; karar
 //            değişirse yalnızca orası değişir.
-//   Aktif sprint: ekibin işi olan sprintlerden bugünü kapsayanı. Yoksa
-//            "Aktif sprint yok".
-//   İlerleme: T-47.1'in Geride / Planında değeri (lib/plan-durumu.ts), ekibin
-//            aktif sprintindeki kartlara göre. Karar verilemiyorsa ya da aktif
-//            sprint yoksa "—" ("Veri eksik" gibi durumlar T-48.1'de).
+//   Aktif sprint: programın bugünü kapsayan ortak sprinti (ortak.sprints);
+//            ekibin o sprintte kartı olup olmaması tanımı değiştirmez. Yoksa
+//            "Aktif sprint yok" (PO kararı, Sıla Aktaş, 7 Aralık 2026;
+//            AC-46.3, AC-48.3).
+//   Durum (T-48.1, US-48): Geride, Planında, Veri eksik, Sprintte kart yok ya
+//            da Aktif sprint yok; her ekip yalnızca birinde. Kural
+//            lib/ekip-durumu.ts'te (T-47.1'in Geride / Planında kararıyla);
+//            burada yeniden yazılmaz.
 //   İş sayıları (T-53.1, US-53): ekibin aktif sprintindeki kartlardan
 //            Tamamlanan, Bekleyen ve Toplam; sayım ortak iş sayım kuralıyla
 //            (lib/is-sayim.ts, T-53.0) yapılır, burada ayrıca yazılmaz. Aktif
-//            sprint yoksa sayı gösterilmez ("—").
-//   Sprint / Ekip filtresi (T-59.1, US-59): varsayılan "Aktif sprintler" ve
-//            "Tüm ekipler". Tek bir sprint seçilince her ekip o sprintle
-//            gösterilir; ekibin o sprintte kartı yoksa sayılar 0. Ekip seçimi
+//            sprint yoksa sayı gösterilmez ("—"); ekibin sprintte kartı
+//            yoksa 0 / 0 / 0.
+//   Sprint / Ekip filtresi (T-59.1, US-59): varsayılan "Aktif sprintler"
+//            (programın aktif sprinti) ve "Tüm ekipler". Tek bir sprint
+//            seçilince bütün ekipler o sprintle ve o sprintin iş sayılarıyla
+//            gösterilir; durum "—" olur, çünkü Geride / Planında bugüne göre
+//            hesaplanır ve geçmiş bir sprintte yanıltıcı olur. Ekip seçimi
 //            ortak filtreden (lib/ortak-filtre.ts, ?ekip=) gelir.
 
 /** Program (şimdilik dönem, ortak.iterations). */
@@ -83,7 +89,7 @@ export interface EkipListesiGirdisi {
 export interface EkipSatiri {
   anahtar: string;
   ad: string;
-  /** Gösterilen sprint: ekibin aktif sprinti ya da filtrede seçilen sprint; yoksa null. */
+  /** Gösterilen sprint: aktif sprint ya da filtrede seçilen sprint; yoksa null. */
   aktifSprint: { ad: string; baslangic: Gun; bitis: Gun } | null;
   /** Ekranda: sprint adı ya da "Aktif sprint yok". */
   sprintMetni: string;
@@ -94,10 +100,14 @@ export interface EkipSatiri {
    * Toplam. Aktif sprint yoksa null.
    */
   isSayisi: IsSayisi | null;
-  /** Geride / Planında; karar verilemiyorsa ya da aktif sprint yoksa null. */
-  ilerleme: PlanDurumu | null;
-  /** Ekranda: "Geride", "Planında" ya da "—". */
-  ilerlemeMetni: string;
+  /**
+   * Ekip durumu (T-48.1); beş durumdan tam olarak biri. Veri eksik ve Geride
+   * durumlarında ilgili kartların kimlikleri de gelir. Tek bir sprint
+   * seçiliyse null (ekranda "—").
+   */
+  durum: EkipDurumu | null;
+  /** Ekranda: "Geride", "Planında", "Veri eksik", "Sprintte kart yok", "Aktif sprint yok" ya da "—". */
+  durumMetni: string;
 }
 
 export const AKTIF_SPRINT_YOK = "Aktif sprint yok";
@@ -107,7 +117,7 @@ export const TUM_EKIPLER = "Tüm ekipler";
 /** Adreste sprint seçimi: ?sprint=<id>; yoksa "Aktif sprintler". */
 export const SPRINT_PARAMETRESI = "sprint";
 
-/** Sprint filtresi: her ekibin kendi aktif sprinti ya da tek bir sprint. */
+/** Sprint filtresi: programın aktif sprinti ya da tek bir sprint. */
 export type SprintSecimi = { tur: "aktif" } | { tur: "sprint"; sprint: Sprint };
 
 export const SPRINT_SECIMI_VARSAYILAN: SprintSecimi = Object.freeze({
@@ -142,23 +152,18 @@ export function programinEkipleri(
 }
 
 /**
- * Ekibin aktif sprinti: ekibin işi olan sprintlerden bugünü kapsayanı
- * (başlangıç ve bitiş günü dahil). Birden çoksa en son başlayanı.
+ * Programın aktif sprinti: programın bugünü kapsayan ortak sprinti
+ * (başlangıç ve bitiş günü dahil). Bütün ekipler için aynıdır; ekibin o
+ * sprintte kartı olup olmaması tanımı değiştirmez (PO kararı, 7 Aralık 2026).
+ * Birden çoksa en son başlayanı.
  */
 export function aktifSprint(
-  girdi: Pick<EkipListesiGirdisi, "sprintler" | "ekipSprintleri" | "bugun">,
+  girdi: Pick<EkipListesiGirdisi, "sprintler" | "bugun">,
   programId: number,
-  ekip: string,
 ): Sprint | null {
-  const ekibinSprintleri = new Set(
-    girdi.ekipSprintleri
-      .filter((es) => es.ekip === ekip)
-      .map((es) => es.sprintId),
-  );
   const adaylar = girdi.sprintler.filter(
     (s) =>
       s.programId === programId &&
-      ekibinSprintleri.has(s.id) &&
       s.baslangic <= girdi.bugun &&
       girdi.bugun <= s.bitis,
   );
@@ -169,7 +174,7 @@ export function aktifSprint(
 
 /**
  * Listenin satırları; ekip adına göre (Türkçe alfabe) sıralı. Sprint seçimi
- * verilmezse her ekip kendi aktif sprintiyle gösterilir.
+ * verilmezse programın aktif sprinti kullanılır.
  */
 export function ekipListesi(
   girdi: EkipListesiGirdisi,
@@ -179,18 +184,23 @@ export function ekipListesi(
   const tekil = new Map<string, Ekip>();
   for (const e of programinEkipleri(girdi, programId)) tekil.set(e.anahtar, e);
 
+  const tekSprint = sprintSecimi.tur === "sprint";
+  const sprint = tekSprint
+    ? sprintSecimi.sprint
+    : aktifSprint(girdi, programId);
   return [...tekil.values()]
     .map((ekip) => {
-      const sprint =
-        sprintSecimi.tur === "sprint"
-          ? sprintSecimi.sprint
-          : aktifSprint(girdi, programId, ekip.anahtar);
       const sprintKartlari = sprint
         ? girdi.kartlar.filter(
             (k) => k.ekip === ekip.anahtar && k.sprintId === sprint.id,
           )
         : [];
-      const ilerleme = sprint ? planDurumu(sprintKartlari, girdi.simdi) : null;
+      const durum = tekSprint
+        ? null
+        : ekipDurumu(
+            { aktifSprintVar: sprint !== null, kartlar: sprintKartlari },
+            girdi.simdi,
+          );
       return {
         anahtar: ekip.anahtar,
         ad: ekip.ad,
@@ -202,11 +212,25 @@ export function ekipListesi(
           ? `${gunMetni(sprint.baslangic)} – ${gunMetni(sprint.bitis)}`
           : BOS,
         isSayisi: sprint ? isSay(sprintKartlari) : null,
-        ilerleme,
-        ilerlemeMetni: planDurumuEtiketi(ilerleme)?.metin ?? BOS,
+        durum,
+        durumMetni: durum ? ekipDurumuMetni(durum) : BOS,
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
+}
+
+/**
+ * Ekip filtresinden sonra görünen satırlar. Seçili ekip yoksa (Tüm ekipler)
+ * hepsi. Durum özeti bu satırlardan hesaplanır; böylece durum sayılarının
+ * toplamı listedeki ekip sayısına eşit kalır (AC-48.1).
+ */
+export function gorunenSatirlar(
+  satirlar: readonly EkipSatiri[],
+  seciliEkipAdlari: readonly string[],
+): EkipSatiri[] {
+  if (seciliEkipAdlari.length === 0) return [...satirlar];
+  const secili = new Set(seciliEkipAdlari);
+  return satirlar.filter((s) => secili.has(s.ad));
 }
 
 /** Sprint seçicisinin seçenekleri: programın sprintleri, en yeni başta. */

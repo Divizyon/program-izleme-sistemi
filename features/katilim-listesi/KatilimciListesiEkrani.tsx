@@ -1,4 +1,5 @@
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import {
   filtreyiDegistir,
   ortakFiltreSorgusu,
@@ -79,6 +80,7 @@ export async function KatilimciListesiEkrani({
           >
             Göster
           </button>
+          <FiltreleriSifirla filtre={filtre} />
         </form>
 
         {!veriVar ? (

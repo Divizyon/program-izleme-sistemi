@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { durumSayilari } from "@/lib/ekip-durumu";
+
 import {
   AKTIF_SPRINT_YOK,
   AKTIF_SPRINTLER,
   aktifSprint,
   ekipListesi,
+  gorunenSatirlar,
   kapsamMetni,
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecenekleri,
@@ -104,21 +107,21 @@ describe("programinEkipleri (program = dönem)", () => {
   });
 });
 
-describe("aktifSprint", () => {
+describe("aktifSprint (PO kararı: programın bugünü kapsayan ortak sprinti)", () => {
   it("bugünü kapsayan sprint; bitiş günü dahil", () => {
-    expect(aktifSprint(girdi, 1, "izleme")?.ad).toBe("Sprint 5");
+    expect(aktifSprint(girdi, 1)?.ad).toBe("Sprint 5");
   });
 
   it("başlangıç günü dahil", () => {
-    expect(
-      aktifSprint({ ...girdi, bugun: "2026-12-07" }, 1, "izleme")?.ad,
-    ).toBe("Sprint 6");
+    expect(aktifSprint({ ...girdi, bugun: "2026-12-07" }, 1)?.ad).toBe(
+      "Sprint 6",
+    );
   });
 
-  it("ekibin bugünkü sprintte işi yoksa null", () => {
-    expect(
-      aktifSprint({ ...girdi, bugun: "2026-12-07" }, 1, "gunluk"),
-    ).toBeNull();
+  it("bugünü kapsayan sprint yoksa null", () => {
+    expect(aktifSprint({ ...girdi, bugun: "2026-12-25" }, 1)).toBeNull();
+    // Başka programın sprinti sayılmaz.
+    expect(aktifSprint(girdi, 2)).toBeNull();
   });
 
   it("çakışan iki sprintte en son başlayan", () => {
@@ -134,12 +137,8 @@ describe("aktifSprint", () => {
           bitis: "2026-12-10",
         },
       ],
-      ekipSprintleri: [
-        ...girdi.ekipSprintleri,
-        { ekip: "izleme", sprintId: 12 },
-      ],
     };
-    expect(aktifSprint(cakisan, 1, "izleme")?.ad).toBe("Ara sprint");
+    expect(aktifSprint(cakisan, 1)?.ad).toBe("Ara sprint");
   });
 });
 
@@ -159,67 +158,125 @@ describe("ekipListesi (AC-46.1–46.3)", () => {
     });
   });
 
-  it("aktif sprinti olmayan ekip 'Aktif sprint yok' ile görünüyor", () => {
-    const gunluk = ekipListesi({ ...girdi, bugun: "2026-12-07" }, 1).find(
-      (s) => s.anahtar === "gunluk",
-    );
-    expect(gunluk).toMatchObject({
-      aktifSprint: null,
-      sprintMetni: AKTIF_SPRINT_YOK,
-      sprintAraligiMetni: "—",
-    });
+  it("aktif sprint bütün ekipler için aynı: bugünkü sprintte işi olmayan ekip de onu görür", () => {
+    const satirlar = ekipListesi({ ...girdi, bugun: "2026-12-07" }, 1);
+    expect(satirlar.map((s) => s.sprintMetni)).toEqual([
+      "Sprint 6",
+      "Sprint 6",
+    ]);
   });
 
-  it("ilerleme: aktif sprintte gecikmiş kart varsa Geride", () => {
+  it("bugünü kapsayan sprint yoksa 'Aktif sprint yok'", () => {
+    const satirlar = ekipListesi({ ...girdi, bugun: "2026-12-25" }, 1);
+    for (const s of satirlar) {
+      expect(s).toMatchObject({
+        aktifSprint: null,
+        sprintMetni: AKTIF_SPRINT_YOK,
+        sprintAraligiMetni: "—",
+        durum: { durum: "aktif_sprint_yok" },
+        durumMetni: "Aktif sprint yok",
+      });
+    }
+  });
+});
+
+describe("ekip durumu (T-48.1, AC-48.1–48.3)", () => {
+  it("aktif sprintte gecikmiş kart varsa Geride", () => {
     expect(
       izlemeIlerlemesi([
         kart("U-1", "in progress", "2026-12-05"),
         kart("U-2", "Closed", "2026-12-01"),
       ]),
-    ).toMatchObject({ ilerleme: "geride", ilerlemeMetni: "Geride" });
+    ).toMatchObject({ durum: { durum: "geride" }, durumMetni: "Geride" });
   });
 
-  it("ilerleme: gecikmiş kart yok ve açık kartların tarihi varsa Planında", () => {
+  it("gecikmiş kart yok ve açık kartların tarihi varsa Planında", () => {
     expect(
       izlemeIlerlemesi([
         kart("U-1", "in progress", "2026-12-06"),
         kart("U-2", "Open", "2026-12-10"),
       ]),
-    ).toMatchObject({ ilerleme: "planinda", ilerlemeMetni: "Planında" });
+    ).toMatchObject({ durum: { durum: "planinda" }, durumMetni: "Planında" });
   });
 
-  it("ilerleme: karar verilemiyorsa '—' (tarihi olmayan açık kart, kart yok)", () => {
-    expect(izlemeIlerlemesi([kart("U-1", "Open", null)])?.ilerlemeMetni).toBe(
-      "—",
-    );
-    expect(izlemeIlerlemesi([])).toMatchObject({
-      ilerleme: null,
-      ilerlemeMetni: "—",
-    });
-  });
-
-  it("ilerleme yalnızca ekibin aktif sprintindeki US kartlarına bakar", () => {
+  it("gecikmesi olmayan ama tarihi eksik açık kartı olan ekip Veri eksik; kart kimlikleri listeleniyor", () => {
     expect(
       izlemeIlerlemesi([
         kart("U-1", "Open", "2026-12-10"),
-        // Geçmiş sprint, başka ekip ve alt görev: hesaba girmez.
+        kart("U-2", "Open", null),
+        kart("U-3", "in progress", null),
+      ]),
+    ).toMatchObject({
+      durum: { durum: "veri_eksik", tarihiEksikKartlar: ["U-2", "U-3"] },
+      durumMetni: "Veri eksik",
+    });
+  });
+
+  it("hem gecikmiş hem tarihi eksik kartı olan ekip Geride; iki grup ayrı", () => {
+    expect(
+      izlemeIlerlemesi([
+        kart("U-1", "Open", "2026-12-05"),
+        kart("U-2", "Open", null),
+        kart("U-3", "Open", "2026-12-10"),
+      ])?.durum,
+    ).toEqual({
+      durum: "geride",
+      gecikmisKartlar: ["U-1"],
+      tarihiEksikKartlar: ["U-2"],
+    });
+  });
+
+  it("aktif sprintte ekibin kartı yoksa Sprintte kart yok; iş sayıları 0", () => {
+    const gunluk = ekipListesi({ ...girdi, bugun: "2026-12-07" }, 1).find(
+      (s) => s.anahtar === "gunluk",
+    );
+    expect(gunluk).toMatchObject({
+      sprintMetni: "Sprint 6",
+      durum: { durum: "sprintte_kart_yok" },
+      durumMetni: "Sprintte kart yok",
+      isSayisi: { tamamlanan: 0, bekleyen: 0, toplam: 0 },
+    });
+  });
+
+  it("durum yalnızca ekibin aktif sprintindeki US kartlarına bakar", () => {
+    expect(
+      izlemeIlerlemesi([
+        kart("U-1", "Open", "2026-12-10"),
+        // Başka sprint, başka ekip ve alt görev: hesaba girmez.
         kart("U-9", "Open", "2026-11-01", { sprintId: 11 }),
         kart("G-1", "Open", "2026-11-01", { ekip: "gunluk" }),
         kart("A-1", "Open", "2026-11-01", { tur: "alt_gorev" }),
-      ])?.ilerlemeMetni,
+      ])?.durumMetni,
     ).toBe("Planında");
   });
 
-  it("aktif sprinti olmayan ekipte ilerleme '—'", () => {
-    const gunluk = ekipListesi(
-      {
-        ...girdi,
-        bugun: "2026-12-07",
-        kartlar: [kart("G-1", "Open", "2026-11-01", { ekip: "gunluk" })],
-      },
-      1,
-    ).find((s) => s.anahtar === "gunluk");
-    expect(gunluk).toMatchObject({ ilerleme: null, ilerlemeMetni: "—" });
+  it("durum sayılarının toplamı listedeki ekip sayısına eşit", () => {
+    const hepsi: EkipListesiGirdisi = {
+      ...girdi,
+      ekipSprintleri: girdi.ekipler.map((e) => ({
+        ekip: e.anahtar,
+        sprintId: 10,
+      })),
+      kartlar: [
+        kart("U-1", "Open", "2026-12-05"),
+        kart("G-1", "Open", null, { ekip: "gunluk" }),
+        kart("M-1", "Open", "2026-12-10", { ekip: "marketplace" }),
+      ],
+    };
+    const satirlar = ekipListesi(hepsi, 1);
+    const sayilar = durumSayilari(
+      satirlar.flatMap((s) => (s.durum ? [s.durum] : [])),
+    );
+    expect(sayilar).toEqual({
+      geride: 1,
+      veri_eksik: 1,
+      planinda: 1,
+      sprintte_kart_yok: 1,
+      aktif_sprint_yok: 0,
+    });
+    expect(Object.values(sayilar).reduce((a, b) => a + b, 0)).toBe(
+      satirlar.length,
+    );
   });
 
   it("program değişince liste değişiyor", () => {
@@ -317,7 +374,7 @@ describe("ekip satırındaki iş sayıları (T-53.1)", () => {
     const gunluk = ekipListesi(
       {
         ...girdi,
-        bugun: "2026-12-07",
+        bugun: "2026-12-25",
         kartlar: [kart("1", "Open", null, { ekip: "gunluk" })],
       },
       1,
@@ -414,7 +471,7 @@ describe("Sprint / Ekip filtresi (T-59.1, AC-59.1–59.3)", () => {
     }
   });
 
-  it("aktif sprintlerde her ekip satırında kendi sprintinin adı ve tarihi var", () => {
+  it("aktif sprintlerde her ekip satırında sprintin adı ve tarihi var", () => {
     const izleme = ekipListesi(yedisi, 1).find((s) => s.anahtar === "izleme");
     expect(izleme).toMatchObject({
       sprintMetni: "Sprint 6",
@@ -423,16 +480,53 @@ describe("Sprint / Ekip filtresi (T-59.1, AC-59.1–59.3)", () => {
     expect(izleme?.sprintAraligiMetni).toContain("2026");
   });
 
-  it("aktif sprinti olmayan ekipte sayılar '—' (null)", () => {
+  it("aktif sprintlerde bütün ekipler programın aktif sprintiyle; kartı olmayan ekipte 0", () => {
     const gunluk = ekipListesi(yedisi, 1).find((s) => s.anahtar === "gunluk");
     expect(gunluk).toMatchObject({
-      aktifSprint: null,
-      isSayisi: null,
-      ilerlemeMetni: "—",
+      sprintMetni: "Sprint 6",
+      isSayisi: { tamamlanan: 0, bekleyen: 0, toplam: 0 },
     });
   });
 
-  it("tek sprint seçilince her ekip o sprintle; kartı olmayan ekipte sayılar 0", () => {
+  it("bugünü kapsayan sprint yoksa sayılar '—' (null)", () => {
+    for (const s of ekipListesi({ ...yedisi, bugun: "2026-12-25" }, 1)) {
+      expect(s).toMatchObject({ aktifSprint: null, isSayisi: null });
+    }
+  });
+
+  it("tek sprint seçilince durum '—' (bugüne göre hesaplanır, geçmiş sprintte yanıltıcı)", () => {
+    for (const s of ekipListesi(yedisi, 1, {
+      tur: "sprint",
+      sprint: sprint5,
+    })) {
+      expect(s).toMatchObject({ durum: null, durumMetni: "—" });
+    }
+  });
+
+  it("ekip filtresi: seçili ekipler görünür, seçim yoksa hepsi", () => {
+    const satirlar = ekipListesi(yedisi, 1);
+    expect(gorunenSatirlar(satirlar, []).map((s) => s.ad)).toEqual(
+      satirlar.map((s) => s.ad),
+    );
+    expect(gorunenSatirlar(satirlar, ["Günlük"]).map((s) => s.ad)).toEqual([
+      "Günlük",
+    ]);
+  });
+
+  it("durum özeti filtreden sonraki satırlardan: sayıların toplamı görünen ekip sayısı (AC-48.1)", () => {
+    const satirlar = ekipListesi(yedisi, 1);
+    for (const secim of [[], ["Günlük"], ["Program İzleme"]]) {
+      const gorunen = gorunenSatirlar(satirlar, secim);
+      const sayilar = durumSayilari(
+        gorunen.flatMap((s) => (s.durum ? [s.durum] : [])),
+      );
+      const toplam = Object.values(sayilar).reduce((a, b) => a + b, 0);
+      expect(toplam).toBe(gorunen.length);
+    }
+    expect(gorunenSatirlar(satirlar, ["Günlük"])).toHaveLength(1);
+  });
+
+  it("tek sprint seçilince bütün ekipler o sprintle; kartı olmayan ekipte sayılar 0", () => {
     const satirlar = ekipListesi(yedisi, 1, { tur: "sprint", sprint: sprint5 });
     const izleme = satirlar.find((s) => s.anahtar === "izleme");
     const gunluk = satirlar.find((s) => s.anahtar === "gunluk");
