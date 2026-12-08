@@ -108,6 +108,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/plan",
   },
+  // Sprint plan / gerçekleşme özeti (T-40.1): aktif sprintlerde proje başına
+  // planlanan ve tamamlanan epic sayıları, kart adları; kişi yok.
+  plan_ozeti: {
+    story: "US-40",
+    ad: "Sprint plan / gerçekleşme özeti",
+    veri: "toplu",
+    adres: "/program/ozet",
+  },
   // Kapanmış sprint sonucu (T-45.2): plan ile kapanış karşılaştırması, kart
   // adları ve ekipler; kişi yok.
   kapanis_sonucu: {

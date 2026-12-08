@@ -1,6 +1,7 @@
 import "server-only";
 
 import { istanbulGunu, type Gun } from "@/lib/devam";
+import { planKartBilgileriniOku } from "@/lib/plan-kartlari-oku";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import {
   sprintBaslangicPlaniniOku,
@@ -29,9 +30,6 @@ import {
 
 type Parametre = string | string[] | undefined;
 
-/** Bir istekte sorulan kart kimliği sayısı; URL kısa kalsın. */
-const PARCA = 100;
-
 export type PlanEkraniVerisi =
   | { durum: "hata" }
   | {
@@ -48,51 +46,6 @@ export type PlanEkraniVerisi =
       etiketler: Map<string, string[]>;
       guncelDurumlar: Map<string, EpicGuncelDurumu>;
     };
-
-type Istemci = Awaited<ReturnType<typeof sunucuIstemcisi>>;
-
-async function kartBilgileri(
-  supabase: Istemci,
-  kimlikler: readonly string[],
-): Promise<{
-  etiketler: Map<string, string[]>;
-  guncelDurumlar: Map<string, EpicGuncelDurumu>;
-} | null> {
-  const etiketler = new Map<string, string[]>();
-  const guncelDurumlar = new Map<string, EpicGuncelDurumu>();
-  for (let i = 0; i < kimlikler.length; i += PARCA) {
-    const parca = kimlikler.slice(i, i + PARCA);
-    const izleme = supabase.schema("izleme");
-    const [gorevler, etiketSatirlari] = await Promise.all([
-      izleme
-        .from("tasks")
-        .select("source_record_id, status_name, clickup_closed_at")
-        .eq("is_active", true)
-        .in("source_record_id", parca),
-      izleme
-        .from("task_tags")
-        .select("clickup_task_id, tag")
-        .in("clickup_task_id", parca),
-    ]);
-    if (gorevler.error || etiketSatirlari.error) return null;
-    const aktif = new Set<string>();
-    for (const g of gorevler.data) {
-      aktif.add(g.source_record_id);
-      guncelDurumlar.set(g.source_record_id, {
-        durum: g.status_name ?? "",
-        kapanisZamani: g.clickup_closed_at,
-      });
-    }
-    // Pasif görevlerin etiket satırları tabloda kalıyor; yalnızca aktifler.
-    for (const { clickup_task_id, tag } of etiketSatirlari.data) {
-      if (!aktif.has(clickup_task_id)) continue;
-      const liste = etiketler.get(clickup_task_id) ?? [];
-      liste.push(tag);
-      etiketler.set(clickup_task_id, liste);
-    }
-  }
-  return { etiketler, guncelDurumlar };
-}
 
 export async function planEkraniVerisiniOku(parametreler: {
   sprint: Parametre;
@@ -178,7 +131,7 @@ export async function planEkraniVerisiniOku(parametreler: {
       guncelDurumlar: new Map(),
     };
   }
-  const bilgiler = await kartBilgileri(supabase, kimlikler);
+  const bilgiler = await planKartBilgileriniOku(supabase, kimlikler);
   if (bilgiler === null) return { durum: "hata" };
   return { ...ortakAlanlar, plan, ...bilgiler };
 }
