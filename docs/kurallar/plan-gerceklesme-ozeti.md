@@ -50,8 +50,11 @@ Satır: Başlangıçta toplam 6 · Bugüne kadar planlanan 4 · Tamamlanan 2 (U-
 | Plandaki kartlarda epic etiketi yok | Plandaki kartların hiçbirinde epic etiketi yok.          |
 | Veri okunamadı                      | Plan verisi okunamadı. Sayfayı yenileyip tekrar deneyin. |
 
+## PO kararları
+
+1. **Satır = sprint × proje; proje = ekip (squad):** sprintler ekiplerce ortak olduğu için her aktif sprint, ekip başına ayrı satırda görünür; "proje adı" `ortak.squads` ekip adıdır (PO kararı, 9 Aralık).
+2. **Epic = epic etiketli US kartı:** sayılan kartlar epic etiketi (`<squad>-eN`) taşıyan US kartlarıdır; başlangıç planı ekranıyla aynı (PO kararı, 8 Aralık).
+
 ## Açık noktalar (varsayımlar)
 
-1. **Proje = ekip (squad):** karttaki "proje adı" `ortak.squads` ekip adı olarak okundu. PO'ya soruldu.
-2. **Epic = epic etiketli US kartı:** PO'nun 8 Aralık kararına göre sayılan kartlar epic etiketi taşıyanlar; başlangıç planı ekranıyla aynı. PO'ya soruldu.
-3. **Aktif sprint:** tarih aralığı bugünü kapsayan sprint. Sprintin ayrı bir "aktif" alanı yok.
+1. **Aktif sprint:** tarih aralığı bugünü kapsayan sprint. Sprintin ayrı bir "aktif" alanı yok.
