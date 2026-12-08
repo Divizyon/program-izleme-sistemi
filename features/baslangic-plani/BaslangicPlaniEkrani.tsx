@@ -21,6 +21,11 @@ const SECIM_SINIFI =
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
+/** Kartın ClickUp adresi; kart detay ekranı (T-54.2) gelince oraya bağlanır. */
+export function clickupKartAdresi(kartId: string): string {
+  return `https://app.clickup.com/t/${encodeURIComponent(kartId)}`;
+}
+
 /**
  * Sprint başlangıç planı ve teslimler (T-41.2 · T-42.1, US-41 · US-42).
  * Plan kaydı (T-41.1) sprint başında alınır; burada seçilen haftanın ve
@@ -179,16 +184,16 @@ export async function BaslangicPlaniEkrani({
                   <thead>
                     <tr className="border-b border-border text-left text-label text-muted-foreground">
                       <th scope="col" className="px-3 py-2">
+                        Epic
+                      </th>
+                      <th scope="col" className="px-3 py-2 text-right">
                         Kart
                       </th>
-                      <th scope="col" className="px-3 py-2">
-                        Ekip
+                      <th scope="col" className="px-3 py-2 text-right">
+                        Kapanan
                       </th>
                       <th scope="col" className="px-3 py-2">
-                        İlk teslim
-                      </th>
-                      <th scope="col" className="px-3 py-2">
-                        Kapanış
+                        En geç ilk teslim
                       </th>
                       <th scope="col" className="px-3 py-2">
                         Teslim
@@ -197,37 +202,61 @@ export async function BaslangicPlaniEkrani({
                   </thead>
                   {gruplar.map((g) => (
                     <tbody key={g.anahtar}>
-                      <tr className="border-b border-border bg-muted">
+                      <tr className="border-t border-border">
                         <th
-                          scope="rowgroup"
-                          colSpan={5}
+                          scope="row"
                           className="px-3 py-2 text-left font-medium"
                         >
-                          {g.anahtar} · {g.kartSayisi} kart · {g.kapananSayisi}{" "}
-                          kapandı · en geç ilk teslim {gun(g.enGecIlkTeslim)} ·{" "}
-                          {teslimToplamiMetni(g.teslimToplami)}
+                          {g.anahtar}
                         </th>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {g.kartSayisi}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {g.kapananSayisi}
+                        </td>
+                        <td className="px-3 py-2 tabular-nums">
+                          {gun(g.enGecIlkTeslim)}
+                        </td>
+                        <td className="px-3 py-2">
+                          {teslimToplamiMetni(g.teslimToplami)}
+                        </td>
                       </tr>
-                      {g.kartlar.map((k) => (
-                        <tr key={k.id} className="border-b border-border">
-                          <td className="px-3 py-2">
-                            {k.ad}{" "}
-                            <span className="font-mono text-body-sm text-muted-foreground">
-                              {k.id}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2">{ekipAdi(k.ekip)}</td>
-                          <td className="px-3 py-2 tabular-nums">
-                            {gun(k.hedefGun)}
-                          </td>
-                          <td className="px-3 py-2 tabular-nums">
-                            {k.kapanisZamani
-                              ? formatTarih(k.kapanisZamani)
-                              : "—"}
-                          </td>
-                          <td className="px-3 py-2">{k.metin}</td>
-                        </tr>
-                      ))}
+                      <tr>
+                        <td colSpan={5} className="px-3 pb-3">
+                          {/* PO (Sıla Aktaş, 8 Aralık 22:07): epic satırı görünür,
+                              kartlar "Kartları görüntüle" ile açılır. Detay ekranı
+                              (T-54.2) gelene kadar kart ClickUp'ta açılır. */}
+                          <details>
+                            <summary className="cursor-pointer text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                              Kartları görüntüle ({g.kartSayisi})
+                            </summary>
+                            <ul className="mt-2 flex flex-col gap-2">
+                              {g.kartlar.map((k) => (
+                                <li key={k.id} className="flex flex-col">
+                                  <a
+                                    href={clickupKartAdresi(k.id)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-body-md text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                  >
+                                    {k.ad}
+                                  </a>
+                                  <span className="text-body-sm text-muted-foreground">
+                                    <span className="font-mono">{k.id}</span> ·{" "}
+                                    {ekipAdi(k.ekip)} · ilk teslim{" "}
+                                    {gun(k.hedefGun)}
+                                    {k.kapanisZamani
+                                      ? ` · kapanış ${formatTarih(k.kapanisZamani)}`
+                                      : ""}{" "}
+                                    · {k.metin}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        </td>
+                      </tr>
                     </tbody>
                   ))}
                 </table>
