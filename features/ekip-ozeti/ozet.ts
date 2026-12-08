@@ -13,6 +13,8 @@ import {
   type EtkinlikKatilimcisi,
   type Gun,
 } from "@/lib/devam";
+import { durumlariHesapla, type DurumluSatir } from "@/lib/esik-yeniden-hesap";
+import type { KritikEsik } from "@/lib/kritik-esik";
 
 // Ekip özet tablosu · T-20.1 (US-20)
 //
@@ -120,4 +122,20 @@ export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
+}
+
+/** Tablonun satırı ve T-26.0'a göre durumu (Kritik / Sınırda / Normal ya da yok). */
+export type DurumluEkipOzetiSatiri = DurumluSatir<EkipOzetiSatiri>;
+
+/**
+ * Ekip özet satırlarına durum etiketi atar (T-26.1 · US-26). Her ekibe tek
+ * etiket; sınıflandırma ortak durum kuralından (T-26.0), eşik değişince
+ * yeniden hesap T-25.2'den gelir. Durum saklanmaz, her çizimde eşikle
+ * yeniden hesaplanır; oranı olmayan ekipte (—) etiket yoktur.
+ */
+export function durumluEkipOzeti(
+  girdi: EkipOzetiGirdisi,
+  esik: KritikEsik,
+): DurumluEkipOzetiSatiri[] {
+  return durumlariHesapla(ekipOzeti(girdi), esik);
 }
