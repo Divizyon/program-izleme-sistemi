@@ -1,0 +1,62 @@
+# Kontroller: lint, format, tip, test, build. PR'larda (taslak dahil) ve dev'e
+# push'ta çalışır. PR'da kontroller yeşilse önizleme işi (onizleme.yml) çağrılır;
+# Vercel'e yalnızca başarılı build yüklenir (T-0.6).
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  push:
+    branches: [dev]
+
+# Aynı PR'a yeni push gelince eski çalışma (önizleme dahil) iptal edilir.
+# `preview` dışındaki bir etiket eklenince çalışma kendi grubunda kalır ve
+# sürmekte olan çalışmayı iptal etmez (işleri de atlanır).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'preview' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  kontrol:
+    name: Kontroller
+    if: github.event.action != 'labeled' || github.event.label.name == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Build ve typecheck lib/env.ts'te bu değişkenleri doğrular. CI'da sahte
+      # örnek değerler kullanılır; gerçek değer yazılmaz. Önizleme build'i
+      # Vercel'deki gerçek değerleri `vercel pull` ile alır.
+      NEXT_PUBLIC_SUPABASE_URL: https://ornek.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci-ornek
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: İstemci paketinde gizli anahtar yok
+        run: npm run check:gizli
+
+  onizleme:
+    name: Önizleme
+    needs: kontrol
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    uses: ./.github/workflows/onizleme.yml
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit

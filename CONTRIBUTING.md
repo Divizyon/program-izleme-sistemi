@@ -90,6 +90,18 @@ Hook'u istemiyorsan token dosyasını oluşturma; hook her seferinde kartı elle
 
 **Eski kurulum:** Token'ı daha önce Claude ayarlarındaki `env` bloğuna `CLICKUP_KISISEL_TOKEN` olarak yazdıysan hook onu da okur, ama her kart geçişinde dosyaya taşımanı hatırlatır. Dosyayı oluşturduktan sonra `CLICKUP_KISISEL_TOKEN` satırını `settings.json`'dan sil (`CLAUDE_CONFIG_DIR` kullanıyorsan o klasördeki `settings.json`; boşsa `~/.claude/settings.json`) ve Claude Code'u yeniden başlat.
 
+## CI ve Vercel önizlemesi
+
+Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squad'lar aynı hakkı kullanıyor. Bu yüzden önizleme her push'ta değil, yalnızca gerektiğinde oluşur (T-0.6):
+
+- **CI** (`.github/workflows/ci.yml`) her PR'da (taslak dahil) ve `dev`'e her push'ta lint, format:check, typecheck, test ve build'i çalıştırır. Kırmızı CI'lı PR merge edilmez.
+- **Önizleme** (`.github/workflows/onizleme.yml`) yalnızca CI yeşilse, PR taslak değilse ve şu iki durumdan biri varsa oluşur:
+  - `app/`, `features/`, `components/`, `lib/`, `public/`, CSS, `next.config.*`, `proxy.ts` ya da `package*.json` değişti (test ve md dosyaları sayılmaz);
+  - PR'da `preview` etiketi var.
+- Yalnızca belge, test, betik ya da `.github/` değiştiyse önizleme oluşmaz. Yine de istiyorsan PR'a `preview` etiketini ekle; CI yeniden çalışır ve önizleme açılır.
+- Build GitHub'da alınır ve Vercel'e hazır yüklenir; build kırılırsa Vercel'de deployment açılmaz. Önizleme linki PR'a tek bir yorum olarak yazılır, her yeni push'ta güncellenir.
+- Dependabot PR'larında önizleme yoktur. Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.
+
 ## Güvenlik ve veri
 
 - Gerçek bir secret key'i, token'ı ya da `.env.local` dosyasını asla commit'leme. Sızarsa ne yapılacağı [SECURITY.md](SECURITY.md)'de.

@@ -1,0 +1,129 @@
+# Vercel önizlemesi (T-0.6). Yalnızca ci.yml'den, kontroller yeşilken çağrılır.
+# Önizleme şu durumda oluşur: PR'da `preview` etiketi var ya da ekranı
+# etkileyen bir dosya değişti. Build GitHub runner'da alınır ve
+# `vercel deploy --prebuilt` ile yüklenir; build kırılırsa Vercel'de
+# deployment açılmaz. Vercel'in Git entegrasyonu vercel.json'da yalnızca dev
+# ve main için açık.
+name: Önizleme
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  onizleme:
+    name: Vercel önizlemesi
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Önizleme gerekli mi
+        id: karar
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const etiketli = pr.labels.some((l) => l.name === 'preview');
+            const dosyalar = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            // Ekranı etkileyen yollar. Test ve md dosyaları sayılmaz.
+            const ekran = /^(app|features|components|public|lib|styles)\//;
+            const kok = /^(next\.config\.[cm]?[jt]s|package(-lock)?\.json|proxy\.ts|tsconfig\.json|postcss\.config\.[cm]?[jt]s|tailwind\.config\.[cm]?[jt]s|vercel\.json)$/;
+            const haric = /(\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|\.md)$/;
+            const etkileyen = dosyalar
+              .flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))
+              .filter((y) => (ekran.test(y) || kok.test(y) || /\.css$/.test(y)) && !haric.test(y));
+            const gerekli = etiketli || etkileyen.length > 0;
+            core.info(`preview etiketi: ${etiketli}; ekranı etkileyen dosya: ${etkileyen.length}`);
+            if (!gerekli) {
+              core.notice('Önizleme atlandı: yalnızca belge, test, betik ya da CI dosyaları değişti. Gerekirse PR\'a `preview` etiketi ekleyin.');
+            }
+            core.setOutput('gerekli', String(gerekli));
+
+      - name: Vercel secret'ları var mı
+        id: secret
+        if: steps.karar.outputs.gerekli == 'true'
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Önizleme atlandı: VERCEL_TOKEN, VERCEL_ORG_ID ya da VERCEL_PROJECT_ID secret'ı yok (fork PR'ı ya da secret'lar henüz girilmedi)."
+            echo "var=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "var=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.var == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secret.outputs.var == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Bağımlılıklar ve Vercel CLI
+        if: steps.secret.outputs.var == 'true'
+        run: |
+          npm ci
+          npm install --global vercel@68
+      - name: Vercel ayarlarını çek
+        if: steps.secret.outputs.var == 'true'
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+      - name: Build
+        if: steps.secret.outputs.var == 'true'
+        run: vercel build --token="$VERCEL_TOKEN"
+      - name: Yükle
+        id: yukle
+        if: steps.secret.outputs.var == 'true'
+        run: |
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN" \
+            --meta githubPrNumber=${{ github.event.pull_request.number }} \
+            --meta githubCommitSha=${{ github.event.pull_request.head.sha }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Önizleme: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: PR yorumu
+        if: steps.yukle.outputs.url != ''
+        uses: actions/github-script@v7
+        env:
+          ONIZLEME_URL: ${{ steps.yukle.outputs.url }}
+        with:
+          script: |
+            const isaret = '<!-- onizleme-url -->';
+            const pr = context.payload.pull_request;
+            const govde = [
+              isaret,
+              `**Önizleme:** ${process.env.ONIZLEME_URL}`,
+              '',
+              `Commit: \`${pr.head.sha.slice(0, 7)}\` · kontroller yeşil, build GitHub runner'da alındı.`,
+            ].join('\n');
+            const yorumlar = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              per_page: 100,
+            });
+            const eski = yorumlar.find((c) => c.user.type === 'Bot' && c.body.includes(isaret));
+            if (eski) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: eski.id,
+                body: govde,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body: govde,
+              });
+            }

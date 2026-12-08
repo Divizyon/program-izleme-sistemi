@@ -5,7 +5,7 @@
 - **Bağlı olduğu task'lar:** T-20.0 ([ortak devam kuralı](devam-hesaplama.md)), T-21.0 ([rol ve ekran yetkileri](rol-ve-ekran-yetkileri.md))
 - **Kod:** hesap [`lib/direktorluk-toplu.ts`](../../lib/direktorluk-toplu.ts) · ekran [`features/direktorluk-toplu/`](../../features/direktorluk-toplu/) · sayfa [`app/katilim/toplu/page.tsx`](../../app/katilim/toplu/page.tsx)
 - **Testler:** [`lib/direktorluk-toplu.test.ts`](../../lib/direktorluk-toplu.test.ts) · [`features/direktorluk-toplu/ekran.test.ts`](../../features/direktorluk-toplu/ekran.test.ts)
-- **Durum:** Hesap, doğrulama, ekran ve oturum hazır · katılım verisi Dijital Günlük görünümü (`pizle_gunluk_v1`) dev'e gelince T-1.1 ile bağlanır
+- **Durum:** Hesap, doğrulama, ekran ve oturum hazır · katılım verisi Dijital Günlük görünümünden (`gunluk.pizle_gunluk_katilim_v1`) okunur; okuma katmanı T-1.1'de (`lib/supabase/gunluk-katilim-deposu.ts`), görünüm dev'e ve ekip kolonu gelince bu ekrana bağlanır
 
 > Direktör olarak, bireysel katılımcı verilerine girmeden program genelindeki ve squad bazındaki toplu devam oranlarını görmek istiyorum. Böylece programın genel sağlığını gizlilik kurallarına uygun şekilde izleyebilirim.
 
@@ -39,7 +39,7 @@ Program geneli ortalama = bütün ekiplerin Katıldı toplamı / bütün ekipler
 
 ## Veri kaynağı ve toplam satırı
 
-Katılım Program İzleme'de tutulmaz; **Dijital Günlük'ten okunur** (PO kararı, 6 Aralık; `pizle_gunluk_v1`, kopyalanmaz). Görünüm, K4'e göre sunucuda, `server-only` bir dosyada `service_role` ile okunur. Kişi düzeyindeki kayıtlar sunucuda `ekipToplami` ile ekip toplamına indirilir; ekrana yalnızca bu satırlar gider:
+Katılım Program İzleme'de tutulmaz; **Dijital Günlük'ten okunur** (PO kararı, 6 Aralık; `gunluk.pizle_gunluk_katilim_v1`, kopyalanmaz). Görünüm, K4'e göre sunucuda, `server-only` bir dosyada `service_role` ile okunur. Kişi düzeyindeki kayıtlar sunucuda `ekipToplami` ile ekip toplamına indirilir; ekrana yalnızca bu satırlar gider:
 
 | Alan       | Tip    | Anlamı                                             |
 | ---------- | ------ | -------------------------------------------------- |

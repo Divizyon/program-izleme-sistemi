@@ -4,7 +4,8 @@
 // kuralın yazılı hali docs/kurallar/devam-hesaplama.md'de.
 //
 // Özet (PO kararları: dört durum 5 Aralık 2026, etkinlik bazı 6 Aralık 2026):
-//   Katılım etkinlik bazındadır ve Dijital Günlük'ten okunur (pizle_gunluk_v1).
+//   Katılım etkinlik bazındadır ve Dijital Günlük'ten okunur
+//   (gunluk.pizle_gunluk_katilim_v1; okuma lib/gunluk-katilim.ts).
 //   Katılım durumu dört değer alır:
 //     Katıldı (attended) ve Online (online) katıldı sayılır: paya ve paydaya girer.
 //     Katılmadı (absent) ve Mazeretli (excused) katılmadı sayılır: yalnızca paydaya girer.
@@ -26,7 +27,7 @@
 export type Gun = string;
 
 /**
- * Kaydın durumu; değerler izleme.attendance.status kısıtındaki kodlarla aynı.
+ * Kaydın durumu; değerler gunluk.pizle_gunluk_katilim_v1.status ile aynı.
  * attended · Katıldı, absent · Katılmadı, excused · Mazeretli, online · Online.
  */
 export type KayitDurumu = "attended" | "absent" | "excused" | "online";
