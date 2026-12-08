@@ -134,11 +134,14 @@ export interface EslesmeyenKatilimci {
   kaynak: typeof GUNLUK_KAYNAGI;
   /** Günlük'teki kullanıcı kimliği; kişi başına bir kayıt. */
   kaynakKayitKimligi: string;
-  alan: "user_id";
-  neden: string;
+  /** unmatched_records.field kısıtı: participant · team · sprint. */
+  alan: "participant";
+  /** unmatched_records.reason kısıtı: no_match · multiple_candidates. */
+  neden: "no_match";
 }
 
-export const ESLESMEYEN_NEDENI = "Ortak katılımcı listesinde yok";
+/** Ortak katılımcı listesinde karşılığı yok (unmatched_records.reason). */
+export const ESLESMEYEN_NEDENI = "no_match";
 
 /**
  * Satırları ortak katılımcı listesiyle (ortak.users) eşleştirir.
@@ -162,7 +165,7 @@ export function katilimcilarlaEslestir(
   const eslesmeyenler = [...eslesmeyen].map((kimlik): EslesmeyenKatilimci => ({
     kaynak: GUNLUK_KAYNAGI,
     kaynakKayitKimligi: kimlik,
-    alan: "user_id",
+    alan: "participant",
     neden: ESLESMEYEN_NEDENI,
   }));
   return { kayitlar, eslesmeyenler };
