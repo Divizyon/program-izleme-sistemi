@@ -62,6 +62,15 @@ Plan kaydı iki ayrı sayıyla gösterilir:
 
 Varsayım: Görünüm bir sprintin kaydını gösterir; ekran hangi sprintin kaydını okuyacağını seçer (seçilen haftayı kapsayan sprint). Kayıt tablosu divizyon-veri'de kurulunca ekran `planOzeti()`'ni okur.
 
+## Ekran (`/program/plan`, T-41.2 · T-42.1)
+
+- **Yalnızca epic kartları** (PO, Sıla Aktaş, 8 Aralık): plana, epic etiketi (`<squad>-eN`; eski `pi-epic-N`, T-42.3) olan kartlar girer. Epic etiketi olmayan kart (ör. yalnızca `altyapi`) plana girmez. Etiketler bugünkü etiketlerdir (`izleme.task_tags`, yalnızca aktif görevler).
+- **Gruplu liste** (Tech Lead, Selçuk, 8 Aralık): kartlar epic'e göre gruplanır. Grubun başında kart sayısı, kapanan sayısı, en geç ilk teslim tarihi ve teslim etiketlerinin toplamı yazar. Teslim etiketi kart bazındadır (`teslimEtiketi`, T-42.1).
+- Kural tek yerde: `lib/plan-epicleri.ts` (`kartinEpigi`, `planiEpicKartlarinaSuz`, `planEpicleri`). "Kart bazında plan" sorusu PO'da açık; "yalnızca epic satırları" denirse ekran yalnızca grup başlıklarını gösterir, kural değişmez.
+- Seçilen hafta ve bugüne kadar sayıları (`planOzeti`) da yalnızca epic kartlarıyla hesaplanır.
+- **Seçimler:** sprint (`?sprint=`; varsayılan bugünü kapsayan sprint) ve hafta (`?hafta=`, haftanın herhangi bir günü; varsayılan bugün).
+- **Boş durumlar:** program yok, programda sprint yok, bugünü kapsayan sprint yok, kayıt yok ("Başlangıç planı kaydı bulunmuyor"), plan okunamadı, epic etiketli kart yok. Bölüm boşsa "Başlangıçta teslim planlanmadı".
+
 ## Saklama (divizyon-veri)
 
 > Tablolar bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Kapanış kaydıyla (T-45.1) aynı düzendedir.

@@ -106,6 +106,7 @@ test.describe("dev hesaplarıyla", () => {
       ["Katılımcılar", "/katilim/katilimcilar"],
       ["Program geneli", "/katilim/toplu"],
       ["Haftalık devam", "/katilim/haftalik"],
+      ["Başlangıç planı", "/program/plan"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
       ["Eşleşmeyen kayıtlar", "/eslesmeyen-kayitlar"],
     ]) {
