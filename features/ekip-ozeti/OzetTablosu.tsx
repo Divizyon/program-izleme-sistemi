@@ -1,0 +1,88 @@
+import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+
+import type { DurumluEkipOzetiSatiri } from "./ozet";
+
+export const BOS_MESAJI = "Henüz ekip yok.";
+
+/**
+ * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı, ekip
+ * ortalaması ve durum etiketi (T-26.1) çizilir; katılımcı adı, kişi bazlı
+ * sayı ya da katılımcı bağlantısı yok.
+ */
+export function OzetTablosu({
+  satirlar,
+}: {
+  satirlar: readonly DurumluEkipOzetiSatiri[];
+}) {
+  if (satirlar.length === 0) {
+    return <p className="text-body-md text-muted-foreground">{BOS_MESAJI}</p>;
+  }
+
+  return (
+    <table className="w-full text-left text-body-md">
+      <thead className="text-label text-muted-foreground">
+        <tr className="border-b border-border">
+          <th scope="col" className="px-3 py-2">
+            Ekip
+          </th>
+          <th scope="col" className="px-3 py-2">
+            Mentor
+          </th>
+          <th scope="col" className="px-3 py-2 text-right">
+            Katılımcı
+          </th>
+          <th scope="col" className="px-3 py-2 text-right">
+            Ortalama Devam
+          </th>
+          <th scope="col" className="px-3 py-2">
+            Durum
+          </th>
+          <th scope="col" className="px-3 py-2 text-right">
+            Haftalık Değişim
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {satirlar.map((s) => (
+          <tr key={s.ekipId} className="border-b border-border hover:bg-muted">
+            <td className="px-3 py-2">{s.ad}</td>
+            <td
+              className={
+                s.mentorMetni === "—"
+                  ? "px-3 py-2 text-muted-foreground"
+                  : "px-3 py-2"
+              }
+            >
+              {s.mentorMetni}
+            </td>
+            <td className="px-3 py-2 text-right tabular-nums">
+              {s.katilimciSayisi}
+            </td>
+            <td className="px-3 py-2 text-right tabular-nums">{s.oranMetni}</td>
+            <td className="px-3 py-2">
+              <DurumEtiketiRozeti durum={s.durum} />
+            </td>
+            <td
+              className={
+                s.degisim === null
+                  ? "px-3 py-2 text-right text-muted-foreground"
+                  : s.degisim.yon === "artis"
+                    ? "px-3 py-2 text-right text-success"
+                    : s.degisim.yon === "dusus"
+                      ? "px-3 py-2 text-right text-destructive"
+                      : "px-3 py-2 text-right"
+              }
+            >
+              {s.degisimIkonu && (
+                <span aria-hidden="true" className="mr-1">
+                  {s.degisimIkonu}
+                </span>
+              )}
+              <span className="tabular-nums">{s.degisimMetni}</span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

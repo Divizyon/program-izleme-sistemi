@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Dışarıdan gelen kayıtların (manuel giriş, CSV, ileride diğer kaynaklar)
+// Dışarıdan gelen kayıtların (Günlük ve 360° görünümleri, ClickUp, diğer kaynaklar)
 // ortak doğrulama kuralları ve sabit hata kodları. Bir kaynağın şeması bu
 // dosyadaki kurallarla kurulur; böylece aynı hata her kaynakta aynı kodla döner.
 // Kodların yazılı hali: docs/kurallar/hata-kodlari.md
@@ -46,7 +46,7 @@ const eksikYaDa =
   (sorun: { input?: unknown }): HataKodu =>
     sorun.input === undefined ? eksikKodu : kod;
 
-// CSV ve formlardan boş alan "" ya da yalnızca boşluk olarak gelir; bunları
+// Görünümlerden ve formlardan boş alan "" ya da yalnızca boşluk olarak gelir; bunları
 // eksik say ki E01 dönsün. Diğer metinlerin baştaki ve sondaki boşluğu atılır.
 function bosuEksikSay(deger: unknown): unknown {
   if (typeof deger !== "string") return deger;
@@ -96,32 +96,6 @@ const takvimGunu = () =>
     .regex(TARIH_BICIMI, { error: "E02", abort: true })
     .refine(takvimdeVar, { error: "E03" });
 
-// Excel'in Türkçe tarihi: gün.ay.yıl ya da gün/ay/yıl; gün ve ay bir ya da iki
-// hane, yıl dört hane. Ayırıcı iki yerde aynı olmalı.
-const GUN_AY_YIL_BICIMI = /^(\d{1,2})([./])(\d{1,2})\2(\d{4})$/;
-
-function gunAyYiliCevir(deger: unknown): unknown {
-  if (typeof deger !== "string") return deger;
-  const parca = GUN_AY_YIL_BICIMI.exec(deger);
-  if (!parca) return deger;
-  const [, gun, , ay, yil] = parca;
-  return `${yil}-${ay.padStart(2, "0")}-${gun.padStart(2, "0")}`;
-}
-
-/**
- * CSV'deki takvim günü. YYYY-AA-GG'ye ek olarak Excel'in Türkçe biçimlerini de
- * kabul eder ve YYYY-AA-GG'ye çevirir: 05.12.2026, 5.12.2026, 05/12/2026,
- * 5/12/2026. Noktalı ve eğik çizgili biçimler her zaman gün.ay.yıl okunur
- * (PO kararı, Sıla Ergezen, 5 Aralık). Hata kodları tarih() ile aynı:
- * eksikse E01, biçim tanınmıyorsa E02, takvimde yoksa (ör. 31.02.2026) E03.
- */
-export function csvTarihi() {
-  return z.preprocess(
-    (deger) => gunAyYiliCevir(bosuEksikSay(deger)),
-    takvimGunu(),
-  );
-}
-
 /**
  * Yalnızca verilen değerlerden biri (durum, kaynak gibi sözlük alanları).
  * Eksikse E01, listede yoksa E04. Büyük/küçük harf farkı hata sayılır.
@@ -151,7 +125,7 @@ function hataKoduMu(deger: string): deger is HataKodu {
 
 /**
  * Girdiyi şemaya göre doğrular. Hata varsa hepsini birden, alan ve sabit
- * kodla döner; ilk hatada durmaz (CSV hata raporu bütün satırı göstersin diye).
+ * kodla döner; ilk hatada durmaz (hata raporu bütün kaydı göstersin diye).
  */
 export function dogrula<S extends z.ZodType>(
   sema: S,

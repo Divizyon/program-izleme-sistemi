@@ -8,7 +8,7 @@
 
 Devam oranı gösteren her ekran bu kuralı kullanır; oranı kendi içinde ayrıca hesaplamaz.
 
-> **Etkinlik bazı (PO, 6 Aralık 2026):** Katılım Program İzleme'de tutulmaz; Dijital Günlük'ten etkinlik bazında okunur (`pizle_gunluk_v1`, K4). Devam oranı = katıldığı etkinlik ÷ sayılan etkinlik. Aynı gündeki iki etkinlik ayrı sayılır. Fonksiyonlar: `bireyselEtkinlikDevami`, `ekipEtkinlikDevami`.
+> **Etkinlik bazı (PO, 6 Aralık 2026):** Katılım Program İzleme'de tutulmaz; Dijital Günlük'ten etkinlik bazında okunur (`gunluk.pizle_gunluk_katilim_v1`, K4; okuma `lib/gunluk-katilim.ts`). Devam oranı = katıldığı etkinlik ÷ sayılan etkinlik. Aynı gündeki iki etkinlik ayrı sayılır. Fonksiyonlar: `bireyselEtkinlikDevami`, `ekipEtkinlikDevami`.
 >
 > **Geçiş:** Program günü bazındaki eski hesap (`bireyselDevam`, `ekipDevami`) yalnızca henüz etkinlik bazına geçmemiş ekranlar için duruyor (katılımcı listesi T-21.1, Direktörlük toplu görünümü T-23.1). Onlar geçince kaldırılır. Yeni kod etkinlik bazındaki fonksiyonları kullanır. Aşağıda "gün" yazan eski anlatım bu geçiş içindir; geçerli kural "Etkinlik bazında hesap" bölümündedir.
 
@@ -25,7 +25,7 @@ Devam oranı gösteren her ekran bu kuralı kullanır; oranı kendi içinde ayr�
 
 ## Katılım durumları
 
-PO kararı (5 Aralık 2026): katılım durumu dört değer alır. Veritabanındaki kod `izleme.attendance.status` kısıtındaki değerdir.
+PO kararı (5 Aralık 2026): katılım durumu dört değer alır. Kod, Dijital Günlük görünümünün (`gunluk.pizle_gunluk_katilim_v1`) `status` değeridir.
 
 | Durum     | Kod        | Devam oranında | Pay | Payda |
 | --------- | ---------- | -------------- | :-: | :---: |
@@ -138,5 +138,5 @@ Oran bir ondalıkla ve Türkçe biçimde gösterilir: `%77,8`, `%80,0`, `%100,0`
 2. **Kayıt eksik ve ekip ortalaması:** Kayıt eksik günler her üyenin kendi paydasından düşülüyor ve ekip paydası bu paydaların toplamı. Ekip için başka bir yöntem isteniyor mu?
 3. **Çelişen kayıtlar:** Aynı katılımcı ve gün için hem katıldı sayılan (Katıldı, Online) hem katılmadı sayılan (Katılmadı, Mazeretli) kayıt gelirse gün katıldı sayılıyor. Günlük'ten gelen veride bu durum olabilir mi, olursa hangisi geçerli olmalı (ör. en son güncellenen)?
 4. **Pasif olma tarihi:** Pasif üye bütün hesaplardan çıkarılıyor. Pasif olmadan önceki günleri geçmiş haftaların oranında sayılmalı mı? (`users.ekip_uyelik` tablosundaki `baslangic` / `bitis` aralığı kullanılabilir.)
-5. **Senkron kaynağı:** "Kaynağın o etkinlik için başarılı senkronu" bilgisi `pizle_gunluk_v1`'den nasıl okunacak? Görünüm dev'de henüz yok; Günlük squad'ına soruldu (T-1.1).
+5. ~~**Senkron kaynağı:**~~ Görünüm ekran açılınca ve "Yenile"de okunur (T-1.1); okuma başarılıysa görünümdeki her etkinliğin senkronu başarılı sayılır (`lib/gunluk-katilim.ts` · `etkinlikleriCikar`). Okuma başarısızsa ekran hata gösterir ve son okunan veri kalır.
 6. **Bugün sayılmalı mı:** Bugün de gerçekleşmiş gün sayılıyor. Kaynağın bugün için başarılı bir senkronu varsa, henüz kaydı girilmemiş katılımcı gün bitmeden Katılmadı görünür. Bugün yalnızca kaydı olanlar için mi sayılmalı, yoksa hesap bir önceki günde mi kesilmeli?
