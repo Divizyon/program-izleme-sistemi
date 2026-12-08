@@ -81,21 +81,22 @@ Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
 Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rotalar açılırken farklı bir adres seçilirse yalnızca `EKRANLAR` güncellenir.
 
-| Ekran                        | Adres                           |
-| ---------------------------- | ------------------------------- |
-| Ekip özet tablosu            | `/katilim`                      |
-| Katılımcı devam listesi      | `/katilim/katilimcilar`         |
-| Katılımcı detayı             | `/katilim/katilimcilar/[id]`    |
-| Direktörlük toplu görünümü   | `/katilim/toplu`                |
-| Kritik devamsızlık           | `/katilim/kritik`               |
-| Haftalık grafik              | `/katilim/haftalik`             |
-| Ekip haftalık değişimi       | `/katilim/degisim`              |
-| Katılımcı haftalık değişimi  | `/katilim/degisim/katilimcilar` |
-| Ekip listesi                 | `/program`                      |
-| Başlangıç planı ve teslimler | `/program/plan`                 |
-| Kapanmış sprint sonucu       | `/program/kapanis`              |
-| Eşleşmeyen kayıtlar          | `/eslesmeyen-kayitlar`          |
-| 360° değerlendirme sonuçları | `/degerlendirme`                |
+| Ekran                           | Adres                           |
+| ------------------------------- | ------------------------------- |
+| Ekip özet tablosu               | `/katilim`                      |
+| Katılımcı devam listesi         | `/katilim/katilimcilar`         |
+| Katılımcı detayı                | `/katilim/katilimcilar/[id]`    |
+| Direktörlük toplu görünümü      | `/katilim/toplu`                |
+| Kritik devamsızlık              | `/katilim/kritik`               |
+| Haftalık grafik                 | `/katilim/haftalik`             |
+| Ekip haftalık değişimi          | `/katilim/degisim`              |
+| Katılımcı haftalık değişimi     | `/katilim/degisim/katilimcilar` |
+| Ekip listesi                    | `/program`                      |
+| Sprint plan / gerçekleşme özeti | `/program/ozet`                 |
+| Başlangıç planı ve teslimler    | `/program/plan`                 |
+| Kapanmış sprint sonucu          | `/program/kapanis`              |
+| Eşleşmeyen kayıtlar             | `/eslesmeyen-kayitlar`          |
+| 360° değerlendirme sonuçları    | `/degerlendirme`                |
 
 ## Tamamlanma koşulları ve testler
 

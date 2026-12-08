@@ -52,6 +52,7 @@ export const MENU_TANIMI: ReadonlyArray<{
     baslik: "Program",
     ogeler: [
       ["ekip_listesi", "Ekipler"],
+      ["plan_ozeti", "Plan ve gerçekleşme"],
       ["baslangic_plani", "Başlangıç planı"],
       ["kapanis_sonucu", "Sprint sonucu"],
     ],

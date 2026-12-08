@@ -46,8 +46,15 @@ export interface PlanKarsilamaGirdisi {
   guncelDurumlar: ReadonlyMap<string, EpicGuncelDurumu>;
 }
 
-/** Epic seçilen gün itibarıyla kapalı mı? */
-function kapandiMi(guncel: EpicGuncelDurumu | undefined, gun: Gun): boolean {
+/**
+ * Epic seçilen gün itibarıyla kapalı mı? Şu an CLOSED ve kapanış günü
+ * (Türkiye) seçilen gün ya da önce. Plan / gerçekleşme özeti (T-40.1) de
+ * aynı kuralı kullanır.
+ */
+export function kapandiMi(
+  guncel: EpicGuncelDurumu | undefined,
+  gun: Gun,
+): boolean {
   if (guncel === undefined || !tamamlandiMi(guncel.durum)) return false;
   // Kapanış tarihi boşsa yalnızca durum bilinir: kapalı sayılır.
   if (guncel.kapanisZamani === null) return true;
