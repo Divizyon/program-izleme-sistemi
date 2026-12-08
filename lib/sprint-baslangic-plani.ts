@@ -191,3 +191,52 @@ export function planGorunumu(kayit: unknown): PlanGorunumu {
   }
   return { durum: "var", kayit: dondur(planKaydiSemasi.parse(kayit)) };
 }
+
+// ── Saklanan kaydın okunması (divizyon-veri: izleme.sprint_start_plans ve
+// izleme.sprint_start_plan_tasks) ─────────────────────────────────────────
+
+/** izleme.sprint_start_plans satırı (sprint başına bir kayıt). */
+export interface PlanSatiri {
+  sprint_id: number;
+  /** Kaydın alındığı an (timestamptz). */
+  recorded_at: string;
+}
+
+/** izleme.sprint_start_plan_tasks satırı (kayıttaki bir epic). */
+export interface PlanGorevSatiri {
+  sprint_id: number;
+  clickup_task_id: string;
+  name: string;
+  team: string | null;
+  /** Kayıt anındaki teslim günü ("YYYY-AA-GG", date); yoksa null. */
+  first_due_date: string | null;
+}
+
+/**
+ * İki tablonun satırlarını kayda çevirir. Kayıt satırı yoksa null (ekranda
+ * "Başlangıç planı kaydı bulunmuyor"). Sonuç planGorunumu() / planOzeti() ile
+ * doğrulanır; burada şema kontrolü yapılmaz. Başka sprintin görev satırı
+ * alınmaz; epic'ler kimliğe göre sıralanır.
+ */
+export function planSatirlarindanKayit(
+  plan: PlanSatiri | null,
+  gorevler: readonly PlanGorevSatiri[],
+): unknown {
+  if (plan === null) return null;
+  const zaman = new Date(plan.recorded_at);
+  return {
+    sprintId: plan.sprint_id,
+    kayitZamani: Number.isNaN(zaman.getTime())
+      ? plan.recorded_at
+      : zaman.toISOString(),
+    epicler: gorevler
+      .filter((g) => g.sprint_id === plan.sprint_id)
+      .map((g) => ({
+        id: g.clickup_task_id,
+        ad: g.name,
+        ekip: g.team,
+        ilkTeslimTarihi: g.first_due_date,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+  };
+}
