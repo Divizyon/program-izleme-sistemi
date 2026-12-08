@@ -53,6 +53,23 @@ Epic bazlı gösterim ve hedef tarih (`hedefTarih`) kapsamdan çıktı.
 5. **Kayıt yoksa** ekranda `Kapanış verisi bulunmuyor` yazar. Örneğin saklama kurulmadan önce kapanan sprintler için.
 6. Durum her zaman yazıyla (`Tamamlanan` / `Bekleyen`) gösterilir; renk tek başına anlam taşımaz. Sonuç ekranı T-45.2'de.
 
+## Sonuç ekranı (`/program/kapanis`, T-45.2)
+
+Kapanış kaydı başlangıç planıyla (T-41.1) karşılaştırılır; iki kayıt da değişmez. Kural: `lib/sprint-sonucu.ts` (`sprintSonucu`).
+
+| Grup                           | Planda | Kapanışta                   |
+| ------------------------------ | :----: | --------------------------- |
+| Plandan teslim edilen          |   ✓    | Tamamlanan                  |
+| Plandan teslim edilmeyen       |   ✓    | Bekleyen ya da sprintte yok |
+| Sonradan eklenip teslim edilen |   ✗    | Tamamlanan                  |
+
+- Yalnızca epic etiketli kartlar; kartlar epic'e göre gruplu (plan ekranıyla aynı kural, `lib/plan-epicleri.ts`). Ekranda epic satırı görünür, kartlar "Kartları görüntüle" ile açılır (PO, 8 Aralık 22:07).
+- Planda olmayıp kapanışta Bekleyen olan kartlar üç gruba girmez.
+- **Devredilen:** teslim edilmeyen kart sonraki sprintin (başlangıca göre ilk sprint) plan ya da kapanış kaydında varsa "Devredildi: <sprint>". Sonraki sprintin hiç kaydı yoksa "Devir bilinmiyor".
+- **Sonradan kapanan kart:** kapandığı sprintte teslim sayılır; eski sprintin kaydı değişmediği için orada teslim edilmeyen kalır.
+- Sprint seçimi: kapanmış sprintler (bitişi bugünden önce); varsayılan son kapanan. Plan kaydı yoksa yalnızca kapanış sayıları gösterilir.
+- Ekip × Tamamlanan / Bekleyen sayıları (PO kapsamı, Kural 4) ekranın altında.
+
 ## Örnek (testlerde var)
 
 Sprint 3 (30 Kasım – 11 Aralık 2026), 11 Aralık 2026 18:00'de kapanıyor. Sprintte iki görev var: T-1 `Closed`, T-2 `in progress`. Kapanış kaydı alındıktan sonra T-2 sprint 4'e devrediliyor ve orada kapanıyor.
@@ -94,3 +111,4 @@ izleme.sprint_closures
 1. **Kaydı ne tetikler?** Öneri: saatlik senkron (ADR-0005) sprintin bitiş zamanının geçtiği ilk çalışmada kaydı alır. Bu durumda devir, bitişten en az bir senkron sonra yapılmalı; aksi halde devredilen görev kayıtta görünmez.
 2. **Ad ve başlangıç tarihi:** `task_snapshots`'ta `name` ve `start_at` yok. Bu iki alan snapshot'a mı eklenmeli, yoksa `izleme.tasks`'tan güncel haliyle mi okunmalı? (Bitiş tarihi için de `due_date` mi `due_at` mı kullanılacağı netleşmeli.)
 3. **Görevin sprintle eşleşmesi:** `sprint_list_id` = `ortak.sprints.clickup_list_id` eşleşmesi PO kararıyla netleşecek (plan durumu kuralındaki açık soruyla aynı).
+4. **Epic bazlı gösterim:** Bu belgenin "Kapsam" bölümü epic bazlı gösterimin kapsamdan çıktığını söylüyor; T-45.2 kartı ise epic'ler üzerinden üç grup istiyor. Ekran kartı ve PO'nun 8 Aralık 22:07 düzenini izliyor (epic satırları, kartlar açılır); ekip × sayılar da duruyor. Hangisi geçerli, PO teyidi gerekiyor.
