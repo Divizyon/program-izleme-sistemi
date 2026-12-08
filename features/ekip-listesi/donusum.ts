@@ -28,7 +28,8 @@ export interface HamVeri {
   /** izleme.tasks: aktif görevler. */
   gorevler: readonly {
     source_record_id: string;
-    name?: string;
+    /** Kart başlığı. */
+    name: string;
     parent_task_id: string | null;
     status_name: string | null;
     /** Türkiye saatine göre gün ("YYYY-AA-GG"); senkron yazar. */

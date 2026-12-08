@@ -6,6 +6,7 @@ import { oturumuOku } from "@/lib/oturum";
 
 import { EkipDurumuHucresi, EkipDurumuOzeti } from "./EkipDurumu";
 import { ekipListesiErisimi } from "./erisim";
+import { gecikmisKartlarAdresi } from "./gecikmis";
 import {
   AKTIF_SPRINTLER,
   ekipListesi,
@@ -195,6 +196,11 @@ export async function EkipListesiEkrani({
                         <EkipDurumuHucresi
                           durum={s.durum}
                           metin={s.durumMetni}
+                          gecikmisAdresi={
+                            secili
+                              ? gecikmisKartlarAdresi(secili.id, s.anahtar)
+                              : undefined
+                          }
                         />
                       ) : (
                         <span className="text-muted-foreground">
