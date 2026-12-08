@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { CsvYuklemeEkrani } from "@/features/katilim-csv/CsvYuklemeEkrani";
+import { EkipOzetiEkrani } from "@/features/ekip-ozeti/EkipOzetiEkrani";
 
 export const metadata: Metadata = {
-  title: "CSV ile katılım yükleme · Program İzleme Sistemi",
+  title: "Ekip özeti · Program İzleme Sistemi",
 };
 
-// Ekran oturuma bağlı; istek anında Suspense içinde çizilir.
+// Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu
+// okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page() {
   return (
     <Suspense
@@ -17,7 +18,7 @@ export default function Page() {
         </main>
       }
     >
-      <CsvYuklemeEkrani />
+      <EkipOzetiEkrani />
     </Suspense>
   );
 }

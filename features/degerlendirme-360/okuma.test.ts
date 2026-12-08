@@ -286,6 +286,7 @@ describe("dönemler ve seviyeler", () => {
         yetkinlik: "İletişim",
         seviye: "Yeterli",
         sira: 2,
+        puan: null,
       },
     ]);
     expect(sistem?.kisiSeviyeleri.map((s) => [s.katilimci, s.seviye])).toEqual([
@@ -333,6 +334,157 @@ describe("dönemler ve seviyeler", () => {
       s.durum === 200 ? s.veri.donemler[0]?.ekipSeviyeleri[0]?.seviye : null;
     expect(seviyesi(ilk)).toBe("Yeterli");
     expect(seviyesi(ikinci)).toBe("Güçlü");
+  });
+});
+
+// Kişi puanı satırı (indicator = 'score'): dönem × katılımcı, seviye alanları boş.
+function puanSatiri(ek: Record<string, unknown>): Record<string, unknown> {
+  return sonuc({
+    indicator: "score",
+    competency_name: null,
+    level_label: null,
+    level_rank: null,
+    self_score: 4.25,
+    teammate_score: 3.8,
+    mentor_score: 4,
+    program_team_score: null,
+    baseline_inventory_score: null,
+    end_inventory_score: null,
+    technical_score: null,
+    competency_score: null,
+    overall_score: 3.9667,
+    technical_area: "Yazılım",
+    ...ek,
+  });
+}
+
+describe("kişi puanları", () => {
+  const PUANLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({}),
+      sonuc({ participant_id: ALI, competency_score: 3.5 }),
+      puanSatiri({ participant_id: BUSE }),
+      puanSatiri({
+        participant_id: ALI,
+        teammate_score: null,
+        overall_score: null,
+        technical_area: null,
+      }),
+    ],
+  };
+
+  it("sekiz puan ve teknik alan 360'ın verdiği gibi görünür; boş puan null kalır", async () => {
+    const { veri } = await veriOku({ ham: PUANLI });
+    expect(veri.hatalar).toEqual([]);
+    expect(veri.donemler[0]?.kisiPuanlari).toEqual([
+      {
+        ekip: "Kuzey",
+        katilimci: "Ali Kaya",
+        teknikAlan: null,
+        puanlar: {
+          self_score: 4.25,
+          teammate_score: null,
+          mentor_score: 4,
+          program_team_score: null,
+          baseline_inventory_score: null,
+          end_inventory_score: null,
+          technical_score: null,
+          overall_score: null,
+        },
+      },
+      {
+        ekip: "Kuzey",
+        katilimci: "Buse Öztürk",
+        teknikAlan: "Yazılım",
+        puanlar: {
+          self_score: 4.25,
+          teammate_score: 3.8,
+          mentor_score: 4,
+          program_team_score: null,
+          baseline_inventory_score: null,
+          end_inventory_score: null,
+          technical_score: null,
+          overall_score: 3.9667,
+        },
+      },
+    ]);
+  });
+
+  it("yetkinlik puanı kişinin seviye satırında görünür, ekip satırında görünmez", async () => {
+    const { veri } = await veriOku({ ham: PUANLI });
+    expect(veri.donemler[0]?.kisiSeviyeleri.map((s) => s.puan)).toEqual([3.5]);
+    expect(veri.donemler[0]?.ekipSeviyeleri.map((s) => s.puan)).toEqual([null]);
+  });
+
+  it("puan satırı seviye satırına dönüşmez; puanı olan dönem seviyesiz de görünür", async () => {
+    const { veri } = await veriOku({
+      ham: { ...HAM, sonuclar: [puanSatiri({ participant_id: BUSE })] },
+    });
+    expect(veri.donemler).toHaveLength(1);
+    expect(veri.donemler[0]?.ekipSeviyeleri).toEqual([]);
+    expect(veri.donemler[0]?.kisiSeviyeleri).toEqual([]);
+    expect(veri.donemler[0]?.kisiPuanlari).toHaveLength(1);
+  });
+
+  it("biçimi hatalı puan E02 ile raporlanır; diğer kayıtlar gösterilir", async () => {
+    const { veri, loglar } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [
+          puanSatiri({ participant_id: ALI, mentor_score: "dört" }),
+          puanSatiri({ participant_id: BUSE }),
+          sonuc({}),
+        ],
+      },
+    });
+    expect(veri.hatalar.map((h) => [h.gorunum, h.sira, h.alan, h.kod])).toEqual(
+      [["sonuc", 1, "mentor_score", "E02"]],
+    );
+    expect(veri.donemler[0]?.kisiPuanlari.map((p) => p.katilimci)).toEqual([
+      "Buse Öztürk",
+    ]);
+    expect(veri.donemler[0]?.ekipSeviyeleri).toHaveLength(1);
+    expect(loglar[0]).toMatchObject({ sonuc: "partial", reddedilen: 1 });
+  });
+
+  it("kişi düzeyi izni olmayan puanları göremez; erişim kaydı yazılmaz", async () => {
+    const { veri, erisimler } = await veriOku({
+      ham: PUANLI,
+      izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
+    });
+    expect(veri.donemler[0]?.kisiPuanlari).toEqual([]);
+    expect(JSON.stringify(veri)).not.toContain("4.25");
+    expect(erisimler).toEqual([]);
+  });
+
+  it("puanı gösterilen kişi için erişim kaydı yazılır", async () => {
+    const { erisimler } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [puanSatiri({ participant_id: BUSE })],
+        iliskiler: [],
+      },
+    });
+    expect(erisimler.map((e) => e.katilimciId)).toEqual([BUSE]);
+  });
+
+  it("ortak listede olmayan kişinin puanı gösterilmez, eşleşmeyen kayıtlara yazılır", async () => {
+    const { veri, eslesmeyenler } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [puanSatiri({ participant_id: YABANCI })],
+        iliskiler: [],
+      },
+    });
+    expect(veri.donemler).toEqual([]);
+    expect(eslesmeyenler).toEqual([
+      {
+        kaynakKayitKimligi: `${D1}:${YABANCI}`,
+        alan: "participant_id",
+        neden: "Ortak kişi listesinde yok",
+      },
+    ]);
   });
 });
 
