@@ -1,3 +1,14 @@
+import { DonemKisayollari } from "@/components/DonemKisayollari";
+import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
+import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
+import { BOS_SONUC_MESAJLARI, sifirlaGosterilsinMi } from "@/lib/bos-sonuc";
+import {
+  filtreyiDegistir,
+  ORTAK_FILTRE_VARSAYILAN,
+  ortakFiltreSorgusu,
+  type AdresParametreleri,
+} from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -16,13 +27,13 @@ const UYARILAR = {
  * her katılımcı için erişim kaydı yazılır.
  */
 export async function KatilimciListesiEkrani({
-  ekip,
+  parametreler,
 }: {
-  ekip: string | string[] | undefined;
+  parametreler: AdresParametreleri;
 }) {
   const sonuc = await katilimciListesineEris({
     oturum: await oturumuOku(),
-    ekip,
+    parametreler,
     veriOku: listeVerisiniOku,
     depo: erisimKaydiDeposu,
   });
@@ -37,7 +48,20 @@ export async function KatilimciListesiEkrani({
     );
   }
 
-  const { veriVar, secenekler, secili, satirlar } = sonuc;
+  const { veriVar, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
+    sonuc;
+  // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
+  // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
+  const digerFiltreler = [
+    ...new URLSearchParams(
+      ortakFiltreSorgusu(
+        filtreyiDegistir(filtre, {
+          ekipler: [],
+          tarih: ORTAK_FILTRE_VARSAYILAN.tarih,
+        }),
+      ),
+    ),
+  ];
   const kayitEksikVar = satirlar.some((s) => s.kayitEksikGun > 0);
 
   return (
@@ -45,43 +69,50 @@ export async function KatilimciListesiEkrani({
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-heading-lg">Katılımcı devam listesi</h1>
         <p className="text-body-md text-muted-foreground">
-          Seçilen ekipteki ya da tüm programdaki katılımcıların katıldığı ve
+          Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve
           devamsız olduğu program günleri ile devam oranı.
         </p>
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+        <DonemKisayollari filtre={filtre} girdi={kisayol} />
         <form method="get" className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-label text-muted-foreground">
-            Ekip
-            <select
-              name="ekip"
-              defaultValue={secili ?? ""}
-              className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <option value="">Tüm program</option>
-              {secenekler.map((e) => (
-                <option key={e} value={e}>
-                  {e}
-                </option>
-              ))}
-            </select>
-          </label>
+          <EkipCokluSecim
+            key={filtre.ekipler.join("|")}
+            secenekler={secenekler}
+            secili={filtre.ekipler}
+          />
+          <TarihAraligiSecici
+            key={ortakFiltreSorgusu(
+              filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, {
+                tarih: filtre.tarih,
+              }),
+            )}
+            tarih={filtre.tarih}
+            sinir={sinir}
+          />
+          {digerFiltreler.map(([ad, deger], i) => (
+            <input key={`${ad}-${i}`} type="hidden" name={ad} value={deger} />
+          ))}
           <button
             type="submit"
             className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Göster
           </button>
+          <FiltreleriSifirla
+            filtre={filtre}
+            gorunur={sifirlaGosterilsinMi(filtre, bosSonuc)}
+          />
         </form>
 
         {!veriVar ? (
           <p className="text-body-md text-muted-foreground">
             Katılım verisi henüz bağlı değil.
           </p>
-        ) : satirlar.length === 0 ? (
-          <p className="text-body-md text-muted-foreground">
-            Bu seçimde katılımcı yok.
+        ) : bosSonuc !== null ? (
+          <p role="status" className="text-body-md text-muted-foreground">
+            {BOS_SONUC_MESAJLARI[bosSonuc]}
           </p>
         ) : (
           <table className="w-full text-left text-body-md">

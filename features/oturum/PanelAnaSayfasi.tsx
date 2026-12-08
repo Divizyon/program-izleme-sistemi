@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { oturumuOku } from "@/lib/oturum";
-import { EKRANLAR, programIzlemeyeGirebilir } from "@/lib/yetki";
+import { programIzlemeyeGirebilir } from "@/lib/yetki";
 
 import { CikisButonu } from "./CikisButonu";
 
@@ -49,18 +49,6 @@ export async function PanelAnaSayfasi() {
         </div>
         <CikisButonu />
       </header>
-      <nav aria-label="Ekranlar">
-        <ul className="flex flex-col gap-2">
-          <li>
-            <Link
-              href={EKRANLAR.csv_yukleme.adres}
-              className="text-body-md text-primary hover:text-primary-hover"
-            >
-              {EKRANLAR.csv_yukleme.ad}
-            </Link>
-          </li>
-        </ul>
-      </nav>
     </main>
   );
 }

@@ -1,7 +1,7 @@
 # Ortak rol ve ekran yetkileri
 
 - **Task:** [CU-z8r3fe99f7 · 005 · T-21.0 · Ortak rol ve ekran yetkilerini yaz](https://app.clickup.com/t/z8r3fe99f7)
-- **Kullanan story'ler:** US-21, 22, 23, 27, 30, 31 (US-20 ekranı da matriste); US-1 CSV yükleme ekranı (T-1.4, AC-01.7); US-46 ekip listesi (T-46.1)
+- **Kullanan story'ler:** US-21, 22, 23, 27, 30, 31 (US-20 ekranı da matriste); US-46 ekip listesi (T-46.1)
 - **Karşıladığı AC'ler:** AC-21.3, AC-23.2, AC-23.3, AC-27.3, AC-30.3
 - **Dayanak:** Ortak Kararlar, Kural 2 ve 5 · PO kararı (5 Aralık 2026, tek rol) · [ADR-0007](../../ADR.md) (davetli giriş, rol `users.kullanici_rol`'den) · [ADR-0016](../../ADR.md) (RLS + sunucuda rol kontrolü)
 - **Kod:** [`lib/yetki.ts`](../../lib/yetki.ts) · testler: [`lib/yetki.test.ts`](../../lib/yetki.test.ts)
@@ -53,8 +53,9 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Haftalık ortalama devam grafiği          | US-30 | Toplu    |      ✓      |    ✗     |
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |      ✓      |    ✗     |
-| CSV ile toplu katılım yükleme            | US-1  | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46 | Toplu    |      ✓      |    ✗     |
+| Eşleşmeyen kayıtlar                      | US-17 | Toplu    |      ✓      |    ✗     |
+| 360° değerlendirme sonuçları             | US-3  | Bireysel |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
 
@@ -78,18 +79,19 @@ Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
 Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rotalar açılırken farklı bir adres seçilirse yalnızca `EKRANLAR` güncellenir.
 
-| Ekran                         | Adres                           |
-| ----------------------------- | ------------------------------- |
-| Ekip özet tablosu             | `/katilim`                      |
-| Katılımcı devam listesi       | `/katilim/katilimcilar`         |
-| Katılımcı detayı              | `/katilim/katilimcilar/[id]`    |
-| Direktörlük toplu görünümü    | `/katilim/toplu`                |
-| Kritik devamsızlık            | `/katilim/kritik`               |
-| Haftalık grafik               | `/katilim/haftalik`             |
-| Ekip haftalık değişimi        | `/katilim/degisim`              |
-| Katılımcı haftalık değişimi   | `/katilim/degisim/katilimcilar` |
-| CSV ile toplu katılım yükleme | `/katilim/csv-yukleme`          |
-| Ekip listesi                  | `/program`                      |
+| Ekran                        | Adres                           |
+| ---------------------------- | ------------------------------- |
+| Ekip özet tablosu            | `/katilim`                      |
+| Katılımcı devam listesi      | `/katilim/katilimcilar`         |
+| Katılımcı detayı             | `/katilim/katilimcilar/[id]`    |
+| Direktörlük toplu görünümü   | `/katilim/toplu`                |
+| Kritik devamsızlık           | `/katilim/kritik`               |
+| Haftalık grafik              | `/katilim/haftalik`             |
+| Ekip haftalık değişimi       | `/katilim/degisim`              |
+| Katılımcı haftalık değişimi  | `/katilim/degisim/katilimcilar` |
+| Ekip listesi                 | `/program`                      |
+| Eşleşmeyen kayıtlar          | `/eslesmeyen-kayitlar`          |
+| 360° değerlendirme sonuçları | `/degerlendirme`                |
 
 ## Tamamlanma koşulları ve testler
 
@@ -105,6 +107,7 @@ Sayfa ve servise bağlama ile erişim kaydı T-23.2'nin işi (`features/katilimc
 
 ## Açık sorular (PO / Tech Lead)
 
-1. **Katılımı kim girer?** T-1.1 ve T-1.3 "katılımı yalnızca program ekibi girer" diyor. Program ekibi Direktörlük sayıldığı için CSV yükleme ekranı şimdilik Direktörlüğe açık. Kimin gireceği PO'ya soruldu.
+1. ~~**Katılımı kim girer?**~~ Çözüldü (PO, 6 Aralık; Selçuk, 7 Aralık): katılım Dijital Günlük'ten okunur, Program İzleme girmez. T-1.3 ve T-1.4 silindi. CSV yükleme ekranının kodu T-1.1 ile kaldırıldı.
 2. **Toplu ekranlar da kayda geçsin mi?** Kural 5 yalnızca kişisel veriyi kayda geçiriyor. Toplu ekranlar (US-20, 23, 30, 31 ekip) kaydedilmiyor.
 3. **Story metinleri:** US-21, 22 ve 27 "Direktör olarak" yazılmıştı; karar bunlarla artık uyumlu. Önceki AC düzeltme önerileri (AC-21.3, AC-23.2, AC-27.3) geçersiz.
+4. ~~**Eşleşmeyen kayıtlar kayda geçsin mi?**~~ Çözüldü (Selçuk, 6 Aralık): kayıt özeti kişi adı içerebildiği için PO onayı olmadan gösterilmiyor; ekranda kişisel veri kalmadığından erişim kaydı uygulanmıyor ve ekran toplu sayılıyor (T-17.2).

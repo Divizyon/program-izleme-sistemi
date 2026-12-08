@@ -38,7 +38,7 @@ export async function katilimciDetayinaEris({
   const erisim = katilimciDetayiErisimi(oturum);
   if (erisim === 401 || oturum === null) return { durum: 401 };
   if (erisim !== 200) return { durum: 403 };
-  // Katılımcı kimliği UUID'dir (bkz. features/katilim-csv/sema.ts).
+  // Katılımcı kimliği UUID'dir (ortak.users.id).
   if (!kimlik().safeParse(katilimciId).success) return { durum: 404 };
   try {
     await depo.ekle({

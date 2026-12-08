@@ -93,21 +93,30 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/degisim/katilimcilar",
   },
-  // Kişiye ait katılım kaydı girildiği için bireysel. AC-01.7 "yalnızca
-  // program ekibi" diyordu; program ekibi Direktörlük sayıldığı için ekran
-  // Direktörlüğe açık. Katılımı kimin gireceği PO'ya soruldu (T-1.1, T-1.3).
-  csv_yukleme: {
-    story: "US-1",
-    ad: "CSV ile toplu katılım yükleme",
-    veri: "bireysel",
-    adres: "/katilim/csv-yukleme",
-  },
   // Ekiplerin adı, aktif sprinti, bitiş tarihi ve ilerlemesi; kişi yok.
   ekip_listesi: {
     story: "US-46",
     ad: "Ekip listesi ve aktif sprintleri",
     veri: "toplu",
     adres: "/program",
+  },
+  // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
+  // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
+  // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
+  eslesmeyen_kayitlar: {
+    story: "US-17",
+    ad: "Eşleşmeyen kayıtlar",
+    veri: "toplu",
+    adres: "/eslesmeyen-kayitlar",
+  },
+  // 360° sonuçları pizle_360_* görünümlerinden okunur (T-3.3). Kişi düzeyi
+  // seviyeler ve kimin kimi değerlendirdiği gösterildiği için bireysel; kişi
+  // düzeyi veri ayrıca kisiselVeriyiGorebilir ve izinle süzülür.
+  degerlendirme_360: {
+    story: "US-3",
+    ad: "360° değerlendirme sonuçları",
+    veri: "bireysel",
+    adres: "/degerlendirme",
   },
 } as const satisfies Record<string, EkranTanimi>;
 

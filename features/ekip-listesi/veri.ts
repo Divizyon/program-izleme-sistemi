@@ -11,12 +11,10 @@ import type { EkipListesiGirdisi } from "./liste";
 //   - programlar: ortak.iterations
 //   - ekipler: ortak.squads
 //   - sprintler: ortak.sprints
-//   - ekibin işi olan sprintler: izleme.tasks (team, sprint_list_id) +
-//     izleme.clickup_lists (sprint_id); T-15.3 ve T-16.2 doldurur.
-//
-// Not: izleme.tasks ve izleme.clickup_lists'in okuma politikası henüz yok
-// (divizyon-veri izleme/policies/10_clickup.sql); eklenene kadar bu iki tablo
-// boş döner ve ekran "Bu programda ekip yok" der.
+//   - ekibin işi olan sprintler ve kartları: izleme.tasks + izleme.clickup_lists
+//     (sprint_id); T-15.3 ve T-16.2 doldurur. Kartların durumu ve bitiş günü
+//     ilerleme (Geride / Planında, T-47.1) için kullanılır.
+// Okuma izni direktor'de (izleme okuma politikaları).
 
 const SAYFA = 1000;
 
@@ -28,7 +26,9 @@ async function aktifGorevler(
     const { data, error } = await supabase
       .schema("izleme")
       .from("tasks")
-      .select("team, sprint_list_id")
+      .select(
+        "source_record_id, name, parent_task_id, status_name, due_date, team, sprint_list_id",
+      )
       .eq("is_active", true)
       .not("team", "is", null)
       .not("sprint_list_id", "is", null)
@@ -42,6 +42,7 @@ async function aktifGorevler(
 
 /** Veri okunamazsa null; ekran bunu söyler. */
 export async function ekipListesiVerisiniOku(): Promise<EkipListesiGirdisi | null> {
+  const simdi = new Date();
   const supabase = await sunucuIstemcisi();
   const ortak = supabase.schema("ortak");
 
@@ -78,6 +79,7 @@ export async function ekipListesiVerisiniOku(): Promise<EkipListesiGirdisi | nul
       sprintListeleri: sprintListeleri.data,
       gorevler,
     },
-    istanbulGunu(new Date()),
+    istanbulGunu(simdi),
+    simdi,
   );
 }

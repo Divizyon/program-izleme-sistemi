@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { DevamKaydi } from "@/lib/devam";
+import { ortakFiltreyiOku } from "@/lib/ortak-filtre";
 
 import {
   ekipSecenekleri,
   katilimciListesi,
-  seciliEkip,
   type ListeGirdisi,
   type ListeKatilimcisi,
 } from "./liste";
@@ -44,6 +44,7 @@ function girdi(
     basariliSenkronGunleri: SENKRON,
     kayitlar,
     bugun: "2026-12-04",
+    sprintler: [],
   };
 }
 
@@ -56,7 +57,7 @@ describe("katılımcı devam listesi (T-21.1)", () => {
         [kisi("a", "Ayşe Kaya", "Ekip 1")],
         [kayit("a", "2026-12-01"), kayit("a", "2026-12-02")],
       ),
-      null,
+      [],
     );
     expect(satir).toMatchObject({
       ad: "Ayşe Kaya",
@@ -81,7 +82,7 @@ describe("katılımcı devam listesi (T-21.1)", () => {
           kayit("a", "2026-12-05"), // bugünden sonra
         ],
       ),
-      null,
+      [],
     );
     expect(satir).toMatchObject({
       katildigiGun: 1,
@@ -95,28 +96,29 @@ describe("katılımcı devam listesi (T-21.1)", () => {
     const veri = girdi([kisi("a", "Ayşe Kaya", "Ekip 1")], []);
     const [satir] = katilimciListesi(
       { ...veri, basariliSenkronGunleri: new Set() },
-      null,
+      [],
     );
     expect(satir.sayilanGun).toBe(0);
     expect(satir.oran).toBeNull();
     expect(satir.oranMetni).toBe("—");
   });
 
-  it("ekip seçilince liste o ekibe daralıyor; seçim yoksa tüm program", () => {
+  it("seçili ekiplere daralıyor; seçim yoksa tüm program", () => {
     const veri = girdi(
       [
         kisi("a", "Ayşe Kaya", "Ekip 1"),
         kisi("b", "Burak Demir", "Ekip 2"),
         kisi("c", "Cem Yılmaz", "Ekip 1"),
+        kisi("d", "Deniz Tan", "Ekip 3"),
+        kisi("e", "Ece Su", null),
       ],
       [],
     );
-    expect(katilimciListesi(veri, "Ekip 1").map((s) => s.id)).toEqual([
-      "a",
-      "c",
-    ]);
-    expect(katilimciListesi(veri, "Ekip 2").map((s) => s.id)).toEqual(["b"]);
-    expect(katilimciListesi(veri, null)).toHaveLength(3);
+    const idler = (ekipler: string[]) =>
+      katilimciListesi(veri, ekipler).map((s) => s.id);
+    expect(idler(["Ekip 1"])).toEqual(["a", "c"]);
+    expect(idler(["Ekip 1", "Ekip 3"])).toEqual(["a", "c", "d"]);
+    expect(idler([])).toEqual(["a", "c", "b", "d", "e"]);
   });
 
   it("pasif katılımcı ve eşleşmemiş kayıt listede yok", () => {
@@ -128,7 +130,7 @@ describe("katılımcı devam listesi (T-21.1)", () => {
         ],
         [kayit(null, "2026-12-01"), kayit("a", "2026-12-01")],
       ),
-      null,
+      [],
     );
     expect(satirlar.map((s) => s.id)).toEqual(["a"]);
     expect(satirlar[0].katildigiGun).toBe(1);
@@ -146,7 +148,7 @@ describe("katılımcı devam listesi (T-21.1)", () => {
         ],
         [],
       ),
-      null,
+      [],
     );
     expect(satirlar.map((s) => s.ad)).toEqual([
       "Deniz Tan",
@@ -171,12 +173,13 @@ describe("ekip seçici", () => {
     expect(ekipSecenekleri(katilimcilar)).toEqual(["Ekip 1", "Ekip 2"]);
   });
 
-  it("adresteki değer listede yoksa ya da boşsa tüm program", () => {
-    const secenekler = ekipSecenekleri(katilimcilar);
-    expect(seciliEkip("Ekip 1", secenekler)).toBe("Ekip 1");
-    expect(seciliEkip("Ekip 9", secenekler)).toBeNull();
-    expect(seciliEkip("", secenekler)).toBeNull();
-    expect(seciliEkip(undefined, secenekler)).toBeNull();
-    expect(seciliEkip(["Ekip 1", "Ekip 2"], secenekler)).toBeNull();
+  it("pasif katılımcısı olan ekip seçilemiyor; adresteki çoklu ekip okunuyor", () => {
+    const ekipler = ekipSecenekleri(katilimcilar);
+    expect(ortakFiltreyiOku({ ekip: "Ekip 9" }, { ekipler }).ekipler).toEqual(
+      [],
+    );
+    expect(
+      ortakFiltreyiOku({ ekip: ["Ekip 2", "Ekip 9"] }, { ekipler }).ekipler,
+    ).toEqual(["Ekip 2"]);
   });
 });

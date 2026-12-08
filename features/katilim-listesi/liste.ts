@@ -1,3 +1,4 @@
+import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
   bireyselDevam,
   formatOran,
@@ -7,7 +8,7 @@ import {
 
 // Katılımcı devam listesi · T-21.1 (US-21)
 //
-// Seçilen ekip ya da tüm program için her katılımcının adı, rolü ve ekibi ile
+// Seçilen ekipler ya da tüm program için her katılımcının adı, rolü ve ekibi ile
 // Katıldığı Program Günü, Devamsız Olduğu Gün ve Devam Oranı. Oran ve gün
 // sayıları ortak devam kuralından (lib/devam.ts, T-20.0) gelir; burada ayrıca
 // hesaplanmaz.
@@ -35,6 +36,8 @@ export interface ListeGirdisi {
   kayitlar: readonly DevamKaydi[];
   /** Hesabın yapıldığı gün (Türkiye saati). */
   bugun: Gun;
+  /** Programın ortak sprintleri (ortak.sprints); Aktif Sprint kısayolu için (T-37.1). */
+  sprintler: readonly SprintAraligi[];
 }
 
 export interface ListeSatiri {
@@ -63,15 +66,20 @@ function ekibeGore(a: string | null, b: string | null): number {
 }
 
 /**
- * Listenin satırları. ekip null ise tüm program; değilse yalnızca o ekip.
- * Satırlar ekibe, sonra ada göre (Türkçe alfabe) sıralanır.
+ * Listenin satırları. ekipler boşsa tüm program; değilse yalnızca seçili
+ * ekipler (ortak filtre, T-35.0/T-35.1). Ekibi olmayan katılımcı yalnızca tüm
+ * programda görünür. Satırlar ekibe, sonra ada göre (Türkçe alfabe) sıralanır.
  */
 export function katilimciListesi(
   girdi: ListeGirdisi,
-  ekip: string | null,
+  ekipler: readonly string[],
 ): ListeSatiri[] {
   return girdi.katilimcilar
-    .filter((k) => k.aktif && (ekip === null || k.ekip === ekip))
+    .filter(
+      (k) =>
+        k.aktif &&
+        (ekipler.length === 0 || (k.ekip !== null && ekipler.includes(k.ekip))),
+    )
     .map((k) => {
       const devam = bireyselDevam(k.id, girdi);
       return {
@@ -90,7 +98,12 @@ export function katilimciListesi(
     .sort((a, b) => ekibeGore(a.ekip, b.ekip) || siralama.compare(a.ad, b.ad));
 }
 
-/** Ekip seçicisindeki ekipler: aktif katılımcıların ekipleri, tekrarsız ve sıralı. */
+/**
+ * Ekip seçicisindeki ekipler: aktif katılımcısı olan ekipler, tekrarsız ve
+ * sıralı. Ekibin kendi aktiflik alanı yok (ortak.squads); aktif katılımcısı
+ * olmayan ekip listede görünmez (PO kararı, 7 Aralık 2026). Direktörlük
+ * bütün aktif ekipleri görür; seçenekler role göre daraltılmaz.
+ */
 export function ekipSecenekleri(
   katilimcilar: readonly ListeKatilimcisi[],
 ): string[] {
@@ -99,16 +112,4 @@ export function ekipSecenekleri(
     if (k.aktif && k.ekip !== null) ekipler.add(k.ekip);
   }
   return [...ekipler].sort(siralama.compare);
-}
-
-/**
- * Adresteki ?ekip= değerini çözer. Boş, birden çok ya da listede olmayan bir
- * değer "tüm program" (null) sayılır.
- */
-export function seciliEkip(
-  deger: string | string[] | undefined,
-  secenekler: readonly string[],
-): string | null {
-  if (typeof deger !== "string") return null;
-  return secenekler.includes(deger) ? deger : null;
 }

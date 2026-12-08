@@ -39,7 +39,68 @@ Ayrı bir test dalı yoktur: test, `dev`'e açılan PR'da yapılır. İki ana da
    - Varsa açık sorular
 6. **Kontrolleri yeşile çek.** PR açmadan önce yerelde `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` ve `npm run build` hatasız geçmeli. Kırmızı CI'lı PR merge edilmez.
 7. **Onay ve merge.** Şimdilik yalnızca TL onayı zorunludur; QA, PR'ı önizleme linkinde test edip yorum bırakabilir, QA onayı karar netleşince eklenecek. Yeni commit gelince eski onaylar düşer. Merge'ü yalnızca TL yapar (TL yoksa DevOps); `dev`'e **squash merge** edilir.
-8. **ClickUp'ı güncelle.** İşe başlayınca task'ı `in progress`, PR açınca `in review` yap; kanıtı (ör. PR linki) task'a yorum olarak ekle. TL merge edince task `completed` olur.
+8. **ClickUp'ı güncelle.** Durumlar şu sırayla ilerler:
+
+   | Ne zaman                     | Kim         | Durum         |
+   | ---------------------------- | ----------- | ------------- |
+   | İşe başlayınca (dalı açınca) | Geliştirici | `in progress` |
+   | PR'ı açınca                  | Geliştirici | `completed`   |
+   | PR'ı incelemeye alınca       | TL          | `in review`   |
+   | PR merge edilince            | TL          | `accepted`    |
+   | PR reddedilince              | TL          | `rejected`    |
+
+   `completed`, işi bitirip incelemeye sunduğunu gösterir; işin incelendiği ya da kabul edildiği anlamına gelmez. Kabul `accepted`'tır.
+
+   PR açınca kanıtı (PR linki) task'a yorum olarak ekle. Claude Code kullanıyorsan ilk iki adımı ve yorumu hook yapar (aşağıda); TL'nin adımları elle yapılır.
+
+## Claude Code ile ClickUp otomasyonu
+
+Repoda bir Claude Code hook'u var (`.claude/settings.json` → `scripts/claude/clickup-durum.mts`). Claude ile çalışırken:
+
+| Claude'un çalıştırdığı komut                         | ClickUp'ta olan                                      |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| `git switch -c` / `git checkout -b feature/CU-xxx-…` | Kart `in progress` olur                              |
+| `gh pr create` (dal `feature/CU-xxx-…`)              | Kart `completed` olur, PR linki yorum olarak eklenir |
+
+- Kart **senin kendi ClickUp hesabınla** taşınır. Program İzleme bu geçişi senin adınla ve zamanıyla kaydeder; görevlerin yolculuğu bu kayıttan çıkar.
+- Kart yalnızca ileri taşınır: `completed` ya da `in review`'daki bir kart, aynı dal yeniden açılınca `in progress`'e dönmez. TL'nin durumlarına (`in review`, `accepted`, `rejected`) hook dokunmaz.
+- Program ekiplerinin listelerinde `completed` farklı yazılmış olabilir (Marketplace `complete`, 360° `complated`); hook bunları da tanır.
+- Hook Claude'u hiçbir zaman durdurmaz. Token yoksa ya da ClickUp'a ulaşılamazsa yalnızca kısa bir uyarı gösterir; o durumda kartı elle taşı. Hook en çok 4 istek atar, her biri 5 saniyede zaman aşımına uğrar; hook'un toplam süresi 30 saniyedir.
+
+**Kurulum (bir kez):**
+
+1. ClickUp'ta **Settings → Apps → API Token → Generate** ile kendi kişisel token'ını üret (`pk_` ile başlar). Bu token yalnızca senindir; kimseyle paylaşma, repoya yazma.
+2. Token'ı ev klasöründeki `~/.config/divizyon/clickup-token` dosyasına yaz. Dosyada yalnızca token olsun.
+
+   macOS / Linux (token'ı yapıştır, Enter'a bas; ekranda ve komut geçmişinde görünmez):
+
+   ```bash
+   mkdir -p ~/.config/divizyon
+   read -rs T && printf %s "$T" > ~/.config/divizyon/clickup-token && unset T
+   chmod 600 ~/.config/divizyon/clickup-token
+   ```
+
+   Windows: `%USERPROFILE%\.config\divizyon\clickup-token` dosyasını oluşturup içine token'ı yaz.
+
+3. Claude Code'u yeniden başlat. Bir sonraki `feature/CU-…` dalında kartın taşındığını gör.
+
+Hook'u istemiyorsan token dosyasını oluşturma; hook her seferinde kartı elle taşımanı hatırlatır.
+
+**Neden dosya:** Claude ayarlarının `env` bloğuna yazılan değer, Claude'un çalıştırdığı her terminal komutunun ortamına geçer. Dosyayı ise yalnızca hook okur; repodaki `.claude/settings.json` Claude'un bu dosyayı okumasını da engeller (`permissions.deny`). Yine de dosya senin kullanıcınla okunabilir: Claude'dan bu dosyayı göstermesini isteme, içeriğini PR'a, issue'ya ya da sohbete yapıştırma. Token sızdığını düşünürsen ClickUp'ta **Settings → Apps → API Token → Regenerate** ile hemen yenile ve dosyaya yenisini yaz.
+
+**Eski kurulum:** Token'ı daha önce Claude ayarlarındaki `env` bloğuna `CLICKUP_KISISEL_TOKEN` olarak yazdıysan hook onu da okur, ama her kart geçişinde dosyaya taşımanı hatırlatır. Dosyayı oluşturduktan sonra `CLICKUP_KISISEL_TOKEN` satırını `settings.json`'dan sil (`CLAUDE_CONFIG_DIR` kullanıyorsan o klasördeki `settings.json`; boşsa `~/.claude/settings.json`) ve Claude Code'u yeniden başlat.
+
+## CI ve Vercel önizlemesi
+
+Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squad'lar aynı hakkı kullanıyor. Bu yüzden önizleme her push'ta değil, yalnızca gerektiğinde oluşur (T-0.6):
+
+- **CI** (`.github/workflows/ci.yml`) her PR'da (taslak dahil) ve `dev`'e her push'ta lint, format:check, typecheck, test ve build'i çalıştırır. Kırmızı CI'lı PR merge edilmez.
+- **Önizleme** (`.github/workflows/onizleme.yml`) yalnızca CI yeşilse, PR taslak değilse ve şu iki durumdan biri varsa oluşur:
+  - `app/`, `features/`, `components/`, `lib/`, `public/`, CSS, `next.config.*`, `proxy.ts` ya da `package*.json` değişti (test ve md dosyaları sayılmaz);
+  - PR'da `preview` etiketi var.
+- Yalnızca belge, test, betik ya da `.github/` değiştiyse önizleme oluşmaz. Yine de istiyorsan PR'a `preview` etiketini ekle; CI yeniden çalışır ve önizleme açılır.
+- Build GitHub'da alınır ve Vercel'e hazır yüklenir; build kırılırsa Vercel'de deployment açılmaz. Önizleme linki PR'a tek bir yorum olarak yazılır, her yeni push'ta güncellenir.
+- Dependabot PR'larında önizleme yoktur. Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.
 
 ## Güvenlik ve veri
 
