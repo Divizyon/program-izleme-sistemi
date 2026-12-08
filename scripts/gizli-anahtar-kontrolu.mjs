@@ -1,47 +1,49 @@
-// Build sonrası istemci paketinde (.next/static) service_role anahtarı ya da
-// onu okuyan kod var mı diye bakar (T-0.3). Bulursa 1 ile çıkar.
+// Build sonrası istemci paketinde service_role anahtarı ya da onu okuyan kod
+// var mı diye bakar (T-0.3, T-0.6). Bulursa 1 ile çıkar.
 //
-//   npm run build && npm run check:gizli
+//   npm run build && npm run check:gizli                 # .next/static
+//   npm run check:gizli -- .vercel/output/static         # Vercel'e yüklenecek çıktı
 //
-// SUPABASE_SECRET_KEY ortamda tanımlıysa değerin kendisi de aranır; değer
-// hiçbir zaman ekrana yazılmaz.
+// Anahtarın değeri de aranır: SUPABASE_SECRET_KEY ortamda tanımlıysa ondan,
+// GIZLI_ENV_DOSYASI verildiyse o dosyadan (ör. vercel pull'un yazdığı
+// .vercel/.env.preview.local). Değer hiçbir zaman ekrana yazılmaz.
 
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 
-const KLASOR = ".next/static";
-const ARANANLAR = ["SUPABASE_SECRET_KEY", "servisIstemcisi", "sb_secret_"];
-const deger = process.env.SUPABASE_SECRET_KEY;
+import { envDegeri, tara } from "./gizli-anahtar.mjs";
 
-async function* dosyalar(klasor) {
-  for (const giris of await readdir(klasor, { withFileTypes: true })) {
-    const yol = join(klasor, giris.name);
-    if (giris.isDirectory()) yield* dosyalar(yol);
-    else yield yol;
+const klasorler = process.argv.slice(2);
+if (klasorler.length === 0) klasorler.push(".next/static");
+
+let deger = process.env.SUPABASE_SECRET_KEY || undefined;
+const envDosyasi = process.env.GIZLI_ENV_DOSYASI;
+if (!deger && envDosyasi) {
+  try {
+    deger = envDegeri(
+      await readFile(envDosyasi, "utf8"),
+      "SUPABASE_SECRET_KEY",
+    );
+  } catch (hata) {
+    console.error(`${envDosyasi} okunamadı.`, hata.code ?? "");
+    process.exit(1);
   }
 }
 
-let bulunan = 0;
-let taranan = 0;
+let sonuc;
 try {
-  for await (const yol of dosyalar(KLASOR)) {
-    taranan++;
-    const icerik = await readFile(yol, "utf8");
-    for (const aranan of ARANANLAR) {
-      if (icerik.includes(aranan)) {
-        console.error(`${yol}: "${aranan}" bulundu`);
-        bulunan++;
-      }
-    }
-    if (deger && icerik.includes(deger)) {
-      console.error(`${yol}: SUPABASE_SECRET_KEY değeri bulundu`);
-      bulunan++;
-    }
-  }
+  sonuc = await tara(klasorler, deger);
 } catch (hata) {
-  console.error(`${KLASOR} okunamadı; önce npm run build çalıştırın.`, hata);
+  console.error(
+    `${klasorler.join(", ")} okunamadı; önce build alın.`,
+    hata.code ?? "",
+  );
   process.exit(1);
 }
 
-if (bulunan > 0) process.exit(1);
-console.log(`${taranan} dosya tarandı; istemci paketinde gizli anahtar yok.`);
+for (const b of sonuc.bulunanlar) console.error(`${b.yol}: ${b.ne} bulundu`);
+if (sonuc.bulunanlar.length > 0) process.exit(1);
+console.log(
+  `${sonuc.taranan} dosya tarandı (${klasorler.join(", ")}); ` +
+    `anahtar değeri ${deger ? "de arandı" : "tanımlı değil, yalnızca izler arandı"}; ` +
+    "istemci paketinde gizli anahtar yok.",
+);
