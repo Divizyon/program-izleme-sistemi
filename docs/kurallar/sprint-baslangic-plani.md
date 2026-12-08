@@ -18,7 +18,7 @@ ClickUp bir kartın eski teslim tarihini vermez (spike T-18.1). Bir epic'in tari
 3. **Epic nedir:** üst görevi olmayan kart (US kartı). Alt görevler kendi kartına dahildir, ayrı iş sayılmaz (T-53.0). Bu yüzden **yalnızca alt görevi sprintte olan epic kayda girmez**; epic kartın kendisi sprintte olmalı. Tanım tek bir fonksiyonda: `epicMi()`.
 4. **Ne saklanır:** her epic için kimlik, ad, sorumlu ekip ve **ilk teslim tarihi** (kayıt anındaki bitiş günü; yoksa boş). Ayrıca kaydın alındığı an.
 5. **Kayıt değişmez.** Epic'in teslim tarihi sonradan değişse, kart başka sprinte taşınsa da kayıt alındığı andaki gibi kalır. Aynı sprint için ikinci kayıt reddedilir.
-6. **Kayıt yoksa** ekranda `Başlangıç planı bulunmuyor` yazar (T-41.2). Örneğin saklama kurulmadan önce başlamış sprintler için.
+6. **Kayıt yoksa** ekranda `Başlangıç planı kaydı bulunmuyor` yazar (T-41.2). Örneğin saklama kurulmadan önce başlamış sprintler için.
 
 ## Veri kaynağı
 
@@ -41,6 +41,27 @@ Sprint 6, 7 Aralık 2026'da başlıyor. Listede E-1 (bitiş 18 Aralık), E-2 (bi
 | E-2  | Evet       | Boş                         | Tarih yoktu                           |
 | E-9  | Hayır      | —                           | Yalnızca alt görevi (A-1) bu sprintte |
 
+## Görünüm (T-41.2)
+
+- **Task:** [CU-z8r3fe99m7 · 102 · T-41.2 · Başlangıç planını hafta ve tarihe göre göster](https://app.clickup.com/t/z8r3fe99m7) · AC-41.2, AC-41.3
+- **Kod:** [`lib/baslangic-plani-ozeti.ts`](../../lib/baslangic-plani-ozeti.ts) (`planOzeti`) · testler: [`lib/baslangic-plani-ozeti.test.ts`](../../lib/baslangic-plani-ozeti.test.ts)
+
+Plan kaydı iki ayrı sayıyla gösterilir:
+
+| Bölüm         | Hangi epic'ler                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Seçilen hafta | İlk teslim tarihi haftanın Pazartesi'si ile Pazar'ı arasında olanlar; **iki uç gün dahil** (hafta T-20.0 ile aynı, `haftaAraligi`) |
+| Bugüne kadar  | İlk teslim tarihi bugün ya da daha önce olanlar (sprint başından bugüne)                                                           |
+
+- **Teslim tarihi eksik** epic sayılara girmez, `Teslim tarihi eksik` başlıklı ayrı listede görünür.
+- Bir bölümde epic yoksa: `Başlangıçta teslim planlanmadı`.
+- Kayıt yoksa: `Başlangıç planı kaydı bulunmuyor`.
+- Epic'ler ilk teslim tarihine, sonra ada göre sıralıdır.
+
+Örnek (testlerde var): Seçilen hafta 7–13 Aralık 2026, bugün 10 Aralık. Plan: 6, 7, 9, 13, 14 Aralık ve tarihsiz bir epic. Hafta: 7, 9, 13 Aralık (3). Bugüne kadar: 6, 7, 9 Aralık (3). Tarihi eksik: 1.
+
+Varsayım: Görünüm bir sprintin kaydını gösterir; ekran hangi sprintin kaydını okuyacağını seçer (seçilen haftayı kapsayan sprint). Kayıt tablosu divizyon-veri'de kurulunca ekran `planOzeti()`'ni okur.
+
 ## Önerilen saklama (divizyon-veri için girdi)
 
 > Tablo bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Aşağıdaki yalnızca öneridir; kapanış kaydının önerisiyle (T-45.1) aynı biçimdedir.
@@ -59,6 +80,6 @@ izleme.sprint_start_plans
 
 ## Açık noktalar (varsayımlar)
 
-1. **Tetikleme:** Saatlik senkron (ADR-0005), **yalnızca sprintin başlangıç gününde** (Türkiye saati) kaydı alır (`planKaydiAlinmali`). Sprint ortasında ya da sonra kayıt alınmaz: o günlerdeki tarihler ertelenmiş olabilir ve kayıt geriye dönük oluşturulamaz. Başlangıç günü kaçırılırsa o sprintin planı "Başlangıç planı bulunmuyor" olarak kalır. Planlama sprint başlamadan bitmiş olmalı; sonradan eklenen epic plana girmez.
+1. **Tetikleme:** Saatlik senkron (ADR-0005), **yalnızca sprintin başlangıç gününde** (Türkiye saati) kaydı alır (`planKaydiAlinmali`). Sprint ortasında ya da sonra kayıt alınmaz: o günlerdeki tarihler ertelenmiş olabilir ve kayıt geriye dönük oluşturulamaz. Başlangıç günü kaçırılırsa o sprintin planı "Başlangıç planı kaydı bulunmuyor" olarak kalır. Planlama sprint başlamadan bitmiş olmalı; sonradan eklenen epic plana girmez.
 2. **Epic tanımı:** Üst görevi olmayan kart. Ekip `pi-epic-N` etiketini esas alırsa yalnızca `epicMi()` değişir (T-45.1'de de aynı soru açık).
 3. **İlk teslim tarihi:** Görevin ClickUp bitiş tarihi (Due date). `izleme.tasks.due_date`, Türkiye saatine göre gün (T-7.1).
