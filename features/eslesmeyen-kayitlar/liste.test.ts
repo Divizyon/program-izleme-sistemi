@@ -16,6 +16,7 @@ const satir = (ek: Partial<GorunumSatiri> = {}): GorunumSatiri => ({
   reason: "no_match",
   status: "unmatched",
   first_seen_at: "2026-12-01T07:30:00Z",
+  summary: null,
   ...ek,
 });
 
@@ -26,17 +27,17 @@ const kayit = (ek: Partial<EslesmeyenKayit>): EslesmeyenKayit => ({
   alan: "participant",
   neden: "no_match",
   ilkGorulme: "2026-12-01T07:30:00Z",
+  ozet: null,
   ...ek,
 });
 
 describe("kayitOlustur", () => {
-  it("görünümde özet gelse bile kayda alınmıyor (kişisel veri)", () => {
-    const k = kayitOlustur({
-      ...satir(),
-      summary: "Ayşe Kaya",
-    } as GorunumSatiri);
-    expect(k).not.toHaveProperty("ozet");
-    expect(JSON.stringify(k)).not.toContain("Ayşe");
+  it("kayıt özeti kayda alınıyor; boş ya da yalnız boşluk null", () => {
+    expect(
+      kayitOlustur(satir({ summary: " Ayşe Kaya · ayse@ornek.dev " }))?.ozet,
+    ).toBe("Ayşe Kaya · ayse@ornek.dev");
+    expect(kayitOlustur(satir({ summary: "   " }))?.ozet).toBeNull();
+    expect(kayitOlustur(satir({ summary: null }))?.ozet).toBeNull();
   });
 
   it("görünüm satırını kayda çeviriyor", () => {
@@ -47,6 +48,7 @@ describe("kayitOlustur", () => {
       alan: "participant",
       neden: "no_match",
       ilkGorulme: "2026-12-01T07:30:00Z",
+      ozet: null,
     });
   });
 
@@ -112,6 +114,8 @@ describe("eslesmeyenListesi (T-17.2)", () => {
         alan: "Sprint",
         neden: "Birden fazla aday",
         ilkGorulme: "03.12.2026 12:00",
+        ozet: "—",
+        kisiBilgisi: false,
       },
     ]);
   });
@@ -137,12 +141,33 @@ describe("eslesmeyenListesi (T-17.2)", () => {
     expect(satirlar.map((s) => s.id)).toEqual([2, 1, 3]);
   });
 
-  it("satırda kayıt özeti yok, kaynak kaydının kimliği var", () => {
-    const [s] = eslesmeyenListesi([kayit({ kaynakKaydi: "u-7:2026-12-01" })], {
-      kaynak: null,
-      alan: null,
-    });
-    expect(s).not.toHaveProperty("ozet");
-    expect(s?.kaynakKaydi).toBe("u-7:2026-12-01");
+  it("satırda kayıt özeti var; boşsa '—'", () => {
+    const satirlar = eslesmeyenListesi(
+      [
+        kayit({ id: 1, ozet: "Ayşe Kaya · ayse@ornek.dev" }),
+        kayit({ id: 2, ozet: null }),
+      ],
+      { kaynak: null, alan: null },
+    );
+    expect(satirlar.map((s) => s.ozet)).toEqual([
+      "Ayşe Kaya · ayse@ornek.dev",
+      "—",
+    ]);
+  });
+
+  it("kişi bilgisi yalnızca alanı katılımcı ve özeti dolu satırda", () => {
+    const satirlar = eslesmeyenListesi(
+      [
+        kayit({ id: 1, alan: "participant", ozet: "Ayşe Kaya" }),
+        kayit({ id: 2, alan: "participant", ozet: null }),
+        kayit({ id: 3, kaynak: "clickup", alan: "team", ozet: "Görev adı" }),
+      ],
+      { kaynak: null, alan: null },
+    );
+    expect(satirlar.map((s) => [s.id, s.kisiBilgisi])).toEqual([
+      [1, true],
+      [2, false],
+      [3, false],
+    ]);
   });
 });
