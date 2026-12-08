@@ -13,7 +13,7 @@ ClickUp bir kartın eski teslim tarihini vermez (spike T-18.1). Bir epic'in tari
 
 ## Kural
 
-1. **Ne zaman:** Sprint başladığında (başlangıç günü dahil, Türkiye saati). Sprint başına **bir** kayıt alınır. Başlamamış ya da bitmiş sprint için alınmaz (`planKaydiAlinmali`).
+1. **Ne zaman:** Yalnızca sprintin başlangıç gününde (Türkiye saati). Sprint başına **bir** kayıt alınır. Başlamamış sprint için, sprint ortasında ya da bittikten sonra alınmaz (`planKaydiAlinmali`).
 2. **Kapsam:** o an sprintin listesinde olan **aktif epic'ler**. Her epic bir kez, son gelen haliyle. ClickUp'ta silinen ya da arşivlenen kart alınmaz.
 3. **Epic nedir:** üst görevi olmayan kart (US kartı). Alt görevler kendi kartına dahildir, ayrı iş sayılmaz (T-53.0). Bu yüzden **yalnızca alt görevi sprintte olan epic kayda girmez**; epic kartın kendisi sprintte olmalı. Tanım tek bir fonksiyonda: `epicMi()`.
 4. **Ne saklanır:** her epic için kimlik, ad, sorumlu ekip ve **ilk teslim tarihi** (kayıt anındaki bitiş günü; yoksa boş). Ayrıca kaydın alındığı an.
