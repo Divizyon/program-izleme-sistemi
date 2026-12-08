@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader, Roboto_Mono } from "next/font/google";
+import { Suspense } from "react";
+
+import { PanelUstCubugu } from "@/features/oturum/PanelUstCubugu";
+
 import "./globals.css";
 
 // Yazı tipleri — token'lar için bkz. DESIGN.md (Typography)
@@ -30,7 +34,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="tr"
       className={`${inter.variable} ${newsreader.variable} ${robotoMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* Menü oturuma bağlı; istek anında çizilir. Rolü olmayan hesapta ve
+            giriş ekranında boştur (T-0.7). */}
+        <Suspense fallback={null}>
+          <PanelUstCubugu />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
