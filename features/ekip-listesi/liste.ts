@@ -1,3 +1,4 @@
+import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { Gun } from "@/lib/devam";
 import { isSay, type IsSayisi } from "@/lib/is-sayim";
 import {
@@ -166,14 +167,9 @@ export function aktifSprint(
   girdi: Pick<EkipListesiGirdisi, "sprintler" | "bugun">,
   programId: number,
 ): Sprint | null {
-  const adaylar = girdi.sprintler.filter(
-    (s) =>
-      s.programId === programId &&
-      s.baslangic <= girdi.bugun &&
-      girdi.bugun <= s.bitis,
-  );
-  return (
-    adaylar.sort((a, b) => b.baslangic.localeCompare(a.baslangic))[0] ?? null
+  return bugunuKapsayanSprint(
+    girdi.sprintler.filter((s) => s.programId === programId),
+    girdi.bugun,
   );
 }
 
