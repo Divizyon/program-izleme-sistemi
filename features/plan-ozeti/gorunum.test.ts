@@ -4,8 +4,10 @@ import { SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { PLAN_VERISI_YOK_METNI } from "@/lib/sprint-baslangic-plani";
 
 import {
+  degerlendirmeGunuOku,
   listeAnahtari,
   MESAJLAR,
+  ozetAdresi,
   ozetGorunumu,
   seciliListe,
   type OzetGirdisi,
@@ -198,5 +200,110 @@ describe("seciliListe: bir sayıya tıklayınca açılan liste", () => {
     expect(
       seciliListe(ekipsiz, listeAnahtari(6, null, "acik"))?.kartlar,
     ).toEqual([expect.objectContaining({ id: "X-1" })]);
+  });
+});
+
+describe("T-40.2 · geçmiş gün özeti", () => {
+  it("degerlendirmeGunuOku geçerli geçmiş günü kabul eder; eksik, bozuk ya da gelecek günde bugüne döner", () => {
+    expect(degerlendirmeGunuOku("2026-12-08", "2026-12-10")).toBe("2026-12-08");
+    expect(degerlendirmeGunuOku("2026-12-10", "2026-12-10")).toBe("2026-12-10");
+    expect(
+      degerlendirmeGunuOku(["2026-12-07", "2026-12-08"], "2026-12-10"),
+    ).toBe("2026-12-07");
+    expect(degerlendirmeGunuOku("2026-12-12", "2026-12-10")).toBe("2026-12-10");
+    expect(degerlendirmeGunuOku("2026-02-30", "2026-12-10")).toBe("2026-12-10");
+    expect(degerlendirmeGunuOku("gecersiz", "2026-12-10")).toBe("2026-12-10");
+    expect(degerlendirmeGunuOku(undefined, "2026-12-10")).toBe("2026-12-10");
+  });
+
+  it("seçilen geçmiş günden sonra kapanan kart o gün için açık sayılır", () => {
+    const g = ozetGorunumu({
+      ...GIRDI,
+      bugun: "2026-12-10",
+      secilenGun: "2026-12-08",
+      guncelDurumlar: new Map([
+        // 8 Aralık'ta kapanmış → 8 Aralık'ta tamamlanan
+        ["G-1", { durum: "CLOSED", kapanisZamani: "2026-12-08T09:00:00.000Z" }],
+        // 9 Aralık'ta kapanmış → 8 Aralık'ta henüz planlanan değil (ilk teslim 9 Aralık)
+        ["G-2", { durum: "CLOSED", kapanisZamani: "2026-12-09T09:00:00.000Z" }],
+        // M-1 10 Aralık teslim → 8 Aralık'ta planlanan değil
+        ["M-1", { durum: "CLOSED", kapanisZamani: "2026-12-10T09:00:00.000Z" }],
+      ]),
+    });
+    if (g.tur !== "ozet" || g.sprintler[0].tur !== "ozet") throw new Error();
+    expect(
+      g.sprintler[0].projeler.map((p) => [
+        p.ekip,
+        ...SAYI_TURLERI.map((t) => p.kartlar[t].length),
+      ]),
+    ).toEqual([
+      ["gunluk", 3, 1, 1, 0],
+      ["marketplace", 1, 0, 0, 0],
+    ]);
+
+    // 9 Aralık'ta G-1 (8 Aralık kapalı) tamamlanan; G-2 10 Aralık'ta kapandıysa 9 Aralık'ta açık!
+    const dokuz = ozetGorunumu({
+      ...GIRDI,
+      bugun: "2026-12-10",
+      secilenGun: "2026-12-09",
+      guncelDurumlar: new Map([
+        ["G-1", { durum: "CLOSED", kapanisZamani: "2026-12-08T09:00:00.000Z" }],
+        ["G-2", { durum: "CLOSED", kapanisZamani: "2026-12-10T09:00:00.000Z" }],
+      ]),
+    });
+    if (dokuz.tur !== "ozet" || dokuz.sprintler[0].tur !== "ozet") {
+      throw new Error();
+    }
+    const gunluk = dokuz.sprintler[0].projeler.find((p) => p.ekip === "gunluk");
+    expect(SAYI_TURLERI.map((t) => gunluk?.kartlar[t].length)).toEqual([
+      3, 2, 1, 1,
+    ]);
+    expect(gunluk?.kartlar.acik.map((k) => k.id)).toEqual(["G-2"]);
+  });
+
+  it("geçmiş gün seçiliyken sprint ya da program yoksa gün bazlı mesaj döner", () => {
+    expect(
+      ozetGorunumu({
+        ...GIRDI,
+        bugun: "2026-12-10",
+        secilenGun: "2026-12-01",
+        aktifSprintler: [],
+      }),
+    ).toEqual({ tur: "mesaj", metin: MESAJLAR.secilenGundeSprintYok });
+
+    expect(
+      ozetGorunumu({
+        ...GIRDI,
+        bugun: "2026-12-10",
+        secilenGun: "2026-11-01",
+        programVar: false,
+      }),
+    ).toEqual({ tur: "mesaj", metin: MESAJLAR.secilenGundeProgramYok });
+  });
+
+  it("ozetAdresi geçmiş gün seçiliyken ?tarih= parametresini korur", () => {
+    expect(
+      ozetAdresi({
+        secilenGun: "2026-12-08",
+        bugun: "2026-12-10",
+        liste: "6:gunluk:acik",
+      }),
+    ).toBe(
+      "/program/ozet?tarih=2026-12-08&liste=6%3Agunluk%3Aacik#kart-listesi",
+    );
+
+    expect(
+      ozetAdresi({
+        secilenGun: "2026-12-08",
+        bugun: "2026-12-10",
+      }),
+    ).toBe("/program/ozet?tarih=2026-12-08");
+
+    expect(
+      ozetAdresi({
+        secilenGun: "2026-12-10",
+        bugun: "2026-12-10",
+      }),
+    ).toBe("/program/ozet");
   });
 });
