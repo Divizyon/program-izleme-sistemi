@@ -6,6 +6,7 @@
 - **Dayandığı kurallar:** Ortak devam hesaplama kuralı (T-20.0, `docs/kurallar/devam-hesaplama.md`), kritik eşik (T-25.1)
 - **Kod:** [`lib/durum.ts`](../../lib/durum.ts) · testler: [`lib/durum.test.ts`](../../lib/durum.test.ts)
 - **Durum:** Tech Lead onayı bekliyor
+- **Kullanan ekranlar:** Ekip özeti (`/katilim`, T-26.1) · etiket bileşeni [`components/DurumEtiketi.tsx`](../../components/DurumEtiketi.tsx), eşik [`lib/kritik-esik-oku.ts`](../../lib/kritik-esik-oku.ts)
 
 Ekibin devam durumunu (Kritik / Sınırda / Normal) gösteren her ekran bu kuralı kullanır; durumu kendi içinde ayrıca hesaplamaz.
 

@@ -11,7 +11,7 @@ import {
 
 import { girdiyiKur, MENTOR_ROLU, type HamVeri } from "./donusum";
 import { ekipOzetiErisimi } from "./erisim";
-import { ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
+import { durumluEkipOzeti, ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
 import { BOS_MESAJI, OzetTablosu } from "./OzetTablosu";
 
 // 10 etkinlik, 1–10 Aralık; hepsinin senkronu başarılı.
@@ -182,12 +182,60 @@ describe("ekipOzeti", () => {
   });
 });
 
+// T-26.1 · Test verisinde oranlar: Ekip A %80, Ekip B %50, Çınar %0.
+describe("durumluEkipOzeti", () => {
+  const durumlar = (esik: number) =>
+    Object.fromEntries(
+      durumluEkipOzeti(girdi, esik).map((s) => [s.ad, s.durum]),
+    );
+
+  // Task'taki tamamlanma koşulu: üç durumun her biri en az bir ekipte.
+  it("eşik 50'de üç durum da görünür: Normal, Sınırda, Kritik", () => {
+    expect(durumlar(50)).toEqual({
+      "Ekip A": "normal",
+      "Ekip B": "sinirda",
+      Çınar: "kritik",
+    });
+  });
+
+  it("her ekibe tek etiket; satır sırası ve diğer alanlar değişmez", () => {
+    const durumlu = durumluEkipOzeti(girdi, 50);
+    expect(durumlu.map((s) => s.ad)).toEqual(satirlar.map((s) => s.ad));
+    expect(durumlu.map(({ durum: _durum, ...s }) => s)).toEqual(satirlar);
+  });
+
+  // Task'taki tamamlanma koşulu: eşik değişince etiketler güncelleniyor.
+  it("eşik değişince etiketler yeni eşikle hesaplanır (50 → 80)", () => {
+    expect(durumlar(80)).toEqual({
+      "Ekip A": "sinirda",
+      "Ekip B": "kritik",
+      Çınar: "kritik",
+    });
+  });
+
+  it("oranı olmayan ekipte etiket yok", () => {
+    const bos = durumluEkipOzeti(
+      girdiyiKur(ham, { etkinlikler: [], kayitlar: [], bugun: "2026-12-10" }),
+      80,
+    );
+    expect(bos.every((s) => s.durum === null)).toBe(true);
+  });
+});
+
 describe("OzetTablosu", () => {
-  const render = (s: ReturnType<typeof ekipOzeti>) =>
+  const render = (s: ReturnType<typeof durumluEkipOzeti>) =>
     renderToStaticMarkup(createElement(OzetTablosu, { satirlar: s }));
 
+  it("Durum sütununda her ekibin etiketi yazılı görünür", () => {
+    const html = render(durumluEkipOzeti(girdi, 50));
+    expect(html).toContain("Durum");
+    for (const metin of ["Normal", "Sınırda", "Kritik"]) {
+      expect(html).toContain(metin);
+    }
+  });
+
   it("dört sütunu gösterir; katılımcı kimliği ya da bağlantı yok", () => {
-    const html = render(satirlar);
+    const html = render(durumluEkipOzeti(girdi, 80));
     for (const metin of ["Ekip", "Mentor", "Katılımcı", "Ortalama Devam"]) {
       expect(html).toContain(metin);
     }
