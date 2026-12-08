@@ -1,20 +1,37 @@
 import Link from "next/link";
 
+import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 
 import { EkipDurumuHucresi, EkipDurumuOzeti } from "./EkipDurumu";
 import { ekipListesiErisimi } from "./erisim";
-import { ekipListesi, programSecenekleri, seciliProgram } from "./liste";
+import {
+  AKTIF_SPRINTLER,
+  ekipListesi,
+  gorunenSatirlar,
+  kapsamMetni,
+  programSecenekleri,
+  SPRINT_PARAMETRESI,
+  SPRINT_SECIMI_VARSAYILAN,
+  seciliProgram,
+  sprintSecenekleri,
+  sprintSecimiOku,
+} from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
 
 /**
  * Ekip listesi ve aktif sprintleri ekranı (T-46.1, US-46). Rol sunucuda kontrol
  * edilir; Direktörlük dışındaki hesaplara ekran hiç render edilmez.
+ *
+ * Sprint ve Ekip filtresi (T-59.1, US-59): ilk açılışta "Aktif sprintler" ve
+ * "Tüm ekipler"; tablonun üstünde sayıların kapsamı yazar. Durum özeti
+ * filtreden sonra görünen satırlardan hesaplanır.
  */
 export async function EkipListesiEkrani({
-  program,
+  parametreler,
 }: {
-  program: string | string[] | undefined;
+  parametreler: AdresParametreleri;
 }) {
   const erisim = ekipListesiErisimi(await oturumuOku());
 
@@ -33,9 +50,20 @@ export async function EkipListesiEkrani({
   const veri = await ekipListesiVerisiniOku();
   const secenekler = veri ? programSecenekleri(veri.programlar) : [];
   const secili = veri
-    ? seciliProgram(program, veri.programlar, veri.bugun)
+    ? seciliProgram(parametreler.program, veri.programlar, veri.bugun)
     : null;
-  const satirlar = veri && secili ? ekipListesi(veri, secili.id) : [];
+  const sprintler = veri && secili ? sprintSecenekleri(veri, secili.id) : [];
+  const sprintSecimi =
+    veri && secili
+      ? sprintSecimiOku(parametreler[SPRINT_PARAMETRESI], veri, secili.id)
+      : SPRINT_SECIMI_VARSAYILAN;
+  const programSatirlari =
+    veri && secili ? ekipListesi(veri, secili.id, sprintSecimi) : [];
+  // Ekip seçimi ortak filtreden; seçenekler programdaki ekiplerin adları.
+  const ekipAdlari = programSatirlari.map((s) => s.ad);
+  const filtre = ortakFiltreyiOku(parametreler, { ekipler: ekipAdlari });
+  const satirlar = gorunenSatirlar(programSatirlari, filtre.ekipler);
+  const tekSprint = sprintSecimi.tur === "sprint";
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -64,6 +92,26 @@ export async function EkipListesiEkrani({
                 ))}
               </select>
             </label>
+            <label className="flex flex-col gap-1 text-label text-muted-foreground">
+              Sprint
+              <select
+                name={SPRINT_PARAMETRESI}
+                defaultValue={tekSprint ? String(sprintSecimi.sprint.id) : ""}
+                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <option value="">{AKTIF_SPRINTLER}</option>
+                {sprintler.map((s) => (
+                  <option key={s.id} value={String(s.id)}>
+                    {s.ad}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <EkipCokluSecim
+              key={`${secili?.id ?? ""}|${filtre.ekipler.join("|")}`}
+              secenekler={ekipAdlari}
+              secili={filtre.ekipler}
+            />
             <button
               type="submit"
               className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -81,13 +129,23 @@ export async function EkipListesiEkrani({
           <p className="text-body-md text-muted-foreground">
             Henüz program yok.
           </p>
-        ) : satirlar.length === 0 ? (
+        ) : programSatirlari.length === 0 ? (
           <p className="text-body-md text-muted-foreground">
             Bu programda ekip yok.
           </p>
         ) : (
           <>
-            <EkipDurumuOzeti durumlar={satirlar.map((s) => s.durum)} />
+            <p className="text-body-md text-muted-foreground">
+              Gösterilen:{" "}
+              <span className="text-foreground">
+                {kapsamMetni(sprintSecimi, filtre.ekipler)}
+              </span>
+            </p>
+            {!tekSprint && (
+              <EkipDurumuOzeti
+                durumlar={satirlar.flatMap((s) => (s.durum ? [s.durum] : []))}
+              />
+            )}
             <table className="w-full text-left text-body-md">
               <thead className="text-label text-muted-foreground">
                 <tr className="border-b border-border">
@@ -95,7 +153,7 @@ export async function EkipListesiEkrani({
                     Ekip
                   </th>
                   <th scope="col" className="px-3 py-2">
-                    Aktif Sprint
+                    {tekSprint ? "Sprint" : "Aktif Sprint"}
                   </th>
                   <th scope="col" className="px-3 py-2">
                     Durum
@@ -133,13 +191,25 @@ export async function EkipListesiEkrani({
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      <EkipDurumuHucresi durum={s.durum} metin={s.durumMetni} />
+                      {s.durum ? (
+                        <EkipDurumuHucresi
+                          durum={s.durum}
+                          metin={s.durumMetni}
+                        />
+                      ) : (
+                        <span className="text-muted-foreground">
+                          {s.durumMetni}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {s.isSayisi?.tamamlanan ?? "—"}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {s.isSayisi ? (
+                      {/* Bekleyen işler ekranı aktif sprinti gösterir; tek
+                          sprint seçiliyken sayı o sprintin olduğu için
+                          bağlantı verilmez. */}
+                      {s.isSayisi && !tekSprint ? (
                         <Link
                           href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}`}
                           aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
@@ -148,7 +218,7 @@ export async function EkipListesiEkrani({
                           {s.isSayisi.bekleyen}
                         </Link>
                       ) : (
-                        "—"
+                        (s.isSayisi?.bekleyen ?? "—")
                       )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
