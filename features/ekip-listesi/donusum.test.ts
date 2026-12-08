@@ -45,6 +45,7 @@ function gorev(
 ): HamVeri["gorevler"][number] {
   return {
     source_record_id: id,
+    name: `${id} başlığı`,
     parent_task_id: null,
     status_name: "in progress",
     due_date: "2026-12-10",
@@ -92,6 +93,7 @@ describe("girdiyiKur", () => {
         hedefTarih: "2026-12-10",
         ekip: "izleme",
         sprintId: 10,
+        baslik: "U-1 başlığı",
       },
       {
         id: "A-1",
@@ -100,6 +102,7 @@ describe("girdiyiKur", () => {
         hedefTarih: null,
         ekip: "izleme",
         sprintId: 10,
+        baslik: "A-1 başlığı",
       },
     ]);
     expect(girdi.simdi).toBe("2026-12-06T09:00:00Z");
