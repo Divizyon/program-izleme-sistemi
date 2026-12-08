@@ -160,11 +160,17 @@ export interface Kisi {
   aktif: boolean;
 }
 
-/** izleme.record_unmatched'e yazılacak kayıt (kaynak: degerlendirme). */
+/**
+ * izleme.record_unmatched'e yazılacak kayıt (kaynak: degerlendirme).
+ * Kişi bazında: kaynak kimliği "dönem:kişi". Değerler unmatched_records
+ * kısıtlarından (divizyon-veri): field participant · team · sprint, reason
+ * no_match · multiple_candidates. Ortak listede olmayan ya da pasif kişi
+ * "no_match" olur.
+ */
 export interface EslesmeyenKayit {
   kaynakKayitKimligi: string;
-  alan: "participant_id" | "rater_id" | "ratee_id";
-  neden: string;
+  alan: "participant";
+  neden: "no_match";
 }
 
 /** izleme.unmatched_records'ta bir kaydın anahtarı (kaynak: degerlendirme). */
@@ -466,20 +472,18 @@ export async function degerlendirmeyiOku(
   const eslesmeyenEkle = (
     gorunum: Gorunum,
     sira: number,
-    kaynakKayitKimligi: string,
-    alan: EslesmeyenKayit["alan"],
+    donemId: string,
     kisiId: string,
   ): boolean => {
-    const neden = kisiSorunu(kisiler.get(kisiId));
-    if (!neden) {
-      bulunan.add(anahtar({ kaynakKayitKimligi, alan }));
+    const kayit: EslesmeyenAnahtari = {
+      kaynakKayitKimligi: `${donemId}:${kisiId}`,
+      alan: "participant",
+    };
+    if (!kisiSorunu(kisiler.get(kisiId))) {
+      bulunan.add(anahtar(kayit));
       return false;
     }
-    eslesmeyen.set(anahtar({ kaynakKayitKimligi, alan }), {
-      kaynakKayitKimligi,
-      alan,
-      neden,
-    });
+    eslesmeyen.set(anahtar(kayit), { ...kayit, neden: "no_match" });
     reddedilen.add(`${gorunum}:${sira}`);
     return true;
   };
@@ -487,28 +491,19 @@ export async function degerlendirmeyiOku(
   const eslesenSonuclar = sonuclar.filter(
     ({ veri, sira }) =>
       !veri.participant_id ||
-      !eslesmeyenEkle(
-        "sonuc",
-        sira,
-        `${veri.period_id}:${veri.participant_id}`,
-        "participant_id",
-        veri.participant_id,
-      ),
+      !eslesmeyenEkle("sonuc", sira, veri.period_id, veri.participant_id),
   );
   const eslesenIliskiler = iliskiler.filter(({ veri, sira }) => {
-    const kayit = `${veri.period_id}:${veri.rater_id}:${veri.ratee_id}:${veri.rater_type}`;
     const degerlendiren = eslesmeyenEkle(
       "iliski",
       sira,
-      kayit,
-      "rater_id",
+      veri.period_id,
       veri.rater_id,
     );
     const degerlendirilen = eslesmeyenEkle(
       "iliski",
       sira,
-      kayit,
-      "ratee_id",
+      veri.period_id,
       veri.ratee_id,
     );
     return !degerlendiren && !degerlendirilen;

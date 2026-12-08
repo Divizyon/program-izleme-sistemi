@@ -481,8 +481,8 @@ describe("kişi puanları", () => {
     expect(eslesmeyenler).toEqual([
       {
         kaynakKayitKimligi: `${D1}:${YABANCI}`,
-        alan: "participant_id",
-        neden: "Ortak kişi listesinde yok",
+        alan: "participant",
+        neden: "no_match",
       },
     ]);
   });
@@ -575,13 +575,13 @@ describe("eşleşmeyen kişiler", () => {
     expect(eslesmeyenler).toEqual([
       {
         kaynakKayitKimligi: `${D1}:${YABANCI}`,
-        alan: "participant_id",
-        neden: "Ortak kişi listesinde yok",
+        alan: "participant",
+        neden: "no_match",
       },
       {
-        kaynakKayitKimligi: `${D1}:${PASIF}:${ALI}:mentor`,
-        alan: "rater_id",
-        neden: "Ortak kişi listesinde pasif",
+        kaynakKayitKimligi: `${D1}:${PASIF}`,
+        alan: "participant",
+        neden: "no_match",
       },
     ]);
     expect(veri.eslesmeyenSayisi).toBe(2);
@@ -592,7 +592,8 @@ describe("eşleşmeyen kişiler", () => {
   });
 
   it("daha önce eşleşmeyen yazılıp bu okumada kişisi bulunan kayıt matched olur; bulunamayan açık kalır", async () => {
-    const iliski = `${D1}:${BUSE}:${ALI}:teammate`;
+    // Değerlendiren de kişi bazında: dönem:kişi.
+    const iliski = `${D1}:${BUSE}`;
     const { isaretlenenler, acikOkumaSayisi, loglar } = await veriOku({
       ham: {
         ...HAM,
@@ -611,17 +612,17 @@ describe("eşleşmeyen kişiler", () => {
         ],
       },
       acikEslesmeyenler: [
-        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
-        { kaynakKayitKimligi: `${D1}:${YABANCI}`, alan: "participant_id" },
-        { kaynakKayitKimligi: iliski, alan: "rater_id" },
+        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant" },
+        { kaynakKayitKimligi: `${D1}:${YABANCI}`, alan: "participant" },
+        { kaynakKayitKimligi: iliski, alan: "participant" },
         // Bu okumada görünümde olmayan kayıt dokunulmadan kalır.
-        { kaynakKayitKimligi: `${D2}:${CEM}`, alan: "participant_id" },
+        { kaynakKayitKimligi: `${D2}:${CEM}`, alan: "participant" },
       ],
     });
     expect(acikOkumaSayisi()).toBe(1);
     expect(isaretlenenler).toEqual([
-      { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
-      { kaynakKayitKimligi: iliski, alan: "rater_id" },
+      { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant" },
+      { kaynakKayitKimligi: iliski, alan: "participant" },
     ]);
     expect(loglar[0]?.sonuc).toBe("partial"); // YABANCI hâlâ eşleşmiyor
   });
@@ -636,7 +637,7 @@ describe("eşleşmeyen kişiler", () => {
     const { sonuc, loglar } = await oku({
       isaretlemeHatasi: true,
       acikEslesmeyenler: [
-        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant" },
       ],
     });
     expect(sonuc.durum).toBe(200);
@@ -690,5 +691,35 @@ describe("erişim kaydı ve aktarım log'u", () => {
     });
     expect(eslesmeyen.sonuc.durum).toBe(200);
     expect(eslesmeyen.loglar[0]?.sonuc).toBe("partial");
+  });
+});
+
+// divizyon-veri'deki izleme.unmatched_records check kısıtları (dev'de
+// doğrulandı, 8 Aralık 2026). Kısıta uymayan değer record_unmatched'te hata
+// verir; 360 okuması ilk eşleşmeyen kişide kısmi kalırdı.
+describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
+  it("sonuç ve ilişkiden yazılan her kayıt kısıttaki değerlerden; kişi başına bir kayıt", async () => {
+    const { eslesmeyenler } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [sonuc({ participant_id: YABANCI })],
+        iliskiler: [
+          {
+            period_id: D1,
+            period_source: "system",
+            rater_id: YABANCI,
+            ratee_id: PASIF,
+            rater_type: "teammate",
+          },
+        ],
+      },
+    });
+    expect(eslesmeyenler.map((k) => k.kaynakKayitKimligi).sort()).toEqual(
+      [`${D1}:${YABANCI}`, `${D1}:${PASIF}`].sort(),
+    );
+    for (const k of eslesmeyenler) {
+      expect(["participant", "team", "sprint"]).toContain(k.alan);
+      expect(["no_match", "multiple_candidates"]).toContain(k.neden);
+    }
   });
 });
