@@ -36,7 +36,7 @@ export async function EkipOzetiEkrani() {
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Ekip özeti</h1>
+        <h1 className="font-heading text-heading-lg">Ekip özeti</h1>
         <p className="text-body-md text-muted-foreground">
           Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son
           gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla

@@ -67,7 +67,9 @@ export async function KatilimciListesiEkrani({
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Katılımcı devam listesi</h1>
+        <h1 className="font-heading text-heading-lg">
+          Katılımcı devam listesi
+        </h1>
         <p className="text-body-md text-muted-foreground">
           Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve
           devamsız olduğu program günleri ile devam oranı.

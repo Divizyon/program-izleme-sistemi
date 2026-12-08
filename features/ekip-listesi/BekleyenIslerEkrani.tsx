@@ -85,7 +85,7 @@ export async function BekleyenIslerEkrani({
         >
           ← Ekip listesine dön
         </Link>
-        <h1 className="font-serif text-heading-lg">
+        <h1 className="font-heading text-heading-lg">
           {liste ? `${liste.ekipAdi} · Bekleyen işler` : "Bekleyen işler"}
         </h1>
         {liste?.sprintAdi && (

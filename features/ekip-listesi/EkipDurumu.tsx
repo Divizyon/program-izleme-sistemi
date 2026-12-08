@@ -118,8 +118,8 @@ export function GerideGostergesi({
       <span
         className={
           varMi
-            ? "font-serif text-heading-md tabular-nums text-destructive"
-            : "font-serif text-heading-md tabular-nums text-foreground"
+            ? "font-heading text-heading-md tabular-nums text-destructive"
+            : "font-heading text-heading-md tabular-nums text-foreground"
         }
       >
         {gerideSayisi}
