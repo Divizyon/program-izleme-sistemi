@@ -7,11 +7,13 @@ import {
   planiEpicKartlarinaSuz,
   teslimToplamiMetni,
 } from "@/lib/plan-epicleri";
+import { planKarsilamaOrani } from "@/lib/plan-karsilama-orani";
 import type { PlanEpigi } from "@/lib/sprint-baslangic-plani";
 import { formatGun, formatTarih } from "@/lib/tarih";
 
 import { baslangicPlaniErisimi } from "./erisim";
 import { ekranGorunumu, MESAJLAR } from "./gorunum";
+import { PlanKarsilamaKarti } from "./PlanKarsilamaKarti";
 import { planEkraniVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
@@ -106,7 +108,7 @@ export async function BaslangicPlaniEkrani({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-label text-muted-foreground">
-            Hafta (haftanın herhangi bir günü)
+            Tarih (hafta ve karşılama oranı)
             <input
               type="date"
               name="hafta"
@@ -142,6 +144,10 @@ export async function BaslangicPlaniEkrani({
             );
           }
           const ozet = planOzeti(plan, veri.haftaGunu, veri.bugun);
+          const karsilama = planKarsilamaOrani(
+            { kayit: plan, guncelDurumlar: veri.guncelDurumlar },
+            veri.haftaGunu,
+          );
           const gruplar = planEpicleri(
             gorunum.kayit,
             veri.etiketler,
@@ -152,6 +158,10 @@ export async function BaslangicPlaniEkrani({
               <p className="text-body-sm text-muted-foreground">
                 Plan kaydı: {formatTarih(gorunum.kayit.kayitZamani)}
               </p>
+              <PlanKarsilamaKarti
+                sonuc={karsilama}
+                secilenGun={veri.haftaGunu}
+              />
               {ozet.durum === "var" && (
                 <div className="grid gap-4 md:grid-cols-2">
                   <Bolum
