@@ -1,10 +1,11 @@
 import type { EkipOzetiSatiri } from "./ozet";
 
-export const BOS_MESAJI = "Henüz devam verisi yok.";
+export const BOS_MESAJI = "Henüz ekip yok.";
 
 /**
- * Ekip özet tablosu (T-20.1). Yalnızca ekip adı, aktif üye sayısı ve ekip
- * ortalaması çizilir; kişi adı, kişi bazlı sayı ya da katılımcı bağlantısı yok.
+ * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı ve ekip
+ * ortalaması çizilir; katılımcı adı, kişi bazlı sayı ya da katılımcı
+ * bağlantısı yok.
  */
 export function OzetTablosu({
   satirlar,
@@ -22,8 +23,11 @@ export function OzetTablosu({
           <th scope="col" className="px-3 py-2">
             Ekip
           </th>
+          <th scope="col" className="px-3 py-2">
+            Mentor
+          </th>
           <th scope="col" className="px-3 py-2 text-right">
-            Aktif Üye
+            Katılımcı
           </th>
           <th scope="col" className="px-3 py-2 text-right">
             Ortalama Devam
@@ -34,8 +38,17 @@ export function OzetTablosu({
         {satirlar.map((s) => (
           <tr key={s.ekipId} className="border-b border-border hover:bg-muted">
             <td className="px-3 py-2">{s.ad}</td>
+            <td
+              className={
+                s.mentorMetni === "—"
+                  ? "px-3 py-2 text-muted-foreground"
+                  : "px-3 py-2"
+              }
+            >
+              {s.mentorMetni}
+            </td>
             <td className="px-3 py-2 text-right tabular-nums">
-              {s.aktifUyeSayisi}
+              {s.katilimciSayisi}
             </td>
             <td className="px-3 py-2 text-right tabular-nums">{s.oranMetni}</td>
           </tr>

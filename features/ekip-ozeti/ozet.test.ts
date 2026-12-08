@@ -9,11 +9,12 @@ import {
   type KayitDurumu,
 } from "@/lib/devam";
 
+import { girdiyiKur, MENTOR_ROLU, type HamVeri } from "./donusum";
 import { ekipOzetiErisimi } from "./erisim";
 import { ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
 import { BOS_MESAJI, OzetTablosu } from "./OzetTablosu";
 
-// 10 etkinlik, 1–10 Aralık; hepsinin senkronu başarılı. Bugün 10 Aralık.
+// 10 etkinlik, 1–10 Aralık; hepsinin senkronu başarılı.
 const etkinlikler = Array.from({ length: 10 }, (_, i) => ({
   id: `E${i + 1}`,
   gun: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -40,7 +41,8 @@ function ilkN(n: number, durum: KayitDurumu): Record<string, KayitDurumu> {
 const devam: EtkinlikDevamGirdisi = {
   etkinlikler,
   kayitlar: [
-    // A ekibi: a1 10'da 8, a2 6. etkinlikten sonra başlıyor, 5'in 4'ü → 12 / 15
+    // A ekibi (iki kişilik örnek ekip): a1 10'un 8'ine katıldı; a2 6 Aralık'ta
+    // başladı, sonraki 5 etkinliğin 4'üne katıldı (biri Online) → 12 / 15.
     ...kayitlar("a1", ilkN(8, "attended")),
     ...kayitlar("a2", {
       E6: "attended",
@@ -48,78 +50,133 @@ const devam: EtkinlikDevamGirdisi = {
       E8: "attended",
       E9: "attended",
     }),
-    // a3 pasif: hesaba girmez
-    ...kayitlar("a3", ilkN(10, "attended")),
-    // B ekibi: b1 10'da 5 → %50
-    ...kayitlar("b1", ilkN(5, "attended")),
-    // Eşleşmemiş kayıt hiçbir yere girmez
+    // B ekibi: b1 10'un 5'ine katıldı, 1 Mazeretli → 5 / 10.
+    ...kayitlar("b1", { ...ilkN(5, "attended"), E6: "excused" }),
+    // Eşleşmemiş kayıt hiçbir yere girmez.
     { katilimciId: null, etkinlikId: "E1", durum: "attended" },
   ],
   bugun: "2026-12-10",
 };
 
-const girdi: EkipOzetiGirdisi = {
-  ekipler: [
-    {
-      id: "s-b",
-      ad: "Ekip B",
-      uyeler: [{ id: "b1", aktif: true, baslangic: "2026-12-01" }],
-    },
-    {
-      id: "s-a",
-      ad: "Ekip A",
-      uyeler: [
-        { id: "a1", aktif: true, baslangic: "2026-12-01" },
-        { id: "a2", aktif: true, baslangic: "2026-12-06" },
-        { id: "a3", aktif: false, baslangic: "2026-12-01" },
-      ],
-    },
-    { id: "s-c", ad: "Çınar", uyeler: [] },
+const ham: HamVeri = {
+  squadlar: [
+    { id: 2, name: "Ekip B" },
+    { id: 1, name: "Ekip A" },
+    { id: 3, name: "Çınar" },
   ],
-  devam,
+  uyelikler: [
+    uyelik(1, "a1", "2026-12-01"),
+    uyelik(1, "a2", "2026-12-06"),
+    uyelik(1, "m1", "2026-11-01", MENTOR_ROLU),
+    uyelik(1, "m2", "2026-11-01", MENTOR_ROLU),
+    uyelik(2, "b1", "2026-12-01"),
+    // Ekipten ayrılmış katılımcı sayılmaz.
+    uyelik(2, "b2", "2026-12-01", "participant", "2026-12-05"),
+    // Ayrılış tarihi gelecekte olan üye hâlâ ekipte.
+    uyelik(3, "c1", "2026-12-01", "participant", "2026-12-31"),
+    // Bilinmeyen ekibe ait üyelik atlanır.
+    uyelik(99, "x1", "2026-12-01"),
+  ],
+  kullanicilar: [
+    { id: "m1", name: "Zeynep", surname: "Ak" },
+    { id: "m2", name: "Ali", surname: "Kaya" },
+  ],
 };
 
-describe("ekipOzeti", () => {
-  const satirlar = ekipOzeti(girdi);
+function uyelik(
+  squad_id: number,
+  user_id: string,
+  joined_on: string,
+  member_role = "participant",
+  left_on: string | null = null,
+): HamVeri["uyelikler"][number] {
+  return { squad_id, user_id, member_role, joined_on, left_on };
+}
 
-  it("her ekip bir satır, Türkçe alfabeyle ada göre sıralı", () => {
+const girdi: EkipOzetiGirdisi = girdiyiKur(ham, devam);
+const satirlar = ekipOzeti(girdi);
+const satir = (ad: string) => satirlar.find((s) => s.ad === ad);
+
+describe("ekipOzeti", () => {
+  it("her ekip bir kez, Türkçe alfabeyle ada göre sıralı", () => {
     expect(satirlar.map((s) => s.ad)).toEqual(["Çınar", "Ekip A", "Ekip B"]);
   });
 
-  it("ekip ortalaması etkinlikler üzerinden; pasif üye ve eşleşmemiş kayıt sayılmaz", () => {
-    const a = satirlar.find((s) => s.ekipId === "s-a");
-    expect(a).toMatchObject({ aktifUyeSayisi: 2, oranMetni: "%80,0" });
-    expect(a?.oran).toBeCloseTo(80);
-    expect(satirlar.find((s) => s.ekipId === "s-b")?.oranMetni).toBe("%50,0");
+  it("ekip adı, mentor, katılımcı sayısı ve ortalama devam dolu", () => {
+    expect(satir("Ekip A")).toEqual({
+      ekipId: "1",
+      ad: "Ekip A",
+      mentorMetni: "Ali Kaya, Zeynep Ak",
+      katilimciSayisi: 2,
+      oran: 80,
+      oranMetni: "%80,0",
+    });
+  });
+
+  it("sonradan başlayan katılımcının önceki etkinlikleri ortalamayı düşürmüyor", () => {
+    // a2 baştan sayılsaydı 12 / 20 = %60 olurdu.
+    expect(satir("Ekip A")?.oranMetni).toBe("%80,0");
   });
 
   it("ortak kuraldaki ekip ortalamasıyla aynı sayı", () => {
-    const a = satirlar.find((s) => s.ekipId === "s-a");
-    expect(a?.oran).toBe(
-      ekipEtkinlikDevami(girdi.ekipler[1].uyeler, devam).oran,
+    expect(satir("Ekip A")?.oran).toBe(
+      ekipEtkinlikDevami(
+        [
+          { id: "a1", aktif: true, baslangic: "2026-12-01" },
+          { id: "a2", aktif: true, baslangic: "2026-12-06" },
+        ],
+        devam,
+      ).oran,
     );
   });
 
-  it("aktif üyesi olmayan ekipte oran —", () => {
-    expect(satirlar.find((s) => s.ekipId === "s-c")).toMatchObject({
-      aktifUyeSayisi: 0,
-      oran: null,
-      oranMetni: "—",
+  it("Mazeretli katılmadı sayılıyor", () => {
+    expect(satir("Ekip B")?.oranMetni).toBe("%50,0");
+  });
+
+  it("ekipten ayrılan katılımcı ve mentor katılımcı sayısına girmiyor", () => {
+    expect(satir("Ekip B")?.katilimciSayisi).toBe(1);
+    expect(satir("Çınar")?.katilimciSayisi).toBe(1);
+  });
+
+  it("mentoru ya da etkinliği olmayan ekipte —", () => {
+    expect(satir("Çınar")).toMatchObject({
+      mentorMetni: "—",
+      oranMetni: "%0,0",
     });
+    const bos = ekipOzeti(
+      girdiyiKur(ham, { etkinlikler: [], kayitlar: [], bugun: "2026-12-10" }),
+    );
+    expect(bos.every((s) => s.oranMetni === "—")).toBe(true);
   });
 
   it("aynı ekip iki kez gelirse bir satır", () => {
-    const tekrar = ekipOzeti({
-      ...girdi,
-      ekipler: [...girdi.ekipler, girdi.ekipler[0]],
-    });
-    expect(tekrar).toHaveLength(3);
+    expect(
+      ekipOzeti({ ...girdi, ekipler: [...girdi.ekipler, girdi.ekipler[0]] }),
+    ).toHaveLength(3);
+  });
+
+  it("Ortak Veri'ye eklenen ekip ayrı işlem yapılmadan listede", () => {
+    const yeni = ekipOzeti(
+      girdiyiKur(
+        { ...ham, squadlar: [...ham.squadlar, { id: 4, name: "Yeni Ekip" }] },
+        devam,
+      ),
+    );
+    expect(yeni.map((s) => s.ad)).toContain("Yeni Ekip");
   });
 
   it("satırlarda yalnızca ekip düzeyinde alan var", () => {
     for (const s of satirlar) {
       expect(Object.keys(s).sort()).toEqual(
-        ["ad", "aktifUyeSayisi", "ekipId", "oran", "oranMetni"].sort(),
+        [
+          "ad",
+          "ekipId",
+          "katilimciSayisi",
+          "mentorMetni",
+          "oran",
+          "oranMetni",
+        ].sort(),
       );
     }
   });
@@ -129,18 +186,20 @@ describe("OzetTablosu", () => {
   const render = (s: ReturnType<typeof ekipOzeti>) =>
     renderToStaticMarkup(createElement(OzetTablosu, { satirlar: s }));
 
-  it("ekip adı, aktif üye ve oranı gösterir; kişi kimliği ya da bağlantı yok", () => {
-    const html = render(ekipOzeti(girdi));
-    expect(html).toContain("Ekip A");
+  it("dört sütunu gösterir; katılımcı kimliği ya da bağlantı yok", () => {
+    const html = render(satirlar);
+    for (const metin of ["Ekip", "Mentor", "Katılımcı", "Ortalama Devam"]) {
+      expect(html).toContain(metin);
+    }
+    expect(html).toContain("Ali Kaya, Zeynep Ak");
     expect(html).toContain("%80,0");
-    expect(html).toContain("—");
-    for (const kimlik of ["a1", "a2", "a3", "b1"]) {
+    for (const kimlik of ["a1", "a2", "b1", "c1"]) {
       expect(html).not.toContain(`>${kimlik}<`);
     }
     expect(html).not.toContain("<a ");
   });
 
-  it("veri yoksa boş mesajı gösterir", () => {
+  it("ekip yoksa boş mesajı gösterir", () => {
     expect(render([])).toContain(BOS_MESAJI);
   });
 });

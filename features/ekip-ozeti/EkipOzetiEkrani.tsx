@@ -31,9 +31,9 @@ export async function EkipOzetiEkrani() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-heading-lg">Ekip özeti</h1>
         <p className="text-body-md text-muted-foreground">
-          Her ekibin aktif üye sayısı ve ortalama devamı. Oranlar programın
-          başından bugüne, etkinlik bazında ortak devam kuralıyla hesaplanır;
-          kişi bazlı veri gösterilmez.
+          Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son
+          gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla
+          hesaplanır; katılımcı bazlı veri gösterilmez.
         </p>
       </header>
 
