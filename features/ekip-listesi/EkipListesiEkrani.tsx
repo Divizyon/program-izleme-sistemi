@@ -4,9 +4,20 @@ import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 
-import { EkipDurumuHucresi, EkipDurumuOzeti } from "./EkipDurumu";
+import {
+  EkipDurumuHucresi,
+  EkipDurumuOzeti,
+  GerideGostergesi,
+} from "./EkipDurumu";
 import { ekipListesiErisimi } from "./erisim";
 import { gecikmisKartlarAdresi } from "./gecikmis";
+import {
+  DURUM_PARAMETRESI,
+  GERIDE_EKIP_YOK_METNI,
+  GERIDE_FILTRE_DEGERI,
+  gerideFiltrele,
+  yalnizcaGerideOku,
+} from "./geride-filtresi";
 import {
   AKTIF_SPRINTLER,
   ekipListesi,
@@ -66,6 +77,8 @@ export async function EkipListesiEkrani({
   const satirlar = veri
     ? kapsamSatirlari(veri, programSatirlari, sprintSecimi, filtre.ekipler)
     : [];
+  const yalnizcaGeride = yalnizcaGerideOku(parametreler[DURUM_PARAMETRESI]);
+  const gorunenSatirlar = gerideFiltrele(satirlar, yalnizcaGeride);
   const tekSprint = sprintSecimi.tur === "sprint";
 
   return (
@@ -115,6 +128,16 @@ export async function EkipListesiEkrani({
               secenekler={ekipAdlari}
               secili={filtre.ekipler}
             />
+            <label className="flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground">
+              <input
+                type="checkbox"
+                name={DURUM_PARAMETRESI}
+                value={GERIDE_FILTRE_DEGERI}
+                defaultChecked={yalnizcaGeride}
+                className="accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <span>Yalnızca geride ekipleri göster</span>
+            </label>
             <button
               type="submit"
               className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -145,9 +168,14 @@ export async function EkipListesiEkrani({
               </span>
             </p>
             {!tekSprint && (
-              <EkipDurumuOzeti
-                durumlar={satirlar.flatMap((s) => (s.durum ? [s.durum] : []))}
-              />
+              <div className="flex flex-wrap items-center gap-4">
+                <GerideGostergesi
+                  durumlar={satirlar.flatMap((s) => (s.durum ? [s.durum] : []))}
+                />
+                <EkipDurumuOzeti
+                  durumlar={satirlar.flatMap((s) => (s.durum ? [s.durum] : []))}
+                />
+              </div>
             )}
             <table className="w-full text-left text-body-md">
               <thead className="text-label text-muted-foreground">
@@ -173,14 +201,16 @@ export async function EkipListesiEkrani({
                 </tr>
               </thead>
               <tbody>
-                {satirlar.length === 0 && (
+                {gorunenSatirlar.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-3 py-2 text-muted-foreground">
-                      Bu sprintte işi olan ekip yok.
+                      {yalnizcaGeride
+                        ? GERIDE_EKIP_YOK_METNI
+                        : "Bu sprintte işi olan ekip yok."}
                     </td>
                   </tr>
                 )}
-                {satirlar.map((s) => (
+                {gorunenSatirlar.map((s) => (
                   <tr
                     key={s.anahtar}
                     className="border-b border-border hover:bg-muted"
