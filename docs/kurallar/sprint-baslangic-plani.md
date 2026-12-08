@@ -67,23 +67,25 @@ Varsayım: Görünüm bir sprintin kaydını gösterir; ekran hangi sprintin kay
 > Tablolar bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Kapanış kaydıyla (T-45.1) aynı düzendedir.
 
 ```text
-izleme.sprint_start_plans                 -- sprint başına bir kayıt
-  sprint_id         bigint primary key    -- ortak.sprints.id
-  sprint_starts_on  date
-  sprint_ends_on    date
-  recorded_at       timestamptz           -- kaydın alındığı an
-  import_id         …                     -- kaydı yazan aktarım (izleme.import_log)
+izleme.sprint_start_plans                 -- sprint başına bir kayıt (migration 20261211040000)
+  sprint_id         bigint primary key    -- ortak.sprints(id), on delete restrict
+  sprint_starts_on  date not null
+  sprint_ends_on    date not null
+  recorded_at       timestamptz not null  -- kaydın alındığı an
+  import_id         uuid not null         -- izleme.import_log(id): kaydı yazan aktarım
+  created_at        timestamptz not null
 
-izleme.sprint_start_plan_tasks            -- kayıttaki epic'ler
-  sprint_id         bigint                -- primary key (sprint_id, clickup_task_id)
-  clickup_task_id   text
-  name              text
-  list_id           text
+izleme.sprint_start_plan_tasks            -- kayıttaki kartlar
+  sprint_id         bigint not null       -- izleme.sprint_start_plans(sprint_id)
+  clickup_task_id   text not null         -- primary key (sprint_id, clickup_task_id)
+  name              text not null
+  list_id           text not null
   team              text                  -- ortak.squads.app_id; eşleşmemişse null
   first_due_date    date                  -- kayıt anındaki teslim günü; yoksa null
 ```
 
 - Kaydı senkron (Edge Function, `service_role`) yazar; kayıt değişmez. Panel yalnızca okur.
+- Tablo, kayıt anında sprint listesindeki **üst görevi olmayan bütün kartları** saklar. PO kararıyla (Sıla Aktaş, 8 Aralık) ekranda yalnızca epic'ler listelenir; epic bilgisi kart etiketlerinde (`pi-eN` / `<squad>-eN`, T-42.3). Süzme ekran PR'ında, tek yerde yapılır.
 - RLS açık; okuma `ortak.has_permission` ile, `direktor`'de. Panel kullanıcının oturumuyla okur, `service_role` gerekmez. Kişisel veri yok.
 - Okuma: `lib/sprint-baslangic-plani-oku.ts` · `sprintBaslangicPlaniniOku(sprintId)`. Görev satırları sayfalı okunur (`lib/sayfali-oku.ts`, PostgREST 1000 satır sınırı). Tablo henüz yoksa `tablo_yok` döner.
 - Satırlar `planSatirlarindanKayit()` ile kayda çevrilir: `sprintId` = `sprint_id`, `kayitZamani` = `recorded_at` (ISO, UTC), `epicler` = `{ id: clickup_task_id, ad: name, ekip: team, ilkTeslimTarihi: first_due_date }`. Ekran kaydı `planGorunumu()` / `planOzeti()` ile doğrular.

@@ -1,13 +1,7 @@
 import "server-only";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
-
 import { sayfaliOku } from "@/lib/sayfali-oku";
-import {
-  planSatirlarindanKayit,
-  type PlanGorevSatiri,
-  type PlanSatiri,
-} from "@/lib/sprint-baslangic-plani";
+import { planSatirlarindanKayit } from "@/lib/sprint-baslangic-plani";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 // Sprint başlangıç planı kaydının okunması (T-41.1 · T-41.2 · T-42.1).
@@ -28,18 +22,11 @@ export type PlanOkumaSonucu =
   | { durum: "tablo_yok" }
   | { durum: "hata"; mesaj: string };
 
-// Tablolar dev'e gelip database.types.ts yeniden üretilene kadar tipsiz
-// okunur; satırlar planGorunumu() ile doğrulanır.
-async function izleme(): Promise<ReturnType<SupabaseClient["schema"]>> {
-  const supabase = await sunucuIstemcisi();
-  return (supabase as unknown as SupabaseClient).schema("izleme");
-}
-
 /** Bir sprintin başlangıç planı kaydı. Kayıt yoksa kayit null. */
 export async function sprintBaslangicPlaniniOku(
   sprintId: number,
 ): Promise<PlanOkumaSonucu> {
-  const sema = await izleme();
+  const sema = (await sunucuIstemcisi()).schema("izleme");
 
   const plan = await sema
     .from("sprint_start_plans")
@@ -68,9 +55,6 @@ export async function sprintBaslangicPlaniniOku(
 
   return {
     durum: "tamam",
-    kayit: planSatirlarindanKayit(
-      plan.data as PlanSatiri,
-      gorevler.satirlar as PlanGorevSatiri[],
-    ),
+    kayit: planSatirlarindanKayit(plan.data, gorevler.satirlar),
   };
 }

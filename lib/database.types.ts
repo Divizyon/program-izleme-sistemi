@@ -253,23 +253,26 @@ export type Database = {
         Row: {
           accessed_at: string;
           id: number;
-          participant_id: string;
+          participant_id: string | null;
           screen: string;
+          unmatched_record_id: number | null;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           accessed_at?: string;
           id?: never;
-          participant_id: string;
+          participant_id?: string | null;
           screen: string;
+          unmatched_record_id?: number | null;
           user_id: string;
         };
         Update: {
           accessed_at?: string;
           id?: never;
-          participant_id?: string;
+          participant_id?: string | null;
           screen?: string;
+          unmatched_record_id?: number | null;
           user_id?: string;
         };
         Relationships: [];
@@ -367,6 +370,78 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "sprint_closures_import_id_fkey";
+            columns: ["import_id"];
+            isOneToOne: false;
+            referencedRelation: "import_log";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      sprint_start_plan_tasks: {
+        Row: {
+          clickup_task_id: string;
+          first_due_date: string | null;
+          list_id: string;
+          name: string;
+          sprint_id: number;
+          team: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          clickup_task_id: string;
+          first_due_date?: string | null;
+          list_id: string;
+          name: string;
+          sprint_id: number;
+          team?: string | null;
+        };
+        Update: {
+          clickup_task_id?: string;
+          first_due_date?: string | null;
+          list_id?: string;
+          name?: string;
+          sprint_id?: number;
+          team?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sprint_start_plan_tasks_sprint_id_fkey";
+            columns: ["sprint_id"];
+            isOneToOne: false;
+            referencedRelation: "sprint_start_plans";
+            referencedColumns: ["sprint_id"];
+          },
+        ];
+      };
+      sprint_start_plans: {
+        Row: {
+          created_at: string;
+          import_id: string;
+          recorded_at: string;
+          sprint_ends_on: string;
+          sprint_id: number;
+          sprint_starts_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          import_id: string;
+          recorded_at: string;
+          sprint_ends_on: string;
+          sprint_id: number;
+          sprint_starts_on: string;
+        };
+        Update: {
+          created_at?: string;
+          import_id?: string;
+          recorded_at?: string;
+          sprint_ends_on?: string;
+          sprint_id?: number;
+          sprint_starts_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sprint_start_plans_import_id_fkey";
             columns: ["import_id"];
             isOneToOne: false;
             referencedRelation: "import_log";
@@ -816,6 +891,10 @@ export type Database = {
       };
       normalize_person_name: { Args: { p_name: string }; Returns: string };
       normalize_team_name: { Args: { p_name: string }; Returns: string };
+      record_sprint_start_plans: {
+        Args: { p_import_id: string };
+        Returns: number;
+      };
       record_unmatched: {
         Args: {
           p_field: string;
