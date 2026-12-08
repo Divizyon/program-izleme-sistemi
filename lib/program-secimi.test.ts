@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   guncelProgram,
   haftaGunu,
+  kapanmisSprintSec,
   programinSprintleri,
+  sonrakiSprint,
   sprintSec,
   type Sprint,
-} from "./secim";
+} from "./program-secimi";
 
 const PROGRAMLAR = [
   { id: 1, ad: "Eski", baslangic: "2026-01-01", bitis: "2026-06-30" },
@@ -59,5 +61,27 @@ describe("seçimler", () => {
     expect(haftaGunu("2026-12-03", "2026-12-10")).toBe("2026-12-03");
     expect(haftaGunu("3 Aralık", "2026-12-10")).toBe("2026-12-10");
     expect(haftaGunu(["2026-12-01", "x"], "2026-12-10")).toBe("2026-12-01");
+  });
+});
+
+describe("kapanmış sprint (T-45.2)", () => {
+  const program = programinSprintleri(SPRINTLER, 2);
+
+  it("bitişi bugünden önce olanlar; varsayılan son kapanan", () => {
+    const sonuc = kapanmisSprintSec(program, undefined, "2026-12-20");
+    expect(sonuc.kapanmislar.map((s) => s.id)).toEqual([6]);
+    expect(sonuc.secili?.id).toBe(6);
+  });
+
+  it("kapanmamış sprint seçilemez; hiç kapanan yoksa null", () => {
+    expect(kapanmisSprintSec(program, "7", "2026-12-20").secili?.id).toBe(6);
+    expect(
+      kapanmisSprintSec(program, undefined, "2026-12-10").secili,
+    ).toBeNull();
+  });
+
+  it("sonraki sprint başlangıca göre", () => {
+    expect(sonrakiSprint(program, program[0]!)?.id).toBe(7);
+    expect(sonrakiSprint(program, program[1]!)).toBeNull();
   });
 });
