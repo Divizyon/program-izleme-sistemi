@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Katılımcı devam listesi · Program İzleme Sistemi",
 };
 
-// Ekip seçimi adresten (?ekip=) okunduğu için sayfa isteğe göre oluşur; Next.js 16
+// Filtre adresten (?ekip=A&ekip=B, ortak filtre) okunduğu için sayfa isteğe göre oluşur; Next.js 16
 // bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/katilim/katilimcilar">) {
   return (
@@ -26,6 +26,5 @@ export default function Page(props: PageProps<"/katilim/katilimcilar">) {
 async function Liste({
   searchParams,
 }: Pick<PageProps<"/katilim/katilimcilar">, "searchParams">) {
-  const { ekip } = await searchParams;
-  return <KatilimciListesiEkrani ekip={ekip} />;
+  return <KatilimciListesiEkrani parametreler={await searchParams} />;
 }

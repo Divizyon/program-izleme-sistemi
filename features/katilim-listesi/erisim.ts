@@ -1,5 +1,16 @@
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
+  ortakFiltreyiOku,
+  programGunleriniSuz,
+  type AdresParametreleri,
+  type OrtakFiltre,
+} from "@/lib/ortak-filtre";
+import {
+  programSiniri,
+  tarihiProgramaSinirla,
+  type ProgramSiniri,
+} from "@/lib/tarih-araligi";
+import {
   EKRANLAR,
   erisimDurumu,
   type ErisimDurumu,
@@ -9,14 +20,15 @@ import {
 import {
   ekipSecenekleri,
   katilimciListesi,
-  seciliEkip,
   type ListeGirdisi,
   type ListeSatiri,
 } from "./liste";
 
 // Katılımcı devam listesi kişiye ait veri gösterir. Tek rol Direktörlük
 // (`direktor`, PO kararı 5 Aralık); o açar, rolü olmayan hesap 403 alır.
-// Kural lib/yetki.ts'te; burada yazılmaz. Oturum lib/oturum.ts'teki
+// Kural lib/yetki.ts'te; burada yazılmaz. Ekip seçimi ortak filtreden gelir
+// (lib/ortak-filtre.ts); erişim kaydı yalnızca seçili ekiplerin listede
+// görünen katılımcıları için yazılır. Oturum lib/oturum.ts'teki
 // oturumuOku() ile okunur.
 
 export function katilimciListesiErisimi(oturum: Oturum): ErisimDurumu {
@@ -28,8 +40,12 @@ export type ListeErisimSonucu =
       durum: 200;
       /** Veri okunamadıysa (kaynak henüz bağlı değil) false. */
       veriVar: boolean;
+      /** Ekip seçicisindeki ekipler (aktif katılımcısı olan ekipler). */
       secenekler: string[];
-      secili: string | null;
+      /** Adresten okunan ortak filtre; filtre.ekipler boşsa Tümü. */
+      filtre: OrtakFiltre;
+      /** Programın ilk ve son günü (tarih seçicinin sınırı); veri yoksa null. */
+      sinir: ProgramSiniri | null;
       satirlar: ListeSatiri[];
     }
   /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
@@ -37,8 +53,8 @@ export type ListeErisimSonucu =
 
 export interface ListeErisimGirdisi {
   oturum: Oturum;
-  /** Adresteki ?ekip= değeri. */
-  ekip: string | string[] | undefined;
+  /** Sayfa adresinin parametreleri (?ekip=A&ekip=B, ortak filtre). */
+  parametreler: AdresParametreleri;
   veriOku: () => Promise<ListeGirdisi | null>;
   depo: TopluErisimKaydiDeposu;
   simdi?: () => Date;
@@ -55,7 +71,7 @@ export interface ListeErisimGirdisi {
  */
 export async function katilimciListesineEris({
   oturum,
-  ekip,
+  parametreler,
   veriOku,
   depo,
   simdi = () => new Date(),
@@ -66,8 +82,22 @@ export async function katilimciListesineEris({
 
   const veri = await veriOku();
   const secenekler = veri ? ekipSecenekleri(veri.katilimcilar) : [];
-  const secili = seciliEkip(ekip, secenekler);
-  const satirlar = veri ? katilimciListesi(veri, secili) : [];
+  const sinir = veri ? programSiniri(veri.programGunleri) : null;
+  // Program dışına taşan aralık Tüm Program'a düşer (T-36.1); oranlar yalnızca
+  // seçili aralığın program günleriyle hesaplanır.
+  const filtre = tarihiProgramaSinirla(
+    ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
+    sinir,
+  );
+  const satirlar = veri
+    ? katilimciListesi(
+        {
+          ...veri,
+          programGunleri: programGunleriniSuz(filtre, veri.programGunleri),
+        },
+        filtre.ekipler,
+      )
+    : [];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
@@ -85,5 +115,12 @@ export async function katilimciListesineEris({
     }
   }
 
-  return { durum: 200, veriVar: veri !== null, secenekler, secili, satirlar };
+  return {
+    durum: 200,
+    veriVar: veri !== null,
+    secenekler,
+    filtre,
+    sinir,
+    satirlar,
+  };
 }
