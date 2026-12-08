@@ -9,9 +9,11 @@ import {
   type HataKodu,
 } from "@/lib/dogrulama";
 
-// Marketplace'ten ürün okuma (T-4.3). Ürünler Program İzleme'ye kopyalanmaz
-// (K4): ekran açılınca ve "Yenile"de marketplace.pizle_marketplace_v1 okunur.
+// Marketplace'ten ürün okuma (T-4.3) ve sprint/ekip eşleştirme (T-4.4).
+// Ürünler Program İzleme'ye kopyalanmaz (K4): ekran açılınca ve "Yenile"de
+// marketplace.pizle_marketplace_v1 okunur.
 // Sözleşme: divizyon-veri 20261211043200_marketplace_izleme_gorunumu.sql (dv#156).
+// Eşleştirme kuralı: docs/kurallar/marketplace-eslestirme.md.
 //
 // Bu dosya saf mantıktır: satır doğrulama, durum eşlemesi, ortak katılımcı ve
 // sprint listeleriyle eşleştirme, rol bazlı kişi verisi süzme ve okuma sırası.
@@ -137,16 +139,34 @@ export function satirlariDogrula(ham: readonly unknown[]): {
 /** Ortak listede karşılığı yok (unmatched_records.reason). */
 export const ESLESMEYEN_NEDENI = "no_match";
 
+/** Sprint bağlantısının zorunlu olduğu ürün kaynağı (T-4.4). */
+export const SPRINT_ZORUNLU_KAYNAK = "sprint_case";
+
 /** izleme.record_unmatched'e yazılacak kayıt (kaynak: marketplace). */
 export interface EslesmeyenMarketplaceKaydi {
   kaynak: typeof MARKETPLACE_KAYNAGI;
-  /** Marketplace'teki üye UUID'si ya da sprint kimliği. */
+  /** Marketplace'teki üye UUID'si, sprint kimliği ya da sprint'i eksik ürün kimliği. */
   kaynakKayitKimligi: string;
   /** unmatched_records.field kısıtı: participant · team · sprint. */
   alan: "participant" | "sprint";
   /** unmatched_records.reason kısıtı: no_match · multiple_candidates. */
   neden: typeof ESLESMEYEN_NEDENI;
 }
+
+/**
+ * Ürünün bir ekip üyesi (T-4.4). ortak.users'ta bulunmayan üye atılmaz;
+ * eşleşmeyen üye bilgisi kaynakKimlik ile korunur ve unmatched_records'a yazılır.
+ */
+export interface MarketplaceUrunUyesi {
+  /** Marketplace görünümünden gelen kullanıcı kimliği. */
+  kaynakKimlik: string;
+  /** ortak.users'ta eşleştiyse katılımcı kimliği; eşleşmediyse null. */
+  katilimciId: string | null;
+  eslesti: boolean;
+}
+
+/** Ürünün ortak.sprints ile eşleşme durumu (T-4.4). */
+export type SprintEslesmeDurumu = "eslesti" | "eslesmedi" | "yok";
 
 /** Panelin kullanacağı dönüştürülmüş Marketplace ürünü. */
 export interface MarketplaceUrunu {
@@ -155,6 +175,12 @@ export interface MarketplaceUrunu {
   olgunluk: string | null;
   kaynak: string | null;
   sprintId: number | null;
+  sprintEslesme: SprintEslesmeDurumu;
+  /**
+   * Ürünün tüm ekip üyeleri (eşleşen ve eşleşmeyenler birlikte; kişi düzeyi veri).
+   * Yetkisiz rolde sunucuda boşaltılır.
+   */
+  uyeler: readonly MarketplaceUrunUyesi[];
   /** Ortak katılımcı listesiyle eşleşmiş üye kimlikleri (kişi düzeyi veri). */
   uyeKimlikleri: readonly string[];
   yayimTarihi: string | null;
@@ -168,12 +194,22 @@ export interface EslestirmeListeleri {
 }
 
 /**
- * Doğrulanmış satırları panel modeline dönüştürür ve ortak listelerle eşleştirir.
+ * Doğrulanmış satırları panel modeline dönüştürür ve ortak listelerle eşleştirir (T-4.4).
  *
- * - ortak.users'ta olmayan üye kimlikleri ürünün uyeKimlikleri listesinden
- *   çıkarılır ve kişi başına bir kez unmatched_records için döner (alan: participant).
- * - ortak.sprints'te olmayan sprint_id null'a çekilir ve sprint başına bir kez
- *   unmatched_records için döner (alan: sprint).
+ * - Sprint:
+ *   · sprint_id ortak.sprints'te varsa ürün o sprintle döner (sprintEslesme: "eslesti").
+ *   · sprint_id ortak.sprints'te yoksa ürün atılmaz, sprintId null döner
+ *     (sprintEslesme: "eslesmedi") ve unmatched_records'a yazılır (alan: "sprint").
+ *   · sprint_id boşsa ve kaynak "sprint_case" ise sprint zorunlu olduğu için
+ *     ürün atılmaz, sprintId null döner (sprintEslesme: "eslesmedi") ve ürün
+ *     kimliğiyle unmatched_records'a yazılır (alan: "sprint").
+ *   · sprint_id boşsa ve kaynak "sprint_case" değilse eşleşmeyen sayılmaz
+ *     (sprintEslesme: "yok").
+ * - Ekip üyeleri (member_user_ids):
+ *   · Her üye ortak.users'ta aranır; bulunursa katilimciId dolu döner.
+ *   · Bulunmazsa üye atılmaz (uyeler listesinde katilimciId: null, eslesti: false
+ *     olarak korunur) ve kişi başına bir kez unmatched_records'a yazılır
+ *     (alan: "participant").
  * - Sonuç yayım tarihi yeniden eskiye (boşlar sonda), ardından ad ve kimlik
  *   sırasıyla döner.
  */
@@ -185,22 +221,44 @@ export function urunleriDonustur(
   eslesmeyenler: EslesmeyenMarketplaceKaydi[];
 } {
   const eslesmeyenKisiler = new Set<string>();
-  const eslesmeyenSprintler = new Set<number>();
+  const eslesmeyenSprintler = new Set<string>();
 
   const urunler = satirlar.map((s): MarketplaceUrunu => {
+    const uyeler: MarketplaceUrunUyesi[] = [];
     const eslesenUyeler: string[] = [];
     for (const uyeId of s.member_user_ids) {
       if (listeler.ortakKatilimcilar.has(uyeId)) {
+        uyeler.push({
+          kaynakKimlik: uyeId,
+          katilimciId: uyeId,
+          eslesti: true,
+        });
         eslesenUyeler.push(uyeId);
       } else {
         eslesmeyenKisiler.add(uyeId);
+        uyeler.push({
+          kaynakKimlik: uyeId,
+          katilimciId: null,
+          eslesti: false,
+        });
       }
     }
 
     let sprintId: number | null = s.sprint_id;
-    if (sprintId !== null && !listeler.ortakSprintler.has(sprintId)) {
-      eslesmeyenSprintler.add(sprintId);
-      sprintId = null;
+    let sprintEslesme: SprintEslesmeDurumu;
+    if (sprintId !== null) {
+      if (listeler.ortakSprintler.has(sprintId)) {
+        sprintEslesme = "eslesti";
+      } else {
+        eslesmeyenSprintler.add(String(sprintId));
+        sprintId = null;
+        sprintEslesme = "eslesmedi";
+      }
+    } else if (s.source === SPRINT_ZORUNLU_KAYNAK) {
+      eslesmeyenSprintler.add(s.product_id);
+      sprintEslesme = "eslesmedi";
+    } else {
+      sprintEslesme = "yok";
     }
 
     return {
@@ -209,6 +267,8 @@ export function urunleriDonustur(
       olgunluk: s.maturity ?? null,
       kaynak: s.source ?? null,
       sprintId,
+      sprintEslesme,
+      uyeler,
       uyeKimlikleri: eslesenUyeler,
       yayimTarihi: s.published_at ?? null,
       durum: s.status,
@@ -234,7 +294,7 @@ export function urunleriDonustur(
     })),
     ...[...eslesmeyenSprintler].map((id): EslesmeyenMarketplaceKaydi => ({
       kaynak: MARKETPLACE_KAYNAGI,
-      kaynakKayitKimligi: String(id),
+      kaynakKayitKimligi: id,
       alan: "sprint",
       neden: ESLESMEYEN_NEDENI,
     })),
@@ -244,7 +304,7 @@ export function urunleriDonustur(
 }
 
 /**
- * Kişi düzeyi veriyi (uyeKimlikleri) rol yetkisine göre sunucuda süzer.
+ * Kişi düzeyi veriyi (uyeler ve uyeKimlikleri) rol yetkisine göre sunucuda süzer.
  * Yetkisiz role kişi düzeyi kimlik listesi gönderilmez (AGENTS.md).
  */
 export function kisiVerisiniSuz(
@@ -252,7 +312,7 @@ export function kisiVerisiniSuz(
   kisiGorebilir: boolean,
 ): MarketplaceUrunu[] {
   if (kisiGorebilir) return [...urunler];
-  return urunler.map((u) => ({ ...u, uyeKimlikleri: [] }));
+  return urunler.map((u) => ({ ...u, uyeler: [], uyeKimlikleri: [] }));
 }
 
 /** import_log'a yazılacak okuma özeti (mode: screen). */
