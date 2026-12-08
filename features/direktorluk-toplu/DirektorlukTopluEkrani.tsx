@@ -1,0 +1,61 @@
+import {
+  direktorlukOzeti,
+  topluSatirlariDogrula,
+  type DirektorlukOzeti,
+} from "@/lib/direktorluk-toplu";
+
+import { oturumuOku } from "@/lib/oturum";
+
+import { direktorlukTopluErisimi } from "./erisim";
+import { TopluOranlar } from "./TopluOranlar";
+import { topluSatirlariOku } from "./veri";
+
+/**
+ * Direktörlük toplu katılım ekranı (T-23.1 · US-23). Rol sunucuda kontrol
+ * edilir; yetkisi olmayan role ekran ve veri hiç render edilmez.
+ * Görünümden gelen satırlar sıkı şemadan geçmeden ekrana ulaşmaz: kişiye ait
+ * bir alan gelirse ekran veri yerine hata gösterir.
+ */
+export async function DirektorlukTopluEkrani() {
+  const erisim = direktorlukTopluErisimi(await oturumuOku());
+
+  if (erisim !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p role="alert" className="text-heading-md text-destructive">
+          {erisim === 401
+            ? "Bu ekranı görmek için giriş yapın."
+            : "403 Yetkisiz Erişim"}
+        </p>
+      </main>
+    );
+  }
+
+  let ozet: DirektorlukOzeti | null = null;
+  try {
+    ozet = direktorlukOzeti(topluSatirlariDogrula(await topluSatirlariOku()));
+  } catch (hata) {
+    console.error(hata);
+  }
+
+  return (
+    <main className="flex flex-1 flex-col gap-6 p-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="font-serif text-heading-lg">Toplu katılım</h1>
+        <p className="text-body-md text-muted-foreground">
+          Program geneli ve squad bazlı ortalama devam. Oranlar programın
+          başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri
+          gösterilmez.
+        </p>
+      </header>
+
+      {ozet === null ? (
+        <p role="alert" className="text-body-md text-destructive">
+          Toplu veriler okunamadı. Lütfen Direktörlüğe bildirin.
+        </p>
+      ) : (
+        <TopluOranlar ozet={ozet} />
+      )}
+    </main>
+  );
+}

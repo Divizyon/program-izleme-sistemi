@@ -44,3 +44,17 @@ export function formatTarih(tarih: TarihGirdisi): string {
 export function formatTarihSaat(tarih: TarihGirdisi): string {
   return tarihSaatBicimi.format(tariheCevir(tarih));
 }
+
+const GUN_METNI = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Takvim günü ("YYYY-AA-GG", lib/devam.ts'teki Gun) yalnızca sayıyla:
+ * "29.11.2026". Gün zaten Türkiye saatine göre olduğu için saat dilimi
+ * çevrilmez. Tarih seçicide ay adı kullanılmaz (T-36.1, AC-36.1).
+ */
+export function formatGun(gun: string): string {
+  const parca = GUN_METNI.exec(gun);
+  if (parca === null) throw new RangeError(`Geçersiz gün: ${gun}`);
+  const [, yil, ay, gunu] = parca;
+  return `${gunu}.${ay}.${yil}`;
+}

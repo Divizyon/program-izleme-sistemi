@@ -35,6 +35,20 @@ function hata(satir: number, alan: string, kod: HataKodu): CsvSatirHatasi {
 }
 
 /**
+ * Yüklenen dosyanın baytlarını metne çevirir. Önce UTF-8 dener; geçerli UTF-8
+ * değilse Türkçe Windows'ta Excel'in "CSV" olarak kaydettiği Windows-1254
+ * kodlamasıyla okur. Böylece ı, ş, ğ, İ, Ş, Ğ bozulmadan gelir.
+ * Baştaki BOM'u csvOku atar.
+ */
+export function csvMetniniCoz(baytlar: ArrayBuffer | Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(baytlar);
+  } catch {
+    return new TextDecoder("windows-1254").decode(baytlar);
+  }
+}
+
+/**
  * Türkçe Excel CSV'yi noktalı virgülle, diğerleri virgülle kaydeder.
  * Başlık satırında hangisi çoksa ayırıcı odur.
  */

@@ -1,0 +1,264 @@
+"use client";
+
+import { useState, useTransition } from "react";
+
+import { formatTarihSaat } from "@/lib/tarih";
+
+import { degerlendirmeyiYenile } from "./actions";
+import {
+  DONEM_KAYNAKLARI,
+  type Degerlendirme360Verisi,
+  type Gorunum,
+  type OkumaSonucu,
+  type SeviyeSatiri,
+} from "./okuma";
+
+const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
+  401: "Oturumunuz sona ermiş. Yeniden giriş yapın.",
+  403: "403 Yetkisiz Erişim",
+  502: "360° sonuçları okunamadı. Son okunan veri gösteriliyor.",
+  503: "Erişim kaydı yazılamadığı için yeni veri gösterilemiyor. Son okunan veri gösteriliyor.",
+};
+
+const GORUNUM_ADLARI: Record<Gorunum, string> = {
+  sonuc: "Sonuçlar",
+  iliski: "Değerlendirme ilişkileri",
+  seviye: "Seviye listesi",
+};
+
+const TABLO = "w-full text-left text-body-md";
+const BASLIK = "py-2 pr-4 text-label text-muted-foreground";
+const HUCRE = "py-2 pr-4";
+
+/**
+ * Okunan veriyi gösterir ve "Yenile"yi yönetir. Yenileme başarısız olursa
+ * hata mesajı çıkar, son okunan veri ekranda kalır (T-3.3).
+ */
+export function Degerlendirme360Paneli({
+  ilkVeri,
+  ilkHata,
+}: {
+  ilkVeri: Degerlendirme360Verisi | null;
+  ilkHata: string | null;
+}) {
+  const [veri, setVeri] = useState(ilkVeri);
+  const [hata, setHata] = useState(ilkHata);
+  const [yenileniyor, baslat] = useTransition();
+
+  function yenile() {
+    baslat(async () => {
+      try {
+        const sonuc = await degerlendirmeyiYenile();
+        if (sonuc.durum === 200) {
+          setVeri(sonuc.veri);
+          setHata(null);
+        } else {
+          setHata(HATA_MESAJLARI[sonuc.durum]);
+        }
+      } catch {
+        setHata(HATA_MESAJLARI[502]);
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={yenile}
+          disabled={yenileniyor}
+          className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+        >
+          {yenileniyor ? "Yenileniyor…" : "Yenile"}
+        </button>
+        {veri && (
+          <p className="text-body-md text-muted-foreground">
+            Son okuma: {formatTarihSaat(veri.okunduguAn)}
+          </p>
+        )}
+      </div>
+
+      {hata && (
+        <p role="alert" className="text-body-md text-destructive">
+          {hata}
+        </p>
+      )}
+
+      {veri && <Sonuclar veri={veri} />}
+    </div>
+  );
+}
+
+function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
+  return (
+    <>
+      {(veri.hatalar.length > 0 || veri.eslesmeyenSayisi > 0) && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-heading-md">Hata raporu</h2>
+          {veri.eslesmeyenSayisi > 0 && (
+            <p className="text-body-md text-warning">
+              {veri.eslesmeyenSayisi} kayıttaki kişi ortak listede yok ya da
+              pasif; bu kayıtlar gösterilmiyor ve eşleşmeyen kayıtlara yazıldı.
+            </p>
+          )}
+          {veri.hatalar.length > 0 && (
+            <table className={TABLO}>
+              <thead>
+                <tr>
+                  <th scope="col" className={BASLIK}>
+                    Görünüm
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Kayıt
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Alan
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Hata
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {veri.hatalar.map((h) => (
+                  <tr
+                    key={`${h.gorunum}-${h.sira}-${h.alan}-${h.kod}`}
+                    className="border-t border-border"
+                  >
+                    <td className={HUCRE}>{GORUNUM_ADLARI[h.gorunum]}</td>
+                    <td className={HUCRE}>{h.sira}. kayıt</td>
+                    <td className={HUCRE}>{h.alan || "—"}</td>
+                    <td className={`${HUCRE} text-destructive`}>
+                      {h.kod} · {h.mesaj}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+
+      {veri.donemler.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">
+          Yayımlanmış 360° dönemi yok.
+        </p>
+      ) : (
+        veri.donemler.map((d) => (
+          <section
+            key={`${d.donemId}-${d.kaynak}`}
+            className="flex flex-col gap-4 rounded-md border border-border bg-card p-6"
+          >
+            <header className="flex flex-col gap-1">
+              <h2 className="text-heading-md">{d.baslik}</h2>
+              <p className="text-body-md text-muted-foreground">
+                Kaynak: {DONEM_KAYNAKLARI[d.kaynak]} · Güncellendi:{" "}
+                {formatTarihSaat(d.guncellenme)}
+              </p>
+            </header>
+            <SeviyeTablosu
+              baslik="Ekip seviyeleri"
+              satirlar={d.ekipSeviyeleri}
+            />
+            {veri.kisiDuzeyiGosteriliyor && (
+              <SeviyeTablosu
+                baslik="Katılımcı seviyeleri"
+                satirlar={d.kisiSeviyeleri}
+                kisi
+              />
+            )}
+          </section>
+        ))
+      )}
+
+      {veri.iliskiler && (
+        <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-6">
+          <h2 className="text-heading-md">Kim kimi değerlendirdi</h2>
+          {veri.iliskiler.length === 0 ? (
+            <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+          ) : (
+            <table className={TABLO}>
+              <thead>
+                <tr>
+                  <th scope="col" className={BASLIK}>
+                    Dönem
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Değerlendirilen
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Değerlendiren
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Tür
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {veri.iliskiler.map((i, n) => (
+                  <tr key={n} className="border-t border-border">
+                    <td className={HUCRE}>{i.donem}</td>
+                    <td className={HUCRE}>{i.degerlendirilen}</td>
+                    <td className={HUCRE}>{i.degerlendiren}</td>
+                    <td className={HUCRE}>{i.tur}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+function SeviyeTablosu({
+  baslik,
+  satirlar,
+  kisi = false,
+}: {
+  baslik: string;
+  satirlar: SeviyeSatiri[];
+  kisi?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">{baslik}</h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <table className={TABLO}>
+          <thead>
+            <tr>
+              {kisi && (
+                <th scope="col" className={BASLIK}>
+                  Katılımcı
+                </th>
+              )}
+              <th scope="col" className={BASLIK}>
+                Ekip
+              </th>
+              <th scope="col" className={BASLIK}>
+                Yetkinlik
+              </th>
+              <th scope="col" className={BASLIK}>
+                Seviye
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((s, n) => (
+              <tr key={n} className="border-t border-border">
+                {kisi && <td className={HUCRE}>{s.katilimci}</td>}
+                <td className={HUCRE}>{s.ekip}</td>
+                <td className={HUCRE}>{s.yetkinlik}</td>
+                <td className={HUCRE}>{s.seviye}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,542 @@
+import { describe, expect, it } from "vitest";
+
+import type { ErisimKaydi } from "@/lib/erisim-kaydi";
+
+import {
+  degerlendirmeyiOku,
+  satirlariDogrula,
+  type AktarimLogu,
+  type EslesmeyenAnahtari,
+  type EslesmeyenKayit,
+  type HamVeri,
+  type Izinler,
+  type Kisi,
+  type OkumaGirdisi,
+} from "./okuma";
+
+// Sahte veri: üç dönem kaynağı, iki sistem dönemi (biri yayımlanmamış).
+const D1 = "d0000000-0000-4000-8000-000000000001"; // sistem, yayımlanmış
+const D2 = "d0000000-0000-4000-8000-000000000002"; // başlangıç envanteri
+const D3 = "d0000000-0000-4000-8000-000000000003"; // aktarılan akran
+const D4 = "d0000000-0000-4000-8000-000000000004"; // onaylanmış, yayımlanmamış
+
+const ALI = "a0000000-0000-4000-8000-000000000001";
+const BUSE = "a0000000-0000-4000-8000-000000000002";
+const CEM = "a0000000-0000-4000-8000-000000000003";
+const PASIF = "a0000000-0000-4000-8000-000000000004";
+const YABANCI = "a0000000-0000-4000-8000-000000000005";
+
+const KISILER = new Map<string, Kisi>([
+  [ALI, { ad: "Ali Kaya", aktif: true }],
+  [BUSE, { ad: "Buse Öztürk", aktif: true }],
+  [CEM, { ad: "Cem Şahin", aktif: true }],
+  [PASIF, { ad: "Pasif Kişi", aktif: false }],
+]);
+
+const SEVIYELER = [D1, D2, D3, D4].flatMap((period_id) => [
+  { period_id, level_label: "Gelişmeli", level_rank: 1 },
+  { period_id, level_label: "Yeterli", level_rank: 2 },
+  { period_id, level_label: "Güçlü", level_rank: 3 },
+]);
+
+function sonuc(ek: Record<string, unknown>): Record<string, unknown> {
+  return {
+    period_id: D1,
+    period_title: "Sprint 2 · 360",
+    period_source: "system",
+    result_status: "published",
+    team_id: 1,
+    team_name: "Kuzey",
+    participant_id: null,
+    competency_name: "İletişim",
+    indicator: "level",
+    level_label: "Yeterli",
+    level_rank: 2,
+    source_updated_at: "2026-12-05T10:00:00Z",
+    ...ek,
+  };
+}
+
+const SONUCLAR = [
+  sonuc({}), // ekip
+  sonuc({ participant_id: ALI, level_label: "Güçlü", level_rank: 3 }),
+  sonuc({ participant_id: BUSE }),
+  sonuc({
+    period_id: D2,
+    period_title: "Başlangıç envanteri",
+    period_source: "baseline_inventory",
+    participant_id: ALI,
+    level_label: "Gelişmeli",
+  }),
+  sonuc({
+    period_id: D3,
+    period_title: "Eski akran değerlendirmesi",
+    period_source: "peer_import",
+    team_name: "Güney",
+  }),
+  sonuc({
+    period_id: D4,
+    period_title: "Sprint 3 · 360",
+    result_status: "approved",
+    participant_id: CEM,
+  }),
+  sonuc({
+    indicator: "completion_rate",
+    level_label: null,
+    level_rank: null,
+    competency_name: null,
+    completion_rate: 0.75,
+  }),
+];
+
+const ILISKILER = [
+  {
+    period_id: D1,
+    period_source: "system",
+    rater_id: BUSE,
+    ratee_id: ALI,
+    rater_type: "teammate",
+  },
+  {
+    period_id: D1,
+    period_source: "system",
+    rater_id: ALI,
+    ratee_id: ALI,
+    rater_type: "self",
+  },
+  {
+    period_id: D4,
+    period_source: "system",
+    rater_id: CEM,
+    ratee_id: BUSE,
+    rater_type: "teammate",
+  },
+];
+
+const HAM: HamVeri = {
+  sonuclar: SONUCLAR,
+  iliskiler: ILISKILER,
+  seviyeler: SEVIYELER,
+};
+
+const DIREKTOR = { kullaniciId: "u-direktor", rol: "direktor" as const };
+const TUM_IZINLER: Izinler = {
+  sonucOkur: true,
+  kisiOkur: true,
+  iliskiOkur: true,
+};
+const SIMDI = new Date("2026-12-06T12:00:00Z");
+
+function bagimliliklar(
+  secenekler: {
+    ham?: HamVeri | (() => HamVeri);
+    okumaHatasi?: boolean;
+    izinler?: Izinler;
+    erisimHatasi?: boolean;
+    logHatasi?: boolean;
+    eslesmeyenHatasi?: boolean;
+    acikEslesmeyenler?: EslesmeyenAnahtari[];
+    isaretlemeHatasi?: boolean;
+  } = {},
+) {
+  const loglar: AktarimLogu[] = [];
+  const eslesmeyenler: EslesmeyenKayit[] = [];
+  const isaretlenenler: EslesmeyenAnahtari[] = [];
+  let acikOkumaSayisi = 0;
+  const erisimler: ErisimKaydi[] = [];
+  let okumaSayisi = 0;
+  const girdi: Omit<OkumaGirdisi, "oturum"> = {
+    async oku() {
+      okumaSayisi++;
+      if (secenekler.okumaHatasi) throw new Error("okunamadı");
+      const ham = secenekler.ham ?? HAM;
+      return typeof ham === "function" ? ham() : ham;
+    },
+    async kisiler(kimlikler) {
+      return new Map(
+        kimlikler.flatMap((id) => {
+          const kisi = KISILER.get(id);
+          return kisi ? [[id, kisi] as const] : [];
+        }),
+      );
+    },
+    async izinler() {
+      return secenekler.izinler ?? TUM_IZINLER;
+    },
+    async eslesmeyenleriYaz(kayitlar) {
+      if (secenekler.eslesmeyenHatasi) throw new Error("yazılamadı");
+      eslesmeyenler.push(...kayitlar);
+    },
+    async acikEslesmeyenler() {
+      acikOkumaSayisi++;
+      return secenekler.acikEslesmeyenler ?? [];
+    },
+    async eslesenleriIsaretle(kayitlar) {
+      if (secenekler.isaretlemeHatasi) throw new Error("yazılamadı");
+      isaretlenenler.push(...kayitlar);
+    },
+    async logYaz(log) {
+      if (secenekler.logHatasi) throw new Error("yazılamadı");
+      loglar.push(log);
+    },
+    erisimDeposu: {
+      async ekleHepsi(kayitlar) {
+        if (secenekler.erisimHatasi) throw new Error("yazılamadı");
+        erisimler.push(...kayitlar);
+      },
+    },
+    simdi: () => SIMDI,
+  };
+  return {
+    girdi,
+    loglar,
+    eslesmeyenler,
+    isaretlenenler,
+    erisimler,
+    okumaSayisi: () => okumaSayisi,
+    acikOkumaSayisi: () => acikOkumaSayisi,
+  };
+}
+
+async function oku(
+  secenekler: Parameters<typeof bagimliliklar>[0] = {},
+  oturum: OkumaGirdisi["oturum"] = DIREKTOR,
+) {
+  const b = bagimliliklar(secenekler);
+  const sonuc = await degerlendirmeyiOku({ ...b.girdi, oturum });
+  return { sonuc, ...b };
+}
+
+async function veriOku(secenekler: Parameters<typeof bagimliliklar>[0] = {}) {
+  const { sonuc, ...geri } = await oku(secenekler);
+  if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+  return { veri: sonuc.veri, ...geri };
+}
+
+describe("yetki", () => {
+  it("oturum yoksa 401, rolü yoksa 403; görünüm okunmaz", async () => {
+    const yok = await oku({}, null);
+    expect(yok.sonuc).toEqual({ durum: 401 });
+    expect(yok.okumaSayisi()).toBe(0);
+
+    const rolsuz = await oku({}, { kullaniciId: "u", rol: null });
+    expect(rolsuz.sonuc).toEqual({ durum: 403 });
+    expect(rolsuz.okumaSayisi()).toBe(0);
+  });
+
+  it("sonuç izni yoksa 403; görünüm okunmaz, log yazılmaz", async () => {
+    const { sonuc, okumaSayisi, loglar } = await oku({
+      izinler: { sonucOkur: false, kisiOkur: true, iliskiOkur: true },
+    });
+    expect(sonuc).toEqual({ durum: 403 });
+    expect(okumaSayisi()).toBe(0);
+    expect(loglar).toEqual([]);
+  });
+
+  it("Direktörlük kim kimi değerlendirdiğini görür", async () => {
+    const { veri } = await veriOku();
+    expect(veri.iliskiler).toEqual([
+      {
+        donem: "Sprint 2 · 360",
+        degerlendirilen: "Ali Kaya",
+        degerlendiren: "Ali Kaya",
+        tur: "Kendisi",
+      },
+      {
+        donem: "Sprint 2 · 360",
+        degerlendirilen: "Ali Kaya",
+        degerlendiren: "Buse Öztürk",
+        tur: "Ekip arkadaşı",
+      },
+    ]);
+  });
+
+  it("ilişki izni olmayan kim kimi değerlendirdiğini göremez", async () => {
+    const { veri } = await veriOku({
+      izinler: { sonucOkur: true, kisiOkur: true, iliskiOkur: false },
+    });
+    expect(veri.iliskiler).toBeNull();
+  });
+
+  it("kişi düzeyi izni olmayan kişi sonuçlarını göremez, ekip sonuçlarını görür; erişim kaydı yazılmaz", async () => {
+    const { veri, erisimler } = await veriOku({
+      izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
+    });
+    expect(veri.kisiDuzeyiGosteriliyor).toBe(false);
+    expect(veri.donemler.flatMap((d) => d.kisiSeviyeleri)).toEqual([]);
+    expect(veri.donemler.flatMap((d) => d.ekipSeviyeleri)).not.toEqual([]);
+    expect(erisimler).toEqual([]);
+  });
+});
+
+describe("dönemler ve seviyeler", () => {
+  it("üç dönem kaynağı da hatasız, doğru dönem, ekip ve kaynakla görünür", async () => {
+    const { veri } = await veriOku();
+    expect(veri.donemler.map((d) => [d.donemId, d.baslik, d.kaynak])).toEqual([
+      [D2, "Başlangıç envanteri", "baseline_inventory"],
+      [D3, "Eski akran değerlendirmesi", "peer_import"],
+      [D1, "Sprint 2 · 360", "system"],
+    ]);
+    expect(veri.hatalar).toEqual([]);
+    const sistem = veri.donemler.find((d) => d.donemId === D1);
+    expect(sistem?.ekipSeviyeleri).toEqual([
+      {
+        ekip: "Kuzey",
+        katilimci: null,
+        yetkinlik: "İletişim",
+        seviye: "Yeterli",
+        sira: 2,
+      },
+    ]);
+    expect(sistem?.kisiSeviyeleri.map((s) => [s.katilimci, s.seviye])).toEqual([
+      ["Ali Kaya", "Güçlü"],
+      ["Buse Öztürk", "Yeterli"],
+    ]);
+  });
+
+  it("aynı kişinin iki dönemdeki ve farklı kaynaklardaki seviyesi ayrı görünür", async () => {
+    const { veri } = await veriOku();
+    const ali = veri.donemler.flatMap((d) =>
+      d.kisiSeviyeleri
+        .filter((s) => s.katilimci === "Ali Kaya")
+        .map((s) => [d.kaynak, s.seviye]),
+    );
+    expect(ali).toEqual([
+      ["baseline_inventory", "Gelişmeli"],
+      ["system", "Güçlü"],
+    ]);
+  });
+
+  it("onaylanmış ama yayımlanmamış dönemin sonucu ve ilişkileri görünmez", async () => {
+    const { veri } = await veriOku();
+    expect(veri.donemler.map((d) => d.donemId)).not.toContain(D4);
+    expect(JSON.stringify(veri)).not.toContain("Cem Şahin");
+  });
+
+  it("tamamlanma oranı gösterilmez", async () => {
+    const { veri } = await veriOku();
+    expect(JSON.stringify(veri)).not.toContain("0.75");
+  });
+
+  it("yayından sonra yeniden hesaplanan sonuç bir sonraki okumada yeni haliyle görünür", async () => {
+    let seviye = "Yeterli";
+    const b = bagimliliklar({
+      ham: () => ({
+        ...HAM,
+        sonuclar: [sonuc({ level_label: seviye })],
+      }),
+    });
+    const ilk = await degerlendirmeyiOku({ ...b.girdi, oturum: DIREKTOR });
+    seviye = "Güçlü";
+    const ikinci = await degerlendirmeyiOku({ ...b.girdi, oturum: DIREKTOR });
+    const seviyesi = (s: typeof ilk) =>
+      s.durum === 200 ? s.veri.donemler[0]?.ekipSeviyeleri[0]?.seviye : null;
+    expect(seviyesi(ilk)).toBe("Yeterli");
+    expect(seviyesi(ikinci)).toBe("Güçlü");
+  });
+});
+
+describe("doğrulama ve hata raporu", () => {
+  it("listede olmayan seviye, üç değer dışındaki kaynak ve eksik alan raporlanır; diğer kayıtlar gösterilir", async () => {
+    const { veri, loglar } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [
+          sonuc({}),
+          sonuc({ level_label: "Efsane" }),
+          sonuc({ period_source: "manual" }),
+          sonuc({ team_name: null }),
+          sonuc({ participant_id: ALI }),
+        ],
+      },
+    });
+    expect(veri.hatalar.map((h) => [h.gorunum, h.sira, h.alan, h.kod])).toEqual(
+      [
+        ["sonuc", 2, "level_label", "E04"],
+        ["sonuc", 3, "period_source", "E04"],
+        ["sonuc", 4, "team_name", "E01"],
+      ],
+    );
+    expect(veri.donemler[0]?.ekipSeviyeleri).toHaveLength(1);
+    expect(veri.donemler[0]?.kisiSeviyeleri).toHaveLength(1);
+    expect(loglar[0]).toMatchObject({
+      sonuc: "partial",
+      islenen: 5 + ILISKILER.length + SEVIYELER.length,
+      reddedilen: 3,
+    });
+  });
+
+  it("seviye listesindeki ve ilişkideki hatalı kayıt da raporlanır", () => {
+    const { hatalar } = satirlariDogrula({
+      sonuclar: [],
+      seviyeler: [{ period_id: D1, level_label: "", level_rank: 1 }],
+      iliskiler: [
+        {
+          period_id: D1,
+          period_source: "system",
+          rater_id: "x",
+          ratee_id: ALI,
+          rater_type: "self",
+        },
+      ],
+    });
+    expect(hatalar.map((h) => [h.gorunum, h.alan, h.kod])).toEqual([
+      ["seviye", "level_label", "E01"],
+      ["iliski", "rater_id", "E02"],
+    ]);
+  });
+
+  it("log'a kişisel değer değil yalnız yer ve kod yazılır", async () => {
+    const { loglar } = await veriOku({
+      ham: { ...HAM, sonuclar: [sonuc({ level_label: "Efsane" })] },
+    });
+    expect(loglar[0]?.hatalar).toEqual([
+      { gorunum: "sonuc", sira: 1, alan: "level_label", kod: "E04" },
+    ]);
+  });
+});
+
+describe("eşleşmeyen kişiler", () => {
+  it("ortak listede olmayan ya da pasif değerlendiren/değerlendirilen eşleşmeyen kayıtlara yazılır ve gösterilmez", async () => {
+    const { veri, eslesmeyenler } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [sonuc({}), sonuc({ participant_id: YABANCI })],
+        iliskiler: [
+          {
+            period_id: D1,
+            period_source: "system",
+            rater_id: PASIF,
+            ratee_id: ALI,
+            rater_type: "mentor",
+          },
+          {
+            period_id: D1,
+            period_source: "system",
+            rater_id: BUSE,
+            ratee_id: ALI,
+            rater_type: "teammate",
+          },
+        ],
+      },
+    });
+    expect(eslesmeyenler).toEqual([
+      {
+        kaynakKayitKimligi: `${D1}:${YABANCI}`,
+        alan: "participant_id",
+        neden: "Ortak kişi listesinde yok",
+      },
+      {
+        kaynakKayitKimligi: `${D1}:${PASIF}:${ALI}:mentor`,
+        alan: "rater_id",
+        neden: "Ortak kişi listesinde pasif",
+      },
+    ]);
+    expect(veri.eslesmeyenSayisi).toBe(2);
+    expect(veri.donemler[0]?.kisiSeviyeleri).toEqual([]);
+    expect(veri.iliskiler?.map((i) => i.degerlendiren)).toEqual([
+      "Buse Öztürk",
+    ]);
+  });
+
+  it("daha önce eşleşmeyen yazılıp bu okumada kişisi bulunan kayıt matched olur; bulunamayan açık kalır", async () => {
+    const iliski = `${D1}:${BUSE}:${ALI}:teammate`;
+    const { isaretlenenler, acikOkumaSayisi, loglar } = await veriOku({
+      ham: {
+        ...HAM,
+        sonuclar: [
+          sonuc({ participant_id: ALI }),
+          sonuc({ participant_id: YABANCI }),
+        ],
+        iliskiler: [
+          {
+            period_id: D1,
+            period_source: "system",
+            rater_id: BUSE,
+            ratee_id: ALI,
+            rater_type: "teammate",
+          },
+        ],
+      },
+      acikEslesmeyenler: [
+        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+        { kaynakKayitKimligi: `${D1}:${YABANCI}`, alan: "participant_id" },
+        { kaynakKayitKimligi: iliski, alan: "rater_id" },
+        // Bu okumada görünümde olmayan kayıt dokunulmadan kalır.
+        { kaynakKayitKimligi: `${D2}:${CEM}`, alan: "participant_id" },
+      ],
+    });
+    expect(acikOkumaSayisi()).toBe(1);
+    expect(isaretlenenler).toEqual([
+      { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+      { kaynakKayitKimligi: iliski, alan: "rater_id" },
+    ]);
+    expect(loglar[0]?.sonuc).toBe("partial"); // YABANCI hâlâ eşleşmiyor
+  });
+
+  it("açık eşleşmeyen kaydı olmayan okumada işaretleme yapılmaz", async () => {
+    const { isaretlenenler, loglar } = await veriOku();
+    expect(isaretlenenler).toEqual([]);
+    expect(loglar[0]?.sonuc).toBe("success");
+  });
+
+  it("eşleşen kayıt işaretlenemezse ekran durmaz, log kısmi olur", async () => {
+    const { sonuc, loglar } = await oku({
+      isaretlemeHatasi: true,
+      acikEslesmeyenler: [
+        { kaynakKayitKimligi: `${D1}:${ALI}`, alan: "participant_id" },
+      ],
+    });
+    expect(sonuc.durum).toBe(200);
+    expect(loglar[0]?.sonuc).toBe("partial");
+  });
+});
+
+describe("erişim kaydı ve aktarım log'u", () => {
+  it("gösterilen her kişi için bir erişim kaydı ve her okumada bir log satırı yazılır", async () => {
+    const { erisimler, loglar } = await veriOku();
+    expect(erisimler.map((e) => e.katilimciId).sort()).toEqual(
+      [ALI, BUSE].sort(),
+    );
+    expect(erisimler[0]).toMatchObject({
+      kullaniciId: "u-direktor",
+      ekran: "degerlendirme_360",
+      zaman: SIMDI,
+    });
+    expect(loglar).toEqual([
+      {
+        baslangic: SIMDI,
+        bitis: SIMDI,
+        sonuc: "success",
+        islenen: SONUCLAR.length + ILISKILER.length + SEVIYELER.length,
+        reddedilen: 0,
+        hatalar: [],
+      },
+    ]);
+  });
+
+  it("erişim kaydı yazılamazsa veri gösterilmez (503), log yine yazılır", async () => {
+    const { sonuc, loglar } = await oku({ erisimHatasi: true });
+    expect(sonuc).toEqual({ durum: 503 });
+    expect(loglar).toHaveLength(1);
+  });
+
+  it("görünüm okunamazsa 502 döner ve log'a başarısız yazılır", async () => {
+    const { sonuc, loglar } = await oku({ okumaHatasi: true });
+    expect(sonuc).toEqual({ durum: 502 });
+    expect(loglar).toEqual([
+      expect.objectContaining({ sonuc: "failed", islenen: 0 }),
+    ]);
+  });
+
+  it("log ya da eşleşmeyen kayıt yazılamaması ekranı durdurmaz", async () => {
+    const logsuz = await oku({ logHatasi: true });
+    expect(logsuz.sonuc.durum).toBe(200);
+    const eslesmeyen = await oku({
+      eslesmeyenHatasi: true,
+      ham: { ...HAM, sonuclar: [sonuc({ participant_id: YABANCI })] },
+    });
+    expect(eslesmeyen.sonuc.durum).toBe(200);
+    expect(eslesmeyen.loglar[0]?.sonuc).toBe("partial");
+  });
+});
