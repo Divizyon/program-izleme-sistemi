@@ -6,7 +6,13 @@ import { formatGun } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
 
 import { planOzetiErisimi } from "./erisim";
-import { listeAnahtari, ozetGorunumu, seciliListe } from "./gorunum";
+import {
+  listeAnahtari,
+  ozetAdresi,
+  ozetGorunumu,
+  seciliListe,
+} from "./gorunum";
+import { TarihSecici } from "./TarihSecici";
 import { planOzetiVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
@@ -27,7 +33,14 @@ function clickupKartAdresi(kartId: string): string {
  * açık. Bir sayıya tıklanınca o sayının kartları listelenir. Kural
  * lib/plan-gerceklesme.ts'te. Rol sunucuda kontrol edilir.
  */
-export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
+export async function PlanOzetiEkrani({
+  liste,
+  tarih,
+}: {
+  liste: Parametre;
+  /** Değerlendirme tarihi (?tarih=YYYY-MM-DD, T-40.2); yoksa bugün. */
+  tarih?: Parametre;
+}) {
   const erisim = planOzetiErisimi(await oturumuOku());
   if (erisim !== 200) {
     return (
@@ -41,13 +54,15 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
     );
   }
 
-  const veri = await planOzetiVerisiniOku();
+  const veri = await planOzetiVerisiniOku(tarih);
+  const gecmisMi = veri.durum === "tamam" && veri.secilenGun !== veri.bugun;
   const gorunum = ozetGorunumu(
     veri.durum === "hata"
       ? veri
       : {
           durum: "tamam",
           bugun: veri.bugun,
+          secilenGun: veri.secilenGun,
           programVar: veri.program !== null,
           aktifSprintler: veri.aktifSprintler,
           etiketler: veri.etiketler,
@@ -55,6 +70,10 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
         },
   );
   const secili = seciliListe(gorunum, liste);
+  const sayiAdi = (tur: (typeof SAYI_TURLERI)[number]) =>
+    tur === "planlanan" && gecmisMi
+      ? "Seçilen güne kadar planlanan"
+      : SAYI_ADLARI[tur];
   const projeAdi = (ekip: string | null) =>
     ekip === null
       ? "Ekibi eşleşmemiş"
@@ -73,11 +92,17 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
         </p>
         {veri.durum === "tamam" && (
           <p className="text-body-sm text-muted-foreground">
-            {veri.program ? `${veri.program.ad} · ` : ""}Bugün:{" "}
-            {formatGun(veri.bugun)}
+            {veri.program ? `${veri.program.ad} · ` : ""}
+            {gecmisMi
+              ? `Seçilen gün: ${formatGun(veri.secilenGun)} (Bugün: ${formatGun(veri.bugun)})`
+              : `Bugün: ${formatGun(veri.bugun)}`}
           </p>
         )}
       </header>
+
+      {veri.durum === "tamam" && (
+        <TarihSecici secilenGun={veri.secilenGun} bugun={veri.bugun} />
+      )}
 
       {gorunum.tur === "mesaj" ? (
         <Kutu>
@@ -99,7 +124,7 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
                 </th>
                 {SAYI_TURLERI.map((tur) => (
                   <th key={tur} scope="col" className="px-3 py-2 text-right">
-                    {SAYI_ADLARI[tur]}
+                    {sayiAdi(tur)}
                   </th>
                 ))}
               </tr>
@@ -132,7 +157,11 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
                     </th>
                     <td className="px-3 py-2">
                       <Link
-                        href={`/program/plan?sprint=${s.sprint.id}`}
+                        href={
+                          veri.durum === "tamam" && gecmisMi
+                            ? `/program/plan?sprint=${s.sprint.id}&tarih=${veri.secilenGun}`
+                            : `/program/plan?sprint=${s.sprint.id}`
+                        }
                         className={BAGLANTI_SINIFI}
                       >
                         {s.sprint.ad}
@@ -145,8 +174,20 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
                         className="px-3 py-2 text-right tabular-nums"
                       >
                         <Link
-                          href={`?liste=${encodeURIComponent(listeAnahtari(s.sprint.id, p.ekip, tur))}#kart-listesi`}
-                          aria-label={`${projeAdi(p.ekip)} · ${s.sprint.ad} · ${SAYI_ADLARI[tur]}: ${p.kartlar[tur].length} epic`}
+                          href={
+                            veri.durum === "tamam"
+                              ? ozetAdresi({
+                                  secilenGun: veri.secilenGun,
+                                  bugun: veri.bugun,
+                                  liste: listeAnahtari(
+                                    s.sprint.id,
+                                    p.ekip,
+                                    tur,
+                                  ),
+                                })
+                              : `?liste=${encodeURIComponent(listeAnahtari(s.sprint.id, p.ekip, tur))}#kart-listesi`
+                          }
+                          aria-label={`${projeAdi(p.ekip)} · ${s.sprint.ad} · ${sayiAdi(tur)}: ${p.kartlar[tur].length} epic`}
                           className={BAGLANTI_SINIFI}
                         >
                           {p.kartlar[tur].length}
@@ -159,9 +200,10 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
             </tbody>
           </table>
           <p className="text-body-sm text-muted-foreground">
-            Tamamlanan + Açık = Bugüne kadar planlanan. Teslim tarihi bugünden
-            sonra olan epic, erken kapansa da bugüne kadar planlananlara girmez.
-            Sayıya tıklayınca epic&apos;ler listelenir.
+            Tamamlanan + Açık = {sayiAdi("planlanan")}. Teslim tarihi{" "}
+            {gecmisMi ? "seçilen günden" : "bugünden"} sonra olan epic, erken
+            kapansa da planlananlara girmez. Sayıya tıklayınca epic&apos;ler
+            listelenir.
           </p>
         </Kutu>
       )}
@@ -180,8 +222,8 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
           className="flex flex-col gap-3 rounded-md border border-border bg-card p-6"
         >
           <h2 className="text-heading-sm">
-            {projeAdi(secili.ekip)} · {secili.sprint.ad} ·{" "}
-            {SAYI_ADLARI[secili.tur]} ({secili.kartlar.length})
+            {projeAdi(secili.ekip)} · {secili.sprint.ad} · {sayiAdi(secili.tur)}{" "}
+            ({secili.kartlar.length})
           </h2>
           {secili.kartlar.length === 0 ? (
             <p className="text-body-md text-muted-foreground">
@@ -208,7 +250,14 @@ export async function PlanOzetiEkrani({ liste }: { liste: Parametre }) {
             </ul>
           )}
           <Link
-            href={EKRANLAR.plan_ozeti.adres}
+            href={
+              veri.durum === "tamam"
+                ? ozetAdresi({
+                    secilenGun: veri.secilenGun,
+                    bugun: veri.bugun,
+                  })
+                : EKRANLAR.plan_ozeti.adres
+            }
             className={`text-body-sm ${BAGLANTI_SINIFI}`}
           >
             Listeyi kapat

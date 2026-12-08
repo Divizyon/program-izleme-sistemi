@@ -16,6 +16,8 @@ import {
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import type { EpicGuncelDurumu } from "@/lib/teslim-etiketi";
 
+import { degerlendirmeGunuOku } from "./gorunum";
+
 // Sprint plan / gerçekleşme özetinin verisi (T-40.1). Hepsi kullanıcının
 // oturumuyla, RLS altında okunur; service_role kullanılmaz:
 //   - program, sprintler ve proje (ekip) adları: ortak.iterations,
@@ -36,8 +38,10 @@ export type PlanOzetiVerisi =
   | {
       durum: "tamam";
       bugun: Gun;
+      /** Değerlendirme günü (T-40.2); varsayılan bugün. */
+      secilenGun: Gun;
       program: Program | null;
-      /** Bugünü kapsayan sprintler (başlangıca göre) ve plan kayıtları. */
+      /** Seçilen günü kapsayan sprintler (başlangıca göre) ve plan kayıtları. */
       aktifSprintler: AktifSprintPlani[];
       /** Ekip anahtarı (app_id) → proje adı. */
       ekipAdlari: Map<string, string>;
@@ -58,8 +62,11 @@ function kayittakiKimlikler(plan: PlanOkumaSonucu): string[] {
   }
 }
 
-export async function planOzetiVerisiniOku(): Promise<PlanOzetiVerisi> {
+export async function planOzetiVerisiniOku(
+  tarihParametresi?: string | string[],
+): Promise<PlanOzetiVerisi> {
   const bugun = istanbulGunu(new Date());
+  const secilenGun = degerlendirmeGunuOku(tarihParametresi, bugun);
   const supabase = await sunucuIstemcisi();
   const ortak = supabase.schema("ortak");
 
@@ -79,7 +86,7 @@ export async function planOzetiVerisiniOku(): Promise<PlanOzetiVerisi> {
       baslangic: i.starts_on,
       bitis: i.ends_on,
     })),
-    bugun,
+    secilenGun,
   );
   const aktifler = program
     ? programinSprintleri(
@@ -91,7 +98,7 @@ export async function planOzetiVerisiniOku(): Promise<PlanOzetiVerisi> {
           bitis: s.ends_on,
         })),
         program.id,
-      ).filter((s) => s.baslangic <= bugun && bugun <= s.bitis)
+      ).filter((s) => s.baslangic <= secilenGun && secilenGun <= s.bitis)
     : [];
 
   const aktifSprintler = await Promise.all(
@@ -108,6 +115,7 @@ export async function planOzetiVerisiniOku(): Promise<PlanOzetiVerisi> {
   return {
     durum: "tamam",
     bugun,
+    secilenGun,
     program,
     aktifSprintler,
     ekipAdlari: new Map(

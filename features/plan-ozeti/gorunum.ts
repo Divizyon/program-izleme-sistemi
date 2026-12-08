@@ -12,19 +12,70 @@ import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import type { PlanOkumaSonucu } from "@/lib/sprint-baslangic-plani-oku";
 import type { EpicGuncelDurumu } from "@/lib/teslim-etiketi";
 
-// Plan / gerçekleşme özetinin ne göstereceği (T-40.1). Saf; ekran bu sonuca
-// göre çizer. Her aktif sprint için proje (ekip) başına bir satır; planı
+// Plan / gerçekleşme özetinin ne göstereceği (T-40.1 · T-40.2). Saf; ekran bu
+// sonuca göre çizer. Her aktif sprint için proje (ekip) başına bir satır; planı
 // olmayan sprint satırında mesaj. Bir sayıya tıklanınca adres
-// ?liste=<sprint>:<ekip>:<sayı> olur ve o sayının kartları listelenir.
+// ?liste=<sprint>:<ekip>:<sayı> olur ve o sayının kartları listelenir. Geçmiş
+// bir gün seçildiğinde (?tarih=YYYY-MM-DD) sayılar o gün itibarıyla hesaplanır.
 
 export const MESAJLAR = {
   hata: "Plan verisi okunamadı. Sayfayı yenileyip tekrar deneyin.",
   programYok: "Bugün süren bir program yok.",
+  secilenGundeProgramYok: "Seçilen günde süren bir program yok.",
   aktifSprintYok: "Bugünü kapsayan sprint yok.",
+  secilenGundeSprintYok: "Seçilen günü kapsayan sprint yok.",
   tabloYok: "Başlangıç planı kaydı henüz kurulmadı.",
   planOkunamadi: "Başlangıç planı okunamadı.",
   epicYok: "Plandaki kartların hiçbirinde epic etiketi yok.",
 } as const;
+
+const GUN_BICIMI = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function gecerliTakvimGunuMu(deger: string): boolean {
+  const eslesme = GUN_BICIMI.exec(deger);
+  if (!eslesme) return false;
+  const [, yil, ay, gun] = eslesme.map(Number);
+  const tarih = new Date(Date.UTC(yil, ay - 1, gun));
+  return (
+    tarih.getUTCFullYear() === yil &&
+    tarih.getUTCMonth() === ay - 1 &&
+    tarih.getUTCDate() === gun
+  );
+}
+
+/**
+ * Adresteki ?tarih= parametresinden değerlendirme gününü okur (T-40.2).
+ * Geçerli bir takvim günü ve bugünden büyük değilse onu döner; eksik, geçersiz
+ * ya da gelecek bir günse bugüne döner.
+ */
+export function degerlendirmeGunuOku(
+  parametre: string | string[] | undefined,
+  bugun: Gun,
+): Gun {
+  const deger = Array.isArray(parametre) ? parametre[0] : parametre;
+  if (!deger || !gecerliTakvimGunuMu(deger)) return bugun;
+  return deger <= bugun ? deger : bugun;
+}
+
+/**
+ * /program/ozet için sorgu adresi: geçmiş gün seçiliyse ?tarih= korunur.
+ */
+export function ozetAdresi(secenekler: {
+  secilenGun: Gun;
+  bugun: Gun;
+  liste?: string;
+}): string {
+  const sorgu = new URLSearchParams();
+  if (secenekler.secilenGun !== secenekler.bugun) {
+    sorgu.set("tarih", secenekler.secilenGun);
+  }
+  if (secenekler.liste) {
+    sorgu.set("liste", secenekler.liste);
+  }
+  const metin = sorgu.toString();
+  const taban = metin === "" ? "/program/ozet" : `/program/ozet?${metin}`;
+  return secenekler.liste ? `${taban}#kart-listesi` : taban;
+}
 
 /** Ekibi eşleşmemiş kartların adresteki anahtarı. */
 export const EKIPSIZ = "-";
@@ -39,6 +90,8 @@ export type OzetGorunumu =
 export interface OzetGirdisi {
   durum: "hata" | "tamam";
   bugun?: Gun;
+  /** Değerlendirme günü (T-40.2); verilmezse bugun kullanılır. */
+  secilenGun?: Gun;
   programVar?: boolean;
   aktifSprintler?: readonly { sprint: Sprint; plan: PlanOkumaSonucu }[];
   etiketler?: ReadonlyMap<string, readonly string[]>;
@@ -76,17 +129,31 @@ function sprintOzeti(
     projeler: projeyeGorePlanGerceklesmesi(
       suzulmus,
       girdi.guncelDurumlar ?? new Map(),
-      girdi.bugun ?? "",
+      girdi.secilenGun ?? girdi.bugun ?? "",
     ),
   };
 }
 
 export function ozetGorunumu(girdi: OzetGirdisi): OzetGorunumu {
   if (girdi.durum === "hata") return { tur: "mesaj", metin: MESAJLAR.hata };
-  if (!girdi.programVar) return { tur: "mesaj", metin: MESAJLAR.programYok };
+  const gecmisMi =
+    girdi.secilenGun !== undefined &&
+    girdi.bugun !== undefined &&
+    girdi.secilenGun !== girdi.bugun;
+  if (!girdi.programVar) {
+    return {
+      tur: "mesaj",
+      metin: gecmisMi ? MESAJLAR.secilenGundeProgramYok : MESAJLAR.programYok,
+    };
+  }
   const aktifler = girdi.aktifSprintler ?? [];
   if (aktifler.length === 0) {
-    return { tur: "mesaj", metin: MESAJLAR.aktifSprintYok };
+    return {
+      tur: "mesaj",
+      metin: gecmisMi
+        ? MESAJLAR.secilenGundeSprintYok
+        : MESAJLAR.aktifSprintYok,
+    };
   }
   return {
     tur: "ozet",
