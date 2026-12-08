@@ -7,16 +7,16 @@
 //
 // Özet:
 //   Epic listesi sprint başlangıç planından gelir (T-41.1); her epic'in ilk
-//   teslim tarihi hedef gündür. Her epic için hedef gün, o gündeki statü ve
-//   kapanış tarihi gösterilir.
+//   teslim tarihi hedef gündür. Her epic için hedef gün ve kapanış tarihi
+//   gösterilir. Veri izleme.tasks'tan okunur; görev geçmişi okunmaz.
 //   Şu an açık epic (yeniden açılan da):
 //     hedef bugün → "Bugün teslim edilecek"
 //     hedef geçmiş → "Gecikmiş (N gün)"  (gecikme kuralı, T-47.0)
 //     hedef ileride → "Açık"
-//   Şu an kapalı epic:
-//     hedef bugün ya da ileride → "Zamanında" (hedeften önce kapanmış)
-//     hedef geçmiş → hedef gündeki statüye bakılır: kapalıysa "Zamanında",
-//     açıksa "Geç". O günün statüsü bulunamazsa "Doğrulanamadı".
+//   Şu an kapalı epic (kapanış günü = clickup_closed_at'in Türkiye günü):
+//     kapanış günü ≤ hedef gün → "Zamanında"
+//     kapanış günü > hedef gün → "Geç"
+//     kapanış tarihi boş → "Doğrulanamadı"
 //   Günler Türkiye saatine (Europe/Istanbul) göre.
 
 import { gecikme, type TarihGirdisi } from "./gecikme";
@@ -75,37 +75,8 @@ export function teslimEtiketiMetni(etiket: TeslimEtiketi): string {
 export interface EpicGuncelDurumu {
   /** ClickUp durumu (status_name); büyük/küçük harf fark etmez. */
   durum: string;
-  /** Kapanış anı (clickup_closed_at); kapanmamışsa null. */
+  /** Kapanış anı (clickup_closed_at); yoksa null. */
   kapanisZamani: string | null;
-}
-
-/** Bir senkron çalışmasındaki statü (izleme.task_snapshots satırı). */
-export interface StatuKaydi {
-  /** snapshot_at */
-  zaman: TarihGirdisi;
-  /** status_name */
-  durum: string | null;
-}
-
-/**
- * Hedef gündeki statü: o günün (Türkiye saati) son senkron kaydındaki durum.
- * O gün kayıt yoksa ya da durum boşsa null; bu durumda etiket "Doğrulanamadı".
- */
-export function hedefGunuStatusu(
-  kayitlar: readonly StatuKaydi[],
-  hedefGun: string,
-): string | null {
-  let sonZaman = -Infinity;
-  let sonDurum: string | null = null;
-  for (const kayit of kayitlar) {
-    if (yerelGun(kayit.zaman) !== hedefGun) continue;
-    const zaman = new Date(kayit.zaman).getTime();
-    if (zaman >= sonZaman) {
-      sonZaman = zaman;
-      sonDurum = kayit.durum;
-    }
-  }
-  return sonDurum;
 }
 
 export interface TeslimEtiketiGirdisi {
@@ -113,8 +84,6 @@ export interface TeslimEtiketiGirdisi {
   hedefGun: string | null;
   /** Epic'in bugünkü hali; epic artık bulunamıyorsa null. */
   guncel: EpicGuncelDurumu | null;
-  /** Hedef gündeki statü (hedefGunuStatusu); bulunamadıysa null. */
-  hedefGunuDurumu: string | null;
 }
 
 /** Epic'in teslim etiketi. `simdi` testlerde sabit bir an vermek içindir. */
@@ -126,23 +95,18 @@ export function teslimEtiketi(
   // Hedef ya da bugünkü durum yoksa karşılaştırma yapılamaz.
   if (hedefGun === null || guncel === null) return { tur: "dogrulanamadi" };
 
-  const bugun = yerelGun(simdi);
-
   if (!tamamlandiMi(guncel.durum)) {
     // Açık (yeniden açılan epic de açıktır).
-    if (hedefGun === bugun) return { tur: "bugun" };
+    if (hedefGun === yerelGun(simdi)) return { tur: "bugun" };
     const sonuc = gecikme({ durum: guncel.durum, hedefTarih: hedefGun }, simdi);
     return sonuc.durum === "gecikmis"
       ? { tur: "gecikmis", gun: sonuc.gun }
       : { tur: "acik" };
   }
 
-  // Kapalı ve hedef henüz geçmemiş: hedeften önce kapanmış.
-  if (hedefGun >= bugun) return { tur: "zamaninda" };
-
-  // Kapalı ve hedef geçmiş: hedef gündeki statüye bakılır.
-  if (girdi.hedefGunuDurumu === null) return { tur: "dogrulanamadi" };
-  return tamamlandiMi(girdi.hedefGunuDurumu)
+  // Kapalı: kapanış günü hedef günle karşılaştırılır.
+  if (guncel.kapanisZamani === null) return { tur: "dogrulanamadi" };
+  return yerelGun(guncel.kapanisZamani) <= hedefGun
     ? { tur: "zamaninda" }
     : { tur: "gec" };
 }
@@ -153,8 +117,6 @@ export interface TeslimSatiri {
   ekip: string | null;
   /** İlk hedef tarih ("YYYY-AA-GG"); yoksa null. */
   hedefGun: string | null;
-  /** Hedef gündeki statü; hedef gelmediyse ya da bulunamadıysa null. */
-  hedefGunuDurumu: string | null;
   /** Kapanış anı; epic açıksa null. */
   kapanisZamani: string | null;
   etiket: TeslimEtiketi;
@@ -165,8 +127,6 @@ export interface TeslimListesiGirdisi {
   plan: SprintBaslangicPlani;
   /** Epic kimliğine göre bugünkü hal. */
   guncelDurumlar: ReadonlyMap<string, EpicGuncelDurumu>;
-  /** Epic kimliğine göre senkron kayıtları. */
-  statuKayitlari: ReadonlyMap<string, readonly StatuKaydi[]>;
 }
 
 /**
@@ -177,22 +137,16 @@ export function teslimListesi(
   girdi: TeslimListesiGirdisi,
   simdi: TarihGirdisi = new Date(),
 ): TeslimSatiri[] {
-  const bugun = yerelGun(simdi);
   return girdi.plan.epicler.map((epic: PlanEpigi): TeslimSatiri => {
     const guncel = girdi.guncelDurumlar.get(epic.id) ?? null;
     const hedefGun = epic.ilkTeslimTarihi;
-    const hedefGunuDurumu =
-      hedefGun !== null && hedefGun < bugun
-        ? hedefGunuStatusu(girdi.statuKayitlari.get(epic.id) ?? [], hedefGun)
-        : null;
-    const etiket = teslimEtiketi({ hedefGun, guncel, hedefGunuDurumu }, simdi);
+    const etiket = teslimEtiketi({ hedefGun, guncel }, simdi);
     const kapali = guncel !== null && tamamlandiMi(guncel.durum);
     return {
       id: epic.id,
       ad: epic.ad,
       ekip: epic.ekip,
       hedefGun,
-      hedefGunuDurumu,
       kapanisZamani: kapali ? guncel.kapanisZamani : null,
       etiket,
       metin: teslimEtiketiMetni(etiket),

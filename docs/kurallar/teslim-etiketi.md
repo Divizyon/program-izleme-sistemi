@@ -9,50 +9,48 @@
 
 ## Kural
 
-Liste, sprint başlangıç planındaki epic'lerden oluşur. Her epic için **ilk hedef tarih** (plandaki ilk teslim tarihi), **o tarihteki statü** ve **kapanış tarihi** gösterilir. Günler Türkiye saatine göre.
+Liste, sprint başlangıç planındaki epic'lerden oluşur. Her epic için **ilk hedef tarih** (plandaki ilk teslim tarihi) ve **kapanış tarihi** gösterilir. Günler Türkiye saatine göre. Veri `izleme.tasks`'tan okunur; görev geçmişi (`izleme.task_snapshots`) okunmaz (PO kararı, 6 Aralık: geçmiş saklanır, ekran okumaz).
 
-| Epic şu an                          | Hedef gün           | Hedef gündeki statü | Etiket                  |
-| ----------------------------------- | ------------------- | ------------------- | ----------------------- |
-| Açık (yeniden açılan dahil)         | Bugün               | —                   | `Bugün teslim edilecek` |
-| Açık                                | Geçmiş              | —                   | `Gecikmiş (N gün)`      |
-| Açık                                | İleride             | —                   | `Açık`                  |
-| Kapalı                              | Bugün ya da ileride | —                   | `Zamanında`             |
-| Kapalı                              | Geçmiş              | Kapalı              | `Zamanında`             |
-| Kapalı                              | Geçmiş              | Açık                | `Geç`                   |
-| Kapalı                              | Geçmiş              | Bulunamadı          | `Doğrulanamadı`         |
-| Hedef tarihi yok / epic bulunamıyor | —                   | —                   | `Doğrulanamadı`         |
+| Epic şu an                          | Karşılaştırma            | Etiket                  |
+| ----------------------------------- | ------------------------ | ----------------------- |
+| Açık (yeniden açılan dahil)         | Hedef gün bugün          | `Bugün teslim edilecek` |
+| Açık                                | Hedef gün geçmiş         | `Gecikmiş (N gün)`      |
+| Açık                                | Hedef gün ileride        | `Açık`                  |
+| Kapalı                              | Kapanış günü ≤ hedef gün | `Zamanında`             |
+| Kapalı                              | Kapanış günü > hedef gün | `Geç`                   |
+| Kapalı                              | Kapanış tarihi boş       | `Doğrulanamadı`         |
+| Hedef tarihi yok / epic bulunamıyor | —                        | `Doğrulanamadı`         |
 
 1. **Kapalı:** ClickUp durumu `CLOSED` (T-53.0). Diğer bütün durumlar, engelli (`BLOCKED`) dahil, açıktır.
-2. **Yeniden açılan epic açık görünür:** hedef gününde kapalı olsa bile bugün açıksa açık etiketlerinden birini alır, kapanış tarihi gösterilmez.
-3. **Gecikme günü** ortak gecikme kuralından gelir: bugün − hedef gün (takvim günü).
-4. **Hedef gündeki statü:** hedef gününün (Türkiye saati) son senkron kaydındaki durum. O gün kayıt yoksa statü bulunamamıştır ve hedefi geçmiş kapalı epic `Doğrulanamadı` olur. Hedefi geçmemiş epic için bu bilgiye gerek yoktur.
+2. **Kapanış günü:** `izleme.tasks.clickup_closed_at`'in Türkiye saatine göre günü. Hedef günün 23:59'una kadar kapanan epic zamanındadır.
+3. **Yeniden açılan epic açık görünür:** önceden kapanmış olsa da bugün açıksa açık etiketlerinden birini alır, kapanış tarihi gösterilmez.
+4. **Gecikme günü** ortak gecikme kuralından gelir: bugün − hedef gün (takvim günü).
 5. Renkler `DESIGN.md`'deki "Teslim karşılaştırması (US-42)" satırında: `Zamanında` success, `Geç` warning, açık olanlar info.
 
 ## Veri kaynağı
 
-| Alan                | Kaynak                                                                    |
-| ------------------- | ------------------------------------------------------------------------- |
-| Epic, ad, ekip      | Sprint başlangıç planı (T-41.1, önerilen `izleme.sprint_start_plans`)     |
-| İlk hedef tarih     | Plandaki ilk teslim tarihi (değişmez)                                     |
-| Bugünkü durum       | `izleme.tasks.status_name`                                                |
-| Kapanış tarihi      | `izleme.tasks.clickup_closed_at`                                          |
-| Hedef gündeki statü | `izleme.task_snapshots` (`clickup_task_id`, `snapshot_at`, `status_name`) |
+| Alan            | Kaynak                                                                |
+| --------------- | --------------------------------------------------------------------- |
+| Epic, ad, ekip  | Sprint başlangıç planı (T-41.1, önerilen `izleme.sprint_start_plans`) |
+| İlk hedef tarih | Plandaki ilk teslim tarihi (değişmez)                                 |
+| Bugünkü durum   | `izleme.tasks.status_name`                                            |
+| Kapanış tarihi  | `izleme.tasks.clickup_closed_at`                                      |
 
 ## Örnek (testlerde var)
 
 Bugün 10 Aralık 2026.
 
-| Epic | Hedef     | Hedef gündeki statü | Bugün  | Etiket                  |
-| ---- | --------- | ------------------- | ------ | ----------------------- |
-| E-1  | 3 Aralık  | closed              | CLOSED | `Zamanında`             |
-| E-2  | 3 Aralık  | in progress         | CLOSED | `Geç`                   |
-| E-3  | 10 Aralık | —                   | açık   | `Bugün teslim edilecek` |
-| E-4  | 7 Aralık  | —                   | açık   | `Gecikmiş (3 gün)`      |
-| E-5  | 4 Aralık  | kayıt yok           | CLOSED | `Doğrulanamadı`         |
+| Epic | Hedef     | Bugün  | Kapanış  | Etiket                  |
+| ---- | --------- | ------ | -------- | ----------------------- |
+| E-1  | 3 Aralık  | CLOSED | 2 Aralık | `Zamanında`             |
+| E-2  | 3 Aralık  | CLOSED | 5 Aralık | `Geç`                   |
+| E-3  | 10 Aralık | açık   | —        | `Bugün teslim edilecek` |
+| E-4  | 7 Aralık  | açık   | —        | `Gecikmiş (3 gün)`      |
+| E-5  | 4 Aralık  | CLOSED | boş      | `Doğrulanamadı`         |
 
 ## Açık noktalar (varsayımlar)
 
 1. **Ekran:** Bu PR kuralı, testleri ve listeyi (`teslimListesi()`) ekler. Plan kaydının tablosu divizyon-veri'de kurulunca ekran bu listeyi okur.
 2. **Hedef tarihi olmayan epic:** karşılaştırılacak tarih olmadığı için `Doğrulanamadı`.
-3. **Epic tanımı:** plandan gelir; PO kararıyla yalnızca ClickUp'ta tipi Epic olan kartlar olacak, değişiklik yalnızca `epicMi()`'de.
-4. **Hedef gündeki statü** için o günün son senkron kaydı kullanılır; senkron o gün hiç çalışmadıysa statü bulunamaz.
+3. **Epic tanımı:** liste plandan gelir; epic tanımı PO kararını bekliyor. Tanım tek yerde, `epicMi()`'de (T-41.1); değişirse bu kural değişmez.
+4. **"O tarihteki statü" sütunu:** kart bu sütunu istiyor ama geçmiş veri gerektiriyor; PO'ya ayrıca soruluyor. Cevap gelene kadar sütun yok.
