@@ -1,9 +1,20 @@
 import {
+  formatDegisim,
+  haftalikDegisim,
+  karsilastirilanHaftalar,
+  YON_IKONLARI,
+  type DegisimSonucu,
+  type HaftaAraligi,
+} from "@/lib/degisim";
+import {
   ekipEtkinlikDevami,
   formatOran,
   type EtkinlikDevamGirdisi,
+  type EtkinlikKatilimcisi,
   type Gun,
 } from "@/lib/devam";
+import { durumlariHesapla, type DurumluSatir } from "@/lib/esik-yeniden-hesap";
+import type { KritikEsik } from "@/lib/kritik-esik";
 
 // Ekip özet tablosu · T-20.1 (US-20)
 //
@@ -17,6 +28,10 @@ import {
 //   (lib/devam.ts · ekipEtkinlikDevami, T-20.0) bulunur; burada yeniden
 //   yazılmaz. Her katılımcı programa başladığı günden sonraki etkinliklerle
 //   girer; sonradan başlayanın önceki etkinlikleri ortalamayı düşürmez.
+//
+//   Haftalık değişim (T-31.1): son biten haftanın ekip ortalaması − ondan
+//   önceki haftanınki, puan olarak (lib/degisim.ts, T-31.0). Haftanın oranı o
+//   haftanın etkinlikleriyle aynı ekip hesabından bulunur.
 //
 // Ekran toplu veridir (docs/kurallar/rol-ve-ekran-yetkileri.md): satırlarda
 // katılımcı adı, kimliği ya da kişi bazlı sayı yoktur. Katılımcılar yalnızca
@@ -54,21 +69,44 @@ export interface EkipOzetiSatiri {
   oran: number | null;
   /** Ekranda: "%80,0" ya da "—". */
   oranMetni: string;
+  /** Son biten hafta − önceki hafta; oranlardan biri yoksa null. */
+  degisim: DegisimSonucu | null;
+  /** Ekranda: "−6 puan, düşüş" ya da "—". */
+  degisimMetni: string;
+  /** "▲", "▼", "■"; değişim yoksa null. */
+  degisimIkonu: string | null;
+}
+
+/** Ekibin verilen haftadaki ortalaması (o haftanın etkinlikleriyle). */
+function haftaOrani(
+  uyeler: readonly EtkinlikKatilimcisi[],
+  devam: EtkinlikDevamGirdisi,
+  hafta: HaftaAraligi,
+): number | null {
+  return ekipEtkinlikDevami(uyeler, {
+    ...devam,
+    etkinlikler: devam.etkinlikler.filter(
+      (e) => hafta.baslangic <= e.gun && e.gun <= hafta.bitis,
+    ),
+  }).oran;
 }
 
 const siralama = new Intl.Collator("tr", { sensitivity: "base" });
 
 /** Tablonun satırları; ekip adına göre (Türkçe alfabe) sıralı, her ekip bir kez. */
 export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
+  const haftalar = karsilastirilanHaftalar(girdi.devam.bugun);
   const tekil = new Map<string, OzetEkibi>();
   for (const ekip of girdi.ekipler) tekil.set(ekip.id, ekip);
 
   return [...tekil.values()]
     .map((ekip) => {
       // Aktif/pasif ayrımı yok: her katılımcı aktif sayılır.
-      const sonuc = ekipEtkinlikDevami(
-        ekip.katilimcilar.map((k) => ({ ...k, aktif: true })),
-        girdi.devam,
+      const uyeler = ekip.katilimcilar.map((k) => ({ ...k, aktif: true }));
+      const sonuc = ekipEtkinlikDevami(uyeler, girdi.devam);
+      const degisim = haftalikDegisim(
+        haftaOrani(uyeler, girdi.devam, haftalar.mevcut),
+        haftaOrani(uyeler, girdi.devam, haftalar.onceki),
       );
       const mentorler = [...new Set(ekip.mentorler)].sort(siralama.compare);
       return {
@@ -78,7 +116,26 @@ export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
         katilimciSayisi: sonuc.aktifUyeSayisi,
         oran: sonuc.oran,
         oranMetni: formatOran(sonuc.oran),
+        degisim,
+        degisimMetni: formatDegisim(degisim),
+        degisimIkonu: degisim ? YON_IKONLARI[degisim.yon] : null,
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
+}
+
+/** Tablonun satırı ve T-26.0'a göre durumu (Kritik / Sınırda / Normal ya da yok). */
+export type DurumluEkipOzetiSatiri = DurumluSatir<EkipOzetiSatiri>;
+
+/**
+ * Ekip özet satırlarına durum etiketi atar (T-26.1 · US-26). Her ekibe tek
+ * etiket; sınıflandırma ortak durum kuralından (T-26.0), eşik değişince
+ * yeniden hesap T-25.2'den gelir. Durum saklanmaz, her çizimde eşikle
+ * yeniden hesaplanır; oranı olmayan ekipte (—) etiket yoktur.
+ */
+export function durumluEkipOzeti(
+  girdi: EkipOzetiGirdisi,
+  esik: KritikEsik,
+): DurumluEkipOzetiSatiri[] {
+  return durumlariHesapla(ekipOzeti(girdi), esik);
 }

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDegisim, haftalikDegisim } from "./degisim";
+import {
+  formatDegisim,
+  haftalikDegisim,
+  karsilastirilanHaftalar,
+} from "./degisim";
 
 describe("haftalikDegisim", () => {
   it("%80'den %74'e inen ekipte 6 puan düşüş verir", () => {
@@ -55,5 +59,27 @@ describe("formatDegisim", () => {
 
   it("ilk haftada '—' yazar", () => {
     expect(formatDegisim(haftalikDegisim(74, null))).toBe("—");
+  });
+});
+
+describe("karşılaştırılan haftalar (Tech Lead kararı, 8 Aralık)", () => {
+  it("son biten hafta ve ondan önceki hafta; devam eden hafta girmez", () => {
+    expect(karsilastirilanHaftalar("2026-12-16")).toEqual({
+      mevcut: { baslangic: "2026-12-07", bitis: "2026-12-13" },
+      onceki: { baslangic: "2026-11-30", bitis: "2026-12-06" },
+    });
+  });
+
+  it("Pazartesi ve Pazar aynı haftanın sonucunu verir", () => {
+    expect(karsilastirilanHaftalar("2026-12-14")).toEqual(
+      karsilastirilanHaftalar("2026-12-20"),
+    );
+  });
+
+  it("ay ve yıl geçişi", () => {
+    expect(karsilastirilanHaftalar("2027-01-06").mevcut).toEqual({
+      baslangic: "2026-12-28",
+      bitis: "2027-01-03",
+    });
   });
 });
