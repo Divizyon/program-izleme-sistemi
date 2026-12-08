@@ -98,3 +98,33 @@ describe("bekleyenIsler", () => {
     expect(bekleyenIsler(veri, 1, "yok")).toBeNull();
   });
 });
+
+describe("bekleyenIsler · seçili sprint (T-60.1, AC-60.3)", () => {
+  const eski = {
+    id: 9,
+    programId: 1,
+    ad: "Sprint 4",
+    baslangic: "2026-11-17",
+    bitis: "2026-11-30",
+  };
+  const temel = girdi([
+    kart("aktif", "open", null),
+    kart("eski", "open", null, { sprintId: 9 }),
+  ]);
+  const veri = { ...temel, sprintler: [...temel.sprintler, eski] };
+
+  it("seçilen sprintin kartlarını gösterir", () => {
+    const sonuc = bekleyenIsler(veri, 1, "izleme", {
+      tur: "sprint",
+      sprint: eski,
+    });
+    expect(sonuc?.sprintAdi).toBe("Sprint 4");
+    expect(sonuc?.isler.map((i) => i.id)).toEqual(["eski"]);
+  });
+
+  it("seçim yoksa aktif sprint", () => {
+    expect(bekleyenIsler(veri, 1, "izleme")?.isler.map((i) => i.id)).toEqual([
+      "aktif",
+    ]);
+  });
+});

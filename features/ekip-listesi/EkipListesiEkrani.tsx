@@ -10,8 +10,8 @@ import { gecikmisKartlarAdresi } from "./gecikmis";
 import {
   AKTIF_SPRINTLER,
   ekipListesi,
-  gorunenSatirlar,
   kapsamMetni,
+  kapsamSatirlari,
   programSecenekleri,
   SPRINT_PARAMETRESI,
   SPRINT_SECIMI_VARSAYILAN,
@@ -63,7 +63,9 @@ export async function EkipListesiEkrani({
   // Ekip seçimi ortak filtreden; seçenekler programdaki ekiplerin adları.
   const ekipAdlari = programSatirlari.map((s) => s.ad);
   const filtre = ortakFiltreyiOku(parametreler, { ekipler: ekipAdlari });
-  const satirlar = gorunenSatirlar(programSatirlari, filtre.ekipler);
+  const satirlar = veri
+    ? kapsamSatirlari(veri, programSatirlari, sprintSecimi, filtre.ekipler)
+    : [];
   const tekSprint = sprintSecimi.tur === "sprint";
 
   return (
@@ -171,6 +173,13 @@ export async function EkipListesiEkrani({
                 </tr>
               </thead>
               <tbody>
+                {satirlar.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-2 text-muted-foreground">
+                      Bu sprintte işi olan ekip yok.
+                    </td>
+                  </tr>
+                )}
                 {satirlar.map((s) => (
                   <tr
                     key={s.anahtar}
@@ -212,19 +221,18 @@ export async function EkipListesiEkrani({
                       {s.isSayisi?.tamamlanan ?? "—"}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {/* Bekleyen işler ekranı aktif sprinti gösterir; tek
-                          sprint seçiliyken sayı o sprintin olduğu için
-                          bağlantı verilmez. */}
-                      {s.isSayisi && !tekSprint ? (
+                      {/* Bağlantı seçili sprinti de taşır; liste, sayıyla aynı
+                          sprinti gösterir (T-60.1). */}
+                      {s.isSayisi ? (
                         <Link
-                          href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}`}
+                          href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                           aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
                           className="text-primary underline hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                           {s.isSayisi.bekleyen}
                         </Link>
                       ) : (
-                        (s.isSayisi?.bekleyen ?? "—")
+                        "—"
                       )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">

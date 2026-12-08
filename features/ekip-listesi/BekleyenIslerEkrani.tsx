@@ -11,7 +11,12 @@ import { oturumuOku } from "@/lib/oturum";
 
 import { bekleyenIsler, GECIKMIS } from "./bekleyen";
 import { ekipListesiErisimi } from "./erisim";
-import { seciliProgram } from "./liste";
+import {
+  seciliProgram,
+  SPRINT_PARAMETRESI,
+  SPRINT_SECIMI_VARSAYILAN,
+  sprintSecimiOku,
+} from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
@@ -24,10 +29,13 @@ type Parametre = string | string[] | undefined;
 export async function BekleyenIslerEkrani({
   program,
   ekip,
+  sprint,
   ara,
 }: {
   program: Parametre;
   ekip: Parametre;
+  /** Seçili sprint (T-60.1); yoksa aktif sprint. */
+  sprint: Parametre;
   /** Arama (T-56.1): US kimliği ya da başlığın bir parçası. */
   ara?: Parametre;
 }) {
@@ -49,11 +57,21 @@ export async function BekleyenIslerEkrani({
   const secili = veri
     ? seciliProgram(program, veri.programlar, veri.bugun)
     : null;
+  const sprintSecimi =
+    veri && secili
+      ? sprintSecimiOku(sprint, veri, secili.id)
+      : SPRINT_SECIMI_VARSAYILAN;
   const liste =
     veri && secili && typeof ekip === "string"
-      ? bekleyenIsler(veri, secili.id, ekip)
+      ? bekleyenIsler(veri, secili.id, ekip, sprintSecimi)
       : null;
-  const geriAdres = secili ? `/program?program=${secili.id}` : "/program";
+  const sprintSorgusu =
+    sprintSecimi.tur === "sprint"
+      ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}`
+      : "";
+  const geriAdres = secili
+    ? `/program?program=${secili.id}${sprintSorgusu}`
+    : "/program";
   // Arama yalnızca tabloyu süzer; başlıktaki "n bekleyen iş" özeti değişmez.
   const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
 
@@ -92,7 +110,14 @@ export async function BekleyenIslerEkrani({
             {secili && typeof ekip === "string" && (
               <KartArama
                 arama={arama.arama}
-                korunan={{ program: String(secili.id), ekip }}
+                // Seçili sprint (T-60.1) aramayla birlikte adreste kalır.
+                korunan={{
+                  program: String(secili.id),
+                  ekip,
+                  ...(sprintSecimi.tur === "sprint"
+                    ? { [SPRINT_PARAMETRESI]: String(sprintSecimi.sprint.id) }
+                    : {}),
+                }}
               />
             )}
             {arama.arama !== "" && (
