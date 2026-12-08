@@ -65,7 +65,7 @@ Varsayım: Görünüm bir sprintin kaydını gösterir; ekran hangi sprintin kay
 ## Ekran (`/program/plan`, T-41.2 · T-42.1)
 
 - **Yalnızca epic kartları** (PO, Sıla Aktaş, 8 Aralık): plana, epic etiketi (`<squad>-eN`; eski `pi-epic-N`, T-42.3) olan kartlar girer. Epic etiketi olmayan kart (ör. yalnızca `altyapi`) plana girmez. Etiketler bugünkü etiketlerdir (`izleme.task_tags`, yalnızca aktif görevler).
-- **Gruplu liste** (Tech Lead, Selçuk, 8 Aralık): kartlar epic'e göre gruplanır. Grubun başında kart sayısı, kapanan sayısı, en geç ilk teslim tarihi ve teslim etiketlerinin toplamı yazar. Teslim etiketi kart bazındadır (`teslimEtiketi`, T-42.1).
+- **Epic satırları** (Tech Lead, Selçuk, 8 Aralık; PO, Sıla Aktaş, 8 Aralık 22:07): teslim bölümünde her epic bir satır: kart sayısı, kapanan sayısı, en geç ilk teslim tarihi ve teslim etiketlerinin toplamı. Satırın altında "Kartları görüntüle" açılınca epic'in kartları başlık olarak listelenir; teslim etiketi kart bazındadır (`teslimEtiketi`, T-42.1). Karta tıklayınca kart detayı açılır: detay ekranı (T-54.2) gelene kadar kart ClickUp'ta açılır.
 - Kural tek yerde: `lib/plan-epicleri.ts` (`kartinEpigi`, `planiEpicKartlarinaSuz`, `planEpicleri`). "Kart bazında plan" sorusu PO'da açık; "yalnızca epic satırları" denirse ekran yalnızca grup başlıklarını gösterir, kural değişmez.
 - Seçilen hafta ve bugüne kadar sayıları (`planOzeti`) da yalnızca epic kartlarıyla hesaplanır.
 - **Seçimler:** sprint (`?sprint=`; varsayılan bugünü kapsayan sprint) ve hafta (`?hafta=`, haftanın herhangi bir günü; varsayılan bugün).
