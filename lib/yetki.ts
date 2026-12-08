@@ -93,15 +93,6 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/degisim/katilimcilar",
   },
-  // Kişiye ait katılım kaydı girildiği için bireysel. AC-01.7 "yalnızca
-  // program ekibi" diyordu; program ekibi Direktörlük sayıldığı için ekran
-  // Direktörlüğe açık. Katılımı kimin gireceği PO'ya soruldu (T-1.1, T-1.3).
-  csv_yukleme: {
-    story: "US-1",
-    ad: "CSV ile toplu katılım yükleme",
-    veri: "bireysel",
-    adres: "/katilim/csv-yukleme",
-  },
   // Ekiplerin adı, aktif sprinti, bitiş tarihi ve ilerlemesi; kişi yok.
   ekip_listesi: {
     story: "US-46",

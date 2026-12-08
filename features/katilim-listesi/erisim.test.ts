@@ -190,9 +190,48 @@ describe("katilimciListesineEris (T-21.1)", () => {
         devamFiltresi: false,
         siralama: null,
       },
+      sinir: null,
       satirlar: [],
     });
     expect(kayitlar).toEqual([]);
     expect(istekSayisi()).toBe(0);
+  });
+});
+
+describe("tarih aralığı (T-36.1)", () => {
+  it("program sınırı seçiciye veriliyor", async () => {
+    const sonuc = await katilimciListesineEris(girdi({}));
+    expect(sonuc).toMatchObject({
+      sinir: { ilk: "2026-12-01", son: "2026-12-02" },
+    });
+  });
+
+  it("aralıkta oranlar yalnızca aralığın program günleriyle hesaplanıyor", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({ parametreler: { baslangic: "2026-12-02", bitis: "2026-12-02" } }),
+    );
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sonuc.filtre.tarih).toEqual({
+      tur: "aralik",
+      baslangic: "2026-12-02",
+      bitis: "2026-12-02",
+    });
+    // Kayıt yok: aralıktaki tek program günü Katılmadı sayılır.
+    for (const s of sonuc.satirlar) {
+      expect(s).toMatchObject({
+        katildigiGun: 0,
+        devamsizGun: 1,
+        sayilanGun: 1,
+      });
+    }
+  });
+
+  it("program dışına taşan aralık Tüm Program'a düşüyor", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({ parametreler: { baslangic: "2026-11-30", bitis: "2026-12-02" } }),
+    );
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sonuc.filtre.tarih).toEqual({ tur: "tum-program" });
+    expect(sonuc.satirlar[0]).toMatchObject({ sayilanGun: 2 });
   });
 });

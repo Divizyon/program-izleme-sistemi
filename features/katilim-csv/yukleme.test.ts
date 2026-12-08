@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { csvSablonu } from "@/lib/csv";
+
 import { csvYuklemeErisimi } from "./erisim";
-import { sablonCevabi, SABLON_DOSYA_ADI } from "./sablon";
+import { sablonCevabi } from "./sablon";
 import { katilimCsvSemasi } from "./sema";
 import { csvDosyasiniIsle, EN_BUYUK_DOSYA_BAYT } from "./yukleme";
 
@@ -139,10 +141,10 @@ describe("csvDosyasiniIsle", () => {
   });
 });
 
-describe("csvYuklemeErisimi (AC-01.7)", () => {
-  it("Direktörlük açabilir", () => {
+describe("csvYuklemeErisimi (ekran kapalı)", () => {
+  it("Direktörlük de açamaz (403)", () => {
     expect(csvYuklemeErisimi({ kullaniciId: "k-1", rol: "direktor" })).toBe(
-      200,
+      403,
     );
   });
 
@@ -156,23 +158,15 @@ describe("csvYuklemeErisimi (AC-01.7)", () => {
 });
 
 describe("sablonCevabi", () => {
-  it("Direktörlüğe yalnızca başlık satırını CSV dosyası olarak verir", async () => {
+  it("ekran kapalı: Direktörlük de şablonu indiremez (403)", async () => {
     const cevap = sablonCevabi({ kullaniciId: "k-1", rol: "direktor" });
-
-    expect(cevap.status).toBe(200);
-    expect(cevap.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
-    expect(cevap.headers.get("Content-Disposition")).toBe(
-      `attachment; filename="${SABLON_DOSYA_ADI}"`,
-    );
-    expect(cevap.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(await cevap.text()).toBe("katilimci_id,program_gunu,durum\r\n");
+    expect(cevap.status).toBe(403);
+    expect(await cevap.text()).toBe("");
   });
 
-  it("indirilen şablon doldurulup yüklenebilir", async () => {
-    const sablon = await sablonCevabi({
-      kullaniciId: "k-1",
-      rol: "direktor",
-    }).text();
+  it("şablon yalnızca başlık satırıdır ve doldurulup yüklenebilir", async () => {
+    const sablon = csvSablonu(katilimCsvSemasi);
+    expect(sablon).toBe("katilimci_id,program_gunu,durum\r\n");
     const sonuc = await csvDosyasiniIsle(
       csvDosyasi(`${sablon}${ID(1)},2026-12-05,Online`),
     );
