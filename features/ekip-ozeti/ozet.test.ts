@@ -110,6 +110,11 @@ describe("ekipOzeti", () => {
       katilimciSayisi: 2,
       oran: 80,
       oranMetni: "%80,0",
+      // Bugün 10 Aralık (Perşembe): son biten hafta 30 Kasım–6 Aralık,
+      // önceki hafta 23–29 Kasım; önceki haftada etkinlik yok → değişim yok.
+      degisim: null,
+      degisimMetni: "—",
+      degisimIkonu: null,
     });
   });
 
@@ -171,6 +176,9 @@ describe("ekipOzeti", () => {
       expect(Object.keys(s).sort()).toEqual(
         [
           "ad",
+          "degisim",
+          "degisimIkonu",
+          "degisimMetni",
           "ekipId",
           "katilimciSayisi",
           "mentorMetni",
@@ -179,6 +187,64 @@ describe("ekipOzeti", () => {
         ].sort(),
       );
     }
+  });
+});
+
+describe("haftalık değişim (T-31.1)", () => {
+  // Bugün Çarşamba 16 Aralık. Son biten hafta 7–13 Aralık, önceki 30 Kasım–6 Aralık.
+  // A ekibi önceki hafta (E1–E6) a1: 6/6, a2: E6 katıldı 1/1 → 7/7 = %100;
+  // son biten hafta (E7–E10) a1: E7, E8 katıldı 2/4, a2: 3/4 → 5/8 = %62,5.
+  const haftalik = ekipOzeti(
+    girdiyiKur(ham, { ...devam, bugun: "2026-12-16" }),
+  );
+  const a = haftalik.find((s) => s.ad === "Ekip A");
+  const b = haftalik.find((s) => s.ad === "Ekip B");
+
+  it("son biten hafta − önceki hafta, puan olarak; düşüş ikon ve metinle", () => {
+    expect(a).toMatchObject({
+      degisim: { puan: -37.5, yon: "dusus" },
+      degisimMetni: "−37,5 puan, düşüş",
+      degisimIkonu: "▼",
+    });
+  });
+
+  it("artış ve değişmedi de ikon ve metinle", () => {
+    // B önceki hafta 5/6 (E6 Mazeretli), son biten hafta 0/4: düşüş.
+    expect(b?.degisim?.yon).toBe("dusus");
+    const ekipB = (k: EtkinlikKaydi[]) =>
+      ekipOzeti(
+        girdiyiKur(ham, { etkinlikler, kayitlar: k, bugun: "2026-12-16" }),
+      ).find((s) => s.ad === "Ekip B");
+    // Önceki hafta 3/6 = %50, son biten hafta 3/4 = %75 → +25.
+    expect(
+      ekipB(
+        kayitlar("b1", {
+          E1: "attended",
+          E2: "attended",
+          E3: "attended",
+          E7: "attended",
+          E8: "attended",
+          E9: "attended",
+        }),
+      ),
+    ).toMatchObject({ degisimMetni: "+25 puan, artış", degisimIkonu: "▲" });
+    // Önceki hafta 3/6 = %50, son biten hafta 2/4 = %50 → 0.
+    expect(
+      ekipB(
+        kayitlar("b1", {
+          E1: "attended",
+          E2: "attended",
+          E3: "attended",
+          E7: "attended",
+          E8: "attended",
+        }),
+      ),
+    ).toMatchObject({ degisimMetni: "0 puan, değişmedi", degisimIkonu: "■" });
+  });
+
+  it("devam eden hafta hesaba girmiyor", () => {
+    // Bugün 10 Aralık: E7–E10 devam eden haftada; değişim önceki haftalara bakar.
+    expect(satir("Ekip A")?.degisim).toBeNull();
   });
 });
 

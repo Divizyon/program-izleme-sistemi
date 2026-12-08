@@ -6,6 +6,30 @@
 // Değişim = mevcut hafta oranı − önceki hafta oranı (puan)
 // Oranlar ortak devam kuralından gelir (0–100 arası ya da null).
 // İki orandan biri yoksa değişim de yoktur ve "—" gösterilir.
+// "Mevcut hafta" son biten haftadır (Tech Lead kararı, 8 Aralık 2026): devam
+// eden hafta hesaba girmez; hafta başında az etkinlikle oran yanıltıcı olur.
+
+import { gunEkle, haftaAraligi, type Gun } from "./devam";
+
+export interface HaftaAraligi {
+  baslangic: Gun;
+  bitis: Gun;
+}
+
+/**
+ * Değişimin karşılaştırdığı iki hafta: son biten hafta (bugünün haftasından
+ * önceki Pazartesi–Pazar) ve ondan önceki hafta. Türkiye saati.
+ */
+export function karsilastirilanHaftalar(bugun: Gun): {
+  mevcut: HaftaAraligi;
+  onceki: HaftaAraligi;
+} {
+  const buHafta = haftaAraligi(bugun).baslangic;
+  return {
+    mevcut: { baslangic: gunEkle(buHafta, -7), bitis: gunEkle(buHafta, -1) },
+    onceki: { baslangic: gunEkle(buHafta, -14), bitis: gunEkle(buHafta, -8) },
+  };
+}
 
 export type DegisimYonu = "artis" | "dusus" | "degismedi";
 
@@ -36,6 +60,16 @@ export function haftalikDegisim(
   if (puan < 0) return { puan, yon: "dusus" };
   return { puan: 0, yon: "degismedi" };
 }
+
+/**
+ * Metnin yanındaki ikon; her yönün şekli farklı, renk tek başına anlam
+ * taşımaz (durum etiketleriyle aynı ilke, AC-26.4).
+ */
+export const YON_IKONLARI: Record<DegisimYonu, string> = {
+  artis: "▲",
+  dusus: "▼",
+  degismedi: "■",
+};
 
 const YON_METNI: Record<DegisimYonu, string> = {
   artis: "artış",
