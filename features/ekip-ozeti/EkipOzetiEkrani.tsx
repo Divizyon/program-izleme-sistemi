@@ -1,5 +1,7 @@
+import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { oturumuOku } from "@/lib/oturum";
+import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti } from "./ozet";
@@ -25,9 +27,10 @@ export async function EkipOzetiEkrani() {
     );
   }
 
-  const [veri, esik] = await Promise.all([
+  const [veri, esik, sonGuncelleme] = await Promise.all([
     ekipOzetiVerisiniOku(),
     kritikEsigiOku(),
+    sonGuncellemeyiOku("gunluk"),
   ]);
 
   return (
@@ -44,6 +47,7 @@ export async function EkipOzetiEkrani() {
           Kritik eşik: %{esik}. Ortalaması eşiğin altındaki ekip Kritik, eşikte
           olan Sınırda, üstündeki Normal görünür.
         </p>
+        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
