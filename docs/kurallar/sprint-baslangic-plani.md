@@ -62,21 +62,43 @@ Plan kaydı iki ayrı sayıyla gösterilir:
 
 Varsayım: Görünüm bir sprintin kaydını gösterir; ekran hangi sprintin kaydını okuyacağını seçer (seçilen haftayı kapsayan sprint). Kayıt tablosu divizyon-veri'de kurulunca ekran `planOzeti()`'ni okur.
 
-## Önerilen saklama (divizyon-veri için girdi)
+## Ekran (`/program/plan`, T-41.2 · T-42.1)
 
-> Tablo bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Aşağıdaki yalnızca öneridir; kapanış kaydının önerisiyle (T-45.1) aynı biçimdedir.
+- **Yalnızca epic kartları** (PO, Sıla Aktaş, 8 Aralık): plana, epic etiketi (`<squad>-eN`; eski `pi-epic-N`, T-42.3) olan kartlar girer. Epic etiketi olmayan kart (ör. yalnızca `altyapi`) plana girmez. Etiketler bugünkü etiketlerdir (`izleme.task_tags`, yalnızca aktif görevler).
+- **Gruplu liste** (Tech Lead, Selçuk, 8 Aralık): kartlar epic'e göre gruplanır. Grubun başında kart sayısı, kapanan sayısı, en geç ilk teslim tarihi ve teslim etiketlerinin toplamı yazar. Teslim etiketi kart bazındadır (`teslimEtiketi`, T-42.1).
+- Kural tek yerde: `lib/plan-epicleri.ts` (`kartinEpigi`, `planiEpicKartlarinaSuz`, `planEpicleri`). "Kart bazında plan" sorusu PO'da açık; "yalnızca epic satırları" denirse ekran yalnızca grup başlıklarını gösterir, kural değişmez.
+- Seçilen hafta ve bugüne kadar sayıları (`planOzeti`) da yalnızca epic kartlarıyla hesaplanır.
+- **Seçimler:** sprint (`?sprint=`; varsayılan bugünü kapsayan sprint) ve hafta (`?hafta=`, haftanın herhangi bir günü; varsayılan bugün).
+- **Boş durumlar:** program yok, programda sprint yok, bugünü kapsayan sprint yok, kayıt yok ("Başlangıç planı kaydı bulunmuyor"), plan okunamadı, epic etiketli kart yok. Bölüm boşsa "Başlangıçta teslim planlanmadı".
+
+## Saklama (divizyon-veri)
+
+> Tablolar bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Kapanış kaydıyla (T-45.1) aynı düzendedir.
 
 ```text
-izleme.sprint_start_plans
-  sprint_id    bigint primary key references ortak.sprints (id)  -- sprint başına bir kayıt
-  recorded_at  timestamptz not null
-  epics        jsonb not null      -- [{ id, ad, ekip, ilkTeslimTarihi }]
-  created_at   timestamptz not null default now()
+izleme.sprint_start_plans                 -- sprint başına bir kayıt (migration 20261211040000)
+  sprint_id         bigint primary key    -- ortak.sprints(id), on delete restrict
+  sprint_starts_on  date not null
+  sprint_ends_on    date not null
+  recorded_at       timestamptz not null  -- kaydın alındığı an
+  import_id         uuid not null         -- izleme.import_log(id): kaydı yazan aktarım
+  created_at        timestamptz not null
+
+izleme.sprint_start_plan_tasks            -- kayıttaki kartlar
+  sprint_id         bigint not null       -- izleme.sprint_start_plans(sprint_id)
+  clickup_task_id   text not null         -- primary key (sprint_id, clickup_task_id)
+  name              text not null
+  list_id           text not null
+  team              text                  -- ortak.squads.app_id; eşleşmemişse null
+  first_due_date    date                  -- kayıt anındaki teslim günü; yoksa null
 ```
 
-- Yalnızca ekleme: `update`, `delete` ve `truncate` hiçbir role açık değil (erişim kaydındaki gibi, `izleme.participant_access_log`). Kaydı senkron (Edge Function, `service_role`) yazar, panel yalnızca okur.
-- Panel kaydı okuyup `planGorunumu()` ile doğrular.
-- Koddaki `sprintId` sayıdır (`number`) ve doğrudan `ortak.sprints.id` (`bigint`) değeridir; dönüşüm gerekmez. Sprint kimlikleri JavaScript'in güvenli tamsayı sınırının çok altında kalır.
+- Kaydı senkron (Edge Function, `service_role`) yazar; kayıt değişmez. Panel yalnızca okur.
+- Tablo, kayıt anında sprint listesindeki **üst görevi olmayan bütün kartları** saklar. PO kararıyla (Sıla Aktaş, 8 Aralık) ekranda yalnızca epic'ler listelenir; epic bilgisi kart etiketlerinde (`pi-eN` / `<squad>-eN`, T-42.3). Süzme ekran PR'ında, tek yerde yapılır.
+- RLS açık; okuma `ortak.has_permission` ile, `direktor`'de. Panel kullanıcının oturumuyla okur, `service_role` gerekmez. Kişisel veri yok.
+- Okuma: `lib/sprint-baslangic-plani-oku.ts` · `sprintBaslangicPlaniniOku(sprintId)`. Görev satırları sayfalı okunur (`lib/sayfali-oku.ts`, PostgREST 1000 satır sınırı). Tablo henüz yoksa `tablo_yok` döner.
+- Satırlar `planSatirlarindanKayit()` ile kayda çevrilir: `sprintId` = `sprint_id`, `kayitZamani` = `recorded_at` (ISO, UTC), `epicler` = `{ id: clickup_task_id, ad: name, ekip: team, ilkTeslimTarihi: first_due_date }`. Ekran kaydı `planGorunumu()` / `planOzeti()` ile doğrular.
+- Koddaki `sprintId` sayıdır (`number`) ve doğrudan `ortak.sprints.id` (`bigint`) değeridir; dönüşüm gerekmez.
 
 ## Açık noktalar (varsayımlar)
 

@@ -100,6 +100,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program",
   },
+  // Sprint başlangıç planı ve teslim durumu (T-41.2 · T-42.1): kart adları ve
+  // ekipler; kişi yok.
+  baslangic_plani: {
+    story: "US-41",
+    ad: "Sprint başlangıç planı ve teslimler",
+    veri: "toplu",
+    adres: "/program/plan",
+  },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
