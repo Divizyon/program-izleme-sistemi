@@ -1,6 +1,17 @@
 import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
-import { istanbulGunu } from "@/lib/devam";
 import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
+import {
+  bosSonucDurumu,
+  etkinlikKaydiVarMi,
+  type BosSonuc,
+} from "@/lib/bos-sonuc";
+import {
+  istanbulGunu,
+  type DevamKaydi,
+  type Etkinlik,
+  type EtkinlikKaydi,
+  type Gun,
+} from "@/lib/devam";
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
@@ -51,6 +62,11 @@ export type ListeErisimSonucu =
       sinir: ProgramSiniri | null;
       /** Dönem kısayollarının girdisi (T-37.1): bugün, aktif sprint, sınır. */
       kisayol: KisayolGirdisi;
+      /**
+       * Seçimde gösterilecek veri yoksa hangi mesajın çıkacağı (T-39.1);
+       * veri varsa ya da kaynak bağlı değilse null. Mesaj varken satır yoktur.
+       */
+      bosSonuc: BosSonuc | null;
       satirlar: ListeSatiri[];
     }
   /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
@@ -94,15 +110,24 @@ export async function katilimciListesineEris({
     ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
     sinir,
   );
-  const satirlar = veri
-    ? katilimciListesi(
-        {
-          ...veri,
-          programGunleri: programGunleriniSuz(filtre, veri.programGunleri),
-        },
-        filtre.ekipler,
-      )
+  const programGunleri = veri
+    ? programGunleriniSuz(filtre, veri.programGunleri)
     : [];
+  const hesaplanan = veri
+    ? katilimciListesi({ ...veri, programGunleri }, filtre.ekipler)
+    : [];
+  // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
+  // satırlar için erişim kaydı da yazılmaz.
+  const bosSonuc = veri
+    ? bosSonucDurumu({
+        programGunleri,
+        kayitVar: etkinlikKaydiVarMi({
+          ...gunlerdenEtkinlikler(programGunleri, veri.kayitlar),
+          katilimciIdleri: hesaplanan.map((s) => s.id),
+        }),
+      })
+    : null;
+  const satirlar = bosSonuc === null ? hesaplanan : [];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
@@ -134,6 +159,31 @@ export async function katilimciListesineEris({
         : null,
       sinir,
     },
+    bosSonuc,
     satirlar,
+  };
+}
+
+/**
+ * Geçiş adaptörü: liste girdisi henüz program günü bazında (her gün bir
+ * etkinlik sayılır). T-21.1 (#91) girdiyi etkinlik bazına taşıyınca bu adaptör
+ * kalkar ve etkinlikKaydiVarMi'ne süzülmüş veri.etkinlikler ve veri.kayitlar
+ * doğrudan verilir.
+ */
+function gunlerdenEtkinlikler(
+  programGunleri: readonly Gun[],
+  kayitlar: readonly DevamKaydi[],
+): { etkinlikler: Etkinlik[]; kayitlar: EtkinlikKaydi[] } {
+  return {
+    etkinlikler: programGunleri.map((gun) => ({
+      id: gun,
+      gun,
+      senkronBasarili: true,
+    })),
+    kayitlar: kayitlar.map((k) => ({
+      katilimciId: k.katilimciId,
+      etkinlikId: k.gun,
+      durum: k.durum,
+    })),
   };
 }
