@@ -107,7 +107,7 @@ Sayfa ve servise bağlama ile erişim kaydı T-23.2'nin işi (`features/katilimc
 
 ## Açık sorular (PO / Tech Lead)
 
-1. ~~**Katılımı kim girer?**~~ Çözüldü (PO, 6 Aralık; Selçuk, 7 Aralık): katılım Dijital Günlük'ten okunur, Program İzleme girmez. T-1.3 ve T-1.4 silindi. CSV yükleme ekranının kodu duruyor ama matriste yok ve kimseye açık değil (`features/katilim-csv/erisim.ts` her oturuma 403 döner).
+1. ~~**Katılımı kim girer?**~~ Çözüldü (PO, 6 Aralık; Selçuk, 7 Aralık): katılım Dijital Günlük'ten okunur, Program İzleme girmez. T-1.3 ve T-1.4 silindi. CSV yükleme ekranının kodu T-1.1 ile kaldırıldı.
 2. **Toplu ekranlar da kayda geçsin mi?** Kural 5 yalnızca kişisel veriyi kayda geçiriyor. Toplu ekranlar (US-20, 23, 30, 31 ekip) kaydedilmiyor.
 3. **Story metinleri:** US-21, 22 ve 27 "Direktör olarak" yazılmıştı; karar bunlarla artık uyumlu. Önceki AC düzeltme önerileri (AC-21.3, AC-23.2, AC-27.3) geçersiz.
 4. ~~**Eşleşmeyen kayıtlar kayda geçsin mi?**~~ Çözüldü (Selçuk, 6 Aralık): kayıt özeti kişi adı içerebildiği için PO onayı olmadan gösterilmiyor; ekranda kişisel veri kalmadığından erişim kaydı uygulanmıyor ve ekran toplu sayılıyor (T-17.2).

@@ -7,7 +7,7 @@
 //
 // Ekrana yalnızca ekip toplamları gelir: her satır bir ekibin toplamıdır
 // (ekip, Katıldı toplamı, payda toplamı). Katılım Dijital Günlük'ten okunur
-// (PO, 6 Aralık; pizle_gunluk_v1, sunucuda); toplam ekipToplami() ile
+// (PO, 6 Aralık; gunluk.pizle_gunluk_katilim_v1, sunucuda); toplam ekipToplami() ile
 // sunucuda çıkarılır. Bu dosya
 //   1. ekrana giden satırı sıkı şemayla doğrular: kişiye ait bir alan
 //      (ad, kimlik, kişi bazlı sayı ya da uyarı) gelirse satır reddedilir;
