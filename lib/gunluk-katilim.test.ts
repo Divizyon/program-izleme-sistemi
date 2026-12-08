@@ -124,10 +124,12 @@ describe("katilimcilarlaEslestir", () => {
       {
         kaynak: "gunluk",
         kaynakKayitKimligi: YABANCI,
-        alan: "user_id",
+        alan: "participant",
         neden: ESLESMEYEN_NEDENI,
       },
     ]);
+    // unmatched_records kısıtlarındaki değerler (divizyon-veri, T-17.1).
+    expect(ESLESMEYEN_NEDENI).toBe("no_match");
   });
 });
 
