@@ -9,10 +9,13 @@ import { formatTarihSaat } from "@/lib/tarih";
 //   - kaynakta silinmiş ve son başarılı okumada görülmemiş kayıt görünmez.
 // Bu dosya görünümden gelen satırları ekran satırına çevirir ve süzer.
 //
-// Kayıt özeti (summary) gösterilmez ve okunmaz: kaynaktaki kişi adını
-// içerebilir, kişisel veri PO'nun açık onayı olmadan ekranda gösterilmez
-// (Selçuk, 6 Aralık). Satırda kaynak ve kaynak kaydının kimliği görünür.
-// Ekranda kişisel veri kalmadığı için erişim kaydı (Kural 5) uygulanmaz.
+// Kayıt özeti (summary) gösterilir: kaynaktan gelen kısa bilgi (görev adı,
+// ürün adı ya da kişinin adı ve e-postası). PO kararı (Sıla Ergezen, 8 Aralık
+// 2026): ad ve e-posta gösterilir, başka kişisel bilgi gösterilmez; ekranı
+// yalnızca Direktörlük görür. Kişi bilgisi gösterilen her satır (alanı
+// katılımcı ve özeti dolu) erişim kaydına geçer (erisim.ts). ClickUp görev adı
+// kişisel veri sayılmaz. Günlük görünümü yalnızca kullanıcı kimliği verdiği
+// için Günlük kayıtlarında özet boş olabilir.
 
 /** Kaynak sistemler; anahtarlar unmatched_records.source kısıtıyla aynı. */
 export const KAYNAKLAR = {
@@ -48,6 +51,7 @@ export interface GorunumSatiri {
   reason: string | null;
   status: string | null;
   first_seen_at: string | null;
+  summary: string | null;
 }
 
 export interface EslesmeyenKayit {
@@ -58,6 +62,8 @@ export interface EslesmeyenKayit {
   neden: Neden;
   /** ISO zaman damgası. */
   ilkGorulme: string;
+  /** Kayıt özeti (ad, e-posta, görev adı …); boşsa null. */
+  ozet: string | null;
 }
 
 export interface Suzme {
@@ -74,6 +80,17 @@ export interface ListeSatiri {
   neden: string;
   /** Türkiye saatiyle: "06.12.2026 11:30". */
   ilkGorulme: string;
+  /** Ekranda: özet ya da "—". */
+  ozet: string;
+  /** Satır kişi bilgisi gösteriyor mu (alanı katılımcı, özeti dolu)? Erişim kaydı bunlar için yazılır. */
+  kisiBilgisi: boolean;
+}
+
+/** Kişi bilgisi: alanı katılımcı olan ve özeti dolu kayıt (T-17.2, PO kararı 8 Aralık). */
+export function kisiBilgisiVarMi(
+  k: Pick<EslesmeyenKayit, "alan" | "ozet">,
+): boolean {
+  return k.alan === "participant" && k.ozet !== null;
 }
 
 function anahtarMi<T extends object>(
@@ -89,6 +106,7 @@ function anahtarMi<T extends object>(
  */
 export function kayitOlustur(satir: GorunumSatiri): EslesmeyenKayit | null {
   const { id, source, source_record_id, field, reason, first_seen_at } = satir;
+  const ozet = satir.summary?.trim() ? satir.summary.trim() : null;
   if (satir.status !== "unmatched") return null;
   if (id === null || source_record_id === null || first_seen_at === null) {
     return null;
@@ -103,6 +121,7 @@ export function kayitOlustur(satir: GorunumSatiri): EslesmeyenKayit | null {
     alan: field,
     neden: reason,
     ilkGorulme: first_seen_at,
+    ozet,
   };
 }
 
@@ -149,5 +168,7 @@ export function eslesmeyenListesi(
       alan: ALANLAR[k.alan],
       neden: NEDENLER[k.neden],
       ilkGorulme: formatTarihSaat(k.ilkGorulme),
+      ozet: k.ozet ?? "—",
+      kisiBilgisi: kisiBilgisiVarMi(k),
     }));
 }

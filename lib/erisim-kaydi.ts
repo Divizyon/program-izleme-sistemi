@@ -26,3 +26,23 @@ export interface ErisimKaydiDeposu {
 export interface TopluErisimKaydiDeposu {
   ekleHepsi(kayitlar: readonly ErisimKaydi[]): Promise<void>;
 }
+
+/**
+ * Eşleşmeyen kaydın kişi bilgisine (kayıt özeti: ad, e-posta) erişim (T-17.2).
+ * Eşleşmeyen kaydın katılımcı kimliği yoktur; kayıt eşleşmeyen kaydın
+ * kimliğiyle yazılır (participant_access_log.unmatched_record_id,
+ * divizyon-veri 20261211034000). Yalnızca kişi bilgisi gösterilen satırlar
+ * için yazılır.
+ */
+export interface EslesmeyenErisimKaydi {
+  kullaniciId: string;
+  /** izleme.unmatched_records.id */
+  eslesmeyenKayitId: number;
+  ekran: Ekran;
+  zaman: Date;
+}
+
+/** Ekranda görünen satırların kayıtları tek istekle; ya hepsi ya hiçbiri. */
+export interface EslesmeyenErisimKaydiDeposu {
+  ekleEslesmeyenler(kayitlar: readonly EslesmeyenErisimKaydi[]): Promise<void>;
+}

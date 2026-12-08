@@ -601,23 +601,26 @@ export type Database = {
         Row: {
           accessed_at: string;
           id: number;
-          participant_id: string;
+          participant_id: string | null;
           screen: string;
+          unmatched_record_id: number | null;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           accessed_at?: string;
           id?: never;
-          participant_id: string;
+          participant_id?: string | null;
           screen: string;
+          unmatched_record_id?: number | null;
           user_id: string;
         };
         Update: {
           accessed_at?: string;
           id?: never;
-          participant_id?: string;
+          participant_id?: string | null;
           screen?: string;
+          unmatched_record_id?: number | null;
           user_id?: string;
         };
         Relationships: [];
