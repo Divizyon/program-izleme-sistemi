@@ -385,7 +385,8 @@ export function istanbulGunu(an: Date): Gun {
   return gunBicimi.format(an);
 }
 
-function gunEkle(gun: Gun, adet: number): Gun {
+/** Güne gün ekler (eksi değer geri gider): gunEkle("2026-12-07", -7) → "2026-11-30". */
+export function gunEkle(gun: Gun, adet: number): Gun {
   const [y, a, g] = gunuDogrula(gun).split("-").map(Number);
   return new Date(Date.UTC(y, a - 1, g + adet)).toISOString().slice(0, 10);
 }
