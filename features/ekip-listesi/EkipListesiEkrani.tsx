@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
@@ -204,7 +206,20 @@ export async function EkipListesiEkrani({
                       {s.isSayisi?.tamamlanan ?? "—"}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {s.isSayisi?.bekleyen ?? "—"}
+                      {/* Bekleyen işler ekranı aktif sprinti gösterir; tek
+                          sprint seçiliyken sayı o sprintin olduğu için
+                          bağlantı verilmez. */}
+                      {s.isSayisi && !tekSprint ? (
+                        <Link
+                          href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}`}
+                          aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
+                          className="text-primary underline hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          {s.isSayisi.bekleyen}
+                        </Link>
+                      ) : (
+                        (s.isSayisi?.bekleyen ?? "—")
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {s.isSayisi?.toplam ?? "—"}
