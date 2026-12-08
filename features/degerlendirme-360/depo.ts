@@ -21,7 +21,8 @@ const PARCA = 100;
 const KAYNAK = "degerlendirme";
 
 /** 360°'ın eşleşmeyen kayıtlara yazdığı alanlar. */
-const ALANLAR = new Set<string>(["participant_id", "rater_id", "ratee_id"]);
+/** 360 eşleşmeyen kayıtları kişi bazında: field "participant" (T-3.3). */
+const ALANLAR = new Set<string>(["participant"]);
 
 /**
  * Katalogdaki izin kaynakları (ortak.has_permission('izleme', kaynak, 'read')).
