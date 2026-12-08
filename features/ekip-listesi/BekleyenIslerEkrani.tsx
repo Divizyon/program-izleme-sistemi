@@ -1,0 +1,117 @@
+import Link from "next/link";
+
+import { oturumuOku } from "@/lib/oturum";
+
+import { bekleyenIsler, GECIKMIS } from "./bekleyen";
+import { ekipListesiErisimi } from "./erisim";
+import { seciliProgram } from "./liste";
+import { ekipListesiVerisiniOku } from "./veri";
+
+type Parametre = string | string[] | undefined;
+
+/**
+ * Bekleyen işler listesi (T-55.1, US-55). Ekip listesinin parçasıdır; aynı
+ * veriyi okur ve aynı erişim kuralını kullanır (yalnızca Direktörlük). Kişi
+ * gösterilmez: sorumlu ClickUp kişisi tutulmuyor (PO kararı, 6 Aralık 2026).
+ */
+export async function BekleyenIslerEkrani({
+  program,
+  ekip,
+}: {
+  program: Parametre;
+  ekip: Parametre;
+}) {
+  const erisim = ekipListesiErisimi(await oturumuOku());
+
+  if (erisim !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p role="alert" className="text-heading-md text-destructive">
+          {erisim === 401
+            ? "Bu ekranı görmek için giriş yapın."
+            : "403 Yetkisiz Erişim"}
+        </p>
+      </main>
+    );
+  }
+
+  const veri = await ekipListesiVerisiniOku();
+  const secili = veri
+    ? seciliProgram(program, veri.programlar, veri.bugun)
+    : null;
+  const liste =
+    veri && secili && typeof ekip === "string"
+      ? bekleyenIsler(veri, secili.id, ekip)
+      : null;
+  const geriAdres = secili ? `/program?program=${secili.id}` : "/program";
+
+  return (
+    <main className="flex flex-1 flex-col gap-6 p-6">
+      <header className="flex flex-col gap-1">
+        <Link
+          href={geriAdres}
+          className="text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          ← Ekip listesine dön
+        </Link>
+        <h1 className="font-serif text-heading-lg">
+          {liste ? `${liste.ekipAdi} · Bekleyen işler` : "Bekleyen işler"}
+        </h1>
+        {liste?.sprintAdi && (
+          <p className="text-body-md text-muted-foreground">
+            {liste.sprintAdi} · {liste.isler.length} bekleyen iş
+          </p>
+        )}
+      </header>
+
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+        {veri === null ? (
+          <p className="text-body-md text-muted-foreground">
+            Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+          </p>
+        ) : liste === null ? (
+          <p className="text-body-md text-muted-foreground">
+            Ekip bulunamadı. Ekip listesinden bir ekip seçin.
+          </p>
+        ) : liste.bosMetni !== null ? (
+          <p className="text-body-md text-muted-foreground">{liste.bosMetni}</p>
+        ) : (
+          <table className="w-full text-left text-body-md">
+            <thead className="text-label text-muted-foreground">
+              <tr className="border-b border-border">
+                <th scope="col" className="px-3 py-2">
+                  Kimlik
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Başlık
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Hedef tarih
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {liste.isler.map((is) => (
+                <tr
+                  key={is.id}
+                  className="border-b border-border hover:bg-muted"
+                >
+                  <td className="px-3 py-2 font-mono text-body-sm">{is.id}</td>
+                  <td className="px-3 py-2">{is.baslik}</td>
+                  <td className="px-3 py-2 tabular-nums">
+                    {is.hedefTarihMetni}
+                    {is.gecikmis && (
+                      <span className="ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-destructive">
+                        {GECIKMIS}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </main>
+  );
+}

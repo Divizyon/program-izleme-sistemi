@@ -59,13 +59,13 @@ export function girdiyiKur(
     ciftler.set(`${g.team}\u0000${sprintId}`, { ekip: g.team, sprintId });
     kartlar.push({
       id: g.source_record_id,
+      baslik: g.name,
       // Üst görevi olmayan kart US kartıdır; alt görevler sayılmaz (T-53.0).
       tur: g.parent_task_id === null ? "us" : "alt_gorev",
       durum: g.status_name ?? "",
       hedefTarih: g.due_date,
       ekip: g.team,
       sprintId,
-      baslik: g.name,
     });
   }
 
