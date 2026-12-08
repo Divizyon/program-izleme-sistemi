@@ -50,6 +50,27 @@ export const DEGERLENDIRICI_TURLERI: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Kişi puanları (US-3, PO 7 Aralık): pizle_360_v1'in indicator = 'score'
+ * satırında, dönem × katılımcı başına bir satır (divizyon-veri#137). 360'ın
+ * verdiği değer gösterilir; burada yuvarlanmaz, birleştirilmez. Dokuzuncu puan
+ * (yetkinlik bazlı, competency_score) kişinin seviye satırında gelir.
+ */
+export const PUANLAR = {
+  self_score: "Öz",
+  teammate_score: "Akran",
+  mentor_score: "Mentor",
+  program_team_score: "Program yürütücüsü",
+  baseline_inventory_score: "Başlangıç envanteri",
+  end_inventory_score: "Bitiş envanteri",
+  technical_score: "Teknik",
+  overall_score: "Genel",
+} as const;
+
+export type PuanAlani = keyof typeof PUANLAR;
+
+export const PUAN_ALANLARI = Object.keys(PUANLAR) as PuanAlani[];
+
+/**
  * Görünen dönem: yalnızca yayımlanmış (K1, PO). Görünüm onaylanmış ama
  * yayımlanmamış dönemi de verir; burada süzülür.
  */
@@ -69,6 +90,8 @@ const eksikYaDa = (kod: HataKodu) => (s: { input?: unknown }) =>
 const donemKaynagi = () =>
   zorunlu(z.enum(DONEM_KAYNAGI_DEGERLERI, { error: eksikYaDa("E04") }));
 const sayi = () => z.number({ error: eksikYaDa("E02") });
+/** Boş olabilen puan; sayı değilse E02 (biçimi hatalı puan). */
+const puan = () => secimli(sayi());
 
 /** pizle_360_v1'in bir satırı (ekranın kullandığı kolonlar). */
 const sonucSemasi = z.object({
@@ -84,6 +107,16 @@ const sonucSemasi = z.object({
   level_label: secimli(z.string()),
   level_rank: secimli(sayi()),
   source_updated_at: zorunlu(zorunluMetin()),
+  self_score: puan(),
+  teammate_score: puan(),
+  mentor_score: puan(),
+  program_team_score: puan(),
+  baseline_inventory_score: puan(),
+  end_inventory_score: puan(),
+  technical_score: puan(),
+  competency_score: puan(),
+  overall_score: puan(),
+  technical_area: secimli(z.string()),
 });
 
 /** pizle_360_iliski_v1'in bir satırı. */
@@ -163,6 +196,18 @@ export interface SeviyeSatiri {
   seviye: string;
   /** Seviyenin dönem listesindeki sırası (1 = en düşük). */
   sira: number | null;
+  /** Yetkinlik bazlı puan (competency_score); ekip satırında ve 360 vermezse null. */
+  puan: number | null;
+}
+
+/** Kişinin dönemdeki puanları (indicator = 'score'). */
+export interface KisiPuanSatiri {
+  ekip: string;
+  katilimci: string;
+  /** 360 vermezse null. */
+  teknikAlan: string | null;
+  /** 360 vermezse null (ör. akran eşiğinin altında akran ve genel puan). */
+  puanlar: Record<PuanAlani, number | null>;
 }
 
 export interface DonemGorunumu {
@@ -174,6 +219,8 @@ export interface DonemGorunumu {
   ekipSeviyeleri: SeviyeSatiri[];
   /** Kişi düzeyi yetkisi yoksa boş. */
   kisiSeviyeleri: SeviyeSatiri[];
+  /** Kişi düzeyi yetkisi yoksa boş. */
+  kisiPuanlari: KisiPuanSatiri[];
 }
 
 export interface IliskiGorunumu {
@@ -330,8 +377,10 @@ function seviyeSirasi(a: SeviyeSatiri, b: SeviyeSatiri): number {
  *   1. Rol (Kural 2) ve izin (ortak.has_permission) kontrolü; yetkisi olmayan
  *      görünüm okumaz.
  *   2. Görünümler okunur; okunamazsa log'a "failed" yazılır, 502 döner.
- *   3. Satırlar doğrulanır; yalnızca yayımlanmış dönemler kalır. Tamamlanma
- *      oranı satırları gösterilmez (K3: oran gösterilmez; durum düzeyi K7'de).
+ *   3. Satırlar doğrulanır; yalnızca yayımlanmış dönemler kalır. Seviye ve
+ *      kişi puanı satırları gösterilir; biçimi hatalı puanın satırı E02 alır,
+ *      diğer satırlar gösterilir. Tamamlanma oranı satırları gösterilmez (K3:
+ *      oran gösterilmez; durum düzeyi K7'de).
  *   4. Kişiler ortak.users'ta aranır; olmayan ya da pasif kişinin kaydı
  *      gösterilmez, eşleşmeyen kayıtlara yazılır. Daha önce eşleşmeyen yazılıp
  *      bu okumada kişisi bulunan kayıt matched olur.
@@ -489,7 +538,7 @@ export async function degerlendirmeyiOku(
   const adi = (id: string) => kisiler.get(id)?.ad ?? id;
   const donemler = new Map<string, DonemGorunumu>();
   for (const { veri } of eslesenSonuclar) {
-    if (veri.indicator !== "level" || veri.level_label === undefined) continue;
+    if (!gosterilir(veri)) continue;
     if (veri.participant_id && !kisiDuzeyi) continue;
     const donem = donemler.get(veri.period_id) ?? {
       donemId: veri.period_id,
@@ -498,20 +547,33 @@ export async function degerlendirmeyiOku(
       guncellenme: veri.source_updated_at,
       ekipSeviyeleri: [],
       kisiSeviyeleri: [],
+      kisiPuanlari: [],
     };
     if (veri.source_updated_at > donem.guncellenme) {
       donem.guncellenme = veri.source_updated_at;
     }
-    const satir: SeviyeSatiri = {
-      ekip: veri.team_name,
-      katilimci: veri.participant_id ? adi(veri.participant_id) : null,
-      yetkinlik: veri.competency_name ?? "Genel",
-      seviye: veri.level_label,
-      sira: veri.level_rank ?? null,
-    };
-    (veri.participant_id ? donem.kisiSeviyeleri : donem.ekipSeviyeleri).push(
-      satir,
-    );
+    if (veri.indicator === "score" && veri.participant_id) {
+      donem.kisiPuanlari.push({
+        ekip: veri.team_name,
+        katilimci: adi(veri.participant_id),
+        teknikAlan: veri.technical_area ?? null,
+        puanlar: Object.fromEntries(
+          PUAN_ALANLARI.map((alan) => [alan, veri[alan] ?? null]),
+        ) as KisiPuanSatiri["puanlar"],
+      });
+    } else if (veri.level_label !== undefined) {
+      const satir: SeviyeSatiri = {
+        ekip: veri.team_name,
+        katilimci: veri.participant_id ? adi(veri.participant_id) : null,
+        yetkinlik: veri.competency_name ?? "Genel",
+        seviye: veri.level_label,
+        sira: veri.level_rank ?? null,
+        puan: veri.participant_id ? (veri.competency_score ?? null) : null,
+      };
+      (veri.participant_id ? donem.kisiSeviyeleri : donem.ekipSeviyeleri).push(
+        satir,
+      );
+    }
     donemler.set(veri.period_id, donem);
   }
   const donemListesi = [...donemler.values()]
@@ -519,6 +581,9 @@ export async function degerlendirmeyiOku(
       ...d,
       ekipSeviyeleri: d.ekipSeviyeleri.sort(seviyeSirasi),
       kisiSeviyeleri: d.kisiSeviyeleri.sort(seviyeSirasi),
+      kisiPuanlari: d.kisiPuanlari.sort(
+        (a, b) => tr(a.ekip, b.ekip) || tr(a.katilimci, b.katilimci),
+      ),
     }))
     .sort((a, b) => tr(a.baslik, b.baslik) || tr(a.kaynak, b.kaynak));
 
@@ -546,7 +611,7 @@ export async function degerlendirmeyiOku(
   const gosterilenKisiler = new Set<string>();
   if (kisiDuzeyi) {
     for (const { veri } of eslesenSonuclar) {
-      if (veri.participant_id && veri.indicator === "level") {
+      if (veri.participant_id && gosterilir(veri)) {
         gosterilenKisiler.add(veri.participant_id);
       }
     }
@@ -598,6 +663,15 @@ export async function degerlendirmeyiOku(
       okunduguAn: baslangic.toISOString(),
     },
   };
+}
+
+/**
+ * Ekranda gösterilen satır: seviye satırı ya da kişinin puan satırı.
+ * Tamamlanma oranı satırları gösterilmez (K3).
+ */
+function gosterilir(veri: SonucSatiri): boolean {
+  if (veri.indicator === "level") return veri.level_label !== undefined;
+  return veri.indicator === "score" && veri.participant_id !== undefined;
 }
 
 function anahtar(k: EslesmeyenAnahtari): string {
