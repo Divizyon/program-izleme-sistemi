@@ -267,3 +267,64 @@ export function kapanisGorunumu(kayit: unknown): KapanisGorunumu {
     bekleyenSayisi: dogrulanmis.gorevler.length - tamamlananSayisi,
   };
 }
+
+// ── Saklanan kaydın okunması (divizyon-veri: izleme.sprint_closures ve
+// izleme.sprint_closure_tasks, T-45.1, divizyon-veri#155) ────────────────
+
+/** izleme.sprint_closures satırı (sprint başına bir kayıt). */
+export interface KapanisSatiri {
+  sprint_id: number;
+  sprint_starts_on: string;
+  sprint_ends_on: string;
+  /** Kaydın alındığı an (timestamptz). */
+  closed_at: string;
+}
+
+/** izleme.sprint_closure_tasks satırı (kapanış anındaki bir görev). */
+export interface KapanisGorevSatiri {
+  sprint_id: number;
+  clickup_task_id: string;
+  name: string;
+  list_id: string;
+  team: string | null;
+  /** "tamamlanan" ya da "bekleyen" (tablonun check kısıtı). */
+  status: string;
+  start_at: string | null;
+  due_at: string | null;
+}
+
+/**
+ * İki tablonun satırlarını kayda çevirir. Kayıt satırı yoksa null (ekranda
+ * "Kapanış verisi bulunmuyor"). Sonuç kapanisGorunumu() ile doğrulanır;
+ * burada şema kontrolü yapılmaz. Başka sprintin görev satırı alınmaz;
+ * görevler kimliğe göre sıralanır.
+ */
+export function kapanisSatirlarindanKayit(
+  kapanis: KapanisSatiri | null,
+  gorevler: readonly KapanisGorevSatiri[],
+): unknown {
+  if (kapanis === null) return null;
+  const zaman = new Date(kapanis.closed_at);
+  return {
+    sprint: {
+      id: String(kapanis.sprint_id),
+      baslangic: kapanis.sprint_starts_on,
+      bitis: kapanis.sprint_ends_on,
+    },
+    kapanisZamani: Number.isNaN(zaman.getTime())
+      ? kapanis.closed_at
+      : zaman.toISOString(),
+    gorevler: gorevler
+      .filter((g) => g.sprint_id === kapanis.sprint_id)
+      .map((g) => ({
+        id: g.clickup_task_id,
+        ad: g.name,
+        listeId: g.list_id,
+        ekip: g.team,
+        durum: g.status,
+        baslangicTarihi: g.start_at,
+        bitisTarihi: g.due_at,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+  };
+}

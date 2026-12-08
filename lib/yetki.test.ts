@@ -27,6 +27,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   katilimci_haftalik_degisim: { direktor: true },
   ekip_listesi: { direktor: true },
   baslangic_plani: { direktor: true },
+  kapanis_sonucu: { direktor: true },
   eslesmeyen_kayitlar: { direktor: true },
   degerlendirme_360: { direktor: true },
 };

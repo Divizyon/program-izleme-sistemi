@@ -108,6 +108,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/plan",
   },
+  // Kapanmış sprint sonucu (T-45.2): plan ile kapanış karşılaştırması, kart
+  // adları ve ekipler; kişi yok.
+  kapanis_sonucu: {
+    story: "US-45",
+    ad: "Kapanmış sprint sonucu",
+    veri: "toplu",
+    adres: "/program/kapanis",
+  },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).

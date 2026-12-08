@@ -1,8 +1,9 @@
 import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { Gun } from "@/lib/devam";
 
-// Ekranın seçimleri (adresten): program, sprint (?sprint=) ve hafta
-// (?hafta=, haftanın herhangi bir günü). Saf; veri.ts okur, burası seçer.
+// Program, sprint ve hafta seçimi (adresten): başlangıç planı (T-41.2) ve
+// kapanmış sprint sonucu (T-45.2) ekranları kullanır. Saf; ekranların
+// veri.ts'i okur, burası seçer.
 
 type Parametre = string | string[] | undefined;
 
@@ -73,4 +74,36 @@ export function haftaGunu(parametre: Parametre, bugun: Gun): Gun {
   return deger && GUN.test(deger) && !Number.isNaN(Date.parse(deger))
     ? deger
     : bugun;
+}
+
+/**
+ * Kapanmış sprintler (bitişi bugünden önce) ve seçili olan: adresteki
+ * ?sprint= kapanmış bir sprintse o; değilse son kapanan; yoksa null.
+ */
+export function kapanmisSprintSec(
+  sprintler: readonly Sprint[],
+  parametre: Parametre,
+  bugun: Gun,
+): { kapanmislar: Sprint[]; secili: Sprint | null } {
+  const kapanmislar = sprintler.filter((s) => s.bitis < bugun);
+  const id = Number(tekDeger(parametre));
+  return {
+    kapanmislar,
+    secili:
+      kapanmislar.find((s) => s.id === id) ??
+      kapanmislar[kapanmislar.length - 1] ??
+      null,
+  };
+}
+
+/** Sprintten sonraki ilk sprint (başlangıca göre); yoksa null. */
+export function sonrakiSprint(
+  sprintler: readonly Sprint[],
+  sprint: Sprint,
+): Sprint | null {
+  return (
+    [...sprintler]
+      .filter((s) => s.baslangic > sprint.baslangic)
+      .sort((a, b) => a.baslangic.localeCompare(b.baslangic))[0] ?? null
+  );
 }

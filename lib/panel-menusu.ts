@@ -53,6 +53,7 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [
       ["ekip_listesi", "Ekipler"],
       ["baslangic_plani", "Başlangıç planı"],
+      ["kapanis_sonucu", "Sprint sonucu"],
     ],
   },
   {

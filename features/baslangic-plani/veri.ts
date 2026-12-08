@@ -16,7 +16,7 @@ import {
   sprintSec,
   type Program,
   type Sprint,
-} from "./secim";
+} from "@/lib/program-secimi";
 
 // Başlangıç planı ekranının verisi (T-41.2 · T-42.1). Hepsi kullanıcının
 // oturumuyla, RLS altında okunur; service_role kullanılmaz:
