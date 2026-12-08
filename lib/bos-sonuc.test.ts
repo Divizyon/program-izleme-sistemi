@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   BOS_SONUC_MESAJLARI,
   bosSonucDurumu,
+  etkinlikKaydiVarMi,
   sifirlaGosterilsinMi,
 } from "./bos-sonuc";
+import type { Etkinlik, KayitDurumu } from "./devam";
 import { filtreyiDegistir, ORTAK_FILTRE_VARSAYILAN } from "./ortak-filtre";
 
 describe("bosSonucDurumu (T-39.1)", () => {
@@ -58,5 +60,64 @@ describe("sifirlaGosterilsinMi (T-39.1)", () => {
       sifirlaGosterilsinMi(ORTAK_FILTRE_VARSAYILAN, "program_gunu_yok"),
     ).toBe(false);
     expect(sifirlaGosterilsinMi(ekipSecili, null)).toBe(true);
+  });
+});
+
+describe("etkinlikKaydiVarMi (etkinlik bazı, T-20.0)", () => {
+  const etkinlikler: Etkinlik[] = [
+    { id: "sabah", gun: "2026-12-01", senkronBasarili: true },
+    { id: "oglen", gun: "2026-12-01", senkronBasarili: true },
+  ];
+
+  it("seçimdeki katılımcının aralıktaki bir etkinlikte kaydı varsa evet", () => {
+    expect(
+      etkinlikKaydiVarMi({
+        etkinlikler,
+        kayitlar: [{ katilimciId: "a", etkinlikId: "oglen", durum: "excused" }],
+        katilimciIdleri: ["a"],
+      }),
+    ).toBe(true);
+  });
+
+  it("aynı gündeki başka bir etkinliğin kaydı, o etkinlik listede değilse sayılmıyor", () => {
+    expect(
+      etkinlikKaydiVarMi({
+        etkinlikler: [etkinlikler[0]],
+        kayitlar: [
+          { katilimciId: "a", etkinlikId: "oglen", durum: "attended" },
+        ],
+        katilimciIdleri: ["a"],
+      }),
+    ).toBe(false);
+  });
+
+  it("başka katılımcının, eşleşmemiş ya da dört değer dışındaki kayıt sayılmıyor", () => {
+    expect(
+      etkinlikKaydiVarMi({
+        etkinlikler,
+        kayitlar: [
+          { katilimciId: "b", etkinlikId: "sabah", durum: "attended" },
+          { katilimciId: null, etkinlikId: "sabah", durum: "attended" },
+          {
+            katilimciId: "a",
+            etkinlikId: "sabah",
+            durum: "late" as KayitDurumu,
+          },
+        ],
+        katilimciIdleri: ["a"],
+      }),
+    ).toBe(false);
+  });
+
+  it("etkinlik yoksa ya da seçimde katılımcı yoksa hayır", () => {
+    const kayitlar = [
+      { katilimciId: "a", etkinlikId: "sabah", durum: "attended" as const },
+    ];
+    expect(
+      etkinlikKaydiVarMi({ etkinlikler: [], kayitlar, katilimciIdleri: ["a"] }),
+    ).toBe(false);
+    expect(
+      etkinlikKaydiVarMi({ etkinlikler, kayitlar, katilimciIdleri: [] }),
+    ).toBe(false);
   });
 });

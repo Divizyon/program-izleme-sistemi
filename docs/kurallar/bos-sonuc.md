@@ -11,14 +11,15 @@
 
 Seçili ekip ve tarih aralığında gösterilecek veri yoksa ekran tablo yerine bir mesaj gösterir. Mesaj bir hata değil, filtreyi değiştirme çağrısıdır.
 
-| Sıra | Ne zaman                                                                        | Mesaj                                                      |
-| :--: | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-|  1   | Tarih filtresiyle süzülen program günü yok                                      | Bu tarih aralığında planlı program günü bulunmamaktadır    |
-|  2   | Program günü var, ama seçimdeki katılımcıların o günlerde hiç katılım kaydı yok | Seçili ekip ve tarih aralığı için katılım kaydı bulunamadı |
+| Sıra | Ne zaman                                                                                      | Mesaj                                                      |
+| :--: | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+|  1   | Tarih filtresiyle süzülen program günü yok                                                    | Bu tarih aralığında planlı program günü bulunmamaktadır    |
+|  2   | Program günü var, ama seçimdeki katılımcıların aralıktaki etkinliklerde hiç katılım kaydı yok | Seçili ekip ve tarih aralığı için katılım kaydı bulunamadı |
 
 - **Öncelik:** İkisi birden geçerliyse 1. mesaj gösterilir.
 - **Program günü:** Programın takvimindeki gün; gelecekteki günler de planlı sayılır.
-- **Katılım kaydı:** Seçimde görünen (seçili ekiplerdeki aktif) bir katılımcıyla eşleşmiş ve seçili aralığın bir program gününe ait kayıt: Katıldı, Online, Katılmadı ya da Mazeretli. Eşleşmemiş kayıtlar sayılmaz. Kaynağın o günlerde başarılı senkronu olsa bile kayıt yoksa 2. mesaj çıkar (PR kararı, 7 Aralık 2026).
+- **Geçiş:** Katılımcı listesinin verisi henüz program günü bazında; `features/katilim-listesi/erisim.ts`'teki `gunlerdenEtkinlikler` her günü bir etkinlik sayar. T-21.1 (#91) listeyi etkinlik bazına taşıyınca bu adaptör kalkar.
+- **Katılım kaydı (etkinlik bazında; PO, 6 Aralık 2026, T-20.0):** Seçimde görünen (seçili ekiplerdeki aktif) bir katılımcıyla eşleşmiş ve seçili aralıktaki bir **etkinliğe** ait kayıt: Katıldı, Online, Katılmadı ya da Mazeretli. Eşleşmemiş kayıtlar ve dört değer dışındaki durumlar sayılmaz. Kaynağın senkronu olsa bile kayıt yoksa 2. mesaj çıkar (PR kararı, 7 Aralık 2026). Kontrol: `etkinlikKaydiVarMi` (`lib/bos-sonuc.ts`).
 - **Tablo ve erişim kaydı:** Mesaj varken tablo gösterilmez; görünmeyen satırlar için erişim kaydı yazılmaz.
 - **'Filtreleri Sıfırla':** Buton filtre çubuğunda kalır. 2. mesajda filtre varsayılanda olsa bile görünür; diğer durumlarda T-38.1 kuralı geçerlidir (yalnızca bir filtre varsayılandan farklıysa).
 - **Payda 0:** Kayıt varken bile bir katılımcının bütün günleri Kayıt eksik olabilir. Oran `oranHesapla` ile hesaplanır; payda 0 ise `null` döner ve ekranda **—** yazar. Hiçbir hücrede `NaN` çıkmaz.

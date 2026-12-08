@@ -1,7 +1,17 @@
 import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
-import { bosSonucDurumu, type BosSonuc } from "@/lib/bos-sonuc";
-import { istanbulGunu, type DevamKaydi, type Gun } from "@/lib/devam";
+import {
+  bosSonucDurumu,
+  etkinlikKaydiVarMi,
+  type BosSonuc,
+} from "@/lib/bos-sonuc";
+import {
+  istanbulGunu,
+  type DevamKaydi,
+  type Etkinlik,
+  type EtkinlikKaydi,
+  type Gun,
+} from "@/lib/devam";
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
@@ -111,7 +121,10 @@ export async function katilimciListesineEris({
   const bosSonuc = veri
     ? bosSonucDurumu({
         programGunleri,
-        kayitVar: katilimKaydiVarMi(veri.kayitlar, hesaplanan, programGunleri),
+        kayitVar: etkinlikKaydiVarMi({
+          ...gunlerdenEtkinlikler(programGunleri, veri.kayitlar),
+          katilimciIdleri: hesaplanan.map((s) => s.id),
+        }),
       })
     : null;
   const satirlar = bosSonuc === null ? hesaplanan : [];
@@ -152,21 +165,25 @@ export async function katilimciListesineEris({
 }
 
 /**
- * Seçimde görünen katılımcıların seçili program günlerinde en az bir
- * eşleşmiş kaydı var mı (T-39.1)? Eşleşmemiş kayıtlar ve aralık dışındaki
- * günler sayılmaz.
+ * Geçiş adaptörü: liste girdisi henüz program günü bazında (her gün bir
+ * etkinlik sayılır). T-21.1 (#91) girdiyi etkinlik bazına taşıyınca bu adaptör
+ * kalkar ve etkinlikKaydiVarMi'ne süzülmüş veri.etkinlikler ve veri.kayitlar
+ * doğrudan verilir.
  */
-function katilimKaydiVarMi(
-  kayitlar: readonly DevamKaydi[],
-  satirlar: readonly ListeSatiri[],
+function gunlerdenEtkinlikler(
   programGunleri: readonly Gun[],
-): boolean {
-  const katilimcilar = new Set(satirlar.map((s) => s.id));
-  const gunler = new Set(programGunleri);
-  return kayitlar.some(
-    (k) =>
-      k.katilimciId !== null &&
-      katilimcilar.has(k.katilimciId) &&
-      gunler.has(k.gun),
-  );
+  kayitlar: readonly DevamKaydi[],
+): { etkinlikler: Etkinlik[]; kayitlar: EtkinlikKaydi[] } {
+  return {
+    etkinlikler: programGunleri.map((gun) => ({
+      id: gun,
+      gun,
+      senkronBasarili: true,
+    })),
+    kayitlar: kayitlar.map((k) => ({
+      katilimciId: k.katilimciId,
+      etkinlikId: k.gun,
+      durum: k.durum,
+    })),
+  };
 }
