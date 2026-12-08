@@ -57,6 +57,7 @@ describe("aktifOge", () => {
   it("tam adres ve altındaki sayfalar", () => {
     expect(aktifOge(gruplar, "/program")).toBe("ekip_listesi");
     expect(aktifOge(gruplar, "/program/bekleyen")).toBe("ekip_listesi");
+    expect(aktifOge(gruplar, "/program/tamamlanan")).toBe("tamamlanan_isler");
     expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(
       "katilimci_listesi",
     );
