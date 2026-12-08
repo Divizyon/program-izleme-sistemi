@@ -17,6 +17,7 @@ import {
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecimiOku,
 } from "./liste";
+import { ListeGecisi } from "./ListeGecisi";
 import { ekipListesiVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
@@ -93,6 +94,13 @@ export async function BekleyenIslerEkrani({
           </p>
         )}
       </header>
+
+      <ListeGecisi
+        aktif="bekleyen"
+        programId={secili?.id ?? null}
+        ekip={typeof ekip === "string" ? ekip : undefined}
+        sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
+      />
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
         {veri === null ? (

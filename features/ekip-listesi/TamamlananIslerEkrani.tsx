@@ -17,6 +17,7 @@ import {
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecimiOku,
 } from "./liste";
+import { ListeGecisi } from "./ListeGecisi";
 import { tamamlananIsler } from "./tamamlanan";
 import { TamamlananIslerTablosu } from "./TamamlananIslerTablosu";
 import { ekipListesiVerisiniOku } from "./veri";
@@ -97,6 +98,13 @@ export async function TamamlananIslerEkrani({
           </p>
         )}
       </header>
+
+      <ListeGecisi
+        aktif="tamamlanan"
+        programId={secili?.id ?? null}
+        ekip={ekipDegeri}
+        sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
+      />
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
         {veri === null ? (
