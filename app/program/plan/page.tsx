@@ -26,6 +26,6 @@ export default function Page(props: PageProps<"/program/plan">) {
 async function Plan({
   searchParams,
 }: Pick<PageProps<"/program/plan">, "searchParams">) {
-  const { sprint, hafta } = await searchParams;
-  return <BaslangicPlaniEkrani sprint={sprint} hafta={hafta} />;
+  const { sprint, hafta, tarih } = await searchParams;
+  return <BaslangicPlaniEkrani sprint={sprint} hafta={hafta ?? tarih} />;
 }
