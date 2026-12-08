@@ -13,6 +13,7 @@ import {
   type KatilimOkumaSonucu,
 } from "@/lib/gunluk-katilim";
 import { oturumuOku } from "@/lib/oturum";
+import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -59,17 +60,25 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
   },
 
   async oku() {
-    const { data, error } = await gunluk()
-      .from(KATILIM_GORUNUMU)
-      .select(
-        "event_id, event_title, event_kind, event_date, event_starts_at, event_ends_at, user_id, status, source, checked_in_at",
-      )
-      .order("event_starts_at", { ascending: true });
-    if (error) {
-      if (GORUNUM_YOK_KODLARI.has(error.code)) return null;
-      throw new Error(`${KATILIM_GORUNUMU} okunamadı: ${error.message}`);
+    // Görünüm etkinlik × katılımcı; PostgREST 1000 satırda keser. Sayfa sayfa
+    // okunur, sıra kesin (etkinlik zamanı, etkinlik, kişi) olsun ki sayfalar
+    // arasında satır atlanmasın.
+    const { satirlar, hata } = await sayfaliOku((bas, son) =>
+      gunluk()
+        .from(KATILIM_GORUNUMU)
+        .select(
+          "event_id, event_title, event_kind, event_date, event_starts_at, event_ends_at, user_id, status, source, checked_in_at",
+        )
+        .order("event_starts_at", { ascending: true })
+        .order("event_id", { ascending: true })
+        .order("user_id", { ascending: true })
+        .range(bas, son),
+    );
+    if (hata) {
+      if (GORUNUM_YOK_KODLARI.has(hata.code)) return null;
+      throw new Error(`${KATILIM_GORUNUMU} okunamadı: ${hata.message}`);
     }
-    return data ?? [];
+    return satirlar;
   },
 
   async ortakKatilimcilar(kimlikler) {
