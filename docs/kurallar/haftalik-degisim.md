@@ -17,6 +17,7 @@ Değişim = mevcut hafta oranı − önceki hafta oranı   (puan)
 
 1. Oranlar ortak devam hesaplama kuralından gelir. Ekip için ekip ortalaması, katılımcı için bireysel oran kullanılır.
 2. Hafta **Pazartesi–Pazar**, günler **Türkiye saatine** göredir (devam kuralıyla aynı).
+   **Mevcut hafta son biten haftadır** (Tech Lead kararı, 8 Aralık 2026): Değişim = son biten hafta − ondan önceki hafta. Devam eden hafta hesaba girmez; hafta başında az etkinlikle oran yanıltıcı olur. Kod: `karsilastirilanHaftalar(bugun)`.
 3. _(Öneri)_ Fark, ekranda gösterilen **bir ondalığa yuvarlanmış** oranlar üzerinden hesaplanır. Böylece kullanıcı ekrandaki iki sayıyı çıkardığında aynı sonucu bulur.
 4. Değişim **puan** olarak yazılır, yüzde olarak yazılmaz. %80'den %74'e düşüş **6 puan**dır, %7,5 değildir.
 5. **Önceki hafta oranı yoksa** (ilk hafta ya da önceki haftanın verisi yok) değişim gösterilmez, **—** yazılır.

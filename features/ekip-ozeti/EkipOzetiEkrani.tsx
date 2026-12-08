@@ -1,7 +1,8 @@
+import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipOzetiErisimi } from "./erisim";
-import { ekipOzeti } from "./ozet";
+import { durumluEkipOzeti } from "./ozet";
 import { OzetTablosu } from "./OzetTablosu";
 import { ekipOzetiVerisiniOku } from "./veri";
 
@@ -24,7 +25,10 @@ export async function EkipOzetiEkrani() {
     );
   }
 
-  const veri = await ekipOzetiVerisiniOku();
+  const [veri, esik] = await Promise.all([
+    ekipOzetiVerisiniOku(),
+    kritikEsigiOku(),
+  ]);
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -33,7 +37,12 @@ export async function EkipOzetiEkrani() {
         <p className="text-body-md text-muted-foreground">
           Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son
           gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla
-          hesaplanır; katılımcı bazlı veri gösterilmez.
+          hesaplanır. Haftalık değişim son biten haftanın bir önceki haftaya
+          göre farkıdır (puan). Katılımcı bazlı veri gösterilmez.
+        </p>
+        <p className="text-body-md text-muted-foreground">
+          Kritik eşik: %{esik}. Ortalaması eşiğin altındaki ekip Kritik, eşikte
+          olan Sınırda, üstündeki Normal görünür.
         </p>
       </header>
 
@@ -43,7 +52,7 @@ export async function EkipOzetiEkrani() {
             Devam verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
           </p>
         ) : (
-          <OzetTablosu satirlar={ekipOzeti(veri)} />
+          <OzetTablosu satirlar={durumluEkipOzeti(veri, esik)} />
         )}
       </section>
     </main>
