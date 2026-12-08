@@ -62,21 +62,32 @@ Plan kaydı iki ayrı sayıyla gösterilir:
 
 Varsayım: Görünüm bir sprintin kaydını gösterir; ekran hangi sprintin kaydını okuyacağını seçer (seçilen haftayı kapsayan sprint). Kayıt tablosu divizyon-veri'de kurulunca ekran `planOzeti()`'ni okur.
 
-## Önerilen saklama (divizyon-veri için girdi)
+## Saklama (divizyon-veri)
 
-> Tablo bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Aşağıdaki yalnızca öneridir; kapanış kaydının önerisiyle (T-45.1) aynı biçimdedir.
+> Tablolar bu repoda değil, `divizyon-veri`'de migration ile kurulur (ADR-0020). Kapanış kaydıyla (T-45.1) aynı düzendedir.
 
 ```text
-izleme.sprint_start_plans
-  sprint_id    bigint primary key references ortak.sprints (id)  -- sprint başına bir kayıt
-  recorded_at  timestamptz not null
-  epics        jsonb not null      -- [{ id, ad, ekip, ilkTeslimTarihi }]
-  created_at   timestamptz not null default now()
+izleme.sprint_start_plans                 -- sprint başına bir kayıt
+  sprint_id         bigint primary key    -- ortak.sprints.id
+  sprint_starts_on  date
+  sprint_ends_on    date
+  recorded_at       timestamptz           -- kaydın alındığı an
+  import_id         …                     -- kaydı yazan aktarım (izleme.import_log)
+
+izleme.sprint_start_plan_tasks            -- kayıttaki epic'ler
+  sprint_id         bigint                -- primary key (sprint_id, clickup_task_id)
+  clickup_task_id   text
+  name              text
+  list_id           text
+  team              text                  -- ortak.squads.app_id; eşleşmemişse null
+  first_due_date    date                  -- kayıt anındaki teslim günü; yoksa null
 ```
 
-- Yalnızca ekleme: `update`, `delete` ve `truncate` hiçbir role açık değil (erişim kaydındaki gibi, `izleme.participant_access_log`). Kaydı senkron (Edge Function, `service_role`) yazar, panel yalnızca okur.
-- Panel kaydı okuyup `planGorunumu()` ile doğrular.
-- Koddaki `sprintId` sayıdır (`number`) ve doğrudan `ortak.sprints.id` (`bigint`) değeridir; dönüşüm gerekmez. Sprint kimlikleri JavaScript'in güvenli tamsayı sınırının çok altında kalır.
+- Kaydı senkron (Edge Function, `service_role`) yazar; kayıt değişmez. Panel yalnızca okur.
+- RLS açık; okuma `ortak.has_permission` ile, `direktor`'de. Panel kullanıcının oturumuyla okur, `service_role` gerekmez. Kişisel veri yok.
+- Okuma: `lib/sprint-baslangic-plani-oku.ts` · `sprintBaslangicPlaniniOku(sprintId)`. Görev satırları sayfalı okunur (`lib/sayfali-oku.ts`, PostgREST 1000 satır sınırı). Tablo henüz yoksa `tablo_yok` döner.
+- Satırlar `planSatirlarindanKayit()` ile kayda çevrilir: `sprintId` = `sprint_id`, `kayitZamani` = `recorded_at` (ISO, UTC), `epicler` = `{ id: clickup_task_id, ad: name, ekip: team, ilkTeslimTarihi: first_due_date }`. Ekran kaydı `planGorunumu()` / `planOzeti()` ile doğrular.
+- Koddaki `sprintId` sayıdır (`number`) ve doğrudan `ortak.sprints.id` (`bigint`) değeridir; dönüşüm gerekmez.
 
 ## Açık noktalar (varsayımlar)
 
