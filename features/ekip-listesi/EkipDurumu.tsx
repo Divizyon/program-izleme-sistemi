@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import {
   durumSayilari,
   EKIP_DURUMU_METINLERI,
@@ -13,13 +15,20 @@ import {
 export function EkipDurumuHucresi({
   durum,
   metin,
+  gecikmisAdresi,
 }: {
   durum: EkipDurumu;
   metin: string;
+  /** Verilirse "Gecikmiş (n)" bu adrese, gecikmiş kartlar listesine bağlanır (T-51.1). */
+  gecikmisAdresi?: string;
 }) {
-  const gruplar: { baslik: string; kartlar: string[] }[] = [];
+  const gruplar: { baslik: string; kartlar: string[]; adres?: string }[] = [];
   if (durum.durum === "geride") {
-    gruplar.push({ baslik: "Gecikmiş", kartlar: durum.gecikmisKartlar });
+    gruplar.push({
+      baslik: "Gecikmiş",
+      kartlar: durum.gecikmisKartlar,
+      adres: gecikmisAdresi,
+    });
   }
   if (durum.durum === "geride" || durum.durum === "veri_eksik") {
     gruplar.push({ baslik: "Tarihi eksik", kartlar: durum.tarihiEksikKartlar });
@@ -35,7 +44,19 @@ export function EkipDurumuHucresi({
             key={g.baslik}
             className="block text-body-sm text-muted-foreground"
           >
-            {g.baslik} ({g.kartlar.length}): {g.kartlar.join(", ")}
+            {g.adres ? (
+              <Link
+                href={g.adres}
+                className="text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {g.baslik} ({g.kartlar.length})
+              </Link>
+            ) : (
+              <>
+                {g.baslik} ({g.kartlar.length})
+              </>
+            )}
+            : {g.kartlar.join(", ")}
           </span>
         ))}
     </>

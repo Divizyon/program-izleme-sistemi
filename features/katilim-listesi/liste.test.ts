@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { KayitDurumu } from "@/lib/devam";
+import type { Etkinlik, EtkinlikKaydi, KayitDurumu } from "@/lib/devam";
 import { ortakFiltreyiOku } from "@/lib/ortak-filtre";
 
-import type { Etkinlik, EtkinlikKaydi } from "./etkinlik-devami";
 import {
   ekipSecenekleri,
   katilimciListesi,
@@ -52,6 +51,7 @@ function girdi(
     etkinlikler: ETKINLIKLER,
     kayitlar,
     bugun: "2026-12-04",
+    sprintler: [],
   };
 }
 

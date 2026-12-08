@@ -1,10 +1,11 @@
-import { formatOran, type Gun } from "@/lib/devam";
-
+import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
   bireyselEtkinlikDevami,
+  formatOran,
   type Etkinlik,
   type EtkinlikKaydi,
-} from "./etkinlik-devami";
+  type Gun,
+} from "@/lib/devam";
 
 // Katılımcı devam listesi · T-21.1 (US-21)
 //
@@ -12,7 +13,7 @@ import {
 // Katıldığı Etkinlik, Devamsız Olduğu Etkinlik ve Devam Oranı. Hesap etkinlik
 // bazındadır (PO, 6 Aralık 2026; T-20.0): katılım Dijital Günlük'ten gelir ve
 // her katılımcı için yalnızca programa başladığı tarihten sonraki gerçekleşmiş
-// etkinlikler sayılır (./etkinlik-devami.ts).
+// etkinlikler sayılır (lib/devam.ts · bireyselEtkinlikDevami).
 //
 //   Katıldığı + Devamsız = sayılan etkinlik (Kayıt eksik etkinlikler sayılmaz)
 //   Pasif katılımcılar ve hiçbir katılımcıyla eşleşmemiş kayıtlar listede yok.
@@ -41,6 +42,8 @@ export interface ListeGirdisi {
   kayitlar: readonly EtkinlikKaydi[];
   /** Hesabın yapıldığı gün (Türkiye saati). */
   bugun: Gun;
+  /** Programın ortak sprintleri (ortak.sprints); Aktif Sprint kısayolu için (T-37.1). */
+  sprintler: readonly SprintAraligi[];
 }
 
 export interface ListeSatiri {

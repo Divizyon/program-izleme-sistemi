@@ -16,7 +16,7 @@ import type { ListeGirdisi } from "./liste";
  * Görünüm dev'de henüz yok; bağlama T-1.1 ("Dijital Günlük'ten katılım
  * durumunu oku") ile yapılacak. O zamana kadar veri yok sayılır (null); ekran
  * bunu söyler ve erişim kaydı yazılmaz. Hesap ve ekran test verisiyle hazır
- * (liste.test.ts, etkinlik-devami.test.ts).
+ * (liste.test.ts; kural testleri lib/devam.test.ts).
  */
 export async function listeVerisiniOku(): Promise<ListeGirdisi | null> {
   return null;

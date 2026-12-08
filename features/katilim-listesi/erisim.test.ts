@@ -44,9 +44,17 @@ const VERI: ListeGirdisi = {
     { id: "e1", gun: "2026-12-01", senkronBasarili: true },
     { id: "e2", gun: "2026-12-02", senkronBasarili: true },
   ],
-  // Kayıt yok, senkron var: etkinlikler Katılmadı sayılır.
-  kayitlar: [],
+  // a ve b 1 Aralık'taki etkinliğe katıldı, 2 Aralık'takine katılmadı. Kaydı
+  // hiç olmayan seçimde tablo yerine mesaj çıktığı için (T-39.1) iki
+  // etkinliğe de kayıt var.
+  kayitlar: [
+    { katilimciId: "a", etkinlikId: "e1", durum: "attended" },
+    { katilimciId: "b", etkinlikId: "e1", durum: "attended" },
+    { katilimciId: "a", etkinlikId: "e2", durum: "absent" },
+    { katilimciId: "b", etkinlikId: "e2", durum: "absent" },
+  ],
   bugun: "2026-12-06",
+  sprintler: [],
 };
 
 function sahteDepo() {
@@ -221,6 +229,9 @@ describe("katilimciListesineEris (T-21.1)", () => {
         siralama: null,
       },
       sinir: null,
+      bosSonuc: null,
+      // Veri yokken de kısayollar çalışır: bugün saatten, aktif sprint yok.
+      kisayol: { bugun: "2026-12-06", aktifSprint: null, sinir: null },
       satirlar: [],
     });
     expect(kayitlar).toEqual([]);
@@ -246,7 +257,7 @@ describe("tarih aralığı (T-36.1)", () => {
       baslangic: "2026-12-02",
       bitis: "2026-12-02",
     });
-    // Kayıt yok: aralıktaki tek etkinlik Katılmadı sayılır.
+    // Aralıktaki tek etkinlik (2 Aralık) Katılmadı.
     for (const s of sonuc.satirlar) {
       expect(s).toMatchObject({
         katildigiEtkinlik: 0,
@@ -263,5 +274,135 @@ describe("tarih aralığı (T-36.1)", () => {
     if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
     expect(sonuc.filtre.tarih).toEqual({ tur: "tum-program" });
     expect(sonuc.satirlar[0]).toMatchObject({ sayilanEtkinlik: 2 });
+  });
+});
+
+describe("boş ve eşleşmeyen filtre sonuçları (T-39.1)", () => {
+  // 3 Aralık program günü değil.
+  const BOSLUKLU: ListeGirdisi = {
+    ...VERI,
+    programGunleri: ["2026-12-01", "2026-12-02", "2026-12-04"],
+  };
+
+  it("aralıkta program günü yoksa ilk mesaj; satır ve erişim kaydı yok (AC-39.1)", async () => {
+    const { depo, istekSayisi } = sahteDepo();
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        depo,
+        veriOku: async () => BOSLUKLU,
+        parametreler: { baslangic: "2026-12-03", bitis: "2026-12-03" },
+      }),
+    );
+
+    expect(sonuc).toMatchObject({
+      durum: 200,
+      bosSonuc: "program_gunu_yok",
+      satirlar: [],
+    });
+    expect(istekSayisi()).toBe(0);
+  });
+
+  it("program günü var, katılım kaydı yoksa ikinci mesaj; senkron olsa da (AC-39.2)", async () => {
+    const { depo, istekSayisi } = sahteDepo();
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        depo,
+        veriOku: async () => ({ ...VERI, kayitlar: [] }),
+        parametreler: { ekip: "Ekip 1" },
+      }),
+    );
+
+    expect(sonuc).toMatchObject({
+      durum: 200,
+      bosSonuc: "kayit_yok",
+      filtre: { ekipler: ["Ekip 1"] },
+      satirlar: [],
+    });
+    expect(istekSayisi()).toBe(0);
+  });
+
+  it("kayıtlar yalnızca başka ekipte ya da aralık dışındaysa ikinci mesaj", async () => {
+    const veri: ListeGirdisi = {
+      ...VERI,
+      kayitlar: [
+        { katilimciId: "b", etkinlikId: "e2", durum: "attended" },
+        { katilimciId: "a", etkinlikId: "e1", durum: "attended" },
+        { katilimciId: null, etkinlikId: "e2", durum: "attended" },
+      ],
+    };
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        veriOku: async () => veri,
+        parametreler: {
+          ekip: "Ekip 1",
+          baslangic: "2026-12-02",
+          bitis: "2026-12-02",
+        },
+      }),
+    );
+
+    expect(sonuc).toMatchObject({ bosSonuc: "kayit_yok", satirlar: [] });
+  });
+
+  it("program günü olmayan aralıkta kayıt da yoksa ilk mesaj (AC-39.3)", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        veriOku: async () => ({ ...BOSLUKLU, kayitlar: [] }),
+        parametreler: { baslangic: "2026-12-03", bitis: "2026-12-03" },
+      }),
+    );
+
+    expect(sonuc).toMatchObject({ bosSonuc: "program_gunu_yok" });
+  });
+
+  it("kayıt varsa mesaj yok; oran metni sayı ya da '—', NaN yok (AC-39.4)", async () => {
+    // Hiçbir etkinliğin senkronu yok: kaydı olmayan etkinlikler Kayıt eksik.
+    // a'nın 1 Aralık'ta kaydı var (%100); b'nin hiç kaydı yok (payda 0, "—").
+    // c pasif.
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        veriOku: async () => ({
+          ...VERI,
+          etkinlikler: VERI.etkinlikler.map((e) => ({
+            ...e,
+            senkronBasarili: false,
+          })),
+          kayitlar: [{ katilimciId: "a", etkinlikId: "e1", durum: "attended" }],
+        }),
+      }),
+    );
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+
+    expect(sonuc.bosSonuc).toBeNull();
+    expect(sonuc.satirlar.map((s) => s.oranMetni)).toEqual(["%100,0", "—"]);
+    for (const s of sonuc.satirlar) {
+      expect(s.oranMetni).not.toContain("NaN");
+    }
+  });
+});
+
+describe("dönem kısayolları (T-37.1)", () => {
+  it("aktif sprint, programın bugünü kapsayan sprinti", async () => {
+    const sprint = { baslangic: "2026-12-01", bitis: "2026-12-14" };
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        veriOku: async () => ({
+          ...VERI,
+          sprintler: [{ baslangic: "2026-11-17", bitis: "2026-11-30" }, sprint],
+        }),
+      }),
+    );
+    expect(sonuc).toMatchObject({
+      kisayol: {
+        bugun: "2026-12-06",
+        aktifSprint: sprint,
+        sinir: { ilk: "2026-12-01", son: "2026-12-02" },
+      },
+    });
+  });
+
+  it("bugünü kapsayan sprint yoksa aktif sprint yok", async () => {
+    const sonuc = await katilimciListesineEris(girdi({}));
+    expect(sonuc).toMatchObject({ kisayol: { aktifSprint: null } });
   });
 });

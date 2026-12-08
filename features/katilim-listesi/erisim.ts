@@ -1,6 +1,15 @@
+import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
+import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
+import {
+  bosSonucDurumu,
+  etkinlikKaydiVarMi,
+  type BosSonuc,
+} from "@/lib/bos-sonuc";
+import { istanbulGunu } from "@/lib/devam";
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
+  programGunleriniSuz,
   tarihAraligindaMi,
   type AdresParametreleri,
   type OrtakFiltre,
@@ -46,6 +55,13 @@ export type ListeErisimSonucu =
       filtre: OrtakFiltre;
       /** Programın ilk ve son günü (tarih seçicinin sınırı); veri yoksa null. */
       sinir: ProgramSiniri | null;
+      /** Dönem kısayollarının girdisi (T-37.1): bugün, aktif sprint, sınır. */
+      kisayol: KisayolGirdisi;
+      /**
+       * Seçimde gösterilecek veri yoksa hangi mesajın çıkacağı (T-39.1);
+       * veri varsa ya da kaynak bağlı değilse null. Mesaj varken satır yoktur.
+       */
+      bosSonuc: BosSonuc | null;
       satirlar: ListeSatiri[];
     }
   /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
@@ -89,17 +105,28 @@ export async function katilimciListesineEris({
     ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
     sinir,
   );
-  const satirlar = veri
-    ? katilimciListesi(
-        {
-          ...veri,
-          etkinlikler: veri.etkinlikler.filter((e) =>
-            tarihAraligindaMi(filtre, e.gun),
-          ),
-        },
-        filtre.ekipler,
-      )
+  const programGunleri = veri
+    ? programGunleriniSuz(filtre, veri.programGunleri)
     : [];
+  const etkinlikler = veri
+    ? veri.etkinlikler.filter((e) => tarihAraligindaMi(filtre, e.gun))
+    : [];
+  const hesaplanan = veri
+    ? katilimciListesi({ ...veri, etkinlikler }, filtre.ekipler)
+    : [];
+  // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
+  // satırlar için erişim kaydı da yazılmaz.
+  const bosSonuc = veri
+    ? bosSonucDurumu({
+        programGunleri,
+        kayitVar: etkinlikKaydiVarMi({
+          etkinlikler,
+          kayitlar: veri.kayitlar,
+          katilimciIdleri: hesaplanan.map((s) => s.id),
+        }),
+      })
+    : null;
+  const satirlar = bosSonuc === null ? hesaplanan : [];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
@@ -123,6 +150,15 @@ export async function katilimciListesineEris({
     secenekler,
     filtre,
     sinir,
+    kisayol: {
+      // Veri yoksa da kısayollar çalışsın diye bugün saatten bulunur.
+      bugun: veri?.bugun ?? istanbulGunu(simdi()),
+      aktifSprint: veri
+        ? bugunuKapsayanSprint(veri.sprintler, veri.bugun)
+        : null,
+      sinir,
+    },
+    bosSonuc,
     satirlar,
   };
 }
