@@ -28,6 +28,7 @@ export interface HamVeri {
   /** izleme.tasks: aktif görevler. */
   gorevler: readonly {
     source_record_id: string;
+    name?: string;
     parent_task_id: string | null;
     status_name: string | null;
     /** Türkiye saatine göre gün ("YYYY-AA-GG"); senkron yazar. */
@@ -57,6 +58,7 @@ export function girdiyiKur(
     ciftler.set(`${g.team}\u0000${sprintId}`, { ekip: g.team, sprintId });
     kartlar.push({
       id: g.source_record_id,
+      baslik: g.name,
       // Üst görevi olmayan kart US kartıdır; alt görevler sayılmaz (T-53.0).
       tur: g.parent_task_id === null ? "us" : "alt_gorev",
       durum: g.status_name ?? "",
