@@ -891,6 +891,10 @@ export type Database = {
       };
       normalize_person_name: { Args: { p_name: string }; Returns: string };
       normalize_team_name: { Args: { p_name: string }; Returns: string };
+      record_sprint_closures: {
+        Args: { p_import_id: string };
+        Returns: number;
+      };
       record_sprint_start_plans: {
         Args: { p_import_id: string };
         Returns: number;
