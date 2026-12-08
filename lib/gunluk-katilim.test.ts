@@ -124,10 +124,12 @@ describe("katilimcilarlaEslestir", () => {
       {
         kaynak: "gunluk",
         kaynakKayitKimligi: YABANCI,
-        alan: "user_id",
+        alan: "participant",
         neden: ESLESMEYEN_NEDENI,
       },
     ]);
+    // unmatched_records kısıtlarındaki değerler (divizyon-veri, T-17.1).
+    expect(ESLESMEYEN_NEDENI).toBe("no_match");
   });
 });
 
@@ -266,5 +268,38 @@ describe("katilimiOku", () => {
     expect(kotu.logYaz).toHaveBeenCalledWith(
       expect.objectContaining({ sonuc: "failed", islenen: 0, reddedilen: 1 }),
     );
+  });
+});
+
+// divizyon-veri'deki izleme.unmatched_records check kısıtları (dev'de
+// doğrulandı, 8 Aralık 2026). Kısıta uymayan değer record_unmatched'te hata
+// verir ve bütün katılım okuması "hata" döner.
+const KISIT = {
+  source: ["gunluk", "degerlendirme", "marketplace", "clickup"],
+  field: ["participant", "team", "sprint"],
+  reason: ["no_match", "multiple_candidates"],
+};
+
+describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
+  it("katilimiOku'nun yazdığı her kayıt kısıttaki değerlerden", async () => {
+    const b = bagimliliklar({
+      oku: vi.fn(async () => [
+        satir({ user_id: YABANCI }),
+        satir({ user_id: YABANCI, event_id: 8 }),
+      ]),
+    });
+    expect((await katilimiOku(b)).durum).toBe("tamam");
+    const yazilan = vi
+      .mocked(b.eslesmeyenleriYaz)
+      .mock.calls.flatMap(([kayitlar]) => kayitlar);
+    // Kişi başına bir kayıt.
+    expect(yazilan).toHaveLength(1);
+    for (const k of yazilan) {
+      expect(KISIT.source).toContain(k.kaynak);
+      expect(KISIT.field).toContain(k.alan);
+      expect(KISIT.reason).toContain(k.neden);
+      // Günlük kişisi ClickUp kaynağıyla yazılmıyor (no_clickup_person).
+      expect(k.kaynak).not.toBe("clickup");
+    }
   });
 });

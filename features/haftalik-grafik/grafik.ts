@@ -50,7 +50,8 @@ export function aralikMetni(baslangic: Gun, bitis: Gun): string {
 /** Noktanın üzerine gelince görünen metin: hafta, tarih aralığı, kesin oran. */
 export function ipucuMetni(n: HaftaNoktasi): string {
   const oran = n.oran === null ? "veri yok" : formatOran(n.oran);
-  return `${n.no}. hafta · ${aralikMetni(n.baslangic, n.bitis)} · ${oran}`;
+  const devam = n.devamEdiyor ? " (hafta devam ediyor)" : "";
+  return `${n.no}. hafta · ${aralikMetni(n.baslangic, n.bitis)} · ${oran}${devam}`;
 }
 
 export interface CizimNoktasi {

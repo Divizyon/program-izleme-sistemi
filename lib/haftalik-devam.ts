@@ -30,6 +30,12 @@ export interface HaftaNoktasi {
   oran: number | null;
   /** Oranın paydası (sayılan katılımcı × etkinlik); 0 ise oran null. */
   payda: number;
+  /**
+   * Bugünün haftası: henüz bitmedi, oran o ana kadarki etkinliklerle.
+   * Haftalık değişim bu haftayı saymaz (son biten hafta, T-31.1); grafikte
+   * "devam ediyor" diye işaretlenir.
+   */
+  devamEdiyor: boolean;
 }
 
 export interface HaftalikDevamGirdisi extends EtkinlikDevamGirdisi {
@@ -62,6 +68,7 @@ export function haftalikDevam(girdi: HaftalikDevamGirdisi): HaftaNoktasi[] {
       bitis,
       oran: sonuc.oran,
       payda: sonuc.payda,
+      devamEdiyor: baslangic === sonHafta,
     });
   }
   return noktalar;

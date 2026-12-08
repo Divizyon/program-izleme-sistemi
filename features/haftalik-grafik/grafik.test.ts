@@ -12,6 +12,7 @@ const nokta = (no: number, oran: number | null): HaftaNoktasi => ({
   bitis: "2026-12-13",
   oran,
   payda: oran === null ? 0 : 10,
+  devamEdiyor: false,
 });
 
 describe("grafik çizimi (T-30.1)", () => {
@@ -43,6 +44,9 @@ describe("grafik çizimi (T-30.1)", () => {
   it("üzerine gelince hafta, tarih aralığı ve kesin oran", () => {
     expect(ipucuMetni({ ...nokta(2, (7 / 9) * 100) })).toBe(
       "2. hafta · 7–13 Aralık 2026 · %77,8",
+    );
+    expect(ipucuMetni({ ...nokta(3, 50), devamEdiyor: true })).toBe(
+      "3. hafta · 7–13 Aralık 2026 · %50,0 (hafta devam ediyor)",
     );
     expect(aralikMetni("2026-11-30", "2026-12-06")).toBe(
       "30 Kasım–6 Aralık 2026",

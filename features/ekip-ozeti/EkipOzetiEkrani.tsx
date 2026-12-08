@@ -37,7 +37,8 @@ export async function EkipOzetiEkrani() {
         <p className="text-body-md text-muted-foreground">
           Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son
           gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla
-          hesaplanır; katılımcı bazlı veri gösterilmez.
+          hesaplanır. Haftalık değişim son biten haftanın bir önceki haftaya
+          göre farkıdır (puan). Katılımcı bazlı veri gösterilmez.
         </p>
         <p className="text-body-md text-muted-foreground">
           Kritik eşik: %{esik}. Ortalaması eşiğin altındaki ekip Kritik, eşikte
