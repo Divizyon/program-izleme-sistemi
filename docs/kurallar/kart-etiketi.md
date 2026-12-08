@@ -10,12 +10,12 @@ Bir ClickUp kartının hangi squad'a, hangi epic'e ve hangi US'ye ait olduğunu 
 
 ## Etiket standardı
 
-| Etiket             | Anlamı                                                   | Örnek                                                   |
-| ------------------ | -------------------------------------------------------- | ------------------------------------------------------- |
-| `<squad>-e<N>`     | Epic                                                     | `pi-e2`, `gnl-e1`, `mkt-e3`, `d360-e3`                  |
-| `<squad>-us-<kod>` | US; noktalı kod `-` ile yazılır                          | `pi-us-31`, `gnl-us-2-1`, `mkt-us-2-1`, `d360-us-3-4-6` |
-| `altyapi`          | US'si olmayan kart (kurulum, ortam, belge, DevOps)       | `altyapi`                                               |
-| `pi-epic-N`        | Program İzleme'nin bugünkü epic biçimi; `pi-eN` ile aynı | `pi-epic-3`                                             |
+| Etiket             | Anlamı                                                                              | Örnek                                                   |
+| ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `<squad>-e<N>`     | Epic                                                                                | `pi-e2`, `gnl-e1`, `mkt-e3`, `d360-e3`                  |
+| `<squad>-us-<kod>` | US; noktalı kod `-` ile yazılır                                                     | `pi-us-31`, `gnl-us-2-1`, `mkt-us-2-1`, `d360-us-3-4-6` |
+| `altyapi`          | US'si olmayan kart (kurulum, ortam, belge, DevOps)                                  | `altyapi`                                               |
+| `pi-epic-N`        | Eski biçim (8 Aralık'ta `pi-eN`'e geçildi); geriye dönük uyum için `pi-eN` ile aynı | `pi-epic-3`                                             |
 
 - Squad kısaltmaları: `pi` (Program İzleme), `gnl` (Günlük), `mkt` (Marketplace), `d360` (360°).
 - Feature seviyesi yok.
@@ -24,7 +24,7 @@ Bir ClickUp kartının hangi squad'a, hangi epic'e ve hangi US'ye ait olduğunu 
 ## Kural
 
 1. **Yazım:** baş/son boşluk ve büyük/küçük harf etkisizdir (`" PI-Epic-2 "` = `pi-epic-2`). Boş etiket yok sayılır.
-2. **Epic:** `<squad>-e<N>`. Program İzleme için `pi-epic-N` de epic'tir. Aynı epic iki biçimde de varsa (`pi-epic-3` ve `pi-e3`) çakışma sayılmaz. Geçiş biçimi yalnızca `pi` içindir.
+2. **Epic:** `<squad>-e<N>`. Program İzleme için eski biçim `pi-epic-N` de geriye dönük uyum için epic'tir. Aynı epic iki biçimde de varsa (`pi-epic-3` ve `pi-e3`) çakışma sayılmaz. Geçiş biçimi yalnızca `pi` içindir.
 3. **US:** `<squad>-us-<kod>`; kod rakamlar ve `-`'den oluşur. Noktalı kod (`gnl-us-2.1`) standarda girmez.
 4. **Squad:** epic ve US etiketinden okunur.
 5. **Bilinmeyen etiketler** (`mobil`, `adim-2a`, `teknik_altyapi` …) sonucu etkilemez; kartta yazıldığı gibi `bilinmeyen` listesinde döner.
@@ -63,6 +63,6 @@ Bir ClickUp kartının hangi squad'a, hangi epic'e ve hangi US'ye ait olduğunu 
 
 ## Açık noktalar
 
-1. **`pi-epic-N` → `pi-eN` geçişi** PO cevabını bekliyor. Geçiş yapılırsa `pi-epic-N` desenini kaldırmak yeterli; yapılmazsa iki biçim kalıcı olarak tanınır.
+1. **`pi-epic-N` → `pi-eN` geçişi yapıldı (8 Aralık 2026).** ClickUp'ta `pi-epic-*` etiketi kalmadı, `pi-eN` 109 kartta. `pi-epic-N` deseni geriye dönük uyum için kalıyor (`izleme.task_tags`'te eski satırlar olabilir); eski satırlar temizlenince kaldırılabilir.
 2. **Epic tanımı:** Sprint başlangıç planındaki `epicMi()` (T-41.1, [`sprint-baslangic-plani.md`](sprint-baslangic-plani.md)) bugün "üst görevi olmayan kart" der ve bu fonksiyonu kullanmaz. "Kart bazında plan" önerisi PO'da; karar gelince `epicMi()`'nin bu fonksiyona bağlanıp bağlanmayacağı belirlenir.
 3. **US kodundaki baştaki sıfır** (`pi-us-031`) olduğu gibi kalır; `31` ile aynı sayılmaz. Standartta baştaki sıfır yok.

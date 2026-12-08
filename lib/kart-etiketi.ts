@@ -11,8 +11,9 @@
 //   Squad kısaltmaları: pi, gnl, mkt, d360. Feature seviyesi yok.
 //   Alt görevler etiketlenmez; bağlı oldukları kartın etiketini kullanır.
 //
-// Program İzleme'de bugünkü epic etiketi `pi-epic-N`. `pi-eN`'e geçiş PO
-// cevabını bekliyor; iki biçim de epic olarak tanınır.
+// Program İzleme 8 Aralık 2026'da `pi-epic-N`'den `pi-eN`'e geçti (ClickUp'ta
+// `pi-epic-*` kalmadı). `pi-epic-N` geriye dönük uyum için hâlâ epic olarak
+// tanınır: izleme.task_tags'te eski satırlar kalmış olabilir.
 //
 // Bu dosya yalnızca ayrıştırır; ekranlara bağlanmaz. Sprint başlangıç
 // planındaki `epicMi()` (lib/sprint-baslangic-plani.ts) bu fonksiyonu
