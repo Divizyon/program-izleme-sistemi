@@ -9,6 +9,7 @@ import {
   ekipListesi,
   gorunenSatirlar,
   kapsamMetni,
+  kapsamSatirlari,
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecenekleri,
   sprintSecimiOku,
@@ -548,5 +549,43 @@ describe("Sprint / Ekip filtresi (T-59.1, AC-59.1–59.3)", () => {
         "Program İzleme",
       ]),
     ).toBe("Sprint 5 · Günlük, Program İzleme");
+  });
+});
+
+describe("Sprint ve ekibe göre daraltma (T-60.1, AC-60.1, 60.3, 60.4)", () => {
+  // Sprint 5'e yalnızca izleme katılıyor.
+  const veri: EkipListesiGirdisi = {
+    ...girdi,
+    ekipSprintleri: [
+      { ekip: "izleme", sprintId: 10 },
+      { ekip: "gunluk", sprintId: 11 },
+    ],
+    kartlar: [kart("U-1", "Open", null, { sprintId: 10 })],
+  };
+  const secim = sprintSecimiOku("10", veri, 1);
+  const satirlar = ekipListesi(veri, 1, secim);
+  const anahtarlar = (ekipler: string[]) =>
+    kapsamSatirlari(veri, satirlar, secim, ekipler).map((s) => s.anahtar);
+
+  it("yalnızca sprint seçiliyken o sprinte katılan ekipler", () => {
+    expect(anahtarlar([])).toEqual(["izleme"]);
+  });
+
+  it("seçili ekibin o sprintte kartı yoksa satır 0 sayılarla kalır", () => {
+    const ad = satirlar.find((s) => s.anahtar === "gunluk")!.ad;
+    const sonuc = kapsamSatirlari(veri, satirlar, secim, [ad]);
+    expect(sonuc.map((s) => s.anahtar)).toEqual(["gunluk"]);
+    expect(sonuc[0].isSayisi).toEqual({
+      tamamlanan: 0,
+      bekleyen: 0,
+      toplam: 0,
+    });
+  });
+
+  it("filtre yoksa programın bütün ekipleri", () => {
+    const tumu = ekipListesi(veri, 1);
+    expect(kapsamSatirlari(veri, tumu, SPRINT_SECIMI_VARSAYILAN, [])).toEqual(
+      tumu,
+    );
   });
 });

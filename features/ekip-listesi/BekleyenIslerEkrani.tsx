@@ -4,7 +4,12 @@ import { oturumuOku } from "@/lib/oturum";
 
 import { bekleyenIsler, GECIKMIS } from "./bekleyen";
 import { ekipListesiErisimi } from "./erisim";
-import { seciliProgram } from "./liste";
+import {
+  seciliProgram,
+  SPRINT_PARAMETRESI,
+  SPRINT_SECIMI_VARSAYILAN,
+  sprintSecimiOku,
+} from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
@@ -17,9 +22,11 @@ type Parametre = string | string[] | undefined;
 export async function BekleyenIslerEkrani({
   program,
   ekip,
+  sprint,
 }: {
   program: Parametre;
   ekip: Parametre;
+  sprint: Parametre;
 }) {
   const erisim = ekipListesiErisimi(await oturumuOku());
 
@@ -39,11 +46,21 @@ export async function BekleyenIslerEkrani({
   const secili = veri
     ? seciliProgram(program, veri.programlar, veri.bugun)
     : null;
+  const sprintSecimi =
+    veri && secili
+      ? sprintSecimiOku(sprint, veri, secili.id)
+      : SPRINT_SECIMI_VARSAYILAN;
   const liste =
     veri && secili && typeof ekip === "string"
-      ? bekleyenIsler(veri, secili.id, ekip)
+      ? bekleyenIsler(veri, secili.id, ekip, sprintSecimi)
       : null;
-  const geriAdres = secili ? `/program?program=${secili.id}` : "/program";
+  const sprintSorgusu =
+    sprintSecimi.tur === "sprint"
+      ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}`
+      : "";
+  const geriAdres = secili
+    ? `/program?program=${secili.id}${sprintSorgusu}`
+    : "/program";
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

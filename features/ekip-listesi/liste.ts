@@ -234,6 +234,29 @@ export function gorunenSatirlar(
   return satirlar.filter((s) => secili.has(s.ad));
 }
 
+/**
+ * Sprint ve ekip seçimine göre görünen satırlar (T-60.1, US-60). Ekip seçiliyse
+ * yalnızca seçilen ekipler; o sprintte kartı olmayan seçili ekip 0 sayılarla
+ * kalır (AC-60.3). Yalnızca sprint seçiliyse o sprinte katılan ekipler
+ * (AC-60.1). İkisi de seçili değilse programın bütün ekipleri.
+ */
+export function kapsamSatirlari(
+  girdi: Pick<EkipListesiGirdisi, "ekipSprintleri">,
+  satirlar: readonly EkipSatiri[],
+  sprintSecimi: SprintSecimi,
+  seciliEkipAdlari: readonly string[],
+): EkipSatiri[] {
+  if (seciliEkipAdlari.length > 0 || sprintSecimi.tur === "aktif") {
+    return gorunenSatirlar(satirlar, seciliEkipAdlari);
+  }
+  const katilanlar = new Set(
+    girdi.ekipSprintleri
+      .filter((es) => es.sprintId === sprintSecimi.sprint.id)
+      .map((es) => es.ekip),
+  );
+  return satirlar.filter((s) => katilanlar.has(s.anahtar));
+}
+
 /** Sprint seçicisinin seçenekleri: programın sprintleri, en yeni başta. */
 export function sprintSecenekleri(
   girdi: Pick<EkipListesiGirdisi, "sprintler">,
