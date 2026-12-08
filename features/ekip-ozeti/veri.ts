@@ -15,11 +15,13 @@ import type { EkipOzetiGirdisi } from "./ozet";
 //   - mentor adları: ortak.users
 //
 // Katılım Program İzleme'de tutulmaz, Dijital Günlük'ten etkinlik bazında
-// okunur (PO kararı, 6 Aralık; pizle_gunluk_v1). AGENTS.md'ye göre görünüm
-// yalnızca service_role'e açık; sunucuda, server-only bir dosyada okunur ve
-// önce rol getUser() + ortak.has_permission ile kontrol edilir. Görünüm dev'de
-// henüz yok; bağlama T-1.1 ("Dijital Günlük'ten katılım durumunu oku") ile
-// yapılacak. O zamana kadar etkinlik listesi boştur ve oranlar "—" görünür.
+// okunur (PO kararı, 6 Aralık). Kaynak, Günlük'ün etkinlik katılımı görünümü
+// gunluk.pizle_gunluk_katilim_v1'dir (divizyon-veri#135). AGENTS.md'ye göre
+// görünüm yalnızca service_role'e açıktır: okuma bu dosyada değil, ayrı bir
+// server-only dosyada service_role istemcisiyle yapılacak; okumadan önce rol
+// getUser() + ortak.has_permission ile kontrol edilir. Bağlama T-1.1
+// ("Dijital Günlük'ten katılım durumunu oku") ile yapılacak. O zamana kadar
+// etkinlik listesi boştur ve oranlar "—" görünür.
 
 async function etkinlikleriOku(bugun: string): Promise<EtkinlikDevamGirdisi> {
   return { etkinlikler: [], kayitlar: [], bugun };
