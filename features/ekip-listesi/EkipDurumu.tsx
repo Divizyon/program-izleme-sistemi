@@ -28,11 +28,14 @@ export function EkipDurumuHucresi({
   durum,
   metin,
   gecikmisAdresi,
+  enUzunGecikmeGunu,
 }: {
   durum: EkipDurumu;
   metin: string;
   /** Verilirse "Gecikmiş (n)" bu adrese, gecikmiş kartlar listesine bağlanır (T-51.1). */
   gecikmisAdresi?: string;
+  /** Geride ekibin en uzun gecikmesi (gün, T-50.1). */
+  enUzunGecikmeGunu?: number | null;
 }) {
   const gruplar: { baslik: string; kartlar: string[]; adres?: string }[] = [];
   if (durum.durum === "geride") {
@@ -49,6 +52,13 @@ export function EkipDurumuHucresi({
   return (
     <>
       <span className={DURUM_ROZET_SINIFI[durum.durum]}>{metin}</span>
+      {durum.durum === "geride" &&
+        enUzunGecikmeGunu !== null &&
+        enUzunGecikmeGunu !== undefined && (
+          <span className="mt-1 block text-body-sm text-muted-foreground tabular-nums">
+            En uzun gecikme: {enUzunGecikmeGunu} gün
+          </span>
+        )}
       {gruplar
         .filter((g) => g.kartlar.length > 0)
         .map((g) => (

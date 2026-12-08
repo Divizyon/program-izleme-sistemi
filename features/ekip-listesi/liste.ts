@@ -6,7 +6,8 @@ import {
   ekipDurumuMetni,
   type EkipDurumu,
 } from "@/lib/ekip-durumu";
-import type { PlanKarti } from "@/lib/plan-durumu";
+import { gecikme } from "@/lib/gecikme";
+import { kapsamdakiKartlar, type PlanKarti } from "@/lib/plan-durumu";
 import { formatTarih } from "@/lib/tarih";
 
 // Ekip listesi ve aktif sprintleri · T-46.1 (US-46)
@@ -116,6 +117,8 @@ export interface EkipSatiri {
   durum: EkipDurumu | null;
   /** Ekranda: "Geride", "Planında", "Veri eksik", "Sprintte kart yok", "Aktif sprint yok" ya da "—". */
   durumMetni: string;
+  /** Geride ekibin en uzun gecikmesi (gün); geride değilse null (T-50.1). */
+  enUzunGecikmeGunu: number | null;
 }
 
 export const AKTIF_SPRINT_YOK = "Aktif sprint yok";
@@ -204,6 +207,18 @@ export function ekipListesi(
             { aktifSprintVar: sprint !== null, kartlar: sprintKartlari },
             girdi.simdi,
           );
+      let enUzunGecikmeGunu: number | null = null;
+      if (durum?.durum === "geride") {
+        for (const k of kapsamdakiKartlar(sprintKartlari)) {
+          const sonuc = gecikme(k, girdi.simdi);
+          if (sonuc.durum === "gecikmis") {
+            enUzunGecikmeGunu =
+              enUzunGecikmeGunu === null
+                ? sonuc.gun
+                : Math.max(enUzunGecikmeGunu, sonuc.gun);
+          }
+        }
+      }
       return {
         anahtar: ekip.anahtar,
         ad: ekip.ad,
@@ -217,6 +232,7 @@ export function ekipListesi(
         isSayisi: sprint ? isSay(sprintKartlari) : null,
         durum,
         durumMetni: durum ? ekipDurumuMetni(durum) : BOS,
+        enUzunGecikmeGunu,
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
