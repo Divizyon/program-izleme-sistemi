@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Ekipler · Program İzleme Sistemi",
 };
 
-// Program seçimi adresten (?program=) okunduğu için sayfa isteğe göre oluşur;
+// Program, sprint ve ekip seçimi adresten okunduğu için sayfa isteğe göre oluşur;
 // Next.js 16 bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/program">) {
   return (
@@ -26,6 +26,5 @@ export default function Page(props: PageProps<"/program">) {
 async function Liste({
   searchParams,
 }: Pick<PageProps<"/program">, "searchParams">) {
-  const { program } = await searchParams;
-  return <EkipListesiEkrani program={program} />;
+  return <EkipListesiEkrani parametreler={await searchParams} />;
 }
