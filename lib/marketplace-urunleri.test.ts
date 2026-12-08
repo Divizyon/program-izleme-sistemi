@@ -6,6 +6,7 @@ import {
   marketplaceUrunleriniOku,
   OKUMA_HATASI_MESAJI,
   satirlariDogrula,
+  SPRINT_ZORUNLU_KAYNAK,
   urunDurumAdi,
   urunleriDonustur,
   type MarketplaceOkumaBagimliliklari,
@@ -129,7 +130,7 @@ describe("urunDurumAdi", () => {
 });
 
 describe("urunleriDonustur", () => {
-  it("eşleşmeyen üye ve sprint kayıtlarını ayıklar, tekilleştirir ve ürünleri sıralar", () => {
+  it("eşleşmeyen üye ve sprinti atmadan korur, tekilleştirip eşleşmeyen listesine yazar ve ürünleri sıralar", () => {
     const { satirlar } = satirlariDogrula([
       satir({
         product_id: URUN_1,
@@ -159,12 +160,22 @@ describe("urunleriDonustur", () => {
       olgunluk: "mvp",
       kaynak: "bootcamp",
       sprintId: 3,
+      sprintEslesme: "eslesti",
+      uyeler: [
+        { kaynakKimlik: YABANCI, katilimciId: null, eslesti: false },
+        { kaynakKimlik: AYSE, katilimciId: AYSE, eslesti: true },
+      ],
       uyeKimlikleri: [AYSE],
       yayimTarihi: "2026-12-08T10:00:00+00:00",
       durum: "published",
       guncellemeTarihi: "2026-12-08T12:00:00+00:00",
     });
     expect(urunler[1].sprintId).toBeNull();
+    expect(urunler[1].sprintEslesme).toBe("eslesmedi");
+    expect(urunler[1].uyeler).toEqual([
+      { kaynakKimlik: ALI, katilimciId: ALI, eslesti: true },
+      { kaynakKimlik: YABANCI, katilimciId: null, eslesti: false },
+    ]);
     expect(urunler[1].uyeKimlikleri).toEqual([ALI]);
 
     expect(eslesmeyenler).toEqual([
@@ -177,6 +188,63 @@ describe("urunleriDonustur", () => {
       {
         kaynak: "marketplace",
         kaynakKayitKimligi: "99",
+        alan: "sprint",
+        neden: ESLESMEYEN_NEDENI,
+      },
+    ]);
+  });
+
+  it("kaynak sprint_case değilse ve sprint_id boşsa eşleşmeyen sayılmaz (sprint zorunlu değil)", () => {
+    const { satirlar } = satirlariDogrula([
+      satir({
+        product_id: URUN_1,
+        source: "bootcamp",
+        sprint_id: null,
+        member_user_ids: [ALI],
+      }),
+      satir({
+        product_id: URUN_2,
+        source: null,
+        sprint_id: null,
+        member_user_ids: [AYSE],
+      }),
+    ]);
+
+    const { urunler, eslesmeyenler } = urunleriDonustur(satirlar, {
+      ortakKatilimcilar: new Set([ALI, AYSE]),
+      ortakSprintler: new Set([3]),
+    });
+
+    expect(urunler).toHaveLength(2);
+    expect(urunler.map((u) => [u.sprintId, u.sprintEslesme])).toEqual([
+      [null, "yok"],
+      [null, "yok"],
+    ]);
+    expect(eslesmeyenler).toEqual([]);
+  });
+
+  it("kaynak sprint_case ise ve sprint_id boşsa ürün atılmaz, sprint eşleşmeyen olarak yazılır", () => {
+    const { satirlar } = satirlariDogrula([
+      satir({
+        product_id: URUN_1,
+        source: SPRINT_ZORUNLU_KAYNAK,
+        sprint_id: null,
+        member_user_ids: [ALI],
+      }),
+    ]);
+
+    const { urunler, eslesmeyenler } = urunleriDonustur(satirlar, {
+      ortakKatilimcilar: new Set([ALI]),
+      ortakSprintler: new Set([3]),
+    });
+
+    expect(urunler).toHaveLength(1);
+    expect(urunler[0].sprintId).toBeNull();
+    expect(urunler[0].sprintEslesme).toBe("eslesmedi");
+    expect(eslesmeyenler).toEqual([
+      {
+        kaynak: "marketplace",
+        kaynakKayitKimligi: URUN_1,
         alan: "sprint",
         neden: ESLESMEYEN_NEDENI,
       },
@@ -201,18 +269,25 @@ describe("urunleriDonustur", () => {
 });
 
 describe("kisiVerisiniSuz", () => {
-  it("kişi görme yetkisi yoksa uyeKimlikleri boşaltılır", () => {
-    const { satirlar } = satirlariDogrula([satir()]);
+  it("kişi görme yetkisi yoksa uyeler ve uyeKimlikleri boşaltılır", () => {
+    const { satirlar } = satirlariDogrula([
+      satir({ member_user_ids: [ALI, YABANCI] }),
+    ]);
     const { urunler } = urunleriDonustur(satirlar, {
-      ortakKatilimcilar: new Set([ALI, AYSE]),
+      ortakKatilimcilar: new Set([ALI]),
       ortakSprintler: new Set([3]),
     });
 
-    expect(kisiVerisiniSuz(urunler, false)[0].uyeKimlikleri).toEqual([]);
-    expect(kisiVerisiniSuz(urunler, true)[0].uyeKimlikleri).toEqual([
-      ALI,
-      AYSE,
+    const suzulmus = kisiVerisiniSuz(urunler, false)[0];
+    expect(suzulmus.uyeler).toEqual([]);
+    expect(suzulmus.uyeKimlikleri).toEqual([]);
+
+    const yetkili = kisiVerisiniSuz(urunler, true)[0];
+    expect(yetkili.uyeler).toEqual([
+      { kaynakKimlik: ALI, katilimciId: ALI, eslesti: true },
+      { kaynakKimlik: YABANCI, katilimciId: null, eslesti: false },
     ]);
+    expect(yetkili.uyeKimlikleri).toEqual([ALI]);
   });
 });
 

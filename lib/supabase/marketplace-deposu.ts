@@ -18,11 +18,11 @@ import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 
-// Marketplace ürün görünümünün veritabanı işleri (T-4.3, K4).
+// Marketplace ürün görünümünün veritabanı işleri (T-4.3 · T-4.4, K4).
 //
 // Marketplace ürünlerini okuyan her ekran buradaki marketplaceUrunleriniGetir()
-// fonksiyonunu kullanır; görünümü kendisi okumaz. Saf doğrulama ve dönüştürme
-// lib/marketplace-urunleri.ts'te.
+// fonksiyonunu kullanır; görünümü kendisi okumaz. Saf doğrulama ve sprint/ekip
+// eşleştirme kuralları lib/marketplace-urunleri.ts'te.
 //
 // - Rol ve izin kullanıcının oturumuyla: getUser() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
