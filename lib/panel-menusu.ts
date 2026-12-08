@@ -48,7 +48,13 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["haftalik_grafik", "Haftalık devam"],
     ],
   },
-  { baslik: "Program", ogeler: [["ekip_listesi", "Ekipler"]] },
+  {
+    baslik: "Program",
+    ogeler: [
+      ["ekip_listesi", "Ekipler"],
+      ["baslangic_plani", "Başlangıç planı"],
+    ],
+  },
   {
     baslik: "360°",
     ogeler: [["degerlendirme_360", "Değerlendirme sonuçları"]],
