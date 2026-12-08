@@ -218,7 +218,17 @@ export async function EkipListesiEkrani({
                       )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {s.isSayisi?.tamamlanan ?? "—"}
+                      {s.isSayisi ? (
+                        <Link
+                          href={`/program/tamamlanan?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
+                          aria-label={`${s.ad} ekibinin tamamlanan işleri: ${s.isSayisi.tamamlanan}`}
+                          className="text-primary underline hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          {s.isSayisi.tamamlanan}
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {/* Bağlantı seçili sprinti de taşır; liste, sayıyla aynı

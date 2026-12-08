@@ -72,10 +72,12 @@ export interface EkipSprinti {
 /** Bir ekibin bir sprintteki kartı (izleme.tasks); plan durumu bunlardan hesaplanır. */
 export interface EkipKarti extends PlanKarti {
   /**
-   * Kart başlığı (izleme.tasks.name); bekleyen işler (T-55.1) ve gecikmiş
-   * kartlar (T-51.1) listelerinde gösterilir.
+   * Kart başlığı (izleme.tasks.name); bekleyen işler (T-55.1), tamamlanan
+   * işler (T-54.1) ve gecikmiş kartlar (T-51.1) listelerinde gösterilir.
    */
   baslik?: string;
+  /** Son CLOSED zamanı (izleme.tasks.clickup_closed_at, ISO); yoksa null. */
+  kapanisZamani?: string | null;
   ekip: string;
   sprintId: number;
 }

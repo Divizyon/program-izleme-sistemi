@@ -100,6 +100,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program",
   },
+  // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
+  // CLOSED tarihi; sorumlu kişi saklanmaz.
+  tamamlanan_isler: {
+    story: "US-54",
+    ad: "Tamamlanan işler",
+    veri: "toplu",
+    adres: "/program/tamamlanan",
+  },
   // Sprint başlangıç planı ve teslim durumu (T-41.2 · T-42.1): kart adları ve
   // ekipler; kişi yok.
   baslangic_plani: {

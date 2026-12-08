@@ -34,6 +34,8 @@ export interface HamVeri {
     status_name: string | null;
     /** Türkiye saatine göre gün ("YYYY-AA-GG"); senkron yazar. */
     due_date: string | null;
+    /** Son CLOSED zamanı (ISO); kapalı değilse ya da bilinmiyorsa null. */
+    clickup_closed_at?: string | null;
     team: string | null;
     sprint_list_id: string | null;
   }[];
@@ -64,6 +66,7 @@ export function girdiyiKur(
       tur: g.parent_task_id === null ? "us" : "alt_gorev",
       durum: g.status_name ?? "",
       hedefTarih: g.due_date,
+      kapanisZamani: g.clickup_closed_at ?? null,
       ekip: g.team,
       sprintId,
     });

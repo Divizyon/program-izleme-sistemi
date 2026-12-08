@@ -27,7 +27,7 @@ async function aktifGorevler(
       .schema("izleme")
       .from("tasks")
       .select(
-        "source_record_id, name, parent_task_id, status_name, due_date, team, sprint_list_id",
+        "source_record_id, name, parent_task_id, status_name, due_date, clickup_closed_at, team, sprint_list_id",
       )
       .eq("is_active", true)
       .not("team", "is", null)
