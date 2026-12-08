@@ -1,3 +1,4 @@
+import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
   bireyselDevam,
   formatOran,
@@ -35,6 +36,8 @@ export interface ListeGirdisi {
   kayitlar: readonly DevamKaydi[];
   /** Hesabın yapıldığı gün (Türkiye saati). */
   bugun: Gun;
+  /** Programın ortak sprintleri (ortak.sprints); Aktif Sprint kısayolu için (T-37.1). */
+  sprintler: readonly SprintAraligi[];
 }
 
 export interface ListeSatiri {
