@@ -80,6 +80,8 @@ export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
                 r={5}
                 className="fill-card stroke-primary"
                 strokeWidth={2}
+                // Devam eden hafta kesik çizgili; anlamı ipucunda ve tabloda da yazılı.
+                strokeDasharray={nokta.devamEdiyor ? "3 2" : undefined}
               >
                 <title>{ipucuMetni(nokta)}</title>
               </circle>
@@ -89,7 +91,8 @@ export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
       </svg>
       <figcaption className="text-body-sm text-muted-foreground">
         Noktanın üzerine gelince haftanın tarih aralığı ve kesin oranı görünür.
-        Boşluklar o hafta sayılan etkinlik olmadığını gösterir.
+        Boşluklar o hafta sayılan etkinlik olmadığını gösterir. Kesik çizgili
+        nokta devam eden haftadır; oranı o ana kadarki etkinliklerle.
       </figcaption>
 
       <table className="sr-only">
@@ -106,7 +109,10 @@ export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
             <tr key={n.no}>
               <td>{n.no}. hafta</td>
               <td>{aralikMetni(n.baslangic, n.bitis)}</td>
-              <td>{n.oran === null ? "Veri yok" : formatOran(n.oran)}</td>
+              <td>
+                {n.oran === null ? "Veri yok" : formatOran(n.oran)}
+                {n.devamEdiyor ? " (hafta devam ediyor)" : ""}
+              </td>
             </tr>
           ))}
         </tbody>
