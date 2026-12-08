@@ -1,5 +1,12 @@
 import Link from "next/link";
 
+import { KartArama } from "@/components/KartArama";
+import {
+  aramaOzeti,
+  aramayiOku,
+  bosAramaMetni,
+  kartAra,
+} from "@/lib/kart-arama";
 import { oturumuOku } from "@/lib/oturum";
 
 import { bekleyenIsler, GECIKMIS } from "./bekleyen";
@@ -17,9 +24,12 @@ type Parametre = string | string[] | undefined;
 export async function BekleyenIslerEkrani({
   program,
   ekip,
+  ara,
 }: {
   program: Parametre;
   ekip: Parametre;
+  /** Arama (T-56.1): US kimliği ya da başlığın bir parçası. */
+  ara?: Parametre;
 }) {
   const erisim = ekipListesiErisimi(await oturumuOku());
 
@@ -44,6 +54,8 @@ export async function BekleyenIslerEkrani({
       ? bekleyenIsler(veri, secili.id, ekip)
       : null;
   const geriAdres = secili ? `/program?program=${secili.id}` : "/program";
+  // Arama yalnızca tabloyu süzer; başlıktaki "n bekleyen iş" özeti değişmez.
+  const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -76,40 +88,61 @@ export async function BekleyenIslerEkrani({
         ) : liste.bosMetni !== null ? (
           <p className="text-body-md text-muted-foreground">{liste.bosMetni}</p>
         ) : (
-          <table className="w-full text-left text-body-md">
-            <thead className="text-label text-muted-foreground">
-              <tr className="border-b border-border">
-                <th scope="col" className="px-3 py-2">
-                  Kimlik
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Başlık
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Hedef tarih
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {liste.isler.map((is) => (
-                <tr
-                  key={is.id}
-                  className="border-b border-border hover:bg-muted"
-                >
-                  <td className="px-3 py-2 font-mono text-body-sm">{is.id}</td>
-                  <td className="px-3 py-2">{is.baslik}</td>
-                  <td className="px-3 py-2 tabular-nums">
-                    {is.hedefTarihMetni}
-                    {is.gecikmis && (
-                      <span className="ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-destructive">
-                        {GECIKMIS}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <>
+            {secili && typeof ekip === "string" && (
+              <KartArama
+                arama={arama.arama}
+                korunan={{ program: String(secili.id), ekip }}
+              />
+            )}
+            {arama.arama !== "" && (
+              <p className="text-body-md text-muted-foreground tabular-nums">
+                {aramaOzeti(arama)}
+              </p>
+            )}
+            {arama.eslesen.length === 0 ? (
+              <p className="text-body-md text-muted-foreground">
+                {bosAramaMetni(arama.arama)}
+              </p>
+            ) : (
+              <table className="w-full text-left text-body-md">
+                <thead className="text-label text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th scope="col" className="px-3 py-2">
+                      Kimlik
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      Başlık
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      Hedef tarih
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {arama.eslesen.map((is) => (
+                    <tr
+                      key={is.id}
+                      className="border-b border-border hover:bg-muted"
+                    >
+                      <td className="px-3 py-2 font-mono text-body-sm">
+                        {is.id}
+                      </td>
+                      <td className="px-3 py-2">{is.baslik}</td>
+                      <td className="px-3 py-2 tabular-nums">
+                        {is.hedefTarihMetni}
+                        {is.gecikmis && (
+                          <span className="ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-destructive">
+                            {GECIKMIS}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </>
         )}
       </section>
     </main>
