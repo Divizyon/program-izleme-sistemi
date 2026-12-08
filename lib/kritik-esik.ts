@@ -17,7 +17,8 @@ export const KRITIK_ESIK_EN_COK = 100;
  *
  * GEÇİCİ: AC-25.2'ye göre varsayılanı Direktörlük belirler; değer henüz
  * gelmedi. 80, T-26.0'daki örnekten alındı. Direktörlüğün cevabıyla yalnızca
- * bu satır ve divizyon-veri'deki kolon varsayılanı değişir.
+ * bu satır değişir (izleme.critical_thresholds'ta kolon varsayılanı yok;
+ * hiç satır yoksa bu değer kullanılır).
  */
 export const VARSAYILAN_KRITIK_ESIK = 80;
 
@@ -64,7 +65,7 @@ export function gecerliKritikEsik(kayitliDeger: unknown): KritikEsik {
   return sonuc.success ? sonuc.data : VARSAYILAN_KRITIK_ESIK;
 }
 
-/** Eşiği yalnızca Direktörlük değiştirir. */
+/** Eşiği yalnızca Direktörlük (`direktor`, tek rol) değiştirir. */
 export function kritikEsigiDuzenleyebilir(rol: Rol | null): boolean {
-  return rol === "direktorluk";
+  return rol === "direktor";
 }

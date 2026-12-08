@@ -85,7 +85,7 @@ describe("gecerliKritikEsik", () => {
 describe("kritikEsigiDuzenleyebilir", () => {
   it("yalnızca Direktörlük düzenler", () => {
     const duzenleyenler = ROLLER.filter(kritikEsigiDuzenleyebilir);
-    expect(duzenleyenler).toEqual(["direktorluk"]);
+    expect(duzenleyenler).toEqual(["direktor"]);
   });
 
   it("rolü olmayan kullanıcı düzenleyemez", () => {

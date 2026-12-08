@@ -5,7 +5,7 @@
 - **Bu değeri kullananlar:** T-26.0 (durum sınıflandırma; US-26, 27, 28, 29), T-25.2 (eşik değişince yeniden hesaplama)
 - **Bağlı olduğu kural:** [Rol ve ekran yetkileri](rol-ve-ekran-yetkileri.md) (T-21.0)
 - **Kod:** [`lib/kritik-esik.ts`](../../lib/kritik-esik.ts) · testler: [`lib/kritik-esik.test.ts`](../../lib/kritik-esik.test.ts)
-- **Durum:** Tech Lead onayı ve Direktörlükten varsayılan değer bekleniyor
+- **Durum:** Saklama `izleme.critical_thresholds`'ta (dev'de var). Direktörlükten varsayılan değer bekleniyor.
 
 ## Tanım
 
@@ -26,74 +26,49 @@ Geçersiz değer kaydedilmez; önceki değer korunur ve uyarı alanın yanında 
 
 - Hiç kayıt yokken (ilk açılış) varsayılan değer kullanılır.
 - Kayıt bozuksa (aralık dışı, tam sayı değil) da varsayılan kullanılır; hesaplar hiçbir zaman eşiksiz kalmaz.
-- **Varsayılan değeri Direktörlük belirler (AC-25.2).** Değer henüz gelmediği için kodda geçici olarak **80** yazılı (T-26.0'daki örnek). Direktörlüğün cevabıyla yalnızca `VARSAYILAN_KRITIK_ESIK` ve aşağıdaki kolon varsayılanı değişir.
+- **Varsayılan değeri Direktörlük belirler (AC-25.2).** Değer henüz gelmediği için kodda geçici olarak **80** yazılı (T-26.0'daki örnek). Direktörlüğün cevabıyla yalnızca `VARSAYILAN_KRITIK_ESIK` değişir; tabloda kolon varsayılanı yoktur, hiç satır yoksa bu değer kullanılır.
 
 ## Kim görür, kim düzenler
 
-| Rol           | Görür | Düzenler |
-| ------------- | :---: | :------: |
-| Direktörlük   |   ✓   |    ✓     |
-| Program ekibi |   ✓   |    ✗     |
-| Mentor        |   ✗   |    ✗     |
-| Rolü yok      |   ✗   |    ✗     |
+Uygulamada tek rol var: Direktörlük (`direktor`; PO kararı, 5 Aralık 2026). Programı yürüten ekip Direktörlük sayılır; mentor ve katılımcı erişimi yok.
 
-Eşik kişi bilgisi içermediği için toplu veri sayılır; Program İzleme'ye giren iki rol de görür. Düzenleme sunucuda `kritikEsigiDuzenleyebilir()` ile, veritabanında RLS ile iki kez kontrol edilir.
+| Rol                    | Görür | Değiştirir |
+| ---------------------- | :---: | :--------: |
+| Direktörlük `direktor` |   ✓   |     ✓      |
+| Rolü yok               |   ✗   |     ✗      |
 
-## Saklama (divizyon-veri için öneri)
+Değiştirme sunucuda `kritikEsigiDuzenleyebilir()` ile, veritabanında RLS ile iki kez kontrol edilir.
 
-Kaydedilen değerin yeni oturumda aynı kalması için eşik veritabanında durmalı. Veritabanı değişikliği bu repoda değil `divizyon-veri`'de yapılır; aşağıdaki migration ortak katmandaki temsilcimize iletilecek öneridir. Tablo ve fonksiyon adları ortak katman ekibinin kurallarına göre değişebilir.
+## Saklama: `izleme.critical_thresholds`
 
-```sql
--- supabase/migrations/<zaman>_program_izleme_kritik_esik.sql
-set lock_timeout = '5s';
+Tablo `divizyon-veri`'de kurulu ve dev'de var. Yalnızca **ekleme** yapılır: eşik değişince yeni satır eklenir, eski satırlar güncellenmez ve silinmez. Böylece eşiğin geçmişi kendiliğinden tutulur.
 
-create table program_izleme.kritik_esik (
-  id boolean primary key default true check (id),          -- tek satır
-  deger smallint not null default 80                         -- GEÇİCİ varsayılan
-    check (deger between 0 and 100),
-  guncelleyen uuid references auth.users (id),
-  guncellenme_zamani timestamptz not null default now()
-);
+| Kolon    | Tür           | Anlamı                                                               |
+| -------- | ------------- | -------------------------------------------------------------------- |
+| `id`     | `bigint`      | Kimlik                                                               |
+| `value`  | `numeric`     | Eşik. `check`: 0 ile 100 arası **tam sayı** (`value = trunc(value)`) |
+| `set_by` | `uuid`        | Değeri giren kişi; politika gereği `auth.uid()` olmalı               |
+| `set_at` | `timestamptz` | Giriş zamanı (`now()`)                                               |
 
-insert into program_izleme.kritik_esik (id) values (true);
-
-alter table program_izleme.kritik_esik enable row level security;
-
--- Okuma: Program İzleme'ye giren iki rol.
-create policy program_izleme_okur_kritik_esik
-  on program_izleme.kritik_esik for select to authenticated
-  using (rol_var('program_ekibi') or rol_var('direktorluk'));
-
--- Güncelleme: yalnızca Direktörlük. Ekleme ve silme politikası yok.
-create policy direktorluk_gunceller_kritik_esik
-  on program_izleme.kritik_esik for update to authenticated
-  using (rol_var('direktorluk'))
-  with check (rol_var('direktorluk'));
-```
-
-`rol_var()`, dev docs'ta önerilen rol yardımcısıdır; adı ve yeri (`yetki` şeması) ortak katman ekibinin kararını bekliyor. `guncelleyen` ve `guncellenme_zamani`, değeri kimin ne zaman değiştirdiğini göstermek için eklendi; görevde istenmiyor, istenmezse çıkarılabilir.
-
-Gereken testler (`divizyon-veri/supabase/tests/`):
-
-- Program ekibi okur, güncelleyemez.
-- Direktörlük okur ve günceller.
-- Mentor ve rolü olmayan kullanıcı okuyamaz.
-- 101, -1 yazmak `check` kısıtına takılır.
+- **Geçerli eşik:** `set_at`'e göre en son satırın `value`'su. Hiç satır yoksa ya da değer bozuksa varsayılan (`gecerliKritikEsik`).
+- **Okuma:** `ortak.has_permission('izleme', 'critical_thresholds', 'read')`, kullanıcının oturumuyla.
+- **Ekleme:** izni olan kişi kendi adına ekler (`set_by = auth.uid()`); `authenticated`'ın ekleme yetkisi yalnızca `value` ve `set_by` kolonlarında. Güncelleme ve silme politikası yok.
+- Değer `smallint` değil `numeric`: `smallint` 85,5'i sessizce 86'ya yuvarlardı; `numeric` + `check` ondalıklı değeri reddeder.
 
 ## Tamamlanma koşulları
 
-| Koşul                                                                  | Nerede                                                                    | Durum                                                         |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 101, -1 ve 85,5 reddediliyor ve geçerli aralığı belirten uyarı çıkıyor | `kritikEsikDogrula` testleri                                              | ✓ Bu PR                                                       |
-| İlk açılışta varsayılan değer geliyor                                  | `gecerliKritikEsik(null)` testi; veritabanında satır `default` ile oluşur | ✓ Kod · değer Direktörlükten bekleniyor                       |
-| Kaydedilen değer yeni oturumda aynı                                    | Yukarıdaki tablo ve RLS                                                   | ✗ `divizyon-veri` migration'ı ve Supabase istemcisi gerekiyor |
+| Koşul                                                                  | Nerede                                                                    | Durum                                                   |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 101, -1 ve 85,5 reddediliyor ve geçerli aralığı belirten uyarı çıkıyor | `kritikEsikDogrula` testleri                                              | ✓ Bu PR                                                 |
+| İlk açılışta varsayılan değer geliyor                                  | `gecerliKritikEsik(null)` testi; veritabanında satır `default` ile oluşur | ✓ Kod · değer Direktörlükten bekleniyor                 |
+| Kaydedilen değer yeni oturumda aynı                                    | `izleme.critical_thresholds` (dev'de var)                                 | Tablo hazır; ekran ve Server Action ayrı işte (aşağıda) |
 
-Eşik ekranı (form, Server Action) Supabase istemcisi (`lib/supabase/server.ts`) repoya eklenince yazılacak; bugün repoda istemci ve tablo yok. Server Action girdisi `kritikEsikFormSemasi` ile doğrulanacak.
+Eşik ekranı (form, Server Action) ayrı işte yazılacak: okuma ve ekleme kullanıcının oturumuyla (`lib/supabase/sunucu.ts`), girdi `kritikEsikFormSemasi` ile doğrulanır. Bu PR kuralı ve testleri getiriyor.
 
 ## Açık sorular (PO / Tech Lead / Direktörlük)
 
 1. **Varsayılan değer:** Direktörlük hangi değeri istiyor? Kodda geçici 80 var.
-2. **Kaydetme:** Migration'ı ortak katman temsilcimiz mi açacak? Tablo adı ve `rol_var()` yardımcısı uygun mu?
+2. **Kaydetme:** Kapandı. Tablo `izleme.critical_thresholds` olarak `divizyon-veri`'de kuruldu; yetki `ortak.has_permission` ile.
 3. **Sınırlar:** 0 ve 100 kabul ediliyor. 0'da hiçbir ekip Kritik olmaz, 100'de %100 olmayan herkes Kritik olur. Bu iki uç anlamlı mı, yoksa aralık daraltılmalı mı (ör. 1–99)?
-4. **Geçmiş:** Eski eşik değerlerinin kaydı tutulmalı mı? Öneride yalnızca son değiştiren ve zamanı var.
-5. **Program ekibi düzenleyebilir mi?** Görev "yalnızca Direktörlük" diyor; program ekibi de düzenleyebilsin isteniyorsa yalnızca `kritikEsigiDuzenleyebilir` ve güncelleme politikası değişir.
+4. **Geçmiş:** Kapandı. Tablo yalnızca ekleme kabul ettiği için her değişiklik ayrı satır olarak kalıyor (`set_by`, `set_at`).
+5. **Program ekibi:** Kapandı. Tek rol `direktor` (PO, 5 Aralık 2026).
