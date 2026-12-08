@@ -3,18 +3,23 @@
 // US-20, 21, 22, 23, 27, 30, 31, 33, 34, 36 ve 39 oranı buradan hesaplar;
 // kuralın yazılı hali docs/kurallar/devam-hesaplama.md'de.
 //
-// Özet:
-//   Katılım durumu dört değer alır (PO kararı, 5 Aralık 2026):
+// Özet (PO kararları: dört durum 5 Aralık 2026, etkinlik bazı 6 Aralık 2026):
+//   Katılım etkinlik bazındadır ve Dijital Günlük'ten okunur (pizle_gunluk_v1).
+//   Katılım durumu dört değer alır:
 //     Katıldı (attended) ve Online (online) katıldı sayılır: paya ve paydaya girer.
 //     Katılmadı (absent) ve Mazeretli (excused) katılmadı sayılır: yalnızca paydaya girer.
-//   Bireysel oran  = Katıldı / (program günü − Kayıt eksik) × 100
+//   Bireysel oran  = katıldığı etkinlik / (sayılan etkinlik − Kayıt eksik) × 100
 //   Ekip ortalaması = aktif üyelerin Katıldı toplamı / aktif üyelerin paydaları toplamı × 100
-//                     (Kayıt eksik gün yoksa payda = aktif üye sayısı × program günü)
-//   Yalnızca gerçekleşmiş program günleri, aktif (pasif olmayan) katılımcılar ve
+//   Yalnızca gerçekleşmiş etkinlikler, katılımcının programa başladığı günden
+//   (ortak.squad_members.joined_on) sonraki etkinlikler, aktif katılımcılar ve
 //   bir katılımcıyla eşleşmiş kayıtlar sayılır.
-//   Kaydı olmayan gün Katılmadı'dır; kaynağın o gün başarılı senkronu yoksa
-//   gün Kayıt eksik olur ve paydaya girmez.
+//   Kaydı olmayan etkinlik Katılmadı'dır; kaynağın o etkinlik için başarılı
+//   senkronu yoksa etkinlik Kayıt eksik olur ve paydaya girmez.
 //   Hafta Pazartesi–Pazar, Türkiye saati (Europe/Istanbul).
+//
+// Geçiş: Program günü bazındaki eski hesap (bireyselDevam, ekipDevami) yalnızca
+// henüz etkinlik bazına geçmemiş ekranlar (T-21.1, T-23.1) için duruyor; onlar
+// geçince kaldırılır. Yeni kod etkinlik bazındaki fonksiyonları kullanır.
 //
 // Günler her yerde Türkiye saatine göre "YYYY-AA-GG" metni olarak taşınır.
 
@@ -62,13 +67,13 @@ export interface DevamGirdisi {
 }
 
 export interface DevamSonucu {
-  /** Katıldı sayılan günler: Katıldı + Online. */
+  /** Katıldı sayılan etkinlikler (eski hesapta günler): Katıldı + Online. */
   katildi: number;
-  /** Katılmadı sayılan günler: Katılmadı + Mazeretli (kaydı olmayan günler dahil). */
+  /** Katılmadı sayılan etkinlikler (eski hesapta günler): Katılmadı + Mazeretli (kaydı olmayanlar dahil). */
   katilmadi: number;
-  /** katildi'nin içindeki Online günler. */
+  /** katildi'nin içindeki Online sayısı. */
   online: number;
-  /** katilmadi'nin içindeki Mazeretli günler. */
+  /** katilmadi'nin içindeki Mazeretli sayısı. */
   mazeretli: number;
   kayitEksik: number;
   /** Oranın paydası: Katıldı + Katılmadı. */
@@ -134,7 +139,10 @@ function kayitHaritasi(
   return harita;
 }
 
-/** Bir katılımcının devam oranı. */
+/**
+ * Bir katılımcının devam oranı, program günü bazında.
+ * Geçiş dönemi: yeni kod bireyselEtkinlikDevami'ni kullanır.
+ */
 export function bireyselDevam(
   katilimciId: string,
   girdi: DevamGirdisi,
@@ -171,7 +179,10 @@ export function bireyselDevam(
   };
 }
 
-/** Bir ekibin ortalama devamı: yalnızca aktif üyeler sayılır. */
+/**
+ * Bir ekibin ortalama devamı, program günü bazında: yalnızca aktif üyeler sayılır.
+ * Geçiş dönemi: yeni kod ekipEtkinlikDevami'ni kullanır.
+ */
 export function ekipDevami(
   uyeler: readonly Katilimci[],
   girdi: DevamGirdisi,
@@ -190,6 +201,148 @@ export function ekipDevami(
   };
   for (const uye of aktifler) {
     const sonuc = bireyselDevam(uye.id, girdi);
+    toplam.katildi += sonuc.katildi;
+    toplam.katilmadi += sonuc.katilmadi;
+    toplam.online += sonuc.online;
+    toplam.mazeretli += sonuc.mazeretli;
+    toplam.kayitEksik += sonuc.kayitEksik;
+    toplam.payda += sonuc.payda;
+  }
+
+  return {
+    ...toplam,
+    aktifUyeSayisi: aktifler.length,
+    oran: oranHesapla(toplam.katildi, toplam.payda),
+  };
+}
+
+// ── Etkinlik bazında devam (PO kararı, 6 Aralık 2026) ──────────────────────
+
+/** Katılım alınan bir etkinlik (Günlük). Duyuru gibi etkinlikler buraya gelmez. */
+export interface Etkinlik {
+  id: string;
+  /** Etkinliğin günü, Türkiye saatiyle "YYYY-AA-GG". */
+  gun: Gun;
+  /** Kaynağın bu etkinlik için başarılı senkronu var mı? Yoksa kaydı olmayan "Kayıt eksik" olur. */
+  senkronBasarili: boolean;
+}
+
+export interface EtkinlikKaydi {
+  /** Eşleşmemiş kayıtta null; bu kayıtlar sayılmaz. */
+  katilimciId: string | null;
+  etkinlikId: string;
+  durum: KayitDurumu;
+}
+
+export interface EtkinlikDevamGirdisi {
+  etkinlikler: readonly Etkinlik[];
+  kayitlar: readonly EtkinlikKaydi[];
+  /** Hesabın yapıldığı gün; bundan sonraki etkinlikler gerçekleşmemiştir. */
+  bugun: Gun;
+}
+
+/** Ekip ortalaması için üye: programa başladığı gün de gerekir. */
+export interface EtkinlikKatilimcisi extends Katilimci {
+  /** Programa başladığı gün (ortak.squad_members.joined_on); o günkü etkinlik sayılır. */
+  baslangic: Gun;
+}
+
+const GECERLI_DURUMLAR: ReadonlySet<string> = new Set<KayitDurumu>([
+  "attended",
+  "absent",
+  "excused",
+  "online",
+]);
+
+/**
+ * Katılımcının etkinlik → durum haritası. Dört değer dışındaki durumlar
+ * sayılmaz. Aynı etkinlik için birden çok kayıt tek etkinlik sayılır; biri
+ * katıldı sayılıyorsa etkinlik katıldı sayılır.
+ */
+function etkinlikKayitHaritasi(
+  kayitlar: readonly EtkinlikKaydi[],
+  katilimciId: string,
+): Map<string, KayitDurumu> {
+  const harita = new Map<string, KayitDurumu>();
+  for (const kayit of kayitlar) {
+    if (kayit.katilimciId !== katilimciId) continue;
+    if (!GECERLI_DURUMLAR.has(kayit.durum)) continue;
+    const onceki = harita.get(kayit.etkinlikId);
+    if (onceki !== undefined && katildiSayilir(onceki)) continue;
+    harita.set(kayit.etkinlikId, kayit.durum);
+  }
+  return harita;
+}
+
+/**
+ * Bir katılımcının etkinlik bazında devamı. baslangic: programa başladığı gün
+ * (joined_on); o günkü etkinlik sayılır, öncekiler sayılmaz. Gerçekleşmemiş
+ * (bugünden sonraki) etkinlikler sayılmaz.
+ */
+export function bireyselEtkinlikDevami(
+  katilimciId: string,
+  baslangic: Gun,
+  girdi: EtkinlikDevamGirdisi,
+): DevamSonucu {
+  gunuDogrula(baslangic);
+  gunuDogrula(girdi.bugun);
+  const harita = etkinlikKayitHaritasi(girdi.kayitlar, katilimciId);
+  const gorulen = new Set<string>();
+
+  let katildi = 0;
+  let katilmadi = 0;
+  let online = 0;
+  let mazeretli = 0;
+  let kayitEksik = 0;
+  for (const etkinlik of girdi.etkinlikler) {
+    if (gorulen.has(etkinlik.id)) continue;
+    gorulen.add(etkinlik.id);
+    gunuDogrula(etkinlik.gun);
+    if (etkinlik.gun > girdi.bugun || etkinlik.gun < baslangic) continue;
+
+    const durum = gunDurumu(harita.get(etkinlik.id), etkinlik.senkronBasarili);
+    if (durum === "kayit_eksik") kayitEksik++;
+    else if (katildiSayilir(durum)) katildi++;
+    else katilmadi++;
+    if (durum === "online") online++;
+    if (durum === "excused") mazeretli++;
+  }
+
+  const payda = katildi + katilmadi;
+  return {
+    katildi,
+    katilmadi,
+    online,
+    mazeretli,
+    kayitEksik,
+    payda,
+    oran: oranHesapla(katildi, payda),
+  };
+}
+
+/**
+ * Bir ekibin etkinlik bazında ortalama devamı: yalnızca aktif üyeler sayılır;
+ * her üye kendi başlangıç gününden sonraki etkinliklerle girer. Oran üyelerin
+ * oranlarının ortalaması değil, Katıldı toplamı / paydalar toplamıdır.
+ */
+export function ekipEtkinlikDevami(
+  uyeler: readonly EtkinlikKatilimcisi[],
+  girdi: EtkinlikDevamGirdisi,
+): EkipDevamSonucu {
+  const aktifler = [
+    ...new Map(uyeler.filter((u) => u.aktif).map((u) => [u.id, u])).values(),
+  ];
+
+  const toplam = {
+    katildi: 0,
+    katilmadi: 0,
+    online: 0,
+    mazeretli: 0,
+    kayitEksik: 0,
+    payda: 0,
+  };
+  for (const uye of aktifler) {
+    const sonuc = bireyselEtkinlikDevami(uye.id, uye.baslangic, girdi);
     toplam.katildi += sonuc.katildi;
     toplam.katilmadi += sonuc.katilmadi;
     toplam.online += sonuc.online;
@@ -232,7 +385,8 @@ export function istanbulGunu(an: Date): Gun {
   return gunBicimi.format(an);
 }
 
-function gunEkle(gun: Gun, adet: number): Gun {
+/** Güne gün ekler (eksi değer geri gider): gunEkle("2026-12-07", -7) → "2026-11-30". */
+export function gunEkle(gun: Gun, adet: number): Gun {
   const [y, a, g] = gunuDogrula(gun).split("-").map(Number);
   return new Date(Date.UTC(y, a - 1, g + adet)).toISOString().slice(0, 10);
 }

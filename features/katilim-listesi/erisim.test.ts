@@ -29,6 +29,7 @@ const VERI: ListeGirdisi = {
     { katilimciId: "b", gun: "2026-12-02", durum: "absent" },
   ],
   bugun: "2026-12-06",
+  sprintler: [],
 };
 
 function sahteDepo() {
@@ -197,6 +198,8 @@ describe("katilimciListesineEris (T-21.1)", () => {
       },
       sinir: null,
       bosSonuc: null,
+      // Veri yokken de kısayollar çalışır: bugün saatten, aktif sprint yok.
+      kisayol: { bugun: "2026-12-06", aktifSprint: null, sinir: null },
       satirlar: [],
     });
     expect(kayitlar).toEqual([]);
@@ -341,5 +344,31 @@ describe("boş ve eşleşmeyen filtre sonuçları (T-39.1)", () => {
     for (const s of sonuc.satirlar) {
       expect(s.oranMetni).not.toContain("NaN");
     }
+  });
+});
+
+describe("dönem kısayolları (T-37.1)", () => {
+  it("aktif sprint, programın bugünü kapsayan sprinti", async () => {
+    const sprint = { baslangic: "2026-12-01", bitis: "2026-12-14" };
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        veriOku: async () => ({
+          ...VERI,
+          sprintler: [{ baslangic: "2026-11-17", bitis: "2026-11-30" }, sprint],
+        }),
+      }),
+    );
+    expect(sonuc).toMatchObject({
+      kisayol: {
+        bugun: "2026-12-06",
+        aktifSprint: sprint,
+        sinir: { ilk: "2026-12-01", son: "2026-12-02" },
+      },
+    });
+  });
+
+  it("bugünü kapsayan sprint yoksa aktif sprint yok", async () => {
+    const sonuc = await katilimciListesineEris(girdi({}));
+    expect(sonuc).toMatchObject({ kisayol: { aktifSprint: null } });
   });
 });

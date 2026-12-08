@@ -1,3 +1,4 @@
+import { DonemKisayollari } from "@/components/DonemKisayollari";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
@@ -47,7 +48,8 @@ export async function KatilimciListesiEkrani({
     );
   }
 
-  const { veriVar, secenekler, filtre, sinir, bosSonuc, satirlar } = sonuc;
+  const { veriVar, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
+    sonuc;
   // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
   // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
   const digerFiltreler = [
@@ -73,6 +75,7 @@ export async function KatilimciListesiEkrani({
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+        <DonemKisayollari filtre={filtre} girdi={kisayol} />
         <form method="get" className="flex flex-wrap items-end gap-3">
           <EkipCokluSecim
             key={filtre.ekipler.join("|")}

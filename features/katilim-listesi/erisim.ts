@@ -1,5 +1,7 @@
+import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
+import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
 import { bosSonucDurumu, type BosSonuc } from "@/lib/bos-sonuc";
-import type { DevamKaydi, Gun } from "@/lib/devam";
+import { istanbulGunu, type DevamKaydi, type Gun } from "@/lib/devam";
 import type { TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 import {
   ortakFiltreyiOku,
@@ -48,6 +50,8 @@ export type ListeErisimSonucu =
       filtre: OrtakFiltre;
       /** Programın ilk ve son günü (tarih seçicinin sınırı); veri yoksa null. */
       sinir: ProgramSiniri | null;
+      /** Dönem kısayollarının girdisi (T-37.1): bugün, aktif sprint, sınır. */
+      kisayol: KisayolGirdisi;
       /**
        * Seçimde gösterilecek veri yoksa hangi mesajın çıkacağı (T-39.1);
        * veri varsa ya da kaynak bağlı değilse null. Mesaj varken satır yoktur.
@@ -134,6 +138,14 @@ export async function katilimciListesineEris({
     secenekler,
     filtre,
     sinir,
+    kisayol: {
+      // Veri yoksa da kısayollar çalışsın diye bugün saatten bulunur.
+      bugun: veri?.bugun ?? istanbulGunu(simdi()),
+      aktifSprint: veri
+        ? bugunuKapsayanSprint(veri.sprintler, veri.bugun)
+        : null,
+      sinir,
+    },
     bosSonuc,
     satirlar,
   };
