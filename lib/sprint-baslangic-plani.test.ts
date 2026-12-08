@@ -182,7 +182,7 @@ describe("planKaydiEkle", () => {
 });
 
 describe("planGorunumu", () => {
-  it("kayıt yoksa 'Başlangıç planı bulunmuyor'", () => {
+  it("kayıt yoksa 'Başlangıç planı kaydı bulunmuyor'", () => {
     expect(planGorunumu(null)).toEqual({
       durum: "veri_yok",
       metin: PLAN_VERISI_YOK_METNI,

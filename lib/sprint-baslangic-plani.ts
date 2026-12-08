@@ -14,14 +14,14 @@
 //   Yalnızca alt görevi sprintte olan epic kayda girmez: epic kartın kendisi
 //   sprintte olmalı. Alt görevler ayrı iş sayılmaz (ortak iş sayım kuralı,
 //   T-53.0).
-//   Kayıt yoksa ekranda "Başlangıç planı bulunmuyor" yazar.
+//   Kayıt yoksa ekranda "Başlangıç planı kaydı bulunmuyor" yazar.
 //
 // Kapanış kaydıyla (T-45.1, lib/sprint-kapanis.ts) aynı düzendedir: o sprint
 // sonunda, bu sprint başında alınır.
 
 import { z } from "zod";
 
-export const PLAN_VERISI_YOK_METNI = "Başlangıç planı bulunmuyor";
+export const PLAN_VERISI_YOK_METNI = "Başlangıç planı kaydı bulunmuyor";
 
 /**
  * Kayıt anında sprint listesindeki bir görev (izleme.tasks satırı).

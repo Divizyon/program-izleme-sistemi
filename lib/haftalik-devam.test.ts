@@ -96,6 +96,15 @@ describe("haftalık ortalama devam (T-30.1)", () => {
     expect(h1).toMatchObject({ oran: 100, payda: 1 });
   });
 
+  it("yalnızca bugünün haftası devam ediyor olarak işaretli", () => {
+    expect(haftalikDevam(girdi()).map((n) => n.devamEdiyor)).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
+  });
+
   it("program henüz başlamadıysa nokta yok; bugün program günü ise tek hafta", () => {
     expect(haftalikDevam(girdi({ bugun: "2026-12-01" }))).toEqual([]);
     expect(haftalikDevam(girdi({ bugun: "2026-12-02" }))).toHaveLength(1);
@@ -104,7 +113,7 @@ describe("haftalık ortalama devam (T-30.1)", () => {
   it("dönen noktalarda kişi bilgisi yok", () => {
     for (const n of haftalikDevam(girdi())) {
       expect(Object.keys(n).sort()).toEqual(
-        ["baslangic", "bitis", "no", "oran", "payda"].sort(),
+        ["baslangic", "bitis", "devamEdiyor", "no", "oran", "payda"].sort(),
       );
     }
   });
