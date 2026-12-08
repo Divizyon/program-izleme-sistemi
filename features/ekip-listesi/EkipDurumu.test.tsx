@@ -39,7 +39,7 @@ describe("GerideGostergesi (T-49.1 · AC-49.1)", () => {
 });
 
 describe("EkipDurumuHucresi (T-49.1 · AC-49.2)", () => {
-  it("Geride satırında yazılı 'Geride' etiketi ve gecikmiş kart sayısını gösterir", () => {
+  it("Geride satırında yazılı 'Geride' etiketi, gecikmiş kart sayısı ve en uzun gecikmeyi gösterir", () => {
     const html = renderToStaticMarkup(
       <EkipDurumuHucresi
         durum={{
@@ -48,6 +48,7 @@ describe("EkipDurumuHucresi (T-49.1 · AC-49.2)", () => {
           tarihiEksikKartlar: [],
         }}
         metin="Geride"
+        enUzunGecikmeGunu={5}
         gecikmisAdresi="/program/gecikmis?program=1&ekip=izleme"
       />,
     );
@@ -55,6 +56,7 @@ describe("EkipDurumuHucresi (T-49.1 · AC-49.2)", () => {
     expect(html).toContain("Geride");
     expect(html).toContain("bg-destructive-subtle");
     expect(html).toContain("text-destructive");
+    expect(html).toContain("En uzun gecikme: 5 gün");
     expect(html).toContain("Gecikmiş (2)");
     expect(html).toContain(
       'href="/program/gecikmis?program=1&amp;ekip=izleme"',

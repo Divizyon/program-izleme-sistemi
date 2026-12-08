@@ -12,10 +12,19 @@ import {
 import { ekipListesiErisimi } from "./erisim";
 import { gecikmisKartlarAdresi } from "./gecikmis";
 import {
+  ARA_PARAMETRESI,
   DURUM_PARAMETRESI,
+  ekipAra,
+  ekipAramasiOku,
+  ekipleriSirala,
+  FILTRE_ESLESME_YOK_METNI,
   GERIDE_EKIP_YOK_METNI,
   GERIDE_FILTRE_DEGERI,
   gerideFiltrele,
+  SIRALA_PARAMETRESI,
+  SIRALAMA_ADLARI,
+  SIRALAMA_SECENEKLERI,
+  siralamaOku,
   yalnizcaGerideOku,
 } from "./geride-filtresi";
 import {
@@ -78,8 +87,20 @@ export async function EkipListesiEkrani({
     ? kapsamSatirlari(veri, programSatirlari, sprintSecimi, filtre.ekipler)
     : [];
   const yalnizcaGeride = yalnizcaGerideOku(parametreler[DURUM_PARAMETRESI]);
-  const gorunenSatirlar = gerideFiltrele(satirlar, yalnizcaGeride);
+  const ekipAramasi = ekipAramasiOku(parametreler[ARA_PARAMETRESI]);
+  const sirala = siralamaOku(parametreler[SIRALA_PARAMETRESI]);
+  const gorunenSatirlar = ekipleriSirala(
+    ekipAra(gerideFiltrele(satirlar, yalnizcaGeride), ekipAramasi),
+    sirala,
+  );
   const tekSprint = sprintSecimi.tur === "sprint";
+  const filtreAktif =
+    yalnizcaGeride ||
+    ekipAramasi !== "" ||
+    filtre.ekipler.length > 0 ||
+    tekSprint ||
+    sirala !== "ad";
+  const temizleAdresi = secili ? `/program?program=${secili.id}` : "/program";
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -128,6 +149,30 @@ export async function EkipListesiEkrani({
               secenekler={ekipAdlari}
               secili={filtre.ekipler}
             />
+            <label className="flex flex-col gap-1 text-label text-muted-foreground">
+              Ekip ara
+              <input
+                type="search"
+                name={ARA_PARAMETRESI}
+                defaultValue={ekipAramasi}
+                placeholder="Ekip adı…"
+                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-label text-muted-foreground">
+              Sırala
+              <select
+                name={SIRALA_PARAMETRESI}
+                defaultValue={sirala}
+                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {SIRALAMA_SECENEKLERI.map((secenek) => (
+                  <option key={secenek} value={secenek}>
+                    {SIRALAMA_ADLARI[secenek]}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground">
               <input
                 type="checkbox"
@@ -203,10 +248,24 @@ export async function EkipListesiEkrani({
               <tbody>
                 {gorunenSatirlar.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-2 text-muted-foreground">
-                      {yalnizcaGeride
-                        ? GERIDE_EKIP_YOK_METNI
-                        : "Bu sprintte işi olan ekip yok."}
+                    <td colSpan={6} className="px-3 py-4 text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span>
+                          {ekipAramasi !== "" || filtre.ekipler.length > 0
+                            ? FILTRE_ESLESME_YOK_METNI
+                            : yalnizcaGeride
+                              ? GERIDE_EKIP_YOK_METNI
+                              : "Bu sprintte işi olan ekip yok."}
+                        </span>
+                        {filtreAktif && (
+                          <Link
+                            href={temizleAdresi}
+                            className="inline-flex rounded-sm border border-border bg-card px-3 py-1.5 text-body-sm text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          >
+                            Filtreleri temizle
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -235,6 +294,7 @@ export async function EkipListesiEkrani({
                         <EkipDurumuHucresi
                           durum={s.durum}
                           metin={s.durumMetni}
+                          enUzunGecikmeGunu={s.enUzunGecikmeGunu}
                           gecikmisAdresi={
                             secili
                               ? gecikmisKartlarAdresi(secili.id, s.anahtar)
