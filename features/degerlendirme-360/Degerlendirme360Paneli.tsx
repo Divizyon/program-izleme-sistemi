@@ -7,11 +7,20 @@ import { formatTarihSaat } from "@/lib/tarih";
 import { degerlendirmeyiYenile } from "./actions";
 import {
   DONEM_KAYNAKLARI,
+  PUAN_ALANLARI,
+  PUANLAR,
   type Degerlendirme360Verisi,
   type Gorunum,
+  type KisiPuanSatiri,
   type OkumaSonucu,
   type SeviyeSatiri,
 } from "./okuma";
+
+// 360'ın verdiği değer olduğu gibi gösterilir (yuvarlanmaz, PO 7 Aralık).
+const puanBicimi = new Intl.NumberFormat("tr-TR", {
+  maximumFractionDigits: 20,
+});
+const puanYaz = (p: number | null) => (p === null ? "—" : puanBicimi.format(p));
 
 const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
   401: "Oturumunuz sona ermiş. Yeniden giriş yapın.",
@@ -162,11 +171,14 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
               satirlar={d.ekipSeviyeleri}
             />
             {veri.kisiDuzeyiGosteriliyor && (
-              <SeviyeTablosu
-                baslik="Katılımcı seviyeleri"
-                satirlar={d.kisiSeviyeleri}
-                kisi
-              />
+              <>
+                <SeviyeTablosu
+                  baslik="Katılımcı seviyeleri"
+                  satirlar={d.kisiSeviyeleri}
+                  kisi
+                />
+                <PuanTablosu satirlar={d.kisiPuanlari} />
+              </>
             )}
           </section>
         ))
@@ -245,6 +257,11 @@ function SeviyeTablosu({
               <th scope="col" className={BASLIK}>
                 Seviye
               </th>
+              {kisi && (
+                <th scope="col" className={BASLIK}>
+                  Yetkinlik puanı
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -254,10 +271,66 @@ function SeviyeTablosu({
                 <td className={HUCRE}>{s.ekip}</td>
                 <td className={HUCRE}>{s.yetkinlik}</td>
                 <td className={HUCRE}>{s.seviye}</td>
+                {kisi && <td className={HUCRE}>{puanYaz(s.puan)}</td>}
               </tr>
             ))}
           </tbody>
         </table>
+      )}
+    </div>
+  );
+}
+
+/** Kişi puanları; boş hücre 360'ın o puanı vermediğini gösterir. */
+function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">Katılımcı puanları</h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className={TABLO}>
+              <thead>
+                <tr>
+                  <th scope="col" className={BASLIK}>
+                    Katılımcı
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Ekip
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Teknik alan
+                  </th>
+                  {PUAN_ALANLARI.map((alan) => (
+                    <th key={alan} scope="col" className={BASLIK}>
+                      {PUANLAR[alan]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {satirlar.map((s, n) => (
+                  <tr key={n} className="border-t border-border">
+                    <td className={HUCRE}>{s.katilimci}</td>
+                    <td className={HUCRE}>{s.ekip}</td>
+                    <td className={HUCRE}>{s.teknikAlan ?? "—"}</td>
+                    {PUAN_ALANLARI.map((alan) => (
+                      <td key={alan} className={HUCRE}>
+                        {puanYaz(s.puanlar[alan])}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-body-md text-muted-foreground">
+            “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran ve
+            genel puan verilmez.
+          </p>
+        </>
       )}
     </div>
   );

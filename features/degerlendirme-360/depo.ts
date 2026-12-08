@@ -34,7 +34,9 @@ export const IZIN_KAYNAKLARI = {
 } as const;
 
 const SONUC_KOLONLARI =
-  "period_id, period_title, period_source, result_status, team_id, team_name, participant_id, competency_name, indicator, level_label, level_rank, source_updated_at";
+  "period_id, period_title, period_source, result_status, team_id, team_name, participant_id, competency_name, indicator, level_label, level_rank, source_updated_at, " +
+  // Puan kolonları ve teknik alan (divizyon-veri#137, 20261211027000).
+  "self_score, teammate_score, mentor_score, program_team_score, baseline_inventory_score, end_inventory_score, technical_score, competency_score, overall_score, technical_area";
 
 /**
  * deg360 şeması database.types.ts'te yok (görünümler yalnızca service_role'e
