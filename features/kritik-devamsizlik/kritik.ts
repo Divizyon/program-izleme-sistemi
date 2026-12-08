@@ -1,7 +1,10 @@
 import {
-  bireyselDevam,
+  bireyselEtkinlikDevami,
   formatOran,
-  type DevamGirdisi,
+  gunEkle,
+  haftaAraligi,
+  type DevamSonucu,
+  type EtkinlikDevamGirdisi,
   type Gun,
 } from "@/lib/devam";
 import { durumSiniflandir } from "@/lib/durum";
@@ -10,13 +13,20 @@ import { durumSiniflandir } from "@/lib/durum";
 //
 // Bireysel devam oranı kritik eşiğin altında kalan katılımcılar "Kritik
 // Devamsızlık" etiketiyle, bağlı oldukları mentorlarla birlikte listelenir.
-// Oran ortak devam kuralından (lib/devam.ts, T-20.0), Kritik kararı ortak
-// durum kuralından (lib/durum.ts, T-26.0) gelir; burada ayrıca hesaplanmaz.
+// Oranlar ortak devam kuralının etkinlik bazındaki hesabından (lib/devam.ts ·
+// bireyselEtkinlikDevami, T-20.0), Kritik kararı ortak durum kuralından
+// (lib/durum.ts, T-26.0) gelir; burada ayrıca hesaplanmaz.
 //
-//   - Gerçekleşmemiş (bugünden sonraki) program günleri hesaba girmez.
-//   - Kayıt eksik günler paydaya girmez; katılımcı bu yüzden Kritik'e düşmez.
-//     Kayıt eksik günü olan katılımcı ayrı "Kayıt eksik" etiketiyle görünür.
-//   - Oranı olmayan (bütün günleri Kayıt eksik) katılımcı Kritik sayılmaz.
+//   - İki oran gösterilir: dönem toplamı (programa başladığı günden bugüne) ve
+//     son 4 hafta (son biten dört Pazartesi–Pazar haftası; devam eden hafta
+//     girmez, T-31.1'deki "son biten hafta" kararıyla aynı).
+//   - Her iki oranda da yalnızca katılımcının programa başladığı günden
+//     (ortak.squad_members.joined_on) sonraki, gerçekleşmiş etkinlikler
+//     sayılır; sonradan başlayan önceki etkinlikler yüzünden Kritik'e düşmez.
+//   - Kritik kararı dönem toplamına göre (kritikMi; Tech Lead'e soruldu).
+//   - Kayıt eksik etkinlik paydaya girmez; katılımcı bu yüzden Kritik'e düşmez.
+//     Kayıt eksik etkinliği olan katılımcı ayrı "Kayıt eksik" etiketiyle görünür.
+//   - Oranı olmayan (bütün etkinlikleri Kayıt eksik) katılımcı Kritik sayılmaz.
 //   - Pasif katılımcı listede yok.
 //
 // Mentor: katılımcının ekibinde member_role = 'mentor' olan kişi
@@ -32,7 +42,9 @@ export interface KritikKatilimci {
   ekipId: string | null;
   /** Ekip adı; ekibi yoksa null. */
   ekip: string | null;
-  /** Pasif katılımcı listede ve hesaplarda yer almaz (T-20.0). */
+  /** Programa başladığı gün (ortak.squad_members.joined_on). */
+  baslangic: Gun;
+  /** Pasif katılımcı listede ve hesaplarda yer almaz. */
   aktif: boolean;
 }
 
@@ -47,7 +59,7 @@ export interface MentorUyeligi {
   bitis: Gun | null;
 }
 
-export interface KritikGirdisi extends DevamGirdisi {
+export interface KritikGirdisi extends EtkinlikDevamGirdisi {
   katilimcilar: readonly KritikKatilimci[];
   mentorlar: readonly MentorUyeligi[];
   /** Kritik eşik (T-25.1), 0–100 arası tam sayı. */
@@ -70,13 +82,55 @@ export interface KritikSatiri {
   ekip: string | null;
   /** Bugün ekipte olan mentorların adları, alfabetik. */
   mentorlar: string[];
-  katildigiGun: number;
-  devamsizGun: number;
-  kayitEksikGun: number;
-  oran: number | null;
-  oranMetni: string;
+  /** Dönem toplamı: programa başladığı günden bugüne. */
+  donem: OranOzeti;
+  /** Son biten dört hafta (Pazartesi–Pazar). */
+  son4Hafta: OranOzeti;
   /** Kritik Devamsızlık önce, Kayıt eksik sonra. */
   etiketler: KritikEtiketi[];
+}
+
+/** Bir dönemin sayıları ve ekranda gösterilen oranı. */
+export interface OranOzeti {
+  katildigiEtkinlik: number;
+  devamsizEtkinlik: number;
+  kayitEksikEtkinlik: number;
+  /** 0–100; sayılan etkinlik yoksa null. */
+  oran: number | null;
+  /** "%77,8" ya da "—". */
+  oranMetni: string;
+}
+
+function ozet(d: DevamSonucu): OranOzeti {
+  return {
+    katildigiEtkinlik: d.katildi,
+    devamsizEtkinlik: d.katilmadi,
+    kayitEksikEtkinlik: d.kayitEksik,
+    oran: d.oran,
+    oranMetni: formatOran(d.oran),
+  };
+}
+
+/**
+ * Son biten dört hafta: bugünün haftasından önceki dört Pazartesi–Pazar
+ * haftası. Devam eden hafta girmez.
+ */
+export function son4HaftaAraligi(bugun: Gun): { baslangic: Gun; bitis: Gun } {
+  const buHafta = haftaAraligi(bugun).baslangic;
+  return { baslangic: gunEkle(buHafta, -28), bitis: gunEkle(buHafta, -1) };
+}
+
+/**
+ * Kritik Devamsızlık kararı. Şimdilik dönem toplamına göre; son 4 hafta mı,
+ * ikisinden biri mi olacağı Tech Lead'e soruldu (8 Aralık). Karar yalnızca
+ * burada değişir.
+ */
+export function kritikMi(
+  donem: OranOzeti,
+  _son4Hafta: OranOzeti,
+  esik: number,
+): boolean {
+  return durumSiniflandir(donem.oran, esik) === "kritik";
 }
 
 const siralama = new Intl.Collator("tr", { sensitivity: "base" });
@@ -102,29 +156,35 @@ function ekipMentorlari(
 
 /**
  * Listedeki satırlar: Kritik Devamsızlık ya da Kayıt eksik etiketi olan aktif
- * katılımcılar. Kritik olanlar önce, en düşük oran üstte; sonra yalnızca
+ * katılımcılar. Kritik olanlar önce, en düşük dönem oranı üstte; sonra yalnızca
  * Kayıt eksik olanlar. Eşitlikte ada göre (Türkçe alfabe).
  */
 export function kritikDevamsizlar(girdi: KritikGirdisi): KritikSatiri[] {
+  const aralik = son4HaftaAraligi(girdi.bugun);
   return girdi.katilimcilar
     .filter((k) => k.aktif)
     .map((k): KritikSatiri => {
-      const devam = bireyselDevam(k.id, girdi);
+      const donem = ozet(bireyselEtkinlikDevami(k.id, k.baslangic, girdi));
+      const son4 = ozet(
+        bireyselEtkinlikDevami(k.id, k.baslangic, {
+          ...girdi,
+          etkinlikler: girdi.etkinlikler.filter(
+            (e) => aralik.baslangic <= e.gun && e.gun <= aralik.bitis,
+          ),
+        }),
+      );
       const etiketler: KritikEtiketi[] = [];
-      if (durumSiniflandir(devam.oran, girdi.esik) === "kritik") {
+      if (kritikMi(donem, son4, girdi.esik)) {
         etiketler.push("kritik_devamsizlik");
       }
-      if (devam.kayitEksik > 0) etiketler.push("kayit_eksik");
+      if (donem.kayitEksikEtkinlik > 0) etiketler.push("kayit_eksik");
       return {
         id: k.id,
         ad: k.ad,
         ekip: k.ekip,
         mentorlar: ekipMentorlari(girdi.mentorlar, k.ekipId, girdi.bugun),
-        katildigiGun: devam.katildi,
-        devamsizGun: devam.katilmadi,
-        kayitEksikGun: devam.kayitEksik,
-        oran: devam.oran,
-        oranMetni: formatOran(devam.oran),
+        donem,
+        son4Hafta: son4,
         etiketler,
       };
     })
@@ -134,7 +194,7 @@ export function kritikDevamsizlar(girdi: KritikGirdisi): KritikSatiri[] {
       const bk = b.etiketler.includes("kritik_devamsizlik") ? 0 : 1;
       return (
         ak - bk ||
-        (ak === 0 ? (a.oran ?? 0) - (b.oran ?? 0) : 0) ||
+        (ak === 0 ? (a.donem.oran ?? 0) - (b.donem.oran ?? 0) : 0) ||
         siralama.compare(a.ad, b.ad)
       );
     });
