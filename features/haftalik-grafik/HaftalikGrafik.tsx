@@ -43,7 +43,7 @@ export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
               y={yKonumu(y)}
               textAnchor="end"
               dominantBaseline="middle"
-              className="fill-muted-foreground text-[11px]"
+              className="fill-muted-foreground text-label"
             >
               %{y}
             </text>
@@ -68,7 +68,7 @@ export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
                 x={x}
                 y={yukseklik - alt + 20}
                 textAnchor="middle"
-                className="fill-muted-foreground text-[11px]"
+                className="fill-muted-foreground text-label"
               >
                 {nokta.no}. hafta
               </text>
