@@ -1,5 +1,7 @@
+import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { haftalikDevam } from "@/lib/haftalik-devam";
 import { oturumuOku } from "@/lib/oturum";
+import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { haftalikGrafikErisimi } from "./erisim";
 import { HaftalikGrafik } from "./HaftalikGrafik";
@@ -25,7 +27,10 @@ export async function HaftalikGrafikEkrani() {
     );
   }
 
-  const veri = await grafikVerisiniOku();
+  const [veri, sonGuncelleme] = await Promise.all([
+    grafikVerisiniOku(),
+    sonGuncellemeyiOku("gunluk"),
+  ]);
   const noktalar = veri ? haftalikDevam(veri) : [];
   const veriVar = noktalar.some((n) => n.oran !== null);
 
@@ -38,6 +43,7 @@ export async function HaftalikGrafikEkrani() {
           –Pazar, Türkiye saati). Oranlar etkinlik bazında ortak devam kuralıyla
           hesaplanır; kişi bazlı veri gösterilmez.
         </p>
+        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
