@@ -45,5 +45,5 @@ Bugün: 10 Aralık 2026
 ## Açık sorular (Tech Lead / PO)
 
 1. **Hedef tarihi olmayan kart:** `tarih_yok` dönüp "Veri eksik"e bırakmak doğru mu?
-2. **Geç kapanmış kart:** Hedef gününden sonra CLOSED olan kart şu an gecikmemiş sayılıyor. Teslim karşılaştırmasında (US-42) "Geç" olarak ayrıca mı gösterilecek?
+2. **Geç kapanmış kart:** Hedef gününden sonra CLOSED olan kart şu an gecikmemiş sayılıyor. Teslim karşılaştırmasında (US-42) "Geç" olarak ayrıca mı gösterilecek? → US-42 teslim etiketlerinde `Geç` olarak gösteriliyor (T-42.1, [`teslim-etiketi.md`](teslim-etiketi.md)); bu kural değişmedi.
 3. **Hafta sonu ve tatil:** Gecikme takvim günüyle sayılıyor. İş günü mü sayılmalı?
