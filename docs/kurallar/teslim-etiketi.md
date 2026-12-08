@@ -26,6 +26,7 @@ Liste, sprint başlangıç planındaki epic'lerden oluşur. Her epic için **ilk
 3. **Yeniden açılan epic açık görünür:** önceden kapanmış olsa da bugün açıksa açık etiketlerinden birini alır, kapanış tarihi gösterilmez.
 4. **Gecikme günü** ortak gecikme kuralından gelir: bugün − hedef gün (takvim günü).
 5. Renkler `DESIGN.md`'deki "Teslim karşılaştırması (US-42)" satırında: `Zamanında` success, `Geç` warning, açık olanlar info.
+6. Seçilen güne kadarki karşılama oranı (`%75 (3/4)`) ayrı kuralda: [`plan-karsilama-orani.md`](plan-karsilama-orani.md) (T-42.2).
 
 ## Veri kaynağı
 
