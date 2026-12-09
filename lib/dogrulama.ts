@@ -25,6 +25,8 @@ export const HATA_KODLARI = {
   E09: "Görev kimliği eksik",
   E10: "Görev adı eksik",
   E11: "Aynı katılımcı ve gün dosyada birden fazla",
+  E12: "Kaydın günü program takviminde yok",
+  E13: "Kaydın günü bugünden sonra",
 } as const;
 
 export type HataKodu = keyof typeof HATA_KODLARI;
