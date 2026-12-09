@@ -116,7 +116,12 @@ export async function katilimciListesineEris({
     ? veri.etkinlikler.filter((e) => tarihAraligindaMi(filtre, e.gun))
     : [];
   const hesaplanan = veri
-    ? katilimciListesi({ ...veri, etkinlikler }, filtre.ekipler)
+    ? // Haftalık değişim seçili aralıktan bağımsız: süzülmemiş etkinlikler.
+      katilimciListesi(
+        { ...veri, etkinlikler },
+        filtre.ekipler,
+        veri.etkinlikler,
+      )
     : [];
   // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
   // satırlar için erişim kaydı da yazılmaz. Program yoksa bu bir hata değil,

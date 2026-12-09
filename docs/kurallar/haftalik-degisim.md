@@ -9,6 +9,8 @@
 
 Devam oranının bir önceki haftaya göre değişimini gösteren her ekran bu kuralı kullanır.
 
+Kullanan ekranlar: ekip özeti (`/katilim`, ekip ortalaması) ve katılımcı devam listesi (`/katilim/katilimcilar`, bireysel oran; T-31.1). Listede değişim seçili tarih aralığından bağımsızdır; iki hafta her zaman bugüne göre belirlenir.
+
 ## Kural
 
 ```

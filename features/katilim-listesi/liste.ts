@@ -1,5 +1,13 @@
 import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
+  formatDegisim,
+  haftalikDegisim,
+  karsilastirilanHaftalar,
+  YON_IKONLARI,
+  type DegisimSonucu,
+  type HaftaAraligi,
+} from "@/lib/degisim";
+import {
   bireyselEtkinlikDevami,
   formatOran,
   type Etkinlik,
@@ -17,6 +25,12 @@ import {
 //
 //   Katıldığı + Devamsız = sayılan etkinlik (Kayıt eksik etkinlikler sayılmaz)
 //   Pasif katılımcılar ve hiçbir katılımcıyla eşleşmemiş kayıtlar listede yok.
+//
+//   Haftalık değişim (T-31.1): son biten haftanın (Pzt–Paz, Türkiye saati)
+//   bireysel oranı − ondan önceki haftanınki, puan olarak (lib/degisim.ts,
+//   T-31.0; ekip özetiyle aynı kural). Haftanın oranı o haftanın etkinlikleriyle
+//   aynı bireysel hesaptan bulunur. Seçili tarih aralığından bağımsızdır: iki
+//   hafta her zaman bugüne göre belirlenir.
 
 /** Listede gösterilecek katılımcı (Ortak Veri). */
 export interface ListeKatilimcisi {
@@ -75,6 +89,12 @@ export interface ListeSatiri {
   oran: number | null;
   /** Ekranda gösterilen oran: "%77,8" ya da "—". */
   oranMetni: string;
+  /** Son biten hafta − önceki hafta; oranlardan biri yoksa null. */
+  degisim: DegisimSonucu | null;
+  /** Ekranda: "−6 puan, düşüş" ya da "—". */
+  degisimMetni: string;
+  /** "▲", "▼", "■"; değişim yoksa null. */
+  degisimIkonu: string | null;
 }
 
 const siralama = new Intl.Collator("tr", { sensitivity: "base" });
@@ -86,15 +106,35 @@ function ekibeGore(a: string | null, b: string | null): number {
   return siralama.compare(a, b);
 }
 
+/** Katılımcının verilen haftadaki oranı (o haftanın etkinlikleriyle). */
+function haftaOrani(
+  k: ListeKatilimcisi,
+  girdi: ListeGirdisi,
+  etkinlikler: readonly Etkinlik[],
+  hafta: HaftaAraligi,
+): number | null {
+  return bireyselEtkinlikDevami(k.id, k.baslangic, {
+    ...girdi,
+    etkinlikler: etkinlikler.filter(
+      (e) => hafta.baslangic <= e.gun && e.gun <= hafta.bitis,
+    ),
+  }).oran;
+}
+
 /**
  * Listenin satırları. ekipler boşsa tüm program; değilse yalnızca seçili
  * ekipler (ortak filtre, T-35.0/T-35.1). Ekibi olmayan katılımcı yalnızca tüm
  * programda görünür. Satırlar ekibe, sonra ada göre (Türkçe alfabe) sıralanır.
+ *
+ * haftalikEtkinlikler: haftalık değişimin hesaplandığı etkinlikler. Seçili
+ * tarih aralığıyla süzülmemiş liste verilir; verilmezse girdi.etkinlikler.
  */
 export function katilimciListesi(
   girdi: ListeGirdisi,
   ekipler: readonly string[],
+  haftalikEtkinlikler: readonly Etkinlik[] = girdi.etkinlikler,
 ): ListeSatiri[] {
+  const haftalar = karsilastirilanHaftalar(girdi.bugun);
   return girdi.katilimcilar
     .filter(
       (k) =>
@@ -103,6 +143,10 @@ export function katilimciListesi(
     )
     .map((k) => {
       const devam = bireyselEtkinlikDevami(k.id, k.baslangic, girdi);
+      const degisim = haftalikDegisim(
+        haftaOrani(k, girdi, haftalikEtkinlikler, haftalar.mevcut),
+        haftaOrani(k, girdi, haftalikEtkinlikler, haftalar.onceki),
+      );
       return {
         id: k.id,
         ad: k.ad,
@@ -114,6 +158,9 @@ export function katilimciListesi(
         sayilanEtkinlik: devam.payda,
         oran: devam.oran,
         oranMetni: formatOran(devam.oran),
+        degisim,
+        degisimMetni: formatDegisim(degisim),
+        degisimIkonu: degisim ? YON_IKONLARI[degisim.yon] : null,
       };
     })
     .sort((a, b) => ekibeGore(a.ekip, b.ekip) || siralama.compare(a.ad, b.ad));
