@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SPRINT_PARAMETRESI } from "./liste";
+import type { ListeSayilari } from "./sayilar";
 
 export type ListeSekmesi = "tamamlanan" | "bekleyen";
 
@@ -41,13 +42,19 @@ export function listeGecisiAdresi(
  * Tamamlanan ve bekleyen işler listeleri arasında tek tıkla sekme geçişi
  * (T-57.1, US-57). Aktif sekme `aria-current="page"` ve `bg-primary` ile
  * vurgulanır; aynı program, ekip ve sprint query param'ları korunur.
+ * `sayilar` verilirse her sekmenin yanında o listenin iş sayısı görünür
+ * (T-60.1, AC-60.2); iki sayı da 0 olabilir (AC-60.3).
  */
 export function ListeGecisi({
   aktif,
   programId,
   ekip,
   sprintId,
-}: ListeGecisiParametreleri & { aktif: ListeSekmesi }) {
+  sayilar = null,
+}: ListeGecisiParametreleri & {
+  aktif: ListeSekmesi;
+  sayilar?: ListeSayilari | null;
+}) {
   return (
     <nav
       aria-label="İş listesi geçişi"
@@ -67,6 +74,9 @@ export function ListeGecisi({
             }
           >
             {ad}
+            {sayilar && (
+              <span className="ml-1.5 tabular-nums">({sayilar[anahtar]})</span>
+            )}
           </Link>
         );
       })}
