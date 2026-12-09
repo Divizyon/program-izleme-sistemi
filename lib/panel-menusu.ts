@@ -62,7 +62,13 @@ export const MENU_TANIMI: ReadonlyArray<{
     baslik: "360°",
     ogeler: [["degerlendirme_360", "Değerlendirme sonuçları"]],
   },
-  { baslik: "Veri", ogeler: [["eslesmeyen_kayitlar", "Eşleşmeyen kayıtlar"]] },
+  {
+    baslik: "Veri",
+    ogeler: [
+      ["kaynak_durumu", "Kaynak durumu"],
+      ["eslesmeyen_kayitlar", "Eşleşmeyen kayıtlar"],
+    ],
+  },
 ];
 
 /** Rolün görebildiği menü; rolü yoksa boş. Boş kalan grup dönmez. */
