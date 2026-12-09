@@ -11,8 +11,9 @@ import type { EkipListesiGirdisi } from "./liste";
 //   - programlar: ortak.iterations
 //   - ekipler: ortak.squads
 //   - sprintler: ortak.sprints
-//   - ekibin işi olan sprintler ve kartları: izleme.tasks + izleme.clickup_lists
-//     (sprint_id); T-15.3 ve T-16.2 doldurur. Kartların durumu ve bitiş günü
+//   - ekibin işi olan sprintler ve kartları: izleme.tasks. Görevin sprinti
+//     önce tasks.sprint_id'den (T-0.8: ClickUp sprint listesi, yoksa teslim
+//     tarihi), yoksa izleme.clickup_lists.sprint_id'den (sprint_list_id) alınır. Kartların durumu ve bitiş günü
 //     ilerleme (Geride / Planında, T-47.1) için kullanılır.
 // Okuma izni direktor'de (izleme okuma politikaları).
 
@@ -27,11 +28,11 @@ async function aktifGorevler(
       .schema("izleme")
       .from("tasks")
       .select(
-        "source_record_id, name, parent_task_id, status_name, due_date, clickup_closed_at, team, sprint_list_id",
+        "source_record_id, name, parent_task_id, status_name, due_date, clickup_closed_at, team, sprint_list_id, sprint_id",
       )
       .eq("is_active", true)
       .not("team", "is", null)
-      .not("sprint_list_id", "is", null)
+      .or("sprint_id.not.is.null,sprint_list_id.not.is.null")
       .order("source_record_id")
       .range(bas, bas + SAYFA - 1);
     if (error) return null;
