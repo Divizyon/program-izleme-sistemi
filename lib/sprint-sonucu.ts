@@ -11,7 +11,8 @@ import type { SprintKapanisKaydi } from "./sprint-kapanis";
 //   Plandan teslim edilmeyen   : planda var, kapanışta Bekleyen ya da
 //                                kapanışta sprintte yok.
 //   Sonradan eklenip teslim    : planda yok, kapanışta Tamamlanan.
-// Planda olmayıp kapanışta Bekleyen olan kartlar bu üç gruba girmez.
+//   Sonradan eklenip açık kalan: planda yok, kapanışta Bekleyen (PO, Sıla
+//                                Aktaş, 10 Aralık 02:24).
 // Yalnızca epic etiketli kartlar (PO, 8 Aralık; lib/plan-epicleri.ts) ve
 // epic'e göre gruplu.
 //
@@ -21,18 +22,23 @@ import type { SprintKapanisKaydi } from "./sprint-kapanis";
 // kaydı değişmediği için orada açık kalır (kayıtlar yalnızca eklenir).
 
 export type SonucGrubu =
-  "plandan_teslim" | "plandan_teslim_edilmeyen" | "sonradan_teslim";
+  | "plandan_teslim"
+  | "plandan_teslim_edilmeyen"
+  | "sonradan_teslim"
+  | "sonradan_acik";
 
 export const SONUC_GRUBU_ADLARI: Record<SonucGrubu, string> = {
   plandan_teslim: "Plandan teslim edilen",
   plandan_teslim_edilmeyen: "Plandan teslim edilmeyen",
   sonradan_teslim: "Sonradan eklenip teslim edilen",
+  sonradan_acik: "Sonradan eklenip açık kalan",
 };
 
 export const SONUC_GRUPLARI: readonly SonucGrubu[] = [
   "plandan_teslim",
   "plandan_teslim_edilmeyen",
   "sonradan_teslim",
+  "sonradan_acik",
 ];
 
 export interface SonucKarti {
@@ -41,7 +47,10 @@ export interface SonucKarti {
   ekip: string | null;
   /** Kapanıştaki durum metni: "Tamamlanan", "Bekleyen" ya da "Kapanışta sprintte yok". */
   kapanisDurumu: string;
-  /** Yalnızca teslim edilmeyen kartta; diğerlerinde null. */
+  /**
+   * Kapanışta açık kalan kartlarda (plandan teslim edilmeyen, sonradan eklenip
+   * açık kalan) devir bilgisi; teslim edilenlerde null.
+   */
   devir: Devir | null;
 }
 
@@ -81,7 +90,7 @@ export const KAPANISTA_YOK_METNI = "Kapanışta sprintte yok";
 const tr = (a: string, b: string) => a.localeCompare(b, "tr");
 
 /**
- * Kapanmış sprintin üç grubu. Plan kaydı yoksa (null) her kapanan kart
+ * Kapanmış sprintin dört grubu. Plan kaydı yoksa (null) her kapanan kart
  * "sonradan eklenip teslim" sayılmaz; plan olmadan karşılaştırma yapılamaz,
  * çağıran ekran bunu ayrıca söyler.
  */
@@ -141,14 +150,24 @@ export function sprintSonucu(girdi: {
     }
   }
   for (const gorev of kapanis.gorevler) {
-    if (plandaki.has(gorev.id) || gorev.durum !== "tamamlanan") continue;
-    ekle("sonradan_teslim", {
-      id: gorev.id,
-      ad: gorev.ad,
-      ekip: gorev.ekip,
-      kapanisDurumu: "Tamamlanan",
-      devir: null,
-    });
+    if (plandaki.has(gorev.id)) continue;
+    if (gorev.durum === "tamamlanan") {
+      ekle("sonradan_teslim", {
+        id: gorev.id,
+        ad: gorev.ad,
+        ekip: gorev.ekip,
+        kapanisDurumu: "Tamamlanan",
+        devir: null,
+      });
+    } else {
+      ekle("sonradan_acik", {
+        id: gorev.id,
+        ad: gorev.ad,
+        ekip: gorev.ekip,
+        kapanisDurumu: "Bekleyen",
+        devir: devirBul(gorev.id),
+      });
+    }
   }
 
   return SONUC_GRUPLARI.map((grup) => {
