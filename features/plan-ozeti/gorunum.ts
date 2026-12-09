@@ -11,6 +11,7 @@ import type { PlanEpigi } from "@/lib/sprint-baslangic-plani";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import type { PlanOkumaSonucu } from "@/lib/sprint-baslangic-plani-oku";
 import type { EpicGuncelDurumu } from "@/lib/teslim-etiketi";
+import { EKRANLAR } from "@/lib/yetki";
 
 // Plan / gerçekleşme özetinin ne göstereceği (T-40.1 · T-40.2). Saf; ekran bu
 // sonuca göre çizer. Her aktif sprint için proje (ekip) başına bir satır; planı
@@ -58,7 +59,8 @@ export function degerlendirmeGunuOku(
 }
 
 /**
- * /program/ozet için sorgu adresi: geçmiş gün seçiliyse ?tarih= korunur.
+ * Özet ekranının adresi (EKRANLAR.plan_ozeti): geçmiş gün seçiliyse ?tarih=
+ * korunur.
  */
 export function ozetAdresi(secenekler: {
   secilenGun: Gun;
@@ -73,7 +75,8 @@ export function ozetAdresi(secenekler: {
     sorgu.set("liste", secenekler.liste);
   }
   const metin = sorgu.toString();
-  const taban = metin === "" ? "/program/ozet" : `/program/ozet?${metin}`;
+  const adres = EKRANLAR.plan_ozeti.adres;
+  const taban = metin === "" ? adres : `${adres}?${metin}`;
   return secenekler.liste ? `${taban}#kart-listesi` : taban;
 }
 
