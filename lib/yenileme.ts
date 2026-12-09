@@ -1,7 +1,9 @@
 // Ortak yenileme ve hata davranışı · T-52.2 (US-52, AC-52.3, AC-58.4)
 //
 // Ekranın tamamı için tek yenileme davranışı; US-58 de bunu kullanır.
-//   - Ekranda son başarılı güncellemenin tarih ve saati görünür
+//   - Ekranda son başarılı güncellemenin tarih ve saati görünür. Kısmi
+//     başarılı (partial) da sayılır; yanında "Bazı kayıtlar alınamadı."
+//     uyarısı görünür (Selçuk, 10 Aralık).
 //     (izleme.import_log; ClickUp için yalnızca saatlik ve gece tam senkronu,
 //     webhook satırları sayılmaz: lib/kaynak-durumu.ts · SAYILAN_MODLAR).
 //   - Veri alınamazsa hata mesajı ve "Tekrar dene" çıkar; önceki veri ekranda
@@ -18,6 +20,7 @@ export const YENILEME_METINLERI = {
   hata: "Veri alınamadı.",
   oncekiGosteriliyor: "Önceki veri gösteriliyor.",
   ilkYuklemeHatasi: "Sayılar gösterilemiyor.",
+  kismi: "Bazı kayıtlar alınamadı.",
 } as const;
 
 /** İlk yükleme hatasında sayıların yerine yazılan değer. */

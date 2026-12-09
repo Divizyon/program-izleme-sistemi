@@ -49,10 +49,18 @@ export function OrtakYenileme({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SonGuncellemeBilgisi
-          bilgi={sonGuncelleme}
-          etiket={YENILEME_METINLERI.sonBasarili}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SonGuncellemeBilgisi
+            bilgi={sonGuncelleme}
+            etiket={YENILEME_METINLERI.sonBasarili}
+          />
+          {sonGuncelleme.durum === "var" &&
+            sonGuncelleme.sonuc === "partial" && (
+              <p className="text-body-sm text-warning">
+                {YENILEME_METINLERI.kismi}
+              </p>
+            )}
+        </div>
         {!gorunum.uyari && (
           <button
             type="button"

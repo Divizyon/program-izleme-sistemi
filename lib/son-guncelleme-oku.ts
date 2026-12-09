@@ -32,11 +32,17 @@ export async function sonGuncellemeyiOku(
 
 /**
  * Kaynağın son BAŞARILI güncellemesi (T-52.2, AC-52.3): izleme.import_log'da
- * result = 'success' olan en son satır, kullanıcının oturumuyla (RLS).
+ * result 'success' ya da 'partial' olan en son satır, kullanıcının oturumuyla
+ * (RLS). 'partial' (bazı kayıtlar reddedildi ama veri geldi) de güncelleme
+ * sayılır; ekran yanında "Bazı kayıtlar alınamadı." uyarısını gösterir
+ * (Selçuk, 10 Aralık).
  * ClickUp için yalnızca saatlik ve gece tam senkronu sayılır
  * (SAYILAN_MODLAR); webhook satırları karışmaz. Okunamazsa "Henüz güncelleme
  * kaydı yok" döner, ekranı kırmaz.
  */
+/** Son başarılı güncelleme sayılan import_log.result değerleri. */
+export const SAYILAN_SONUCLAR = ["success", "partial"] as const;
+
 export async function sonBasariliGuncellemeyiOku(
   kaynak: "gunluk" | "degerlendirme" | "marketplace" | "clickup",
 ): Promise<SonGuncellemeVerisi> {
@@ -47,7 +53,7 @@ export async function sonBasariliGuncellemeyiOku(
       .from("import_log")
       .select("finished_at, started_at, result")
       .eq("source", kaynak)
-      .eq("result", "success");
+      .in("result", [...SAYILAN_SONUCLAR]);
     const modlar = SAYILAN_MODLAR[kaynak];
     if (modlar) sorgu = sorgu.in("mode", [...modlar]);
     const { data, error } = await sorgu

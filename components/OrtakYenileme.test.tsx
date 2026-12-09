@@ -46,6 +46,28 @@ describe("OrtakYenileme (T-52.2)", () => {
     expect(html).toContain("Toplam: —");
   });
 
+  it("kısmi başarılı güncelleme sayılıyor, yanında 'Bazı kayıtlar alınamadı.'", () => {
+    const html = renderToStaticMarkup(
+      <OrtakYenileme
+        hata={false}
+        sonGuncelleme={{
+          durum: "var",
+          zamanMetni: "10.12.2026 03:05",
+          sonuc: "partial",
+          sonucMetni: "Kısmi başarılı",
+        }}
+        bos={null}
+      >
+        <p>Tablo</p>
+      </OrtakYenileme>,
+    );
+    expect(html).toContain("10.12.2026 03:05");
+    expect(html).toContain("Kısmi başarılı");
+    expect(html).toContain("Bazı kayıtlar alınamadı.");
+    // Tam başarılıda uyarı yok.
+    expect(ciz(false, "Tablo")).not.toContain("Bazı kayıtlar alınamadı.");
+  });
+
   it("güncelleme kaydı yoksa bunu söylüyor", () => {
     const html = renderToStaticMarkup(
       <OrtakYenileme

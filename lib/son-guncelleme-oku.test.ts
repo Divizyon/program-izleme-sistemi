@@ -29,7 +29,7 @@ describe("sonBasariliGuncellemeyiOku (T-52.2)", () => {
     sonuc = { data: null, error: null };
   });
 
-  it("ClickUp: yalnızca başarılı, saatlik ve gece tam senkronu satırları", async () => {
+  it("ClickUp: yalnızca başarılı ya da kısmi başarılı, saatlik ve gece tam senkronu satırları", async () => {
     sonuc = {
       data: {
         started_at: "2026-12-09T23:05:00Z",
@@ -40,7 +40,7 @@ describe("sonBasariliGuncellemeyiOku (T-52.2)", () => {
     };
     const bilgi = await sonBasariliGuncellemeyiOku("clickup");
     expect(cagrilar).toContainEqual(["eq", ["source", "clickup"]]);
-    expect(cagrilar).toContainEqual(["eq", ["result", "success"]]);
+    expect(cagrilar).toContainEqual(["in", ["result", ["success", "partial"]]]);
     expect(cagrilar).toContainEqual(["in", ["mode", ["hourly", "full"]]]);
     expect(cagrilar).toContainEqual([
       "order",
@@ -55,7 +55,9 @@ describe("sonBasariliGuncellemeyiOku (T-52.2)", () => {
 
   it("mod süzgeci olmayan kaynakta mode filtresi yok", async () => {
     await sonBasariliGuncellemeyiOku("gunluk");
-    expect(cagrilar.some(([ad]) => ad === "in")).toBe(false);
+    expect(
+      cagrilar.some(([ad, args]) => ad === "in" && args[0] === "mode"),
+    ).toBe(false);
   });
 
   it("okuma hatasında ekranı kırmıyor: güncelleme kaydı yok", async () => {

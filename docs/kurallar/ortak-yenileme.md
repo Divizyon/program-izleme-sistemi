@@ -7,7 +7,7 @@
 
 ## Kural
 
-1. **Son başarılı güncelleme:** Ekranın üstünde, kaynağın `izleme.import_log`'daki son `result = 'success'` satırının zamanı yazar (GG.AA.YYYY SS:dd, Türkiye saati). Kayıt yoksa "Henüz güncelleme kaydı yok".
+1. **Son başarılı güncelleme:** Ekranın üstünde, kaynağın `izleme.import_log`'daki son `result` değeri `success` ya da `partial` olan satırın zamanı yazar (GG.AA.YYYY SS:dd, Türkiye saati). Kayıt yoksa "Henüz güncelleme kaydı yok".
    - ClickUp için yalnızca saatlik (`hourly`) ve gece tam (`full`) senkronu sayılır; webhook satırları karışmaz (`lib/kaynak-durumu.ts` · `SAYILAN_MODLAR`, kaynak durumu ekranıyla aynı).
    - Günlük, Marketplace ve 360 için mod süzgeci yok; o kaynakların satırları görünümler okundukça kendiliğinden eklenir.
 2. **Yenile:** Ekranın tamamı tek düğmeyle sunucudan yeniden okunur (`router.refresh`).
@@ -17,4 +17,4 @@
 ## Notlar
 
 - Önceki veri tarayıcıda tutulur: sayfa tamamen yeniden yüklenirse (F5) önceki veri yoktur, ilk yükleme kuralı geçerlidir.
-- "Son başarılı" yalnızca `success` sayar; `partial` (kısmi başarılı) sayılmaz. Kısmi başarılı satırın da sayılması istenirse yalnızca `sonBasariliGuncellemeyiOku` değişir.
+- **Kısmi başarılı** (`partial`: bazı kayıtlar reddedildi ama veri geldi) da son güncelleme sayılır; yanında "Bazı kayıtlar alınamadı." uyarısı görünür (Selçuk, 10 Aralık). `failed` sayılmaz.
