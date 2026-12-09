@@ -18,13 +18,16 @@ const SONUC_SINIFI: Record<GuncellemeSonucu, string> = {
  */
 export function SonGuncellemeBilgisi({
   bilgi,
+  etiket = "Son güncelleme",
 }: {
   bilgi: SonGuncellemeVerisi;
+  /** Başlık; ortak yenilemede "Son başarılı güncelleme" (T-52.2). */
+  etiket?: string;
 }) {
   if (bilgi.durum === "yok") {
     return (
       <p className="text-body-sm text-muted-foreground">
-        Son güncelleme: {bilgi.metin}
+        {etiket}: {bilgi.metin}
       </p>
     );
   }
@@ -32,7 +35,7 @@ export function SonGuncellemeBilgisi({
   return (
     <p className="flex flex-wrap items-center gap-2 text-body-sm text-muted-foreground">
       <span>
-        Son güncelleme:{" "}
+        {etiket}:{" "}
         <span className="tabular-nums text-foreground">{bilgi.zamanMetni}</span>
       </span>
       {bilgi.sonuc && bilgi.sonucMetni && (
