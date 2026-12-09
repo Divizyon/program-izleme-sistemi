@@ -1,0 +1,75 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { aktifOge, MENU_TANIMI, panelMenusu } from "./panel-menusu";
+import { EKRANLAR, type Ekran } from "./yetki";
+
+const sayfasiVar = (adres: string) =>
+  existsSync(join(process.cwd(), "app", adres, "page.tsx"));
+
+describe("panelMenusu", () => {
+  it("Direktörlük bütün menüyü görür; adresler EKRANLAR'dan", () => {
+    const gruplar = panelMenusu("direktor");
+    expect(gruplar.map((g) => g.baslik)).toEqual([
+      "Katılım",
+      "Program",
+      "360°",
+      "Veri",
+    ]);
+    for (const oge of gruplar.flatMap((g) => g.ogeler)) {
+      expect(oge.adres).toBe(EKRANLAR[oge.ekran].adres);
+    }
+  });
+
+  it("rolü olmayan hesaba menü yok", () => {
+    expect(panelMenusu(null)).toEqual([]);
+  });
+
+  it("menüdeki her ekranın sayfası var ve parametresiz açılıyor", () => {
+    for (const { ogeler } of MENU_TANIMI) {
+      for (const [ekran] of ogeler) {
+        const { adres } = EKRANLAR[ekran];
+        expect(adres, ekran).not.toContain("[");
+        expect(sayfasiVar(adres), `${adres} sayfası yok`).toBe(true);
+      }
+    }
+  });
+
+  it("sayfası olan, parametresiz her ekran menüde (yeni ekran unutulmasın)", () => {
+    const menude = new Set(
+      MENU_TANIMI.flatMap((g) => g.ogeler.map(([e]) => e)),
+    );
+    const eksik = (Object.keys(EKRANLAR) as Ekran[]).filter(
+      (e) =>
+        !EKRANLAR[e].adres.includes("[") &&
+        sayfasiVar(EKRANLAR[e].adres) &&
+        !menude.has(e),
+    );
+    expect(eksik).toEqual([]);
+  });
+});
+
+describe("aktifOge", () => {
+  const gruplar = panelMenusu("direktor");
+
+  it("tam adres ve altındaki sayfalar", () => {
+    expect(aktifOge(gruplar, "/program")).toBe("ekip_listesi");
+    expect(aktifOge(gruplar, "/program/bekleyen")).toBe("ekip_listesi");
+    expect(aktifOge(gruplar, "/program/tamamlanan")).toBe("tamamlanan_isler");
+    expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(
+      "katilimci_listesi",
+    );
+  });
+
+  it("en uzun eşleşen öğe seçilir", () => {
+    expect(aktifOge(gruplar, "/katilim")).toBe("ekip_ozeti");
+    expect(aktifOge(gruplar, "/katilim/haftalik")).toBe("haftalik_grafik");
+  });
+
+  it("menüde olmayan adreste aktif öğe yok; önek benzerliği eşleşmez", () => {
+    expect(aktifOge(gruplar, "/")).toBeNull();
+    expect(aktifOge(gruplar, "/programlar")).toBeNull();
+  });
+});

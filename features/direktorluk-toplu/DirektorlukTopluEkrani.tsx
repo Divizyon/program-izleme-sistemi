@@ -1,3 +1,4 @@
+import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import {
   direktorlukOzeti,
   topluSatirlariDogrula,
@@ -5,6 +6,7 @@ import {
 } from "@/lib/direktorluk-toplu";
 
 import { oturumuOku } from "@/lib/oturum";
+import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { direktorlukTopluErisimi } from "./erisim";
 import { TopluOranlar } from "./TopluOranlar";
@@ -31,22 +33,25 @@ export async function DirektorlukTopluEkrani() {
     );
   }
 
+  const sonGuncellemeSozu = sonGuncellemeyiOku("gunluk");
   let ozet: DirektorlukOzeti | null = null;
   try {
     ozet = direktorlukOzeti(topluSatirlariDogrula(await topluSatirlariOku()));
   } catch (hata) {
     console.error(hata);
   }
+  const sonGuncelleme = await sonGuncellemeSozu;
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Toplu katılım</h1>
+        <h1 className="font-heading text-heading-lg">Toplu katılım</h1>
         <p className="text-body-md text-muted-foreground">
           Program geneli ve squad bazlı ortalama devam. Oranlar programın
           başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri
           gösterilmez.
         </p>
+        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
       {ozet === null ? (

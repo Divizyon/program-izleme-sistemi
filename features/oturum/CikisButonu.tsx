@@ -5,7 +5,7 @@ export function CikisButonu() {
     <form action={cikisYap}>
       <button
         type="submit"
-        className="rounded-sm border border-border bg-card px-4 py-2 text-body-md text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="w-full rounded-sm border border-border bg-card px-4 py-2 text-body-md text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         Çıkış yap
       </button>

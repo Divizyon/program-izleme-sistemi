@@ -14,174 +14,6 @@ export type Database = {
   };
   izleme: {
     Tables: {
-      assessment_relations: {
-        Row: {
-          assessee_id: string;
-          assessor_id: string;
-          id: number;
-          import_id: string | null;
-          is_active: boolean;
-          period: string;
-          result_source: string;
-          source: string;
-          source_record_id: string | null;
-          source_updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          assessee_id: string;
-          assessor_id: string;
-          id?: never;
-          import_id?: string | null;
-          is_active?: boolean;
-          period: string;
-          result_source: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at: string;
-        };
-        Update: {
-          assessee_id?: string;
-          assessor_id?: string;
-          id?: never;
-          import_id?: string | null;
-          is_active?: boolean;
-          period?: string;
-          result_source?: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "assessment_relations_import_id_fkey";
-            columns: ["import_id"];
-            isOneToOne: false;
-            referencedRelation: "import_log";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      assessment_results: {
-        Row: {
-          competency: string;
-          competency_type: string;
-          id: number;
-          import_id: string | null;
-          indicator: string;
-          is_active: boolean;
-          participant_id: string | null;
-          period: string;
-          result_source: string;
-          schema_version: string;
-          source: string;
-          source_record_id: string | null;
-          source_updated_at: string;
-          team: string;
-          value: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          competency: string;
-          competency_type: string;
-          id?: never;
-          import_id?: string | null;
-          indicator: string;
-          is_active?: boolean;
-          participant_id?: string | null;
-          period: string;
-          result_source: string;
-          schema_version: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at: string;
-          team: string;
-          value: number;
-        };
-        Update: {
-          competency?: string;
-          competency_type?: string;
-          id?: never;
-          import_id?: string | null;
-          indicator?: string;
-          is_active?: boolean;
-          participant_id?: string | null;
-          period?: string;
-          result_source?: string;
-          schema_version?: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at?: string;
-          team?: string;
-          value?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "assessment_results_import_id_fkey";
-            columns: ["import_id"];
-            isOneToOne: false;
-            referencedRelation: "import_log";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      attendance: {
-        Row: {
-          entered_at: string;
-          entered_by: string;
-          entry_method: string;
-          id: number;
-          import_id: string | null;
-          is_active: boolean;
-          participant_id: string;
-          program_day: string;
-          schema_version: string;
-          source: string;
-          source_record_id: string | null;
-          source_updated_at: string;
-          status: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          entered_at?: string;
-          entered_by: string;
-          entry_method: string;
-          id?: never;
-          import_id?: string | null;
-          is_active?: boolean;
-          participant_id: string;
-          program_day: string;
-          schema_version: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at?: string;
-          status: string;
-        };
-        Update: {
-          entered_at?: string;
-          entered_by?: string;
-          entry_method?: string;
-          id?: never;
-          import_id?: string | null;
-          is_active?: boolean;
-          participant_id?: string;
-          program_day?: string;
-          schema_version?: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at?: string;
-          status?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "attendance_import_id_fkey";
-            columns: ["import_id"];
-            isOneToOne: false;
-            referencedRelation: "import_log";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       clickup_list_statuses: {
         Row: {
           common_status: string | null;
@@ -417,207 +249,30 @@ export type Database = {
         };
         Relationships: [];
       };
-      journal_activity: {
-        Row: {
-          first_entry_at: string | null;
-          id: number;
-          import_id: string | null;
-          is_active: boolean;
-          last_seen_at: string;
-          participant_id: string;
-          program_day: string;
-          source: string;
-          source_record_id: string | null;
-          source_updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          first_entry_at?: string | null;
-          id?: never;
-          import_id?: string | null;
-          is_active?: boolean;
-          last_seen_at?: string;
-          participant_id: string;
-          program_day: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at: string;
-        };
-        Update: {
-          first_entry_at?: string | null;
-          id?: never;
-          import_id?: string | null;
-          is_active?: boolean;
-          last_seen_at?: string;
-          participant_id?: string;
-          program_day?: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "journal_activity_import_id_fkey";
-            columns: ["import_id"];
-            isOneToOne: false;
-            referencedRelation: "import_log";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      journal_interactions: {
-        Row: {
-          computed_at: string;
-          import_id: string | null;
-          is_active: boolean;
-          participant_count: number;
-          program_day: string;
-          source: string;
-          source_record_id: string | null;
-          source_updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          computed_at?: string;
-          import_id?: string | null;
-          is_active?: boolean;
-          participant_count: number;
-          program_day: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at: string;
-        };
-        Update: {
-          computed_at?: string;
-          import_id?: string | null;
-          is_active?: boolean;
-          participant_count?: number;
-          program_day?: string;
-          source?: string;
-          source_record_id?: string | null;
-          source_updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "journal_interactions_import_id_fkey";
-            columns: ["import_id"];
-            isOneToOne: false;
-            referencedRelation: "import_log";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      marketplace_product_members: {
-        Row: {
-          member_source_id: string;
-          participant_id: string | null;
-          product_id: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          member_source_id: string;
-          participant_id?: string | null;
-          product_id: string;
-          updated_at?: string;
-        };
-        Update: {
-          member_source_id?: string;
-          participant_id?: string | null;
-          product_id?: string;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "marketplace_product_members_product_id_fkey";
-            columns: ["product_id"];
-            isOneToOne: false;
-            referencedRelation: "marketplace_products";
-            referencedColumns: ["source_record_id"];
-          },
-        ];
-      };
-      marketplace_products: {
-        Row: {
-          import_id: string | null;
-          is_active: boolean;
-          last_seen_at: string;
-          maturity_level: string;
-          name: string;
-          product_source: string | null;
-          publication_status: string;
-          published_at: string | null;
-          schema_version: string;
-          source: string;
-          source_record_id: string;
-          source_updated_at: string;
-          sprint_id: string | null;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          import_id?: string | null;
-          is_active?: boolean;
-          last_seen_at?: string;
-          maturity_level: string;
-          name: string;
-          product_source?: string | null;
-          publication_status: string;
-          published_at?: string | null;
-          schema_version: string;
-          source?: string;
-          source_record_id: string;
-          source_updated_at: string;
-          sprint_id?: string | null;
-          updated_at?: string;
-        };
-        Update: {
-          import_id?: string | null;
-          is_active?: boolean;
-          last_seen_at?: string;
-          maturity_level?: string;
-          name?: string;
-          product_source?: string | null;
-          publication_status?: string;
-          published_at?: string | null;
-          schema_version?: string;
-          source?: string;
-          source_record_id?: string;
-          source_updated_at?: string;
-          sprint_id?: string | null;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "marketplace_products_import_id_fkey";
-            columns: ["import_id"];
-            isOneToOne: false;
-            referencedRelation: "import_log";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       participant_access_log: {
         Row: {
           accessed_at: string;
           id: number;
-          participant_id: string;
+          participant_id: string | null;
           screen: string;
+          unmatched_record_id: number | null;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           accessed_at?: string;
           id?: never;
-          participant_id: string;
+          participant_id?: string | null;
           screen: string;
+          unmatched_record_id?: number | null;
           user_id: string;
         };
         Update: {
           accessed_at?: string;
           id?: never;
-          participant_id?: string;
+          participant_id?: string | null;
           screen?: string;
+          unmatched_record_id?: number | null;
           user_id?: string;
         };
         Relationships: [];
@@ -643,6 +298,156 @@ export type Database = {
           source_person_id?: string;
         };
         Relationships: [];
+      };
+      sprint_closure_tasks: {
+        Row: {
+          clickup_task_id: string;
+          due_at: string | null;
+          list_id: string;
+          name: string;
+          sprint_id: number;
+          start_at: string | null;
+          status: string;
+          team: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          clickup_task_id: string;
+          due_at?: string | null;
+          list_id: string;
+          name: string;
+          sprint_id: number;
+          start_at?: string | null;
+          status: string;
+          team?: string | null;
+        };
+        Update: {
+          clickup_task_id?: string;
+          due_at?: string | null;
+          list_id?: string;
+          name?: string;
+          sprint_id?: number;
+          start_at?: string | null;
+          status?: string;
+          team?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sprint_closure_tasks_sprint_id_fkey";
+            columns: ["sprint_id"];
+            isOneToOne: false;
+            referencedRelation: "sprint_closures";
+            referencedColumns: ["sprint_id"];
+          },
+        ];
+      };
+      sprint_closures: {
+        Row: {
+          closed_at: string;
+          created_at: string;
+          import_id: string;
+          sprint_ends_on: string;
+          sprint_id: number;
+          sprint_starts_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closed_at: string;
+          created_at?: string;
+          import_id: string;
+          sprint_ends_on: string;
+          sprint_id: number;
+          sprint_starts_on: string;
+        };
+        Update: {
+          closed_at?: string;
+          created_at?: string;
+          import_id?: string;
+          sprint_ends_on?: string;
+          sprint_id?: number;
+          sprint_starts_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sprint_closures_import_id_fkey";
+            columns: ["import_id"];
+            isOneToOne: false;
+            referencedRelation: "import_log";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      sprint_start_plan_tasks: {
+        Row: {
+          clickup_task_id: string;
+          first_due_date: string | null;
+          list_id: string;
+          name: string;
+          sprint_id: number;
+          team: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          clickup_task_id: string;
+          first_due_date?: string | null;
+          list_id: string;
+          name: string;
+          sprint_id: number;
+          team?: string | null;
+        };
+        Update: {
+          clickup_task_id?: string;
+          first_due_date?: string | null;
+          list_id?: string;
+          name?: string;
+          sprint_id?: number;
+          team?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sprint_start_plan_tasks_sprint_id_fkey";
+            columns: ["sprint_id"];
+            isOneToOne: false;
+            referencedRelation: "sprint_start_plans";
+            referencedColumns: ["sprint_id"];
+          },
+        ];
+      };
+      sprint_start_plans: {
+        Row: {
+          created_at: string;
+          import_id: string;
+          recorded_at: string;
+          sprint_ends_on: string;
+          sprint_id: number;
+          sprint_starts_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          import_id: string;
+          recorded_at: string;
+          sprint_ends_on: string;
+          sprint_id: number;
+          sprint_starts_on: string;
+        };
+        Update: {
+          created_at?: string;
+          import_id?: string;
+          recorded_at?: string;
+          sprint_ends_on?: string;
+          sprint_id?: number;
+          sprint_starts_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sprint_start_plans_import_id_fkey";
+            columns: ["import_id"];
+            isOneToOne: false;
+            referencedRelation: "import_log";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       task_blockers: {
         Row: {
@@ -834,9 +639,11 @@ export type Database = {
           source: string;
           source_record_id: string;
           source_updated_at: string;
+          sprint_id: number | null;
           sprint_list_conflict: boolean;
           sprint_list_id: string | null;
           start_at: string | null;
+          start_date: string | null;
           status_id: string | null;
           status_name: string | null;
           status_type: string | null;
@@ -863,9 +670,11 @@ export type Database = {
           source?: string;
           source_record_id: string;
           source_updated_at: string;
+          sprint_id?: number | null;
           sprint_list_conflict?: boolean;
           sprint_list_id?: string | null;
           start_at?: string | null;
+          start_date?: string | null;
           status_id?: string | null;
           status_name?: string | null;
           status_type?: string | null;
@@ -891,9 +700,11 @@ export type Database = {
           source?: string;
           source_record_id?: string;
           source_updated_at?: string;
+          sprint_id?: number | null;
           sprint_list_conflict?: boolean;
           sprint_list_id?: string | null;
           start_at?: string | null;
+          start_date?: string | null;
           status_id?: string | null;
           status_name?: string | null;
           status_type?: string | null;
@@ -1083,6 +894,14 @@ export type Database = {
       };
       normalize_person_name: { Args: { p_name: string }; Returns: string };
       normalize_team_name: { Args: { p_name: string }; Returns: string };
+      record_sprint_closures: {
+        Args: { p_import_id: string };
+        Returns: number;
+      };
+      record_sprint_start_plans: {
+        Args: { p_import_id: string };
+        Returns: number;
+      };
       record_unmatched: {
         Args: {
           p_field: string;
@@ -1092,6 +911,23 @@ export type Database = {
           p_summary?: string;
         };
         Returns: undefined;
+      };
+      rematch_unmatched_lists: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          r_error: string;
+          r_kind: string;
+          r_list_id: string;
+          r_matched: boolean;
+        }[];
+      };
+      resolve_task_sprint_id: {
+        Args: {
+          p_due_date: string;
+          p_sprint_list_conflict: boolean;
+          p_sprint_list_id: string;
+        };
+        Returns: number;
       };
       set_sprint_list_dates: {
         Args: { p_end: string; p_list_id: string; p_start: string };

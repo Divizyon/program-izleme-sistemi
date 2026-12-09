@@ -7,6 +7,7 @@ import {
   planKaydiAl,
   planKaydiAlinmali,
   planKaydiEkle,
+  planSatirlarindanKayit,
   type PlanGoreviGirdisi,
 } from "./sprint-baslangic-plani";
 
@@ -182,7 +183,7 @@ describe("planKaydiEkle", () => {
 });
 
 describe("planGorunumu", () => {
-  it("kayıt yoksa 'Başlangıç planı bulunmuyor'", () => {
+  it("kayıt yoksa 'Başlangıç planı kaydı bulunmuyor'", () => {
     expect(planGorunumu(null)).toEqual({
       durum: "veri_yok",
       metin: PLAN_VERISI_YOK_METNI,
@@ -207,5 +208,62 @@ describe("planGorunumu", () => {
     expect(() =>
       planGorunumu({ sprintId: 6, kayitZamani: AN, epicler: [], fazla: 1 }),
     ).toThrow();
+  });
+});
+
+describe("planSatirlarindanKayit (izleme.sprint_start_plans + _tasks)", () => {
+  const plan = { sprint_id: 6, recorded_at: "2026-12-07T06:05:00+00:00" };
+  const gorev = (id: string, ek: Record<string, unknown> = {}) => ({
+    sprint_id: 6,
+    clickup_task_id: id,
+    name: `Epic ${id}`,
+    team: "program-izleme",
+    first_due_date: "2026-12-12",
+    ...ek,
+  });
+
+  it("satırları kayda çevirir; planGorunumu ile geçerli", () => {
+    const kayit = planSatirlarindanKayit(plan, [
+      gorev("b2"),
+      gorev("a1", { team: null, first_due_date: null }),
+    ]);
+    const gorunum = planGorunumu(kayit);
+    expect(gorunum.durum).toBe("var");
+    if (gorunum.durum !== "var") return;
+    expect(gorunum.kayit).toEqual({
+      sprintId: 6,
+      kayitZamani: "2026-12-07T06:05:00.000Z",
+      epicler: [
+        { id: "a1", ad: "Epic a1", ekip: null, ilkTeslimTarihi: null },
+        {
+          id: "b2",
+          ad: "Epic b2",
+          ekip: "program-izleme",
+          ilkTeslimTarihi: "2026-12-12",
+        },
+      ],
+    });
+  });
+
+  it("kayıt satırı yoksa null; ekranda 'Başlangıç planı kaydı bulunmuyor'", () => {
+    const kayit = planSatirlarindanKayit(null, [gorev("a1")]);
+    expect(kayit).toBeNull();
+    expect(planGorunumu(kayit)).toEqual({
+      durum: "veri_yok",
+      metin: "Başlangıç planı kaydı bulunmuyor",
+    });
+  });
+
+  it("başka sprintin görev satırı alınmaz; epic'siz kayıt boş liste", () => {
+    expect(
+      planSatirlarindanKayit(plan, [gorev("x", { sprint_id: 7 })]),
+    ).toMatchObject({ epicler: [] });
+  });
+
+  it("bozuk satır sessizce gösterilmez: planGorunumu hata verir", () => {
+    const kayit = planSatirlarindanKayit(plan, [
+      gorev("a1", { first_due_date: "12.12.2026" }),
+    ]);
+    expect(() => planGorunumu(kayit)).toThrow();
   });
 });

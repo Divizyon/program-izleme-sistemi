@@ -1,9 +1,10 @@
 import "server-only";
 
-import { istanbulGunu, type EtkinlikDevamGirdisi } from "@/lib/devam";
+import { istanbulGunu } from "@/lib/devam";
+import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { girdiyiKur, MENTOR_ROLU } from "./donusum";
+import { devamGirdisiniKur, girdiyiKur, MENTOR_ROLU } from "./donusum";
 import type { EkipOzetiGirdisi } from "./ozet";
 
 // Ekip özet tablosunun verisi.
@@ -15,31 +16,30 @@ import type { EkipOzetiGirdisi } from "./ozet";
 //   - mentor adları: ortak.users
 //
 // Katılım Program İzleme'de tutulmaz, Dijital Günlük'ten etkinlik bazında
-// okunur (PO kararı, 6 Aralık). Kaynak, Günlük'ün etkinlik katılımı görünümü
-// gunluk.pizle_gunluk_katilim_v1'dir (divizyon-veri#135). AGENTS.md'ye göre
-// görünüm yalnızca service_role'e açıktır: okuma bu dosyada değil, ayrı bir
-// server-only dosyada service_role istemcisiyle yapılacak; okumadan önce rol
-// getUser() + ortak.has_permission ile kontrol edilir. Bağlama T-1.1
-// ("Dijital Günlük'ten katılım durumunu oku") ile yapılacak. O zamana kadar
-// etkinlik listesi boştur ve oranlar "—" görünür.
-
-async function etkinlikleriOku(bugun: string): Promise<EtkinlikDevamGirdisi> {
-  return { etkinlikler: [], kayitlar: [], bugun };
-}
+// okunur (PO kararı, 6 Aralık): gunluk.pizle_gunluk_katilim_v1
+// (divizyon-veri#135). Görünüm yalnızca service_role'e açık olduğu için bu
+// dosya görünümü kendisi okumaz; tek giriş noktası
+// lib/supabase/gunluk-katilim-deposu.ts · gunlukKatiliminiOku()'dur (T-1.1,
+// K4). Rol kontrolü (getUser + ortak.has_permission) ve service_role okuması
+// orada yapılır. Görünüm henüz yoksa ya da izin yoksa oranlar "—" görünür;
+// okuma hata verirse ekran bunu söyler (donusum.ts · devamGirdisiniKur).
 
 /** Veri okunamazsa null; ekran bunu söyler. */
 export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
 
-  const [squadlar, uyelikler, devam] = await Promise.all([
+  const [squadlar, uyelikler, katilim] = await Promise.all([
     ortak.from("squads").select("id, name"),
     ortak
       .from("squad_members")
       .select("squad_id, user_id, member_role, joined_on, left_on"),
-    etkinlikleriOku(bugun),
+    gunlukKatiliminiOku(),
   ]);
   if (squadlar.error || uyelikler.error) return null;
+
+  const devam = devamGirdisiniKur(katilim, bugun);
+  if (devam === null) return null;
 
   const mentorIdleri = [
     ...new Set(

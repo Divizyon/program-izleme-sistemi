@@ -34,8 +34,12 @@ export interface HamVeri {
     status_name: string | null;
     /** Türkiye saatine göre gün ("YYYY-AA-GG"); senkron yazar. */
     due_date: string | null;
+    /** Son CLOSED zamanı (ISO); kapalı değilse ya da bilinmiyorsa null. */
+    clickup_closed_at?: string | null;
     team: string | null;
     sprint_list_id: string | null;
+    /** Görevin ortak sprinti (T-0.8); doluysa listeden önce gelir. */
+    sprint_id?: number | null;
   }[];
 }
 
@@ -53,9 +57,13 @@ export function girdiyiKur(
   const ciftler = new Map<string, EkipSprinti>();
   const kartlar: EkipKarti[] = [];
   for (const g of ham.gorevler) {
-    if (g.team === null || g.sprint_list_id === null) continue;
-    const sprintId = listedenSprinte.get(g.sprint_list_id);
-    if (sprintId === undefined) continue; // sprinte eşlenmemiş liste
+    if (g.team === null) continue;
+    const sprintId =
+      g.sprint_id ??
+      (g.sprint_list_id === null
+        ? undefined
+        : listedenSprinte.get(g.sprint_list_id));
+    if (sprintId === undefined) continue; // sprinte eşlenmemiş görev
     ciftler.set(`${g.team}\u0000${sprintId}`, { ekip: g.team, sprintId });
     kartlar.push({
       id: g.source_record_id,
@@ -64,6 +72,7 @@ export function girdiyiKur(
       tur: g.parent_task_id === null ? "us" : "alt_gorev",
       durum: g.status_name ?? "",
       hedefTarih: g.due_date,
+      kapanisZamani: g.clickup_closed_at ?? null,
       ekip: g.team,
       sprintId,
     });

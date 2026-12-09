@@ -1,4 +1,5 @@
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { eslesmeyenKayitlaraEris } from "./erisim";
 import { ALANLAR, KAYNAKLAR, suzmeCoz } from "./liste";
@@ -7,6 +8,7 @@ import { eslesmeyenKayitlariOku } from "./veri";
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
   403: "403 Yetkisiz Erişim",
+  503: "Erişim kaydı yazılamadığı için liste gösterilemiyor.",
 } as const;
 
 const secimSinifi =
@@ -15,7 +17,8 @@ const secimSinifi =
 /**
  * Eşleşmeyen kayıtlar ekranı (T-17.2, US-17). Yalnızca gösterir: eşleştirme,
  * onaylama ya da yok sayma düğmesi yoktur. Rol sunucuda kontrol edilir.
- * Kayıt özeti gösterilmez (kişisel veri, PO onayı yok).
+ * Kayıt özeti gösterilir; kişi bilgisi gösterilen satırlar erişim kaydına
+ * geçer (PO kararı, 8 Aralık).
  */
 export async function EslesmeyenKayitlarEkrani({
   kaynak,
@@ -29,6 +32,7 @@ export async function EslesmeyenKayitlarEkrani({
     oturum: await oturumuOku(),
     suzme,
     veriOku: eslesmeyenKayitlariOku,
+    depo: erisimKaydiDeposu,
   });
 
   if (sonuc.durum !== 200) {
@@ -46,7 +50,7 @@ export async function EslesmeyenKayitlarEkrani({
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Eşleşmeyen kayıtlar</h1>
+        <h1 className="font-heading text-heading-lg">Eşleşmeyen kayıtlar</h1>
         <p className="text-body-md text-muted-foreground">
           Kaynak sistemlerden gelip ortak katılımcı, ekip ya da sprint
           listesinde karşılığı bulunamayan kayıtlar. Kayıt sonradan eşleşirse
@@ -113,6 +117,9 @@ export async function EslesmeyenKayitlarEkrani({
                   Kaynak kaydı
                 </th>
                 <th scope="col" className="px-3 py-2">
+                  Kayıt özeti
+                </th>
+                <th scope="col" className="px-3 py-2">
                   Alan
                 </th>
                 <th scope="col" className="px-3 py-2">
@@ -131,6 +138,15 @@ export async function EslesmeyenKayitlarEkrani({
                 >
                   <td className="px-3 py-2">{s.kaynak}</td>
                   <td className="px-3 py-2 tabular-nums">{s.kaynakKaydi}</td>
+                  <td
+                    className={
+                      s.ozet === "—"
+                        ? "px-3 py-2 text-muted-foreground"
+                        : "px-3 py-2"
+                    }
+                  >
+                    {s.ozet}
+                  </td>
                   <td className="px-3 py-2">{s.alan}</td>
                   <td className="px-3 py-2">{s.neden}</td>
                   <td className="px-3 py-2 tabular-nums">{s.ilkGorulme}</td>

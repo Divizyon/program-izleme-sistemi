@@ -7,7 +7,8 @@ export const metadata: Metadata = {
   title: "Bekleyen işler · Program İzleme Sistemi",
 };
 
-// Program ve ekip adresten (?program=&ekip=) okunduğu için sayfa isteğe göre
+// Program, ekip, sprint ve arama adresten (?program=&ekip=&sprint=&ara=) okunduğu
+// için sayfa isteğe göre
 // oluşur; Next.js 16 bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/program/bekleyen">) {
   return (
@@ -26,6 +27,13 @@ export default function Page(props: PageProps<"/program/bekleyen">) {
 async function Liste({
   searchParams,
 }: Pick<PageProps<"/program/bekleyen">, "searchParams">) {
-  const { program, ekip } = await searchParams;
-  return <BekleyenIslerEkrani program={program} ekip={ekip} />;
+  const { program, ekip, sprint, ara } = await searchParams;
+  return (
+    <BekleyenIslerEkrani
+      program={program}
+      ekip={ekip}
+      sprint={sprint}
+      ara={ara}
+    />
+  );
 }

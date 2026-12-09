@@ -1,0 +1,188 @@
+import Link from "next/link";
+
+import { KartArama } from "@/components/KartArama";
+import {
+  aramaOzeti,
+  aramayiOku,
+  bosAramaMetni,
+  kartAra,
+} from "@/lib/kart-arama";
+import { oturumuOku } from "@/lib/oturum";
+
+import { ekipListesiErisimi } from "./erisim";
+import {
+  programinEkipleri,
+  seciliProgram,
+  SPRINT_PARAMETRESI,
+  SPRINT_SECIMI_VARSAYILAN,
+  sprintSecimiOku,
+} from "./liste";
+import { ListeGecisi } from "./ListeGecisi";
+import { tamamlananIsler } from "./tamamlanan";
+import { TamamlananIslerTablosu } from "./TamamlananIslerTablosu";
+import { ekipListesiVerisiniOku } from "./veri";
+
+type Parametre = string | string[] | undefined;
+
+/**
+ * Tamamlanan işler listesi (T-54.1, US-54). Ekip listesinin parçasıdır; aynı
+ * veriyi okur ve aynı erişim kuralını kullanır (yalnızca Direktörlük). Kişi
+ * gösterilmez: atanan kişi / sorumlu saklanmıyor (PO kararı, 6 Aralık 2026).
+ */
+export async function TamamlananIslerEkrani({
+  program,
+  ekip,
+  sprint,
+  ara,
+}: {
+  program: Parametre;
+  ekip: Parametre;
+  /** Seçili sprint (T-60.1); yoksa aktif sprint. */
+  sprint: Parametre;
+  /** Arama (T-56.1): US kimliği ya da başlığın bir parçası. */
+  ara?: Parametre;
+}) {
+  const erisim = ekipListesiErisimi(await oturumuOku());
+
+  if (erisim !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p role="alert" className="text-heading-md text-destructive">
+          {erisim === 401
+            ? "Bu ekranı görmek için giriş yapın."
+            : "403 Yetkisiz Erişim"}
+        </p>
+      </main>
+    );
+  }
+
+  const veri = await ekipListesiVerisiniOku();
+  const secili = veri
+    ? seciliProgram(program, veri.programlar, veri.bugun)
+    : null;
+  const ekipler = veri && secili ? programinEkipleri(veri, secili.id) : [];
+  const sprintSecimi =
+    veri && secili
+      ? sprintSecimiOku(sprint, veri, secili.id)
+      : SPRINT_SECIMI_VARSAYILAN;
+  const ekipDegeri = typeof ekip === "string" ? ekip : undefined;
+  const liste =
+    veri && secili && ekipDegeri
+      ? tamamlananIsler(veri, secili.id, ekipDegeri, sprintSecimi)
+      : null;
+  const sprintSorgusu =
+    sprintSecimi.tur === "sprint"
+      ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}`
+      : "";
+  const geriAdres = secili
+    ? `/program?program=${secili.id}${sprintSorgusu}`
+    : "/program";
+  // Arama yalnızca tabloyu süzer; başlıktaki "n tamamlanan iş" özeti değişmez.
+  const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
+
+  return (
+    <main className="flex flex-1 flex-col gap-6 p-6">
+      <header className="flex flex-col gap-1">
+        <Link
+          href={geriAdres}
+          className="text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          ← Ekip listesine dön
+        </Link>
+        <h1 className="font-heading text-heading-lg">
+          {liste ? `${liste.ekipAdi} · Tamamlanan işler` : "Tamamlanan işler"}
+        </h1>
+        {liste?.sprintAdi && (
+          <p className="text-body-md text-muted-foreground">
+            {liste.sprintAdi} · {liste.isler.length} tamamlanan iş
+          </p>
+        )}
+      </header>
+
+      <ListeGecisi
+        aktif="tamamlanan"
+        programId={secili?.id ?? null}
+        ekip={ekipDegeri}
+        sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
+      />
+
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+        {veri === null ? (
+          <p className="text-body-md text-muted-foreground">
+            Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+          </p>
+        ) : liste === null ? (
+          ekipler.length > 0 && secili && !ekipDegeri ? (
+            <form method="get" className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="program" value={String(secili.id)} />
+              {sprintSecimi.tur === "sprint" && (
+                <input
+                  type="hidden"
+                  name={SPRINT_PARAMETRESI}
+                  value={String(sprintSecimi.sprint.id)}
+                />
+              )}
+              <label className="flex flex-col gap-1 text-label text-muted-foreground">
+                Ekip
+                <select
+                  name="ekip"
+                  defaultValue=""
+                  required
+                  className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <option value="" disabled>
+                    Ekip seçin
+                  </option>
+                  {ekipler.map((e) => (
+                    <option key={e.anahtar} value={e.anahtar}>
+                      {e.ad}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Göster
+              </button>
+            </form>
+          ) : (
+            <p className="text-body-md text-muted-foreground">
+              Ekip bulunamadı. Ekip listesinden bir ekip seçin.
+            </p>
+          )
+        ) : liste.bosMetni !== null ? (
+          <p className="text-body-md text-muted-foreground">{liste.bosMetni}</p>
+        ) : (
+          <>
+            {secili && ekipDegeri && (
+              <KartArama
+                arama={arama.arama}
+                korunan={{
+                  program: String(secili.id),
+                  ekip: ekipDegeri,
+                  ...(sprintSecimi.tur === "sprint"
+                    ? { [SPRINT_PARAMETRESI]: String(sprintSecimi.sprint.id) }
+                    : {}),
+                }}
+              />
+            )}
+            {arama.arama !== "" && (
+              <p className="text-body-md text-muted-foreground tabular-nums">
+                {aramaOzeti(arama)}
+              </p>
+            )}
+            {arama.eslesen.length === 0 ? (
+              <p className="text-body-md text-muted-foreground">
+                {bosAramaMetni(arama.arama)}
+              </p>
+            ) : (
+              <TamamlananIslerTablosu isler={arama.eslesen} />
+            )}
+          </>
+        )}
+      </section>
+    </main>
+  );
+}

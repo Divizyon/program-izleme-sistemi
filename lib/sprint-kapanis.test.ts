@@ -7,6 +7,7 @@ import {
   kapanisDurumu,
   kapanisGorunumu,
   kapanisKaydiAl,
+  kapanisSatirlarindanKayit,
   kapanisKaydiEkle,
   type KapanisGoreviGirdisi,
   type KapanisSprinti,
@@ -347,6 +348,66 @@ describe("kapanisGorunumu", () => {
           },
         ],
       }),
+    ).toThrow();
+  });
+});
+
+describe("kapanisSatirlarindanKayit (izleme.sprint_closures + _tasks)", () => {
+  const kapanis = {
+    sprint_id: 6,
+    sprint_starts_on: "2026-11-30",
+    sprint_ends_on: "2026-12-13",
+    closed_at: "2026-12-13T21:05:00+00:00",
+  };
+  const gorev = (id: string, ek: Record<string, unknown> = {}) => ({
+    sprint_id: 6,
+    clickup_task_id: id,
+    name: `Kart ${id}`,
+    list_id: "L1",
+    team: "program-izleme",
+    status: "bekleyen",
+    start_at: null,
+    due_at: "2026-12-12T15:00:00+00:00",
+    ...ek,
+  });
+
+  it("satırları kayda çevirir; kapanisGorunumu ile geçerli", () => {
+    const gorunum = kapanisGorunumu(
+      kapanisSatirlarindanKayit(kapanis, [
+        gorev("b"),
+        gorev("a", { status: "tamamlanan", team: null }),
+      ]),
+    );
+    expect(gorunum.durum).toBe("var");
+    if (gorunum.durum !== "var") return;
+    expect(gorunum.kayit.sprint).toEqual({
+      id: "6",
+      baslangic: "2026-11-30",
+      bitis: "2026-12-13",
+    });
+    expect(gorunum.kayit.kapanisZamani).toBe("2026-12-13T21:05:00.000Z");
+    expect(gorunum.kayit.gorevler.map((g) => [g.id, g.durum])).toEqual([
+      ["a", "tamamlanan"],
+      ["b", "bekleyen"],
+    ]);
+    expect(gorunum).toMatchObject({ tamamlananSayisi: 1, bekleyenSayisi: 1 });
+  });
+
+  it("kayıt satırı yoksa null; 'Kapanış verisi bulunmuyor'", () => {
+    expect(kapanisGorunumu(kapanisSatirlarindanKayit(null, []))).toEqual({
+      durum: "veri_yok",
+      metin: "Kapanış verisi bulunmuyor",
+    });
+  });
+
+  it("başka sprintin görev satırı alınmaz; bozuk durum gösterilmez", () => {
+    expect(
+      kapanisSatirlarindanKayit(kapanis, [gorev("x", { sprint_id: 7 })]),
+    ).toMatchObject({ gorevler: [] });
+    expect(() =>
+      kapanisGorunumu(
+        kapanisSatirlarindanKayit(kapanis, [gorev("a", { status: "closed" })]),
+      ),
     ).toThrow();
   });
 });

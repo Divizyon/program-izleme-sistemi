@@ -3,6 +3,8 @@ import "server-only";
 import type {
   ErisimKaydi,
   ErisimKaydiDeposu,
+  EslesmeyenErisimKaydi,
+  EslesmeyenErisimKaydiDeposu,
   TopluErisimKaydiDeposu,
 } from "@/lib/erisim-kaydi";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -23,19 +25,42 @@ function satir({ kullaniciId, katilimciId, ekran, zaman }: ErisimKaydi) {
   };
 }
 
-async function yaz(kayitlar: readonly ErisimKaydi[]): Promise<void> {
-  if (kayitlar.length === 0) return;
+/** Eşleşmeyen kayıt satırı: participant_id boş, unmatched_record_id dolu. */
+function eslesmeyenSatiri({
+  kullaniciId,
+  eslesmeyenKayitId,
+  ekran,
+  zaman,
+}: EslesmeyenErisimKaydi) {
+  return {
+    user_id: kullaniciId,
+    unmatched_record_id: eslesmeyenKayitId,
+    screen: ekran,
+    accessed_at: zaman.toISOString(),
+  };
+}
+
+type Satir = ReturnType<typeof satir> | ReturnType<typeof eslesmeyenSatiri>;
+
+async function satirlariYaz(satirlar: readonly Satir[]): Promise<void> {
+  if (satirlar.length === 0) return;
   // Tek insert tek ifadedir: ya bütün satırlar yazılır ya hiçbiri.
   const { error } = await servisIstemcisi()
     .schema("izleme")
     .from("participant_access_log")
-    .insert(kayitlar.map(satir));
+    .insert([...satirlar]);
   if (error) {
     throw new Error(`Erişim kaydı yazılamadı: ${error.message}`);
   }
 }
 
-export const erisimKaydiDeposu: ErisimKaydiDeposu & TopluErisimKaydiDeposu = {
+const yaz = (kayitlar: readonly ErisimKaydi[]) =>
+  satirlariYaz(kayitlar.map(satir));
+
+export const erisimKaydiDeposu: ErisimKaydiDeposu &
+  TopluErisimKaydiDeposu &
+  EslesmeyenErisimKaydiDeposu = {
   ekle: (kayit) => yaz([kayit]),
   ekleHepsi: yaz,
+  ekleEslesmeyenler: (kayitlar) => satirlariYaz(kayitlar.map(eslesmeyenSatiri)),
 };

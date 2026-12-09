@@ -78,6 +78,45 @@ test.describe("dev hesaplarıyla", () => {
     await expect(page).toHaveURL(/\/giris$/);
   });
 
+  test("direktor menüden ekranlara gider (T-0.7)", async ({ page }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/giris");
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill(direktor.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    const menu = page.getByRole("navigation", { name: "Panel menüsü" });
+    await expect(menu).toBeVisible();
+
+    await menu.getByRole("link", { name: "Ekipler" }).click();
+    await expect(page).toHaveURL(/\/program$/);
+    await expect(page.getByRole("heading", { name: "Ekipler" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Ekipler" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    for (const [ad, adres] of [
+      ["Ekip özeti", "/katilim"],
+      ["Katılımcılar", "/katilim/katilimcilar"],
+      ["Program geneli", "/katilim/toplu"],
+      ["Haftalık devam", "/katilim/haftalik"],
+      ["Başlangıç planı", "/program/plan"],
+      ["Sprint sonucu", "/program/kapanis"],
+      ["Değerlendirme sonuçları", "/degerlendirme"],
+      ["Eşleşmeyen kayıtlar", "/eslesmeyen-kayitlar"],
+    ]) {
+      await menu.getByRole("link", { name: ad, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${adres}$`));
+      await expect(page.getByText("403 Yetkisiz Erişim")).toHaveCount(0);
+    }
+  });
+
   test("izleme rolü olmayan hesap panelde 403 alır", async ({ page }) => {
     test.skip(
       !rolsuz.eposta || !rolsuz.parola,
@@ -90,5 +129,9 @@ test.describe("dev hesaplarıyla", () => {
     await page.getByRole("button", { name: "Giriş yap" }).click();
 
     await expect(page.getByText("403 Yetkisiz Erişim")).toBeVisible();
+    // Rolü olmayan hesaba menü çizilmez (T-0.7).
+    await expect(
+      page.getByRole("navigation", { name: "Panel menüsü" }),
+    ).toHaveCount(0);
   });
 });

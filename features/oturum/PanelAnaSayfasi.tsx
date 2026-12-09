@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { oturumuOku } from "@/lib/oturum";
-import { programIzlemeyeGirebilir } from "@/lib/yetki";
+import { panelMenusu } from "@/lib/panel-menusu";
+import { EKRANLAR, programIzlemeyeGirebilir } from "@/lib/yetki";
 
 import { CikisButonu } from "./CikisButonu";
 
@@ -38,17 +39,41 @@ export async function PanelAnaSayfasi() {
     );
   }
 
+  // Kenar menüdeki ekranların aynısı, ekranların açıklamasıyla (T-0.7).
+  const gruplar = panelMenusu(oturum.rol);
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-serif text-heading-lg">Program İzleme Sistemi</h1>
-          <p className="text-body-md text-muted-foreground">
-            Direktörlük olarak giriş yaptınız.
-          </p>
-        </div>
-        <CikisButonu />
+      <header className="flex flex-col gap-1">
+        <h1 className="font-heading text-heading-lg">Program İzleme Sistemi</h1>
+        <p className="text-body-md text-muted-foreground">
+          Direktörlük olarak giriş yaptınız.
+        </p>
       </header>
+      <section aria-label="Ekranlar" className="grid gap-4 md:grid-cols-2">
+        {gruplar.map((grup) => (
+          <div
+            key={grup.baslik}
+            className="flex flex-col gap-3 rounded-md border border-border border-t-2 border-t-primary bg-card p-6"
+          >
+            <h2 className="text-heading-sm">{grup.baslik}</h2>
+            <ul className="flex flex-col gap-2">
+              {grup.ogeler.map((oge) => (
+                <li key={oge.ekran} className="flex flex-col">
+                  <Link
+                    href={oge.adres}
+                    className="text-body-md font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {oge.ad}
+                  </Link>
+                  <span className="text-body-sm text-muted-foreground">
+                    {EKRANLAR[oge.ekran].ad}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
     </main>
   );
 }

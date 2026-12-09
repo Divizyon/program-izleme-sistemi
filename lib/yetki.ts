@@ -100,6 +100,38 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program",
   },
+  // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
+  // CLOSED tarihi; sorumlu kişi saklanmaz.
+  tamamlanan_isler: {
+    story: "US-54",
+    ad: "Tamamlanan işler",
+    veri: "toplu",
+    adres: "/program/tamamlanan",
+  },
+  // Sprint başlangıç planı ve teslim durumu (T-41.2 · T-42.1): kart adları ve
+  // ekipler; kişi yok.
+  baslangic_plani: {
+    story: "US-41",
+    ad: "Sprint başlangıç planı ve teslimler",
+    veri: "toplu",
+    adres: "/program/plan",
+  },
+  // Sprint plan / gerçekleşme özeti (T-40.1): aktif sprintlerde proje başına
+  // planlanan ve tamamlanan epic sayıları, kart adları; kişi yok.
+  plan_ozeti: {
+    story: "US-40",
+    ad: "Sprint plan / gerçekleşme özeti",
+    veri: "toplu",
+    adres: "/program/ozet",
+  },
+  // Kapanmış sprint sonucu (T-45.2): plan ile kapanış karşılaştırması, kart
+  // adları ve ekipler; kişi yok.
+  kapanis_sonucu: {
+    story: "US-45",
+    ad: "Kapanmış sprint sonucu",
+    veri: "toplu",
+    adres: "/program/kapanis",
+  },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
@@ -108,6 +140,14 @@ export const EKRANLAR = {
     ad: "Eşleşmeyen kayıtlar",
     veri: "toplu",
     adres: "/eslesmeyen-kayitlar",
+  },
+  // Kaynak durumu (T-12.3): dört kaynağın import_log'daki son güncellemesi ve
+  // sonucu; kişi yok.
+  kaynak_durumu: {
+    story: "US-12",
+    ad: "Kaynak durumu",
+    veri: "toplu",
+    adres: "/kaynak-durumu",
   },
   // 360° sonuçları pizle_360_* görünümlerinden okunur (T-3.3). Kişi düzeyi
   // seviyeler ve kimin kimi değerlendirdiği gösterildiği için bireysel; kişi

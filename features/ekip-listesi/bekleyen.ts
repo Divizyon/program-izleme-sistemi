@@ -7,13 +7,15 @@ import {
   AKTIF_SPRINT_YOK,
   aktifSprint,
   programinEkipleri,
+  SPRINT_SECIMI_VARSAYILAN,
   type EkipListesiGirdisi,
+  type SprintSecimi,
 } from "./liste";
 
 // Bekleyen işler listesi · T-55.1 (US-55)
 //
-// Seçilen ekibin programın aktif sprintindeki, durumu CLOSED olmayan US
-// kartları; her kart bir kez. Kapsam ortak iş sayım kuralından (T-53.0),
+// Seçilen ekibin programın aktif sprintindeki (ya da filtrede seçilen
+// sprintteki, T-60.1), durumu CLOSED olmayan US kartları; her kart bir kez. Kapsam ortak iş sayım kuralından (T-53.0),
 // gecikme ortak gecikme kuralından (T-47.0) gelir; burada yeniden yazılmaz.
 // Böylece liste uzunluğu ekip satırındaki "Bekleyen" sayısıyla aynıdır.
 //
@@ -35,7 +37,7 @@ export interface BekleyenIs {
 
 export interface BekleyenListesi {
   ekipAdi: string;
-  /** Aktif sprintin adı; yoksa null. */
+  /** Gösterilen sprintin adı; aktif sprint yoksa null. */
   sprintAdi: string | null;
   isler: BekleyenIs[];
   /** Liste boşsa gösterilecek metin; doluysa null. */
@@ -47,13 +49,17 @@ export function bekleyenIsler(
   girdi: EkipListesiGirdisi,
   programId: number,
   ekipAnahtari: string,
+  sprintSecimi: SprintSecimi = SPRINT_SECIMI_VARSAYILAN,
 ): BekleyenListesi | null {
   const ekip = programinEkipleri(girdi, programId).find(
     (e) => e.anahtar === ekipAnahtari,
   );
   if (!ekip) return null;
 
-  const sprint = aktifSprint(girdi, programId);
+  const sprint =
+    sprintSecimi.tur === "sprint"
+      ? sprintSecimi.sprint
+      : aktifSprint(girdi, programId);
   if (!sprint) {
     return {
       ekipAdi: ekip.ad,

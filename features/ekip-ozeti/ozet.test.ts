@@ -9,9 +9,16 @@ import {
   type KayitDurumu,
 } from "@/lib/devam";
 
-import { girdiyiKur, MENTOR_ROLU, type HamVeri } from "./donusum";
+import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
+
+import {
+  devamGirdisiniKur,
+  girdiyiKur,
+  MENTOR_ROLU,
+  type HamVeri,
+} from "./donusum";
 import { ekipOzetiErisimi } from "./erisim";
-import { ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
+import { durumluEkipOzeti, ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
 import { BOS_MESAJI, OzetTablosu } from "./OzetTablosu";
 
 // 10 etkinlik, 1–10 Aralık; hepsinin senkronu başarılı.
@@ -110,6 +117,11 @@ describe("ekipOzeti", () => {
       katilimciSayisi: 2,
       oran: 80,
       oranMetni: "%80,0",
+      // Bugün 10 Aralık (Perşembe): son biten hafta 30 Kasım–6 Aralık,
+      // önceki hafta 23–29 Kasım; önceki haftada etkinlik yok → değişim yok.
+      degisim: null,
+      degisimMetni: "—",
+      degisimIkonu: null,
     });
   });
 
@@ -171,6 +183,9 @@ describe("ekipOzeti", () => {
       expect(Object.keys(s).sort()).toEqual(
         [
           "ad",
+          "degisim",
+          "degisimIkonu",
+          "degisimMetni",
           "ekipId",
           "katilimciSayisi",
           "mentorMetni",
@@ -182,12 +197,118 @@ describe("ekipOzeti", () => {
   });
 });
 
+describe("haftalık değişim (T-31.1)", () => {
+  // Bugün Çarşamba 16 Aralık. Son biten hafta 7–13 Aralık, önceki 30 Kasım–6 Aralık.
+  // A ekibi önceki hafta (E1–E6) a1: 6/6, a2: E6 katıldı 1/1 → 7/7 = %100;
+  // son biten hafta (E7–E10) a1: E7, E8 katıldı 2/4, a2: 3/4 → 5/8 = %62,5.
+  const haftalik = ekipOzeti(
+    girdiyiKur(ham, { ...devam, bugun: "2026-12-16" }),
+  );
+  const a = haftalik.find((s) => s.ad === "Ekip A");
+  const b = haftalik.find((s) => s.ad === "Ekip B");
+
+  it("son biten hafta − önceki hafta, puan olarak; düşüş ikon ve metinle", () => {
+    expect(a).toMatchObject({
+      degisim: { puan: -37.5, yon: "dusus" },
+      degisimMetni: "−37,5 puan, düşüş",
+      degisimIkonu: "▼",
+    });
+  });
+
+  it("artış ve değişmedi de ikon ve metinle", () => {
+    // B önceki hafta 5/6 (E6 Mazeretli), son biten hafta 0/4: düşüş.
+    expect(b?.degisim?.yon).toBe("dusus");
+    const ekipB = (k: EtkinlikKaydi[]) =>
+      ekipOzeti(
+        girdiyiKur(ham, { etkinlikler, kayitlar: k, bugun: "2026-12-16" }),
+      ).find((s) => s.ad === "Ekip B");
+    // Önceki hafta 3/6 = %50, son biten hafta 3/4 = %75 → +25.
+    expect(
+      ekipB(
+        kayitlar("b1", {
+          E1: "attended",
+          E2: "attended",
+          E3: "attended",
+          E7: "attended",
+          E8: "attended",
+          E9: "attended",
+        }),
+      ),
+    ).toMatchObject({ degisimMetni: "+25 puan, artış", degisimIkonu: "▲" });
+    // Önceki hafta 3/6 = %50, son biten hafta 2/4 = %50 → 0.
+    expect(
+      ekipB(
+        kayitlar("b1", {
+          E1: "attended",
+          E2: "attended",
+          E3: "attended",
+          E7: "attended",
+          E8: "attended",
+        }),
+      ),
+    ).toMatchObject({ degisimMetni: "0 puan, değişmedi", degisimIkonu: "■" });
+  });
+
+  it("devam eden hafta hesaba girmiyor", () => {
+    // Bugün 10 Aralık: E7–E10 devam eden haftada; değişim önceki haftalara bakar.
+    expect(satir("Ekip A")?.degisim).toBeNull();
+  });
+});
+
+// T-26.1 · Test verisinde oranlar: Ekip A %80, Ekip B %50, Çınar %0.
+describe("durumluEkipOzeti", () => {
+  const durumlar = (esik: number) =>
+    Object.fromEntries(
+      durumluEkipOzeti(girdi, esik).map((s) => [s.ad, s.durum]),
+    );
+
+  // Task'taki tamamlanma koşulu: üç durumun her biri en az bir ekipte.
+  it("eşik 50'de üç durum da görünür: Normal, Sınırda, Kritik", () => {
+    expect(durumlar(50)).toEqual({
+      "Ekip A": "normal",
+      "Ekip B": "sinirda",
+      Çınar: "kritik",
+    });
+  });
+
+  it("her ekibe tek etiket; satır sırası ve diğer alanlar değişmez", () => {
+    const durumlu = durumluEkipOzeti(girdi, 50);
+    expect(durumlu.map((s) => s.ad)).toEqual(satirlar.map((s) => s.ad));
+    expect(durumlu.map(({ durum: _durum, ...s }) => s)).toEqual(satirlar);
+  });
+
+  // Task'taki tamamlanma koşulu: eşik değişince etiketler güncelleniyor.
+  it("eşik değişince etiketler yeni eşikle hesaplanır (50 → 80)", () => {
+    expect(durumlar(80)).toEqual({
+      "Ekip A": "sinirda",
+      "Ekip B": "kritik",
+      Çınar: "kritik",
+    });
+  });
+
+  it("oranı olmayan ekipte etiket yok", () => {
+    const bos = durumluEkipOzeti(
+      girdiyiKur(ham, { etkinlikler: [], kayitlar: [], bugun: "2026-12-10" }),
+      80,
+    );
+    expect(bos.every((s) => s.durum === null)).toBe(true);
+  });
+});
+
 describe("OzetTablosu", () => {
-  const render = (s: ReturnType<typeof ekipOzeti>) =>
+  const render = (s: ReturnType<typeof durumluEkipOzeti>) =>
     renderToStaticMarkup(createElement(OzetTablosu, { satirlar: s }));
 
+  it("Durum sütununda her ekibin etiketi yazılı görünür", () => {
+    const html = render(durumluEkipOzeti(girdi, 50));
+    expect(html).toContain("Durum");
+    for (const metin of ["Normal", "Sınırda", "Kritik"]) {
+      expect(html).toContain(metin);
+    }
+  });
+
   it("dört sütunu gösterir; katılımcı kimliği ya da bağlantı yok", () => {
-    const html = render(satirlar);
+    const html = render(durumluEkipOzeti(girdi, 80));
     for (const metin of ["Ekip", "Mentor", "Katılımcı", "Ortalama Devam"]) {
       expect(html).toContain(metin);
     }
@@ -209,5 +330,65 @@ describe("ekipOzetiErisimi", () => {
     expect(ekipOzetiErisimi({ kullaniciId: "u-1", rol: "direktor" })).toBe(200);
     expect(ekipOzetiErisimi({ kullaniciId: "u-2", rol: null })).toBe(403);
     expect(ekipOzetiErisimi(null)).toBe(401);
+  });
+});
+
+describe("devamGirdisiniKur (Dijital Günlük okuması, T-1.1)", () => {
+  // gunlukKatiliminiOku()'nun başarılı sonucu: yukarıdaki etkinlikler ve
+  // kayıtlar Günlük görünümünden gelmiş gibi. Satırlar kişi düzeyi veridir.
+  const tamam: KatilimOkumaSonucu = {
+    durum: "tamam",
+    etkinlikler: etkinlikler.map((e) => ({
+      ...e,
+      baslik: null,
+      tur: "egitim",
+    })),
+    kayitlar: [...devam.kayitlar],
+    satirlar: [],
+    hatalar: [],
+    eslesmeyenSayisi: 1,
+  };
+
+  it("okuma tamamsa etkinlik ve kayıtlar bugünle devam girdisi olur", () => {
+    const sonuc = devamGirdisiniKur(tamam, "2026-12-10");
+    expect(sonuc?.bugun).toBe("2026-12-10");
+    expect(sonuc?.etkinlikler.map((e) => e.id)).toEqual(
+      etkinlikler.map((e) => e.id),
+    );
+    expect(sonuc?.kayitlar).toEqual(devam.kayitlar);
+  });
+
+  it("kayıtlar kişi kimliğiyle ekiplere eşlenir; oranlar Ortak Veri üyelikleriyle hesaplanır", () => {
+    const girdiGunluk = girdiyiKur(
+      ham,
+      devamGirdisiniKur(tamam, "2026-12-10")!,
+    );
+    const gunlukSatirlari = ekipOzeti(girdiGunluk);
+    const bul = (ad: string) => gunlukSatirlari.find((s) => s.ad === ad);
+    // A: (8 + 4) / (10 + 5) = %80; B: 5 / 10 = %50 (Mazeretli katılmadı).
+    expect(bul("Ekip A")?.oranMetni).toBe("%80,0");
+    expect(bul("Ekip B")?.oranMetni).toBe("%50,0");
+    // Doğrudan girdiyle aynı sonuç: okuma katmanı hesabı değiştirmez.
+    expect(gunlukSatirlari).toEqual(satirlar);
+  });
+
+  it("görünüm henüz yoksa ya da izin yoksa etkinlik yok; ekipler görünür, oran —", () => {
+    for (const durum of ["gorunum_yok", "yetkisiz"] as const) {
+      const sonuc = devamGirdisiniKur({ durum }, "2026-12-10");
+      expect(sonuc).toEqual({
+        etkinlikler: [],
+        kayitlar: [],
+        bugun: "2026-12-10",
+      });
+      const bos = ekipOzeti(girdiyiKur(ham, sonuc!));
+      expect(bos.map((s) => s.ad)).toEqual(["Çınar", "Ekip A", "Ekip B"]);
+      expect(bos.every((s) => s.oranMetni === "—")).toBe(true);
+    }
+  });
+
+  it("okuma hata verirse null; ekran hata mesajı gösterir", () => {
+    expect(
+      devamGirdisiniKur({ durum: "hata", mesaj: "okunamadı" }, "2026-12-10"),
+    ).toBeNull();
   });
 });

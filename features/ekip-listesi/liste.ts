@@ -6,7 +6,8 @@ import {
   ekipDurumuMetni,
   type EkipDurumu,
 } from "@/lib/ekip-durumu";
-import type { PlanKarti } from "@/lib/plan-durumu";
+import { gecikme } from "@/lib/gecikme";
+import { kapsamdakiKartlar, type PlanKarti } from "@/lib/plan-durumu";
 import { formatTarih } from "@/lib/tarih";
 
 // Ekip listesi ve aktif sprintleri · T-46.1 (US-46)
@@ -72,10 +73,12 @@ export interface EkipSprinti {
 /** Bir ekibin bir sprintteki kartı (izleme.tasks); plan durumu bunlardan hesaplanır. */
 export interface EkipKarti extends PlanKarti {
   /**
-   * Kart başlığı (izleme.tasks.name); bekleyen işler (T-55.1) ve gecikmiş
-   * kartlar (T-51.1) listelerinde gösterilir.
+   * Kart başlığı (izleme.tasks.name); bekleyen işler (T-55.1), tamamlanan
+   * işler (T-54.1) ve gecikmiş kartlar (T-51.1) listelerinde gösterilir.
    */
   baslik?: string;
+  /** Son CLOSED zamanı (izleme.tasks.clickup_closed_at, ISO); yoksa null. */
+  kapanisZamani?: string | null;
   ekip: string;
   sprintId: number;
 }
@@ -114,6 +117,8 @@ export interface EkipSatiri {
   durum: EkipDurumu | null;
   /** Ekranda: "Geride", "Planında", "Veri eksik", "Sprintte kart yok", "Aktif sprint yok" ya da "—". */
   durumMetni: string;
+  /** Geride ekibin en uzun gecikmesi (gün); geride değilse null (T-50.1). */
+  enUzunGecikmeGunu: number | null;
 }
 
 export const AKTIF_SPRINT_YOK = "Aktif sprint yok";
@@ -202,6 +207,18 @@ export function ekipListesi(
             { aktifSprintVar: sprint !== null, kartlar: sprintKartlari },
             girdi.simdi,
           );
+      let enUzunGecikmeGunu: number | null = null;
+      if (durum?.durum === "geride") {
+        for (const k of kapsamdakiKartlar(sprintKartlari)) {
+          const sonuc = gecikme(k, girdi.simdi);
+          if (sonuc.durum === "gecikmis") {
+            enUzunGecikmeGunu =
+              enUzunGecikmeGunu === null
+                ? sonuc.gun
+                : Math.max(enUzunGecikmeGunu, sonuc.gun);
+          }
+        }
+      }
       return {
         anahtar: ekip.anahtar,
         ad: ekip.ad,
@@ -215,6 +232,7 @@ export function ekipListesi(
         isSayisi: sprint ? isSay(sprintKartlari) : null,
         durum,
         durumMetni: durum ? ekipDurumuMetni(durum) : BOS,
+        enUzunGecikmeGunu,
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));
@@ -232,6 +250,29 @@ export function gorunenSatirlar(
   if (seciliEkipAdlari.length === 0) return [...satirlar];
   const secili = new Set(seciliEkipAdlari);
   return satirlar.filter((s) => secili.has(s.ad));
+}
+
+/**
+ * Sprint ve ekip seçimine göre görünen satırlar (T-60.1, US-60). Ekip seçiliyse
+ * yalnızca seçilen ekipler; o sprintte kartı olmayan seçili ekip 0 sayılarla
+ * kalır (AC-60.3). Yalnızca sprint seçiliyse o sprinte katılan ekipler
+ * (AC-60.1). İkisi de seçili değilse programın bütün ekipleri.
+ */
+export function kapsamSatirlari(
+  girdi: Pick<EkipListesiGirdisi, "ekipSprintleri">,
+  satirlar: readonly EkipSatiri[],
+  sprintSecimi: SprintSecimi,
+  seciliEkipAdlari: readonly string[],
+): EkipSatiri[] {
+  if (seciliEkipAdlari.length > 0 || sprintSecimi.tur === "aktif") {
+    return gorunenSatirlar(satirlar, seciliEkipAdlari);
+  }
+  const katilanlar = new Set(
+    girdi.ekipSprintleri
+      .filter((es) => es.sprintId === sprintSecimi.sprint.id)
+      .map((es) => es.ekip),
+  );
+  return satirlar.filter((s) => katilanlar.has(s.anahtar));
 }
 
 /** Sprint seçicisinin seçenekleri: programın sprintleri, en yeni başta. */
@@ -275,9 +316,19 @@ export function kapsamMetni(
   return `${sprint} · ${ekipler}`;
 }
 
-/** Program seçicisi: en yeni program başta. */
+/**
+ * Program seçicisi: en yeni program başta. Başlangıç günü aynı olanlarda
+ * bitişi daha geç olan, o da aynıysa kimliği büyük olan önce gelir; böylece
+ * bugünü kapsayan birden çok program varsa (ör. seed ve gerçek takvim)
+ * varsayılan seçim kısa seed programına değil gerçek programa düşer.
+ */
 export function programSecenekleri(programlar: readonly Program[]): Program[] {
-  return [...programlar].sort((a, b) => b.baslangic.localeCompare(a.baslangic));
+  return [...programlar].sort(
+    (a, b) =>
+      b.baslangic.localeCompare(a.baslangic) ||
+      b.bitis.localeCompare(a.bitis) ||
+      b.id - a.id,
+  );
 }
 
 /**

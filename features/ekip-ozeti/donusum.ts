@@ -1,9 +1,41 @@
 import type { EtkinlikDevamGirdisi, Gun } from "@/lib/devam";
+import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
 
 import type { EkipOzetiGirdisi, OzetEkibi } from "./ozet";
 
-// Ortak Veri satırlarını ekip özetinin girdisine çevirir (veri.ts okur, bu
-// dosya çevirir; çeviri test edilebilsin diye ayrı).
+// Ortak Veri ve Dijital Günlük satırlarını ekip özetinin girdisine çevirir
+// (veri.ts okur, bu dosya çevirir; çeviri test edilebilsin diye ayrı).
+
+/**
+ * Dijital Günlük okumasını (gunlukKatiliminiOku, T-1.1) devam hesabının
+ * girdisine çevirir. Ekrana yalnızca ekip düzeyinde sonuç gider; kişi düzeyi
+ * satırlar burada bırakılır.
+ *   - tamam: etkinlikler ve kayıtlar olduğu gibi. Kişi → ekip eşlemesi ayrıca
+ *     yapılmaz: görünümde squad_id yok; kayıtlar katılımcı kimliğiyle
+ *     ortak.squad_members'tan kurulan ekip üyelerine ekip hesabında eşlenir
+ *     (lib/devam.ts · ekipEtkinlikDevami).
+ *   - gorunum_yok (görünüm dev'de henüz yok) ve yetkisiz (katılım okuma izni
+ *     yok): etkinlik yok sayılır; tablo ekiplerle görünür, oranlar "—".
+ *   - hata: null; ekran "Devam verisi okunamadı" der.
+ */
+export function devamGirdisiniKur(
+  katilim: KatilimOkumaSonucu,
+  bugun: Gun,
+): EtkinlikDevamGirdisi | null {
+  switch (katilim.durum) {
+    case "tamam":
+      return {
+        etkinlikler: katilim.etkinlikler,
+        kayitlar: katilim.kayitlar,
+        bugun,
+      };
+    case "gorunum_yok":
+    case "yetkisiz":
+      return { etkinlikler: [], kayitlar: [], bugun };
+    case "hata":
+      return null;
+  }
+}
 
 /** Ekip üyeliğinde mentoru gösteren rol. */
 export const MENTOR_ROLU = "mentor";

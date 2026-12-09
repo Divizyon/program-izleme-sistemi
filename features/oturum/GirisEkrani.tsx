@@ -13,7 +13,12 @@ export async function GirisEkrani({
     <main className="flex flex-1 items-center justify-center p-6">
       <section className="flex w-full max-w-sm flex-col gap-6 rounded-md border border-border bg-card p-6 shadow-md">
         <header className="flex flex-col gap-1">
-          <h1 className="font-serif text-heading-lg">Program İzleme Sistemi</h1>
+          <span className="font-heading text-heading-md text-primary">
+            Divizyon
+          </span>
+          <h1 className="font-heading text-heading-lg">
+            Program İzleme Sistemi
+          </h1>
           <p className="text-body-md text-muted-foreground">
             Davetle açılan hesabınızla giriş yapın.
           </p>

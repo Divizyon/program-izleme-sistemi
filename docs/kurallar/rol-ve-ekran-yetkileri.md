@@ -54,7 +54,10 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46 | Toplu    |      ✓      |    ✗     |
+| Sprint başlangıç planı ve teslimler      | US-41 | Toplu    |      ✓      |    ✗     |
+| Kapanmış sprint sonucu                   | US-45 | Toplu    |      ✓      |    ✗     |
 | Eşleşmeyen kayıtlar                      | US-17 | Toplu    |      ✓      |    ✗     |
+| Kaynak durumu                            | US-12 | Toplu    |      ✓      |    ✗     |
 | 360° değerlendirme sonuçları             | US-3  | Bireysel |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
@@ -79,19 +82,23 @@ Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
 Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rotalar açılırken farklı bir adres seçilirse yalnızca `EKRANLAR` güncellenir.
 
-| Ekran                        | Adres                           |
-| ---------------------------- | ------------------------------- |
-| Ekip özet tablosu            | `/katilim`                      |
-| Katılımcı devam listesi      | `/katilim/katilimcilar`         |
-| Katılımcı detayı             | `/katilim/katilimcilar/[id]`    |
-| Direktörlük toplu görünümü   | `/katilim/toplu`                |
-| Kritik devamsızlık           | `/katilim/kritik`               |
-| Haftalık grafik              | `/katilim/haftalik`             |
-| Ekip haftalık değişimi       | `/katilim/degisim`              |
-| Katılımcı haftalık değişimi  | `/katilim/degisim/katilimcilar` |
-| Ekip listesi                 | `/program`                      |
-| Eşleşmeyen kayıtlar          | `/eslesmeyen-kayitlar`          |
-| 360° değerlendirme sonuçları | `/degerlendirme`                |
+| Ekran                           | Adres                           |
+| ------------------------------- | ------------------------------- |
+| Ekip özet tablosu               | `/katilim`                      |
+| Katılımcı devam listesi         | `/katilim/katilimcilar`         |
+| Katılımcı detayı                | `/katilim/katilimcilar/[id]`    |
+| Direktörlük toplu görünümü      | `/katilim/toplu`                |
+| Kritik devamsızlık              | `/katilim/kritik`               |
+| Haftalık grafik                 | `/katilim/haftalik`             |
+| Ekip haftalık değişimi          | `/katilim/degisim`              |
+| Katılımcı haftalık değişimi     | `/katilim/degisim/katilimcilar` |
+| Ekip listesi                    | `/program`                      |
+| Sprint plan / gerçekleşme özeti | `/program/ozet`                 |
+| Başlangıç planı ve teslimler    | `/program/plan`                 |
+| Kapanmış sprint sonucu          | `/program/kapanis`              |
+| Eşleşmeyen kayıtlar             | `/eslesmeyen-kayitlar`          |
+| Kaynak durumu                   | `/kaynak-durumu`                |
+| 360° değerlendirme sonuçları    | `/degerlendirme`                |
 
 ## Tamamlanma koşulları ve testler
 

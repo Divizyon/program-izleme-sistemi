@@ -100,6 +100,7 @@ Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squa
   - PR'da `preview` etiketi var.
 - Yalnızca belge, test, betik ya da `.github/` değiştiyse önizleme oluşmaz. Yine de istiyorsan PR'a `preview` etiketini ekle; CI yeniden çalışır ve önizleme açılır.
 - Build GitHub'da alınır ve Vercel'e hazır yüklenir; build kırılırsa Vercel'de deployment açılmaz. Önizleme linki PR'a tek bir yorum olarak yazılır, her yeni push'ta güncellenir.
+- Yüklemeden önce Vercel'e gidecek istemci paketi (`.vercel/output/static`) de gizli anahtar taramasından geçer (`npm run check:gizli`); `SUPABASE_SECRET_KEY`'in adı, onu okuyan kod ya da gerçek değeri bulunursa yükleme yapılmaz. `VERCEL_TOKEN` yalnızca `vercel pull`, `build` ve `deploy` adımlarına verilir.
 - Dependabot PR'larında önizleme yoktur. Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.
 
 ## Güvenlik ve veri
