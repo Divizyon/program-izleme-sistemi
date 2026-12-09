@@ -9,7 +9,14 @@ import {
   type KayitDurumu,
 } from "@/lib/devam";
 
-import { girdiyiKur, MENTOR_ROLU, type HamVeri } from "./donusum";
+import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
+
+import {
+  devamGirdisiniKur,
+  girdiyiKur,
+  MENTOR_ROLU,
+  type HamVeri,
+} from "./donusum";
 import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti, ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
 import { BOS_MESAJI, OzetTablosu } from "./OzetTablosu";
@@ -323,5 +330,65 @@ describe("ekipOzetiErisimi", () => {
     expect(ekipOzetiErisimi({ kullaniciId: "u-1", rol: "direktor" })).toBe(200);
     expect(ekipOzetiErisimi({ kullaniciId: "u-2", rol: null })).toBe(403);
     expect(ekipOzetiErisimi(null)).toBe(401);
+  });
+});
+
+describe("devamGirdisiniKur (Dijital Günlük okuması, T-1.1)", () => {
+  // gunlukKatiliminiOku()'nun başarılı sonucu: yukarıdaki etkinlikler ve
+  // kayıtlar Günlük görünümünden gelmiş gibi. Satırlar kişi düzeyi veridir.
+  const tamam: KatilimOkumaSonucu = {
+    durum: "tamam",
+    etkinlikler: etkinlikler.map((e) => ({
+      ...e,
+      baslik: null,
+      tur: "egitim",
+    })),
+    kayitlar: [...devam.kayitlar],
+    satirlar: [],
+    hatalar: [],
+    eslesmeyenSayisi: 1,
+  };
+
+  it("okuma tamamsa etkinlik ve kayıtlar bugünle devam girdisi olur", () => {
+    const sonuc = devamGirdisiniKur(tamam, "2026-12-10");
+    expect(sonuc?.bugun).toBe("2026-12-10");
+    expect(sonuc?.etkinlikler.map((e) => e.id)).toEqual(
+      etkinlikler.map((e) => e.id),
+    );
+    expect(sonuc?.kayitlar).toEqual(devam.kayitlar);
+  });
+
+  it("kayıtlar kişi kimliğiyle ekiplere eşlenir; oranlar Ortak Veri üyelikleriyle hesaplanır", () => {
+    const girdiGunluk = girdiyiKur(
+      ham,
+      devamGirdisiniKur(tamam, "2026-12-10")!,
+    );
+    const gunlukSatirlari = ekipOzeti(girdiGunluk);
+    const bul = (ad: string) => gunlukSatirlari.find((s) => s.ad === ad);
+    // A: (8 + 4) / (10 + 5) = %80; B: 5 / 10 = %50 (Mazeretli katılmadı).
+    expect(bul("Ekip A")?.oranMetni).toBe("%80,0");
+    expect(bul("Ekip B")?.oranMetni).toBe("%50,0");
+    // Doğrudan girdiyle aynı sonuç: okuma katmanı hesabı değiştirmez.
+    expect(gunlukSatirlari).toEqual(satirlar);
+  });
+
+  it("görünüm henüz yoksa ya da izin yoksa etkinlik yok; ekipler görünür, oran —", () => {
+    for (const durum of ["gorunum_yok", "yetkisiz"] as const) {
+      const sonuc = devamGirdisiniKur({ durum }, "2026-12-10");
+      expect(sonuc).toEqual({
+        etkinlikler: [],
+        kayitlar: [],
+        bugun: "2026-12-10",
+      });
+      const bos = ekipOzeti(girdiyiKur(ham, sonuc!));
+      expect(bos.map((s) => s.ad)).toEqual(["Çınar", "Ekip A", "Ekip B"]);
+      expect(bos.every((s) => s.oranMetni === "—")).toBe(true);
+    }
+  });
+
+  it("okuma hata verirse null; ekran hata mesajı gösterir", () => {
+    expect(
+      devamGirdisiniKur({ durum: "hata", mesaj: "okunamadı" }, "2026-12-10"),
+    ).toBeNull();
   });
 });
