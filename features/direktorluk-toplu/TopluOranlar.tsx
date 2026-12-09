@@ -14,7 +14,7 @@ export function TopluOranlar({ ozet }: { ozet: DirektorlukOzeti }) {
     <>
       <section
         aria-labelledby="program-geneli"
-        className="flex flex-col gap-2 rounded-md border border-border bg-card p-4"
+        className="flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card"
       >
         <h2
           id="program-geneli"
@@ -27,7 +27,7 @@ export function TopluOranlar({ ozet }: { ozet: DirektorlukOzeti }) {
 
       <section
         aria-labelledby="squad-bazli"
-        className="flex flex-col gap-3 rounded-md border border-border bg-card p-4"
+        className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card"
       >
         <h2 id="squad-bazli" className="text-heading-md">
           {EKIP_BASLIGI}

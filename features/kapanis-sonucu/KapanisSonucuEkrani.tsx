@@ -10,7 +10,7 @@ import { kapanisEkraniVerisiniOku } from "./veri";
 type Parametre = string | string[] | undefined;
 
 const SECIM_SINIFI =
-  "rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
 
 /** Kartın ClickUp adresi; kart detay ekranı (T-54.2) gelince oraya bağlanır. */
 function clickupKartAdresi(kartId: string): string {
@@ -29,7 +29,10 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -66,7 +69,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Sprint sonucu</h1>
         <p className="text-body-md text-muted-foreground">
@@ -99,7 +102,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
           </label>
           <button
             type="submit"
-            className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
           >
             Göster
           </button>
@@ -181,7 +184,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
 
 function Kutu({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-6">
+    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
       {children}
     </section>
   );
@@ -210,7 +213,7 @@ function Bolum({
               {/* PO düzeni (8 Aralık 22:07): epic satırı görünür, kartlar
                   "Kartları görüntüle" ile açılır. */}
               <details>
-                <summary className="cursor-pointer text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <summary className="cursor-pointer text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
                   Kartları görüntüle
                 </summary>
                 <ul className="mt-2 flex flex-col gap-2">
@@ -220,7 +223,7 @@ function Bolum({
                         href={clickupKartAdresi(k.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-body-md text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                       >
                         {k.ad}
                       </a>

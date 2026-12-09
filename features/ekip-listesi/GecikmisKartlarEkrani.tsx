@@ -25,7 +25,10 @@ export async function GecikmisKartlarEkrani({
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -49,11 +52,11 @@ export async function GecikmisKartlarEkrani({
   const ekipAdi = sonuc && sonuc.durum !== "ekip_yok" ? sonuc.ekip.ad : "Ekip";
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <Link
           href={geriAdresi}
-          className="text-body-sm text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
         >
           ← Ekipler
         </Link>
@@ -66,7 +69,7 @@ export async function GecikmisKartlarEkrani({
         </p>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {veri === null ? (
           <p className="text-body-md text-muted-foreground">
             Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -119,7 +122,7 @@ export async function GecikmisKartlarEkrani({
                           href={k.adres}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                         >
                           {k.id}
                           <span className="sr-only">

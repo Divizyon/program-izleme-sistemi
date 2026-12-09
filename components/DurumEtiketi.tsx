@@ -2,10 +2,18 @@ import { durumEtiketi, type Durum, type DurumEtiketi } from "@/lib/durum";
 
 // Renk token'ları DESIGN.md'den; Tailwind sınıfları tam yazılır ki derlemede
 // bulunabilsin.
-const SINIFLAR: Record<DurumEtiketi["renk"], string> = {
-  destructive: "bg-destructive-subtle text-destructive",
-  warning: "bg-warning-subtle text-warning",
-  success: "bg-success-subtle text-success",
+// Durum rengi yalnızca ikonda ve %16 tonlu zeminde; yazı text rengindedir
+// (DESIGN_RULES §4, §8 ".state").
+const ZEMIN: Record<DurumEtiketi["renk"], string> = {
+  destructive: "bg-destructive-subtle",
+  warning: "bg-warning-subtle",
+  success: "bg-success-subtle",
+};
+
+const IKON: Record<DurumEtiketi["renk"], string> = {
+  destructive: "text-destructive",
+  warning: "text-warning",
+  success: "text-success",
 };
 
 /**
@@ -20,9 +28,11 @@ export function DurumEtiketiRozeti({ durum }: { durum: Durum | null }) {
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-body-sm font-medium ${SINIFLAR[etiket.renk]}`}
+      className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-body-sm font-medium text-foreground ${ZEMIN[etiket.renk]}`}
     >
-      <span aria-hidden="true">{etiket.ikon}</span>
+      <span aria-hidden="true" className={IKON[etiket.renk]}>
+        {etiket.ikon}
+      </span>
       {etiket.metin}
     </span>
   );

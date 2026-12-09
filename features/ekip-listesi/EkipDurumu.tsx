@@ -9,11 +9,11 @@ import {
 
 const DURUM_ROZET_SINIFI: Record<EkipDurumu["durum"], string> = {
   geride:
-    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-destructive",
+    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-foreground nokta-destructive",
   veri_eksik:
-    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-warning",
+    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-foreground nokta-warning",
   planinda:
-    "inline-flex items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-success",
+    "inline-flex items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-foreground nokta-success",
   sprintte_kart_yok: "text-muted-foreground",
   aktif_sprint_yok: "text-muted-foreground",
 };
@@ -69,7 +69,7 @@ export function EkipDurumuHucresi({
             {g.adres ? (
               <Link
                 href={g.adres}
-                className="text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
               >
                 {g.baslik} ({g.kartlar.length})
               </Link>
@@ -109,19 +109,13 @@ export function GerideGostergesi({
       <span
         className={
           varMi
-            ? "text-label text-destructive"
+            ? "text-label text-foreground nokta-destructive"
             : "text-label text-muted-foreground"
         }
       >
         Geride ekip
       </span>
-      <span
-        className={
-          varMi
-            ? "font-heading text-heading-md tabular-nums text-destructive"
-            : "font-heading text-heading-md tabular-nums text-foreground"
-        }
-      >
+      <span className="font-heading text-heading-md text-foreground tabular-nums">
         {gerideSayisi}
       </span>
     </div>

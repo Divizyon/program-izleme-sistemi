@@ -11,12 +11,20 @@ describe("DurumEtiketiRozeti", () => {
     const kritik = render("kritik");
     expect(kritik).toContain("Kritik");
     expect(kritik).toContain("▼");
-    expect(kritik).toContain("text-destructive");
+    expect(kritik).toContain("bg-destructive-subtle");
 
     expect(render("sinirda")).toContain("Sınırda");
-    expect(render("sinirda")).toContain("text-warning");
+    expect(render("sinirda")).toContain("bg-warning-subtle");
     expect(render("normal")).toContain("Normal");
-    expect(render("normal")).toContain("text-success");
+    expect(render("normal")).toContain("bg-success-subtle");
+  });
+
+  it("durum rengi yazıda değil, yalnızca ikonda (DESIGN_RULES §4)", () => {
+    const kritik = render("kritik");
+    expect(kritik).toMatch(/class="[^"]*text-foreground[^"]*"/);
+    expect(kritik).toContain(
+      '<span aria-hidden="true" class="text-destructive">',
+    );
   });
 
   it("ikon ekran okuyucudan gizli; anlamı metin taşır", () => {

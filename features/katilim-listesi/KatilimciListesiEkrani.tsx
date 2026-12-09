@@ -41,7 +41,10 @@ export async function KatilimciListesiEkrani({
   if (sonuc.durum !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {UYARILAR[sonuc.durum]}
         </p>
       </main>
@@ -65,7 +68,7 @@ export async function KatilimciListesiEkrani({
   const kayitEksikVar = satirlar.some((s) => s.kayitEksikGun > 0);
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">
           Katılımcı devam listesi
@@ -76,7 +79,7 @@ export async function KatilimciListesiEkrani({
         </p>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         <DonemKisayollari filtre={filtre} girdi={kisayol} />
         <form method="get" className="flex flex-wrap items-end gap-3">
           <EkipCokluSecim
@@ -98,7 +101,7 @@ export async function KatilimciListesiEkrani({
           ))}
           <button
             type="submit"
-            className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
           >
             Göster
           </button>

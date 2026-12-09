@@ -59,7 +59,10 @@ export async function EkipListesiEkrani({
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -103,7 +106,7 @@ export async function EkipListesiEkrani({
   const temizleAdresi = secili ? `/program?program=${secili.id}` : "/program";
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Ekipler</h1>
         <p className="text-body-md text-muted-foreground">
@@ -112,7 +115,7 @@ export async function EkipListesiEkrani({
         </p>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {secenekler.length > 0 && (
           <form method="get" className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
@@ -120,7 +123,7 @@ export async function EkipListesiEkrani({
               <select
                 name="program"
                 defaultValue={secili ? String(secili.id) : ""}
-                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
               >
                 {secenekler.map((p) => (
                   <option key={p.id} value={String(p.id)}>
@@ -134,7 +137,7 @@ export async function EkipListesiEkrani({
               <select
                 name={SPRINT_PARAMETRESI}
                 defaultValue={tekSprint ? String(sprintSecimi.sprint.id) : ""}
-                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
               >
                 <option value="">{AKTIF_SPRINTLER}</option>
                 {sprintler.map((s) => (
@@ -156,7 +159,7 @@ export async function EkipListesiEkrani({
                 name={ARA_PARAMETRESI}
                 defaultValue={ekipAramasi}
                 placeholder="Ekip adı…"
-                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground placeholder:text-muted-foreground focus-visible:border-ring"
               />
             </label>
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
@@ -164,7 +167,7 @@ export async function EkipListesiEkrani({
               <select
                 name={SIRALA_PARAMETRESI}
                 defaultValue={sirala}
-                className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
               >
                 {SIRALAMA_SECENEKLERI.map((secenek) => (
                   <option key={secenek} value={secenek}>
@@ -179,13 +182,13 @@ export async function EkipListesiEkrani({
                 name={DURUM_PARAMETRESI}
                 value={GERIDE_FILTRE_DEGERI}
                 defaultChecked={yalnizcaGeride}
-                className="accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="accent-primary"
               />
               <span>Yalnızca geride ekipleri göster</span>
             </label>
             <button
               type="submit"
-              className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
             >
               Göster
             </button>
@@ -260,7 +263,7 @@ export async function EkipListesiEkrani({
                         {filtreAktif && (
                           <Link
                             href={temizleAdresi}
-                            className="inline-flex rounded-sm border border-border bg-card px-3 py-1.5 text-body-sm text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="h-8 items-center justify-center inline-flex rounded-sm bg-muted px-3 text-body-sm text-foreground hover:bg-muted-hover font-medium"
                           >
                             Filtreleri temizle
                           </Link>
@@ -312,7 +315,7 @@ export async function EkipListesiEkrani({
                         <Link
                           href={`/program/tamamlanan?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                           aria-label={`${s.ad} ekibinin tamamlanan işleri: ${s.isSayisi.tamamlanan}`}
-                          className="text-primary underline hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                         >
                           {s.isSayisi.tamamlanan}
                         </Link>
@@ -327,7 +330,7 @@ export async function EkipListesiEkrani({
                         <Link
                           href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                           aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
-                          className="text-primary underline hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                         >
                           {s.isSayisi.bekleyen}
                         </Link>

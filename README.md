@@ -106,7 +106,8 @@ Ayrıntılı kurallar [CONTRIBUTING.md](CONTRIBUTING.md)'de. Katkı veren herkes
 | [CLAUDE.md](CLAUDE.md)                   | Claude Code'a özel proje notları                                |
 | [CONTRIBUTING.md](CONTRIBUTING.md)       | Katkı kuralları ve PR süreci                                    |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Davranış kuralları                                              |
-| [DESIGN.md](DESIGN.md)                   | Tasarım dili, design token'ları ve arayüz kuralları             |
+| [DESIGN_RULES.md](DESIGN_RULES.md)       | Tasarım kuralları; renk, yazı ve bileşenlerin tek doğru kaynağı |
+| [DESIGN.md](DESIGN.md)                   | DESIGN_RULES'un Tailwind token'ları ve kullanım eşlemesi        |
 | [ADR.md](ADR.md)                         | Mimari karar kayıtları                                          |
 
 ## Lisans

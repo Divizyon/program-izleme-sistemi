@@ -19,7 +19,7 @@ import { planEkraniVerisiniOku } from "./veri";
 type Parametre = string | string[] | undefined;
 
 const SECIM_SINIFI =
-  "rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -46,7 +46,10 @@ export async function BaslangicPlaniEkrani({
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -75,7 +78,7 @@ export async function BaslangicPlaniEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Başlangıç planı</h1>
         <p className="text-body-md text-muted-foreground">
@@ -118,7 +121,7 @@ export async function BaslangicPlaniEkrani({
           </label>
           <button
             type="submit"
-            className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
           >
             Göster
           </button>
@@ -238,7 +241,7 @@ export async function BaslangicPlaniEkrani({
                               kartlar "Kartları görüntüle" ile açılır. Detay ekranı
                               (T-54.2) gelene kadar kart ClickUp'ta açılır. */}
                           <details>
-                            <summary className="cursor-pointer text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                            <summary className="cursor-pointer text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
                               Kartları görüntüle ({g.kartSayisi})
                             </summary>
                             <ul className="mt-2 flex flex-col gap-2">
@@ -248,7 +251,7 @@ export async function BaslangicPlaniEkrani({
                                     href={clickupKartAdresi(k.id)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-body-md text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                    className="text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                                   >
                                     {k.ad}
                                   </a>
@@ -278,7 +281,7 @@ export async function BaslangicPlaniEkrani({
 
       <Link
         href="/program"
-        className="text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
       >
         ← Ekip listesine dön
       </Link>
@@ -288,7 +291,7 @@ export async function BaslangicPlaniEkrani({
 
 function Kutu({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-6">
+    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
       {children}
     </section>
   );

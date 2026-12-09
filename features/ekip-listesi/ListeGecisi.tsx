@@ -39,7 +39,7 @@ export function listeGecisiAdresi(
 
 /**
  * Tamamlanan ve bekleyen işler listeleri arasında tek tıkla sekme geçişi
- * (T-57.1, US-57). Aktif sekme `aria-current="page"` ve `bg-primary` ile
+ * (T-57.1, US-57). Aktif sekme `aria-current="page"` ve `bg-nav-active` (marka %16) ile
  * vurgulanır; aynı program, ekip ve sprint query param'ları korunur.
  */
 export function ListeGecisi({
@@ -62,8 +62,8 @@ export function ListeGecisi({
             aria-current={secili ? "page" : undefined}
             className={
               secili
-                ? "rounded-sm bg-primary px-3 py-1.5 text-body-md font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                ? "rounded-sm bg-nav-active px-3 py-1.5 text-body-md font-semibold text-foreground"
+                : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground"
             }
           >
             {ad}

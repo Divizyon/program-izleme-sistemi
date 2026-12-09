@@ -1,8 +1,7 @@
 import { donemKisayollari, type KisayolGirdisi } from "@/lib/donem-kisayollari";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
-const TEMEL =
-  "rounded-sm border px-3 py-1 text-body-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const TEMEL = "rounded-sm border px-3 py-1 text-body-sm";
 
 /**
  * Hazır dönem kısayolları (T-37.1). Her kısayol tarih filtresini değiştiren
@@ -35,7 +34,7 @@ export function DonemKisayollari({
             aria-current={k.secili ? "true" : undefined}
             className={
               k.secili
-                ? `${TEMEL} border-primary bg-primary text-primary-foreground`
+                ? `${TEMEL} border-primary bg-nav-active font-semibold text-foreground`
                 : `${TEMEL} border-border bg-card text-foreground hover:bg-muted`
             }
           >
