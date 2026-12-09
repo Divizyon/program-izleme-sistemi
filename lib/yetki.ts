@@ -141,6 +141,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/eslesmeyen-kayitlar",
   },
+  // Kaynak durumu (T-12.3): dört kaynağın import_log'daki son güncellemesi ve
+  // sonucu; kişi yok.
+  kaynak_durumu: {
+    story: "US-12",
+    ad: "Kaynak durumu",
+    veri: "toplu",
+    adres: "/kaynak-durumu",
+  },
   // 360° sonuçları pizle_360_* görünümlerinden okunur (T-3.3). Kişi düzeyi
   // seviyeler ve kimin kimi değerlendirdiği gösterildiği için bireysel; kişi
   // düzeyi veri ayrıca kisiselVeriyiGorebilir ve izinle süzülür.
