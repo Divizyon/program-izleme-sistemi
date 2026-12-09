@@ -3,7 +3,7 @@ import Link from "next/link";
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipListesiErisimi } from "./erisim";
-import { gecikmisKartlar } from "./gecikmis";
+import { ekipListesiAdresi, gecikmisKartlar } from "./gecikmis";
 import { seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
 
@@ -11,14 +11,18 @@ import { ekipListesiVerisiniOku } from "./veri";
  * Geride ekibin gecikmiş kartları (T-51.1, US-51). Ekip listesinin verisini ve
  * erişim kuralını kullanır; yalnızca Direktörlük görür. Program ve ekip
  * adreste durur (?program=&ekip=); ClickUp kartı yeni sekmede açıldığı için
- * geri dönünce liste aynı kalır.
+ * geri dönünce liste aynı kalır. Ekip listesinin seçimleri (sprint, ekip
+ * filtresi, Geride filtresi, arama, sıralama) ?geri= ile taşınır; "← Ekipler"
+ * listeyi aynı seçimlerle açar.
  */
 export async function GecikmisKartlarEkrani({
   program,
   ekip,
+  geri,
 }: {
   program: string | string[] | undefined;
   ekip: string | string[] | undefined;
+  geri?: string | string[] | undefined;
 }) {
   const erisim = ekipListesiErisimi(await oturumuOku());
 
@@ -43,9 +47,7 @@ export async function GecikmisKartlarEkrani({
       ? gecikmisKartlar(veri, secili.id, ekip)
       : null;
 
-  const geriAdresi = secili
-    ? `/program?${new URLSearchParams({ program: String(secili.id) }).toString()}`
-    : "/program";
+  const geriAdresi = ekipListesiAdresi(geri, secili?.id ?? null);
   const ekipAdi = sonuc && sonuc.durum !== "ekip_yok" ? sonuc.ekip.ad : "Ekip";
 
   return (
