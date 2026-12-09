@@ -6,6 +6,8 @@ import {
   clickupAdresi,
   gecikmisKartlar,
   gecikmisKartlarAdresi,
+  ekipListesiAdresi,
+  listeSorgusu,
 } from "./gecikmis";
 import type { EkipKarti, EkipListesiGirdisi } from "./liste";
 
@@ -172,6 +174,48 @@ describe("adresler", () => {
     );
     expect(gecikmisKartlarAdresi(2, "a b&c")).toBe(
       "/program/gecikmis?program=2&ekip=a+b%26c",
+    );
+  });
+
+  it("listenin seçimleri 'geri' parametresinde taşınıyor", () => {
+    const sorgu = listeSorgusu({
+      program: "1",
+      sprint: "11",
+      ekip: ["gunluk", "izleme"],
+      durum: "geride",
+      ara: "gün",
+      sirala: "gecikme",
+      baska: "x",
+    });
+    expect(sorgu).toBe(
+      "program=1&sprint=11&ekip=gunluk&ekip=izleme&durum=geride&ara=g%C3%BCn&sirala=gecikme",
+    );
+    const adres = gecikmisKartlarAdresi(1, "izleme", sorgu);
+    const geri = new URL(adres, "http://x").searchParams.get("geri");
+    expect(geri).toBe(sorgu);
+    // Listenin seçimi yoksa parametre eklenmiyor.
+    expect(gecikmisKartlarAdresi(1, "izleme", "")).toBe(
+      "/program/gecikmis?program=1&ekip=izleme",
+    );
+  });
+
+  it("← Ekipler listeyi aynı program, filtre, arama ve sıralamayla açıyor", () => {
+    const sorgu =
+      "program=1&sprint=11&ekip=gunluk&ekip=izleme&durum=geride&ara=g%C3%BCn&sirala=gecikme";
+    expect(ekipListesiAdresi(sorgu, 1)).toBe(`/program?${sorgu}`);
+  });
+
+  it("← Ekipler yalnızca listenin parametrelerini alıyor; geri yoksa seçili program", () => {
+    expect(ekipListesiAdresi("program=1&x=//kotu&ara=a", 1)).toBe(
+      "/program?program=1&ara=a",
+    );
+    expect(ekipListesiAdresi("https://kotu.example/yol", 2)).toBe(
+      "/program?program=2",
+    );
+    expect(ekipListesiAdresi(undefined, 3)).toBe("/program?program=3");
+    expect(ekipListesiAdresi(undefined, null)).toBe("/program");
+    expect(ekipListesiAdresi(["ara=a", "ara=b"], 1)).toBe(
+      "/program?ara=a&program=1",
     );
   });
 

@@ -1,9 +1,19 @@
 import { formatGecikme, gecikme } from "@/lib/gecikme";
+import {
+  FILTRE_PARAMETRELERI,
+  type AdresParametreleri,
+} from "@/lib/ortak-filtre";
 import { kapsamdakiKartlar } from "@/lib/plan-durumu";
 import { formatTarih } from "@/lib/tarih";
 
 import {
+  ARA_PARAMETRESI,
+  DURUM_PARAMETRESI,
+  SIRALA_PARAMETRESI,
+} from "./geride-filtresi";
+import {
   aktifSprint,
+  SPRINT_PARAMETRESI,
   programinEkipleri,
   type Ekip,
   type EkipListesiGirdisi,
@@ -109,14 +119,78 @@ export function gecikmisKartlar(
   };
 }
 
-/** Ekip listesinden gecikmiş kartlar sayfasına giden adres. */
+/**
+ * Ekip listesinin adreste duran seçimleri: program, sprint, ekip filtresi,
+ * Geride filtresi, arama ve sıralama (T-46.1, T-49.1, T-50.1, T-59.1).
+ * Gecikmiş kartlar sayfası bunları "geri" parametresinde taşır; "← Ekipler"
+ * listeyi aynı seçimlerle açar (T-51.1, AC-51.3).
+ */
+export const LISTE_PARAMETRELERI: readonly string[] = [
+  "program",
+  SPRINT_PARAMETRESI,
+  FILTRE_PARAMETRELERI.ekip,
+  DURUM_PARAMETRESI,
+  ARA_PARAMETRESI,
+  SIRALA_PARAMETRESI,
+];
+
+/** Gecikmiş kartlar sayfasında ekip listesinin seçimlerini taşıyan parametre. */
+export const GERI_PARAMETRESI = "geri";
+
+/** Yalnızca ekip listesinin parametreleri, adresteki sırasıyla. */
+function listeParametreleri(
+  kaynak: Iterable<[string, string]>,
+): URLSearchParams {
+  const izinli = new Set(LISTE_PARAMETRELERI);
+  const sonuc = new URLSearchParams();
+  for (const [anahtar, deger] of kaynak) {
+    if (izinli.has(anahtar)) sonuc.append(anahtar, deger);
+  }
+  return sonuc;
+}
+
+/** Ekip listesi ekranının o anki seçimleri, sorgu metni olarak ("" olabilir). */
+export function listeSorgusu(parametreler: AdresParametreleri): string {
+  const ciftler: [string, string][] = [];
+  for (const [anahtar, deger] of Object.entries(parametreler)) {
+    for (const d of Array.isArray(deger) ? deger : [deger]) {
+      if (d !== undefined) ciftler.push([anahtar, d]);
+    }
+  }
+  return listeParametreleri(ciftler).toString();
+}
+
+/**
+ * Ekip listesinden gecikmiş kartlar sayfasına giden adres. Listenin o anki
+ * seçimleri (listeSorgusu) "geri" parametresinde taşınır.
+ */
 export function gecikmisKartlarAdresi(
   programId: number,
   ekipAnahtari: string,
+  listeninSorgusu = "",
 ): string {
   const params = new URLSearchParams({
     program: String(programId),
     ekip: ekipAnahtari,
   });
+  if (listeninSorgusu !== "") params.set(GERI_PARAMETRESI, listeninSorgusu);
   return `/program/gecikmis?${params.toString()}`;
+}
+
+/**
+ * "← Ekipler" adresi. "geri" parametresindeki seçimlerden yalnızca ekip
+ * listesininkiler alınır (adres her zaman /program; başka yol ya da
+ * parametre taşınmaz). Program yoksa seçili program eklenir.
+ */
+export function ekipListesiAdresi(
+  geri: string | string[] | undefined,
+  programId: number | null,
+): string {
+  const ham = Array.isArray(geri) ? geri[0] : geri;
+  const params = listeParametreleri(new URLSearchParams(ham ?? ""));
+  if (!params.has("program") && programId !== null) {
+    params.set("program", String(programId));
+  }
+  const sorgu = params.toString();
+  return sorgu === "" ? "/program" : `/program?${sorgu}`;
 }
