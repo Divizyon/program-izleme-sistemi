@@ -17,6 +17,7 @@ import {
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecimiOku,
 } from "./liste";
+import { FiltreKaldir } from "./FiltreKaldir";
 import { ListeGecisi } from "./ListeGecisi";
 import { listeSayilari } from "./sayilar";
 import { ekipListesiVerisiniOku } from "./veri";
@@ -106,6 +107,17 @@ export async function BekleyenIslerEkrani({
         ekip={typeof ekip === "string" ? ekip : undefined}
         sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
         sayilar={sayilar}
+      />
+
+      <FiltreKaldir
+        sekme="bekleyen"
+        programId={secili?.id ?? null}
+        ekip={typeof ekip === "string" ? ekip : undefined}
+        ekipAdi={liste?.ekipAdi}
+        sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
+        sprintAdi={
+          sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
+        }
       />
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
