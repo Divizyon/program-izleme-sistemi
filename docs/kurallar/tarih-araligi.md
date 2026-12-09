@@ -27,4 +27,4 @@
 
 1. **Takvim:** Seçici tarayıcının kendi tarih alanını (`<input type="date">`) kullanıyor. Alanın içindeki tarih sayıyla görünür, ancak biçimi tarayıcının diline bağlıdır (Türkçe tarayıcıda GG.AA.YYYY) ve açılan takvimin başlığında ay adı yazar. Bu yüzden seçili aralık ayrıca GG.AA.YYYY olarak yazılıyor. Takvimin kendisinin de ay adı göstermemesi isteniyorsa özel bir takvim bileşeni gerekir.
 2. **Program dışı aralık:** Adreste program dışına taşan aralık Tüm Program'a düşüyor. Aralığı program sınırına kırpmak istenirse `tarihiProgramaSinirla` değişir.
-3. **Veri:** Katılım listesinin verisi henüz bağlı değil (`listeVerisiniOku`); bağlanana kadar program sınırı bilinmez ve seçici yalnızca iki alanı birbirine göre sınırlar.
+3. ~~**Veri:** Katılım listesinin verisi henüz bağlı değil.~~ Çözüldü (T-21.1, #91): program sınırı `ortak.iterations`'tan okunuyor ve seçiciye veriliyor.

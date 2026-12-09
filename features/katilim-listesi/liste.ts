@@ -1,19 +1,21 @@
 import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
-  bireyselDevam,
+  bireyselEtkinlikDevami,
   formatOran,
-  type DevamKaydi,
+  type Etkinlik,
+  type EtkinlikKaydi,
   type Gun,
 } from "@/lib/devam";
 
 // Katılımcı devam listesi · T-21.1 (US-21)
 //
 // Seçilen ekipler ya da tüm program için her katılımcının adı, rolü ve ekibi ile
-// Katıldığı Program Günü, Devamsız Olduğu Gün ve Devam Oranı. Oran ve gün
-// sayıları ortak devam kuralından (lib/devam.ts, T-20.0) gelir; burada ayrıca
-// hesaplanmaz.
+// Katıldığı Etkinlik, Devamsız Olduğu Etkinlik ve Devam Oranı. Hesap etkinlik
+// bazındadır (PO, 6 Aralık 2026; T-20.0): katılım Dijital Günlük'ten gelir ve
+// her katılımcı için yalnızca programa başladığı tarihten sonraki gerçekleşmiş
+// etkinlikler sayılır (lib/devam.ts · bireyselEtkinlikDevami).
 //
-//   Katıldığı + Devamsız = sayılan program günü (Kayıt eksik günler sayılmaz)
+//   Katıldığı + Devamsız = sayılan etkinlik (Kayıt eksik etkinlikler sayılmaz)
 //   Pasif katılımcılar ve hiçbir katılımcıyla eşleşmemiş kayıtlar listede yok.
 
 /** Listede gösterilecek katılımcı (Ortak Veri). */
@@ -25,32 +27,51 @@ export interface ListeKatilimcisi {
   rol: string;
   /** Bağlı olduğu ekip; ekibi yoksa null. */
   ekip: string | null;
+  /** Programa başladığı gün (ortak.squad_members.joined_on). */
+  baslangic: Gun;
   /** Pasif katılımcı listede ve hesaplarda yer almaz (T-20.0). */
   aktif: boolean;
 }
 
 export interface ListeGirdisi {
   katilimcilar: readonly ListeKatilimcisi[];
+  /** Programın günleri (ortak takvim); tarih seçicinin sınırı buradan. */
   programGunleri: readonly Gun[];
-  basariliSenkronGunleri: ReadonlySet<Gun>;
-  kayitlar: readonly DevamKaydi[];
+  /** Katılım alınan etkinlikler (Günlük). */
+  etkinlikler: readonly Etkinlik[];
+  kayitlar: readonly EtkinlikKaydi[];
   /** Hesabın yapıldığı gün (Türkiye saati). */
   bugun: Gun;
   /** Programın ortak sprintleri (ortak.sprints); Aktif Sprint kısayolu için (T-37.1). */
   sprintler: readonly SprintAraligi[];
 }
 
+/**
+ * Listenin veri okuma sonucu. Durumlar ekranda ayrı görünür:
+ *   - tamam: Ortak Veri ve Günlük katılımı okundu.
+ *   - gorunum_yok: Günlük görünümü yok; katılımcılar listelenir, oranlar "—"
+ *     (ekip özetiyle aynı).
+ *   - program_yok: bugünkü program yok; boş durum mesajı (hata değil).
+ *   - yetkisiz: katılım okuma izni yok; erişim mesajı.
+ *   - hata: okuma hatası; "okunamadı" (hata sunucu log'una yazılır).
+ */
+export type ListeVerisi =
+  | { durum: "tamam" | "gorunum_yok"; girdi: ListeGirdisi }
+  | { durum: "program_yok" | "yetkisiz" | "hata" };
+
 export interface ListeSatiri {
   id: string;
   ad: string;
   rol: string;
   ekip: string | null;
-  katildigiGun: number;
-  devamsizGun: number;
-  kayitEksikGun: number;
+  /** Katıldı + Online. */
+  katildigiEtkinlik: number;
+  /** Katılmadı + Mazeretli (kaydı olmayan, senkronu olan etkinlikler dahil). */
+  devamsizEtkinlik: number;
+  kayitEksikEtkinlik: number;
   /** Katıldığı + Devamsız: oranın paydası. */
-  sayilanGun: number;
-  /** 0–100; sayılan gün yoksa null. */
+  sayilanEtkinlik: number;
+  /** 0–100; sayılan etkinlik yoksa null. */
   oran: number | null;
   /** Ekranda gösterilen oran: "%77,8" ya da "—". */
   oranMetni: string;
@@ -81,16 +102,16 @@ export function katilimciListesi(
         (ekipler.length === 0 || (k.ekip !== null && ekipler.includes(k.ekip))),
     )
     .map((k) => {
-      const devam = bireyselDevam(k.id, girdi);
+      const devam = bireyselEtkinlikDevami(k.id, k.baslangic, girdi);
       return {
         id: k.id,
         ad: k.ad,
         rol: k.rol,
         ekip: k.ekip,
-        katildigiGun: devam.katildi,
-        devamsizGun: devam.katilmadi,
-        kayitEksikGun: devam.kayitEksik,
-        sayilanGun: devam.payda,
+        katildigiEtkinlik: devam.katildi,
+        devamsizEtkinlik: devam.katilmadi,
+        kayitEksikEtkinlik: devam.kayitEksik,
+        sayilanEtkinlik: devam.payda,
         oran: devam.oran,
         oranMetni: formatOran(devam.oran),
       };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { DevamKaydi } from "@/lib/devam";
+import type { Etkinlik, EtkinlikKaydi, KayitDurumu } from "@/lib/devam";
 import { ortakFiltreyiOku } from "@/lib/ortak-filtre";
 
 import {
@@ -10,8 +10,9 @@ import {
   type ListeKatilimcisi,
 } from "./liste";
 
-// Sentetik veri: 5 program günü (1–5 Aralık), bugün 4 Aralık. 5 Aralık henüz
-// gelmedi, sayılmaz. 3 Aralık'ta kaynağın başarılı senkronu yok.
+// Test verisi: 5 etkinlik (1–5 Aralık, günde bir), bugün 4 Aralık. 5 Aralık
+// henüz gelmedi, sayılmaz. 3 Aralık'taki etkinlikte kaynağın başarılı senkronu
+// yok.
 const GUNLER = [
   "2026-12-01",
   "2026-12-02",
@@ -19,29 +20,35 @@ const GUNLER = [
   "2026-12-04",
   "2026-12-05",
 ];
-const SENKRON = new Set(["2026-12-01", "2026-12-02", "2026-12-04"]);
+const ETKINLIKLER: Etkinlik[] = GUNLER.map((gun) => ({
+  id: gun,
+  gun,
+  senkronBasarili: gun !== "2026-12-03",
+}));
 
 const kisi = (
   id: string,
   ad: string,
   ekip: string | null,
   aktif = true,
-): ListeKatilimcisi => ({ id, ad, rol: "Üye", ekip, aktif });
+  baslangic = "2026-12-01",
+): ListeKatilimcisi => ({ id, ad, rol: "Üye", ekip, baslangic, aktif });
 
+/** Etkinlik id'si günle aynı. */
 const kayit = (
   katilimciId: string | null,
   gun: string,
-  durum: DevamKaydi["durum"] = "attended",
-): DevamKaydi => ({ katilimciId, gun, durum });
+  durum: KayitDurumu = "attended",
+): EtkinlikKaydi => ({ katilimciId, etkinlikId: gun, durum });
 
 function girdi(
   katilimcilar: ListeKatilimcisi[],
-  kayitlar: DevamKaydi[],
+  kayitlar: EtkinlikKaydi[],
 ): ListeGirdisi {
   return {
     katilimcilar,
     programGunleri: GUNLER,
-    basariliSenkronGunleri: SENKRON,
+    etkinlikler: ETKINLIKLER,
     kayitlar,
     bugun: "2026-12-04",
     sprintler: [],
@@ -49,7 +56,7 @@ function girdi(
 }
 
 describe("katılımcı devam listesi (T-21.1)", () => {
-  it("üç sütun dolu; Katıldığı + Devamsız = sayılan program günü", () => {
+  it("üç sütun dolu; Katıldığı + Devamsız = sayılan etkinlik", () => {
     // a: 1 ve 2 Aralık katıldı, 3 Aralık kaydı yok ve senkron yok (Kayıt eksik),
     // 4 Aralık kaydı yok ama senkron var (Devamsız).
     const [satir] = katilimciListesi(
@@ -63,16 +70,18 @@ describe("katılımcı devam listesi (T-21.1)", () => {
       ad: "Ayşe Kaya",
       rol: "Üye",
       ekip: "Ekip 1",
-      katildigiGun: 2,
-      devamsizGun: 1,
-      kayitEksikGun: 1,
-      sayilanGun: 3,
+      katildigiEtkinlik: 2,
+      devamsizEtkinlik: 1,
+      kayitEksikEtkinlik: 1,
+      sayilanEtkinlik: 3,
       oranMetni: "%66,7",
     });
-    expect(satir.katildigiGun + satir.devamsizGun).toBe(satir.sayilanGun);
+    expect(satir.katildigiEtkinlik + satir.devamsizEtkinlik).toBe(
+      satir.sayilanEtkinlik,
+    );
   });
 
-  it("açıkça Katılmadı girilen gün devamsız sayılıyor; gelecek gün sayılmıyor", () => {
+  it("Katılmadı kaydı devamsız sayılıyor; gerçekleşmemiş etkinlik sayılmıyor", () => {
     const [satir] = katilimciListesi(
       girdi(
         [kisi("a", "Ayşe Kaya", "Ekip 1")],
@@ -85,22 +94,63 @@ describe("katılımcı devam listesi (T-21.1)", () => {
       [],
     );
     expect(satir).toMatchObject({
-      katildigiGun: 1,
-      devamsizGun: 3,
-      kayitEksikGun: 0,
-      sayilanGun: 4,
+      katildigiEtkinlik: 1,
+      devamsizEtkinlik: 3,
+      kayitEksikEtkinlik: 0,
+      sayilanEtkinlik: 4,
     });
   });
 
-  it("sayılan gün yoksa oran '—' gösteriliyor", () => {
+  it("sayılan etkinlik yoksa oran '—' gösteriliyor", () => {
     const veri = girdi([kisi("a", "Ayşe Kaya", "Ekip 1")], []);
     const [satir] = katilimciListesi(
-      { ...veri, basariliSenkronGunleri: new Set() },
+      {
+        ...veri,
+        etkinlikler: ETKINLIKLER.map((e) => ({ ...e, senkronBasarili: false })),
+      },
       [],
     );
-    expect(satir.sayilanGun).toBe(0);
+    expect(satir.sayilanEtkinlik).toBe(0);
     expect(satir.oran).toBeNull();
     expect(satir.oranMetni).toBe("—");
+  });
+
+  it("Online Katıldığı etkinliğe, Mazeretli Devamsız etkinliğe sayılıyor", () => {
+    const [satir] = katilimciListesi(
+      girdi(
+        [kisi("a", "Ayşe Kaya", "Ekip 1")],
+        [
+          kayit("a", "2026-12-01", "online"),
+          kayit("a", "2026-12-02", "excused"),
+          kayit("a", "2026-12-04", "attended"),
+        ],
+      ),
+      [],
+    );
+    expect(satir).toMatchObject({
+      katildigiEtkinlik: 2,
+      devamsizEtkinlik: 1,
+      kayitEksikEtkinlik: 1,
+      sayilanEtkinlik: 3,
+      oranMetni: "%66,7",
+    });
+  });
+
+  it("programa sonradan başlayan katılımcının önceki etkinlikleri sayılmıyor", () => {
+    const [satir] = katilimciListesi(
+      girdi(
+        [kisi("a", "Ayşe Kaya", "Ekip 1", true, "2026-12-04")],
+        [kayit("a", "2026-12-04")],
+      ),
+      [],
+    );
+    expect(satir).toMatchObject({
+      katildigiEtkinlik: 1,
+      devamsizEtkinlik: 0,
+      kayitEksikEtkinlik: 0,
+      sayilanEtkinlik: 1,
+      oranMetni: "%100,0",
+    });
   });
 
   it("seçili ekiplere daralıyor; seçim yoksa tüm program", () => {
@@ -133,7 +183,7 @@ describe("katılımcı devam listesi (T-21.1)", () => {
       [],
     );
     expect(satirlar.map((s) => s.id)).toEqual(["a"]);
-    expect(satirlar[0].katildigiGun).toBe(1);
+    expect(satirlar[0].katildigiEtkinlik).toBe(1);
   });
 
   it("ekibe, sonra Türkçe alfabeye göre sıralanıyor; ekibi olmayan sonda", () => {

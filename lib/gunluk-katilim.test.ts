@@ -226,6 +226,46 @@ describe("katilimiOku", () => {
     expect(b.oku).not.toHaveBeenCalled();
   });
 
+  it("okuma hatası log'a yalnızca aşama, kod ve mesajla yazılır", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const hata = Object.assign(new Error("görünüm okunamadı"), {
+        code: "PGRST301",
+      });
+      await katilimiOku(
+        bagimliliklar({
+          oku: vi.fn(async () => {
+            throw hata;
+          }),
+        }),
+      );
+      expect(log).toHaveBeenCalledTimes(1);
+      const [baslik, ayrinti] = log.mock.calls[0]!;
+      expect(baslik).toBe("[gunluk-katilim] okuma hatası");
+      expect(ayrinti).toEqual({
+        asama: "okuma",
+        kod: "PGRST301",
+        mesaj: "görünüm okunamadı",
+      });
+
+      log.mockClear();
+      await katilimiOku(
+        bagimliliklar({
+          izinVar: vi.fn(async () => {
+            throw new Error("izin yok");
+          }),
+        }),
+      );
+      expect(log.mock.calls[0]![1]).toEqual({
+        asama: "izin",
+        kod: null,
+        mesaj: "izin yok",
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("geçersiz satırı raporlar, eşleşmeyeni yazar, okumayı kısmi başarılı loglar", async () => {
     const b = bagimliliklar({
       oku: vi.fn(async () => [
