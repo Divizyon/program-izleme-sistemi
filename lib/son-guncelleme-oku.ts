@@ -1,5 +1,6 @@
 import "server-only";
 
+import { SAYILAN_MODLAR } from "@/lib/kaynak-durumu";
 import {
   sonGuncellemeyiBicimle,
   type SonGuncellemeVerisi,
@@ -27,4 +28,35 @@ export async function sonGuncellemeyiOku(
 
   if (error) return sonGuncellemeyiBicimle(null);
   return sonGuncellemeyiBicimle(data);
+}
+
+/**
+ * Kaynağın son BAŞARILI güncellemesi (T-52.2, AC-52.3): izleme.import_log'da
+ * result = 'success' olan en son satır, kullanıcının oturumuyla (RLS).
+ * ClickUp için yalnızca saatlik ve gece tam senkronu sayılır
+ * (SAYILAN_MODLAR); webhook satırları karışmaz. Okunamazsa "Henüz güncelleme
+ * kaydı yok" döner, ekranı kırmaz.
+ */
+export async function sonBasariliGuncellemeyiOku(
+  kaynak: "gunluk" | "degerlendirme" | "marketplace" | "clickup",
+): Promise<SonGuncellemeVerisi> {
+  try {
+    const supabase = await sunucuIstemcisi();
+    let sorgu = supabase
+      .schema("izleme")
+      .from("import_log")
+      .select("finished_at, started_at, result")
+      .eq("source", kaynak)
+      .eq("result", "success");
+    const modlar = SAYILAN_MODLAR[kaynak];
+    if (modlar) sorgu = sorgu.in("mode", [...modlar]);
+    const { data, error } = await sorgu
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) return sonGuncellemeyiBicimle(null);
+    return sonGuncellemeyiBicimle(data);
+  } catch {
+    return sonGuncellemeyiBicimle(null);
+  }
 }

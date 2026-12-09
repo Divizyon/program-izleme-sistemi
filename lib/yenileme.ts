@@ -1,0 +1,60 @@
+// Ortak yenileme ve hata davranışı · T-52.2 (US-52, AC-52.3, AC-58.4)
+//
+// Ekranın tamamı için tek yenileme davranışı; US-58 de bunu kullanır.
+//   - Ekranda son başarılı güncellemenin tarih ve saati görünür
+//     (izleme.import_log; ClickUp için yalnızca saatlik ve gece tam senkronu,
+//     webhook satırları sayılmaz: lib/kaynak-durumu.ts · SAYILAN_MODLAR).
+//   - Veri alınamazsa hata mesajı ve "Tekrar dene" çıkar; önceki veri ekranda
+//     kalır.
+//   - İlk yükleme hatasında (önceki veri yoksa) sayılar "—" görünür.
+// Bileşen: components/OrtakYenileme.tsx. Kural belgesi:
+// docs/kurallar/ortak-yenileme.md.
+
+export const YENILEME_METINLERI = {
+  sonBasarili: "Son başarılı güncelleme",
+  yenile: "Yenile",
+  tekrarDene: "Tekrar dene",
+  yenileniyor: "Yenileniyor…",
+  hata: "Veri alınamadı.",
+  oncekiGosteriliyor: "Önceki veri gösteriliyor.",
+  ilkYuklemeHatasi: "Sayılar gösterilemiyor.",
+} as const;
+
+/** İlk yükleme hatasında sayıların yerine yazılan değer. */
+export const SAYI_YOK = "—";
+
+export interface YenilemeGorunumu {
+  /** Ekranda ne gösterilir: güncel veri, önceki veri ya da "—" ile boş hali. */
+  icerik: "guncel" | "onceki" | "bos";
+  /** Hata satırının metni; hata yoksa null. */
+  uyari: string | null;
+}
+
+/**
+ * Okumanın sonucuna göre ekranın görünümü.
+ * hata: son okuma başarısız; oncekiVar: daha önce başarıyla okunmuş veri var.
+ */
+export function yenilemeGorunumu(
+  hata: boolean,
+  oncekiVar: boolean,
+): YenilemeGorunumu {
+  if (!hata) return { icerik: "guncel", uyari: null };
+  if (oncekiVar) {
+    return {
+      icerik: "onceki",
+      uyari: `${YENILEME_METINLERI.hata} ${YENILEME_METINLERI.oncekiGosteriliyor}`,
+    };
+  }
+  return {
+    icerik: "bos",
+    uyari: `${YENILEME_METINLERI.hata} ${YENILEME_METINLERI.ilkYuklemeHatasi}`,
+  };
+}
+
+/**
+ * Korunacak içerik: yeni okuma başarılıysa (null değil) yeni içerik, değilse
+ * önceki. Böylece başarısız yenilemede önceki veri ekranda kalır.
+ */
+export function korunanIcerik<T>(onceki: T | null, yeni: T | null): T | null {
+  return yeni ?? onceki;
+}
