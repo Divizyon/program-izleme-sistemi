@@ -18,12 +18,11 @@ Seçili ekip ve tarih aralığında gösterilecek veri yoksa ekran tablo yerine 
 
 - **Öncelik:** İkisi birden geçerliyse 1. mesaj gösterilir.
 - **Program günü:** Programın takvimindeki gün; gelecekteki günler de planlı sayılır.
-- **Geçiş:** Katılımcı listesinin verisi henüz program günü bazında; `features/katilim-listesi/erisim.ts`'teki `gunlerdenEtkinlikler` her günü bir etkinlik sayar. T-21.1 (#91) listeyi etkinlik bazına taşıyınca bu adaptör kalkar.
 - **Katılım kaydı (etkinlik bazında; PO, 6 Aralık 2026, T-20.0):** Seçimde görünen (seçili ekiplerdeki aktif) bir katılımcıyla eşleşmiş ve seçili aralıktaki bir **etkinliğe** ait kayıt: Katıldı, Online, Katılmadı ya da Mazeretli. Eşleşmemiş kayıtlar ve dört değer dışındaki durumlar sayılmaz. Kaynağın senkronu olsa bile kayıt yoksa 2. mesaj çıkar (PR kararı, 7 Aralık 2026). Kontrol: `etkinlikKaydiVarMi` (`lib/bos-sonuc.ts`).
 - **Tablo ve erişim kaydı:** Mesaj varken tablo gösterilmez; görünmeyen satırlar için erişim kaydı yazılmaz.
 - **'Filtreleri Sıfırla':** Buton filtre çubuğunda kalır. 2. mesajda filtre varsayılanda olsa bile görünür; diğer durumlarda T-38.1 kuralı geçerlidir (yalnızca bir filtre varsayılandan farklıysa).
 - **Payda 0:** Kayıt varken bile bir katılımcının bütün günleri Kayıt eksik olabilir. Oran `oranHesapla` ile hesaplanır; payda 0 ise `null` döner ve ekranda **—** yazar. Hiçbir hücrede `NaN` çıkmaz.
-- Kaynak bağlı değilse (veri okunamadıysa) bu kural uygulanmaz; ekran "Katılım verisi henüz bağlı değil." der.
+- Veri okunamadıysa (izin yok, görünüm yok ya da okuma hatası) bu kural uygulanmaz; ekran "Katılım verisi okunamadı." der. Görünüm okunup boş dönerse (ör. dev'de etkinlik yok) yukarıdaki mesajlar çıkar; iki durum ayrı görünür.
 
 ## Tamamlanma koşulları
 

@@ -111,7 +111,7 @@ export async function KatilimciListesiEkrani({
 
         {!veriVar ? (
           <p className="text-body-md text-muted-foreground">
-            Katılım verisi henüz bağlı değil.
+            Katılım verisi okunamadı.
           </p>
         ) : bosSonuc !== null ? (
           <p role="status" className="text-body-md text-muted-foreground">

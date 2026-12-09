@@ -47,7 +47,7 @@ export function katilimciListesiErisimi(oturum: Oturum): ErisimDurumu {
 export type ListeErisimSonucu =
   | {
       durum: 200;
-      /** Veri okunamadıysa (kaynak henüz bağlı değil) false. */
+      /** Veri okunamadıysa (izin yok, görünüm yok ya da okuma hatası) false. */
       veriVar: boolean;
       /** Ekip seçicisindeki ekipler (aktif katılımcısı olan ekipler). */
       secenekler: string[];
