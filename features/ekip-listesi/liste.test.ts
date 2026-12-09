@@ -315,6 +315,23 @@ describe("program seçimi", () => {
     ]);
   });
 
+  it("aynı gün başlayan programlarda bitişi geç olan varsayılan seçilir (seed ve gerçek takvim)", () => {
+    const kisa = {
+      id: 2,
+      ad: "Seed",
+      baslangic: "2026-12-07",
+      bitis: "2026-12-11",
+    };
+    const uzun = {
+      id: 6,
+      ad: "Gerçek",
+      baslangic: "2026-12-07",
+      bitis: "2026-12-13",
+    };
+    expect(seciliProgram(undefined, [kisa, uzun], "2026-12-09")?.id).toBe(6);
+    expect(seciliProgram(undefined, [uzun, kisa], "2026-12-09")?.id).toBe(6);
+  });
+
   it("adresteki geçerli program seçiliyor", () => {
     expect(seciliProgram("2", girdi.programlar, girdi.bugun)?.id).toBe(2);
   });

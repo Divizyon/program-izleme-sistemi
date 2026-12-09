@@ -316,9 +316,19 @@ export function kapsamMetni(
   return `${sprint} · ${ekipler}`;
 }
 
-/** Program seçicisi: en yeni program başta. */
+/**
+ * Program seçicisi: en yeni program başta. Başlangıç günü aynı olanlarda
+ * bitişi daha geç olan, o da aynıysa kimliği büyük olan önce gelir; böylece
+ * bugünü kapsayan birden çok program varsa (ör. seed ve gerçek takvim)
+ * varsayılan seçim kısa seed programına değil gerçek programa düşer.
+ */
 export function programSecenekleri(programlar: readonly Program[]): Program[] {
-  return [...programlar].sort((a, b) => b.baslangic.localeCompare(a.baslangic));
+  return [...programlar].sort(
+    (a, b) =>
+      b.baslangic.localeCompare(a.baslangic) ||
+      b.bitis.localeCompare(a.bitis) ||
+      b.id - a.id,
+  );
 }
 
 /**
