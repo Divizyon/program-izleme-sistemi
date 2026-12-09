@@ -22,7 +22,12 @@ Seçili ekip ve tarih aralığında gösterilecek veri yoksa ekran tablo yerine 
 - **Tablo ve erişim kaydı:** Mesaj varken tablo gösterilmez; görünmeyen satırlar için erişim kaydı yazılmaz.
 - **'Filtreleri Sıfırla':** Buton filtre çubuğunda kalır. 2. mesajda filtre varsayılanda olsa bile görünür; diğer durumlarda T-38.1 kuralı geçerlidir (yalnızca bir filtre varsayılandan farklıysa).
 - **Payda 0:** Kayıt varken bile bir katılımcının bütün günleri Kayıt eksik olabilir. Oran `oranHesapla` ile hesaplanır; payda 0 ise `null` döner ve ekranda **—** yazar. Hiçbir hücrede `NaN` çıkmaz.
-- Veri okunamadıysa (izin yok, görünüm yok ya da okuma hatası) bu kural uygulanmaz; ekran "Katılım verisi okunamadı." der. Görünüm okunup boş dönerse (ör. dev'de etkinlik yok) yukarıdaki mesajlar çıkar; iki durum ayrı görünür.
+- **Veri okuma durumları (katılımcı listesi, `ListeVerisi`):** her biri ayrı görünür.
+  - Program yok: hata değil boş durum; 1. mesaj çıkar.
+  - Günlük görünümü yok: katılımcılar oranları **—** ile listelenir (ekip özetiyle aynı); "kayıt yok" mesajı çıkmaz.
+  - Katılım okuma izni yok: "Katılım verisini görme izniniz yok."
+  - Okuma hatası: "Katılım verisi okunamadı."; hata sunucu log'una yalnızca aşama, kod ve mesajla yazılır.
+  - Görünüm okunup boş dönerse (ör. dev'de etkinlik yok) yukarıdaki boş sonuç mesajları çıkar.
 
 ## Tamamlanma koşulları
 

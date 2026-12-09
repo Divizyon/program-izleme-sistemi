@@ -29,8 +29,8 @@ import {
 import {
   ekipSecenekleri,
   katilimciListesi,
-  type ListeGirdisi,
   type ListeSatiri,
+  type ListeVerisi,
 } from "./liste";
 
 // Katılımcı devam listesi kişiye ait veri gösterir. Tek rol Direktörlük
@@ -47,8 +47,11 @@ export function katilimciListesiErisimi(oturum: Oturum): ErisimDurumu {
 export type ListeErisimSonucu =
   | {
       durum: 200;
-      /** Veri okunamadıysa (izin yok, görünüm yok ya da okuma hatası) false. */
-      veriVar: boolean;
+      /**
+       * Veri okumasının sonucu (ListeVerisi): tamam, gorunum_yok (oranlar
+       * "—"), program_yok (boş durum), yetkisiz (erişim mesajı) ya da hata.
+       */
+      veriDurumu: ListeVerisi["durum"];
       /** Ekip seçicisindeki ekipler (aktif katılımcısı olan ekipler). */
       secenekler: string[];
       /** Adresten okunan ortak filtre; filtre.ekipler boşsa Tümü. */
@@ -71,7 +74,7 @@ export interface ListeErisimGirdisi {
   oturum: Oturum;
   /** Sayfa adresinin parametreleri (?ekip=A&ekip=B, ortak filtre). */
   parametreler: AdresParametreleri;
-  veriOku: () => Promise<ListeGirdisi | null>;
+  veriOku: () => Promise<ListeVerisi>;
   depo: TopluErisimKaydiDeposu;
   simdi?: () => Date;
 }
@@ -96,7 +99,8 @@ export async function katilimciListesineEris({
   if (erisim === 401 || oturum === null) return { durum: 401 };
   if (erisim !== 200) return { durum: 403 };
 
-  const veri = await veriOku();
+  const okuma = await veriOku();
+  const veri = "girdi" in okuma ? okuma.girdi : null;
   const secenekler = veri ? ekipSecenekleri(veri.katilimcilar) : [];
   const sinir = veri ? programSiniri(veri.programGunleri) : null;
   // Program dışına taşan aralık Tüm Program'a düşer (T-36.1); oranlar yalnızca
@@ -115,17 +119,24 @@ export async function katilimciListesineEris({
     ? katilimciListesi({ ...veri, etkinlikler }, filtre.ekipler)
     : [];
   // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
-  // satırlar için erişim kaydı da yazılmaz.
-  const bosSonuc = veri
-    ? bosSonucDurumu({
-        programGunleri,
-        kayitVar: etkinlikKaydiVarMi({
-          etkinlikler,
-          kayitlar: veri.kayitlar,
-          katilimciIdleri: hesaplanan.map((s) => s.id),
-        }),
-      })
-    : null;
+  // satırlar için erişim kaydı da yazılmaz. Program yoksa bu bir hata değil,
+  // boş durumdur. Görünüm yokken kayıt da olamaz: katılımcılar oranları "—"
+  // ile listelenir (ekip özetiyle aynı), "kayıt yok" mesajı çıkmaz.
+  const bosSonuc: BosSonuc | null =
+    okuma.durum === "program_yok"
+      ? "program_gunu_yok"
+      : veri
+        ? bosSonucDurumu({
+            programGunleri,
+            kayitVar:
+              okuma.durum === "gorunum_yok" ||
+              etkinlikKaydiVarMi({
+                etkinlikler,
+                kayitlar: veri.kayitlar,
+                katilimciIdleri: hesaplanan.map((s) => s.id),
+              }),
+          })
+        : null;
   const satirlar = bosSonuc === null ? hesaplanan : [];
 
   if (satirlar.length > 0) {
@@ -146,7 +157,7 @@ export async function katilimciListesineEris({
 
   return {
     durum: 200,
-    veriVar: veri !== null,
+    veriDurumu: okuma.durum,
     secenekler,
     filtre,
     sinir,

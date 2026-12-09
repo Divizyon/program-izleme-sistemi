@@ -48,7 +48,7 @@ export async function KatilimciListesiEkrani({
     );
   }
 
-  const { veriVar, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
+  const { veriDurumu, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
     sonuc;
   // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
   // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
@@ -109,9 +109,20 @@ export async function KatilimciListesiEkrani({
           />
         </form>
 
-        {!veriVar ? (
-          <p className="text-body-md text-muted-foreground">
-            Katılım verisi okunamadı.
+        {veriDurumu === "gorunum_yok" && (
+          <p className="text-body-sm text-muted-foreground">
+            Dijital Günlük katılım görünümü henüz yok; oranlar &quot;—&quot;
+            görünüyor.
+          </p>
+        )}
+
+        {veriDurumu === "hata" ? (
+          <p role="alert" className="text-body-md text-destructive">
+            Katılım verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+          </p>
+        ) : veriDurumu === "yetkisiz" ? (
+          <p role="alert" className="text-body-md text-destructive">
+            Katılım verisini görme izniniz yok.
           </p>
         ) : bosSonuc !== null ? (
           <p role="status" className="text-body-md text-muted-foreground">

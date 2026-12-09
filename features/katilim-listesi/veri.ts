@@ -1,11 +1,12 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import { okumaHatasiniKaydet } from "@/lib/gunluk-katilim";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { listeGirdisiniKur, UYE_ROLU } from "./donusum";
-import type { ListeGirdisi } from "./liste";
+import { listeGirdisiniKur, UYE_ROLU, type GunlukKatilimi } from "./donusum";
+import type { ListeVerisi } from "./liste";
 
 // Katılımcı devam listesinin verisi (T-21.1).
 //
@@ -19,15 +20,25 @@ import type { ListeGirdisi } from "./liste";
 // Katılım Program İzleme'de tutulmaz (PO, 6 Aralık): Dijital Günlük'ün
 // gunluk.pizle_gunluk_katilim_v1 görünümünden, tek giriş noktası
 // gunlukKatiliminiOku() ile okunur (T-1.1, K4: izin kontrolü, service_role,
-// doğrulama, eşleştirme, aktarım log'u orada). Görünüm dev'de yokken
-// (divizyon-veri#135), izin yoksa ya da okuma başarısızsa veri yok sayılır
-// (null); ekran bunu söyler ve erişim kaydı yazılmaz.
+// doğrulama, eşleştirme, aktarım log'u orada).
+//
+// Sonuç durumları ekranda ayrı görünür (ListeVerisi, liste.ts): görünüm yoksa
+// katılımcılar oranları "—" ile listelenir (ekip özetiyle aynı), izin yoksa
+// erişim mesajı, okuma hatasında "okunamadı", program yoksa boş durum mesajı.
+// Okuma hataları sunucu log'una yazılır; anahtar ya da kişisel veri yazılmaz.
 
 /** Bir istekte sorulan kimlik sayısı. */
 const PARCA = 100;
 
-/** Veri okunamazsa null. */
-export async function listeVerisiniOku(): Promise<ListeGirdisi | null> {
+/** Görünüm yokken kullanılan boş katılım: oranlar "—" görünür. */
+const BOS_KATILIM: GunlukKatilimi = { etkinlikler: [], kayitlar: [] };
+
+function hata(asama: string, sebep: unknown): ListeVerisi {
+  okumaHatasiniKaydet(`katilimci-listesi/${asama}`, sebep);
+  return { durum: "hata" };
+}
+
+export async function listeVerisiniOku(): Promise<ListeVerisi> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
 
@@ -48,11 +59,25 @@ export async function listeVerisiniOku(): Promise<ListeGirdisi | null> {
     sprintler.error ||
     olaylar.error ||
     squadlar.error ||
-    uyelikler.error ||
-    katilim.durum !== "tamam"
+    uyelikler.error
   ) {
-    return null;
+    return hata(
+      "ortak",
+      programlar.error ??
+        sprintler.error ??
+        olaylar.error ??
+        squadlar.error ??
+        uyelikler.error,
+    );
   }
+
+  // Günlük okumasının hatası gunlukKatiliminiOku içinde log'a yazıldı.
+  if (katilim.durum === "hata") return { durum: "hata" };
+  if (katilim.durum === "yetkisiz") return { durum: "yetkisiz" };
+  const gunluk: GunlukKatilimi =
+    katilim.durum === "tamam"
+      ? { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar }
+      : BOS_KATILIM;
 
   // Kimlikler parça parça sorulur; URL kısa kalsın.
   const kimlikler = [...new Set(uyelikler.data.map((u) => u.user_id))];
@@ -67,11 +92,11 @@ export async function listeVerisiniOku(): Promise<ListeGirdisi | null> {
       .from("users")
       .select("id, name, surname, is_active")
       .in("id", kimlikler.slice(i, i + PARCA));
-    if (error) return null;
+    if (error) return hata("kullanicilar", error);
     kullanicilar.push(...data);
   }
 
-  return listeGirdisiniKur(
+  const girdi = listeGirdisiniKur(
     {
       programlar: programlar.data,
       sprintler: sprintler.data,
@@ -80,7 +105,12 @@ export async function listeVerisiniOku(): Promise<ListeGirdisi | null> {
       uyelikler: uyelikler.data,
       kullanicilar,
     },
-    { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar },
+    gunluk,
     bugun,
   );
+  if (girdi === null) return { durum: "program_yok" };
+  return {
+    durum: katilim.durum === "tamam" ? "tamam" : "gorunum_yok",
+    girdi,
+  };
 }

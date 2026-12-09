@@ -46,6 +46,19 @@ export interface ListeGirdisi {
   sprintler: readonly SprintAraligi[];
 }
 
+/**
+ * Listenin veri okuma sonucu. Durumlar ekranda ayrı görünür:
+ *   - tamam: Ortak Veri ve Günlük katılımı okundu.
+ *   - gorunum_yok: Günlük görünümü yok; katılımcılar listelenir, oranlar "—"
+ *     (ekip özetiyle aynı).
+ *   - program_yok: bugünkü program yok; boş durum mesajı (hata değil).
+ *   - yetkisiz: katılım okuma izni yok; erişim mesajı.
+ *   - hata: okuma hatası; "okunamadı" (hata sunucu log'una yazılır).
+ */
+export type ListeVerisi =
+  | { durum: "tamam" | "gorunum_yok"; girdi: ListeGirdisi }
+  | { durum: "program_yok" | "yetkisiz" | "hata" };
+
 export interface ListeSatiri {
   id: string;
   ad: string;
