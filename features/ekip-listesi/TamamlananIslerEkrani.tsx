@@ -18,6 +18,7 @@ import {
   sprintSecimiOku,
 } from "./liste";
 import { ListeGecisi } from "./ListeGecisi";
+import { listeSayilari } from "./sayilar";
 import { tamamlananIsler } from "./tamamlanan";
 import { TamamlananIslerTablosu } from "./TamamlananIslerTablosu";
 import { ekipListesiVerisiniOku } from "./veri";
@@ -70,6 +71,10 @@ export async function TamamlananIslerEkrani({
     veri && secili && ekipDegeri
       ? tamamlananIsler(veri, secili.id, ekipDegeri, sprintSecimi)
       : null;
+  const sayilar =
+    veri && secili && ekipDegeri
+      ? listeSayilari(veri, secili.id, ekipDegeri, sprintSecimi)
+      : null;
   const sprintSorgusu =
     sprintSecimi.tur === "sprint"
       ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}`
@@ -104,6 +109,7 @@ export async function TamamlananIslerEkrani({
         programId={secili?.id ?? null}
         ekip={ekipDegeri}
         sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
+        sayilar={sayilar}
       />
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">

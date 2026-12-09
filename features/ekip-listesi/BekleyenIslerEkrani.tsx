@@ -18,6 +18,7 @@ import {
   sprintSecimiOku,
 } from "./liste";
 import { ListeGecisi } from "./ListeGecisi";
+import { listeSayilari } from "./sayilar";
 import { ekipListesiVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
@@ -66,6 +67,10 @@ export async function BekleyenIslerEkrani({
     veri && secili && typeof ekip === "string"
       ? bekleyenIsler(veri, secili.id, ekip, sprintSecimi)
       : null;
+  const sayilar =
+    veri && secili && typeof ekip === "string"
+      ? listeSayilari(veri, secili.id, ekip, sprintSecimi)
+      : null;
   const sprintSorgusu =
     sprintSecimi.tur === "sprint"
       ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}`
@@ -100,6 +105,7 @@ export async function BekleyenIslerEkrani({
         programId={secili?.id ?? null}
         ekip={typeof ekip === "string" ? ekip : undefined}
         sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
+        sayilar={sayilar}
       />
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
