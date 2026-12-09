@@ -39,12 +39,12 @@ export async function PanelAnaSayfasi() {
     );
   }
 
-  // Üst çubuktaki menünün aynısı, ekranların açıklamasıyla (T-0.7).
+  // Kenar menüdeki ekranların aynısı, ekranların açıklamasıyla (T-0.7).
   const gruplar = panelMenusu(oturum.rol);
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Program İzleme Sistemi</h1>
+        <h1 className="font-heading text-heading-lg">Program İzleme Sistemi</h1>
         <p className="text-body-md text-muted-foreground">
           Direktörlük olarak giriş yaptınız.
         </p>
@@ -53,7 +53,7 @@ export async function PanelAnaSayfasi() {
         {gruplar.map((grup) => (
           <div
             key={grup.baslik}
-            className="flex flex-col gap-3 rounded-md border border-border bg-card p-6"
+            className="flex flex-col gap-3 rounded-md border border-border border-t-2 border-t-primary bg-card p-6"
           >
             <h2 className="text-heading-sm">{grup.baslik}</h2>
             <ul className="flex flex-col gap-2">
@@ -61,7 +61,7 @@ export async function PanelAnaSayfasi() {
                 <li key={oge.ekran} className="flex flex-col">
                   <Link
                     href={oge.adres}
-                    className="text-body-md text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="text-body-md font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     {oge.ad}
                   </Link>

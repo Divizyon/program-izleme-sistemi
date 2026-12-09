@@ -6,49 +6,50 @@
 /*
  * Tasarım token'ları — açıklamaları ve kaynakları için bkz. DESIGN.md
  *
- * ⚠️ GEÇİCİ DEĞERLER: Tasarım dosyası ve programın ortak teması netleşene
- * kadar NVIDIA Elements renkleri ile Newsreader/Inter yazı tipleri yer tutucu
- * olarak kullanılmaktadır. Token adları kalıcıdır; yalnızca değerler değişecektir.
+ * Değerler PO kararıdır (Sıla Aktaş, 9 Aralık 2026 02:37): tasarım stili
+ * Atlassian Design System, yazı tipleri Montserrat (başlık) + Open Sans
+ * (gövde), renkler "Divizyon (Gece)" paleti. Varsayılan tema karanlıktır.
  *
  * Bileşenlerde ham renk kodu ya da piksel değeri yazılmaz, token kullanılır.
  * Bu dosya ve DESIGN.md aynı PR'da birlikte güncellenir.
  */
 
 @theme {
-  /* ---------- Renkler (aydınlık tema) ---------- */
+  /* ---------- Renkler (aydınlık tema; Gece paletinden türetildi) ---------- */
 
   /* Marka */
-  --color-primary: #0071df;
-  --color-primary-hover: #0060bd;
+  --color-primary: #9a5b00;
+  --color-primary-hover: #7d4a00;
   --color-primary-foreground: #ffffff;
 
   /* Zemin ve metin */
-  --color-background: #ebeff2;
-  --color-foreground: #141619;
+  --color-background: #f6f4ef;
+  --color-sidebar: #efece4;
+  --color-foreground: #1a1a18;
   --color-card: #ffffff;
-  --color-muted: #f3f5f7;
-  --color-muted-foreground: #696c6f;
+  --color-muted: #f0ede6;
+  --color-muted-foreground: #5f5d57;
 
   /* Çizgi */
-  --color-border: #dbdee2;
-  --color-ring: #0071df;
+  --color-border: #dcd8cd;
+  --color-ring: #9a5b00;
 
   /* Durum renkleri */
-  --color-success: #237033;
-  --color-success-subtle: #dff1e0;
-  --color-warning: #7a5f00;
-  --color-warning-subtle: #fff9d3;
-  --color-destructive: #b82a40;
-  --color-destructive-subtle: #fce0e0;
-  --color-info: #0060bd;
-  --color-info-subtle: #e0f1ff;
+  --color-success: #1f7a45;
+  --color-success-subtle: #def3e6;
+  --color-warning: #8a5a00;
+  --color-warning-subtle: #fdf0d5;
+  --color-destructive: #b3261e;
+  --color-destructive-subtle: #fde2e0;
+  --color-info: #1d5fb4;
+  --color-info-subtle: #e1ecfb;
 
   /* ---------- Yazı boyutu ölçeği ---------- */
   --text-display: 1.75rem; /* 28px — özet kartı sayısı */
   --text-display--line-height: 2.125rem;
   --text-display--font-weight: 600;
 
-  --text-heading-lg: 1.75rem; /* 28px — sayfa başlığı (font-serif ile) */
+  --text-heading-lg: 1.75rem; /* 28px — sayfa başlığı (font-heading ile) */
   --text-heading-lg--line-height: 2.125rem;
   --text-heading-lg--font-weight: 500;
 
@@ -73,9 +74,9 @@
   --text-label--font-weight: 500;
 
   /* ---------- Köşe yarıçapı ---------- */
-  --radius-sm: 0.375rem; /* 6px — buton, input */
+  --radius-sm: 0.25rem; /* 4px — buton, input */
   --radius-md: 0.5rem; /* 8px — kutu, panel */
-  --radius-lg: 0.875rem; /* 14px — modal */
+  --radius-lg: 0.75rem; /* 12px — modal */
   --radius-full: 9999px; /* badge, avatar */
 
   /* ---------- Gölge ---------- */
@@ -89,8 +90,8 @@
 
 /* Yazı tipleri: next/font'un tanımladığı değişkenlere bağlanır (layout.tsx) */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-roboto-mono), ui-monospace, Menlo, monospace;
 }
 
@@ -101,27 +102,28 @@
 
 /* ---------- Karanlık tema: aynı token adları, farklı değerler ---------- */
 .dark {
-  --color-primary: #3d95f0;
-  --color-primary-hover: #5aa7f3;
-  --color-primary-foreground: #0f1114;
+  --color-primary: #fab758;
+  --color-primary-hover: #fcc974;
+  --color-primary-foreground: #1a1205;
 
-  --color-background: #0f1114;
-  --color-foreground: #eceff2;
-  --color-card: #1a1d21;
-  --color-muted: #24282d;
-  --color-muted-foreground: #9ba0a6;
+  --color-background: #0e0e0e;
+  --color-sidebar: #121212;
+  --color-foreground: #f4f4f2;
+  --color-card: #171717;
+  --color-muted: #1f1f1f;
+  --color-muted-foreground: #c9c7c2;
 
-  --color-border: #2e3238;
-  --color-ring: #3d95f0;
+  --color-border: #3d3d3d;
+  --color-ring: #fab758;
 
-  --color-success: #5fbf6e;
-  --color-success-subtle: #16301b;
-  --color-warning: #e3be00;
-  --color-warning-subtle: #332b05;
-  --color-destructive: #f0707f;
-  --color-destructive-subtle: #3d1820;
-  --color-info: #6ab0f5;
-  --color-info-subtle: #12263d;
+  --color-success: #5fd38d;
+  --color-success-subtle: #12291c;
+  --color-warning: #f4b65c;
+  --color-warning-subtle: #33270f;
+  --color-destructive: #ff6b6b;
+  --color-destructive-subtle: #3a1a1a;
+  --color-info: #7cb7ff;
+  --color-info-subtle: #14233a;
 
   --shadow-md-color: rgb(0 0 0 / 0.5);
 }
@@ -132,5 +134,12 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+  }
+
+  /* Atlassian stili: başlıklar Montserrat */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 }

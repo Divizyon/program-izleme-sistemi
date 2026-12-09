@@ -105,7 +105,7 @@ export async function EkipListesiEkrani({
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Ekipler</h1>
+        <h1 className="font-heading text-heading-lg">Ekipler</h1>
         <p className="text-body-md text-muted-foreground">
           Seçilen programdaki ekipler, programın aktif sprinti, ekiplerin durumu
           ve aktif sprintteki iş sayıları.

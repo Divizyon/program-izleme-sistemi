@@ -26,7 +26,7 @@ export function PlanKarsilamaKarti({
 
       {sonuc.durum === "var" ? (
         <>
-          <p className="font-serif text-display tabular-nums text-foreground">
+          <p className="font-heading text-display tabular-nums text-foreground">
             {sonuc.metin}
           </p>
           <div

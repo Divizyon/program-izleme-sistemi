@@ -77,7 +77,7 @@ export async function BaslangicPlaniEkrani({
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Başlangıç planı</h1>
+        <h1 className="font-heading text-heading-lg">Başlangıç planı</h1>
         <p className="text-body-md text-muted-foreground">
           Sprint başında teslimi planlanan epic kartları, seçilen haftada ve
           bugüne kadar beklenen teslimler ve kartların teslim durumu.
@@ -306,7 +306,7 @@ function Bolum({
   return (
     <Kutu>
       <h2 className="text-heading-sm">{baslik}</h2>
-      <p className="font-serif text-display tabular-nums">{bolum.sayi}</p>
+      <p className="font-heading text-display tabular-nums">{bolum.sayi}</p>
       {bolum.bosMetni ? (
         <p className="text-body-md text-muted-foreground">{bolum.bosMetni}</p>
       ) : (

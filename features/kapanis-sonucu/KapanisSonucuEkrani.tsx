@@ -68,7 +68,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-heading-lg">Sprint sonucu</h1>
+        <h1 className="font-heading text-heading-lg">Sprint sonucu</h1>
         <p className="text-body-md text-muted-foreground">
           Kapanmış sprintte plandan teslim edilen, teslim edilmeyen ve sonradan
           eklenip teslim edilen kartlar; kapanış anındaki kayıtla.
@@ -197,7 +197,7 @@ function Bolum({
   return (
     <Kutu>
       <h2 className="text-heading-sm">{bolum.ad}</h2>
-      <p className="font-serif text-display tabular-nums">{bolum.sayi}</p>
+      <p className="font-heading text-display tabular-nums">{bolum.sayi}</p>
       {bolum.epicler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">Kart yok.</p>
       ) : (

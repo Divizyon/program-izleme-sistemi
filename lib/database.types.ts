@@ -639,6 +639,7 @@ export type Database = {
           source: string;
           source_record_id: string;
           source_updated_at: string;
+          sprint_id: number | null;
           sprint_list_conflict: boolean;
           sprint_list_id: string | null;
           start_at: string | null;
@@ -669,6 +670,7 @@ export type Database = {
           source?: string;
           source_record_id: string;
           source_updated_at: string;
+          sprint_id?: number | null;
           sprint_list_conflict?: boolean;
           sprint_list_id?: string | null;
           start_at?: string | null;
@@ -698,6 +700,7 @@ export type Database = {
           source?: string;
           source_record_id?: string;
           source_updated_at?: string;
+          sprint_id?: number | null;
           sprint_list_conflict?: boolean;
           sprint_list_id?: string | null;
           start_at?: string | null;
@@ -908,6 +911,23 @@ export type Database = {
           p_summary?: string;
         };
         Returns: undefined;
+      };
+      rematch_unmatched_lists: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          r_error: string;
+          r_kind: string;
+          r_list_id: string;
+          r_matched: boolean;
+        }[];
+      };
+      resolve_task_sprint_id: {
+        Args: {
+          p_due_date: string;
+          p_sprint_list_conflict: boolean;
+          p_sprint_list_id: string;
+        };
+        Returns: number;
       };
       set_sprint_list_dates: {
         Args: { p_end: string; p_list_id: string; p_start: string };
