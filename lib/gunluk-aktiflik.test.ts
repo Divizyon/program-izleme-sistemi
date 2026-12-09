@@ -243,6 +243,8 @@ function bagimliliklar(
     programGunleri: vi.fn(async () => TAKVIM),
     ortakKatilimcilar: vi.fn(async () => new Set([ALI, AYSE])),
     eslesmeyenleriYaz: vi.fn(async () => {}),
+    acikEslesmeyenler: vi.fn(async (): Promise<readonly string[]> => []),
+    eslesenleriIsaretle: vi.fn(async () => {}),
     logYaz: vi.fn(async () => {}),
     simdi: () => SIMDI,
     ...ek,
@@ -287,6 +289,23 @@ describe("gunlukAktifliginiOku", () => {
         baslangic: SIMDI,
       }),
     );
+  });
+
+  it("sonradan ortak listede bulunan kişinin açık eşleşmeyen kaydını kapatır", async () => {
+    const b = bagimliliklar({
+      // AYSE önceki okumada eşleşmemişti; YABANCI hâlâ listede yok.
+      acikEslesmeyenler: vi.fn(async () => [AYSE, YABANCI]),
+    });
+    await gunlukAktifliginiOku(b);
+    expect(b.eslesenleriIsaretle).toHaveBeenCalledWith([AYSE]);
+  });
+
+  it("kapanacak eşleşmeyen kayıt yoksa işaretleme çağrılmaz", async () => {
+    const b = bagimliliklar({
+      acikEslesmeyenler: vi.fn(async () => [YABANCI]),
+    });
+    await gunlukAktifliginiOku(b);
+    expect(b.eslesenleriIsaretle).not.toHaveBeenCalled();
   });
 
   it("hatalı satırlar log'da reddedilen olarak sayılır, diğerleri okunur", async () => {

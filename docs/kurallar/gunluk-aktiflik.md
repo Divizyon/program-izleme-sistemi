@@ -17,7 +17,7 @@ Bir satır = bir günlük kaydı. Üç alan: `user_id` (ortak katılımcı kimli
 1. **İzin:** kullanıcının oturumuyla `getUser()` ve `ortak.has_permission('izleme', 'attendance', 'read')`. İzin yoksa görünüme gidilmez (`yetkisiz`).
 2. **Okuma:** görünüm `service_role` ile, 1000'erlik sayfalarla okunur. Görünüm dev'de yoksa `gorunum_yok` döner, ekran kırılmaz.
 3. **Doğrulama:** her satır T-1.2'nin kurallarıyla kontrol edilir (aşağıda).
-4. **Hesap:** aktiflik hesaplanır; ortak listede olmayan kişiler `izleme.record_unmatched` ile yazılır.
+4. **Hesap:** aktiflik hesaplanır; ortak listede olmayan kişiler `izleme.record_unmatched` ile yazılır. Daha önce eşleşmeyen yazılıp artık ortak listede bulunan kişinin açık kaydı `izleme.mark_unmatched_matched` ile kapatılır (T-17.1); kayıt eşleşmeyenler listesinden çıkar.
 5. **Süzme:** kişi düzeyi veri rol matrisine göre sunucuda süzülür.
 6. **Log:** her okuma `izleme.import_log`'a bir satır yazar (`source = gunluk`, `mode = screen`).
 

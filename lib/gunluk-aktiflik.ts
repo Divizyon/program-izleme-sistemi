@@ -235,6 +235,10 @@ export interface AktiflikOkumaBagimliliklari {
   /** Verilen kimliklerden ortak.users'ta olanlar. */
   ortakKatilimcilar(kimlikler: readonly string[]): Promise<ReadonlySet<string>>;
   eslesmeyenleriYaz(kayitlar: readonly EslesmeyenKatilimci[]): Promise<void>;
+  /** Günlük'ün açık (status = unmatched, field = participant) kayıt kimlikleri. */
+  acikEslesmeyenler(): Promise<readonly string[]>;
+  /** Kişisi artık bulunan kayıtları izleme.mark_unmatched_matched ile kapatır. */
+  eslesenleriIsaretle(kimlikler: readonly string[]): Promise<void>;
   logYaz(log: KatilimAktarimLogu): Promise<void>;
   /** Saat; testte sabitlenir. */
   simdi?: () => Date;
@@ -269,7 +273,8 @@ function tekilKimlikler(kayitlar: readonly AktiflikKaydi[]): string[] {
  *   3. Satırlar doğrulanır, program takvimiyle karşılaştırılır; hatalılar
  *      hata raporuna girer.
  *   4. Aktiflik hesaplanır; ortak listede olmayan kişiler unmatched_records'a
- *      yazılır.
+ *      yazılır. Daha önce eşleşmeyen yazılıp artık ortak listede bulunan
+ *      kişilerin kayıtları matched olarak işaretlenir (T-17.1).
  *   5. Kişi düzeyi veri rol matrisine göre sunucuda süzülür.
  *   6. Okuma import_log'a yazılır (source gunluk, mode screen).
  * Bir adım hata verirse "hata" döner; önceki veriyi tutmak çağıranın işi.
@@ -305,6 +310,12 @@ export async function gunlukAktifliginiOku(
     const hesap = aktifligiHesapla(kayitlar, ortak);
     if (hesap.eslesmeyenler.length > 0) {
       await b.eslesmeyenleriYaz(hesap.eslesmeyenler);
+    }
+    if (ortak.size > 0) {
+      const kapanacak = (await b.acikEslesmeyenler()).filter((k) =>
+        ortak.has(k),
+      );
+      if (kapanacak.length > 0) await b.eslesenleriIsaretle(kapanacak);
     }
 
     const reddedilen = new Set(hatalar.map((h) => h.sira)).size;

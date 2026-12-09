@@ -10,7 +10,7 @@ import {
   type AktiflikOkumaBagimliliklari,
   type AktiflikOkumaSonucu,
 } from "@/lib/gunluk-aktiflik";
-import { GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
+import { GUNLUK_KAYNAGI, GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { gunlukKatilimBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
@@ -27,9 +27,14 @@ import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 //   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
 // - Görünüm, eşleşmeyen kayıt ve aktarım log'u service_role ile.
 // - Program takvimi (ortak.events) kullanıcının oturumuyla (RLS) okunur.
+// - Sonradan ortak listede bulunan kişinin açık eşleşmeyen kaydı
+//   mark_unmatched_matched ile kapatılır (T-17.1).
 // - Eşleşmeyen kayıt, ortak katılımcı ve log işleri katılım okumasıyla aynıdır
 //   (aynı kaynak: gunluk, mode: screen); gunluk-katilim-deposu'ndan alınır.
 // - Kişi düzeyi veri (kisiler) rol matrisine göre sunucuda süzülür.
+
+/** Eşleşmeyen kaydın alanı; record_unmatched ile aynı (unmatched_records.field). */
+const ESLESMEYEN_ALANI = "participant";
 
 /** Görünüm ya da şema henüz yoksa PostgREST'in döndüğü kodlar. */
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
@@ -43,6 +48,32 @@ export const gunlukAktiflikBagimliliklari: AktiflikOkumaBagimliliklari = {
   ortakKatilimcilar: gunlukKatilimBagimliliklari.ortakKatilimcilar,
   eslesmeyenleriYaz: gunlukKatilimBagimliliklari.eslesmeyenleriYaz,
   logYaz: gunlukKatilimBagimliliklari.logYaz,
+
+  async acikEslesmeyenler() {
+    const { data, error } = await servisIstemcisi()
+      .schema("izleme")
+      .from("unmatched_records")
+      .select("source_record_id")
+      .eq("source", GUNLUK_KAYNAGI)
+      .eq("field", ESLESMEYEN_ALANI)
+      .eq("status", "unmatched");
+    if (error)
+      throw new Error(`Eşleşmeyen kayıtlar okunamadı: ${error.message}`);
+    return data.map((k) => k.source_record_id);
+  },
+
+  async eslesenleriIsaretle(kimlikler) {
+    const izleme = servisIstemcisi().schema("izleme");
+    for (const kimlik of kimlikler) {
+      const { error } = await izleme.rpc("mark_unmatched_matched", {
+        p_source: GUNLUK_KAYNAGI,
+        p_source_record_id: kimlik,
+        p_field: ESLESMEYEN_ALANI,
+      });
+      if (error)
+        throw new Error(`Eşleşen kayıt işaretlenemedi: ${error.message}`);
+    }
+  },
 
   async izinVar() {
     const oturum = await oturumuOku();
