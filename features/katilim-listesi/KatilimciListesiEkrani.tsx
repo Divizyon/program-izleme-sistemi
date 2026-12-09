@@ -73,7 +73,9 @@ export async function KatilimciListesiEkrani({
         <p className="text-body-md text-muted-foreground">
           Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve
           devamsız olduğu etkinlikler ile devam oranı. Her katılımcı için
-          programa başladığı tarihten sonraki etkinlikler sayılır.
+          programa başladığı tarihten sonraki etkinlikler sayılır. Haftalık
+          değişim, son biten haftanın oranının bir önceki haftaya göre farkıdır
+          (puan).
         </p>
       </header>
 
@@ -150,6 +152,9 @@ export async function KatilimciListesiEkrani({
                 <th scope="col" className="px-3 py-2 text-right">
                   Devam Oranı (%)
                 </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Haftalık Değişim
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -169,6 +174,24 @@ export async function KatilimciListesiEkrani({
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {s.oranMetni}
+                  </td>
+                  <td
+                    className={
+                      s.degisim === null
+                        ? "px-3 py-2 text-right text-muted-foreground"
+                        : s.degisim.yon === "artis"
+                          ? "px-3 py-2 text-right text-success"
+                          : s.degisim.yon === "dusus"
+                            ? "px-3 py-2 text-right text-destructive"
+                            : "px-3 py-2 text-right"
+                    }
+                  >
+                    {s.degisimIkonu && (
+                      <span aria-hidden="true" className="mr-1">
+                        {s.degisimIkonu}
+                      </span>
+                    )}
+                    <span className="tabular-nums">{s.degisimMetni}</span>
                   </td>
                 </tr>
               ))}

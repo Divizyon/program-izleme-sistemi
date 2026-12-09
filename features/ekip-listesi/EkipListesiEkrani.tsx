@@ -13,7 +13,7 @@ import {
   GerideGostergesi,
 } from "./EkipDurumu";
 import { ekipListesiErisimi } from "./erisim";
-import { gecikmisKartlarAdresi } from "./gecikmis";
+import { gecikmisKartlarAdresi, listeSorgusu } from "./gecikmis";
 import {
   ARA_PARAMETRESI,
   DURUM_PARAMETRESI,
@@ -316,7 +316,11 @@ export async function EkipListesiEkrani({
                             enUzunGecikmeGunu={s.enUzunGecikmeGunu}
                             gecikmisAdresi={
                               secili
-                                ? gecikmisKartlarAdresi(secili.id, s.anahtar)
+                                ? gecikmisKartlarAdresi(
+                                    secili.id,
+                                    s.anahtar,
+                                    listeSorgusu(parametreler),
+                                  )
                                 : undefined
                             }
                           />

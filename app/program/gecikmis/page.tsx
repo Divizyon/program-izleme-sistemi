@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Gecikmiş kartlar · Program İzleme Sistemi",
 };
 
-// Program ve ekip adresten (?program=&ekip=) okunduğu için sayfa isteğe göre
+// Program, ekip ve listeye dönüş seçimleri adresten (?program=&ekip=&geri=) okunduğu için sayfa isteğe göre
 // oluşur; Next.js 16 bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/program/gecikmis">) {
   return (
@@ -26,6 +26,6 @@ export default function Page(props: PageProps<"/program/gecikmis">) {
 async function Liste({
   searchParams,
 }: Pick<PageProps<"/program/gecikmis">, "searchParams">) {
-  const { program, ekip } = await searchParams;
-  return <GecikmisKartlarEkrani program={program} ekip={ekip} />;
+  const { program, ekip, geri } = await searchParams;
+  return <GecikmisKartlarEkrani program={program} ekip={ekip} geri={geri} />;
 }
