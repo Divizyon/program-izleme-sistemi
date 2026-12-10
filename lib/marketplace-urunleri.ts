@@ -12,7 +12,8 @@ import {
 // Marketplace'ten ürün okuma (T-4.3) ve sprint/ekip eşleştirme (T-4.4).
 // Ürünler Program İzleme'ye kopyalanmaz (K4): ekran açılınca ve "Yenile"de
 // marketplace.pizle_marketplace_v1 okunur.
-// Sözleşme: divizyon-veri 20261211043200_marketplace_izleme_gorunumu.sql (dv#156).
+// Sözleşme: divizyon-veri 20261211043200_marketplace_izleme_gorunumu.sql (dv#156);
+// product_path ve is_past_period 20261211055900_marketplace_past_period.sql (dv#180).
 // Eşleştirme kuralı: docs/kurallar/marketplace-eslestirme.md.
 //
 // Bu dosya saf mantıktır: satır doğrulama, durum eşlemesi, ortak katılımcı ve
@@ -97,7 +98,22 @@ const uyeKimlikleriSemasi = () =>
     }),
   );
 
-/** marketplace.pizle_marketplace_v1'in bir satırı (dv#156'daki 9 kolon). */
+/**
+ * Ürünün Marketplace'teki göreli yolu (/showcase/{slug}); slug yoksa null.
+ * "/" ile başlamayan yol E02.
+ */
+const urunYolu = () =>
+  secimli(z.string({ error: "E02" }).regex(/^\/\S*$/, { error: "E02" }));
+
+/**
+ * Geçmiş dönem ürünü (T-4.6). Hesabı Marketplace yapar (dv#180): Program
+ * Ekibi'nin 2024–2025 işareti ya da published_at < programın başlangıcı
+ * (bitişik iterasyon zinciri, lib/program-secimi.ts ile aynı kural). Burada
+ * yeniden hesaplanmaz.
+ */
+const gecmisDonemSemasi = () => zorunlu(z.boolean({ error: eksikYaDa("E02") }));
+
+/** marketplace.pizle_marketplace_v1'in bir satırı (dv#156 + dv#180, 11 kolon). */
 export const marketplaceUrunSatiriSemasi = z.object({
   product_id: zorunlu(kimlik()),
   name: zorunlu(zorunluMetin()),
@@ -108,6 +124,8 @@ export const marketplaceUrunSatiriSemasi = z.object({
   published_at: secimli(zorunluMetin()),
   status: zorunlu(izinliDeger(DURUM_KODLARI)),
   updated_at: zorunlu(zorunluMetin()),
+  product_path: urunYolu(),
+  is_past_period: gecmisDonemSemasi(),
 });
 
 export type MarketplaceUrunSatiri = z.infer<typeof marketplaceUrunSatiriSemasi>;
@@ -183,14 +201,59 @@ export interface MarketplaceUrunu {
   uyeler: readonly MarketplaceUrunUyesi[];
   /** Ortak katılımcı listesiyle eşleşmiş üye kimlikleri (kişi düzeyi veri). */
   uyeKimlikleri: readonly string[];
-  yayimTarihi: string | null;
+  /** İlk yayın tarihi (published_at; Yankı, 9 Aralık). */
+  ilkYayinTarihi: string | null;
   durum: UrunDurumu;
+  /** Marketplace'teki göreli yol (/showcase/{slug}); slug yoksa null. */
+  urunYolu: string | null;
+  /**
+   * Ürün sayfasının tam adresi: ortamın Marketplace adresi + urunYolu.
+   * Yol ya da adres yoksa null; ekran ürün adını bağlantısız gösterir.
+   */
+  baglanti: string | null;
+  /**
+   * Geçmiş dönem ürünü (is_past_period). true ise ürün listede
+   * GECMIS_DONEM_ETIKETI ile görünür, yayın sayılarına girmez.
+   */
+  gecmisDonem: boolean;
   guncellemeTarihi: string;
 }
 
 export interface EslestirmeListeleri {
   ortakKatilimcilar: ReadonlySet<string>;
   ortakSprintler: ReadonlySet<number>;
+  /** Ortamın Marketplace adresi (MARKETPLACE_SITE_URL); tanımlı değilse null. */
+  siteAdresi?: string | null;
+}
+
+/** Listede geçmiş dönem ürününün etiketi (T-4.6). */
+export const GECMIS_DONEM_ETIKETI = "Geçmiş dönem";
+
+/**
+ * Ürün sayfasının tam adresi. Yol ya da site adresi yoksa null (ürün adı
+ * bağlantısız gösterilir). Yol site adresinin köküne göre çözülür.
+ */
+export function urunBaglantisi(
+  yol: string | null,
+  siteAdresi: string | null | undefined,
+): string | null {
+  if (!yol || !siteAdresi) return null;
+  try {
+    return new URL(yol, siteAdresi).toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Yayın sayılarına giren ürünler: geçmiş dönem ürünleri çıkarılır
+ * (PO kararı, Sıla Ergezen, 10 Aralık 01:13). Liste ekranı bütün ürünleri
+ * gösterir; sayı, oran ve özetler bu fonksiyonun sonucundan hesaplanır.
+ */
+export function sayimaGirenUrunler<T extends { gecmisDonem: boolean }>(
+  urunler: readonly T[],
+): T[] {
+  return urunler.filter((u) => !u.gecmisDonem);
 }
 
 /**
@@ -210,7 +273,9 @@ export interface EslestirmeListeleri {
  *   · Bulunmazsa üye atılmaz (uyeler listesinde katilimciId: null, eslesti: false
  *     olarak korunur) ve kişi başına bir kez unmatched_records'a yazılır
  *     (alan: "participant").
- * - Sonuç yayım tarihi yeniden eskiye (boşlar sonda), ardından ad ve kimlik
+ * - Ürün yolu ortamın Marketplace adresiyle tam bağlantıya çevrilir
+ *   (urunBaglantisi); geçmiş dönem bilgisi görünümden olduğu gibi gelir (T-4.6).
+ * - Sonuç ilk yayın tarihi yeniden eskiye (boşlar sonda), ardından ad ve kimlik
  *   sırasıyla döner.
  */
 export function urunleriDonustur(
@@ -270,18 +335,21 @@ export function urunleriDonustur(
       sprintEslesme,
       uyeler,
       uyeKimlikleri: eslesenUyeler,
-      yayimTarihi: s.published_at ?? null,
+      ilkYayinTarihi: s.published_at ?? null,
       durum: s.status,
       guncellemeTarihi: s.updated_at,
+      urunYolu: s.product_path ?? null,
+      baglanti: urunBaglantisi(s.product_path ?? null, listeler.siteAdresi),
+      gecmisDonem: s.is_past_period,
     };
   });
 
   urunler.sort((a, b) => {
-    if (a.yayimTarihi && b.yayimTarihi && a.yayimTarihi !== b.yayimTarihi) {
-      return b.yayimTarihi.localeCompare(a.yayimTarihi);
-    }
-    if (a.yayimTarihi && !b.yayimTarihi) return -1;
-    if (!a.yayimTarihi && b.yayimTarihi) return 1;
+    const x = a.ilkYayinTarihi;
+    const y = b.ilkYayinTarihi;
+    if (x && y && x !== y) return y.localeCompare(x);
+    if (x && !y) return -1;
+    if (!x && y) return 1;
     return a.ad.localeCompare(b.ad, "tr-TR") || a.id.localeCompare(b.id);
   });
 
@@ -341,6 +409,8 @@ export interface MarketplaceOkumaBagimliliklari {
     kayitlar: readonly EslesmeyenMarketplaceKaydi[],
   ): Promise<void>;
   logYaz(log: MarketplaceAktarimLogu): Promise<void>;
+  /** Ortamın Marketplace adresi (MARKETPLACE_SITE_URL); yoksa null. */
+  siteAdresi?: () => string | null;
   /** Saat; testte sabitlenir. */
   simdi?: () => Date;
 }
@@ -414,6 +484,7 @@ export async function marketplaceUrunleriniOku(
     const { urunler: hamUrunler, eslesmeyenler } = urunleriDonustur(satirlar, {
       ortakKatilimcilar,
       ortakSprintler,
+      siteAdresi: b.siteAdresi?.() ?? null,
     });
     if (eslesmeyenler.length > 0) await b.eslesmeyenleriYaz(eslesmeyenler);
 

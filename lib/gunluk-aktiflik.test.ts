@@ -5,6 +5,7 @@ import {
   gunlukAktifliginiOku,
   kisiVerisiniSuz,
   OKUMA_HATASI_MESAJI,
+  programGunleriniSec,
   programTakvimiKontrolu,
   satirlariDogrula,
   type AktiflikOkumaBagimliliklari,
@@ -115,6 +116,73 @@ describe("satirlariDogrula", () => {
     );
     expect(kayitlar).toEqual([{ kullaniciId: ALI, gun: "2026-12-08" }]);
     expect(JSON.stringify(kayitlar)).not.toContain("gizli");
+  });
+});
+
+describe("programGunleriniSec", () => {
+  // Gerçek takvim: 19 Kasım–3 Aralık ve 4–18 Aralık (bitişik zincir).
+  // Seed iterasyonu gerçek iterasyonla aynı gün başlar, erken biter (#145);
+  // zincire bitişik değil.
+  const ITERASYONLAR = [
+    {
+      id: 1,
+      name: "İterasyon 1",
+      starts_on: "2026-11-19",
+      ends_on: "2026-12-03",
+    },
+    {
+      id: 2,
+      name: "İterasyon 2",
+      starts_on: "2026-12-04",
+      ends_on: "2026-12-18",
+    },
+    { id: 9, name: "Seed", starts_on: "2026-12-04", ends_on: "2026-12-10" },
+  ];
+  const BUGUN = "2026-12-09";
+
+  it("seed iterasyonundaki gün program günü değil", () => {
+    const gunler = programGunleriniSec(
+      ITERASYONLAR,
+      [
+        { id: 1, iteration_id: 1, starts_at: "2026-11-26T15:00:00+00:00" },
+        { id: 2, iteration_id: 2, starts_at: "2026-12-08T15:00:00+00:00" },
+        { id: 3, iteration_id: 9, starts_at: "2026-12-07T15:00:00+00:00" },
+      ],
+      BUGUN,
+    );
+    expect([...gunler].sort()).toEqual(["2026-11-26", "2026-12-08"]);
+  });
+
+  it("iterasyonsuz etkinliğin günü program günü değil", () => {
+    const gunler = programGunleriniSec(
+      ITERASYONLAR,
+      [
+        { id: 1, iteration_id: 2, starts_at: "2026-12-08T15:00:00+00:00" },
+        { id: 2, iteration_id: null, starts_at: "2026-12-05T15:00:00+00:00" },
+      ],
+      BUGUN,
+    );
+    expect([...gunler]).toEqual(["2026-12-08"]);
+  });
+
+  it("etkinliğin günü Türkiye saatine göre alınır", () => {
+    // 4 Aralık 22:30 UTC = 5 Aralık 01:30 Türkiye saati
+    const gunler = programGunleriniSec(
+      ITERASYONLAR,
+      [{ id: 1, iteration_id: 2, starts_at: "2026-12-04T22:30:00+00:00" }],
+      BUGUN,
+    );
+    expect([...gunler]).toEqual(["2026-12-05"]);
+  });
+
+  it("program yoksa program günü de yok", () => {
+    expect(
+      programGunleriniSec(
+        [],
+        [{ id: 1, iteration_id: null, starts_at: "2026-12-08T15:00:00+00:00" }],
+        BUGUN,
+      ).size,
+    ).toBe(0);
   });
 });
 
@@ -240,7 +308,7 @@ function bagimliliklar(
       satir({ user_id: AYSE }),
       satir({ user_id: YABANCI, entry_day: "2026-12-09" }),
     ]),
-    programGunleri: vi.fn(async () => TAKVIM),
+    programGunleri: vi.fn(async (_bugun: string) => TAKVIM),
     ortakKatilimcilar: vi.fn(async () => new Set([ALI, AYSE])),
     eslesmeyenleriYaz: vi.fn(async () => {}),
     acikEslesmeyenler: vi.fn(async (): Promise<readonly string[]> => []),
@@ -257,6 +325,12 @@ describe("gunlukAktifliginiOku", () => {
     expect(await gunlukAktifliginiOku(b)).toEqual({ durum: "yetkisiz" });
     expect(b.oku).not.toHaveBeenCalled();
     expect(b.logYaz).not.toHaveBeenCalled();
+  });
+
+  it("program günlerini okumanın Türkiye günüyle ister", async () => {
+    const b = bagimliliklar();
+    await gunlukAktifliginiOku(b);
+    expect(b.programGunleri).toHaveBeenCalledWith("2026-12-09");
   });
 
   it("görünüm henüz yoksa ekranı kırmadan gorunum_yok döner", async () => {

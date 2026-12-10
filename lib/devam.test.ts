@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   bireyselDevam,
   bireyselEtkinlikDevami,
+  bireyselEtkinlikSonuclari,
   ekipDevami,
   ekipEtkinlikDevami,
   formatOran,
@@ -632,5 +633,118 @@ describe("etkinlik bazında ekip ortalaması", () => {
   it("aktif üye yoksa oran '—'", () => {
     const sonuc = ekipEtkinlikDevami([], etkinlikGirdisi([], etkinlikler));
     expect(sonuc).toMatchObject({ payda: 0, aktifUyeSayisi: 0, oran: null });
+  });
+});
+
+describe("etkinlik bazında sonuçlar (katılım detayı, T-22.1)", () => {
+  const girdi = (
+    etkinlikler: Etkinlik[],
+    kayitlar: EtkinlikKaydi[],
+    bugun = "2026-12-10",
+  ): EtkinlikDevamGirdisi => ({ etkinlikler, kayitlar, bugun });
+  const e = (id: string, gun: string, senkronBasarili = true): Etkinlik => ({
+    id,
+    gun,
+    senkronBasarili,
+  });
+  const k = (
+    etkinlikId: string,
+    durum: KayitDurumu,
+    katilimciId: string | null = "a",
+  ): EtkinlikKaydi => ({ katilimciId, etkinlikId, durum });
+
+  it("dört durum kendi adıyla gelir; Online ve Mazeretli dönüşmez", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-01",
+      girdi(
+        [
+          e("1", "2026-12-01"),
+          e("2", "2026-12-02"),
+          e("3", "2026-12-03"),
+          e("4", "2026-12-04"),
+        ],
+        [
+          k("1", "attended"),
+          k("2", "online"),
+          k("3", "absent"),
+          k("4", "excused"),
+        ],
+      ),
+    );
+    expect(sonuc.map((s) => s.sonuc)).toEqual([
+      "attended",
+      "online",
+      "absent",
+      "excused",
+    ]);
+  });
+
+  it("aynı gündeki iki etkinlik ayrı satırdır", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-01",
+      girdi(
+        [e("1", "2026-12-02"), e("2", "2026-12-02")],
+        [k("1", "attended"), k("2", "absent")],
+      ),
+    );
+    expect(sonuc).toEqual([
+      { etkinlikId: "1", gun: "2026-12-02", sonuc: "attended" },
+      { etkinlikId: "2", gun: "2026-12-02", sonuc: "absent" },
+    ]);
+  });
+
+  it("kaydı olmayan etkinlik T-20.0'a göre: senkron varsa Katılmadı, yoksa Kayıt eksik", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-01",
+      girdi([e("1", "2026-12-02", true), e("2", "2026-12-03", false)], []),
+    );
+    expect(sonuc.map((s) => s.sonuc)).toEqual(["absent", "kayit_eksik"]);
+  });
+
+  it("gelecek etkinlik etiketsiz (gelecek); bugünkü etkinlik gerçekleşmiş sayılır", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-01",
+      girdi(
+        [e("1", "2026-12-10"), e("2", "2026-12-11")],
+        [k("1", "attended"), k("2", "attended")],
+      ),
+    );
+    expect(sonuc.map((s) => s.sonuc)).toEqual(["attended", "gelecek"]);
+  });
+
+  it("programa başlamadan önceki etkinlikler listeye girmez", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-03",
+      girdi([e("1", "2026-12-02"), e("2", "2026-12-03")], []),
+    );
+    expect(sonuc.map((s) => s.etkinlikId)).toEqual(["2"]);
+  });
+
+  it("başka katılımcının ve eşleşmemiş kayıtlar sayılmaz; tekrar eden etkinlik bir kez", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-01",
+      girdi(
+        [e("1", "2026-12-02"), e("1", "2026-12-02")],
+        [k("1", "attended", "b"), k("1", "attended", null)],
+      ),
+    );
+    expect(sonuc).toEqual([
+      { etkinlikId: "1", gun: "2026-12-02", sonuc: "absent" },
+    ]);
+  });
+
+  it("çelişen kayıtlarda katıldı sayılan geçerli (oran hesabıyla aynı)", () => {
+    const sonuc = bireyselEtkinlikSonuclari(
+      "a",
+      "2026-12-01",
+      girdi([e("1", "2026-12-02")], [k("1", "absent"), k("1", "online")]),
+    );
+    expect(sonuc[0].sonuc).toBe("online");
   });
 });

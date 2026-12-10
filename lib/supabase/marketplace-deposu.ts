@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Json } from "@/lib/database.types";
+import { getServerEnv } from "@/lib/env";
 import {
   MARKETPLACE_GORUNUMU,
   MARKETPLACE_IZIN_KAYNAGI,
@@ -36,7 +37,7 @@ const PARCA = 100;
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
 
 const URUN_KOLONLARI =
-  "product_id, name, maturity, source, sprint_id, member_user_ids, published_at, status, updated_at";
+  "product_id, name, maturity, source, sprint_id, member_user_ids, published_at, status, updated_at, product_path, is_past_period";
 
 /** marketplace şeması database.types.ts'te yok; satırlar Zod ile doğrulanır. */
 function marketplace(): ReturnType<SupabaseClient["schema"]> {
@@ -126,6 +127,10 @@ export const marketplaceBagimliliklari: MarketplaceOkumaBagimliliklari = {
       if (error)
         throw new Error(`Eşleşmeyen kayıt yazılamadı: ${error.message}`);
     }
+  },
+
+  siteAdresi() {
+    return getServerEnv().MARKETPLACE_SITE_URL ?? null;
   },
 
   async logYaz(log) {

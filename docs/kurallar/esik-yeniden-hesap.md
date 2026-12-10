@@ -10,7 +10,7 @@
 
 1. Ekip ve katılımcı durumu (Kritik / Sınırda / Normal) **saklanmaz**; her gösterimde oran ve **geçerli eşikten** yeniden hesaplanır (T-26.0, madde 5).
 2. Sınıflandırma yalnızca `durumSiniflandir` (T-26.0) ile yapılır; bu kural onu satır listelerine uygular.
-3. **Geçerli eşik:** `izleme.critical_thresholds`'ta `set_at`'e göre en son satırın `value`'su. Hiç satır yoksa ya da en son satırın değeri bozuksa varsayılan (`gecerliKritikEsik`, T-25.1). Tarihi okunamayan satır yok sayılır.
+3. **Geçerli eşik:** `izleme.critical_thresholds`'ta `set_at`'e göre en son satırın `value`'su; `set_at` eşitse `id`'si büyük olan (sonra eklenen). Hiç satır yoksa ya da en son satırın değeri bozuksa varsayılan (`gecerliKritikEsik`, T-25.1). Tarihi okunamayan satır yok sayılır.
 4. Oranı olmayan satırın (—) durumu her eşikte yoktur; eşik değişince de etiketi çıkmaz.
 
 ## Fonksiyonlar

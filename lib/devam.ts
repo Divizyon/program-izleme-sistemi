@@ -321,6 +321,49 @@ export function bireyselEtkinlikDevami(
   };
 }
 
+/** Etkinlik detayında bir etkinliğin sonucu; gerçekleşmemiş etkinlik "gelecek". */
+export type EtkinlikSonucu = GunDurumu | "gelecek";
+
+export interface EtkinlikSonucSatiri {
+  etkinlikId: string;
+  gun: Gun;
+  sonuc: EtkinlikSonucu;
+}
+
+/**
+ * Bir katılımcının etkinlik etkinlik sonuçları (katılım detayı, T-22.1).
+ * bireyselEtkinlikDevami ile aynı kural: programa başlamadan önceki
+ * etkinlikler listeye girmez; gerçekleşmiş etkinlik dört durumdan biri ya da
+ * Kayıt eksik, gelecek etkinlik "gelecek" (etiketsiz). Aynı etkinlik bir kez
+ * yer alır; sıra girdi sırasıdır (çağıran tarihe göre sıralar).
+ */
+export function bireyselEtkinlikSonuclari(
+  katilimciId: string,
+  baslangic: Gun,
+  girdi: EtkinlikDevamGirdisi,
+): EtkinlikSonucSatiri[] {
+  gunuDogrula(baslangic);
+  gunuDogrula(girdi.bugun);
+  const harita = etkinlikKayitHaritasi(girdi.kayitlar, katilimciId);
+  const gorulen = new Set<string>();
+  const satirlar: EtkinlikSonucSatiri[] = [];
+  for (const etkinlik of girdi.etkinlikler) {
+    if (gorulen.has(etkinlik.id)) continue;
+    gorulen.add(etkinlik.id);
+    gunuDogrula(etkinlik.gun);
+    if (etkinlik.gun < baslangic) continue;
+    satirlar.push({
+      etkinlikId: etkinlik.id,
+      gun: etkinlik.gun,
+      sonuc:
+        etkinlik.gun > girdi.bugun
+          ? "gelecek"
+          : gunDurumu(harita.get(etkinlik.id), etkinlik.senkronBasarili),
+    });
+  }
+  return satirlar;
+}
+
 /**
  * Bir ekibin etkinlik bazında ortalama devamı: yalnızca aktif üyeler sayılır;
  * her üye kendi başlangıç gününden sonraki etkinliklerle girer. Oran üyelerin
