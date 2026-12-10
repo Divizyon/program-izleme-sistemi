@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { DonemKisayollari } from "@/components/DonemKisayollari";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
@@ -172,7 +174,15 @@ export async function KatilimciListesiEkrani({
                   key={s.id}
                   className="border-b border-border hover:bg-muted"
                 >
-                  <td className="px-3 py-2">{s.ad}</td>
+                  <td className="px-3 py-2">
+                    {/* Etkinlik bazlı katılım detayı (T-22.1). */}
+                    <Link
+                      href={`/katilim/katilimcilar/${s.id}`}
+                      className="font-medium text-foreground underline-offset-2 hover:underline"
+                    >
+                      {s.ad}
+                    </Link>
+                  </td>
                   <td className="px-3 py-2">{s.rol}</td>
                   <td className="px-3 py-2">{s.ekip ?? "—"}</td>
                   <td className="px-3 py-2 text-right tabular-nums">

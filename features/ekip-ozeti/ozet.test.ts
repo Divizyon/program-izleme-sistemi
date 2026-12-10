@@ -122,6 +122,8 @@ describe("ekipOzeti", () => {
       degisim: null,
       degisimMetni: "—",
       degisimIkonu: null,
+      surekliDusus: null,
+      surekliDususMetni: null,
     });
   });
 
@@ -191,6 +193,8 @@ describe("ekipOzeti", () => {
           "mentorMetni",
           "oran",
           "oranMetni",
+          "surekliDusus",
+          "surekliDususMetni",
         ].sort(),
       );
     }
@@ -252,6 +256,84 @@ describe("haftalık değişim (T-31.1)", () => {
   it("devam eden hafta hesaba girmiyor", () => {
     // Bugün 10 Aralık: E7–E10 devam eden haftada; değişim önceki haftalara bakar.
     expect(satir("Ekip A")?.degisim).toBeNull();
+  });
+});
+
+describe("sürekli düşüş eğilimi (T-33.1)", () => {
+  // Program haftaları: 16–22 Kasım (S1–S4), 30 Kasım–6 Aralık (S5–S8),
+  // 7–13 Aralık (S9–S12). 23–29 Kasım'da oturum yok, atlanır. Bugün 16 Aralık.
+  const gunler = [
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+  ];
+  const oturumlar = gunler.map((gun, i) => ({
+    id: `S${i + 1}`,
+    gun,
+    senkronBasarili: true,
+  }));
+  const katildi = (...no: number[]) =>
+    kayitlar("b1", Object.fromEntries(no.map((n) => [`S${n}`, "attended"])));
+  const ekipB = (k: EtkinlikKaydi[], bugun = "2026-12-16") =>
+    ekipOzeti(
+      girdiyiKur(
+        {
+          ...ham,
+          uyelikler: [uyelik(2, "b1", "2026-11-01")],
+        },
+        { etkinlikler: oturumlar, kayitlar: k, bugun },
+      ),
+    ).find((s) => s.ad === "Ekip B");
+
+  it("H1 > H2 > H3 olan ekip etiketli; son iki haftanın oranları yazılı", () => {
+    // %100 → %75 → %25
+    const b = ekipB(katildi(1, 2, 3, 4, 5, 6, 7, 9));
+    expect(b?.surekliDusus?.oranlar).toEqual([100, 75, 25]);
+    expect(b?.surekliDususMetni).toBe("Son iki hafta: %75,0 → %25,0");
+    const html = renderToStaticMarkup(
+      createElement(OzetTablosu, { satirlar: [{ ...b!, durum: null }] }),
+    );
+    expect(html).toContain("Sürekli Düşüş Eğilimi");
+    expect(html).toContain("Son iki hafta: %75,0 → %25,0");
+  });
+
+  it("devam eden haftada etiket hesaba girmez; bir sonraki hafta H4 ≥ H3 olunca kalkar", () => {
+    const k = katildi(1, 2, 3, 4, 5, 6, 7, 9);
+    // 10 Aralık: 7–13 Aralık devam ediyor; yalnız iki program haftası bitmiş.
+    expect(ekipB(k, "2026-12-10")?.surekliDusus).toBeNull();
+    // 14–20 Aralık'ta %50'lik bir hafta eklenir (H4 = %50 ≥ H3 = %25).
+    const ek = [
+      ...oturumlar,
+      { id: "S13", gun: "2026-12-15", senkronBasarili: true },
+      { id: "S14", gun: "2026-12-16", senkronBasarili: true },
+    ];
+    const sonra = ekipOzeti(
+      girdiyiKur(
+        { ...ham, uyelikler: [uyelik(2, "b1", "2026-11-01")] },
+        {
+          etkinlikler: ek,
+          kayitlar: [...k, ...kayitlar("b1", { S13: "attended" })],
+          bugun: "2026-12-23",
+        },
+      ),
+    ).find((s) => s.ad === "Ekip B");
+    expect(sonra?.surekliDusus).toBeNull();
+  });
+
+  it("düşüş sürekli değilse etiket yok", () => {
+    // %100 → %50 → %75
+    expect(
+      ekipB(katildi(1, 2, 3, 4, 5, 6, 9, 10, 11))?.surekliDususMetni,
+    ).toBeNull();
   });
 });
 

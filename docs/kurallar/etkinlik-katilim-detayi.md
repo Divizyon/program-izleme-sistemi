@@ -1,0 +1,45 @@
+# Etkinlik bazlı katılım detayı
+
+- **Task:** [CU-z8r3fe99hm · 053 · T-22.1 · Etkinlik bazlı katılım detayını göster](https://app.clickup.com/t/z8r3fe99hm)
+- **Story:** US-22 · **AC:** AC-22.1, AC-22.2
+- **Dayandığı kurallar:** Ortak devam hesaplama kuralı (T-20.0, [`devam-hesaplama.md`](devam-hesaplama.md)), katılımcı devam listesi (T-21.1)
+- **Kod:** [`features/katilimci-detayi/etkinlikler.ts`](../../features/katilimci-detayi/etkinlikler.ts) · [`lib/devam.ts`](../../lib/devam.ts) `bireyselEtkinlikSonuclari`
+- **Ekran:** `/katilim/katilimcilar/[id]`; katılımcı devam listesinde ada tıklayınca açılır. Erişim T-23.2 ile aynı (Direktörlük, her açılış erişim kaydına yazılır).
+
+Katılım etkinlik bazındadır (PO Sıla Ergezen, 6 Aralık 2026). Detayda program günleri değil, katılım alınan etkinlikler (`ortak.events`) listelenir.
+
+## Hangi etkinlikler listelenir
+
+| Etkinlik                                         | Listede | Durum                         |
+| ------------------------------------------------ | :-----: | ----------------------------- |
+| Programa ait, Günlük'te katılımı alınmış, geçmiş |    ✓    | T-20.0'a göre (aşağıda)       |
+| Programa ait, bugünden sonra                     |    ✓    | Etiketsiz (—)                 |
+| Programa ait, geçmiş ama Günlük'te katılımı yok  |    ✗    | Listede yok (T-21.1 ile aynı) |
+| Programa başlama gününden önce                   |    ✗    | Orana da girmez               |
+| Programa ait olmayan (seed, iterasyonsuz)        |    ✗    | —                             |
+
+- Sıra: başlangıç zamanı (Türkiye saati), sonra etkinlik kimliği. Aynı gündeki her etkinlik ayrı satırdır.
+- Bugünkü etkinlik gerçekleşmiş sayılır (T-20.0, açık soru 6).
+
+## Durum etiketleri
+
+| Sonuç       | Metin       | İkon | Renk token'ı   |
+| ----------- | ----------- | ---- | -------------- |
+| attended    | Katıldı     | ✓    | `success`      |
+| online      | Online      | ◐    | `success`      |
+| absent      | Katılmadı   | ✕    | `destructive`  |
+| excused     | Mazeretli   | !    | `warning`      |
+| kayit_eksik | Kayıt eksik | ?    | nötr (`muted`) |
+| gelecek     | —           | —    | —              |
+
+- Metin her zaman yazılır; her etiketin ikonu ayrı şekildir. Renk tek başına anlam taşımaz.
+- Online ve Mazeretli kendi adıyla görünür; Katıldı ya da Katılmadı'ya dönüşmez.
+- Kaydı olmayan etkinlik: kaynağın başarılı senkronu varsa **Katılmadı**, yoksa **Kayıt eksik** (T-20.0).
+
+Özet sayılar (Katıldığı, Devamsız, Devam oranı) `bireyselEtkinlikDevami` ile hesaplanır; katılımcı listesindeki satırla aynıdır.
+
+## Açık sorular (Tech Lead / PO)
+
+1. **"Kayıt eksik" etiketi:** Görev dört durum sayıyor; kaydı olmayan ve senkronu olmayan etkinlik T-20.0'a göre "Kayıt eksik" olarak ayrı etiketlendi. Uygun mu?
+2. **Programa başlamadan önceki etkinlikler:** Oranla tutarlı olsun diye listede gösterilmiyor. "Programa başlamadan önce" etiketiyle gösterilmeleri istenir mi?
+3. **İkonlar** (◐, !, ?) öneridir; ortak tasarım kuralıyla değişebilir.

@@ -30,3 +30,9 @@ Marketplace ürünleri Program İzleme veritabanına kopyalanmaz (K4): sunucuda 
 
 - Okumadan önce kullanıcının oturumu (`getUser()`) ve `ortak.has_permission('izleme', 'marketplace', 'read')` kontrol edilir; yetkisiz kullanıcı için görünüme gidilmez.
 - Kişi düzeyindeki veri (`uyeler` ve `uyeKimlikleri`) rol matrisine göre sunucuda süzülür (`kisiVerisiniSuz`); yetkisiz role kişi kimliği gönderilmez.
+
+### 4. Ürün bağlantısı, ilk yayın tarihi ve geçmiş dönem ürünü (T-4.6)
+
+- **Ürün bağlantısı:** görünümdeki `product_path` göreli yoldur (`/showcase/{slug}`; slug yoksa `null`). Tam adres `MARKETPLACE_SITE_URL` + `product_path` (`urunBaglantisi`). Yol ya da ortam adresi yoksa `baglanti: null`; ekran ürün adını bağlantısız gösterir. `/` ile başlamayan yol E02.
+- **İlk yayın tarihi:** `published_at` = ürünün ilk yayın tarihi (Yankı, 9 Aralık); modelde `ilkYayinTarihi`.
+- **Geçmiş dönem ürünü:** `is_past_period` Marketplace'te hesaplanır (dv#180): Program Ekibi'nin 2024–2025 işareti ya da `published_at` < programın başlangıcı (bitişik iterasyon zinciri; `lib/program-secimi.ts` ile aynı kural). Program İzleme bunu yeniden hesaplamaz. `true` olan ürün listede **"Geçmiş dönem"** etiketiyle kalır, yayın sayılarına girmez (`sayimaGirenUrunler`). Kaynak: PO kararı, Sıla Ergezen, 10 Aralık 01:13.

@@ -93,11 +93,19 @@ describe("esikDegisinceDegisenler", () => {
 });
 
 describe("gecerliEsikKayitlardan", () => {
+  it("set_at eşitse id'si büyük olan geçerlidir (sıradan bağımsız)", () => {
+    const ayniAn = "2026-12-08T11:00:00+00:00";
+    const a = { id: 41, value: 70, set_at: ayniAn };
+    const b = { id: 42, value: 85, set_at: ayniAn };
+    expect(gecerliEsikKayitlardan([a, b])).toBe(85);
+    expect(gecerliEsikKayitlardan([b, a])).toBe(85);
+  });
+
   it("set_at'e göre en son satırın değerini alır (sıradan bağımsız)", () => {
     const kayitlar = [
-      { value: 70, set_at: "2026-12-08T09:00:00+00:00" },
-      { value: 85, set_at: "2026-12-08T11:00:00+00:00" },
-      { value: 60, set_at: "2026-12-07T15:00:00+00:00" },
+      { id: 1, value: 70, set_at: "2026-12-08T09:00:00+00:00" },
+      { id: 2, value: 85, set_at: "2026-12-08T11:00:00+00:00" },
+      { id: 3, value: 60, set_at: "2026-12-07T15:00:00+00:00" },
     ];
     expect(gecerliEsikKayitlardan(kayitlar)).toBe(85);
   });
@@ -108,26 +116,30 @@ describe("gecerliEsikKayitlardan", () => {
 
   it("en son kayıt bozuksa varsayılanı döner", () => {
     const kayitlar = [
-      { value: 70, set_at: "2026-12-08T09:00:00+00:00" },
-      { value: 85.5, set_at: "2026-12-08T11:00:00+00:00" },
+      { id: 4, value: 70, set_at: "2026-12-08T09:00:00+00:00" },
+      { id: 5, value: 85.5, set_at: "2026-12-08T11:00:00+00:00" },
     ];
     expect(gecerliEsikKayitlardan(kayitlar)).toBe(VARSAYILAN_KRITIK_ESIK);
   });
 
   it("tarihi okunamayan kaydı atlar", () => {
     const kayitlar = [
-      { value: 70, set_at: "2026-12-08T09:00:00+00:00" },
-      { value: 90, set_at: "tarih değil" },
+      { id: 6, value: 70, set_at: "2026-12-08T09:00:00+00:00" },
+      { id: 7, value: 90, set_at: "tarih değil" },
     ];
     expect(gecerliEsikKayitlardan(kayitlar)).toBe(70);
   });
 
   it("0 ve 100 uçlarını geçerli sayar", () => {
     expect(
-      gecerliEsikKayitlardan([{ value: 0, set_at: "2026-12-08T09:00:00Z" }]),
+      gecerliEsikKayitlardan([
+        { id: 8, value: 0, set_at: "2026-12-08T09:00:00Z" },
+      ]),
     ).toBe(0);
     expect(
-      gecerliEsikKayitlardan([{ value: 100, set_at: "2026-12-08T09:00:00Z" }]),
+      gecerliEsikKayitlardan([
+        { id: 9, value: 100, set_at: "2026-12-08T09:00:00Z" },
+      ]),
     ).toBe(100);
   });
 });
