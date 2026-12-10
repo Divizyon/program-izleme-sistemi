@@ -1,18 +1,24 @@
 import Link from "next/link";
 
+import {
+  kartAciklamasiniAyristir,
+  type KartAciklamasi,
+} from "@/lib/kart-aciklamasi";
 import { oturumuOku } from "@/lib/oturum";
 
 import { GECIKMIS } from "./bekleyen";
 import { ekipListesiErisimi } from "./erisim";
 import {
   donusBilgisiniOku,
-  HIKAYE_HENUZ_YOK,
+  ACIKLAMA_OKUNAMADI,
+  ACIKLAMA_YOK,
+  KOSUL_YOK,
   KART_BULUNAMADI,
   kartDetayi,
   listeyeDonusAdresi,
 } from "./kart-detayi";
 import { seciliProgram } from "./liste";
-import { ekipListesiVerisiniOku } from "./veri";
+import { ekipListesiVerisiniOku, kartAciklamasiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
 
@@ -66,6 +72,9 @@ export async function KartDetayiEkrani({
     veri && secili && donus.ekip
       ? kartDetayi(veri, secili.id, donus.ekip, id, donus.sprintId)
       : null;
+  const hamAciklama = detay ? await kartAciklamasiniOku(detay.id) : null;
+  const aciklama =
+    hamAciklama === "hata" ? "hata" : kartAciklamasiniAyristir(hamAciklama);
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -119,13 +128,89 @@ export async function KartDetayiEkrani({
               <h2 className="font-heading text-heading-md">
                 Hikâye ve kabul kriterleri
               </h2>
-              <p className="text-body-md text-muted-foreground">
-                {HIKAYE_HENUZ_YOK}
-              </p>
+              <AciklamaBolumu aciklama={aciklama} />
             </div>
           </>
         )}
       </section>
     </main>
+  );
+}
+
+/** Hikâye, AC'ler ve "Tamamlanma koşulu" satırlarının doğrulama sonucu (T-54.2). */
+function AciklamaBolumu({
+  aciklama,
+}: {
+  aciklama: KartAciklamasi | null | "hata";
+}) {
+  if (aciklama === "hata") {
+    return (
+      <p
+        role="alert"
+        className="text-body-md text-foreground nokta-destructive"
+      >
+        {ACIKLAMA_OKUNAMADI}
+      </p>
+    );
+  }
+  if (aciklama === null) {
+    return <p className="text-body-md text-muted-foreground">{ACIKLAMA_YOK}</p>;
+  }
+  return (
+    <>
+      {(aciklama.hikaye || aciklama.acler) && (
+        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-body-md">
+          {aciklama.hikaye && (
+            <>
+              <dt className="text-label text-muted-foreground">Hikâye</dt>
+              <dd>{aciklama.hikaye}</dd>
+            </>
+          )}
+          {aciklama.acler && (
+            <>
+              <dt className="text-label text-muted-foreground">
+                Karşıladığı AC&apos;ler
+              </dt>
+              <dd>{aciklama.acler}</dd>
+            </>
+          )}
+        </dl>
+      )}
+
+      <h3 className="text-label text-muted-foreground">
+        Tamamlanma koşulları
+        {aciklama.ozet &&
+          ` · ${aciklama.ozet.karsilanan}/${aciklama.ozet.toplam} karşılandı`}
+      </h3>
+      {aciklama.kosullar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">{KOSUL_YOK}</p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-body-md">
+          {aciklama.kosullar.map((k, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span
+                className={
+                  k.karsilandi
+                    ? "inline-flex shrink-0 items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-foreground nokta-success"
+                    : "inline-flex shrink-0 items-center rounded-sm bg-muted px-2 py-0.5 text-label text-foreground"
+                }
+              >
+                {k.karsilandi ? "Karşılandı" : "Bekliyor"}
+              </span>
+              <span>{k.metin}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <details className="text-body-md">
+        <summary className="cursor-pointer text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
+          Açıklamanın tamamı
+        </summary>
+        <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
+          {aciklama.metin}
+        </p>
+      </details>
+    </>
   );
 }

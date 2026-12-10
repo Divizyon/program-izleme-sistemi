@@ -21,9 +21,8 @@ import { KAPANIS_TARIHI_YOK } from "./tamamlanan";
 //   Hikâye, kabul kriterleri ve her kriterin doğrulama sonucu ClickUp kart
 //   açıklamasından gelecek: doğrulama sonucu "Tamamlanma koşulu" ☐ / ☑
 //   satırlarından okunur (TL kararı, 10 Aralık; Sıla Ergezen açıklamanın
-//   detayda gösterilmesini onayladı). Açıklamanın izleme.tasks'a yazılması
-//   senkron tarafında ekleniyor; o gelene kadar ekranda bilgi metni durur
-//   (HIKAYE_HENUZ_YOK). Kaynak kısmı takip PR'ı olur.
+//   detayda gösterilmesini onayladı). Açıklama izleme.tasks.description_markdown'
+//   dan okunur (dv 20261211063200); ayrıştırma lib/kart-aciklamasi.ts'te.
 //
 //   Listeye dönüş: detay adresi listenin bütün filtrelerini (program, ekip,
 //   sprint) ve aramayı (?ara=, T-56.1) taşır; "Listeye dön" bağlantısı bunlarla
@@ -33,8 +32,11 @@ import { KAPANIS_TARIHI_YOK } from "./tamamlanan";
 /** Detaydan dönülecek liste: ?liste=tamamlanan | bekleyen */
 export const LISTE_PARAMETRESI = "liste";
 
-export const HIKAYE_HENUZ_YOK =
-  "Hikâye, kabul kriterleri ve doğrulama sonuçları ClickUp kart açıklamasından gelecek. Açıklama senkrona eklenince burada görünecek.";
+export const ACIKLAMA_YOK = "Bu kartın ClickUp açıklaması yok.";
+export const ACIKLAMA_OKUNAMADI =
+  "Kart açıklaması okunamadı. Sayfayı yenileyip tekrar deneyin.";
+export const KOSUL_YOK =
+  "Açıklamada ☐ / ☑ ile yazılmış tamamlanma koşulu yok; doğrulama sonucu gösterilemiyor.";
 export const KART_BULUNAMADI =
   "Kart bulunamadı. Listeye dönüp başka bir kart seçin.";
 

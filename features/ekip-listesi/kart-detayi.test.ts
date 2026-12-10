@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   donusBilgisiniOku,
-  HIKAYE_HENUZ_YOK,
+  ACIKLAMA_YOK,
+  KOSUL_YOK,
   kartDetayi,
   kartDetayiAdresi,
   listeyeDonusAdresi,
@@ -123,8 +124,9 @@ describe("kartDetayi", () => {
     expect(kartDetayi(iki, 1, "izleme", "US-1")?.sprintAdi).toBe("Sprint 5");
   });
 
-  it("hikâye ve kabul kriterleri için bilgi metni kaynağı söylüyor", () => {
-    expect(HIKAYE_HENUZ_YOK).toContain("ClickUp kart açıklamasından");
+  it("açıklama ve koşul yokken boş durum metinleri", () => {
+    expect(ACIKLAMA_YOK).toContain("ClickUp açıklaması yok");
+    expect(KOSUL_YOK).toContain("tamamlanma koşulu yok");
   });
 });
 

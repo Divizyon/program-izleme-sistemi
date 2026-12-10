@@ -84,3 +84,25 @@ export async function ekipListesiVerisiniOku(): Promise<EkipListesiGirdisi | nul
     simdi,
   );
 }
+
+/**
+ * Kart detayında gösterilen açıklama (T-54.2): izleme.tasks.description_markdown,
+ * yalnızca o kart için ve kullanıcının oturumuyla (RLS). Okunamazsa "hata",
+ * açıklama yoksa null.
+ */
+export async function kartAciklamasiniOku(
+  kartId: string,
+): Promise<string | null | "hata"> {
+  const { data, error } = await (
+    await sunucuIstemcisi()
+  )
+    .schema("izleme")
+    .from("tasks")
+    .select("description_markdown")
+    .eq("source_record_id", kartId)
+    .eq("is_active", true)
+    .limit(1)
+    .maybeSingle();
+  if (error) return "hata";
+  return data?.description_markdown ?? null;
+}
