@@ -2,11 +2,11 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { istanbulGunu } from "@/lib/devam";
 import {
   AKTIFLIK_GORUNUMU,
   AKTIFLIK_IZIN_KAYNAGI,
   gunlukAktifliginiOku,
+  programGunleriniSec,
   type AktiflikOkumaBagimliliklari,
   type AktiflikOkumaSonucu,
 } from "@/lib/gunluk-aktiflik";
@@ -26,7 +26,8 @@ import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 // - Rol ve izin kullanıcının oturumuyla: getUser() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
 // - Görünüm, eşleşmeyen kayıt ve aktarım log'u service_role ile.
-// - Program takvimi (ortak.events) kullanıcının oturumuyla (RLS) okunur.
+// - Program takvimi (ortak.iterations, ortak.events) kullanıcının oturumuyla
+//   (RLS) okunur; günler bugünkü programın kapsamıyla süzülür (programKapsami).
 // - Sonradan ortak listede bulunan kişinin açık eşleşmeyen kaydı
 //   mark_unmatched_matched ile kapatılır (T-17.1).
 // - Eşleşmeyen kayıt, ortak katılımcı ve log işleri katılım okumasıyla aynıdır
@@ -115,18 +116,29 @@ export const gunlukAktiflikBagimliliklari: AktiflikOkumaBagimliliklari = {
     return satirlar;
   },
 
-  async programGunleri() {
-    // Program takvimi: ortak.events'in Türkiye saatiyle günleri.
+  async programGunleri(bugun) {
+    // Program takvimi: bugünkü programın (bitişik iterasyon zinciri)
+    // etkinliklerinin Türkiye günleri; katılım ekranlarıyla aynı kural (T-1.1).
     const ortak = (await sunucuIstemcisi()).schema("ortak");
-    const { satirlar, hata } = await sayfaliOku((bas, son) =>
-      ortak
-        .from("events")
-        .select("id, starts_at")
-        .order("id", { ascending: true })
-        .range(bas, son),
-    );
-    if (hata) throw new Error(`Program takvimi okunamadı: ${hata.message}`);
-    return new Set(satirlar.map((e) => istanbulGunu(new Date(e.starts_at))));
+    const [iterasyonlar, etkinlikler] = await Promise.all([
+      ortak.from("iterations").select("id, name, starts_on, ends_on"),
+      sayfaliOku((bas, son) =>
+        ortak
+          .from("events")
+          .select("id, iteration_id, starts_at")
+          .order("id", { ascending: true })
+          .range(bas, son),
+      ),
+    ]);
+    if (iterasyonlar.error) {
+      throw new Error(
+        `Program dönemleri okunamadı: ${iterasyonlar.error.message}`,
+      );
+    }
+    if (etkinlikler.hata) {
+      throw new Error(`Program takvimi okunamadı: ${etkinlikler.hata.message}`);
+    }
+    return programGunleriniSec(iterasyonlar.data, etkinlikler.satirlar, bugun);
   },
 };
 

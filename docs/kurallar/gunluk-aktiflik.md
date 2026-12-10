@@ -32,10 +32,18 @@ Hatalı satır atlanır, diğer satırlar hesaplanmaya devam eder. Bir satırın
 | Zorunlu alan (`user_id`, `entry_day`, `created_at`) eksik, boş ya da null | E01 |
 | `user_id` UUID değil ya da alanın biçimi hatalı                           | E02 |
 | `entry_day` takvimde olmayan tarih (ör. `2026-02-30`)                     | E03 |
-| `entry_day` ortak program takviminde (`ortak.events`, Türkiye günü) yok   | E12 |
+| `entry_day` bugünkü programın günlerinden biri değil (aşağıda)            | E12 |
 | `entry_day` bugünden (Türkiye saatiyle) sonra                             | E13 |
 
 Hatalı satır aktiflik hesabına girmez.
+
+## Program günü
+
+Program günü, bugünkü programın etkinliklerinin Türkiye günüdür (`programGunleriniSec`). Program, katılım ekranlarıyla aynı kuralla seçilir (Selçuk, 10 Aralık; T-1.1): bugünkü iterasyon ve ona bitişik iterasyonların zinciri (`lib/program-secimi.ts` · `programKapsami`), etkinlikleri `programEtkinlikleri`. `ortak.iterations` ve `ortak.events` kullanıcının oturumuyla okunur.
+
+- Seed iterasyonlarının (zincire bitişik değil) etkinlik günleri program günü değildir.
+- İterasyonu olmayan etkinliğin (ör. showcase) günü program günü değildir.
+- Program yoksa program günü yoktur; bütün kayıtlar E12 alır.
 
 ## Aktiflik hesabı
 
@@ -48,12 +56,13 @@ Hatalı satır aktiflik hesabına girmez.
 ## Çıktı
 
 - `gunler`: gün ve aktif kişi sayısı, eskiden yeniye. Kişi bilgisi içermez; her rolde gider.
+- `programGunleri`, `bugun`: okumada kullanılan program takvimi ve Türkiye günü. Etkileşim sayısı (T-2.3, [kural](gunluk-etkilesim.md)) bunlarla program günlerine yerleştirilir.
 - `kisiler`: kişi ve aktif olduğu günler, ortak listeyle eşleşip eşleşmediği. Yalnızca `kisiselVeriyiGorebilir(rol)` olan rolde gider; yetkisiz role boş döner.
 
 ## Açık sorular
 
 1. **İzin kaynağı:** katalogda aktiflik için ayrı bir kaynak yok; `attendance` (direktor'e verili) kullanıldı. Ayrı kaynak (`journal_activity` gibi) istenirse divizyon-veri'de eklenmeli.
 2. **Hata kodları:** kartta "hata kodu" geçiyor ama program takvimi dışı gün ve gelecek tarih için kod yoktu; E12 ve E13 eklendi. Adlar ya da ayrım değişecekse söylenmeli.
-3. **Program günü kaynağı:** program takvimi `ortak.events`'in Türkiye günü olarak alındı (`ortak.program_days` main'de tablo olarak yok). `program_day_id` ile bağlama (dv#27, dv#31) gelirse kaynak değişir.
+3. **Program günü kaynağı:** bugünkü programın (`programKapsami`) etkinliklerinin Türkiye günü (`ortak.program_days` main'de tablo olarak yok; T-2.3 incelemesinde, Selçuk 10 Aralık). `program_day_id` ile bağlama (dv#27, dv#31) gelirse kaynak değişir.
 4. **Kaydın günü:** v1'de `entries.entry_date` (kullanıcının seçtiği gün, bugün ile 7 gün öncesi arası). Etkinliğe bağlama v2'ye kalırsa sayılar değişmez.
 5. **Silinen kayıt:** `gunluk.entries`'te mantıksal silme kolonu (`deleted_at`) henüz yok; görünüme eklenince silinen kayıtlar kendiliğinden düşer. Şu an Günlük'te silme fiziksel ise sonuç aynıdır.
