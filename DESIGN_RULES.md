@@ -1,6 +1,7 @@
 # Divizyon — Tasarım Kuralları (DESIGN_RULES)
 
-> Sürüm: 1.1 · Tarih: 9 Aralık 2026 (1.0: 5 Aralık 2026)
+> Sürüm: 1.2 · Tarih: 10 Aralık 2026 (1.1: 9 Aralık 2026 · 1.0: 5 Aralık 2026)
+> 1.2 değişikliği: Çok serili grafikler için sekiz renkli grafik serisi paleti eklendi (§3.2, ölçümler §5.2, kullanım §8). Kaynak: T-32.1 (ekiplerin haftalık devam karşılaştırması); TL onayı 10 Aralık 2026, belge sahibinin (Niyazi) onayı PR'da.
 > 1.1 değişikliği: Gece modu, Gündüz'ün renk kodlarından türetildi. Marka, buton ve durum renkleri iki modda birebir aynı; yazı tipleri aynı (bkz. §3.1).
 > Kaynak: Tema Seçici (v20) üzerinde ekipçe alınan son kararlar.
 > Bu dosya, arayüzde kullanılacak renk, yazı tipi, şekil ve bileşen kurallarının **tek doğru kaynağıdır**. Kararlar değişirse önce bu dosya güncellenir.
@@ -20,6 +21,7 @@
 | Gövde yazı tipi | **Open Sans** |
 | Erişilebilirlik hedefi | WCAG 2.2 AA |
 | Gündüz buton kontrastı | **C: Olduğu gibi bırakıldı** (buton/sayfa 1.71:1). Gerekirse sonra A veya B'ye geçilir, bkz. §5.3 |
+| Grafik serisi renkleri | **Sekiz renk**, iki modda aynı kod; iki modda da kart ve sayfada ≥ 3:1 (§3.2) |
 
 ---
 
@@ -76,6 +78,26 @@ Gece modunda yeni bir renk ailesi kullanılmaz; Gündüz'ün kodları kullanıl�
 
 - Yazı tipleri, boyutlar ve ağırlıklar iki modda aynıdır (§6).
 
+### 3.2 Grafik serisi paleti
+
+Birden çok seriyi (ör. ekipleri) aynı grafikte ayırmak için. Tek serili grafikte §8'deki kural geçerlidir.
+
+| Token | CSS değişkeni | Gündüz ve Gece | Ad |
+| --- | --- | --- | --- |
+| chart1 | `--color-chart-1` | `#c97a12` | koyu turuncu |
+| chart2 | `--color-chart-2` | `#2f7fd1` | mavi |
+| chart3 | `--color-chart-3` | `#8a5cd6` | mor |
+| chart4 | `--color-chart-4` | `#1f9a8a` | camgöbeği |
+| chart5 | `--color-chart-5` | `#d14f8f` | pembe |
+| chart6 | `--color-chart-6` | `#7f8f1f` | zeytin |
+| chart7 | `--color-chart-7` | `#a86a3c` | kahve |
+| chart8 | `--color-chart-8` | `#5f7a99` | gri-mavi |
+
+- Kodlar Gündüz ve Gece'de aynıdır. Hepsi iki modda da kart ve sayfa zemininde metin dışı öğe eşiğini (3:1) geçer; ölçümler §5.2'de.
+- Serilere sırayla verilir. Bir serinin rengi, başka bir seri gizlenince değişmez. Sekizden fazla seri olursa renkler başa döner; ayrımı desen sürdürür.
+- Durum renkleri (success, warning, danger) ve marka rengi seri rengi olarak kullanılmaz: durum renkleri iyi/kötü anlamı taşır, `brand` Gündüz'de 3:1'i sağlamaz.
+- Seri renkleri metin rengi olarak kullanılmaz; seri adı `text` renginde yazılır.
+
 ---
 
 ## 4. Renk kullanım kuralları
@@ -120,8 +142,24 @@ Gece modunda yeni bir renk ailesi kullanılmaz; Gündüz'ün kodları kullanıl�
 | warning / card | 2.61 | 6.31 | ⚠ Gündüz: sadece nokta/ton |
 | danger / card | 2.78 | 5.94 | ⚠ Gündüz: sadece nokta/ton |
 | accent / card | 2.06 | 1.76 | ⚠ sadece dekoratif çizgi |
+| chart1 / card | 3.35 | 4.93 | ✅ grafik serisi (metin dışı) |
+| chart1 / page | 3.27 | 5.51 | ✅ grafik serisi (metin dışı) |
+| chart2 / card | 4.14 | 3.98 | ✅ grafik serisi (metin dışı) |
+| chart2 / page | 4.04 | 4.45 | ✅ grafik serisi (metin dışı) |
+| chart3 / card | 4.58 | 3.60 | ✅ grafik serisi (metin dışı) |
+| chart3 / page | 4.48 | 4.02 | ✅ grafik serisi (metin dışı) |
+| chart4 / card | 3.47 | 4.75 | ✅ grafik serisi (metin dışı) |
+| chart4 / page | 3.40 | 5.31 | ✅ grafik serisi (metin dışı) |
+| chart5 / card | 4.02 | 4.10 | ✅ grafik serisi (metin dışı) |
+| chart5 / page | 3.93 | 4.58 | ✅ grafik serisi (metin dışı) |
+| chart6 / card | 3.59 | 4.59 | ✅ grafik serisi (metin dışı) |
+| chart6 / page | 3.51 | 5.13 | ✅ grafik serisi (metin dışı) |
+| chart7 / card | 4.38 | 3.76 | ✅ grafik serisi (metin dışı) |
+| chart7 / page | 4.28 | 4.20 | ✅ grafik serisi (metin dışı) |
+| chart8 / card | 4.44 | 3.71 | ✅ grafik serisi (metin dışı) |
+| chart8 / page | 4.34 | 4.15 | ✅ grafik serisi (metin dışı) |
 
-> Gece değerleri 1.1 paletiyle (§3) yeniden ölçüldü.
+> Gece değerleri 1.1 paletiyle (§3) yeniden ölçüldü. Grafik serisi değerleri 1.2'de (§3.2) WCAG bağıl parlaklık formülüyle ölçüldü; en düşük değer 3.27 (chart1 / Gündüz page).
 
 ### 5.3 Gündüz buton kontrastı: Karar C (olduğu gibi bırak)
 
@@ -232,6 +270,11 @@ Kurallar:
 
 **Grafik**
 - Çubuklar `brand`. Eksen ve ızgara `--line`. Değerler bir etiket veya tooltip ile de okunabilir olur.
+- Çok serili grafikte (ör. ekip karşılaştırması) her seri grafik serisi paletinden (§3.2) bir renk alır. Renk tek başına bilgi taşımaz (§2); her seri ayrıca:
+  - çizginin ucunda adıyla yazılır (`text` renginde),
+  - komşusundan farklı bir desenle çizilir (düz, kesik, noktalı, kesik-noktalı),
+  - noktanın ipucunda adıyla birlikte değerini gösterir,
+  - ekran okuyucu tablosunda yer alır.
 
 ---
 

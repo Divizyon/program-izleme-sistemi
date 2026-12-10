@@ -102,6 +102,170 @@ describe("ilkGuncelPlan (T-44.1)", () => {
       epicler: [],
       kartSayisi: 0,
       degisenSayisi: 0,
+      eklenenSayisi: 0,
+      cikarilanSayisi: 0,
+      ekTeslimSayisi: 0,
     });
+  });
+
+  it("bugünkü küme verilmezse her kart planlı", () => {
+    expect(
+      sonuc.epicler
+        .flatMap((e) => e.kartlar)
+        .every((k) => k.kapsam === "planli"),
+    ).toBe(true);
+  });
+});
+
+describe("ilkGuncelPlan · kapsam değişikliği (T-44.2)", () => {
+  // Bugün sprintte: a, b, c, d (planlı) + n (sonradan eklendi) + z (epic
+  // etiketi yok). Planda olup bugün sprintte olmayan: e (ClickUp'ta yok),
+  // f (başka sprinte taşındı → kapsamdan çıkarıldı).
+  const planF: SprintBaslangicPlani = {
+    ...plan,
+    epicler: [...plan.epicler, kart("f", "2026-12-09")],
+  };
+  const etiketlerF = new Map([
+    ...etiketler,
+    ["f", ["pi-e2"]],
+    ["n", ["pi-e3"]],
+    ["z", ["pi-us-44"]],
+  ]);
+  const guncelF = new Map([...guncel, ["f", "2026-12-20"]]);
+  const bugunSprintte = [
+    { id: "a", ad: "Kart a", ekip: "squad-01", guncelTarih: "2026-12-08" },
+    { id: "b", ad: "Kart b", ekip: "squad-01", guncelTarih: "2026-12-12" },
+    { id: "c", ad: "Kart c", ekip: "squad-01", guncelTarih: "2026-12-11" },
+    { id: "d", ad: "Kart d", ekip: "squad-01", guncelTarih: null },
+    { id: "n", ad: "Kart n", ekip: "squad-02", guncelTarih: "2026-12-15" },
+    { id: "z", ad: "Kart z", ekip: "squad-02", guncelTarih: "2026-12-15" },
+  ];
+  const sonuc = ilkGuncelPlan(planF, etiketlerF, guncelF, bugunSprintte);
+  const bul = (id: string) =>
+    sonuc.epicler.flatMap((e) => e.kartlar).find((k) => k.id === id);
+
+  it("planda olmayan kart 'sonradan eklendi', ilk tarihi yok", () => {
+    expect(bul("n")).toMatchObject({
+      kapsam: "sonradan-eklendi",
+      ilkTarih: null,
+      guncelTarih: "2026-12-15",
+      degisti: false,
+    });
+  });
+
+  it("planda olup sprintte olmayan aktif kart 'kapsamdan çıkarıldı'", () => {
+    expect(bul("f")).toMatchObject({
+      kapsam: "kapsamdan-cikarildi",
+      kartYok: false,
+    });
+  });
+
+  it("ClickUp'ta olmayan kart çıkarılmış sayılmaz (T-44.1 kuralı)", () => {
+    expect(bul("e")).toMatchObject({ kapsam: "planli", kartYok: true });
+  });
+
+  it("epic etiketi olmayan yeni kart girmez", () => {
+    expect(bul("z")).toBeUndefined();
+  });
+
+  it("sayılar epic ve toplam düzeyinde", () => {
+    expect(
+      sonuc.epicler.map((e) => [
+        e.anahtar,
+        e.kartSayisi,
+        e.eklenenSayisi,
+        e.cikarilanSayisi,
+      ]),
+    ).toEqual([
+      ["pi-e2", 3, 0, 1],
+      ["pi-e3", 4, 1, 0],
+    ]);
+    expect(sonuc).toMatchObject({ eklenenSayisi: 1, cikarilanSayisi: 1 });
+  });
+
+  it("çıkarılıp geri alınan kart tek satır, toplamda bir kez", () => {
+    // b bugün sprintte: hem planda hem bugünkü kümede, tek satır ve planlı.
+    const b = sonuc.epicler
+      .flatMap((e) => e.kartlar)
+      .filter((k) => k.id === "b");
+    expect(b).toHaveLength(1);
+    expect(b[0].kapsam).toBe("planli");
+    // Bugünkü kümede aynı kart iki kez gelse de bir kez sayılır.
+    const ikiKez = ilkGuncelPlan(planF, etiketlerF, guncelF, [
+      ...bugunSprintte,
+      bugunSprintte[4],
+    ]);
+    expect(ikiKez.kartSayisi).toBe(sonuc.kartSayisi);
+  });
+
+  it("kapsamı değişen kart epic içinde üstte", () => {
+    expect(sonuc.epicler[0].kartlar.map((k) => k.id)[0]).toMatch(/[bf]/);
+    expect(sonuc.epicler[1].kartlar.map((k) => k.id)).toContain("n");
+  });
+});
+
+describe("ilkGuncelPlan · ek kapsamdan teslim ve geri alınan kart (T-44.2)", () => {
+  const sade: SprintBaslangicPlani = {
+    sprintId: 4,
+    kayitZamani: "2026-12-07T00:05:00Z",
+    epicler: [kart("g", "2026-12-09")],
+  };
+  const etk = new Map([
+    ["g", ["pi-e5"]],
+    ["k", ["pi-e5"]],
+    ["m", ["pi-e5"]],
+  ]);
+  const bugun = [
+    // g çıkarılıp geri alındı, tarihi de ertelendi.
+    {
+      id: "g",
+      ad: "Kart g",
+      ekip: null,
+      guncelTarih: "2026-12-12",
+      durum: "in progress",
+    },
+    {
+      id: "k",
+      ad: "Kart k",
+      ekip: null,
+      guncelTarih: "2026-12-10",
+      durum: "Closed",
+    },
+    {
+      id: "m",
+      ad: "Kart m",
+      ekip: null,
+      guncelTarih: "2026-12-11",
+      durum: "in progress",
+    },
+  ];
+  const sonuc = ilkGuncelPlan(sade, etk, new Map([["g", "2026-12-12"]]), bugun);
+  const bul = (id: string) => sonuc.epicler[0].kartlar.find((k) => k.id === id);
+
+  it("geri alınan kartın ilk ve güncel tarihi birlikte görünür", () => {
+    expect(bul("g")).toMatchObject({
+      kapsam: "planli",
+      ilkTarih: "2026-12-09",
+      guncelTarih: "2026-12-12",
+      degisti: true,
+    });
+  });
+
+  it("sonradan eklenip kapanan kart 'Ek kapsamdan teslim'", () => {
+    expect(bul("k")).toMatchObject({
+      kapsam: "sonradan-eklendi",
+      ekKapsamdanTeslim: true,
+    });
+    expect(bul("m")?.ekKapsamdanTeslim).toBe(false);
+    expect(bul("g")?.ekKapsamdanTeslim).toBe(false);
+    expect(sonuc).toMatchObject({ eklenenSayisi: 2, ekTeslimSayisi: 1 });
+    expect(sonuc.epicler[0].ekTeslimSayisi).toBe(1);
+  });
+
+  it("durumu bilinmeyen eklenen kart teslim sayılmaz", () => {
+    const s = ilkGuncelPlan(sade, etk, new Map(), [
+      { id: "k", ad: "Kart k", ekip: null, guncelTarih: null },
+    ]);
+    expect(s.ekTeslimSayisi).toBe(0);
   });
 });

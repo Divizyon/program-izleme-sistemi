@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { KartArama } from "@/components/KartArama";
+import { OrtakYenileme } from "@/components/OrtakYenileme";
 import {
   aramaOzeti,
   aramayiOku,
@@ -8,8 +9,10 @@ import {
   kartAra,
 } from "@/lib/kart-arama";
 import { oturumuOku } from "@/lib/oturum";
+import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { ekipListesiErisimi } from "./erisim";
+import { kartDetayiAdresi } from "./kart-detayi";
 import {
   programinEkipleri,
   seciliProgram,
@@ -19,6 +22,7 @@ import {
 } from "./liste";
 import { FiltreKaldir } from "./FiltreKaldir";
 import { ListeGecisi } from "./ListeGecisi";
+import { ListeIlkYuklemeHatasi } from "./ListeIlkYuklemeHatasi";
 import { listeSayilari } from "./sayilar";
 import { tamamlananIsler } from "./tamamlanan";
 import { TamamlananIslerTablosu } from "./TamamlananIslerTablosu";
@@ -61,7 +65,11 @@ export async function TamamlananIslerEkrani({
     );
   }
 
-  const veri = await ekipListesiVerisiniOku();
+  // Veri ve son başarılı ClickUp güncellemesi birlikte okunur (T-58.1).
+  const [veri, sonGuncelleme] = await Promise.all([
+    ekipListesiVerisiniOku(),
+    sonBasariliGuncellemeyiOku("clickup"),
+  ]);
   const secili = veri
     ? seciliProgram(program, veri.programlar, veri.bugun)
     : null;
@@ -108,102 +116,144 @@ export async function TamamlananIslerEkrani({
         )}
       </header>
 
-      <ListeGecisi
-        aktif="tamamlanan"
-        programId={secili?.id ?? null}
-        ekip={ekipDegeri}
-        sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
-        sayilar={sayilar}
-      />
-
-      <FiltreKaldir
-        sekme="tamamlanan"
-        programId={secili?.id ?? null}
-        ekip={ekipDegeri}
-        ekipAdi={liste?.ekipAdi}
-        sprintId={sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null}
-        sprintAdi={
-          sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
+      {/* Yenileme (T-58.1, AC-58.4): kart durumu ya da sprint kapsamı
+          değişince liste ve sayılar sunucudan yeniden okunur; ekip ve sprint
+          seçimi adreste kaldığı için korunur. */}
+      <OrtakYenileme
+        hata={veri === null}
+        sonGuncelleme={sonGuncelleme}
+        bos={
+          <ListeIlkYuklemeHatasi
+            sutunlar={["Kimlik", "Başlık", "Kapanış tarihi"]}
+          />
         }
-      />
-
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        {veri === null ? (
-          <p className="text-body-md text-muted-foreground">
-            Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
-          </p>
-        ) : liste === null ? (
-          ekipler.length > 0 && secili && !ekipDegeri ? (
-            <form method="get" className="flex flex-wrap items-end gap-3">
-              <input type="hidden" name="program" value={String(secili.id)} />
-              {sprintSecimi.tur === "sprint" && (
-                <input
-                  type="hidden"
-                  name={SPRINT_PARAMETRESI}
-                  value={String(sprintSecimi.sprint.id)}
-                />
-              )}
-              <label className="flex flex-col gap-1 text-label text-muted-foreground">
-                Ekip
-                <select
-                  name="ekip"
-                  defaultValue=""
-                  required
-                  className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
-                >
-                  <option value="" disabled>
-                    Ekip seçin
-                  </option>
-                  {ekipler.map((e) => (
-                    <option key={e.anahtar} value={e.anahtar}>
-                      {e.ad}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="submit"
-                className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
-              >
-                Göster
-              </button>
-            </form>
-          ) : (
-            <p className="text-body-md text-muted-foreground">
-              Ekip bulunamadı. Ekip listesinden bir ekip seçin.
-            </p>
-          )
-        ) : liste.bosMetni !== null ? (
-          <p className="text-body-md text-muted-foreground">{liste.bosMetni}</p>
-        ) : (
+      >
+        {veri === null ? null : (
           <>
-            {secili && ekipDegeri && (
-              <KartArama
-                arama={arama.arama}
-                korunan={{
-                  program: String(secili.id),
-                  ekip: ekipDegeri,
-                  ...(sprintSecimi.tur === "sprint"
-                    ? { [SPRINT_PARAMETRESI]: String(sprintSecimi.sprint.id) }
-                    : {}),
-                }}
-              />
-            )}
-            {arama.arama !== "" && (
-              <p className="text-body-md text-muted-foreground tabular-nums">
-                {aramaOzeti(arama)}
-              </p>
-            )}
-            {arama.eslesen.length === 0 ? (
-              <p className="text-body-md text-muted-foreground">
-                {bosAramaMetni(arama.arama)}
-              </p>
-            ) : (
-              <TamamlananIslerTablosu isler={arama.eslesen} />
-            )}
+            <ListeGecisi
+              aktif="tamamlanan"
+              programId={secili?.id ?? null}
+              ekip={ekipDegeri}
+              sprintId={
+                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+              }
+              sayilar={sayilar}
+            />
+
+            <FiltreKaldir
+              sekme="tamamlanan"
+              programId={secili?.id ?? null}
+              ekip={ekipDegeri}
+              ekipAdi={liste?.ekipAdi}
+              sprintId={
+                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+              }
+              sprintAdi={
+                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
+              }
+            />
+
+            <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+              {liste === null ? (
+                ekipler.length > 0 && secili && !ekipDegeri ? (
+                  <form method="get" className="flex flex-wrap items-end gap-3">
+                    <input
+                      type="hidden"
+                      name="program"
+                      value={String(secili.id)}
+                    />
+                    {sprintSecimi.tur === "sprint" && (
+                      <input
+                        type="hidden"
+                        name={SPRINT_PARAMETRESI}
+                        value={String(sprintSecimi.sprint.id)}
+                      />
+                    )}
+                    <label className="flex flex-col gap-1 text-label text-muted-foreground">
+                      Ekip
+                      <select
+                        name="ekip"
+                        defaultValue=""
+                        required
+                        className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+                      >
+                        <option value="" disabled>
+                          Ekip seçin
+                        </option>
+                        {ekipler.map((e) => (
+                          <option key={e.anahtar} value={e.anahtar}>
+                            {e.ad}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      type="submit"
+                      className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
+                    >
+                      Göster
+                    </button>
+                  </form>
+                ) : (
+                  <p className="text-body-md text-muted-foreground">
+                    Ekip bulunamadı. Ekip listesinden bir ekip seçin.
+                  </p>
+                )
+              ) : liste.bosMetni !== null ? (
+                <p className="text-body-md text-muted-foreground">
+                  {liste.bosMetni}
+                </p>
+              ) : (
+                <>
+                  {secili && ekipDegeri && (
+                    <KartArama
+                      arama={arama.arama}
+                      korunan={{
+                        program: String(secili.id),
+                        ekip: ekipDegeri,
+                        ...(sprintSecimi.tur === "sprint"
+                          ? {
+                              [SPRINT_PARAMETRESI]: String(
+                                sprintSecimi.sprint.id,
+                              ),
+                            }
+                          : {}),
+                      }}
+                    />
+                  )}
+                  {arama.arama !== "" && (
+                    <p className="text-body-md text-muted-foreground tabular-nums">
+                      {aramaOzeti(arama)}
+                    </p>
+                  )}
+                  {arama.eslesen.length === 0 ? (
+                    <p className="text-body-md text-muted-foreground">
+                      {bosAramaMetni(arama.arama)}
+                    </p>
+                  ) : (
+                    <TamamlananIslerTablosu
+                      isler={arama.eslesen}
+                      // Kart detayı (T-54.2) filtreleri ve aramayı taşır; dönüşte arama korunur.
+                      detayAdresi={(kartId) =>
+                        kartDetayiAdresi(kartId, {
+                          liste: "tamamlanan",
+                          programId: secili?.id ?? null,
+                          ekip: ekipDegeri,
+                          sprintId:
+                            sprintSecimi.tur === "sprint"
+                              ? sprintSecimi.sprint.id
+                              : null,
+                          ara: arama.arama,
+                        })
+                      }
+                    />
+                  )}
+                </>
+              )}
+            </section>
           </>
         )}
-      </section>
+      </OrtakYenileme>
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
-import type { IlkGuncelKart } from "@/lib/ilk-guncel-plan";
+import type { IlkGuncelKart, Kapsam } from "@/lib/ilk-guncel-plan";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun, formatTarih } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
@@ -27,6 +27,31 @@ export function guncelTarihMetni(kart: IlkGuncelKart): string {
   if (kart.kartYok) return "Kart ClickUp'ta yok";
   return gun(kart.guncelTarih);
 }
+
+const ROZET =
+  "ml-2 inline-flex items-center rounded-sm px-2 py-0.5 text-label text-foreground";
+
+/** Sonradan eklenip kapanan kartın rozeti (T-44.2). */
+export const EK_KAPSAMDAN_TESLIM = "Ek kapsamdan teslim";
+
+/** Teslim açığıyla ilişki (T-44.2): plan karşılama oranı ilk plana göredir. */
+export const EK_KAPSAM_NOTU =
+  "Kapsamdan çıkarılan epic ilk planın teslim açığında kalır; ek kapsamdan teslim edilen epic plan karşılama oranına girmez.";
+
+/** Kapsam rozeti (T-44.2); planlı kartta rozet yok. */
+export const KAPSAM_ROZETI: Record<
+  Exclude<Kapsam, "planli">,
+  { metin: string; sinif: string }
+> = {
+  "sonradan-eklendi": {
+    metin: "Sonradan eklendi",
+    sinif: "bg-muted nokta-notr",
+  },
+  "kapsamdan-cikarildi": {
+    metin: "Kapsamdan çıkarıldı",
+    sinif: "bg-destructive-subtle nokta-destructive",
+  },
+};
 
 /**
  * İlk ve güncel plan (T-44.1, US-44): plan ve gerçekleşmenin alt sekmesi.
@@ -65,6 +90,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
           plan: veri.plan,
           etiketler: veri.etiketler,
           guncelTarihler: veri.guncelTarihler,
+          guncelKartlar: veri.guncelKartlar,
         },
   );
   const ekipAdi = (ekip: string | null) =>
@@ -128,8 +154,11 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
           <p className="text-body-sm text-muted-foreground">
             Plan kaydı: {formatTarih(gorunum.kayitZamani)} · Teslim tarihi
             değişen: {gorunum.plan.degisenSayisi} / {gorunum.plan.kartSayisi}{" "}
-            kart
+            kart · Sonradan eklenen: {gorunum.plan.eklenenSayisi} · Kapsamdan
+            çıkarılan: {gorunum.plan.cikarilanSayisi} · Ek kapsamdan teslim:{" "}
+            {gorunum.plan.ekTeslimSayisi}
           </p>
+          <p className="text-body-sm text-muted-foreground">{EK_KAPSAM_NOTU}</p>
           <Kutu>
             <table className="w-full text-body-md">
               <thead>
@@ -156,6 +185,20 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                   <tr className="border-t border-border">
                     <th scope="row" className="px-3 py-2 text-left font-medium">
                       {g.anahtar}
+                      {g.eklenenSayisi > 0 && (
+                        <span
+                          className={`${ROZET} ${KAPSAM_ROZETI["sonradan-eklendi"].sinif}`}
+                        >
+                          {g.eklenenSayisi} sonradan eklendi
+                        </span>
+                      )}
+                      {g.cikarilanSayisi > 0 && (
+                        <span
+                          className={`${ROZET} ${KAPSAM_ROZETI["kapsamdan-cikarildi"].sinif}`}
+                        >
+                          {g.cikarilanSayisi} kapsamdan çıkarıldı
+                        </span>
+                      )}
                     </th>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {g.kartSayisi}
@@ -194,8 +237,24 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                                 {ekipAdi(k.ekip)} · ilk plan {gun(k.ilkTarih)} ·
                                 güncel plan {guncelTarihMetni(k)}
                                 {k.degisti && (
-                                  <span className="ml-2 inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-foreground nokta-warning">
+                                  <span
+                                    className={`${ROZET} bg-warning-subtle nokta-warning`}
+                                  >
                                     Değişti
+                                  </span>
+                                )}
+                                {k.kapsam !== "planli" && (
+                                  <span
+                                    className={`${ROZET} ${KAPSAM_ROZETI[k.kapsam].sinif}`}
+                                  >
+                                    {KAPSAM_ROZETI[k.kapsam].metin}
+                                  </span>
+                                )}
+                                {k.ekKapsamdanTeslim && (
+                                  <span
+                                    className={`${ROZET} bg-success-subtle nokta-success`}
+                                  >
+                                    {EK_KAPSAMDAN_TESLIM}
                                   </span>
                                 )}
                               </span>

@@ -1,4 +1,8 @@
-import { ilkGuncelPlan, type IlkGuncelPlan } from "@/lib/ilk-guncel-plan";
+import {
+  ilkGuncelPlan,
+  type GuncelSprintKarti,
+  type IlkGuncelPlan,
+} from "@/lib/ilk-guncel-plan";
 import type { PlanOkumaSonucu } from "@/lib/sprint-baslangic-plani-oku";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 
@@ -28,6 +32,7 @@ export function ekranGorunumu(veri: {
   plan?: PlanOkumaSonucu | null;
   etiketler?: ReadonlyMap<string, readonly string[]>;
   guncelTarihler?: ReadonlyMap<string, string | null>;
+  guncelKartlar?: readonly GuncelSprintKarti[] | null;
 }): EkranGorunumu {
   const mesaj = (metin: string): EkranGorunumu => ({ tur: "mesaj", metin });
   if (veri.durum === "hata") return mesaj(MESAJLAR.hata);
@@ -47,6 +52,7 @@ export function ekranGorunumu(veri: {
     gorunum.kayit,
     veri.etiketler ?? new Map(),
     veri.guncelTarihler ?? new Map(),
+    veri.guncelKartlar ?? null,
   );
   if (plan.epicler.length === 0) return mesaj(MESAJLAR.epicYok);
   return { tur: "plan", kayitZamani: gorunum.kayit.kayitZamani, plan };

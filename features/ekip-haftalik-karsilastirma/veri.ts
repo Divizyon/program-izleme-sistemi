@@ -1,0 +1,54 @@
+import "server-only";
+
+import { istanbulGunu } from "@/lib/devam";
+import type { EkipHaftalikGirdisi } from "@/lib/ekip-haftalik-devam";
+import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
+import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+
+import { karsilastirmaGirdisiniKur, UYE_ROLU } from "./donusum";
+
+// Ekiplerin haftalık devam karşılaştırmasının verisi (T-32.1).
+//
+// Ortak Veri kullanıcının oturumuyla (RLS) okunur: program dönemi
+// (ortak.iterations), program takvimi (ortak.events), ekipler (ortak.squads)
+// ve katılımcı üyelikleri (ortak.squad_members). Katılım Dijital Günlük'ten
+// gunlukKatiliminiOku() ile okunur (T-1.1, K4). İzin yoksa ya da okuma
+// başarısızsa veri yok sayılır (null); ekran bunu söyler. Ekrana yalnızca
+// ekiplerin haftalık oranları gider; kişi düzeyindeki veri sunucuda kalır.
+
+/** Veri okunamazsa null. */
+export async function karsilastirmaVerisiniOku(): Promise<EkipHaftalikGirdisi | null> {
+  const bugun = istanbulGunu(new Date());
+  const ortak = (await sunucuIstemcisi()).schema("ortak");
+
+  const [programlar, olaylar, ekipler, uyelikler, katilim] = await Promise.all([
+    ortak.from("iterations").select("id, name, starts_on, ends_on"),
+    ortak.from("events").select("id, iteration_id, starts_at"),
+    ortak.from("squads").select("id, name"),
+    ortak
+      .from("squad_members")
+      .select("squad_id, user_id, member_role, joined_on, left_on")
+      .eq("member_role", UYE_ROLU),
+    gunlukKatiliminiOku(),
+  ]);
+  if (
+    programlar.error ||
+    olaylar.error ||
+    ekipler.error ||
+    uyelikler.error ||
+    katilim.durum !== "tamam"
+  ) {
+    return null;
+  }
+
+  return karsilastirmaGirdisiniKur(
+    {
+      programlar: programlar.data,
+      olaylar: olaylar.data,
+      ekipler: ekipler.data,
+      uyelikler: uyelikler.data,
+    },
+    { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar },
+    bugun,
+  );
+}

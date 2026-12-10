@@ -1,13 +1,12 @@
 import { formatOran } from "@/lib/devam";
 import type { HaftaNoktasi } from "@/lib/haftalik-devam";
-
 import {
   aralikMetni,
   cizimHesapla,
   GRAFIK,
   ipucuMetni,
   Y_CIZGILERI,
-} from "./grafik";
+} from "@/lib/haftalik-grafik";
 
 /**
  * Haftalık ortalama devam grafiği (T-30.1). Sunucuda SVG olarak çizilir.

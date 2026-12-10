@@ -52,6 +52,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Kritik devamsız katılımcılar             | US-27 | Bireysel |      ✓      |    ✗     |
 | Kritik eşik                              | US-25 | Toplu    |      ✓      |    ✗     |
 | Haftalık ortalama devam grafiği          | US-30 | Toplu    |      ✓      |    ✗     |
+| Ekiplerin haftalık devam karşılaştırması | US-32 | Toplu    |      ✓      |    ✗     |
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46 | Toplu    |      ✓      |    ✗     |
@@ -92,6 +93,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Direktörlük toplu görünümü      | `/katilim/toplu`                |
 | Kritik devamsızlık              | `/katilim/kritik`               |
 | Haftalık grafik                 | `/katilim/haftalik`             |
+| Ekip haftalık karşılaştırması   | `/katilim/haftalik/ekipler`     |
 | Ekip haftalık değişimi          | `/katilim/degisim`              |
 | Katılımcı haftalık değişimi     | `/katilim/degisim/katilimcilar` |
 | Ekip listesi                    | `/program`                      |

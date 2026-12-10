@@ -32,6 +32,19 @@
   --color-warning: #ca974c;
   --color-danger: #ff6b6b;
 
+  /* ---------- Grafik serisi paleti: DESIGN_RULES §3.2 ----------
+   * Çok serili grafiklerde (ör. ekip karşılaştırması, T-32.1) her seriye bir
+   * renk. Gündüz ve Gece'de aynı kodlar (iki modda da kart ve sayfada ≥ 3:1);
+   * bu yüzden Gece bloğunda yeniden tanımlanmaz. */
+  --color-chart-1: #c97a12;
+  --color-chart-2: #2f7fd1;
+  --color-chart-3: #8a5cd6;
+  --color-chart-4: #1f9a8a;
+  --color-chart-5: #d14f8f;
+  --color-chart-6: #7f8f1f;
+  --color-chart-7: #a86a3c;
+  --color-chart-8: #5f7a99;
+
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
   --color-sidebar: var(--color-panel);
