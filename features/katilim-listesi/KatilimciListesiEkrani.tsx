@@ -12,6 +12,12 @@ import {
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
+import {
+  ETIKET_METINLERI,
+  mentorMetni,
+  type KritikEtiketi,
+} from "@/features/kritik-devamsizlik/kritik";
+
 import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
 
@@ -26,6 +32,14 @@ const UYARILAR = {
  * Direktörlük dışındaki hesaplara ekran hiç render edilmez. Listede görünen
  * her katılımcı için erişim kaydı yazılır.
  */
+/** Uyarı etiketleri (T-27.1): metin her zaman yazılı, renk tek başına anlam taşımaz. */
+const UYARI_SINIFI: Record<KritikEtiketi, string> = {
+  kritik_devamsizlik:
+    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-body-sm font-medium text-destructive",
+  kayit_eksik:
+    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-body-sm font-medium text-warning",
+};
+
 export async function KatilimciListesiEkrani({
   parametreler,
 }: {
@@ -155,6 +169,12 @@ export async function KatilimciListesiEkrani({
                 <th scope="col" className="px-3 py-2 text-right">
                   Haftalık Değişim
                 </th>
+                <th scope="col" className="px-3 py-2">
+                  Uyarı
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Mentor
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -193,6 +213,20 @@ export async function KatilimciListesiEkrani({
                     )}
                     <span className="tabular-nums">{s.degisimMetni}</span>
                   </td>
+                  <td className="px-3 py-2">
+                    {s.etiketler.length === 0 ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <span className="flex flex-wrap gap-1">
+                        {s.etiketler.map((e) => (
+                          <span key={e} className={UYARI_SINIFI[e]}>
+                            {ETIKET_METINLERI[e]}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">{mentorMetni(s)}</td>
                 </tr>
               ))}
             </tbody>
