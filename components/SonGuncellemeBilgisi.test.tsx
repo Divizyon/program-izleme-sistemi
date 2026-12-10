@@ -21,7 +21,7 @@ describe("SonGuncellemeBilgisi (T-24.1)", () => {
     expect(basarili).toContain("08.12.2026 09:15");
     expect(basarili).toContain("Başarılı");
     expect(basarili).toContain("bg-success-subtle");
-    expect(basarili).toContain("text-success");
+    expect(basarili).toContain("nokta-success");
 
     const kismi = renderToStaticMarkup(
       <SonGuncellemeBilgisi
@@ -35,7 +35,7 @@ describe("SonGuncellemeBilgisi (T-24.1)", () => {
     );
     expect(kismi).toContain("Kısmi başarılı");
     expect(kismi).toContain("bg-warning-subtle");
-    expect(kismi).toContain("text-warning");
+    expect(kismi).toContain("nokta-warning");
 
     const basarisiz = renderToStaticMarkup(
       <SonGuncellemeBilgisi
@@ -49,7 +49,7 @@ describe("SonGuncellemeBilgisi (T-24.1)", () => {
     );
     expect(basarisiz).toContain("Başarısız");
     expect(basarisiz).toContain("bg-destructive-subtle");
-    expect(basarisiz).toContain("text-destructive");
+    expect(basarisiz).toContain("nokta-destructive");
   });
 
   it("kayıt yoksa 'Henüz güncelleme kaydı yok' metnini gösterir", () => {

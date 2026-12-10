@@ -12,7 +12,7 @@ import {
 } from "@/lib/yenileme";
 
 const DUGME_SINIFI =
-  "rounded-sm border border-border bg-card px-3 py-1.5 text-body-sm text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60";
+  "inline-flex h-8 items-center justify-center rounded-sm bg-muted px-3 text-body-sm font-medium text-foreground hover:bg-muted-hover disabled:opacity-60";
 
 /**
  * Ortak yenileme ve hata davranışı (T-52.2, AC-52.3, AC-58.4).
@@ -56,7 +56,7 @@ export function OrtakYenileme({
           />
           {sonGuncelleme.durum === "var" &&
             sonGuncelleme.sonuc === "partial" && (
-              <p className="text-body-sm text-warning">
+              <p className="text-body-sm text-foreground nokta-warning">
                 {YENILEME_METINLERI.kismi}
               </p>
             )}
@@ -78,9 +78,11 @@ export function OrtakYenileme({
       {gorunum.uyari && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-destructive bg-destructive-subtle px-3 py-2"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-sm bg-destructive-subtle px-3 py-2"
         >
-          <p className="text-body-md text-destructive">{gorunum.uyari}</p>
+          <p className="text-body-md text-foreground nokta-destructive">
+            {gorunum.uyari}
+          </p>
           <button
             type="button"
             onClick={yenile}

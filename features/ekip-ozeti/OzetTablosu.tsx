@@ -67,9 +67,9 @@ export function OzetTablosu({
                 s.degisim === null
                   ? "px-3 py-2 text-right text-muted-foreground"
                   : s.degisim.yon === "artis"
-                    ? "px-3 py-2 text-right text-success"
+                    ? "px-3 py-2 text-right text-foreground nokta-success"
                     : s.degisim.yon === "dusus"
-                      ? "px-3 py-2 text-right text-destructive"
+                      ? "px-3 py-2 text-right text-foreground nokta-destructive"
                       : "px-3 py-2 text-right"
               }
             >

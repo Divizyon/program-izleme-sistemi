@@ -5,11 +5,11 @@ import type {
 
 const SONUC_SINIFI: Record<GuncellemeSonucu, string> = {
   success:
-    "inline-flex items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-success",
+    "inline-flex items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-foreground nokta-success",
   partial:
-    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-warning",
+    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-foreground nokta-warning",
   failed:
-    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-destructive",
+    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-foreground nokta-destructive",
 };
 
 /**

@@ -19,7 +19,7 @@ describe("GerideGostergesi (T-49.1 · AC-49.1)", () => {
     expect(html).toContain("Geride ekip");
     expect(html).toContain(">1<");
     expect(html).toContain("bg-destructive-subtle");
-    expect(html).toContain("text-destructive");
+    expect(html).toContain("nokta-destructive");
   });
 
   it("geride ekip yoksa 0 yazar ve uyarı rengi kullanmaz", () => {
@@ -55,7 +55,7 @@ describe("EkipDurumuHucresi (T-49.1 · AC-49.2)", () => {
 
     expect(html).toContain("Geride");
     expect(html).toContain("bg-destructive-subtle");
-    expect(html).toContain("text-destructive");
+    expect(html).toContain("nokta-destructive");
     expect(html).toContain("En uzun gecikme: 5 gün");
     expect(html).toContain("Gecikmiş (2)");
     expect(html).toContain(

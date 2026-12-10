@@ -31,8 +31,8 @@ export function PlanSekmeleri({ aktif }: { aktif: PlanSekmesi }) {
             aria-current={secili ? "page" : undefined}
             className={
               secili
-                ? "rounded-sm bg-primary px-3 py-1.5 text-body-md font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                ? "rounded-sm bg-nav-active px-3 py-1.5 text-body-md font-semibold text-foreground"
+                : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground"
             }
           >
             {ad}

@@ -46,7 +46,7 @@ export function EkipCokluSecim({
         placeholder="Ekip ara"
         aria-label="Ekip ara"
         aria-controls={`${kimlik}-liste`}
-        className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
       />
       <label className="flex items-center gap-2 text-body-md">
         <input

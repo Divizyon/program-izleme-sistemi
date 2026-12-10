@@ -6,7 +6,8 @@ import type { Ekran } from "@/lib/yetki";
 /**
  * Panel menüsünün görünümü (T-0.7). Hook kullanmaz; aktif öğe dışarıdan
  * verilir. Böylece sunucuda da, testte de aynı çıktıyı verir. Gruplar
- * dikey dizilir; seçili öğe amber zemin ve sol çizgiyle işaretlenir.
+ * dikey dizilir; seçili öğe marka %16 zemin ve kalın yazıyla
+ * işaretlenir (DESIGN_RULES §8).
  */
 export function PanelMenusu({
   gruplar,
@@ -32,10 +33,10 @@ export function PanelMenusu({
                     <Link
                       href={oge.adres}
                       aria-current={secili ? "page" : undefined}
-                      className={`block rounded-sm border-l-2 px-2 py-1.5 text-body-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                      className={`block rounded-sm px-2 py-1.5 text-body-md ${
                         secili
-                          ? "border-primary bg-muted font-semibold text-primary"
-                          : "border-transparent text-foreground hover:bg-muted"
+                          ? "bg-nav-active font-semibold text-foreground"
+                          : "text-foreground hover:bg-muted"
                       }`}
                     >
                       {oge.ad}

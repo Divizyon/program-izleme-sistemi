@@ -22,11 +22,8 @@ export async function PanelKenarMenusu() {
 
   return (
     <aside className="flex shrink-0 flex-col gap-6 border-b border-border bg-sidebar px-4 py-5 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-r md:border-b-0">
-      <Link
-        href="/"
-        className="flex flex-col gap-0.5 rounded-sm px-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <span className="font-heading text-heading-md text-primary">
+      <Link href="/" className="flex flex-col gap-0.5 rounded-sm px-2">
+        <span className="font-heading text-heading-md text-foreground">
           Divizyon
         </span>
         <span className="text-label text-muted-foreground">Program İzleme</span>

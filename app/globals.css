@@ -1,145 +1,241 @@
 @import "tailwindcss";
 
-/* Karanlık tema: <html class="dark"> ile açılır */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Gece modu: <html data-mode="gece"> ile açılır (DESIGN_RULES §11) */
+@custom-variant dark (&:where([data-mode="gece"], [data-mode="gece"] *));
 
 /*
- * Tasarım token'ları — açıklamaları ve kaynakları için bkz. DESIGN.md
+ * Tasarım token'ları. Tek doğru kaynak DESIGN_RULES.md (1.1, 9 Aralık 2026);
+ * açıklamalar ve Tailwind sınıf eşlemesi DESIGN.md'de.
  *
- * Değerler PO kararıdır (Sıla Aktaş, 9 Aralık 2026 02:37): tasarım stili
- * Atlassian Design System, yazı tipleri Montserrat (başlık) + Open Sans
- * (gövde), renkler "Divizyon (Gece)" paleti. Varsayılan tema karanlıktır.
+ * Varsayılan mod Gündüz. Gece modu aynı token adlarını farklı değerlerle
+ * kullanır (aşağıdaki [data-mode="gece"] bloğu); marka, buton ve durum
+ * renkleri iki modda aynıdır.
  *
  * Bileşenlerde ham renk kodu ya da piksel değeri yazılmaz, token kullanılır.
- * Bu dosya ve DESIGN.md aynı PR'da birlikte güncellenir.
+ * Bu dosya, DESIGN.md ve DESIGN_RULES.md aynı PR'da birlikte güncellenir.
  */
 
 @theme {
-  /* ---------- Renkler (aydınlık tema; Gece paletinden türetildi) ---------- */
-
-  /* Marka */
-  --color-primary: #9a5b00;
-  --color-primary-hover: #7d4a00;
-  --color-primary-foreground: #ffffff;
-
-  /* Zemin ve metin */
-  --color-background: #f6f4ef;
-  --color-sidebar: #efece4;
-  --color-foreground: #1a1a18;
+  /* ---------- Renkler: DESIGN_RULES §3 (Gündüz) ---------- */
+  --color-page: #fffcf8;
+  --color-panel: #f4f0e9;
   --color-card: #ffffff;
-  --color-muted: #f0ede6;
-  --color-muted-foreground: #5f5d57;
+  --color-muted: #eeeae0;
+  --color-accent: #bcb4a4;
+  --color-text: #141414;
+  --color-text-2: #474741;
+  --color-brand: #fab758;
+  --color-btn: #fab758;
+  --color-btn-hover: #e9a441;
+  --color-btn-text: #161616;
+  --color-success: #4faf76;
+  --color-warning: #ca974c;
+  --color-danger: #ff6b6b;
 
-  /* Çizgi */
-  --color-border: #dcd8cd;
-  --color-ring: #9a5b00;
+  /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
+  --color-background: var(--color-page);
+  --color-sidebar: var(--color-panel);
+  --color-foreground: var(--color-text);
+  --color-muted-foreground: var(--color-text-2);
+  /* Sayfa bandı, kart zemini gibi geniş alanlarda kullanılmaz (§4). */
+  --color-primary: var(--color-btn);
+  --color-primary-hover: var(--color-btn-hover);
+  --color-primary-foreground: var(--color-btn-text);
+  --color-border: var(--line);
+  --color-ring: var(--color-focus);
+  --color-destructive: var(--color-danger);
 
-  /* Durum renkleri */
-  --color-success: #1f7a45;
-  --color-success-subtle: #def3e6;
-  --color-warning: #8a5a00;
-  --color-warning-subtle: #fdf0d5;
-  --color-destructive: #b3261e;
-  --color-destructive-subtle: #fde2e0;
-  --color-info: #1d5fb4;
-  --color-info-subtle: #e1ecfb;
+  /* İkincil buton ve satır hover'ı: muted'ın bir ton koyusu */
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-text) 6%,
+    var(--color-muted)
+  );
+  /* Yan menüde aktif öğe: marka %16 (§7 --nav-active-bg) */
+  --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
 
-  /* ---------- Yazı boyutu ölçeği ---------- */
-  --text-display: 1.75rem; /* 28px — özet kartı sayısı */
-  --text-display--line-height: 2.125rem;
-  --text-display--font-weight: 600;
+  /* Durum renkleri metin olarak kullanılmaz (§4): yalnızca nokta ve %16 tonlu
+     zemin. Etiket yazısı text-foreground. */
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-success) 16%,
+    transparent
+  );
+  --color-warning-subtle: color-mix(
+    in srgb,
+    var(--color-warning) 16%,
+    transparent
+  );
+  --color-destructive-subtle: color-mix(
+    in srgb,
+    var(--color-danger) 16%,
+    transparent
+  );
 
-  --text-heading-lg: 1.75rem; /* 28px — sayfa başlığı (font-heading ile) */
-  --text-heading-lg--line-height: 2.125rem;
+  /* ---------- Yazı boyutu ölçeği: DESIGN_RULES §6 ---------- */
+  --text-display: 1.875rem; /* 30px — KPI değeri */
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 500;
+
+  --text-heading-lg: 1.5rem; /* 24px — H1, sayfa başlığı */
+  --text-heading-lg--line-height: 1.25;
   --text-heading-lg--font-weight: 500;
 
-  --text-heading-md: 1.125rem; /* 18px */
-  --text-heading-md--line-height: 1.5rem;
+  --text-heading-md: 1rem; /* 16px — H2, bölüm ve kart başlığı */
+  --text-heading-md--line-height: 1.3;
   --text-heading-md--font-weight: 600;
 
-  --text-heading-sm: 0.875rem; /* 14px */
-  --text-heading-sm--line-height: 1.25rem;
+  --text-heading-sm: 0.875rem; /* 14px — alt başlık */
+  --text-heading-sm--line-height: 1.3;
   --text-heading-sm--font-weight: 600;
 
-  --text-body-md: 0.875rem; /* 14px */
-  --text-body-md--line-height: 1.25rem;
+  --text-body-md: 0.875rem; /* 14px — gövde, buton */
+  --text-body-md--line-height: 1.45;
   --text-body-md--font-weight: 400;
 
-  --text-body-sm: 0.8125rem; /* 13px */
-  --text-body-sm--line-height: 1.125rem;
+  --text-body-sm: 0.8125rem; /* 13px — küçük metin */
+  --text-body-sm--line-height: 1.4;
   --text-body-sm--font-weight: 400;
 
-  --text-label: 0.75rem; /* 12px */
-  --text-label--line-height: 1rem;
+  --text-label: 0.75rem; /* 12px — etiket, tablo başlığı; daha küçüğü yok */
+  --text-label--line-height: 1.4;
   --text-label--font-weight: 500;
 
-  /* ---------- Köşe yarıçapı ---------- */
-  --radius-sm: 0.25rem; /* 4px — buton, input */
-  --radius-md: 0.5rem; /* 8px — kutu, panel */
-  --radius-lg: 0.75rem; /* 12px — modal */
-  --radius-full: 9999px; /* badge, avatar */
+  /* ---------- Köşe yarıçapı: her yerde 3px (§7) ---------- */
+  --radius-sm: 3px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
 
-  /* ---------- Gölge ---------- */
-  /* Kutular gölge kullanmaz; yalnızca açılır öğeler için.
-     Renk :root / .dark içinde, çünkü Tailwind gölge değerini sınıfa gömer. */
-  --shadow-md: 0 4px 16px var(--shadow-md-color);
+  /* ---------- Gölge: yalnızca kartlarda, Atlassian çift gölgesi (§7) ---------- */
+  --shadow-card: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
+  /* Açılır öğeler (tarih seçici vb.) */
+  --shadow-md: 0 4px 16px rgb(9 30 66 / 0.25);
 
-  /* ---------- Boşluk ---------- */
-  --spacing: 0.25rem; /* 4px — p-4 = 16px */
+  /* ---------- Boşluk: 8px tabanlı ızgara; p-4 = 16px (§7) ---------- */
+  --spacing: 0.25rem;
 }
 
 /* Yazı tipleri: next/font'un tanımladığı değişkenlere bağlanır (layout.tsx) */
 @theme inline {
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), system-ui, sans-serif;
   --font-mono: var(--font-roboto-mono), ui-monospace, Menlo, monospace;
 }
 
-/* Gölge rengi (aydınlık tema) */
+/* Türetilen token'lar (§3). :root'ta tanımlı oldukları için mod değişince
+   yeniden hesaplanır. */
 :root {
-  --shadow-md-color: rgb(20 22 25 / 0.12);
+  --line: color-mix(in srgb, var(--color-text) 11%, transparent);
+  --color-focus: var(--color-brand);
 }
 
-/* ---------- Karanlık tema: aynı token adları, farklı değerler ---------- */
-.dark {
-  --color-primary: #fab758;
-  --color-primary-hover: #fcc974;
-  --color-primary-foreground: #1a1205;
-
-  --color-background: #0e0e0e;
-  --color-sidebar: #121212;
-  --color-foreground: #f4f4f2;
-  --color-card: #171717;
-  --color-muted: #1f1f1f;
-  --color-muted-foreground: #c9c7c2;
-
-  --color-border: #3d3d3d;
-  --color-ring: #fab758;
-
-  --color-success: #5fd38d;
-  --color-success-subtle: #12291c;
-  --color-warning: #f4b65c;
-  --color-warning-subtle: #33270f;
-  --color-destructive: #ff6b6b;
-  --color-destructive-subtle: #3a1a1a;
-  --color-info: #7cb7ff;
-  --color-info-subtle: #14233a;
-
-  --shadow-md-color: rgb(0 0 0 / 0.5);
+/* ---------- Gece: DESIGN_RULES §3 ve §3.1 ---------- */
+[data-mode="gece"] {
+  color-scheme: dark;
+  --color-page: #141414;
+  --color-panel: #1a1917;
+  --color-card: #201f1c;
+  --color-muted: #2a2925;
+  --color-accent: #474741;
+  --color-text: #fffcf8;
+  --color-text-2: #bcb4a4;
 }
 
-/* Varsayılan sayfa görünümü */
+/* Durum rozeti ve durum noktası (§8 ".state"): durum renginde nokta +
+   text renginde yazı. Rozette ayrıca bg-*-subtle (%16 ton) kullanılır. */
+@utility nokta-success {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-success);
+  }
+}
+
+@utility nokta-warning {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-warning);
+  }
+}
+
+@utility nokta-destructive {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-danger);
+  }
+}
+
+@utility nokta-notr {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-text-2);
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
   }
 
-  /* Atlassian stili: başlıklar Montserrat */
+  /* Başlıklar Montserrat (§6) */
   h1,
   h2,
   h3 {
     font-family: var(--font-heading);
+  }
+
+  /* Odak halkası (§9): 2px marka, 2px boşluk; kaldırılmaz. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Tablo (§8): başlık 12px/600 text2 + 2px alt çizgi, satır 40px, ilk
+     sütun tek satır, satır hover muted. */
+  thead th {
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+    border-bottom: 2px solid var(--line);
+  }
+
+  tbody tr {
+    height: 2.5rem;
+  }
+
+  tbody tr:hover {
+    background-color: var(--color-muted);
+  }
+
+  thead tr > :first-child,
+  tbody tr > :first-child {
+    white-space: nowrap;
   }
 }

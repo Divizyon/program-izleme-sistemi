@@ -24,7 +24,10 @@ export async function Degerlendirme360Ekrani() {
   if (sonuc.durum === 401 || sonuc.durum === 403 || sonuc.durum === 503) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {UYARILAR[sonuc.durum]}
         </p>
       </main>
@@ -32,7 +35,7 @@ export async function Degerlendirme360Ekrani() {
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">
           360° değerlendirme sonuçları
