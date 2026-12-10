@@ -16,6 +16,9 @@ const clientSchema = z.object({
 // Vercel'de DevOps girer; bu yüzden yerelde boş kalabilir.
 const serverSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  // Marketplace sitesinin kök adresi (ör. https://marketplace.example). Ürün
+  // bağlantısı = bu adres + product_path (T-4.6). Boşsa ürün adı bağlantısız.
+  MARKETPLACE_SITE_URL: z.url().optional(),
 });
 
 function parse<T extends z.ZodType>(
@@ -56,7 +59,10 @@ export function getServerEnv() {
   }
   return parse(
     serverSchema,
-    { SUPABASE_SECRET_KEY: value(process.env.SUPABASE_SECRET_KEY) },
+    {
+      SUPABASE_SECRET_KEY: value(process.env.SUPABASE_SECRET_KEY),
+      MARKETPLACE_SITE_URL: value(process.env.MARKETPLACE_SITE_URL),
+    },
     "Sunucu",
   );
 }

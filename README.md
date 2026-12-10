@@ -42,11 +42,12 @@ Sonra <http://localhost:3000> adresini aç.
 
 `.env.local` içindeki değerleri doldur. Değişkenlerin listesi ve açıklaması [`.env.example`](.env.example)'da:
 
-| Değişken                               | Nereden alınır                              |
-| -------------------------------------- | ------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase dev projesi, TL'den                |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dev projesi, TL'den                |
-| `SUPABASE_SECRET_KEY`                  | Geliştiricilere verilmez; yerelde boş bırak |
+| Değişken                               | Nereden alınır                                               |
+| -------------------------------------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase dev projesi, TL'den                                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dev projesi, TL'den                                 |
+| `SUPABASE_SECRET_KEY`                  | Geliştiricilere verilmez; yerelde boş bırak                  |
+| `MARKETPLACE_SITE_URL`                 | Marketplace sitesinin kök adresi; boşsa ürün adı bağlantısız |
 
 Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, değişkenin adını söyleyen bir hatayla durur ([`lib/env.ts`](lib/env.ts)).
 
