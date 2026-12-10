@@ -10,6 +10,7 @@ import {
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipListesiErisimi } from "./erisim";
+import { kartDetayiAdresi } from "./kart-detayi";
 import {
   programinEkipleri,
   seciliProgram,
@@ -199,7 +200,22 @@ export async function TamamlananIslerEkrani({
                 {bosAramaMetni(arama.arama)}
               </p>
             ) : (
-              <TamamlananIslerTablosu isler={arama.eslesen} />
+              <TamamlananIslerTablosu
+                isler={arama.eslesen}
+                // Kart detayı (T-54.2) filtreleri ve aramayı taşır; dönüşte arama korunur.
+                detayAdresi={(kartId) =>
+                  kartDetayiAdresi(kartId, {
+                    liste: "tamamlanan",
+                    programId: secili?.id ?? null,
+                    ekip: ekipDegeri,
+                    sprintId:
+                      sprintSecimi.tur === "sprint"
+                        ? sprintSecimi.sprint.id
+                        : null,
+                    ara: arama.arama,
+                  })
+                }
+              />
             )}
           </>
         )}
