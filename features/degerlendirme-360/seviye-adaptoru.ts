@@ -5,10 +5,9 @@ import type { SeviyeSonucu, SeviyeTanimi } from "@/lib/seviye-degisimi";
 // değerlendirme türü, kaynak, rol ve yetkinlik tanımı aynı olan sonuçlar
 // karşılaştırılır; seviyeler değerlendirici rolüne göre ayrıdır.
 //
-// pizle_360_v1'in seviye satırlarında bugün değerlendirici rolü ve yetkinlik
-// tanımı yok (360'tan istendi). Bu alanlardan biri eksikse adaptör sonuç
-// üretmez, "360 bekleniyor" döner; ekran bunu yazar. Alanlar görünüme
-// eklenince yalnızca sonucSatirindan() değişir.
+// Rol ve tanım dv#203 ile geldi: rater_role ('combined' birleşik seviye) ve
+// competency_definition_key (dönem soru setinin yetkinlik parmak izi). Bir
+// satırda alan boşsa adaptör sonuç üretmez, "360 bekleniyor" döner.
 
 export const BEKLENIYOR_360 = "360 bekleniyor";
 
@@ -48,6 +47,10 @@ export interface SonucKaynagi {
   indicator: string;
   level_label?: string;
   competency_score?: number;
+  /** dv#203: 'combined' (birleşik) ya da rol; boşsa 360 bekleniyor. */
+  rater_role?: string;
+  /** dv#203: dönemin soru setinden yetkinlik tanımı parmak izi. */
+  competency_definition_key?: string;
 }
 
 export function sonucSatirindan(veri: SonucKaynagi): AdaptorSatiri | null {
@@ -61,9 +64,8 @@ export function sonucSatirindan(veri: SonucKaynagi): AdaptorSatiri | null {
         : (veri.competency_name ?? null),
     tur: veri.competency_type ?? null,
     kaynak: veri.period_source,
-    // 360 bugün vermiyor.
-    rol: null,
-    tanim: null,
+    rol: veri.rater_role ?? null,
+    tanim: veri.competency_definition_key ?? null,
     seviye: veri.level_label ?? null,
     puan: veri.competency_score ?? null,
   };
