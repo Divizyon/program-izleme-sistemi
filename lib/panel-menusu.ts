@@ -56,6 +56,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["direktorluk_ozeti", "Program geneli"],
       ["haftalik_grafik", "Haftalık devam"],
       ["ekip_haftalik_karsilastirma", "Ekip karşılaştırması"],
+      ["kritik_esik", "Kritik eşik"],
     ],
   },
   {

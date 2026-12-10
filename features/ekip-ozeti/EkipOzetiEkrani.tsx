@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { oturumuOku } from "@/lib/oturum";
 import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { EKRANLAR } from "@/lib/yetki";
 
 import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti } from "./ozet";
@@ -48,7 +51,13 @@ export async function EkipOzetiEkrani() {
         </p>
         <p className="text-body-md text-muted-foreground">
           Kritik eşik: %{esik}. Ortalaması eşiğin altındaki ekip Kritik, eşikte
-          olan Sınırda, üstündeki Normal görünür.
+          olan Sınırda, üstündeki Normal görünür.{" "}
+          <Link
+            href={EKRANLAR.kritik_esik.adres}
+            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+          >
+            Eşiği değiştir
+          </Link>
         </p>
         <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
