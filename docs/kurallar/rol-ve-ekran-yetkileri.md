@@ -50,6 +50,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Katılımcının program günü detayı         | US-22 | Bireysel |      ✓      |    ✗     |
 | Program geneli ve squad bazlı toplu oran | US-23 | Toplu    |      ✓      |    ✗     |
 | Kritik devamsız katılımcılar             | US-27 | Bireysel |      ✓      |    ✗     |
+| Kritik eşik                              | US-25 | Toplu    |      ✓      |    ✗     |
 | Haftalık ortalama devam grafiği          | US-30 | Toplu    |      ✓      |    ✗     |
 | Ekiplerin haftalık değişimi              | US-31 | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31 | Bireysel |      ✓      |    ✗     |

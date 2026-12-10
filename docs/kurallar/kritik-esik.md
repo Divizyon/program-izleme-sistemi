@@ -57,13 +57,19 @@ Tablo `divizyon-veri`'de kurulu ve dev'de var. Yalnızca **ekleme** yapılır: e
 
 ## Tamamlanma koşulları
 
-| Koşul                                                                  | Nerede                                                                    | Durum                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 101, -1 ve 85,5 reddediliyor ve geçerli aralığı belirten uyarı çıkıyor | `kritikEsikDogrula` testleri                                              | ✓ Bu PR                                                 |
-| İlk açılışta varsayılan değer geliyor                                  | `gecerliKritikEsik(null)` testi; veritabanında satır `default` ile oluşur | ✓ Kod · değer Direktörlükten bekleniyor                 |
-| Kaydedilen değer yeni oturumda aynı                                    | `izleme.critical_thresholds` (dev'de var)                                 | Tablo hazır; ekran ve Server Action ayrı işte (aşağıda) |
+| Koşul                                                                  | Nerede                                                                    | Durum                                   |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------- |
+| 101, -1 ve 85,5 reddediliyor ve geçerli aralığı belirten uyarı çıkıyor | `kritikEsikDogrula` testleri                                              | ✓ Bu PR                                 |
+| İlk açılışta varsayılan değer geliyor                                  | `gecerliKritikEsik(null)` testi; veritabanında satır `default` ile oluşur | ✓ Kod · değer Direktörlükten bekleniyor |
+| Kaydedilen değer yeni oturumda aynı                                    | `izleme.critical_thresholds`; eşik ekranı (`/katilim/kritik-esik`)        | ✓ Eşik ekranı                           |
 
-Eşik ekranı (form, Server Action) ayrı işte yazılacak: okuma ve ekleme kullanıcının oturumuyla (`lib/supabase/sunucu.ts`), girdi `kritikEsikFormSemasi` ile doğrulanır. Bu PR kuralı ve testleri getiriyor.
+## Eşik ekranı
+
+- **Adres:** `/katilim/kritik-esik` (menüde Katılım → Kritik eşik; ekip özetinde "Eşiği değiştir"). Kod: `features/kritik-esik/`.
+- Geçerli eşik `kritikEsigiOku()` ile okunur; kayıt yoksa varsayılan gelir.
+- Form değeri Server Action'da `kritikEsikFormSemasi` ile doğrulanır. Geçersiz değerde uyarı alanın yanında görünür, hiçbir şey yazılmaz.
+- Geçerli değer kullanıcının oturumuyla yeni satır olarak eklenir (`set_by` = oturumdaki kullanıcı). Rol Server Action'da `kritikEsigiDuzenleyebilir()` ile, veritabanında RLS ile kontrol edilir.
+- Kayıttan sonra `refresh()` çağrılır; eşiği kullanan ekranlar sayfa baştan yüklenmeden yeni eşikle çizilir (T-25.2).
 
 ## Açık sorular (PO / Tech Lead / Direktörlük)
 
