@@ -33,7 +33,8 @@ describe("TamamlananIslerTablosu", () => {
     expect(html).toContain("Marketplace okuma katmanı");
     expect(html).toContain("8 Aralık 2026");
     expect(html.indexOf("US-20")).toBeLessThan(html.indexOf("US-10"));
-    expect(html).not.toContain("<a");
+    // detayAdresi yoksa başlık bağlantı değil; yalnız "ClickUp'ta aç" var (T-58.1).
+    expect(html).not.toContain('href="/program/kart/');
   });
 
   it("detayAdresi verilince başlık kart detayına bağlantı olur (T-54.2)", () => {
@@ -55,5 +56,23 @@ describe("TamamlananIslerTablosu", () => {
       'href="/program/kart/US-20?liste=tamamlanan&amp;ara=US"',
     );
     expect(html).toContain(">Marketplace okuma katmanı</a>");
+  });
+
+  it('"ClickUp\'ta aç" kartı yeni sekmede açar, başlık ayrı (T-58.1)', () => {
+    const html = renderToStaticMarkup(
+      <TamamlananIslerTablosu
+        isler={[
+          {
+            id: "86c1abc",
+            baslik: "Kart",
+            kapanisZamani: "2026-12-08T15:00:00Z",
+            kapanisTarihiMetni: "8 Aralık 2026",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('href="https://app.clickup.com/t/86c1abc"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain("ClickUp&#x27;ta aç ↗");
   });
 });

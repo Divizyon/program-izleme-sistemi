@@ -1,12 +1,14 @@
 import Link from "next/link";
 
+import { ClickUpBaglantisi } from "./ClickUpBaglantisi";
 import type { TamamlananIs } from "./tamamlanan";
 
 /**
  * Tamamlanan işler tablosu (T-54.1, US-54).
  * Her satırda US kimliği, başlık ve son CLOSED tarihi gösterilir; sorumlu kişi
  * saklanmadığı için kişi kolonu yoktur. `detayAdresi` verilirse başlık kart
- * detayına (T-54.2) bağlantı olur.
+ * detayına (T-54.2) bağlantı olur; yanındaki "ClickUp'ta aç" kartı ClickUp'ta
+ * yeni sekmede açar (T-58.1).
  */
 export function TamamlananIslerTablosu({
   isler,
@@ -45,6 +47,7 @@ export function TamamlananIslerTablosu({
               ) : (
                 is.baslik
               )}
+              <ClickUpBaglantisi kartId={is.id} />
             </td>
             <td className="px-3 py-2 tabular-nums">{is.kapanisTarihiMetni}</td>
           </tr>
