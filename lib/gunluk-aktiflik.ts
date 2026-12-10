@@ -256,6 +256,10 @@ export type AktiflikOkumaSonucu =
       kisiler: KisiAktifligi[];
       hatalar: AktiflikOkumaHatasi[];
       eslesmeyenSayisi: number;
+      /** Ortak program takvimindeki günler, eskiden yeniye (T-2.3). */
+      programGunleri: Gun[];
+      /** Okumanın Türkiye günü; gelecek gün buna göre ayrılır. */
+      bugun: Gun;
     };
 
 export const OKUMA_HATASI_MESAJI =
@@ -297,11 +301,9 @@ export async function gunlukAktifliginiOku(
     const ham = await b.oku();
     if (ham === null) return { durum: "gorunum_yok" };
 
-    const { kayitlar, hatalar } = satirlariDogrula(
-      ham,
-      await b.programGunleri(),
-      istanbulGunu(baslangic),
-    );
+    const programGunleri = await b.programGunleri();
+    const bugun = istanbulGunu(baslangic);
+    const { kayitlar, hatalar } = satirlariDogrula(ham, programGunleri, bugun);
     const kimlikler = tekilKimlikler(kayitlar);
     const ortak =
       kimlikler.length > 0
@@ -338,6 +340,8 @@ export async function gunlukAktifliginiOku(
       ...kisiVerisiniSuz(hesap, kisiIzni),
       hatalar,
       eslesmeyenSayisi: hesap.eslesmeyenler.length,
+      programGunleri: [...programGunleri].sort(),
+      bugun,
     };
   } catch (hata) {
     okumaHatasiniKaydet("aktiflik-okuma", hata);

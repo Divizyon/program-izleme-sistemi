@@ -48,6 +48,7 @@ Hatalı satır aktiflik hesabına girmez.
 ## Çıktı
 
 - `gunler`: gün ve aktif kişi sayısı, eskiden yeniye. Kişi bilgisi içermez; her rolde gider.
+- `programGunleri`, `bugun`: okumada kullanılan program takvimi ve Türkiye günü. Etkileşim sayısı (T-2.3, [kural](gunluk-etkilesim.md)) bunlarla program günlerine yerleştirilir.
 - `kisiler`: kişi ve aktif olduğu günler, ortak listeyle eşleşip eşleşmediği. Yalnızca `kisiselVeriyiGorebilir(rol)` olan rolde gider; yetkisiz role boş döner.
 
 ## Açık sorular
