@@ -104,6 +104,7 @@ describe("ilkGuncelPlan (T-44.1)", () => {
       degisenSayisi: 0,
       eklenenSayisi: 0,
       cikarilanSayisi: 0,
+      ekTeslimSayisi: 0,
     });
   });
 
@@ -200,5 +201,71 @@ describe("ilkGuncelPlan · kapsam değişikliği (T-44.2)", () => {
   it("kapsamı değişen kart epic içinde üstte", () => {
     expect(sonuc.epicler[0].kartlar.map((k) => k.id)[0]).toMatch(/[bf]/);
     expect(sonuc.epicler[1].kartlar.map((k) => k.id)).toContain("n");
+  });
+});
+
+describe("ilkGuncelPlan · ek kapsamdan teslim ve geri alınan kart (T-44.2)", () => {
+  const sade: SprintBaslangicPlani = {
+    sprintId: 4,
+    kayitZamani: "2026-12-07T00:05:00Z",
+    epicler: [kart("g", "2026-12-09")],
+  };
+  const etk = new Map([
+    ["g", ["pi-e5"]],
+    ["k", ["pi-e5"]],
+    ["m", ["pi-e5"]],
+  ]);
+  const bugun = [
+    // g çıkarılıp geri alındı, tarihi de ertelendi.
+    {
+      id: "g",
+      ad: "Kart g",
+      ekip: null,
+      guncelTarih: "2026-12-12",
+      durum: "in progress",
+    },
+    {
+      id: "k",
+      ad: "Kart k",
+      ekip: null,
+      guncelTarih: "2026-12-10",
+      durum: "Closed",
+    },
+    {
+      id: "m",
+      ad: "Kart m",
+      ekip: null,
+      guncelTarih: "2026-12-11",
+      durum: "in progress",
+    },
+  ];
+  const sonuc = ilkGuncelPlan(sade, etk, new Map([["g", "2026-12-12"]]), bugun);
+  const bul = (id: string) => sonuc.epicler[0].kartlar.find((k) => k.id === id);
+
+  it("geri alınan kartın ilk ve güncel tarihi birlikte görünür", () => {
+    expect(bul("g")).toMatchObject({
+      kapsam: "planli",
+      ilkTarih: "2026-12-09",
+      guncelTarih: "2026-12-12",
+      degisti: true,
+    });
+  });
+
+  it("sonradan eklenip kapanan kart 'Ek kapsamdan teslim'", () => {
+    expect(bul("k")).toMatchObject({
+      kapsam: "sonradan-eklendi",
+      ekKapsamdanTeslim: true,
+    });
+    expect(bul("m")?.ekKapsamdanTeslim).toBe(false);
+    expect(bul("g")?.ekKapsamdanTeslim).toBe(false);
+    expect(sonuc).toMatchObject({ eklenenSayisi: 2, ekTeslimSayisi: 1 });
+    expect(sonuc.epicler[0].ekTeslimSayisi).toBe(1);
+  });
+
+  it("durumu bilinmeyen eklenen kart teslim sayılmaz", () => {
+    const s = ilkGuncelPlan(sade, etk, new Map(), [
+      { id: "k", ad: "Kart k", ekip: null, guncelTarih: null },
+    ]);
+    expect(s.ekTeslimSayisi).toBe(0);
   });
 });

@@ -8,10 +8,12 @@ import type { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // ölçüyle karşılaştırılır:
 //   - kart aktif (izleme.tasks.is_active),
 //   - üst görevi yok (epicMi, T-53.0),
-//   - kartın sprint listesi bu sprinte eşli
-//     (izleme.tasks.sprint_list_id → izleme.clickup_lists.sprint_id, T-16.2).
-// tasks.sprint_id kullanılmaz: T-0.8'de liste yoksa teslim tarihinden
-// türetiliyor; tarihi sprinte kayan kart "sonradan eklendi" görünürdü.
+//   - kartın ortak sprinti bu sprint (izleme.tasks.sprint_id, T-0.8).
+// Plan kaydı (divizyon-veri 20261211045200) kartları
+// coalesce(clickup_lists.sprint_id, tasks.sprint_id) ile seçer; tasks.sprint_id
+// zaten önce eşli sprint listesinden, yoksa teslim tarihinden çözülür. Yalnız
+// sprint listesine bakmak dev'de neredeyse her plan kartını "kapsamdan
+// çıkarıldı" gösterirdi (eşli sprint listesi olan kart çok az).
 // Kullanıcının oturumuyla, RLS altında okunur; service_role kullanılmaz.
 // Kişisel veri yok.
 
@@ -28,6 +30,8 @@ export interface SprintKarti {
   ekip: string | null;
   /** Bugünkü bitiş günü (tasks.due_date); yoksa null. */
   guncelTarih: string | null;
+  /** ClickUp durumu (tasks.status_name); "Ek kapsamdan teslim" için. */
+  durum: string | null;
 }
 
 export interface SprintKartlari {
@@ -43,22 +47,14 @@ export async function sprintKartlariniOku(
 ): Promise<SprintKartlari | null> {
   const izleme = supabase.schema("izleme");
 
-  const listeler = await izleme
-    .from("clickup_lists")
-    .select("list_id")
-    .eq("sprint_id", sprintId);
-  if (listeler.error) return null;
-  const listeIdleri = listeler.data.map((l) => l.list_id);
-  if (listeIdleri.length === 0) return { kartlar: [], etiketler: new Map() };
-
   const kartlar: SprintKarti[] = [];
   for (let bas = 0; ; bas += SAYFA) {
     const sayfa = await izleme
       .from("tasks")
-      .select("source_record_id, name, team, due_date")
+      .select("source_record_id, name, team, due_date, status_name")
       .eq("is_active", true)
       .is("parent_task_id", null)
-      .in("sprint_list_id", listeIdleri)
+      .eq("sprint_id", sprintId)
       .order("source_record_id")
       .range(bas, bas + SAYFA - 1);
     if (sayfa.error) return null;
@@ -68,6 +64,7 @@ export async function sprintKartlariniOku(
         ad: k.name,
         ekip: k.team,
         guncelTarih: k.due_date,
+        durum: k.status_name,
       });
     }
     if (sayfa.data.length < SAYFA) break;

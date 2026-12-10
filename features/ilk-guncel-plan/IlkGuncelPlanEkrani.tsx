@@ -31,6 +31,13 @@ export function guncelTarihMetni(kart: IlkGuncelKart): string {
 const ROZET =
   "ml-2 inline-flex items-center rounded-sm px-2 py-0.5 text-label text-foreground";
 
+/** Sonradan eklenip kapanan kartın rozeti (T-44.2). */
+export const EK_KAPSAMDAN_TESLIM = "Ek kapsamdan teslim";
+
+/** Teslim açığıyla ilişki (T-44.2): plan karşılama oranı ilk plana göredir. */
+export const EK_KAPSAM_NOTU =
+  "Kapsamdan çıkarılan epic ilk planın teslim açığında kalır; ek kapsamdan teslim edilen epic plan karşılama oranına girmez.";
+
 /** Kapsam rozeti (T-44.2); planlı kartta rozet yok. */
 export const KAPSAM_ROZETI: Record<
   Exclude<Kapsam, "planli">,
@@ -148,8 +155,10 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
             Plan kaydı: {formatTarih(gorunum.kayitZamani)} · Teslim tarihi
             değişen: {gorunum.plan.degisenSayisi} / {gorunum.plan.kartSayisi}{" "}
             kart · Sonradan eklenen: {gorunum.plan.eklenenSayisi} · Kapsamdan
-            çıkarılan: {gorunum.plan.cikarilanSayisi}
+            çıkarılan: {gorunum.plan.cikarilanSayisi} · Ek kapsamdan teslim:{" "}
+            {gorunum.plan.ekTeslimSayisi}
           </p>
+          <p className="text-body-sm text-muted-foreground">{EK_KAPSAM_NOTU}</p>
           <Kutu>
             <table className="w-full text-body-md">
               <thead>
@@ -239,6 +248,13 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                                     className={`${ROZET} ${KAPSAM_ROZETI[k.kapsam].sinif}`}
                                   >
                                     {KAPSAM_ROZETI[k.kapsam].metin}
+                                  </span>
+                                )}
+                                {k.ekKapsamdanTeslim && (
+                                  <span
+                                    className={`${ROZET} bg-success-subtle nokta-success`}
+                                  >
+                                    {EK_KAPSAMDAN_TESLIM}
                                   </span>
                                 )}
                               </span>

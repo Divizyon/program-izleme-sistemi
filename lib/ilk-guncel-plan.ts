@@ -25,9 +25,17 @@
 //   - Planda olup ClickUp'ta da olmayan kart: "Kart ClickUp'ta yok" (T-44.1).
 //   - Çıkarılıp geri alınan kart bugün sprintte olduğu için planlı sayılır;
 //     kartlar kimliğe göre birleştiği için toplamda bir kez geçer.
+//   - Çıkarılıp geri alınan kartın iki tarihi (ilk plan ve güncel plan) satırda
+//     birlikte görünür. Çıkarılma / geri alınma anı görünmez (görev geçmişi
+//     okunmaz, kural 7).
+//   - Sonradan eklenip kapanan (CLOSED) kart: "Ek kapsamdan teslim".
+//   - Çıkarılan epic ilk planın teslim açığına dahildir: plan karşılama oranı
+//     (T-42.2) paydayı sprint başı kaydından alır; kart sprintten çıksa da
+//     paydada kalır, kapanmadıkça açık sayılır.
 //   - Bugünkü küme verilmezse (null) kapsam karşılaştırılmaz: plandaki her
 //     aktif kart planlı sayılır (T-44.1 davranışı).
 
+import { tamamlandiMi } from "./is-sayim";
 import { kartinEpigi } from "./plan-epicleri";
 import type { SprintBaslangicPlani } from "./sprint-baslangic-plani";
 
@@ -39,6 +47,8 @@ export interface GuncelSprintKarti {
   ad: string;
   ekip: string | null;
   guncelTarih: string | null;
+  /** ClickUp durumu; verilmezse kapanış bilinmez. */
+  durum?: string | null;
 }
 
 export interface IlkGuncelKart {
@@ -54,6 +64,8 @@ export interface IlkGuncelKart {
   degisti: boolean;
   /** Kartın sprint kapsamına göre yeri (T-44.2). */
   kapsam: Kapsam;
+  /** Sonradan eklenip kapanan kart: "Ek kapsamdan teslim" (T-44.2). */
+  ekKapsamdanTeslim: boolean;
 }
 
 export interface IlkGuncelEpic {
@@ -66,6 +78,8 @@ export interface IlkGuncelEpic {
   eklenenSayisi: number;
   /** Kapsamdan çıkarılan kart sayısı (T-44.2). */
   cikarilanSayisi: number;
+  /** Ek kapsamdan teslim edilen kart sayısı (T-44.2). */
+  ekTeslimSayisi: number;
   /** Kartların ilk tarihlerinin en geçi; hiçbirinde yoksa null. */
   enGecIlkTarih: string | null;
   /** Kartların güncel tarihlerinin en geçi; hiçbirinde yoksa null. */
@@ -78,6 +92,7 @@ export interface IlkGuncelPlan {
   degisenSayisi: number;
   eklenenSayisi: number;
   cikarilanSayisi: number;
+  ekTeslimSayisi: number;
 }
 
 const tr = (a: string, b: string) => a.localeCompare(b, "tr");
@@ -124,6 +139,7 @@ export function ilkGuncelPlan(
       kartYok,
       degisti: !kartYok && kart.ilkTeslimTarihi !== guncelTarih,
       kapsam,
+      ekKapsamdanTeslim: false,
     });
   }
   for (const kart of guncelKartlar ?? []) {
@@ -138,6 +154,8 @@ export function ilkGuncelPlan(
       // İlk tarihi olmadığı için "değişti" değil; kendi etiketi var.
       degisti: false,
       kapsam: "sonradan-eklendi",
+      ekKapsamdanTeslim:
+        typeof kart.durum === "string" && tamamlandiMi(kart.durum),
     });
   }
 
@@ -153,6 +171,7 @@ export function ilkGuncelPlan(
       degisenSayisi: 0,
       eklenenSayisi: 0,
       cikarilanSayisi: 0,
+      ekTeslimSayisi: 0,
       enGecIlkTarih: null,
       enGecGuncelTarih: null,
     };
@@ -161,6 +180,7 @@ export function ilkGuncelPlan(
     if (satir.degisti) grup.degisenSayisi++;
     if (satir.kapsam === "sonradan-eklendi") grup.eklenenSayisi++;
     if (satir.kapsam === "kapsamdan-cikarildi") grup.cikarilanSayisi++;
+    if (satir.ekKapsamdanTeslim) grup.ekTeslimSayisi++;
     grup.enGecIlkTarih = enGec(grup.enGecIlkTarih, satir.ilkTarih);
     grup.enGecGuncelTarih = enGec(grup.enGecGuncelTarih, satir.guncelTarih);
     gruplar.set(anahtar, grup);
@@ -183,7 +203,12 @@ export function ilkGuncelPlan(
     return tr(sa, sb) || Number(ea) - Number(eb);
   });
   const topla = (
-    alan: "kartSayisi" | "degisenSayisi" | "eklenenSayisi" | "cikarilanSayisi",
+    alan:
+      | "kartSayisi"
+      | "degisenSayisi"
+      | "eklenenSayisi"
+      | "cikarilanSayisi"
+      | "ekTeslimSayisi",
   ) => epicler.reduce((t, g) => t + g[alan], 0);
   return {
     epicler,
@@ -191,5 +216,6 @@ export function ilkGuncelPlan(
     degisenSayisi: topla("degisenSayisi"),
     eklenenSayisi: topla("eklenenSayisi"),
     cikarilanSayisi: topla("cikarilanSayisi"),
+    ekTeslimSayisi: topla("ekTeslimSayisi"),
   };
 }

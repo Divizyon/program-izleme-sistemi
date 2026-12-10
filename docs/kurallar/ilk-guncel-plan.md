@@ -23,12 +23,15 @@
 
 ## Kapsam değişikliği (T-44.2)
 
-Sprintin bugünkü epic kartları, plan kaydıyla aynı kuralla bulunur (`lib/sprint-kartlari-oku.ts`): aktif, üst görevi yok ve sprint listesi bu sprinte eşli (`izleme.tasks.sprint_list_id` → `izleme.clickup_lists.sprint_id`). `tasks.sprint_id` kullanılmaz; liste yoksa teslim tarihinden türetildiği için tarihi sprinte kayan kart yanlışlıkla "sonradan eklendi" görünürdü.
+Sprintin bugünkü epic kartları, plan kaydıyla aynı kuralla bulunur (`lib/sprint-kartlari-oku.ts`): aktif, üst görevi yok ve ortak sprinti bu sprint (`izleme.tasks.sprint_id`, T-0.8). Plan kaydı da kartları `coalesce(clickup_lists.sprint_id, tasks.sprint_id)` ile seçer (divizyon-veri `20261211045200`); `tasks.sprint_id` önce eşli sprint listesinden, yoksa teslim tarihinden çözülür. Yalnızca sprint listesine bakılsaydı dev'de neredeyse her plan kartı "kapsamdan çıkarıldı" görünürdü.
 
 8. **Sonradan eklendi:** bugün sprintte olup planda olmayan epic kartı. İlk tarihi yoktur; teslim tarihi değişen sayılmaz.
 9. **Kapsamdan çıkarıldı:** planda olup bugün sprintte olmayan, ama ClickUp'ta aktif kart. Kart ClickUp'ta da yoksa 5. kural geçerlidir.
 10. **Çıkarılıp geri alınan kart** bugün sprintte olduğu için planlı sayılır. Kartlar kimliğe göre birleşir; her kart toplamda bir kez sayılır.
 11. **Epic satırı** ayrıca sonradan eklenen ve kapsamdan çıkarılan kart sayısını rozetle gösterir; kart satırında da aynı rozet vardır.
+12. **Geri alınan kartın iki tarihi:** satırda ilk plan ve güncel plan tarihi birlikte görünür. Çıkarılma ve geri alınma anı görünmez; bunun için görev geçmişi okunmalı, 7. kural gereği okunmaz (varsayım, PO teyidi bekliyor).
+13. **Ek kapsamdan teslim:** sonradan eklenip bugün `CLOSED` olan kart bu rozeti alır; sayısı özet satırında yazar.
+14. **Teslim açığı:** plan karşılama oranı (T-42.2) paydayı sprint başı kaydından aldığı için kapsamdan çıkarılan epic ilk planın teslim açığında kalır (kapanmadıkça açık sayılır); ek kapsamdan teslim edilen epic orana girmez. Ekranda bu bir not satırıyla söylenir.
 
 ## Veri
 
@@ -38,4 +41,4 @@ Bütün veri kullanıcının oturumuyla, RLS altında okunur; `service_role` kul
 - `izleme.sprint_start_plans` ve `izleme.sprint_start_plan_tasks`
 - `izleme.tasks` (`due_date`, yalnızca aktif kartlar)
 - `izleme.task_tags`
-- `izleme.clickup_lists` (`sprint_id`, T-44.2)
+- `izleme.tasks.sprint_id` ve `status_name` (T-44.2)
