@@ -54,7 +54,7 @@ export async function EkipOzetiEkrani() {
           olan Sınırda, üstündeki Normal görünür.{" "}
           <Link
             href={EKRANLAR.kritik_esik.adres}
-            className="text-foreground underline-offset-2 hover:underline"
+            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
           >
             Eşiği değiştir
           </Link>
