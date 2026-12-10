@@ -2,10 +2,16 @@ import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
 import { okumaHatasiniKaydet } from "@/lib/gunluk-katilim";
+import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { listeGirdisiniKur, UYE_ROLU, type GunlukKatilimi } from "./donusum";
+import {
+  listeGirdisiniKur,
+  MENTOR_ROLU,
+  UYE_ROLU,
+  type GunlukKatilimi,
+} from "./donusum";
 import type { ListeVerisi } from "./liste";
 
 // Katılımcı devam listesinin verisi (T-21.1).
@@ -14,7 +20,9 @@ import type { ListeVerisi } from "./liste";
 //   - program: ortak.iterations (bugünü kapsayan dönem)
 //   - program takvimi: ortak.events (program günleri ve sayılan etkinlikler)
 //   - sprintler: ortak.sprints (Aktif Sprint kısayolu, T-37.1)
-//   - ekipler ve üyelikler: ortak.squads, ortak.squad_members (rol, joined_on)
+//   - ekipler ve üyelikler: ortak.squads, ortak.squad_members (rol, joined_on);
+//     katılımcılar "uye", mentor sütunu için "mentor" rolündekiler (T-27.1)
+//   - kritik eşik: izleme.critical_thresholds (kritikEsigiOku, T-25.1)
 //   - ad ve hesap durumu: ortak.users
 //
 // Katılım Program İzleme'de tutulmaz (PO, 6 Aralık): Dijital Günlük'ün
@@ -42,7 +50,7 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
 
-  const [programlar, sprintler, olaylar, squadlar, uyelikler, katilim] =
+  const [programlar, sprintler, olaylar, squadlar, uyelikler, katilim, esik] =
     await Promise.all([
       ortak.from("iterations").select("id, name, starts_on, ends_on"),
       ortak.from("sprints").select("iteration_id, starts_on, ends_on"),
@@ -51,8 +59,9 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
       ortak
         .from("squad_members")
         .select("squad_id, user_id, member_role, joined_on, left_on")
-        .eq("member_role", UYE_ROLU),
+        .in("member_role", [UYE_ROLU, MENTOR_ROLU]),
       gunlukKatiliminiOku(),
+      kritikEsigiOku(),
     ]);
   if (
     programlar.error ||
@@ -111,6 +120,6 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
   if (girdi === null) return { durum: "program_yok" };
   return {
     durum: katilim.durum === "tamam" ? "tamam" : "gorunum_yok",
-    girdi,
+    girdi: { ...girdi, esik },
   };
 }

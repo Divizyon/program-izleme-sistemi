@@ -7,6 +7,8 @@ import {
 } from "@/lib/devam";
 import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 
+import type { MentorUyeligi } from "@/lib/kritik-devamsizlik";
+
 import type { ListeGirdisi, ListeKatilimcisi } from "./liste";
 
 // Ortak Veri ve Dijital Günlük satırlarını katılımcı listesinin girdisine
@@ -14,6 +16,9 @@ import type { ListeGirdisi, ListeKatilimcisi } from "./liste";
 
 /** Ekip üyeliğinde katılımcıyı gösteren rol (ortak.squad_members.member_role). */
 export const UYE_ROLU = "uye";
+
+/** Ekip üyeliğinde mentoru gösteren rol (T-27.1, mentor sütunu). */
+export const MENTOR_ROLU = "mentor";
 
 /** Listede rol sütununda görünen ad. */
 const ROL_ADLARI: Record<string, string> = { uye: "Üye" };
@@ -81,6 +86,8 @@ function gecerli(u: HamVeri["uyelikler"][number], bugun: Gun): boolean {
  *     kişinin bütün üyeliklerindeki en erken joined_on'dur; ekip değiştirmek
  *     önceki etkinlikleri devamsız yapmaz.
  *   - Aktif: hesap açık (users.is_active) ve üyelik bugün geçerli.
+ *   - Mentorlar: ekiplerin "mentor" rolündeki üyelikleri (T-27.1); bugün
+ *     ekipte olanlar kritik.ts · ekipMentorlari ile seçilir.
  */
 export function listeGirdisiniKur(
   ham: HamVeri,
@@ -129,13 +136,27 @@ export function listeGirdisiniKur(
       ad: `${k.name} ${k.surname}`.trim(),
       rol: ROL_ADLARI[u.member_role] ?? u.member_role,
       ekip: ekipAdlari.get(u.squad_id) ?? null,
+      ekipId: String(u.squad_id),
       baslangic: ilkBaslangic.get(u.user_id)!,
       aktif: k.is_active && gecerli(u, bugun),
     };
   });
 
+  const mentorlar: MentorUyeligi[] = ham.uyelikler
+    .filter((u) => u.member_role === MENTOR_ROLU && kullanicilar.has(u.user_id))
+    .map((u) => {
+      const k = kullanicilar.get(u.user_id)!;
+      return {
+        ekipId: String(u.squad_id),
+        ad: `${k.name} ${k.surname}`.trim(),
+        baslangic: u.joined_on,
+        bitis: u.left_on,
+      };
+    });
+
   return {
     katilimcilar,
+    mentorlar,
     programGunleri,
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,

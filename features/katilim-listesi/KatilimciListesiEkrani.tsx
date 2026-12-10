@@ -11,8 +11,15 @@ import {
   ortakFiltreSorgusu,
   type AdresParametreleri,
 } from "@/lib/ortak-filtre";
+import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+
+import {
+  ETIKET_METINLERI,
+  mentorMetni,
+  type KritikEtiketi,
+} from "@/lib/kritik-devamsizlik";
 
 import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
@@ -28,6 +35,40 @@ const UYARILAR = {
  * Direktörlük dışındaki hesaplara ekran hiç render edilmez. Listede görünen
  * her katılımcı için erişim kaydı yazılır.
  */
+/**
+ * Uyarı etiketleri (T-27.1). Metin her zaman yazılı; durum rengi yalnızca
+ * ikonda ve tonlu zeminde, yazı text rengindedir (DESIGN_RULES §4, §8 ".state").
+ */
+const UYARI_GORUNUMU: Record<
+  KritikEtiketi,
+  { zemin: string; ikonRengi: string; ikon: string }
+> = {
+  kritik_devamsizlik: {
+    zemin: "bg-destructive-subtle",
+    ikonRengi: "text-destructive",
+    ikon: "▼",
+  },
+  kayit_eksik: {
+    zemin: "bg-warning-subtle",
+    ikonRengi: "text-warning",
+    ikon: "!",
+  },
+};
+
+function UyariRozeti({ etiket }: { etiket: KritikEtiketi }) {
+  const g = UYARI_GORUNUMU[etiket];
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
+    >
+      <span aria-hidden="true" className={g.ikonRengi}>
+        {g.ikon}
+      </span>
+      {ETIKET_METINLERI[etiket]}
+    </span>
+  );
+}
+
 export async function KatilimciListesiEkrani({
   parametreler,
 }: {
@@ -163,8 +204,17 @@ export async function KatilimciListesiEkrani({
                 <th scope="col" className="px-3 py-2 text-right">
                   Devam Oranı (%)
                 </th>
+                <th scope="col" className="px-3 py-2">
+                  Durum
+                </th>
                 <th scope="col" className="px-3 py-2 text-right">
                   Haftalık Değişim
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Uyarı
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Mentor
                 </th>
               </tr>
             </thead>
@@ -194,6 +244,10 @@ export async function KatilimciListesiEkrani({
                   <td className="px-3 py-2 text-right tabular-nums">
                     {s.oranMetni}
                   </td>
+                  <td className="px-3 py-2">
+                    {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
+                    <DurumEtiketiRozeti durum={s.durum} />
+                  </td>
                   <td
                     className={
                       s.degisim === null
@@ -212,6 +266,18 @@ export async function KatilimciListesiEkrani({
                     )}
                     <span className="tabular-nums">{s.degisimMetni}</span>
                   </td>
+                  <td className="px-3 py-2">
+                    {s.etiketler.length === 0 ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <span className="flex flex-wrap gap-1">
+                        {s.etiketler.map((e) => (
+                          <UyariRozeti key={e} etiket={e} />
+                        ))}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">{mentorMetni(s)}</td>
                 </tr>
               ))}
             </tbody>

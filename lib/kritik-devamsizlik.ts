@@ -115,6 +115,24 @@ export function kritikMi(donem: OranOzeti, esik: number): boolean {
   return durumSiniflandir(donem.oran, esik) === "kritik";
 }
 
+/**
+ * Satırın uyarı etiketleri (dönem oranından): oran eşiğin altındaysa
+ * Kritik Devamsızlık; kayıt eksik etkinliği varsa Kayıt eksik. Kayıt eksik
+ * etkinlik paydaya girmediği için katılımcıyı tek başına Kritik'e düşürmez.
+ * Katılımcı devam listesi de bu kuralı kullanır (T-27.1).
+ */
+export function kritikEtiketleri(
+  donem: { oran: number | null; kayitEksik: number },
+  esik: number,
+): KritikEtiketi[] {
+  const etiketler: KritikEtiketi[] = [];
+  if (durumSiniflandir(donem.oran, esik) === "kritik") {
+    etiketler.push("kritik_devamsizlik");
+  }
+  if (donem.kayitEksik > 0) etiketler.push("kayit_eksik");
+  return etiketler;
+}
+
 const siralama = new Intl.Collator("tr", { sensitivity: "base" });
 
 /** Mentorun verilen günde ekipte olup olmadığı (iki uç da dahil). */
@@ -122,7 +140,8 @@ export function mentorBugunEkipte(m: MentorUyeligi, bugun: Gun): boolean {
   return m.baslangic <= bugun && (m.bitis === null || m.bitis >= bugun);
 }
 
-function ekipMentorlari(
+/** Ekipte bugün mentor olanların adları, tekrarsız ve alfabetik. */
+export function ekipMentorlari(
   mentorlar: readonly MentorUyeligi[],
   ekipId: string | null,
   bugun: Gun,
@@ -146,11 +165,10 @@ export function kritikDevamsizlar(girdi: KritikGirdisi): KritikSatiri[] {
     .filter((k) => k.aktif)
     .map((k): KritikSatiri => {
       const donem = ozet(bireyselEtkinlikDevami(k.id, k.baslangic, girdi));
-      const etiketler: KritikEtiketi[] = [];
-      if (kritikMi(donem, girdi.esik)) {
-        etiketler.push("kritik_devamsizlik");
-      }
-      if (donem.kayitEksikEtkinlik > 0) etiketler.push("kayit_eksik");
+      const etiketler = kritikEtiketleri(
+        { oran: donem.oran, kayitEksik: donem.kayitEksikEtkinlik },
+        girdi.esik,
+      );
       return {
         id: k.id,
         ad: k.ad,

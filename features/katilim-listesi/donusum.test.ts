@@ -158,6 +158,7 @@ describe("katılımcı listesinin girdisi (T-21.1)", () => {
         ad: "Ayşe Kaya",
         rol: "Üye",
         ekip: "Ekip A",
+        ekipId: "1",
         baslangic: "2026-12-01",
         aktif: true,
       },
@@ -166,10 +167,19 @@ describe("katılımcı listesinin girdisi (T-21.1)", () => {
         ad: "Burak Er",
         rol: "Üye",
         ekip: "Ekip B",
+        ekipId: "2",
         baslangic: "2026-12-03",
         aktif: true,
       },
     ]);
+  });
+
+  it("mentor üyelikleri ayrı listede; mentor katılımcı sayılmıyor (T-27.1)", () => {
+    const girdi = listeGirdisiniKur(ham(), KATILIM, BUGUN);
+    expect(girdi?.mentorlar).toEqual([
+      { ekipId: "1", ad: "Mert Ak", baslangic: "2026-12-01", bitis: null },
+    ]);
+    expect(girdi?.katilimcilar.map((k) => k.id)).not.toContain("m");
   });
 
   it("ayrılmış üye ya da kapalı hesap pasif", () => {
