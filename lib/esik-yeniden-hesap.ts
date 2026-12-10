@@ -15,13 +15,16 @@ import { gecerliKritikEsik, type KritikEsik } from "./kritik-esik";
 
 /** izleme.critical_thresholds satırının hesap için gereken kısmı. */
 export interface EsikKaydi {
+  /** Satırın kimliği (bigint); aynı set_at'te büyük olan daha yenidir. */
+  id: number;
   value: unknown;
   /** ISO zaman damgası (timestamptz). */
   set_at: string;
 }
 
 /**
- * Geçerli kritik eşik: set_at'e göre en son satırın değeri.
+ * Geçerli kritik eşik: set_at'e göre en son satırın değeri. set_at eşitse
+ * id'si büyük olan (sonra eklenen) seçilir; sonuç satır sırasına bağlı değil.
  * Hiç satır yoksa ya da en son satırın değeri bozuksa varsayılan döner
  * (gecerliKritikEsik). Satırların sırası önemli değildir.
  */
@@ -33,7 +36,10 @@ export function gecerliEsikKayitlardan(
   for (const kayit of kayitlar) {
     const zaman = Date.parse(kayit.set_at);
     if (Number.isNaN(zaman)) continue;
-    if (zaman >= enSonZaman) {
+    const dahaYeni =
+      zaman > enSonZaman ||
+      (zaman === enSonZaman && enSon !== null && kayit.id > enSon.id);
+    if (dahaYeni) {
       enSon = kayit;
       enSonZaman = zaman;
     }
