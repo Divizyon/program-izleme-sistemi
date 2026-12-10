@@ -13,6 +13,7 @@ import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { bekleyenIsler, GECIKMIS } from "./bekleyen";
 import { ekipListesiErisimi } from "./erisim";
+import { kartDetayiAdresi } from "./kart-detayi";
 import {
   seciliProgram,
   SPRINT_PARAMETRESI,
@@ -211,7 +212,23 @@ export async function BekleyenIslerEkrani({
                               {is.id}
                             </td>
                             <td className="px-3 py-2">
-                              {is.baslik}
+                              {/* Kart detayı (T-54.2): filtreler ve arama adreste taşınır. */}
+                              <Link
+                                href={kartDetayiAdresi(is.id, {
+                                  liste: "bekleyen",
+                                  programId: secili?.id ?? null,
+                                  ekip:
+                                    typeof ekip === "string" ? ekip : undefined,
+                                  sprintId:
+                                    sprintSecimi.tur === "sprint"
+                                      ? sprintSecimi.sprint.id
+                                      : null,
+                                  ara: arama.arama,
+                                })}
+                                className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                              >
+                                {is.baslik}
+                              </Link>
                               <ClickUpBaglantisi kartId={is.id} />
                             </td>
                             <td className="px-3 py-2 tabular-nums">
