@@ -68,7 +68,12 @@ export function SprintGrafigi({ noktalar }: { noktalar: SprintNoktasi[] }) {
               <text
                 x={x}
                 y={yukseklik - alt + 20}
-                textAnchor="middle"
+                // Son etiket sağ kenarda kesilmesin.
+                textAnchor={
+                  noktalar.length > 1 && i === noktalar.length - 1
+                    ? "end"
+                    : "middle"
+                }
                 className="fill-muted-foreground text-label"
               >
                 {n.ad}
