@@ -34,6 +34,15 @@ export interface MenuGrubu {
   ogeler: MenuOgesi[];
 }
 
+/**
+ * Menüde ayrı öğesi olmayan, bir ekranın alt sekmesi olan ekranlar → üst
+ * ekran. Menüde üst ekran seçili görünür (adres onun altında).
+ */
+export const ALT_SEKMELER: Readonly<Partial<Record<Ekran, Ekran>>> = {
+  // T-44.1: "Plan ve gerçekleşme"nin alt sekmesi (/program/ozet/plan-degisimi).
+  ilk_guncel_plan: "plan_ozeti",
+};
+
 /** Grup → [ekran, kısa ad]; sıra menüdeki sırayla aynı. */
 export const MENU_TANIMI: ReadonlyArray<{
   baslik: string;

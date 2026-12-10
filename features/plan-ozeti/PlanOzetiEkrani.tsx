@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PlanSekmeleri } from "@/components/PlanSekmeleri";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_ADLARI, SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { formatGun } from "@/lib/tarih";
@@ -101,6 +102,8 @@ export async function PlanOzetiEkrani({
           </p>
         )}
       </header>
+
+      <PlanSekmeleri aktif="ozet" />
 
       {veri.durum === "tamam" && (
         <TarihSecici secilenGun={veri.secilenGun} bugun={veri.bugun} />
