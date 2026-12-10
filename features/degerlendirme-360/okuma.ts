@@ -16,6 +16,14 @@ import {
   type Oturum,
 } from "@/lib/yetki";
 
+import { akranEsigiAltinda, akranlariSay, esigiUygula } from "./akran-esigi";
+import {
+  seviyeSonuclarinaCevir,
+  sonucSatirindan,
+  type AdaptorSatiri,
+  type AdaptorSonucu,
+} from "./seviye-adaptoru";
+
 // 360° okuma sorgusu (T-3.3, US-3). 360° verisi Program İzleme'ye kopyalanmaz:
 // ekran açılınca ve "Yenile"de deg360.pizle_360_v1 (sonuçlar),
 // pizle_360_iliski_v1 (kim kimi değerlendirdi) ve pizle_360_seviye_v1
@@ -102,6 +110,10 @@ const sonucSemasi = z.object({
   team_id: zorunlu(sayi()),
   team_name: zorunlu(zorunluMetin()),
   participant_id: secimli(kimlik()),
+  // T-3.4 adaptörü için (seviye-adaptoru.ts).
+  sprint_id: secimli(z.union([z.number(), z.string()])),
+  competency_id: secimli(z.union([z.number(), z.string()])),
+  competency_type: secimli(z.string()),
   competency_name: secimli(z.string()),
   indicator: zorunlu(zorunluMetin()),
   level_label: secimli(z.string()),
@@ -214,6 +226,8 @@ export interface KisiPuanSatiri {
   teknikAlan: string | null;
   /** 360 vermezse null (ör. akran eşiğinin altında akran ve genel puan). */
   puanlar: Record<PuanAlani, number | null>;
+  /** Akran sayısı 3'ün altında: akran ve genel puan boş (akran-esigi.ts). */
+  akranEsigiAltinda: boolean;
 }
 
 export interface DonemGorunumu {
@@ -241,6 +255,11 @@ export interface Degerlendirme360Verisi {
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
   iliskiler: IliskiGorunumu[] | null;
   kisiDuzeyiGosteriliyor: boolean;
+  /**
+   * Sprintler arası seviye karşılaştırmasının (T-3.4) girdisi; kişi düzeyi
+   * yetkisi yoksa null. Rol ya da tanım 360'tan gelmezse "bekleniyor".
+   */
+  seviyeKarsilastirmasi: AdaptorSonucu | null;
   hatalar: OkumaHatasi[];
   eslesmeyenSayisi: number;
   /** ISO zaman damgası. */
@@ -531,6 +550,10 @@ export async function degerlendirmeyiOku(
   }
 
   const adi = (id: string) => kisiler.get(id)?.ad ?? id;
+  // Akran eşiği (T-3.3, 10 Aralık 01:26): sayım 360'ın ilişki görünümünden;
+  // kişi eşleşmesinden bağımsızdır.
+  const akranSayimi = akranlariSay(iliskiler.map(({ veri }) => veri));
+  const adaptorSatirlari: AdaptorSatiri[] = [];
   const donemler = new Map<string, DonemGorunumu>();
   for (const { veri } of eslesenSonuclar) {
     if (!gosterilir(veri)) continue;
@@ -548,15 +571,29 @@ export async function degerlendirmeyiOku(
       donem.guncellenme = veri.source_updated_at;
     }
     if (veri.indicator === "score" && veri.participant_id) {
+      const altinda = akranEsigiAltinda(
+        veri.period_id,
+        veri.participant_id,
+        akranSayimi,
+        veri.teammate_score ?? null,
+      );
       donem.kisiPuanlari.push({
         ekip: veri.team_name,
         katilimci: adi(veri.participant_id),
         teknikAlan: veri.technical_area ?? null,
-        puanlar: Object.fromEntries(
-          PUAN_ALANLARI.map((alan) => [alan, veri[alan] ?? null]),
-        ) as KisiPuanSatiri["puanlar"],
+        puanlar: esigiUygula(
+          Object.fromEntries(
+            PUAN_ALANLARI.map((alan) => [alan, veri[alan] ?? null]),
+          ) as KisiPuanSatiri["puanlar"],
+          altinda,
+        ),
+        akranEsigiAltinda: altinda,
       });
     } else if (veri.level_label !== undefined) {
+      const adaptorSatiri = sonucSatirindan(veri);
+      if (adaptorSatiri && veri.participant_id) {
+        adaptorSatirlari.push(adaptorSatiri);
+      }
       const satir: SeviyeSatiri = {
         ekip: veri.team_name,
         katilimci: veri.participant_id ? adi(veri.participant_id) : null,
@@ -653,6 +690,9 @@ export async function degerlendirmeyiOku(
       donemler: donemListesi,
       iliskiler: iliskiListesi,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,
+      seviyeKarsilastirmasi: kisiDuzeyi
+        ? seviyeSonuclarinaCevir(adaptorSatirlari)
+        : null,
       hatalar: dogrulanmis.hatalar,
       eslesmeyenSayisi: eslesmeyen.size,
       okunduguAn: baslangic.toISOString(),
