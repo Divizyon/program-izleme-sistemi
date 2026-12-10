@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PlanSekmeleri } from "@/components/PlanSekmeleri";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_ADLARI, SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { formatGun } from "@/lib/tarih";
@@ -28,9 +29,10 @@ function clickupKartAdresi(kartId: string): string {
 }
 
 /**
- * Sprint plan / gerçekleşme özeti (T-40.1, US-40). Aktif sprintlerde, proje
- * başına: başlangıçtaki toplam epic, bugüne kadar planlanan, tamamlanan ve
- * açık. Bir sayıya tıklanınca o sayının kartları listelenir. Kural
+ * Sprint plan / gerçekleşme özeti (T-40.1, T-40.2, US-40). Değerlendirme
+ * gününü (?tarih=, varsayılan bugün) kapsayan sprintlerde, proje başına:
+ * başlangıçtaki toplam epic, o güne kadar planlanan, tamamlanan ve açık. Bir
+ * sayıya tıklanınca o sayının kartları listelenir. Kural
  * lib/plan-gerceklesme.ts'te. Rol sunucuda kontrol edilir.
  */
 export async function PlanOzetiEkrani({
@@ -89,9 +91,10 @@ export async function PlanOzetiEkrani({
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Plan ve gerçekleşme</h1>
         <p className="text-body-md text-muted-foreground">
-          Aktif sprintlerde sprint başında planlanan epic&apos;ler, bugüne kadar
-          teslimi planlananlar ve bunların kaçının tamamlandığı. Her epic bir
-          kez sayılır.
+          {gecmisMi
+            ? "Seçilen günü kapsayan sprintlerde sprint başında planlanan epic'ler, o güne kadar teslimi planlananlar ve bunların kaçının o gün tamamlanmış olduğu."
+            : "Aktif sprintlerde sprint başında planlanan epic'ler, bugüne kadar teslimi planlananlar ve bunların kaçının tamamlandığı."}{" "}
+          Her epic bir kez sayılır.
         </p>
         {veri.durum === "tamam" && (
           <p className="text-body-sm text-muted-foreground">
@@ -102,6 +105,8 @@ export async function PlanOzetiEkrani({
           </p>
         )}
       </header>
+
+      <PlanSekmeleri aktif="ozet" />
 
       {veri.durum === "tamam" && (
         <TarihSecici secilenGun={veri.secilenGun} bugun={veri.bugun} />

@@ -105,6 +105,15 @@ describe("grafiğin girdisi", () => {
     ],
   };
 
+  it("aynı gün başlayan programlarda bitişi geç olan seçilir (seed değil)", () => {
+    const ikisi = [
+      { id: 2, starts_on: "2026-12-07", ends_on: "2026-12-11" },
+      { id: 6, starts_on: "2026-12-07", ends_on: "2026-12-13" },
+    ];
+    expect(guncelProgram(ikisi, "2026-12-10")?.id).toBe(6);
+    expect(guncelProgram([...ikisi].reverse(), "2026-12-10")?.id).toBe(6);
+  });
+
   it("bugünkü program, programın etkinlikleri ve geçerli üyeler", () => {
     expect(guncelProgram(ham.programlar, "2026-12-08")?.id).toBe(2);
     const girdi = grafikGirdisiniKur(

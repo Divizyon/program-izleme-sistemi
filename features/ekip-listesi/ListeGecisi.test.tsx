@@ -83,4 +83,46 @@ describe("ListeGecisi", () => {
       'href="/program/tamamlanan?program=1&amp;ekip=gunluk"',
     );
   });
+
+  it("sayılar verilirse her sekmenin yanında kendi iş sayısı görünür (T-60.1)", () => {
+    const html = renderToStaticMarkup(
+      <ListeGecisi
+        aktif="tamamlanan"
+        programId={1}
+        ekip="izleme"
+        sprintId={null}
+        sayilar={{ tamamlanan: 3, bekleyen: 5 }}
+      />,
+    );
+
+    expect(html).toMatch(/Tamamlanan işler.*\(3\)/);
+    expect(html).toMatch(/Bekleyen işler.*\(5\)/);
+  });
+
+  it("iki sayı da 0 ise 0 olarak gösterilir", () => {
+    const html = renderToStaticMarkup(
+      <ListeGecisi
+        aktif="bekleyen"
+        programId={1}
+        ekip="izleme"
+        sprintId={11}
+        sayilar={{ tamamlanan: 0, bekleyen: 0 }}
+      />,
+    );
+
+    expect(html.match(/\(0\)/g)).toHaveLength(2);
+  });
+
+  it("sayılar verilmezse sekmelerde sayı görünmez", () => {
+    const html = renderToStaticMarkup(
+      <ListeGecisi
+        aktif="tamamlanan"
+        programId={1}
+        ekip="izleme"
+        sprintId={null}
+      />,
+    );
+
+    expect(html).not.toMatch(/\(\d+\)/);
+  });
 });

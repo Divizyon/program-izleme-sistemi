@@ -65,7 +65,7 @@ describe("kapanisEkrani (boş durumlar)", () => {
     });
   });
 
-  it("plan ve kapanış varsa üç grup", () => {
+  it("plan ve kapanış varsa dört grup", () => {
     const sonuc = kapanisEkrani({
       ...tamam,
       kapanis: { durum: "tamam", kayit: KAPANIS },
@@ -75,6 +75,6 @@ describe("kapanisEkrani (boş durumlar)", () => {
     });
     expect(sonuc.tur).toBe("sonuc");
     if (sonuc.tur !== "sonuc") return;
-    expect(sonuc.bolumler?.map((b) => b.sayi)).toEqual([1, 0, 0]);
+    expect(sonuc.bolumler?.map((b) => b.sayi)).toEqual([1, 0, 0, 0]);
   });
 });

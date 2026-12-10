@@ -26,13 +26,22 @@ const GUN = /^\d{4}-\d{2}-\d{2}$/;
 
 const tekDeger = (p: Parametre) => (Array.isArray(p) ? p[0] : p);
 
-/** Bugünü kapsayan program; yoksa bugünden önce başlamış en son program. */
+/**
+ * Bugünü kapsayan program; yoksa bugünden önce başlamış en son program.
+ * Başlangıç günü aynı olanlarda bitişi daha geç olan, o da aynıysa kimliği
+ * büyük olan seçilir; böylece bugünü kapsayan birden çok program varsa (ör.
+ * seed ve gerçek takvim) kısa seed programına değil gerçek programa düşülür.
+ * Ekip listesinin program seçicisiyle (programSecenekleri) aynı kural.
+ */
 export function guncelProgram(
   programlar: readonly Program[],
   bugun: Gun,
 ): Program | null {
-  const sirali = [...programlar].sort((a, b) =>
-    b.baslangic.localeCompare(a.baslangic),
+  const sirali = [...programlar].sort(
+    (a, b) =>
+      b.baslangic.localeCompare(a.baslangic) ||
+      b.bitis.localeCompare(a.bitis) ||
+      b.id - a.id,
   );
   return (
     sirali.find((p) => p.baslangic <= bugun && bugun <= p.bitis) ??

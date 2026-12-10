@@ -32,4 +32,4 @@
 
 ## Açık soru
 
-1. **Veri:** Katılım listesinin verisi henüz bağlı değil (`listeVerisiniOku`); sprintler (`ortak.sprints`) veri bağlanınca okunacak. O zamana kadar Aktif Sprint pasif, haftalar bugünün tarihinden hesaplanır.
+1. ~~**Veri:** Katılım listesinin verisi henüz bağlı değil.~~ Çözüldü (T-21.1, #91): `listeVerisiniOku` sprintleri `ortak.sprints`'ten okuyor; Aktif Sprint programın bugünü kapsayan sprintidir.

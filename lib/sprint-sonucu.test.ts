@@ -61,14 +61,14 @@ const kimlikler = (b: ReturnType<typeof sprintSonucu>[number]) =>
   b.epicler.flatMap((e) => e.kartlar.map((k) => k.id));
 
 describe("sprintSonucu (T-45.2)", () => {
-  const [teslim, edilmeyen, sonradan] = sprintSonucu({
+  const [teslim, edilmeyen, sonradan, acik] = sprintSonucu({
     plan: PLAN,
     kapanis: KAPANIS,
     etiketler: ETIKETLER,
     sonraki: SONRAKI,
   });
 
-  it("üç grup sayı ve adlarıyla ayrı; yalnızca epic etiketli kartlar", () => {
+  it("dört grup sayı ve adlarıyla ayrı; yalnızca epic etiketli kartlar", () => {
     expect([teslim!.ad, teslim!.sayi, kimlikler(teslim!)]).toEqual([
       "Plandan teslim edilen",
       1,
@@ -79,10 +79,58 @@ describe("sprintSonucu (T-45.2)", () => {
       "Sonradan eklenip teslim edilen",
       ["e"],
     ]);
-    // d (epic etiketi yok) ve f (sonradan eklenip bekleyen) hiçbir grupta yok.
-    const hepsi = [teslim!, edilmeyen!, sonradan!].flatMap(kimlikler);
+    expect([acik!.ad, acik!.sayi, kimlikler(acik!)]).toEqual([
+      "Sonradan eklenip açık kalan",
+      1,
+      ["f"],
+    ]);
+    // d'nin epic etiketi yok: hiçbir grupta yok.
+    const hepsi = [teslim!, edilmeyen!, sonradan!, acik!].flatMap(kimlikler);
     expect(hepsi).not.toContain("d");
-    expect(hepsi).not.toContain("f");
+    // Her kart tek grupta.
+    expect(new Set(hepsi).size).toBe(hepsi.length);
+  });
+
+  it("grupların sırası sabit: mevcut üç grup önce, sonradan eklenip açık kalan en sonda", () => {
+    expect(
+      sprintSonucu({
+        plan: PLAN,
+        kapanis: KAPANIS,
+        etiketler: ETIKETLER,
+        sonraki: null,
+      }).map((b) => b.grup),
+    ).toEqual([
+      "plandan_teslim",
+      "plandan_teslim_edilmeyen",
+      "sonradan_teslim",
+      "sonradan_acik",
+    ]);
+  });
+
+  it("sonradan eklenip açık kalan: planda yok, kapanışta Bekleyen; devri yazıyor", () => {
+    const f = acik!.epicler.flatMap((e) => e.kartlar)[0]!;
+    expect(f.kapanisDurumu).toBe("Bekleyen");
+    expect(acik!.epicler.map((e) => e.anahtar)).toEqual(["pi-e3"]);
+    // Sprint 2'nin planında f yok.
+    expect(devirMetni(f.devir!)).toBe("Devredilmedi");
+
+    const [, , , acik2] = sprintSonucu({
+      plan: PLAN,
+      kapanis: KAPANIS,
+      etiketler: ETIKETLER,
+      sonraki: {
+        ...SONRAKI,
+        plan: { ...SONRAKI.plan, epicler: [planKarti("f")] },
+      },
+    });
+    const f2 = acik2!.epicler.flatMap((e) => e.kartlar)[0]!;
+    expect(devirMetni(f2.devir!)).toBe("Devredildi: Sprint 2");
+  });
+
+  it("plandaki kart kapanışta açıksa sonradan eklenip açık kalan grubuna girmez", () => {
+    // b planda ve kapanışta Bekleyen: yalnızca plandan teslim edilmeyende.
+    expect(kimlikler(acik!)).not.toContain("b");
+    expect(kimlikler(edilmeyen!)).toContain("b");
   });
 
   it("kartlar epic'e göre gruplu", () => {

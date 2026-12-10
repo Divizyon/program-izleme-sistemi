@@ -1,0 +1,59 @@
+# Dijital Günlük aktiflik okuma kuralı
+
+- **Task:** [CU-z8r3fe99h4 · 039 · T-2.2 · Günlük aktiflik okuma sorgusunu yaz](https://app.clickup.com/t/z8r3fe99h4)
+- **Story:** US-2-DG (Günlük etkileşim verisinin alınması) · **AC:** 02.2, 02.3, 02.4, 02.5, 02.6, 02.7, 02.8, 02.9
+- **Kod:** [`lib/gunluk-aktiflik.ts`](../../lib/gunluk-aktiflik.ts) (saf mantık) · [`lib/supabase/gunluk-aktiflik-deposu.ts`](../../lib/supabase/gunluk-aktiflik-deposu.ts) (server-only veritabanı işleri) · testler: [`lib/gunluk-aktiflik.test.ts`](../../lib/gunluk-aktiflik.test.ts)
+- **Sözleşme:** divizyon-veri `docs/izleme/pizle_gunluk_v1-sozlesme.md` (dv#41) · görünüm: divizyon-veri#161 (dev'de `20261211050900`)
+- **Durum:** Tech Lead onayı bekliyor
+
+Günlük verisi Program İzleme'ye kopyalanmaz (K4, AC-00.6); Günlük için tablo kurulmaz. Ekran açılınca ve "Yenile"de `gunluk.pizle_gunluk_v1` okunur, aktiflik o anda hesaplanır. Okumanın ne zaman yapılacağı T-13.1'dedir; bu kural yalnızca okuma ve hesabı tanımlar. Ekran `gunlukAktifliginiGetir()` ile okur, görünümü kendisi okumaz.
+
+## Görünüm
+
+Bir satır = bir günlük kaydı. Üç alan: `user_id` (ortak katılımcı kimliği), `entry_day` (kaydın günü, Türkiye günü), `created_at`. Kayıt metni, görsel ve T.C. kimlik no yoktur; satırdaki başka alan varsa taşınmaz.
+
+## Okuma sırası
+
+1. **İzin:** kullanıcının oturumuyla `getUser()` ve `ortak.has_permission('izleme', 'attendance', 'read')`. İzin yoksa görünüme gidilmez (`yetkisiz`).
+2. **Okuma:** görünüm `service_role` ile, 1000'erlik sayfalarla okunur. Görünüm dev'de yoksa `gorunum_yok` döner, ekran kırılmaz.
+3. **Doğrulama:** her satır T-1.2'nin kurallarıyla kontrol edilir (aşağıda).
+4. **Hesap:** aktiflik hesaplanır; ortak listede olmayan kişiler `izleme.record_unmatched` ile yazılır. Daha önce eşleşmeyen yazılıp artık ortak listede bulunan kişinin açık kaydı `izleme.mark_unmatched_matched` ile kapatılır (T-17.1); kayıt eşleşmeyenler listesinden çıkar.
+5. **Süzme:** kişi düzeyi veri rol matrisine göre sunucuda süzülür.
+6. **Log:** her okuma `izleme.import_log`'a bir satır yazar (`source = gunluk`, `mode = screen`).
+
+Okuma başarısız olursa `hata` döner; ekran hata mesajını gösterir ve son okunan veriyi göstermeye devam eder (çağıranın işi). Hata sunucu log'una yalnızca aşama, hata kodu ve mesajla yazılır.
+
+## Doğrulama ve hata kodları
+
+Hatalı satır atlanır, diğer satırlar hesaplanmaya devam eder. Bir satırın bütün hataları birlikte raporlanır; rapor satırı görünümdeki sırayı (`sira`) taşır.
+
+| Durum                                                                     | Kod |
+| ------------------------------------------------------------------------- | --- |
+| Zorunlu alan (`user_id`, `entry_day`, `created_at`) eksik, boş ya da null | E01 |
+| `user_id` UUID değil ya da alanın biçimi hatalı                           | E02 |
+| `entry_day` takvimde olmayan tarih (ör. `2026-02-30`)                     | E03 |
+| `entry_day` ortak program takviminde (`ortak.events`, Türkiye günü) yok   | E12 |
+| `entry_day` bugünden (Türkiye saatiyle) sonra                             | E13 |
+
+Hatalı satır aktiflik hesabına girmez.
+
+## Aktiflik hesabı
+
+- Kişinin o gün en az bir kaydı varsa o gün **aktif**tir; aynı gün birden çok kayıt bir kez sayılır. O gün kaydı olmayan kişi aktif sayılmaz.
+- Gizli kayıtlar da sayılır (kayıt içeriği zaten okunmaz ve gösterilmez).
+- Bir günün **aktif kişi sayısı**, o gün aktif sayılan kişi sayısıdır.
+- Kayıttaki kimlik ortak katılımcı listesinde (`ortak.users`) aranır. Bulunmazsa kayıt atılmaz: aktiflik hesabına girer ve kişi başına bir kez eşleşmeyen kayıt olarak yazılır (`field = participant`, `reason = no_match`; US-17).
+- Günlük'te silinen kayıt görünümde yer almadığı için bir sonraki okumada hesaptan düşer. Hiçbir şey saklanmaz; pasife çekme yoktur.
+
+## Çıktı
+
+- `gunler`: gün ve aktif kişi sayısı, eskiden yeniye. Kişi bilgisi içermez; her rolde gider.
+- `kisiler`: kişi ve aktif olduğu günler, ortak listeyle eşleşip eşleşmediği. Yalnızca `kisiselVeriyiGorebilir(rol)` olan rolde gider; yetkisiz role boş döner.
+
+## Açık sorular
+
+1. **İzin kaynağı:** katalogda aktiflik için ayrı bir kaynak yok; `attendance` (direktor'e verili) kullanıldı. Ayrı kaynak (`journal_activity` gibi) istenirse divizyon-veri'de eklenmeli.
+2. **Hata kodları:** kartta "hata kodu" geçiyor ama program takvimi dışı gün ve gelecek tarih için kod yoktu; E12 ve E13 eklendi. Adlar ya da ayrım değişecekse söylenmeli.
+3. **Program günü kaynağı:** program takvimi `ortak.events`'in Türkiye günü olarak alındı (`ortak.program_days` main'de tablo olarak yok). `program_day_id` ile bağlama (dv#27, dv#31) gelirse kaynak değişir.
+4. **Kaydın günü:** v1'de `entries.entry_date` (kullanıcının seçtiği gün, bugün ile 7 gün öncesi arası). Etkinliğe bağlama v2'ye kalırsa sayılar değişmez.
+5. **Silinen kayıt:** `gunluk.entries`'te mantıksal silme kolonu (`deleted_at`) henüz yok; görünüme eklenince silinen kayıtlar kendiliğinden düşer. Şu an Günlük'te silme fiziksel ise sonuç aynıdır.

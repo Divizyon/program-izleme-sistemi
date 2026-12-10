@@ -51,7 +51,7 @@ export async function KatilimciListesiEkrani({
     );
   }
 
-  const { veriVar, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
+  const { veriDurumu, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
     sonuc;
   // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
   // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
@@ -65,7 +65,7 @@ export async function KatilimciListesiEkrani({
       ),
     ),
   ];
-  const kayitEksikVar = satirlar.some((s) => s.kayitEksikGun > 0);
+  const kayitEksikVar = satirlar.some((s) => s.kayitEksikEtkinlik > 0);
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -75,7 +75,10 @@ export async function KatilimciListesiEkrani({
         </h1>
         <p className="text-body-md text-muted-foreground">
           Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve
-          devamsız olduğu program günleri ile devam oranı.
+          devamsız olduğu etkinlikler ile devam oranı. Her katılımcı için
+          programa başladığı tarihten sonraki etkinlikler sayılır. Haftalık
+          değişim, son biten haftanın oranının bir önceki haftaya göre farkıdır
+          (puan).
         </p>
       </header>
 
@@ -111,9 +114,26 @@ export async function KatilimciListesiEkrani({
           />
         </form>
 
-        {!veriVar ? (
-          <p className="text-body-md text-muted-foreground">
-            Katılım verisi henüz bağlı değil.
+        {veriDurumu === "gorunum_yok" && (
+          <p className="text-body-sm text-muted-foreground">
+            Dijital Günlük katılım görünümü henüz yok; oranlar &quot;—&quot;
+            görünüyor.
+          </p>
+        )}
+
+        {veriDurumu === "hata" ? (
+          <p
+            role="alert"
+            className="text-body-md text-foreground nokta-destructive"
+          >
+            Katılım verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+          </p>
+        ) : veriDurumu === "yetkisiz" ? (
+          <p
+            role="alert"
+            className="text-body-md text-foreground nokta-destructive"
+          >
+            Katılım verisini görme izniniz yok.
           </p>
         ) : bosSonuc !== null ? (
           <p role="status" className="text-body-md text-muted-foreground">
@@ -133,13 +153,16 @@ export async function KatilimciListesiEkrani({
                   Ekip
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
-                  Katıldığı Program Günü
+                  Katıldığı Etkinlik
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
-                  Devamsız Olduğu Gün
+                  Devamsız Olduğu Etkinlik
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">
                   Devam Oranı (%)
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Haftalık Değişim
                 </th>
               </tr>
             </thead>
@@ -153,13 +176,31 @@ export async function KatilimciListesiEkrani({
                   <td className="px-3 py-2">{s.rol}</td>
                   <td className="px-3 py-2">{s.ekip ?? "—"}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {s.katildigiGun}
+                    {s.katildigiEtkinlik}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {s.devamsizGun}
+                    {s.devamsizEtkinlik}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {s.oranMetni}
+                  </td>
+                  <td
+                    className={
+                      s.degisim === null
+                        ? "px-3 py-2 text-right text-muted-foreground"
+                        : s.degisim.yon === "artis"
+                          ? "px-3 py-2 text-right"
+                          : s.degisim.yon === "dusus"
+                            ? "px-3 py-2 text-right"
+                            : "px-3 py-2 text-right"
+                    }
+                  >
+                    {s.degisimIkonu && (
+                      <span aria-hidden="true" className="mr-1">
+                        {s.degisimIkonu}
+                      </span>
+                    )}
+                    <span className="tabular-nums">{s.degisimMetni}</span>
                   </td>
                 </tr>
               ))}
@@ -169,8 +210,9 @@ export async function KatilimciListesiEkrani({
 
         {kayitEksikVar && (
           <p className="text-body-sm text-muted-foreground">
-            Kaydı eksik olan günler (o gün kaynağın başarılı senkronu yok)
-            katıldığı ya da devamsız günlere ve orana sayılmaz.
+            Kaydı eksik olan etkinlikler (kaynağın o etkinlik için başarılı
+            senkronu yok) katıldığı ya da devamsız etkinliklere ve orana
+            sayılmaz.
           </p>
         )}
       </section>

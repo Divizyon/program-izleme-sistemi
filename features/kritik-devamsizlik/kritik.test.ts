@@ -7,17 +7,14 @@ import {
   MENTOR_YOK,
   mentorBugunEkipte,
   mentorMetni,
-  son4HaftaAraligi,
   type KritikGirdisi,
   type KritikKatilimci,
   type MentorUyeligi,
 } from "./kritik";
 
-// Bugün Salı 8 Aralık 2026. Son biten dört hafta: 9 Kasım – 6 Aralık.
-// Etkinlikler: 2 Kasım haftası (son 4 haftanın dışında), 9 Kasım'dan 6 Aralık'a
-// her hafta bir etkinlik (e1–e4), 8 Aralık'ta bugün bir etkinlik (e5, devam
-// eden hafta: dönem toplamına girer, son 4 haftaya girmez), 10 Aralık
-// (gerçekleşmedi). e4'te kaynağın başarılı senkronu yok.
+// Bugün Salı 8 Aralık 2026. Etkinlikler: 4 Kasım (e0), 11 Kasım'dan 2 Aralık'a
+// her hafta bir etkinlik (e1–e4), 8 Aralık'ta bugün bir etkinlik (e5) ve
+// 10 Aralık (e6, gerçekleşmedi). e4'te kaynağın başarılı senkronu yok.
 const BUGUN = "2026-12-08";
 const ETKINLIKLER: Etkinlik[] = [
   { id: "e0", gun: "2026-11-04", senkronBasarili: true },
@@ -114,20 +111,6 @@ function girdi(ek: Partial<KritikGirdisi> = {}): KritikGirdisi {
   };
 }
 
-describe("son 4 hafta", () => {
-  it("son biten dört Pazartesi–Pazar haftası; devam eden hafta girmez", () => {
-    expect(son4HaftaAraligi("2026-12-08")).toEqual({
-      baslangic: "2026-11-09",
-      bitis: "2026-12-06",
-    });
-    // Pazar günü de içinde bulunulan hafta henüz bitmemiş sayılır.
-    expect(son4HaftaAraligi("2026-12-13")).toEqual({
-      baslangic: "2026-11-09",
-      bitis: "2026-12-06",
-    });
-  });
-});
-
 describe("kritik devamsız katılımcılar (T-27.1)", () => {
   it("eşiğin altındaki katılımcı Kritik Devamsızlık etiketli, mentor sütunu dolu", () => {
     const [a] = kritikDevamsizlar(girdi());
@@ -148,15 +131,14 @@ describe("kritik devamsız katılımcılar (T-27.1)", () => {
     expect(mentorMetni(a!)).toBe("Ahmet Er, Mehmet Yıldız");
   });
 
-  it("son 4 hafta yalnızca son biten dört haftanın etkinlikleriyle", () => {
+  it("Kritik kararı yalnızca dönem oranına göre; son haftaların düşük olması etiket koydurmaz", () => {
+    // Ayşe'nin dönem oranı %50; son haftalarında yalnızca 1/4 katıldı (e1–e3
+    // katılmadı, e4 katıldı). Eşik 40'ta dönem oranı eşiğin üstünde: Kritik değil.
+    const satirlar = kritikDevamsizlar(girdi({ esik: 40 }));
+    expect(satirlar.find((s) => s.id === "a")).toBeUndefined();
+    // Satırda tek oran var: dönem.
     const [a] = kritikDevamsizlar(girdi());
-    // e1–e3 katılmadı, e4 katıldı (senkronu yok ama kaydı var) → 1/4.
-    expect(a?.son4Hafta).toMatchObject({
-      katildigiEtkinlik: 1,
-      devamsizEtkinlik: 3,
-      oran: 25,
-      oranMetni: "%25,0",
-    });
+    expect(Object.keys(a!)).not.toContain("son4Hafta");
   });
 
   it("Kayıt eksik etkinliği olan katılımcı bu yüzden Kritik'e düşmüyor, Kayıt eksik görünüyor", () => {
@@ -187,8 +169,6 @@ describe("kritik devamsız katılımcılar (T-27.1)", () => {
       katildigiEtkinlik: 1,
       devamsizEtkinlik: 0,
     });
-    // Son 4 haftada başlangıçtan sonra etkinlik yok (e4 senkronsuz, kaydı yok).
-    expect(yeni?.son4Hafta.oran).toBeNull();
   });
 
   it("gerçekleşmemiş etkinlikler hesaba girmiyor", () => {

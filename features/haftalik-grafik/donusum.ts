@@ -37,14 +37,19 @@ export interface GunlukKatilimi {
 
 /**
  * Bugünkü program: bugünü kapsayan dönem; yoksa bugünden önce başlamış en son
- * dönem; o da yoksa null.
+ * dönem; o da yoksa null. Başlangıcı aynı olanlarda bitişi geç olan, o da
+ * aynıysa kimliği büyük olan seçilir (seed ile gerçek takvim üst üste
+ * bindiğinde gerçek takvim; lib/program-secimi.ts ile aynı kural).
  */
 export function guncelProgram<P extends HamVeri["programlar"][number]>(
   programlar: readonly P[],
   bugun: Gun,
 ): P | null {
-  const sirali = [...programlar].sort((a, b) =>
-    b.starts_on.localeCompare(a.starts_on),
+  const sirali = [...programlar].sort(
+    (a, b) =>
+      b.starts_on.localeCompare(a.starts_on) ||
+      b.ends_on.localeCompare(a.ends_on) ||
+      b.id - a.id,
   );
   return (
     sirali.find((p) => p.starts_on <= bugun && bugun <= p.ends_on) ??

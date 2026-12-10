@@ -248,6 +248,19 @@ export const OKUMA_HATASI_MESAJI =
   "Dijital Günlük'ten katılım okunamadı. Son okunan veri gösteriliyor.";
 
 /**
+ * Okuma hatasını sunucu log'una yazar. Yalnızca aşama, hata kodu ve mesaj;
+ * anahtar, satır ya da kişisel veri yazılmaz.
+ */
+export function okumaHatasiniKaydet(asama: string, hata: unknown): void {
+  const kod =
+    typeof hata === "object" && hata !== null && "code" in hata
+      ? String((hata as { code: unknown }).code)
+      : null;
+  const mesaj = hata instanceof Error ? hata.message : String(hata);
+  console.error("[gunluk-katilim] okuma hatası", { asama, kod, mesaj });
+}
+
+/**
  * Ekran açılışı ve "Yenile" için tek okuma:
  *   1. İzin (getUser oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
@@ -263,7 +276,8 @@ export async function katilimiOku(
   let izin: boolean;
   try {
     izin = await b.izinVar();
-  } catch {
+  } catch (hata) {
+    okumaHatasiniKaydet("izin", hata);
     return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
   }
   if (!izin) return { durum: "yetkisiz" };
@@ -303,7 +317,8 @@ export async function katilimiOku(
       hatalar,
       eslesmeyenSayisi: eslesmeyenler.length,
     };
-  } catch {
+  } catch (hata) {
+    okumaHatasiniKaydet("okuma", hata);
     return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
   }
 }

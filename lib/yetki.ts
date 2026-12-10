@@ -124,6 +124,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/ozet",
   },
+  // İlk ve güncel plan (T-44.1): plan ve gerçekleşmenin alt sekmesi; kartların
+  // sprint başındaki ve bugünkü teslim tarihi, kart adları ve ekipler; kişi yok.
+  ilk_guncel_plan: {
+    story: "US-44",
+    ad: "İlk ve güncel plan",
+    veri: "toplu",
+    adres: "/program/ozet/plan-degisimi",
+  },
   // Kapanmış sprint sonucu (T-45.2): plan ile kapanış karşılaştırması, kart
   // adları ve ekipler; kişi yok.
   kapanis_sonucu: {

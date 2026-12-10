@@ -20,8 +20,9 @@ function clickupKartAdresi(kartId: string): string {
 /**
  * Kapanmış sprint sonucu (T-45.2, US-45). Kapanış anındaki kayıt (T-45.1)
  * başlangıç planıyla (T-41.1) karşılaştırılır: plandan teslim edilen,
- * teslim edilmeyen ve sonradan eklenip teslim edilen kartlar epic'e göre
- * gruplu; teslim edilmeyende kapanıştaki durum ve devredildiği sprint.
+ * teslim edilmeyen, sonradan eklenip teslim edilen ve sonradan eklenip açık
+ * kalan kartlar epic'e göre gruplu; açık kalanlarda kapanıştaki durum ve
+ * devredildiği sprint.
  * Rol sunucuda kontrol edilir.
  */
 export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
@@ -73,8 +74,9 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Sprint sonucu</h1>
         <p className="text-body-md text-muted-foreground">
-          Kapanmış sprintte plandan teslim edilen, teslim edilmeyen ve sonradan
-          eklenip teslim edilen kartlar; kapanış anındaki kayıtla.
+          Kapanmış sprintte plandan teslim edilen, teslim edilmeyen, sonradan
+          eklenip teslim edilen ve sonradan eklenip açık kalan kartlar; kapanış
+          anındaki kayıtla.
         </p>
         {veri.durum === "tamam" && veri.sprint && (
           <p className="text-body-md text-muted-foreground">
@@ -129,7 +131,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
               </p>
             </Kutu>
           ) : (
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {ekran.bolumler.map((b) => (
                 <Bolum key={b.grup} bolum={b} ekipAdi={ekipAdi} />
               ))}

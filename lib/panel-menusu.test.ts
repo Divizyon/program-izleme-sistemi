@@ -3,7 +3,12 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { aktifOge, MENU_TANIMI, panelMenusu } from "./panel-menusu";
+import {
+  aktifOge,
+  ALT_SEKMELER,
+  MENU_TANIMI,
+  panelMenusu,
+} from "./panel-menusu";
 import { EKRANLAR, type Ekran } from "./yetki";
 
 const sayfasiVar = (adres: string) =>
@@ -45,7 +50,8 @@ describe("panelMenusu", () => {
       (e) =>
         !EKRANLAR[e].adres.includes("[") &&
         sayfasiVar(EKRANLAR[e].adres) &&
-        !menude.has(e),
+        !menude.has(e) &&
+        !(e in ALT_SEKMELER),
     );
     expect(eksik).toEqual([]);
   });
@@ -53,6 +59,19 @@ describe("panelMenusu", () => {
 
 describe("aktifOge", () => {
   const gruplar = panelMenusu("direktor");
+
+  it("alt sekmenin üst ekranı menüde, alt sekmede üst ekran seçili", () => {
+    const menude = new Set(
+      MENU_TANIMI.flatMap((g) => g.ogeler.map(([e]) => e)),
+    );
+    for (const [alt, ust] of Object.entries(ALT_SEKMELER)) {
+      expect(menude.has(ust as Ekran)).toBe(true);
+      expect(
+        aktifOge(gruplar, EKRANLAR[alt as Ekran].adres),
+        `${alt} adresinde ${ust} seçili olmalı`,
+      ).toBe(ust);
+    }
+  });
 
   it("tam adres ve altındaki sayfalar", () => {
     expect(aktifOge(gruplar, "/program")).toBe("ekip_listesi");

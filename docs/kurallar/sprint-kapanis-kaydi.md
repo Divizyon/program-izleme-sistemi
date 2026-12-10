@@ -62,10 +62,11 @@ Kapanış kaydı başlangıç planıyla (T-41.1) karşılaştırılır; iki kay�
 | Plandan teslim edilen          |   ✓    | Tamamlanan                  |
 | Plandan teslim edilmeyen       |   ✓    | Bekleyen ya da sprintte yok |
 | Sonradan eklenip teslim edilen |   ✗    | Tamamlanan                  |
+| Sonradan eklenip açık kalan    |   ✗    | Bekleyen                    |
 
 - Yalnızca epic etiketli kartlar; kartlar epic'e göre gruplu (plan ekranıyla aynı kural, `lib/plan-epicleri.ts`). Ekranda epic satırı görünür, kartlar "Kartları görüntüle" ile açılır (PO, 8 Aralık 22:07).
-- Planda olmayıp kapanışta Bekleyen olan kartlar üç gruba girmez.
-- **Devredilen:** teslim edilmeyen kart sonraki sprintin (başlangıca göre ilk sprint) plan ya da kapanış kaydında varsa "Devredildi: <sprint>". Sonraki sprintin hiç kaydı yoksa "Devir bilinmiyor".
+- **Sonradan eklenip açık kalan** (PO, Sıla Aktaş, 10 Aralık 02:24): sprint başı planında olmayan ve kapanış anında hâlâ açık (Bekleyen) olan kartlar. Düzen diğer gruplarla aynı (epic satırı, "Kartları görüntüle"); grup en sonda.
+- **Devredilen:** kapanışta açık kalan kart (plandan teslim edilmeyen ya da sonradan eklenip açık kalan) sonraki sprintin (başlangıca göre ilk sprint) plan ya da kapanış kaydında varsa "Devredildi: <sprint>". Sonraki sprintin hiç kaydı yoksa "Devir bilinmiyor".
 - **Sonradan kapanan kart:** kapandığı sprintte teslim sayılır; eski sprintin kaydı değişmediği için orada teslim edilmeyen kalır.
 - Sprint seçimi: kapanmış sprintler (bitişi bugünden önce); varsayılan son kapanan. Plan kaydı yoksa yalnızca kapanış sayıları gösterilir.
 - Ekip × Tamamlanan / Bekleyen sayıları (PO kapsamı, Kural 4) ekranın altında.
