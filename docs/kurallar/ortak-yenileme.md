@@ -3,7 +3,7 @@
 - **Task:** [CU-z8r3fe99jt · 081 · T-52.2 · Ortak yenileme ve hata davranışını ekle](https://app.clickup.com/t/z8r3fe99jt)
 - **Karşıladığı AC'ler:** AC-52.3, AC-58.4
 - **Kod:** [`lib/yenileme.ts`](../../lib/yenileme.ts), [`components/OrtakYenileme.tsx`](../../components/OrtakYenileme.tsx), [`lib/son-guncelleme-oku.ts`](../../lib/son-guncelleme-oku.ts) · `sonBasariliGuncellemeyiOku`
-- **Kullanan ekran:** ekip listesi (`/program`, US-52). US-58 aynı bileşeni kullanır.
+- **Kullanan ekranlar:** ekip listesi (`/program`, US-52); Tamamlanan ve Bekleyen işler listeleri (US-58, T-58.1).
 
 ## Kural
 
@@ -18,3 +18,14 @@
 
 - Önceki veri tarayıcıda tutulur: sayfa tamamen yeniden yüklenirse (F5) önceki veri yoktur, ilk yükleme kuralı geçerlidir.
 - **Kısmi başarılı** (`partial`: bazı kayıtlar reddedildi ama veri geldi) da son güncelleme sayılır; yanında "Bazı kayıtlar alınamadı." uyarısı görünür (Selçuk, 10 Aralık). `failed` sayılmaz.
+
+## Tamamlanan ve Bekleyen listeleri (T-58.1)
+
+- **Karşıladığı AC'ler:** AC-58.1, AC-58.2, AC-58.3
+- İki liste de aynı `OrtakYenileme` bileşenini kullanır: son başarılı güncelleme, **Yenile**, hata ve **Tekrar dene** ekip listesindeki gibidir. İlk yükleme hatasında tablo **—** ile görünür.
+- Yenilemede liste ve sekmelerdeki sayılar sunucudan yeniden okunur:
+  - Kart CLOSED yapılınca Bekleyen'den Tamamlanan'a geçer; toplam değişmez.
+  - Sprinte kart eklenince toplam 1 artar, çıkarılınca 1 azalır.
+- **Seçim korunur:** program, ekip, sprint ve arama adreste (`?program=…&ekip=…&sprint=…&ara=…`) durur; `router.refresh` adresi değiştirmez.
+- **Kart ClickUp'ta açılır:** iki listede de başlığın yanındaki **ClickUp'ta aç ↗** bağlantısı kartı ClickUp'ta yeni sekmede açar (`ClickUpBaglantisi`, `gecikmis.ts` · `clickupAdresi`). Başlığın kendisi kart detayına gider (T-54.2).
+- Testler: `features/ekip-listesi/yansitma.test.ts`.
