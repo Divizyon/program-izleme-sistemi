@@ -9,6 +9,12 @@ import { expect, test, type Browser } from "@playwright/test";
 //   E2E_DIREKTOR_EPOSTA / E2E_DIREKTOR_PAROLA · direktor rolündeki hesap
 //   E2E_ROLSUZ_EPOSTA / E2E_ROLSUZ_PAROLA     · izleme rolü olmayan hesap
 
+// Giriş, Supabase Auth'a gidip dönen bir sunucu isteğidir. Dev hesabıyla
+// testler paralel giriş yaptığında yanıt 5 sn'lik varsayılan beklemeyi
+// aşabiliyor ("Giriş yapılıyor…" düğmesiyle kalıyor; T-0.12 takibi). Girişten
+// sonraki ilk kontrol bu süreyi bekler; diğer kontroller varsayılanda kalır.
+const GIRIS_SURESI = 20_000;
+
 const direktor = {
   eposta: process.env.E2E_DIREKTOR_EPOSTA,
   parola: process.env.E2E_DIREKTOR_PAROLA,
@@ -43,7 +49,7 @@ test.describe("dev hesaplarıyla", () => {
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: "Giriş yap" }).click();
 
-    await expect(page).toHaveURL(/\/program$/);
+    await expect(page).toHaveURL(/\/program$/, { timeout: GIRIS_SURESI });
     await expect(page.getByRole("heading", { name: "Ekipler" })).toBeVisible();
   });
 
@@ -55,7 +61,9 @@ test.describe("dev hesaplarıyla", () => {
     await page.getByLabel("Parola").fill("yanlis-parola");
     await page.getByRole("button", { name: "Giriş yap" }).click();
 
-    await expect(page.getByText("E-posta ya da parola hatalı.")).toBeVisible();
+    await expect(page.getByText("E-posta ya da parola hatalı.")).toBeVisible({
+      timeout: GIRIS_SURESI,
+    });
     await expect(page).toHaveURL(/\/giris$/);
   });
 
@@ -69,7 +77,7 @@ test.describe("dev hesaplarıyla", () => {
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: "Giriş yap" }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/, { timeout: GIRIS_SURESI });
 
     const menu = page.getByRole("navigation", { name: "Panel menüsü" });
     await expect(menu).toBeVisible();
@@ -109,7 +117,9 @@ test.describe("dev hesaplarıyla", () => {
     await page.getByLabel("Parola").fill(rolsuz.parola!);
     await page.getByRole("button", { name: "Giriş yap" }).click();
 
-    await expect(page.getByText("403 Yetkisiz Erişim")).toBeVisible();
+    await expect(page.getByText("403 Yetkisiz Erişim")).toBeVisible({
+      timeout: GIRIS_SURESI,
+    });
     // Rolü olmayan hesaba menü çizilmez (T-0.7).
     await expect(
       page.getByRole("navigation", { name: "Panel menüsü" }),
@@ -130,7 +140,7 @@ test.describe("dev hesaplarıyla", () => {
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: "Giriş yap" }).click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/, { timeout: GIRIS_SURESI });
     await expect(
       page.getByText("Direktörlük olarak giriş yaptınız."),
     ).toBeVisible();
@@ -175,6 +185,6 @@ async function girisYapmisSayfa(browser: Browser) {
   await sayfa.getByLabel("E-posta").fill(direktor.eposta!);
   await sayfa.getByLabel("Parola").fill(direktor.parola!);
   await sayfa.getByRole("button", { name: "Giriş yap" }).click();
-  await expect(sayfa).toHaveURL(/\/$/);
+  await expect(sayfa).toHaveURL(/\/$/, { timeout: GIRIS_SURESI });
   return sayfa;
 }
