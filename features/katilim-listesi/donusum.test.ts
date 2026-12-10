@@ -82,6 +82,35 @@ describe("güncel program", () => {
     expect(guncelProgram([PROGRAMLAR[0]], BUGUN)?.id).toBe(1);
     expect(guncelProgram(PROGRAMLAR, "2026-09-01")).toBeNull();
   });
+
+  it("aynı gün başlayanlarda bitişi geç olan, sonra kimliği büyük olan", () => {
+    // Dev: Seed İterasyon 2 (7–11 Ara) ve İterasyon 4 (7–13 Ara).
+    const ikisi = [
+      {
+        id: 2,
+        name: "Seed İterasyon 2",
+        starts_on: "2026-12-07",
+        ends_on: "2026-12-11",
+      },
+      {
+        id: 6,
+        name: "İterasyon 4",
+        starts_on: "2026-12-07",
+        ends_on: "2026-12-13",
+      },
+    ];
+    expect(guncelProgram(ikisi, "2026-12-10")?.id).toBe(6);
+    expect(guncelProgram([...ikisi].reverse(), "2026-12-10")?.id).toBe(6);
+    expect(
+      guncelProgram(
+        [
+          { ...ikisi[1], id: 3 },
+          { ...ikisi[1], id: 9 },
+        ],
+        "2026-12-10",
+      )?.id,
+    ).toBe(9);
+  });
 });
 
 describe("katılımcı listesinin girdisi (T-21.1)", () => {
