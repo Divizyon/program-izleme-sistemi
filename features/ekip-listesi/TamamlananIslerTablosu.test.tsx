@@ -35,7 +35,7 @@ describe("TamamlananIslerTablosu", () => {
     expect(html.indexOf("US-20")).toBeLessThan(html.indexOf("US-10"));
   });
 
-  it("başlık kartı ClickUp'ta yeni sekmede açar (T-58.1)", () => {
+  it('"ClickUp\'ta aç" kartı yeni sekmede açar, başlık ayrı (T-58.1)', () => {
     const html = renderToStaticMarkup(
       <TamamlananIslerTablosu
         isler={[
@@ -50,5 +50,6 @@ describe("TamamlananIslerTablosu", () => {
     );
     expect(html).toContain('href="https://app.clickup.com/t/86c1abc"');
     expect(html).toContain('target="_blank"');
+    expect(html).toContain("ClickUp&#x27;ta aç ↗");
   });
 });

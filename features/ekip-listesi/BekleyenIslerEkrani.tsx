@@ -13,13 +13,13 @@ import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { bekleyenIsler, GECIKMIS } from "./bekleyen";
 import { ekipListesiErisimi } from "./erisim";
-import { clickupAdresi } from "./gecikmis";
 import {
   seciliProgram,
   SPRINT_PARAMETRESI,
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecimiOku,
 } from "./liste";
+import { ClickUpBaglantisi } from "./ClickUpBaglantisi";
 import { FiltreKaldir } from "./FiltreKaldir";
 import { ListeGecisi } from "./ListeGecisi";
 import { ListeIlkYuklemeHatasi } from "./ListeIlkYuklemeHatasi";
@@ -211,14 +211,8 @@ export async function BekleyenIslerEkrani({
                               {is.id}
                             </td>
                             <td className="px-3 py-2">
-                              <a
-                                href={clickupAdresi(is.id)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                              >
-                                {is.baslik}
-                              </a>
+                              {is.baslik}
+                              <ClickUpBaglantisi kartId={is.id} />
                             </td>
                             <td className="px-3 py-2 tabular-nums">
                               {is.hedefTarihMetni}

@@ -27,5 +27,5 @@
   - Kart CLOSED yapılınca Bekleyen'den Tamamlanan'a geçer; toplam değişmez.
   - Sprinte kart eklenince toplam 1 artar, çıkarılınca 1 azalır.
 - **Seçim korunur:** program, ekip, sprint ve arama adreste (`?program=…&ekip=…&sprint=…&ara=…`) durur; `router.refresh` adresi değiştirmez.
-- **Kart ClickUp'ta açılır:** iki listede de başlık, kartı ClickUp'ta yeni sekmede açar (`features/ekip-listesi/gecikmis.ts` · `clickupAdresi`).
+- **Kart ClickUp'ta açılır:** iki listede de başlığın yanındaki **ClickUp'ta aç ↗** bağlantısı kartı ClickUp'ta yeni sekmede açar (`ClickUpBaglantisi`, `gecikmis.ts` · `clickupAdresi`). Başlığın kendisi kart detayına gider (T-54.2).
 - Testler: `features/ekip-listesi/yansitma.test.ts`.
