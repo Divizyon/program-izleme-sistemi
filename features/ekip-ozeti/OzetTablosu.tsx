@@ -1,4 +1,7 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
+import type { OrtakFiltre } from "@/lib/ortak-filtre";
 import { SUREKLI_DUSUS_ETIKETI } from "@/lib/surekli-dusus";
 
 import type { DurumluEkipOzetiSatiri } from "./ozet";
@@ -12,8 +15,11 @@ export const BOS_MESAJI = "Henüz ekip yok.";
  */
 export function OzetTablosu({
   satirlar,
+  filtre,
 }: {
   satirlar: readonly DurumluEkipOzetiSatiri[];
+  /** Verilirse "Ortalama Devam" başlığı sıralanabilir (T-29.1). */
+  filtre?: OrtakFiltre;
 }) {
   if (satirlar.length === 0) {
     return <p className="text-body-md text-muted-foreground">{BOS_MESAJI}</p>;
@@ -32,9 +38,15 @@ export function OzetTablosu({
           <th scope="col" className="px-3 py-2 text-right">
             Katılımcı
           </th>
-          <th scope="col" className="px-3 py-2 text-right">
-            Ortalama Devam
-          </th>
+          {filtre ? (
+            <SiralamaBasligi filtre={filtre} alan={DEVAM_SIRALAMA_ALANI}>
+              Ortalama Devam
+            </SiralamaBasligi>
+          ) : (
+            <th scope="col" className="px-3 py-2 text-right">
+              Ortalama Devam
+            </th>
+          )}
           <th scope="col" className="px-3 py-2">
             Durum
           </th>

@@ -13,6 +13,8 @@ import {
 } from "@/lib/ortak-filtre";
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
+import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -217,9 +219,9 @@ export async function KatilimciListesiEkrani({
                 <th scope="col" className="px-3 py-2 text-right">
                   Devamsız Olduğu Etkinlik
                 </th>
-                <th scope="col" className="px-3 py-2 text-right">
+                <SiralamaBasligi filtre={filtre} alan={DEVAM_SIRALAMA_ALANI}>
                   Devam Oranı (%)
-                </th>
+                </SiralamaBasligi>
                 <th scope="col" className="px-3 py-2">
                   Durum
                 </th>

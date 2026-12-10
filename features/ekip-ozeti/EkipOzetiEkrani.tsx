@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { ortakFiltreyiOku, type AdresParametreleri } from "@/lib/ortak-filtre";
@@ -48,7 +49,10 @@ export async function EkipOzetiEkrani({
     sonGuncellemeyiOku("gunluk"),
   ]);
 
-  const filtre = ortakFiltreyiOku(parametreler, { ekipler: [] });
+  const filtre = ortakFiltreyiOku(parametreler, {
+    ekipler: [],
+    siralamaAlanlari: [DEVAM_SIRALAMA_ALANI],
+  });
   const kritik =
     veri === null
       ? null
@@ -96,7 +100,22 @@ export async function EkipOzetiEkrani({
             {kritik.bosMetni}
           </p>
         ) : (
-          <OzetTablosu satirlar={kritik.satirlar} />
+          <OzetTablosu
+            filtre={filtre}
+            satirlar={
+              // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
+              filtre.siralama
+                ? devamaGoreSirala(
+                    kritik.satirlar,
+                    filtre.siralama.yon,
+                    (s) => ({
+                      oran: s.oran,
+                      devamsiz: s.devamsizEtkinlik,
+                    }),
+                  )
+                : kritik.satirlar
+            }
+          />
         )}
       </section>
     </main>

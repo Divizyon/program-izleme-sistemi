@@ -117,6 +117,7 @@ describe("ekipOzeti", () => {
       katilimciSayisi: 2,
       oran: 80,
       oranMetni: "%80,0",
+      devamsizEtkinlik: 3,
       // Bugün 10 Aralık (Perşembe): son biten hafta 30 Kasım–6 Aralık,
       // önceki hafta 23–29 Kasım; önceki haftada etkinlik yok → değişim yok.
       degisim: null,
@@ -188,6 +189,7 @@ describe("ekipOzeti", () => {
           "degisim",
           "degisimIkonu",
           "degisimMetni",
+          "devamsizEtkinlik",
           "ekipId",
           "katilimciSayisi",
           "mentorMetni",

@@ -1,5 +1,6 @@
 import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
+import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import {
   bosSonucDurumu,
@@ -109,7 +110,10 @@ export async function katilimciListesineEris({
   // Program dışına taşan aralık Tüm Program'a düşer (T-36.1); oranlar yalnızca
   // seçili aralıktaki etkinliklerle hesaplanır.
   const filtre = tarihiProgramaSinirla(
-    ortakFiltreyiOku(parametreler, { ekipler: secenekler }),
+    ortakFiltreyiOku(parametreler, {
+      ekipler: secenekler,
+      siralamaAlanlari: [DEVAM_SIRALAMA_ALANI],
+    }),
     sinir,
   );
   const programGunleri = veri
@@ -151,7 +155,13 @@ export async function katilimciListesineEris({
     bosSonuc === null ? hesaplanan : [],
     filtre.devamFiltresi,
   );
-  const satirlar = [...kritik.satirlar];
+  // Devam oranına göre sıralama (T-29.1): filtreden sonra, görünen satırlara.
+  const satirlar = filtre.siralama
+    ? devamaGoreSirala(kritik.satirlar, filtre.siralama.yon, (s) => ({
+        oran: s.oran,
+        devamsiz: s.devamsizEtkinlik,
+      }))
+    : [...kritik.satirlar];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
