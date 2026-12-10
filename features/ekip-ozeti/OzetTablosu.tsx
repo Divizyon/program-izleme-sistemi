@@ -1,4 +1,5 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+import { SUREKLI_DUSUS_ETIKETI } from "@/lib/surekli-dusus";
 
 import type { DurumluEkipOzetiSatiri } from "./ozet";
 
@@ -6,7 +7,7 @@ export const BOS_MESAJI = "Henüz ekip yok.";
 
 /**
  * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı, ekip
- * ortalaması ve durum etiketi (T-26.1) çizilir; katılımcı adı, kişi bazlı
+ * ortalaması, durum etiketi (T-26.1) ve sürekli düşüş eğilimi (T-33.1) çizilir; katılımcı adı, kişi bazlı
  * sayı ya da katılımcı bağlantısı yok.
  */
 export function OzetTablosu({
@@ -79,6 +80,16 @@ export function OzetTablosu({
                 </span>
               )}
               <span className="tabular-nums">{s.degisimMetni}</span>
+              {s.surekliDususMetni && (
+                <span className="mt-1 flex flex-col items-end gap-0.5 text-body-sm">
+                  <span className="inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-foreground nokta-warning">
+                    {SUREKLI_DUSUS_ETIKETI}
+                  </span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {s.surekliDususMetni}
+                  </span>
+                </span>
+              )}
             </td>
           </tr>
         ))}
