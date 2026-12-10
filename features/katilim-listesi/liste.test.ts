@@ -326,3 +326,139 @@ describe("ekip seçici", () => {
     ).toEqual(["Ekip 2"]);
   });
 });
+
+describe("kritik devamsızlık etiketi ve mentor (T-27.1)", () => {
+  // Bugün 4 Aralık: 1, 2 ve 4 Aralık sayılır (3 Aralık senkronsuz, 5 Aralık
+  // gelmedi). Ekip 1'in kimliği "1".
+  const ekipli = (id: string, ad: string): ListeKatilimcisi => ({
+    ...kisi(id, ad, "Ekip 1"),
+    ekipId: "1",
+  });
+
+  it("dönem oranı eşiğin altındaysa Kritik Devamsızlık, durum Kritik", () => {
+    // 1/3 katıldı → %33,3 < 80.
+    const [satir] = katilimciListesi(
+      {
+        ...girdi([ekipli("a", "Ayşe Kaya")], [kayit("a", "2026-12-01")]),
+        esik: 80,
+      },
+      [],
+    );
+    expect(satir).toMatchObject({
+      durum: "kritik",
+      etiketler: ["kritik_devamsizlik", "kayit_eksik"],
+    });
+  });
+
+  it("eşiğin üstünde etiket yok; eşitse Sınırda", () => {
+    const hepsi = [
+      kayit("a", "2026-12-01"),
+      kayit("a", "2026-12-02"),
+      kayit("a", "2026-12-03"),
+      kayit("a", "2026-12-04"),
+    ];
+    const [ust] = katilimciListesi(
+      { ...girdi([ekipli("a", "Ayşe Kaya")], hepsi), esik: 80 },
+      [],
+    );
+    expect(ust).toMatchObject({ durum: "normal", etiketler: [] });
+
+    const [sinirda] = katilimciListesi(
+      { ...girdi([ekipli("a", "Ayşe Kaya")], hepsi), esik: 100 },
+      [],
+    );
+    expect(sinirda).toMatchObject({ durum: "sinirda", etiketler: [] });
+  });
+
+  it("kayıt eksik etkinlik tek başına Kritik yapmıyor, Kayıt eksik görünüyor", () => {
+    // 1, 2, 4 Aralık katıldı (%100); 3 Aralık kaydı ve senkronu yok.
+    const [satir] = katilimciListesi(
+      {
+        ...girdi(
+          [ekipli("a", "Ayşe Kaya")],
+          [
+            kayit("a", "2026-12-01"),
+            kayit("a", "2026-12-02"),
+            kayit("a", "2026-12-04"),
+          ],
+        ),
+        esik: 80,
+      },
+      [],
+    );
+    expect(satir).toMatchObject({
+      durum: "normal",
+      etiketler: ["kayit_eksik"],
+    });
+  });
+
+  it("programa sonradan başlayan önceki etkinlikler yüzünden Kritik olmuyor", () => {
+    const [satir] = katilimciListesi(
+      {
+        ...girdi(
+          [
+            {
+              ...kisi("g", "Gizem Ay", "Ekip 1", true, "2026-12-04"),
+              ekipId: "1",
+            },
+          ],
+          [kayit("g", "2026-12-04")],
+        ),
+        esik: 80,
+      },
+      [],
+    );
+    expect(satir).toMatchObject({ durum: "normal", etiketler: [] });
+  });
+
+  it("Kritik etiketi seçili tarih aralığına değil dönem oranına bakar", () => {
+    // Aralıkta yalnızca 1 Aralık var ve katıldı (%100), ama dönem oranı %33,3.
+    const tam = {
+      ...girdi([ekipli("a", "Ayşe Kaya")], [kayit("a", "2026-12-01")]),
+      esik: 80,
+    };
+    const [satir] = katilimciListesi(
+      {
+        ...tam,
+        etkinlikler: ETKINLIKLER.filter((e) => e.gun === "2026-12-01"),
+      },
+      [],
+      ETKINLIKLER,
+    );
+    expect(satir.oranMetni).toBe("%100,0");
+    expect(satir).toMatchObject({
+      durum: "kritik",
+      etiketler: ["kritik_devamsizlik", "kayit_eksik"],
+    });
+  });
+
+  it("mentor sütunu ekipte bugün mentor olanlardan; ekibi yoksa boş", () => {
+    const mentorlar = [
+      { ekipId: "1", ad: "Mert Ak", baslangic: "2026-11-01", bitis: null },
+      {
+        ekipId: "1",
+        ad: "Ali Er",
+        baslangic: "2026-11-01",
+        bitis: "2026-11-30",
+      },
+      { ekipId: "2", ad: "Can Su", baslangic: "2026-11-01", bitis: null },
+    ];
+    const satirlar = katilimciListesi(
+      {
+        ...girdi([ekipli("a", "Ayşe Kaya"), kisi("z", "Zeynep Ok", null)], []),
+        mentorlar,
+      },
+      [],
+    );
+    expect(satirlar.find((s) => s.id === "a")?.mentorlar).toEqual(["Mert Ak"]);
+    expect(satirlar.find((s) => s.id === "z")?.mentorlar).toEqual([]);
+  });
+
+  it("eşik verilmezse varsayılan eşik (%80) kullanılır", () => {
+    const [satir] = katilimciListesi(
+      girdi([ekipli("a", "Ayşe Kaya")], [kayit("a", "2026-12-01")]),
+      [],
+    );
+    expect(satir.durum).toBe("kritik");
+  });
+});

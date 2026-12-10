@@ -34,13 +34,39 @@ const UYARILAR = {
  * Direktörlük dışındaki hesaplara ekran hiç render edilmez. Listede görünen
  * her katılımcı için erişim kaydı yazılır.
  */
-/** Uyarı etiketleri (T-27.1): metin her zaman yazılı, renk tek başına anlam taşımaz. */
-const UYARI_SINIFI: Record<KritikEtiketi, string> = {
-  kritik_devamsizlik:
-    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-body-sm font-medium text-destructive",
-  kayit_eksik:
-    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-body-sm font-medium text-warning",
+/**
+ * Uyarı etiketleri (T-27.1). Metin her zaman yazılı; durum rengi yalnızca
+ * ikonda ve tonlu zeminde, yazı text rengindedir (DESIGN_RULES §4, §8 ".state").
+ */
+const UYARI_GORUNUMU: Record<
+  KritikEtiketi,
+  { zemin: string; ikonRengi: string; ikon: string }
+> = {
+  kritik_devamsizlik: {
+    zemin: "bg-destructive-subtle",
+    ikonRengi: "text-destructive",
+    ikon: "▼",
+  },
+  kayit_eksik: {
+    zemin: "bg-warning-subtle",
+    ikonRengi: "text-warning",
+    ikon: "!",
+  },
 };
+
+function UyariRozeti({ etiket }: { etiket: KritikEtiketi }) {
+  const g = UYARI_GORUNUMU[etiket];
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
+    >
+      <span aria-hidden="true" className={g.ikonRengi}>
+        {g.ikon}
+      </span>
+      {ETIKET_METINLERI[etiket]}
+    </span>
+  );
+}
 
 export async function KatilimciListesiEkrani({
   parametreler,
@@ -238,9 +264,7 @@ export async function KatilimciListesiEkrani({
                     ) : (
                       <span className="flex flex-wrap gap-1">
                         {s.etiketler.map((e) => (
-                          <span key={e} className={UYARI_SINIFI[e]}>
-                            {ETIKET_METINLERI[e]}
-                          </span>
+                          <UyariRozeti key={e} etiket={e} />
                         ))}
                       </span>
                     )}
