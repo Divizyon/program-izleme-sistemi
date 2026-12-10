@@ -18,7 +18,10 @@ export async function EkipKarsilastirmaEkrani() {
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -33,7 +36,7 @@ export async function EkipKarsilastirmaEkrani() {
   ]);
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">
           Ekiplerin haftalık devamı
@@ -46,7 +49,7 @@ export async function EkipKarsilastirmaEkrani() {
         <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         <KarsilastirmaIcerigi veri={veri} />
       </section>
     </main>

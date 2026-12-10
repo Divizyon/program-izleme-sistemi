@@ -79,7 +79,7 @@ export function EkipKarsilastirmaGrafigi({
           <button
             type="button"
             onClick={() => setGizli(new Set())}
-            className="self-start text-body-sm text-foreground underline decoration-primary"
+            className="self-start text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
           >
             Bütün ekipleri göster
           </button>
