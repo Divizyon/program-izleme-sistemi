@@ -59,7 +59,7 @@ export const EKRANLAR = {
   },
   katilimci_detayi: {
     story: "US-22",
-    ad: "Katılımcının program günü detayı",
+    ad: "Katılımcının etkinlik detayı",
     veri: "bireysel",
     adres: "/katilim/katilimcilar/[id]",
   },
