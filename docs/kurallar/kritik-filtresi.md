@@ -4,7 +4,7 @@
 - **Story:** US-28 · **Karşıladığı AC'ler:** AC-28.1–28.6
 - **Bağlı olduğu task'lar:** T-26.0 (durum sınıflandırma), T-26.1 (ekip etiketleri), T-27.1 (kritik katılımcılar), T-35.0 (ortak filtre davranışı)
 - **Kod:** [`lib/kritik-filtresi.ts`](../../lib/kritik-filtresi.ts) · testler: [`lib/kritik-filtresi.test.ts`](../../lib/kritik-filtresi.test.ts)
-- **Durum:** Filtre mantığı hazır · ekrana bağlama bağımlı task'lar bekleniyor
+- **Ekran:** ekip özeti (`/katilim`) ve katılımcı devam listesi (`/katilim/katilimcilar`); düğme [`components/KritikFiltresiDugmesi.tsx`](../../components/KritikFiltresiDugmesi.tsx)
 
 ## Kural
 
@@ -22,17 +22,19 @@
 
 ## Tamamlanma koşulları
 
-| Koşul                                                                                  | Nerede                             | Durum                                     |
-| -------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------- |
-| Filtre açıkken Normal satır yok; Kritik ve Sınırda T-26.0 etiketleriyle ayrı görünüyor | `kritikFiltresiUygula` testleri    | ✓ Mantık · etiket bileşeni T-26.0/26.1'de |
-| Kapatınca satır sayısı ilk hâline dönüyor                                              | "kapatınca liste ilk hâline döner" | ✓                                         |
-| Kayıt yoksa 'Kritik eşiğin altında ekip veya katılımcı bulunmuyor.' yazıyor            | "boş metni döner" testleri         | ✓ Metin · ekranda gösterim bekliyor       |
+| Koşul                                                                                  | Nerede                                                     | Durum |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----- |
+| Filtre açıkken Normal satır yok; Kritik ve Sınırda T-26.0 etiketleriyle ayrı görünüyor | `kritikFiltresiUygula` testleri; iki ekranda Durum sütunu  | ✓     |
+| Kapatınca satır sayısı ilk hâline dönüyor                                              | "kapatınca liste ilk hâline döner"                         | ✓     |
+| Kayıt yoksa 'Kritik eşiğin altında ekip veya katılımcı bulunmuyor.' yazıyor            | "boş metni döner" testleri; iki ekranda tablo yerine metin | ✓     |
 
-Ekip listesi (T-20.1/T-26.1) ve katılımcı listesi (T-21.1/T-27.1) ekranları repoya geldiğinde filtre düğmesi bu fonksiyonla bağlanır.
+- Düğme bir bağlantıdır: `?devam=kritik` ekler ya da kaldırır, diğer filtreler (ekip, tarih, sıralama) korunur.
+- Katılımcı listesinde erişim kaydı yalnızca filtreden sonra görünen satırlar için yazılır.
+- Kritik devamsızlar ayrı bir ekran değildir; `/katilim/kritik` girdisi yetki listesinden kaldırıldı.
 
 ## Açık sorular (PO / Tech Lead)
 
 1. **"Eşiğin altında" ve Sınırda:** Boş liste metni "kritik eşiğin altında" diyor, ama Sınırda (oran = eşik) satırlar da filtrede kalıyor. Metin "Kritik ya da Sınırda durumda ekip veya katılımcı bulunmuyor." olarak mı düzeltilmeli?
 2. **AC-28.4:** Görevdeki nota göre 'US-07' referansı 'US-26' olarak düzeltilmeli.
-3. **Durum tipi:** `Durum` tipi T-26.0 gelene kadar burada geçici olarak tanımlı. T-26.0'ın sahibiyle (Fatmagül) adlar (`kritik`, `sinirda`, `normal`) eşleştirilmeli.
+3. ~~Durum tipi~~: T-26.0 geldi; `Durum` artık `lib/durum.ts`'ten.
 4. **Kayıt eksik katılımcı:** T-27.1'e göre kayıt eksikliği olan katılımcı Kritik'e düşmüyor, "Kayıt eksik" etiketi alıyor. Bu katılımcılar filtre açıkken görünmeli mi?

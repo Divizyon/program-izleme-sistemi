@@ -4,14 +4,10 @@
 // satırlar kalır, Normal satırlar çıkar. Kapatınca liste ilk hâline döner.
 // Kuralın yazılı hali docs/kurallar/kritik-filtresi.md'de.
 
-/**
- * T-26.0'daki durum etiketleri: oran < eşik → Kritik, = eşik → Sınırda,
- * > eşik → Normal. Oran hesaplanamıyorsa (payda 0, "—") durum yoktur: null.
- *
- * GEÇİCİ: T-26.0 (ortak durum sınıflandırma kuralı) henüz repoda yok. O kural
- * gelince bu tip oradan içe aktarılır, buradaki tanım silinir.
- */
-export type Durum = "kritik" | "sinirda" | "normal";
+import type { Durum } from "./durum";
+
+/** T-26.0'daki durum etiketleri (lib/durum.ts); oran yoksa durum null. */
+export type { Durum };
 
 /** Filtrede kalan durumlar. */
 const FILTREDE_KALAN: ReadonlySet<Durum> = new Set(["kritik", "sinirda"]);

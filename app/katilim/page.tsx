@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu
 // okumanın bir Suspense sınırı içinde olmasını ister.
-export default function Page() {
+export default function Page(props: PageProps<"/katilim">) {
   return (
     <Suspense
       fallback={
@@ -18,7 +18,14 @@ export default function Page() {
         </main>
       }
     >
-      <EkipOzetiEkrani />
+      <Ozet searchParams={props.searchParams} />
     </Suspense>
   );
+}
+
+// Devam filtresi adresten okunur (?devam=kritik, T-28.1).
+async function Ozet({
+  searchParams,
+}: Pick<PageProps<"/katilim">, "searchParams">) {
+  return <EkipOzetiEkrani parametreler={await searchParams} />;
 }
