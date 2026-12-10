@@ -4,7 +4,7 @@ import {
   type EtkinlikKatilimcisi,
   type Gun,
 } from "@/lib/devam";
-import type { HaftalikDevamGirdisi } from "@/lib/haftalik-devam";
+import type { SprintDevamGirdisi } from "@/lib/sprint-devam";
 import {
   iterasyondanProgram,
   programEtkinlikleri,
@@ -25,6 +25,14 @@ export interface HamVeri {
     id: number | string;
     iteration_id: number | null;
     starts_at: string;
+  }[];
+  /** ortak.sprints: sprint takvimi (T-34.1). Verilmezse sprint yok. */
+  sprintler?: readonly {
+    id: number;
+    name: string;
+    iteration_id: number;
+    starts_on: string;
+    ends_on: string;
   }[];
   /** ortak.squad_members ("uye" rolü). */
   uyelikler: readonly {
@@ -49,12 +57,14 @@ export interface GunlukKatilimi {
  *     Programa başlama tarihi kişinin bütün üyeliklerindeki en erken
  *     joined_on'u (katılımcı listesi T-21.1 ile aynı; ekip değiştirmek önceki
  *     etkinlikleri devamsız yapmaz).
+ *   - Sprintler (T-34.1) program kapsamındaki iterasyonlara bağlı
+ *     ortak.sprints satırlarıdır; tarihleri olduğu gibi kullanılır.
  */
 export function grafikGirdisiniKur(
   ham: HamVeri,
   katilim: GunlukKatilimi,
   bugun: Gun,
-): HaftalikDevamGirdisi | null {
+): SprintDevamGirdisi | null {
   const kapsam = programKapsami(ham.programlar.map(iterasyondanProgram), bugun);
   if (kapsam === null) return null;
 
@@ -80,5 +90,13 @@ export function grafikGirdisiniKur(
     katilimcilar,
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
+    sprintler: (ham.sprintler ?? [])
+      .filter((sp) => kapsam.kimlikler.has(sp.iteration_id))
+      .map((sp) => ({
+        id: sp.id,
+        ad: sp.name,
+        baslangic: sp.starts_on,
+        bitis: sp.ends_on,
+      })),
   };
 }
