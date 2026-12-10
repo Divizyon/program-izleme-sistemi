@@ -14,6 +14,10 @@ import {
   sprintBaslangicPlaniniOku,
   type PlanOkumaSonucu,
 } from "@/lib/sprint-baslangic-plani-oku";
+import {
+  sprintKartlariniOku,
+  type SprintKarti,
+} from "@/lib/sprint-kartlari-oku";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 // İlk ve güncel plan ekranının verisi (T-44.1). Hepsi kullanıcının
@@ -22,6 +26,8 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 //     ortak.squads
 //   - ilk plan: izleme.sprint_start_plans + _tasks (T-41.1)
 //   - güncel plan tarihi ve etiketler: izleme.tasks.due_date, izleme.task_tags
+//   - sprintin bugünkü epic kartları (T-44.2): izleme.clickup_lists,
+//     izleme.tasks (lib/sprint-kartlari-oku.ts)
 // Görev geçmişi (task_snapshots / task_changes) okunmaz. Kişisel veri yok.
 
 type Parametre = string | string[] | undefined;
@@ -39,6 +45,8 @@ export type IlkGuncelPlanVerisi =
       plan: PlanOkumaSonucu | null;
       etiketler: Map<string, string[]>;
       guncelTarihler: Map<string, string | null>;
+      /** Sprintin bugünkü epic kartları; plan yoksa null (T-44.2). */
+      guncelKartlar: SprintKarti[] | null;
     };
 
 export async function ilkGuncelPlanVerisiniOku(
@@ -91,6 +99,7 @@ export async function ilkGuncelPlanVerisiniOku(
     ),
     etiketler: new Map<string, string[]>(),
     guncelTarihler: new Map<string, string | null>(),
+    guncelKartlar: null,
   };
   if (sprint === null) return { ...ortakAlanlar, plan: null };
 
@@ -106,12 +115,22 @@ export async function ilkGuncelPlanVerisiniOku(
     // Kayıt bozuksa ekran bunu söyler; kart bilgisi okunmaz.
     return { ...ortakAlanlar, plan };
   }
-  const bilgiler = await planKartBilgileriniOku(supabase, kimlikler);
-  if (bilgiler === null) return { durum: "hata" };
+  const [bilgiler, bugunku] = await Promise.all([
+    planKartBilgileriniOku(supabase, kimlikler),
+    sprintKartlariniOku(supabase, sprint.id),
+  ]);
+  if (bilgiler === null || bugunku === null) return { durum: "hata" };
+
+  // Sonradan eklenen kart da epic'ine bağlansın diye iki küme birleşir.
+  const etiketler = new Map(bilgiler.etiketler);
+  for (const [id, liste] of bugunku.etiketler) {
+    if (!etiketler.has(id)) etiketler.set(id, liste);
+  }
   return {
     ...ortakAlanlar,
     plan,
-    etiketler: bilgiler.etiketler,
+    etiketler,
     guncelTarihler: bilgiler.guncelTarihler,
+    guncelKartlar: bugunku.kartlar,
   };
 }
