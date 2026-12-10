@@ -81,6 +81,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/haftalik",
   },
+  // Ekiplerin haftalık devam karşılaştırması (T-32.1): ekip adı ve haftalık
+  // ekip oranı; kişi yok.
+  ekip_haftalik_karsilastirma: {
+    story: "US-32",
+    ad: "Ekiplerin haftalık devam karşılaştırması",
+    veri: "toplu",
+    adres: "/katilim/haftalik/ekipler",
+  },
   ekip_haftalik_degisim: {
     story: "US-31",
     ad: "Ekiplerin haftalık değişimi",

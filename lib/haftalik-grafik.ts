@@ -1,7 +1,9 @@
 import { formatOran, type Gun } from "@/lib/devam";
 import type { HaftaNoktasi } from "@/lib/haftalik-devam";
 
-// Haftalık grafiğin çizim hesabı (saf; HaftalikGrafik.tsx çizer).
+// Haftalık devam grafiklerinin çizim hesabı (saf). Program ortalaması
+// (T-30.1, features/haftalik-grafik) ve ekip karşılaştırması (T-32.1,
+// features/ekip-haftalik-karsilastirma) aynı eksenleri ve kuralları kullanır.
 // X ekseni program haftaları, Y ekseni %0–100. Verisiz hafta nokta almaz ve
 // çizgi orada kesilir (boşluk); %0 gibi çizilmez.
 
@@ -69,8 +71,14 @@ export interface Cizim {
   yKonumu: (oran: number) => number;
 }
 
-export function cizimHesapla(noktalar: readonly HaftaNoktasi[]): Cizim {
-  const { genislik, yukseklik, sol, sag, ust, alt } = GRAFIK;
+/** Grafiğin boyutu ve kenar boşlukları (piksel, viewBox). */
+export type Cerceve = { readonly [K in keyof typeof GRAFIK]: number };
+
+export function cizimHesapla(
+  noktalar: readonly HaftaNoktasi[],
+  cerceve: Cerceve = GRAFIK,
+): Cizim {
+  const { genislik, yukseklik, sol, sag, ust, alt } = cerceve;
   const icGenislik = genislik - sol - sag;
   const icYukseklik = yukseklik - ust - alt;
   const yKonumu = (oran: number) => ust + icYukseklik * (1 - oran / 100);
