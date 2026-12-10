@@ -12,7 +12,7 @@ import {
   kritikEtiketleri,
   type KritikEtiketi,
   type MentorUyeligi,
-} from "@/features/kritik-devamsizlik/kritik";
+} from "@/lib/kritik-devamsizlik";
 import {
   bireyselEtkinlikDevami,
   formatOran,
@@ -45,7 +45,7 @@ import { VARSAYILAN_KRITIK_ESIK } from "@/lib/kritik-esik";
 //   "Kayıt eksik" etiketleri ve ekibin mentorları. Dönem oranı programa
 //   başladığı günden bugüne, seçili tarih aralığından bağımsızdır; etiket bu
 //   oran eşiğin altındaysa konur (PO kararı, 9 Aralık). Kural
-//   features/kritik-devamsizlik/kritik.ts'te (kritikEtiketleri, ekipMentorlari).
+//   lib/kritik-devamsizlik.ts'te (kritikEtiketleri, ekipMentorlari).
 
 /** Listede gösterilecek katılımcı (Ortak Veri). */
 export interface ListeKatilimcisi {

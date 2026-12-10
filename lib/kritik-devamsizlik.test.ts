@@ -10,7 +10,7 @@ import {
   type KritikGirdisi,
   type KritikKatilimci,
   type MentorUyeligi,
-} from "./kritik";
+} from "./kritik-devamsizlik";
 
 // Bugün Salı 8 Aralık 2026. Etkinlikler: 4 Kasım (e0), 11 Kasım'dan 2 Aralık'a
 // her hafta bir etkinlik (e1–e4), 8 Aralık'ta bugün bir etkinlik (e5) ve

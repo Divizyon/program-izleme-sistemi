@@ -11,6 +11,7 @@ import {
   ortakFiltreSorgusu,
   type AdresParametreleri,
 } from "@/lib/ortak-filtre";
+import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -18,7 +19,7 @@ import {
   ETIKET_METINLERI,
   mentorMetni,
   type KritikEtiketi,
-} from "@/features/kritik-devamsizlik/kritik";
+} from "@/lib/kritik-devamsizlik";
 
 import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
@@ -203,6 +204,9 @@ export async function KatilimciListesiEkrani({
                 <th scope="col" className="px-3 py-2 text-right">
                   Devam Oranı (%)
                 </th>
+                <th scope="col" className="px-3 py-2">
+                  Durum
+                </th>
                 <th scope="col" className="px-3 py-2 text-right">
                   Haftalık Değişim
                 </th>
@@ -239,6 +243,10 @@ export async function KatilimciListesiEkrani({
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {s.oranMetni}
+                  </td>
+                  <td className="px-3 py-2">
+                    {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
+                    <DurumEtiketiRozeti durum={s.durum} />
                   </td>
                   <td
                     className={

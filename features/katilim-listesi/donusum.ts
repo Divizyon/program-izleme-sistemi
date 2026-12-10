@@ -7,7 +7,7 @@ import {
 } from "@/lib/devam";
 import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 
-import type { MentorUyeligi } from "@/features/kritik-devamsizlik/kritik";
+import type { MentorUyeligi } from "@/lib/kritik-devamsizlik";
 
 import type { ListeGirdisi, ListeKatilimcisi } from "./liste";
 
