@@ -7,7 +7,7 @@ import type { EpicGuncelDurumu } from "@/lib/teslim-etiketi";
 // (T-41.2 · T-42.1) ve plan / gerçekleşme özeti (T-40.1) ekranları kullanır.
 // Kullanıcının oturumuyla, RLS altında okunur; service_role kullanılmaz:
 //   - etiketler: izleme.task_tags (epic, T-42.3)
-//   - durum ve kapanış: izleme.tasks
+//   - durum, kapanış ve bugünkü bitiş günü: izleme.tasks
 // Yalnızca aktif görevler: ClickUp'ta silinen kartın durumu ve etiketi
 // dönmez (kapalı sayılmaz). Kişisel veri yok.
 
@@ -19,6 +19,8 @@ const PARCA = 100;
 export interface PlanKartBilgileri {
   etiketler: Map<string, string[]>;
   guncelDurumlar: Map<string, EpicGuncelDurumu>;
+  /** Aktif kartların bugünkü bitiş günü (tasks.due_date); yoksa null (T-44.1). */
+  guncelTarihler: Map<string, string | null>;
 }
 
 /** Okuma hatasında null. */
@@ -28,13 +30,14 @@ export async function planKartBilgileriniOku(
 ): Promise<PlanKartBilgileri | null> {
   const etiketler = new Map<string, string[]>();
   const guncelDurumlar = new Map<string, EpicGuncelDurumu>();
+  const guncelTarihler = new Map<string, string | null>();
   for (let i = 0; i < kimlikler.length; i += PARCA) {
     const parca = kimlikler.slice(i, i + PARCA);
     const izleme = supabase.schema("izleme");
     const [gorevler, etiketSatirlari] = await Promise.all([
       izleme
         .from("tasks")
-        .select("source_record_id, status_name, clickup_closed_at")
+        .select("source_record_id, status_name, clickup_closed_at, due_date")
         .eq("is_active", true)
         .in("source_record_id", parca),
       izleme
@@ -50,6 +53,7 @@ export async function planKartBilgileriniOku(
         durum: g.status_name ?? "",
         kapanisZamani: g.clickup_closed_at,
       });
+      guncelTarihler.set(g.source_record_id, g.due_date);
     }
     // Pasif görevlerin etiket satırları tabloda kalıyor; yalnızca aktifler.
     for (const { clickup_task_id, tag } of etiketSatirlari.data) {
@@ -59,5 +63,5 @@ export async function planKartBilgileriniOku(
       etiketler.set(clickup_task_id, liste);
     }
   }
-  return { etiketler, guncelDurumlar };
+  return { etiketler, guncelDurumlar, guncelTarihler };
 }
