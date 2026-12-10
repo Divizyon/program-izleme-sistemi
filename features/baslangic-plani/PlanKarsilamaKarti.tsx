@@ -20,7 +20,7 @@ export function PlanKarsilamaKarti({
   return (
     <section
       aria-label="Plan karşılama oranı"
-      className="flex flex-col gap-3 rounded-md border border-border bg-card p-6"
+      className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card"
     >
       <h2 className="text-heading-sm">Plan karşılama oranı · {gunMetni}</h2>
 
@@ -35,10 +35,10 @@ export function PlanKarsilamaKarti({
             aria-valuenow={sonuc.oran}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
+            className="h-2 w-full overflow-hidden rounded-sm bg-muted"
           >
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-sm bg-primary"
               style={{ width: `${Math.min(100, Math.max(0, sonuc.oran))}%` }}
             />
           </div>

@@ -24,7 +24,10 @@ export async function DirektorlukTopluEkrani() {
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -43,7 +46,7 @@ export async function DirektorlukTopluEkrani() {
   const sonGuncelleme = await sonGuncellemeSozu;
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Toplu katılım</h1>
         <p className="text-body-md text-muted-foreground">
@@ -55,7 +58,10 @@ export async function DirektorlukTopluEkrani() {
       </header>
 
       {ozet === null ? (
-        <p role="alert" className="text-body-md text-destructive">
+        <p
+          role="alert"
+          className="text-body-md text-foreground nokta-destructive"
+        >
           Toplu veriler okunamadı. Lütfen Direktörlüğe bildirin.
         </p>
       ) : (

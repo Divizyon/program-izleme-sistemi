@@ -8,7 +8,7 @@ import { formatGun } from "@/lib/tarih";
 import { seciciSinirlari, type ProgramSiniri } from "@/lib/tarih-araligi";
 
 const ALAN =
-  "rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground tabular-nums focus-visible:border-ring";
 
 /**
  * Tarih aralığı seçici (T-36.1). Bir GET formunun içinde kullanılır:

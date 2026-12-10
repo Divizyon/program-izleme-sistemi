@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { girisYap } from "./actions";
 
 const ALAN =
-  "rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
 
 export function GirisFormu({ sonra }: { sonra: string }) {
   const [sonuc, gonder, gonderiliyor] = useActionState(girisYap, null);
@@ -34,14 +34,17 @@ export function GirisFormu({ sonra }: { sonra: string }) {
         />
       </label>
       {sonuc && (
-        <p role="alert" className="text-body-md text-destructive">
+        <p
+          role="alert"
+          className="text-body-md text-foreground nokta-destructive"
+        >
           {sonuc.hata}
         </p>
       )}
       <button
         type="submit"
         disabled={gonderiliyor}
-        className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+        className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover disabled:opacity-50 font-medium"
       >
         {gonderiliyor ? "Giriş yapılıyor…" : "Giriş yap"}
       </button>

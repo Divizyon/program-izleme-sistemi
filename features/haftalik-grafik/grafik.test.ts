@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { HaftaNoktasi } from "@/lib/haftalik-devam";
 
 import { haftalikGrafikErisimi } from "./erisim";
-import { grafikGirdisiniKur, guncelProgram, type HamVeri } from "./donusum";
+import { grafikGirdisiniKur, type HamVeri } from "./donusum";
 import { aralikMetni, cizimHesapla, GRAFIK, ipucuMetni } from "./grafik";
 
 const nokta = (no: number, oran: number | null): HaftaNoktasi => ({
@@ -105,17 +105,38 @@ describe("grafiğin girdisi", () => {
     ],
   };
 
-  it("aynı gün başlayan programlarda bitişi geç olan seçilir (seed değil)", () => {
-    const ikisi = [
-      { id: 2, starts_on: "2026-12-07", ends_on: "2026-12-11" },
-      { id: 6, starts_on: "2026-12-07", ends_on: "2026-12-13" },
-    ];
-    expect(guncelProgram(ikisi, "2026-12-10")?.id).toBe(6);
-    expect(guncelProgram([...ikisi].reverse(), "2026-12-10")?.id).toBe(6);
+  it("program başlangıcı bitişik iterasyon zincirinin ilk günü; seed girmez (T-1.1)", () => {
+    const girdi = grafikGirdisiniKur(
+      {
+        programlar: [
+          { id: 3, starts_on: "2026-11-19", ends_on: "2026-11-24" },
+          { id: 4, starts_on: "2026-11-25", ends_on: "2026-11-29" },
+          { id: 2, starts_on: "2026-12-07", ends_on: "2026-12-11" },
+          { id: 5, starts_on: "2026-11-30", ends_on: "2026-12-06" },
+          { id: 6, starts_on: "2026-12-07", ends_on: "2026-12-13" },
+        ],
+        olaylar: [
+          { id: 30, iteration_id: 3, starts_at: "2026-11-20T07:00:00Z" },
+          { id: 31, iteration_id: 6, starts_at: "2026-12-08T07:00:00Z" },
+          { id: 32, iteration_id: 2, starts_at: "2026-12-09T07:00:00Z" },
+        ],
+        uyelikler: [],
+      },
+      {
+        etkinlikler: [
+          { id: "30", gun: "2026-11-20", senkronBasarili: true },
+          { id: "31", gun: "2026-12-08", senkronBasarili: true },
+          { id: "32", gun: "2026-12-09", senkronBasarili: true },
+        ],
+        kayitlar: [],
+      },
+      "2026-12-10",
+    )!;
+    expect(girdi.programBaslangic).toBe("2026-11-19");
+    expect(girdi.etkinlikler.map((e) => e.id)).toEqual(["30", "31"]);
   });
 
   it("bugünkü program, programın etkinlikleri ve geçerli üyeler", () => {
-    expect(guncelProgram(ham.programlar, "2026-12-08")?.id).toBe(2);
     const girdi = grafikGirdisiniKur(
       ham,
       {

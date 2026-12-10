@@ -27,12 +27,12 @@ export function TarihSecici({
             name="tarih"
             defaultValue={secilenGun}
             max={bugun}
-            className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
           />
         </label>
         <button
           type="submit"
-          className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
         >
           Göster
         </button>
@@ -40,12 +40,12 @@ export function TarihSecici({
 
       {gecmisMi && (
         <>
-          <span className="rounded-sm bg-info-subtle px-3 py-2 text-body-sm text-info tabular-nums">
+          <span className="rounded-sm bg-muted px-3 py-2 text-body-sm text-foreground tabular-nums">
             Geçmiş gün özeti: {formatGun(secilenGun)}
           </span>
           <Link
             href={EKRANLAR.plan_ozeti.adres}
-            className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex h-8 items-center justify-center rounded-sm bg-muted px-3 text-body-md text-foreground hover:bg-muted-hover font-medium"
           >
             Bugüne dön
           </Link>

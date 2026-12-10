@@ -73,7 +73,7 @@ Playwright yalnızca Chromium kullanır. `npm ci`'dan sonra tarayıcıyı bir ke
 npx playwright install chromium
 ```
 
-`npm run e2e` uygulamayı `npm run dev` ile kendisi başlatır; bu yüzden `.env.local` dolu olmalı. Zaten açık bir `npm run dev` varsa onu kullanır. Testler `e2e/` altında `*.spec.ts` olarak durur.
+`npm run e2e` uygulamayı o anki koddan kurup (`next build && next start`) 3100 portunda kendisi başlatır (`E2E_PORT` ile değişir); bu yüzden `.env.local` dolu olmalı. Açık bir `npm run dev`'e bağlanmaz; 3100 doluysa açık bir hatayla durur. Testler `e2e/` altında `*.spec.ts` olarak durur.
 
 PR açmadan önce `lint`, `format:check`, `typecheck`, `test`, `build` ve `e2e` yeşil olmalı.
 
@@ -106,7 +106,8 @@ Ayrıntılı kurallar [CONTRIBUTING.md](CONTRIBUTING.md)'de. Katkı veren herkes
 | [CLAUDE.md](CLAUDE.md)                   | Claude Code'a özel proje notları                                |
 | [CONTRIBUTING.md](CONTRIBUTING.md)       | Katkı kuralları ve PR süreci                                    |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Davranış kuralları                                              |
-| [DESIGN.md](DESIGN.md)                   | Tasarım dili, design token'ları ve arayüz kuralları             |
+| [DESIGN_RULES.md](DESIGN_RULES.md)       | Tasarım kuralları; renk, yazı ve bileşenlerin tek doğru kaynağı |
+| [DESIGN.md](DESIGN.md)                   | DESIGN_RULES'un Tailwind token'ları ve kullanım eşlemesi        |
 | [ADR.md](ADR.md)                         | Mimari karar kayıtları                                          |
 
 ## Lisans

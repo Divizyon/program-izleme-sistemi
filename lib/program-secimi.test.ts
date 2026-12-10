@@ -4,7 +4,10 @@ import {
   guncelProgram,
   haftaGunu,
   kapanmisSprintSec,
+  iterasyondanProgram,
   programinSprintleri,
+  programEtkinlikleri,
+  programKapsami,
   sonrakiSprint,
   sprintSec,
   type Sprint,
@@ -108,5 +111,117 @@ describe("kapanmış sprint (T-45.2)", () => {
   it("sonraki sprint başlangıca göre", () => {
     expect(sonrakiSprint(program, program[0]!)?.id).toBe(7);
     expect(sonrakiSprint(program, program[1]!)).toBeNull();
+  });
+});
+
+describe("program kapsamı: bitişik dönem zinciri (T-1.1)", () => {
+  // Dev'deki takvim (10 Aralık): beş gerçek iterasyon ve iki seed iterasyon.
+  const DEV = [
+    {
+      id: 1,
+      name: "Seed İterasyon 1",
+      starts_on: "2026-10-26",
+      ends_on: "2026-12-04",
+    },
+    {
+      id: 3,
+      name: "İterasyon 1",
+      starts_on: "2026-11-19",
+      ends_on: "2026-11-24",
+    },
+    {
+      id: 4,
+      name: "İterasyon 2",
+      starts_on: "2026-11-25",
+      ends_on: "2026-11-29",
+    },
+    {
+      id: 5,
+      name: "İterasyon 3",
+      starts_on: "2026-11-30",
+      ends_on: "2026-12-06",
+    },
+    {
+      id: 2,
+      name: "Seed İterasyon 2",
+      starts_on: "2026-12-07",
+      ends_on: "2026-12-11",
+    },
+    {
+      id: 6,
+      name: "İterasyon 4",
+      starts_on: "2026-12-07",
+      ends_on: "2026-12-13",
+    },
+    {
+      id: 7,
+      name: "İterasyon 5",
+      starts_on: "2026-12-14",
+      ends_on: "2026-12-18",
+    },
+  ].map(iterasyondanProgram);
+
+  it("bugünkü dönemden geriye ve ileriye bitişik dönemleri toplar; seed girmez", () => {
+    const k = programKapsami(DEV, "2026-12-10")!;
+    expect(k.guncel.id).toBe(6);
+    expect(k.donemler.map((p) => p.id)).toEqual([3, 4, 5, 6, 7]);
+    expect([...k.kimlikler].sort()).toEqual([3, 4, 5, 6, 7]);
+    expect(k.baslangic).toBe("2026-11-19");
+    expect(k.bitis).toBe("2026-12-18");
+  });
+
+  it("sıra ve gün fark etmeksizin aynı zincir", () => {
+    for (const gun of ["2026-11-19", "2026-11-27", "2026-12-18"]) {
+      const k = programKapsami([...DEV].reverse(), gun)!;
+      expect(k.baslangic).toBe("2026-11-19");
+      expect(k.bitis).toBe("2026-12-18");
+      expect(k.kimlikler.has(1)).toBe(false);
+      expect(k.kimlikler.has(2)).toBe(false);
+    }
+  });
+
+  it("boşluk zinciri keser", () => {
+    const k = programKapsami(
+      [
+        { id: 1, ad: "A", baslangic: "2026-11-01", bitis: "2026-11-10" },
+        { id: 2, ad: "B", baslangic: "2026-11-12", bitis: "2026-11-20" },
+        { id: 3, ad: "C", baslangic: "2026-11-21", bitis: "2026-11-30" },
+      ],
+      "2026-11-25",
+    )!;
+    expect(k.donemler.map((p) => p.id)).toEqual([2, 3]);
+    expect(k.baslangic).toBe("2026-11-12");
+  });
+
+  it("ay ve yıl sınırında bitişikliği doğru sayar", () => {
+    const k = programKapsami(
+      [
+        { id: 1, ad: "A", baslangic: "2026-12-20", bitis: "2026-12-31" },
+        { id: 2, ad: "B", baslangic: "2027-01-01", bitis: "2027-01-15" },
+      ],
+      "2027-01-05",
+    )!;
+    expect(k.donemler.map((p) => p.id)).toEqual([1, 2]);
+  });
+
+  it("tek dönem ve program yok", () => {
+    const k = programKapsami(PROGRAMLAR, "2026-12-10")!;
+    expect(k.donemler.map((p) => p.id)).toEqual([2]);
+    expect(k.baslangic).toBe("2026-11-01");
+    expect(programKapsami(PROGRAMLAR, "2025-01-01")).toBeNull();
+    expect(programKapsami([], "2026-12-10")).toBeNull();
+  });
+
+  it("programın etkinlikleri: zincirdeki iterasyonlar; seed ve iterasyonsuz değil", () => {
+    const k = programKapsami(DEV, "2026-12-10");
+    const olaylar = [
+      { id: 1, iteration_id: 3 },
+      { id: 2, iteration_id: 7 },
+      { id: 3, iteration_id: 2 },
+      { id: 4, iteration_id: 1 },
+      { id: 5, iteration_id: null },
+    ];
+    expect([...programEtkinlikleri(k, olaylar)]).toEqual(["1", "2"]);
+    expect(programEtkinlikleri(null, olaylar).size).toBe(0);
   });
 });

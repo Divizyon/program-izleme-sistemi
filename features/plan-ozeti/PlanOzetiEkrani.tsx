@@ -19,7 +19,7 @@ import { planOzetiVerisiniOku } from "./veri";
 type Parametre = string | string[] | undefined;
 
 const BAGLANTI_SINIFI =
-  "text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -47,7 +47,10 @@ export async function PlanOzetiEkrani({
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -84,7 +87,7 @@ export async function PlanOzetiEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Plan ve gerçekleşme</h1>
         <p className="text-body-md text-muted-foreground">
@@ -224,7 +227,7 @@ export async function PlanOzetiEkrani({
       {secili && (
         <section
           id="kart-listesi"
-          className="flex flex-col gap-3 rounded-md border border-border bg-card p-6"
+          className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card"
         >
           <h2 className="text-heading-sm">
             {projeAdi(secili.ekip)} · {secili.sprint.ad} · {sayiAdi(secili.tur)}{" "}
@@ -281,7 +284,7 @@ export async function PlanOzetiEkrani({
 
 function Kutu({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-6">
+    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
       {children}
     </section>
   );

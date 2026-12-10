@@ -2,7 +2,8 @@ import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { Gun } from "@/lib/devam";
 
 // Program, sprint ve hafta seçimi (adresten): başlangıç planı (T-41.2) ve
-// kapanmış sprint sonucu (T-45.2) ekranları kullanır. Saf; ekranların
+// kapanmış sprint sonucu (T-45.2) ekranları kullanır; programın kapsamını
+// (bitişik dönem zinciri) katılım ekranları kullanır (T-1.1). Saf; ekranların
 // veri.ts'i okur, burası seçer.
 
 type Parametre = string | string[] | undefined;
@@ -47,6 +48,113 @@ export function guncelProgram(
     sirali.find((p) => p.baslangic <= bugun && bugun <= p.bitis) ??
     sirali.find((p) => p.baslangic <= bugun) ??
     null
+  );
+}
+
+/**
+ * Programın kapsamı: bugünkü dönem (guncelProgram) ve ona bitişik dönemlerin
+ * zinciri. Selçuk, 10 Aralık: katılım ekranlarında dönem programın tamamıdır,
+ * tek iterasyon değil (bugün 19 Kasım–18 Aralık).
+ *   - Geriye: bitişi, zincirin ilk döneminin başlangıcından bir gün önce olan
+ *     dönem eklenir; ileriye: başlangıcı, son dönemin bitişinden bir gün
+ *     sonra olan dönem. Boşluk ya da çakışma zinciri keser; bu yüzden seed
+ *     dönemleri (gerçek takvime bitişik değil) girmez.
+ *   - Aynı yere birden çok aday varsa guncelProgram'ın sırası geçerli
+ *     (bitişi geç olan, sonra kimliği büyük olan).
+ * Program başlangıcı ilk dönemin, bitişi son dönemin günüdür. Program yoksa
+ * null.
+ */
+export interface ProgramKapsami {
+  /** Bugünkü dönem. */
+  guncel: Program;
+  /** Zincirdeki dönemler, başlangıca göre sıralı. */
+  donemler: Program[];
+  /** Zincirdeki dönemlerin kimlikleri (ortak.iterations.id). */
+  kimlikler: ReadonlySet<number>;
+  baslangic: Gun;
+  bitis: Gun;
+}
+
+/** YYYY-MM-DD gününe gün ekler (UTC üzerinden; saat dilimi etkilemez). */
+function gunEkle(gun: Gun, fark: number): Gun {
+  const t = new Date(`${gun}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + fark);
+  return t.toISOString().slice(0, 10);
+}
+
+/** Bugünkü programın kapsamı (yukarıdaki kural); program yoksa null. */
+export function programKapsami(
+  programlar: readonly Program[],
+  bugun: Gun,
+): ProgramKapsami | null {
+  const guncel = guncelProgram(programlar, bugun);
+  if (guncel === null) return null;
+
+  const sirali = [...programlar].sort(
+    (a, b) => b.bitis.localeCompare(a.bitis) || b.id - a.id,
+  );
+  const donemler = [guncel];
+  const kullanilan = new Set([guncel.id]);
+
+  for (;;) {
+    const ilk = donemler[0];
+    const onceki = sirali.find(
+      (p) => !kullanilan.has(p.id) && p.bitis === gunEkle(ilk.baslangic, -1),
+    );
+    if (!onceki) break;
+    donemler.unshift(onceki);
+    kullanilan.add(onceki.id);
+  }
+  for (;;) {
+    const son = donemler[donemler.length - 1];
+    const sonraki = sirali.find(
+      (p) => !kullanilan.has(p.id) && p.baslangic === gunEkle(son.bitis, 1),
+    );
+    if (!sonraki) break;
+    donemler.push(sonraki);
+    kullanilan.add(sonraki.id);
+  }
+
+  return {
+    guncel,
+    donemler,
+    kimlikler: kullanilan,
+    baslangic: donemler[0].baslangic,
+    bitis: donemler[donemler.length - 1].bitis,
+  };
+}
+
+/** ortak.iterations satırını Program'a çevirir. */
+export function iterasyondanProgram(satir: {
+  id: number;
+  name?: string | null;
+  starts_on: string;
+  ends_on: string;
+}): Program {
+  return {
+    id: satir.id,
+    ad: satir.name ?? "",
+    baslangic: satir.starts_on,
+    bitis: satir.ends_on,
+  };
+}
+
+/**
+ * Programa ait etkinliklerin kimlikleri (ortak.events.id, metin olarak):
+ * iterasyonu zincirde olanlar. Program yoksa boş; iterasyonsuz etkinlik
+ * (ör. showcase) sayılmaz.
+ */
+export function programEtkinlikleri(
+  kapsam: ProgramKapsami | null,
+  olaylar: readonly { id: number | string; iteration_id: number | null }[],
+): Set<string> {
+  if (kapsam === null) return new Set();
+  return new Set(
+    olaylar
+      .filter(
+        (o) => o.iteration_id !== null && kapsam.kimlikler.has(o.iteration_id),
+      )
+      .map((o) => String(o.id)),
   );
 }
 

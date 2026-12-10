@@ -5,6 +5,7 @@ import {
   type EtkinlikKaydi,
   type Gun,
 } from "@/lib/devam";
+import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 
 import type { MentorUyeligi } from "@/features/kritik-devamsizlik/kritik";
 
@@ -67,29 +68,6 @@ export interface GunlukKatilimi {
   kayitlar: readonly EtkinlikKaydi[];
 }
 
-/**
- * Bugünkü program: bugünü kapsayan dönem; yoksa bugünden önce başlamış en son
- * dönem; o da yoksa null. Başlangıcı aynı olanlarda bitişi geç olan, o da
- * aynıysa kimliği büyük olan seçilir (seed ile gerçek takvim üst üste
- * bindiğinde gerçek takvim; lib/program-secimi.ts ile aynı kural).
- */
-export function guncelProgram<P extends HamVeri["programlar"][number]>(
-  programlar: readonly P[],
-  bugun: Gun,
-): P | null {
-  const sirali = [...programlar].sort(
-    (a, b) =>
-      b.starts_on.localeCompare(a.starts_on) ||
-      b.ends_on.localeCompare(a.ends_on) ||
-      b.id - a.id,
-  );
-  return (
-    sirali.find((p) => p.starts_on <= bugun && bugun <= p.ends_on) ??
-    sirali.find((p) => p.starts_on <= bugun) ??
-    null
-  );
-}
-
 /** Üyelik bugün geçerli mi? Ayrılış günü ve sonrası geçersiz. */
 function gecerli(u: HamVeri["uyelikler"][number], bugun: Gun): boolean {
   return u.left_on === null || u.left_on > bugun;
@@ -97,8 +75,11 @@ function gecerli(u: HamVeri["uyelikler"][number], bugun: Gun): boolean {
 
 /**
  * Listenin girdisi. Program yoksa null (ekran "veri yok" der).
- *   - Program günleri ve etkinlikler bugünkü programın takviminden; Günlük'ten
- *     gelen ama bu programa ait olmayan etkinlikler sayılmaz.
+ *   - Dönem programın tamamıdır: bugünkü iterasyon ve ona bitişik
+ *     iterasyonlar (programKapsami, T-1.1). Program günleri, etkinlikler ve
+ *     sprintler bu zincirin takviminden; Günlük'ten gelen ama programa ait
+ *     olmayan etkinlikler (seed iterasyonları, iterasyonsuz etkinlik)
+ *     sayılmaz.
  *   - Katılımcılar ekiplerin "uye" rolündeki üyeleri. Aynı kişi birden çok
  *     üyelikte görünürse (ekip değiştirdiyse) ekibi bugün geçerli olan, o da
  *     yoksa en erken başlayan üyelikten alınır. Programa başlama tarihi
@@ -113,11 +94,11 @@ export function listeGirdisiniKur(
   katilim: GunlukKatilimi,
   bugun: Gun,
 ): ListeGirdisi | null {
-  const program = guncelProgram(ham.programlar, bugun);
-  if (program === null) return null;
+  const kapsam = programKapsami(ham.programlar.map(iterasyondanProgram), bugun);
+  if (kapsam === null) return null;
 
   const programOlaylari = ham.olaylar.filter(
-    (o) => o.iteration_id === program.id,
+    (o) => o.iteration_id !== null && kapsam.kimlikler.has(o.iteration_id),
   );
   const olayKimlikleri = new Set(programOlaylari.map((o) => String(o.id)));
   const programGunleri = [
@@ -125,7 +106,7 @@ export function listeGirdisiniKur(
   ].sort();
 
   const sprintler: SprintAraligi[] = ham.sprintler
-    .filter((s) => s.iteration_id === program.id)
+    .filter((s) => kapsam.kimlikler.has(s.iteration_id))
     .map((s) => ({ baslangic: s.starts_on, bitis: s.ends_on }));
 
   const ekipAdlari = new Map(ham.squadlar.map((s) => [s.id, s.name]));

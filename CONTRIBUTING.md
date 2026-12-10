@@ -103,6 +103,20 @@ Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squa
 - Yüklemeden önce Vercel'e gidecek istemci paketi (`.vercel/output/static`) de gizli anahtar taramasından geçer (`npm run check:gizli`); `SUPABASE_SECRET_KEY`'in adı, onu okuyan kod ya da gerçek değeri bulunursa yükleme yapılmaz. `VERCEL_TOKEN` yalnızca `vercel pull`, `build` ve `deploy` adımlarına verilir.
 - Dependabot PR'larında önizleme yoktur. Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.
 
+## Uçtan uca testler (e2e)
+
+- `npm run e2e` her çalışmada uygulamayı o anki koddan kurar ve kendi sunucusunu **3100** portunda açar (`next build && next start`; port `E2E_PORT` ile değişir). 3000'deki `npm run dev`'in açık kalabilir, e2e ona bağlanmaz. Testler bitince sunucu kapanır.
+- 3100 doluysa testler başlamaz: "3100 dolu: eski bir sunucu açık, kapat." `lsof -i :3100` ile bul, kapat. Dev hesabı testleri için `.env.local`'de `E2E_DIREKTOR_*` dolu olmalı; boşsa o testler atlanır.
+
+## Dal temizliği
+
+- Merge edilen PR'ın dalını GitHub kendisi siler.
+- Merge edilmeden kapatılan PR'ın dalını **Dal temizliği** iş akışı (`.github/workflows/dal-temizligi.yml`) siler: her Pazartesi çalışır, PR'ı 7 günden uzun süredir kapalı olan dalları siler. Gecikme, yanlışlıkla kapatılan PR'ı yeniden açmaya zaman bırakır.
+- Silinmez: `dev`, `main`, `ekran-goruntuleri/*`; `dali-koru` etiketli PR'ların dalları; fork'tan gelen PR'lar; aynı dalda açık PR varsa; PR kapandıktan sonra dala yeni commit atılmışsa.
+- Dalı saklamak istiyorsan PR'a `dali-koru` etiketini ekle.
+- Silinen dal, kapalı PR'ın sayfasındaki **Restore branch** düğmesiyle bütün commit'leriyle geri gelir.
+- Elle denemek için: Actions → Dal temizliği → Run workflow. `kuru` seçiliyse (varsayılan) hiçbir şey silinmez, silinecekler listelenir.
+
 ## Güvenlik ve veri
 
 - Gerçek bir secret key'i, token'ı ya da `.env.local` dosyasını asla commit'leme. Sızarsa ne yapılacağı [SECURITY.md](SECURITY.md)'de.

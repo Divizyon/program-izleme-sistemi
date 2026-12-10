@@ -47,7 +47,10 @@ export async function BekleyenIslerEkrani({
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -83,11 +86,11 @@ export async function BekleyenIslerEkrani({
   const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <Link
           href={geriAdres}
-          className="text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
         >
           ← Ekip listesine dön
         </Link>
@@ -120,7 +123,7 @@ export async function BekleyenIslerEkrani({
         }
       />
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {veri === null ? (
           <p className="text-body-md text-muted-foreground">
             Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -183,7 +186,7 @@ export async function BekleyenIslerEkrani({
                       <td className="px-3 py-2 tabular-nums">
                         {is.hedefTarihMetni}
                         {is.gecikmis && (
-                          <span className="ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-destructive">
+                          <span className="inline-flex items-center ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-foreground nokta-destructive">
                             {GECIKMIS}
                           </span>
                         )}

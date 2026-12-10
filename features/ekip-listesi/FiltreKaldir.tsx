@@ -6,7 +6,7 @@ import {
 } from "./filtre-kaldir";
 
 const BAGLANTI =
-  "text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
 
 /** Seçili bir filtre: "Ekip: Günlük" ve onu kaldıran küçük × düğmesi. */
 function FiltreEtiketi({
@@ -25,7 +25,7 @@ function FiltreEtiketi({
         href={kaldirAdresi}
         aria-label={kaldirEtiketi}
         title={kaldirEtiketi}
-        className="border-l border-border px-2.5 py-1.5 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="border-l border-border px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
       >
         <span aria-hidden="true">×</span>
       </Link>

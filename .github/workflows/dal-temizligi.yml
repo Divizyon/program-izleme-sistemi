@@ -1,0 +1,119 @@
+# Dal temizliği: merge edilmeden kapatılmış PR'ların dallarını siler.
+#
+# GitHub'ın "Automatically delete head branches" ayarı yalnızca merge edilen
+# PR'ların dalını siler; merge edilmeden kapatılanların dalı elle silinmezse
+# kalır. Bu iş haftada bir çalışır ve PR'ı 7 günden uzun süredir merge
+# edilmeden kapalı olan dalları siler (Selçuk'un onayı, 10 Aralık; gecikmeli
+# silme). Gecikme, yanlışlıkla kapatılan PR'ı fark edip yeniden açmaya ve
+# "kapatıp aynı daldan yeniden açma" alışkanlığına zaman bırakır.
+#
+# Silinmeyenler:
+#   - dev, main ve ekran-goruntuleri/* dalları
+#   - `dali-koru` etiketli PR'ların dalları
+#   - fork'tan gelen PR'lar (dal bu repoda değil)
+#   - aynı dalda açık bir PR varsa
+#   - PR kapandıktan sonra dala yeni commit atılmışsa
+#
+# Silinen dal, kapalı PR'ın sayfasındaki "Restore branch" düğmesiyle bütün
+# commit'leriyle geri getirilebilir. Elle çalıştırırken `kuru` seçilirse hiçbir
+# şey silinmez, yalnızca silinecekler listelenir.
+name: Dal temizliği
+
+on:
+  schedule:
+    # Pazartesi 05:17 UTC (08:17 Türkiye).
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Kuru çalıştırma: hiçbir şey silme, yalnızca listele"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: dal-temizligi
+  cancel-in-progress: false
+
+jobs:
+  temizle:
+    name: Kapalı PR dallarını temizle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/github-script@v8
+        env:
+          # Zamanlanmış çalışmada input yoktur: gerçekten siler.
+          KURU: ${{ github.event_name == 'workflow_dispatch' && inputs.kuru }}
+        with:
+          script: |
+            const GUN = 7;
+            const KORUNAN = new Set(["dev", "main"]);
+            const KORUNAN_ON_EK = ["ekran-goruntuleri/"];
+            const ETIKET = "dali-koru";
+            const kuru = process.env.KURU === "true";
+            const repo = context.repo;
+            const sinir = Date.now() - GUN * 24 * 60 * 60 * 1000;
+
+            const prler = await github.paginate(github.rest.pulls.list, {
+              ...repo,
+              state: "all",
+              per_page: 100,
+            });
+            const acikDallar = new Set(
+              prler
+                .filter((p) => p.state === "open" && p.head.repo?.full_name === `${repo.owner}/${repo.repo}`)
+                .map((p) => p.head.ref),
+            );
+
+            const silinecek = new Map();
+            for (const p of prler) {
+              const dal = p.head.ref;
+              if (p.state !== "closed" || p.merged_at) continue;
+              if (p.head.repo?.full_name !== `${repo.owner}/${repo.repo}`) continue;
+              if (new Date(p.closed_at).getTime() > sinir) continue;
+              if (KORUNAN.has(dal) || KORUNAN_ON_EK.some((o) => dal.startsWith(o))) continue;
+              if (p.labels.some((l) => l.name === ETIKET)) continue;
+              if (acikDallar.has(dal)) continue;
+              // Aynı daldan birden çok kapalı PR olabilir; en son kapananı esas al.
+              const onceki = silinecek.get(dal);
+              if (!onceki || new Date(p.closed_at) > new Date(onceki.closed_at)) {
+                silinecek.set(dal, p);
+              }
+            }
+
+            const sonuc = [];
+            for (const [dal, p] of silinecek) {
+              let ref;
+              try {
+                ({ data: ref } = await github.rest.git.getRef({ ...repo, ref: `heads/${dal}` }));
+              } catch (e) {
+                if (e.status === 404) continue; // zaten silinmiş
+                throw e;
+              }
+              if (ref.object.sha !== p.head.sha) {
+                core.info(`Atlandı: ${dal} (PR #${p.number} kapandıktan sonra yeni commit var)`);
+                continue;
+              }
+              if (!kuru) {
+                await github.rest.git.deleteRef({ ...repo, ref: `heads/${dal}` });
+              }
+              sonuc.push([dal, `#${p.number}`, p.closed_at.slice(0, 10)]);
+              core.info(`${kuru ? "Silinecek" : "Silindi"}: ${dal} (PR #${p.number})`);
+            }
+
+            await core.summary
+              .addHeading(kuru ? "Dal temizliği (kuru çalıştırma)" : "Dal temizliği")
+              .addRaw(
+                sonuc.length === 0
+                  ? "Silinecek dal yok."
+                  : `${sonuc.length} dal ${kuru ? "silinecek" : "silindi"}. Geri getirmek için PR sayfasındaki "Restore branch".`,
+              )
+              .addTable([
+                [{ data: "Dal", header: true }, { data: "PR", header: true }, { data: "Kapanış", header: true }],
+                ...sonuc,
+              ])
+              .write();

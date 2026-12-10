@@ -77,7 +77,7 @@ export function Degerlendirme360Paneli({
           type="button"
           onClick={yenile}
           disabled={yenileniyor}
-          className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+          className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover disabled:opacity-50 font-medium"
         >
           {yenileniyor ? "Yenileniyor…" : "Yenile"}
         </button>
@@ -89,7 +89,10 @@ export function Degerlendirme360Paneli({
       </div>
 
       {hata && (
-        <p role="alert" className="text-body-md text-destructive">
+        <p
+          role="alert"
+          className="text-body-md text-foreground nokta-destructive"
+        >
           {hata}
         </p>
       )}
@@ -106,7 +109,7 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
         <section className="flex flex-col gap-2">
           <h2 className="text-heading-md">Hata raporu</h2>
           {veri.eslesmeyenSayisi > 0 && (
-            <p className="text-body-md text-warning">
+            <p className="text-body-md text-foreground nokta-warning">
               {veri.eslesmeyenSayisi} kayıttaki kişi ortak listede yok ya da
               pasif; bu kayıtlar gösterilmiyor ve eşleşmeyen kayıtlara yazıldı.
             </p>
@@ -138,7 +141,9 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                     <td className={HUCRE}>{GORUNUM_ADLARI[h.gorunum]}</td>
                     <td className={HUCRE}>{h.sira}. kayıt</td>
                     <td className={HUCRE}>{h.alan || "—"}</td>
-                    <td className={`${HUCRE} text-destructive`}>
+                    <td
+                      className={`${HUCRE} text-foreground nokta-destructive`}
+                    >
                       {h.kod} · {h.mesaj}
                     </td>
                   </tr>
@@ -157,7 +162,7 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
         veri.donemler.map((d) => (
           <section
             key={`${d.donemId}-${d.kaynak}`}
-            className="flex flex-col gap-4 rounded-md border border-border bg-card p-6"
+            className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card"
           >
             <header className="flex flex-col gap-1">
               <h2 className="text-heading-md">{d.baslik}</h2>
@@ -185,7 +190,7 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
       )}
 
       {veri.iliskiler && (
-        <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-6">
+        <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card">
           <h2 className="text-heading-md">Kim kimi değerlendirdi</h2>
           {veri.iliskiler.length === 0 ? (
             <p className="text-body-md text-muted-foreground">Kayıt yok.</p>

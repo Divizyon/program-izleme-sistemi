@@ -49,7 +49,10 @@ export async function TamamlananIslerEkrani({
   if (erisim !== 200) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <p role="alert" className="text-heading-md text-destructive">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
           {erisim === 401
             ? "Bu ekranı görmek için giriş yapın."
             : "403 Yetkisiz Erişim"}
@@ -87,11 +90,11 @@ export async function TamamlananIslerEkrani({
   const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
         <Link
           href={geriAdres}
-          className="text-body-sm text-primary underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
         >
           ← Ekip listesine dön
         </Link>
@@ -124,7 +127,7 @@ export async function TamamlananIslerEkrani({
         }
       />
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-6">
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {veri === null ? (
           <p className="text-body-md text-muted-foreground">
             Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -146,7 +149,7 @@ export async function TamamlananIslerEkrani({
                   name="ekip"
                   defaultValue=""
                   required
-                  className="rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
                 >
                   <option value="" disabled>
                     Ekip seçin
@@ -160,7 +163,7 @@ export async function TamamlananIslerEkrani({
               </label>
               <button
                 type="submit"
-                className="rounded-sm bg-primary px-4 py-2 text-body-md text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
               >
                 Göster
               </button>

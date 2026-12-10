@@ -1,278 +1,219 @@
 ---
 version: alpha
 name: Program İzleme Sistemi
-description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tasarım stili Atlassian Design System, yazı tipleri Montserrat (başlık) ve Open Sans (gövde), renkler Divizyon (Gece) paleti; PO kararı, 9 Aralık 2026."
+description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (1.1, 9 Aralık 2026): Atlassian Design System, Divizyon paleti, varsayılan Gündüz, ikinci mod Gece, Montserrat + Open Sans."
+source: DESIGN_RULES.md
 omitted: # kapsam dışı olanlar
   - section: Motion & Micro-interaction
-    reason: Bu görevin kapsamında değil.
+    reason: DESIGN_RULES.md'de tanımlı değil.
   - section: Voice & Content Strategy
-    reason: Bu görevin kapsamında değil.
-  - section: Components
-    reason: Bileşen yazmak bu görevin kapsamı dışında (ISK-07).
+    reason: DESIGN_RULES.md'de tanımlı değil.
 colors:
-  light:
-    primary: "#9A5B00"
-    primary-hover: "#7D4A00"
-    primary-foreground: "#FFFFFF"
-    background: "#F6F4EF"
-    sidebar: "#EFECE4"
-    foreground: "#1A1A18"
+  gunduz:
+    page: "#FFFCF8"
+    panel: "#F4F0E9"
     card: "#FFFFFF"
-    muted: "#F0EDE6"
-    muted-foreground: "#5F5D57"
-    border: "#DCD8CD"
-    ring: "#9A5B00"
-    success: "#1F7A45"
-    success-subtle: "#DEF3E6"
-    warning: "#8A5A00"
-    warning-subtle: "#FDF0D5"
-    destructive: "#B3261E"
-    destructive-subtle: "#FDE2E0"
-    info: "#1D5FB4"
-    info-subtle: "#E1ECFB"
-  dark:
-    primary: "#FAB758"
-    primary-hover: "#FCC974"
-    primary-foreground: "#1A1205"
-    background: "#0E0E0E"
-    sidebar: "#121212"
-    foreground: "#F4F4F2"
-    card: "#171717"
-    muted: "#1F1F1F"
-    muted-foreground: "#C9C7C2"
-    border: "#3D3D3D"
-    ring: "#FAB758"
-    success: "#5FD38D"
-    success-subtle: "#12291C"
-    warning: "#F4B65C"
-    warning-subtle: "#33270F"
-    destructive: "#FF6B6B"
-    destructive-subtle: "#3A1A1A"
-    info: "#7CB7FF"
-    info-subtle: "#14233A"
+    muted: "#EEEAE0"
+    accent: "#BCB4A4"
+    text: "#141414"
+    text2: "#474741"
+    brand: "#FAB758"
+    btn: "#FAB758"
+    btnHover: "#E9A441"
+    btnText: "#161616"
+    success: "#4FAF76"
+    warning: "#CA974C"
+    danger: "#FF6B6B"
+  gece:
+    page: "#141414"
+    panel: "#1A1917"
+    card: "#201F1C"
+    muted: "#2A2925"
+    accent: "#474741"
+    text: "#FFFCF8"
+    text2: "#BCB4A4"
+    brand: "#FAB758"
+    btn: "#FAB758"
+    btnHover: "#E9A441"
+    btnText: "#161616"
+    success: "#4FAF76"
+    warning: "#CA974C"
+    danger: "#FF6B6B"
 typography:
-  display:
+  h1:
     fontFamily: Montserrat
-    fontSize: 28px
-    fontWeight: 600
-    lineHeight: 34px
-  heading-lg: # Sayfanın en üstünde; kenar menüden hangi sayfayı açtıysan onun adı yazar. Örn. "Genel bakış", "Katılım", "Sprintler"
-    fontFamily: Montserrat
-    fontSize: 28px
+    fontSize: 24px
     fontWeight: 500
-    lineHeight: 34px
-  heading-md: # Sayfanın içindeki kısımların başlığı
+    lineHeight: 1.25
+  h2:
     fontFamily: Montserrat
-    fontSize: 18px
+    fontSize: 16px
     fontWeight: 600
-    lineHeight: 24px
-  heading-sm: # Alt başlık
+    lineHeight: 1.3
+  kpi:
     fontFamily: Montserrat
-    fontSize: 14px
-    fontWeight: 600
-    lineHeight: 20px
-  body-md: # Ekrandaki normal okuma yazısı. Örn. ekip adı, mentor adı, devam oranı
+    fontSize: 30px
+    fontWeight: 500
+    lineHeight: 1.1
+  body:
     fontFamily: Open Sans
     fontSize: 14px
     fontWeight: 400
-    lineHeight: 20px
-  body-sm: # Ana bilgiyi destekleyen, biraz daha küçük yazı
+    lineHeight: 1.45
+  small:
     fontFamily: Open Sans
     fontSize: 13px
     fontWeight: 400
-    lineHeight: 18px
+    lineHeight: 1.4
   label:
     fontFamily: Open Sans
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 16px
-  code:
-    fontFamily: Roboto Mono
-    fontSize: 13px
-    fontWeight: 400
-    lineHeight: 20px
+    lineHeight: 1.4
 rounded:
-  sm: 4px
-  md: 8px
-  lg: 12px
-  full: 9999px
+  all: 3px
 spacing:
   unit: 4px
+  pad: 16px
+  gap: 16px
 ---
 
 # Program İzleme Sistemi — Tasarım Sistemi
 
-> **Değerler PO kararıdır** (Sıla Aktaş, PO grubu, 9 Aralık 2026 02:37): tasarım stili Atlassian Design System, yazı tipleri Montserrat + Open Sans, renkler Divizyon (Gece) paleti. UX cilası (ayrıntılı bileşen ve etkileşim kararları) PO istekleri geldikçe ayrı kartlarla yapılır. Ayrıntılar için bkz. [Token değerlerinin kaynağı](#token-değerlerinin-kaynağı).
+> **Tek doğru kaynak [DESIGN_RULES.md](DESIGN_RULES.md)'dir** (sürüm 1.1, 9 Aralık 2026; Niyazi'nin sprint kanalında paylaştığı dosyanın birebir kopyası). Renk, yazı tipi, şekil ve bileşen kararları orada verilir. Bu dosya o kararların bu uygulamadaki **Tailwind karşılığını** gösterir. DESIGN_RULES değişirse önce o dosya, sonra aynı PR'da bu dosya ve `app/globals.css` güncellenir.
 
-Bu dosya, [Google Labs DESIGN.md](https://github.com/google-labs-code/design.md) formatını izler. Üstteki YAML bölümü token'ların **bağlayıcı değerlerini**, alttaki bölümler bu değerlerin **nasıl ve neden** kullanılacağını içerir.
+Token'ların kod karşılığı `app/globals.css`'teki Tailwind v4 `@theme` bloğundadır.
 
-Token'ların kod karşılığı `app/globals.css` dosyasındaki Tailwind v4 `@theme` bloğundadır. Bu dosya ve `globals.css` her zaman aynı PR'da birlikte güncellenir.
+## DESIGN_RULES §12 bu uygulamaya uygulanmaz
 
-## Overview
+DESIGN_RULES §12 (düz HTML/CSS/JS, build adımı yok, ThemeManager kalıpları, container query kırılımları) Tema Seçici prototipinin kod yapısını anlatır. Bu uygulama Next.js 16 + Tailwind v4'tür:
 
-### Ürün
+- Token'lar `--color-*` adlarıyla `@theme`'de; şekil değerleri `.site[data-style]` bloğu yerine yine `@theme`'de (`--radius-*`, `--shadow-card`).
+- Mod `<html data-mode="gunduz|gece">` ile seçilir; ThemeManager yerine `lib/tema.ts` + `components/TemaGecisi.tsx`. Seçim `localStorage`'da (`divizyon-mod`) saklanır.
+- Mod başına ince ayar (§11, `{ light: {}, dark: {} }`) bu uygulamada yok; yalnızca mod seçimi saklanır.
+- Responsive düzen Tailwind kırılımlarıyla (`md:`) yapılır.
 
-Program İzleme Sistemi, Direktörlüğün katılımcı ve ekiplerin devam durumunu, sprint ilerlemesini ve veri kaynaklarının güncelliğini tek ekrandan izlediği bir paneldir. Arayüz yoğun veri (tablo, grafik, durum etiketi) gösterir; bu yüzden okunabilirlik ve durumların hızla ayırt edilmesi önceliklidir.
+## Gündüz / Gece
 
-### Görsel karakter
-
-Atlassian Design System yaklaşımı: işlevsel, okunaklı, küçük köşe yuvarlaklığı. Varsayılan görünüm koyu "Divizyon (Gece)": neredeyse siyah sayfa zemini, bir kademe açık kutular ve ince gri çizgiler. Tek bir amber vurgu rengi (`primary`) etkileşimi gösterir: ana buton, seçili menü öğesi, link. Yeşil, sarı ve kırmızı yalnızca durumlara ayrılmıştır. Sol kenar menü, sayfa başlığı ve veri kutuları (özet kartı, tablo, liste) temel yerleşimdir; başlıklar Montserrat, gövde Open Sans'tır. Kutular gölge kullanmaz; derinlik katman kontrastıyla sağlanır.
-
-### Token değerlerinin kaynağı
-
-| Alan           | Durum                                                                                                                                                                                                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Durum          | **PO kararı** — tasarım stili, yazı tipi ve renk paleti seçildi.                                                                                                                                                                                                              |
-| Kaynak         | Sıla Aktaş'ın PO grubuna 9 Aralık 02:37'de gönderdiği tema seçimi: "Atlassian Design System", "Montserrat + Open Sans", "Divizyon (Gece)" renk ayarları. Soluk durum zeminleri (`*-subtle`), `primary-hover`, `sidebar` (aydınlık) ve aydınlık tema bu değerlerden türetildi. |
-| Karar veren    | Sıla Aktaş (PO)                                                                                                                                                                                                                                                               |
-| Son güncelleme | 2026-12-09                                                                                                                                                                                                                                                                    |
-| Açık           | Aydınlık temanın onayı ve tema değiştirici; "Atlassian Design System" ile "v2" ayrımı; UX cilası.                                                                                                                                                                             |
-
-### Tema
-
-- Aydınlık (`light`) ve karanlık (`dark`) tema **aynı token adlarını farklı değerlerle** kullanır.
-- **Varsayılan tema karanlıktır:** `<html class="dark">` kök yerleşimde sabittir (`app/layout.tsx`). Aydınlık değerler hazırdır ama henüz tema değiştirici yoktur. Bileşenler `dark:` ön ekine ihtiyaç duymaz.
+- **Varsayılan mod Gündüz.** Gece ikinci moddur (§11).
+- Üst bardaki ☀/☾ düğmesi (`components/TemaGecisi.tsx`, `aria-label` ile) modu değiştirir; seçim tarayıcıda saklanır.
+- `app/layout.tsx`'teki satır içi betik kayıtlı modu ilk çizimden önce uygular; yanıp sönme olmaz.
+- Mod yalnızca renk token'larını değiştirir. Bileşenler `dark:` ön ekine ihtiyaç duymaz.
 
 ## Colors
 
-### Marka
+Ekranlarda kullanılan Tailwind adları korunmuştur; değerleri DESIGN_RULES §3 token'larına bağlıdır.
 
-| Token                | Tailwind sınıfı              | Aydınlık  | Karanlık  | Kullanım                                          |
-| -------------------- | ---------------------------- | --------- | --------- | ------------------------------------------------- |
-| `primary`            | `bg-primary`, `text-primary` | `#9A5B00` | `#FAB758` | Birincil buton, link, seçili menü öğesi ve filtre |
-| `primary-hover`      | `bg-primary-hover`           | `#7D4A00` | `#FCC974` | Birincil butonun üzerine gelindiğinde             |
-| `primary-foreground` | `text-primary-foreground`    | `#FFFFFF` | `#1A1205` | Marka zemini üzerindeki metin                     |
+| Tailwind sınıfı                                               | DESIGN_RULES token        | Kullanım                                         |
+| ------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
+| `bg-background`                                               | `page`                    | Sayfa zemini                                     |
+| `bg-sidebar`                                                  | `panel`                   | Yan menü, üst bar                                |
+| `bg-card`                                                     | `card`                    | Kart, tablo, liste zemini                        |
+| `bg-muted`                                                    | `muted`                   | Input zemini, ikincil buton, satır hover         |
+| `bg-muted-hover`                                              | `muted` + `text` %6       | İkincil butonun hover'ı                          |
+| `text-foreground`                                             | `text`                    | Ana metin, başlıklar, durum etiketlerinin yazısı |
+| `text-muted-foreground`                                       | `text2`                   | İkincil metin, etiket, tablo başlığı             |
+| `bg-primary`, `hover:bg-primary-hover`                        | `btn`, `btnHover`         | Birincil buton (ekranda bir tane)                |
+| `text-primary-foreground`                                     | `btnText`                 | Birincil buton yazısı                            |
+| `decoration-primary`, `bg-primary` (grafik), `border-primary` | `brand`                   | Link alt çizgisi, grafik çubuğu, vurgu çizgisi   |
+| `bg-nav-active`                                               | `brand` %16               | Yan menüde ve sekme/kısayolda seçili öğe         |
+| `border-border`                                               | `--line` (`text` %11)     | Kenarlık, ayırıcı                                |
+| `ring-ring`, odak halkası                                     | `--color-focus` (`brand`) | Klavye odağı                                     |
+| `bg-success-subtle` / `nokta-success`                         | `success` %16 / nokta     | Başarılı durum                                   |
+| `bg-warning-subtle` / `nokta-warning`                         | `warning` %16 / nokta     | Uyarı durumu                                     |
+| `bg-destructive-subtle` / `nokta-destructive`                 | `danger` %16 / nokta      | Hata, kritik durum                               |
+| `nokta-notr`                                                  | `text2` nokta             | Nötr durum (ör. açık, kayıt yok)                 |
 
-### Metin
+### Durum renkleri metin rengi değildir (§4)
 
-| Token              | Tailwind sınıfı         | Aydınlık  | Karanlık  | Kullanım                                                          |
-| ------------------ | ----------------------- | --------- | --------- | ----------------------------------------------------------------- |
-| `foreground`       | `text-foreground`       | `#1A1A18` | `#F4F4F2` | Ana metin, başlıklar, tablo içeriği                               |
-| `muted-foreground` | `text-muted-foreground` | `#5F5D57` | `#C9C7C2` | Yardımcı metin, açıklama, tablo başlığı, "Son güncelleme" bilgisi |
+- Durum renkleri (success, warning, danger) Gündüz'de 3:1'in altında kalır; **yazı rengi olarak kullanılmaz.**
+- Durum rozeti (§8 `.state`): `bg-*-subtle` (%16 ton) + `nokta-*` (durum renginde nokta) + `text-foreground` yazı.
+- Hata mesajı ve tablo hücresi: `text-foreground nokta-destructive`.
+- İkonlu rozet (`DurumEtiketi`): ikon durum renginde (`text-success` vb. yalnızca ikonda), yazı `text-foreground`.
+- Renk tek başına anlam taşımaz; her durumun yanında metin vardır.
 
-### Zemin
+### `info` rengi kaldırıldı
 
-| Token        | Tailwind sınıfı | Aydınlık  | Karanlık  | Kullanım                                         |
-| ------------ | --------------- | --------- | --------- | ------------------------------------------------ |
-| `background` | `bg-background` | `#F6F4EF` | `#0E0E0E` | Sayfa zemini                                     |
-| `card`       | `bg-card`       | `#FFFFFF` | `#171717` | Kutu, panel, tablo, kenar menü                   |
-| `sidebar`    | `bg-sidebar`    | `#EFECE4` | `#121212` | Sol kenar menünün zemini                         |
-| `muted`      | `bg-muted`      | `#F0EDE6` | `#1F1F1F` | Tablo satırı üzerine gelindiğinde, pasif alanlar |
+DESIGN_RULES'ta `info` yoktur. Eskiden `info` kullanılan tek yer (`features/plan-ozeti/TarihSecici.tsx`'teki seçili tarih kutusu) `bg-muted` + `text-foreground`'a çevrildi. Durum eşlemesinde `info` görünen yerler (Mazeretli, açık teslim) nötr nokta (`nokta-notr`, `text2`) kullanır.
 
-### Çizgi
+### Ürün durumlarının renk eşlemesi
 
-| Token    | Tailwind sınıfı | Aydınlık  | Karanlık  | Kullanım                                              |
-| -------- | --------------- | --------- | --------- | ----------------------------------------------------- |
-| `border` | `border-border` | `#DCD8CD` | `#3D3D3D` | Kenar menü ayırıcı, tablo satır ayırıcı, input kenarı |
-| `ring`   | `ring-ring`     | `#9A5B00` | `#FAB758` | Klavye odak halkası (focus)                           |
+| Ekran / Story                     | Durum               | Token          |
+| --------------------------------- | ------------------- | -------------- |
+| Devam eşiği (US-25, US-26, US-27) | Normal              | `success`      |
+|                                   | Sınırda             | `warning`      |
+|                                   | Kritik              | `danger`       |
+| Günlük katılım (US-22)            | Katıldı             | `success`      |
+|                                   | Mazeretli           | nötr (`text2`) |
+|                                   | Katılmadı           | `danger`       |
+|                                   | Kayıt yok           | nötr (`text2`) |
+| Sprint ilerleme farkı (US-47)     | Planında            | `success`      |
+|                                   | Uyarı               | `warning`      |
+|                                   | Kritik              | `danger`       |
+| Teslim karşılaştırması (US-42)    | Zamanında           | `success`      |
+|                                   | Geç                 | `warning`      |
+|                                   | Açık                | nötr (`text2`) |
+| Kaynak aktarımı (US-12)           | Başarılı            | `success`      |
+|                                   | Kısmi başarılı      | `warning`      |
+|                                   | Başarısız           | `danger`       |
+|                                   | Henüz güncellenmedi | `text2` metin  |
 
-### Durum renkleri
+## Typography (§6)
 
-Her durum renginin bir **ana** (metin/ikon) ve bir **soluk** (etiket zemini) değeri vardır.
+| Tailwind sınıfı                | DESIGN_RULES rolü         | Yazı tipi   | Boyut | Kalınlık | Satır |
+| ------------------------------ | ------------------------- | ----------- | ----- | -------- | ----- |
+| `text-heading-lg font-heading` | H1, sayfa başlığı         | Montserrat  | 24px  | 500      | 1.25  |
+| `text-heading-md font-heading` | H2, bölüm ve kart başlığı | Montserrat  | 16px  | 600      | 1.3   |
+| `text-heading-sm font-heading` | Alt başlık                | Montserrat  | 14px  | 600      | 1.3   |
+| `text-display font-heading`    | KPI değeri                | Montserrat  | 30px  | 500      | 1.1   |
+| `text-body-md`                 | Gövde, buton              | Open Sans   | 14px  | 400      | 1.45  |
+| `text-body-sm`                 | Küçük metin               | Open Sans   | 13px  | 400      | 1.4   |
+| `text-label`                   | Etiket, tablo başlığı     | Open Sans   | 12px  | 500      | 1.4   |
+| `font-mono`                    | Kod (US kimliği vb.)      | Roboto Mono | 13px  | 400      | —     |
 
-| Token                | Tailwind sınıfı         | Aydınlık  | Karanlık  | Kullanım                               |
-| -------------------- | ----------------------- | --------- | --------- | -------------------------------------- |
-| `success`            | `text-success`          | `#1F7A45` | `#5FD38D` | Olumlu durum metni ve ikonu            |
-| `success-subtle`     | `bg-success-subtle`     | `#DEF3E6` | `#12291C` | Olumlu durum etiketinin zemini         |
-| `warning`            | `text-warning`          | `#8A5A00` | `#F4B65C` | Dikkat gerektiren durum metni ve ikonu |
-| `warning-subtle`     | `bg-warning-subtle`     | `#FDF0D5` | `#33270F` | Dikkat etiketinin zemini               |
-| `destructive`        | `text-destructive`      | `#B3261E` | `#FF6B6B` | Kritik durum, hata mesajı              |
-| `destructive-subtle` | `bg-destructive-subtle` | `#FDE2E0` | `#3A1A1A` | Kritik etiketinin zemini               |
-| `info`               | `text-info`             | `#1D5FB4` | `#7CB7FF` | Bilgilendirme metni ve ikonu           |
-| `info-subtle`        | `bg-info-subtle`        | `#E1ECFB` | `#14233A` | Bilgi etiketinin zemini                |
+- 12px'ten küçük yazı kullanılmaz.
+- `h1`–`h3` öğeleri varsayılan olarak Montserrat'tır; diğer öğelerde `font-heading` gerekir.
+- Büyük harf yalnızca kısa etiketlerde (ör. menü grup adı).
 
-### Ürün durumlarının renk eşlemesi (ÖNERİ!!!)
+## Layout ve şekil (§7)
 
-| Ekran / Story                     | Durum                                  | Token                                                                   |
-| --------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
-| Devam eşiği (US-25, US-26, US-27) | Normal                                 | `success`                                                               |
-|                                   | Uyarı                                  | `warning`                                                               |
-|                                   | Kritik                                 | `destructive`                                                           |
-| Günlük katılım (US-22)            | Katıldı                                | `success`                                                               |
-|                                   | Mazeretli                              | `info`                                                                  |
-|                                   | Katılmadı                              | `destructive`                                                           |
-|                                   | Kayıt yok                              | Kesikli `border` + `muted-foreground` metin (nötr — katılmadı sayılmaz) |
-| Sprint ilerleme farkı (US-47)     | Planında                               | `success`                                                               |
-|                                   | Uyarı                                  | `warning`                                                               |
-|                                   | Kritik                                 | `destructive`                                                           |
-| Teslim karşılaştırması (US-42)    | Zamanında                              | `success`                                                               |
-|                                   | Geç                                    | `warning` (kırmızı uyarı olarak gösterilmez)                            |
-|                                   | Açık                                   | `info`                                                                  |
-| Kaynak aktarımı (US-12)           | Başarılı                               | `success`                                                               |
-|                                   | Kısmi başarılı / güncelliğini yitirmiş | `warning`                                                               |
-|                                   | Başarısız                              | `destructive`                                                           |
-|                                   | Henüz güncellenmedi                    | `muted-foreground`                                                      |
+| Konu           | Kural                                                                                 | Tailwind                                                    |
+| -------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Köşe           | Her yerde 3px; hap (pill) buton yok                                                   | `rounded-sm` / `rounded-md` / `rounded-lg` hepsi 3px        |
+| Kart           | `card` zemin, 1px `--line`, Atlassian gölgesi, 16px iç boşluk                         | `rounded-md border border-border bg-card p-4 shadow-card`   |
+| Kartlar arası  | 16px                                                                                  | `gap-4`                                                     |
+| Birincil buton | 32px yükseklik, 12px yatay boşluk, 14/500                                             | `h-8 px-3 bg-primary text-primary-foreground font-medium`   |
+| İkincil buton  | `muted` zemin, `text` yazı                                                            | `h-8 px-3 bg-muted text-foreground hover:bg-muted-hover`    |
+| İkon buton     | 36px, `aria-label` zorunlu                                                            | `size-9`                                                    |
+| Input          | `muted` zemin, 2px `--line`, odakta kenar `focus`                                     | `border-2 border-border bg-muted focus-visible:border-ring` |
+| Tablo          | Satır 40px; başlık 12/600 `text2` + 2px alt çizgi; ilk sütun tek satır; hover `muted` | `globals.css` taban stili (`thead th`, `tbody tr`)          |
+| Yan menü       | `panel` zemin; aktif öğe marka %16 + `text`                                           | `bg-sidebar`, `bg-nav-active`                               |
+| Gölge          | Yalnızca kartlarda; açılır öğelerde `shadow-md`                                       | `shadow-card`, `shadow-md`                                  |
 
-## Typography
+## Erişilebilirlik (§9)
 
-İki yazı tipi kullanılır; ikisi de `next/font/google` ile yüklenir ve Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) eksiksiz destekler:
+- Odak halkası `globals.css`'te tek yerde: `outline: 2px solid var(--color-focus); outline-offset: 2px`. Bileşenlerde `outline-none` ya da `ring-*` ile ezilmez.
+- İkon butonlarda `aria-label` zorunlu.
+- Kontrast eşikleri DESIGN_RULES §5'teki gibidir.
 
-- **Montserrat** (geometrik başlık yazı tipi): sayfa başlığı, bölüm başlığı, kutu başlığı ve özet kartındaki büyük sayı. `h1`–`h3` öğeleri varsayılan olarak Montserrat kullanır; diğer öğelerde `font-heading` sınıfı gerekir.
-- **Open Sans** (gövde): diğer tüm metinler.
+## Logo (§10)
 
-| Token        | Tailwind sınıfı                | Yazı tipi   | Boyut | Kalınlık | Satır yüksekliği | Kullanım                                                 |
-| ------------ | ------------------------------ | ----------- | ----- | -------- | ---------------- | -------------------------------------------------------- |
-| `display`    | `text-display font-heading`    | Montserrat  | 28px  | 600      | 34px             | Özet kartlarındaki büyük sayı (ör. "Ortalama devam %86") |
-| `heading-lg` | `text-heading-lg font-heading` | Montserrat  | 28px  | 500      | 34px             | Sayfa başlığı ("Genel bakış")                            |
-| `heading-md` | `text-heading-md font-heading` | Montserrat  | 18px  | 600      | 24px             | Bölüm başlığı, kenar menüdeki "Divizyon" yazısı          |
-| `heading-sm` | `text-heading-sm font-heading` | Montserrat  | 14px  | 600      | 20px             | Kutu başlığı ("Ekip devam durumu")                       |
-| `body-md`    | `text-body-md`                 | Open Sans   | 14px  | 400      | 20px             | Gövde metni, tablo içeriği, menü öğesi                   |
-| `body-sm`    | `text-body-sm`                 | Open Sans   | 13px  | 400      | 18px             | Form alanı, filtre, yardımcı metin                       |
-| `label`      | `text-label`                   | Open Sans   | 12px  | 500      | 16px             | Etiket (badge), grafik ekseni, tablo başlığı, menü grubu |
-| `code`       | `font-mono`                    | Roboto Mono | 13px  | 400      | 20px             | US kimliği, ClickUp görev kimliği gibi kodlar            |
-
-## Layout
-
-| Token          | Tailwind sınıfı       | Değer | Kullanım                                   |
-| -------------- | --------------------- | ----- | ------------------------------------------ |
-| `spacing.unit` | `p-*`, `m-*`, `gap-*` | 4px   | Tüm boşlukların temel birimi; `p-4` = 16px |
-
-Yerleşim yoğun ve kompakttır:
-
-| Kullanım              | Önerilen sınıf       |
-| --------------------- | -------------------- |
-| Etiket içi            | `px-2 py-0.5`        |
-| Buton / input içi     | `px-3 py-1.5`        |
-| Kutu içi              | `p-3` veya `p-4`     |
-| Kutular arası         | `gap-2` veya `gap-3` |
-| Sayfa bölümleri arası | `gap-6`              |
-
-## Elevation & Depth
-
-Kutular gölge kullanmaz; zeminden **katman kontrastıyla** (gri sayfa zemini üzerinde beyaz kutu) ayrılır. Gölge yalnızca diğer içeriğin üzerinde açılan öğelerde kullanılır.
-
-| Token       | Tailwind sınıfı | Aydınlık                          | Karanlık                      | Kullanım                                |
-| ----------- | --------------- | --------------------------------- | ----------------------------- | --------------------------------------- |
-| `shadow-md` | `shadow-md`     | `0 4px 16px rgb(20 22 25 / 0.12)` | `0 4px 16px rgb(0 0 0 / 0.5)` | Açılır menü, tarih seçici, detay paneli |
-
-> Gölge, Google DESIGN.md formatında ayrı bir token grubu değildir; bu yüzden değerleri yalnızca bu tabloda ve `globals.css`'te tutulur.
-
-## Shapes
-
-| Token          | Tailwind sınıfı | Değer  | Kullanım                      |
-| -------------- | --------------- | ------ | ----------------------------- |
-| `rounded.sm`   | `rounded-sm`    | 4px    | Buton, input, menü öğesi      |
-| `rounded.md`   | `rounded-md`    | 8px    | Kutu, panel                   |
-| `rounded.lg`   | `rounded-lg`    | 12px   | Modal, büyük paneller         |
-| `rounded.full` | `rounded-full`  | 9999px | Durum etiketi (badge), avatar |
+`divizyon-logo-dark.png` (Gündüz) ve `divizyon-logo.png` (Gece) henüz repoda yok. O zamana kadar yan menüde ve giriş ekranında "Divizyon" yazısı yer tutucudur. Dosyalar Niyazi'den istenecek.
 
 ## Do's and Don'ts
 
 > **Bileşenlerde ham renk kodu ya da piksel değeri yazılmaz, token kullanılır.**
 
-| ❌ Yapma                                | ✅ Yap                         |
-| --------------------------------------- | ------------------------------ |
-| `className="bg-[#0071DF]"`              | `className="bg-primary"`       |
-| `className="text-red-600"`              | `className="text-destructive"` |
-| `style={{ padding: "13px" }}`           | `className="p-3"`              |
-| `className="rounded-[8px]"`             | `className="rounded-md"`       |
-| `className="text-[28px] font-semibold"` | `className="text-display"`     |
+| ❌ Yapma                              | ✅ Yap                                                     |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `className="bg-[#FAB758]"`            | `className="bg-primary"`                                   |
+| `className="text-destructive"` (yazı) | `className="text-foreground nokta-destructive"`            |
+| `className="text-primary"` (link)     | `className="text-foreground underline decoration-primary"` |
+| `className="rounded-full"` (buton)    | `className="rounded-sm"`                                   |
+| `focus-visible:outline-none`          | Odak halkasını olduğu gibi bırak                           |
 
-- **Yap:** Her durum renginin yanında metin etiketi ya da ikon kullan; renk tek başına anlam taşımaz (US-26 AC-26.4).
-- **Yap:** Metin/zemin çiftlerinde en az WCAG AA (4.5:1) kontrast sağla.
-- **Yap:** Yeni bir token gerekiyorsa öner; bu dosya ve `globals.css` aynı PR'da güncellensin, TL onayıyla merge edilsin.
-- **Yap:** Başlıklarda Montserrat (`font-heading`), gövdede Open Sans kullan; başka yazı tipi ekleme.
-- **Yapma:** Tailwind'in hazır renk paletini (`red-500`, `slate-700` vb.) ya da köşeli parantezli keyfi değerleri (`[#...]`, `[13px]`) kullanma.
-- **Yapma:** Karanlık tema için bileşende ayrı renk yazma (`dark:bg-...`); token'ın değeri temaya göre zaten değişir.
-- **Yapma:** `primary` (amber) rengini durum göstermek için kullanma; `warning` ile karışmasın: `primary` etkileşimi gösterir. Durumlar yalnızca `success`, `warning`, `destructive`, `info` ile gösterilir.
-- **Yapma:** Kutulara gölge ekleme; ayrım katman kontrastıyla sağlanır.
+- **Yap:** Ekranda tek birincil buton kullan; diğerleri ikincil.
+- **Yap:** Yeni bir renk gerekiyorsa önce DESIGN_RULES.md'ye öner; kontrastı ölçülüp §5'e yazılsın.
+- **Yapma:** Marka rengini (`brand` / `primary`) yazı rengi, geniş zemin ya da durum rengi olarak kullanma.
+- **Yapma:** Tailwind'in hazır renk paletini (`red-500` vb.) ya da köşeli parantezli keyfi değerleri kullanma.
+- **Yapma:** Mod için bileşende ayrı renk yazma (`dark:bg-...`); token'ın değeri moda göre zaten değişir.
