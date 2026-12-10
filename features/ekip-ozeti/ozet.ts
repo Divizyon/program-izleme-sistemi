@@ -78,6 +78,8 @@ export interface EkipOzetiSatiri {
   oran: number | null;
   /** Ekranda: "%80,0" ya da "—". */
   oranMetni: string;
+  /** Ekibin devamsız olunan etkinlik toplamı; eşit oranda sıralama için (T-29.1). */
+  devamsizEtkinlik: number;
   /** Son biten hafta − önceki hafta; oranlardan biri yoksa null. */
   degisim: DegisimSonucu | null;
   /** Ekranda: "−6 puan, düşüş" ya da "—". */
@@ -136,6 +138,7 @@ export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
         katilimciSayisi: sonuc.aktifUyeSayisi,
         oran: sonuc.oran,
         oranMetni: formatOran(sonuc.oran),
+        devamsizEtkinlik: sonuc.katilmadi,
         degisim,
         degisimMetni: formatDegisim(degisim),
         degisimIkonu: degisim ? YON_IKONLARI[degisim.yon] : null,

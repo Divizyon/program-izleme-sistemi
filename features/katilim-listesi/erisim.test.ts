@@ -343,6 +343,58 @@ describe("Yalnızca Kritik Durumdakileri Göster (T-28.1)", () => {
   });
 });
 
+describe("devam oranına göre sıralama (T-29.1)", () => {
+  const veri: ListeGirdisi = {
+    ...VERI,
+    kayitlar: [
+      ...VERI.kayitlar.filter(
+        (k) => !(k.katilimciId === "a" && k.etkinlikId === "e2"),
+      ),
+      { katilimciId: "a", etkinlikId: "e2", durum: "attended" },
+    ],
+  };
+
+  it("artan ve azalan; adresteki sıralama filtrede kalıyor", async () => {
+    const artan = await katilimciListesineEris(
+      girdi({
+        parametreler: { sirala: "devam" },
+        veriOku: async () => tamam(veri),
+      }),
+    );
+    if (artan.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(artan.filtre.siralama).toEqual({ alan: "devam", yon: "artan" });
+    expect(artan.satirlar.map((s) => s.id)).toEqual(["b", "a"]);
+
+    const azalan = await katilimciListesineEris(
+      girdi({
+        parametreler: { sirala: "devam", yon: "azalan" },
+        veriOku: async () => tamam(veri),
+      }),
+    );
+    if (azalan.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(azalan.satirlar.map((s) => s.id)).toEqual(["a", "b"]);
+  });
+
+  it("filtre açıkken yalnızca görünen satırlar sıralanıyor", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({
+        parametreler: { sirala: "devam", devam: "kritik" },
+        veriOku: async () => tamam({ ...veri, esik: 80 }),
+      }),
+    );
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sonuc.satirlar.map((s) => s.id)).toEqual(["b"]);
+  });
+
+  it("tanınmayan alan yok sayılıyor", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({ parametreler: { sirala: "ad" } }),
+    );
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sonuc.filtre.siralama).toBeNull();
+  });
+});
+
 describe("tarih aralığı (T-36.1)", () => {
   it("program sınırı seçiciye veriliyor", async () => {
     const sonuc = await katilimciListesineEris(girdi({}));
