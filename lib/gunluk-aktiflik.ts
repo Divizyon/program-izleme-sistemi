@@ -17,6 +17,11 @@ import {
   type EslesmeyenKatilimci,
   type KatilimAktarimLogu,
 } from "@/lib/gunluk-katilim";
+import {
+  iterasyondanProgram,
+  programEtkinlikleri,
+  programKapsami,
+} from "@/lib/program-secimi";
 
 // Dijital Günlük'ten aktiflik okuma (T-2.2, US-2-DG). Günlük verisi Program
 // İzleme'ye kopyalanmaz (K4, AC-00.6): ekran açılınca ve "Yenile"de
@@ -108,6 +113,42 @@ export function satirlariDogrula(
     });
   });
   return { kayitlar, hatalar };
+}
+
+/** ortak.iterations satırı (programKapsami'nin girdisi). */
+export interface IterasyonSatiri {
+  id: number;
+  name?: string | null;
+  starts_on: string;
+  ends_on: string;
+}
+
+/** ortak.events satırı. */
+export interface EtkinlikSatiri {
+  id: number | string;
+  iteration_id: number | null;
+  starts_at: string;
+}
+
+/**
+ * Program günleri: bugünkü programın (bitişik iterasyon zinciri,
+ * programKapsami) etkinliklerinin Türkiye günleri. Katılım ekranlarıyla aynı
+ * dönem kuralı (Selçuk, 10 Aralık; T-1.1): seed iterasyonları (zincire bitişik
+ * değil) ve iterasyonsuz etkinlikler (ör. showcase) program günü değildir.
+ * Program yoksa boş küme.
+ */
+export function programGunleriniSec(
+  iterasyonlar: readonly IterasyonSatiri[],
+  etkinlikler: readonly EtkinlikSatiri[],
+  bugun: Gun,
+): Set<Gun> {
+  const kapsam = programKapsami(iterasyonlar.map(iterasyondanProgram), bugun);
+  const programda = programEtkinlikleri(kapsam, etkinlikler);
+  return new Set(
+    etkinlikler
+      .filter((e) => programda.has(String(e.id)))
+      .map((e) => istanbulGunu(new Date(e.starts_at))),
+  );
 }
 
 /** Günün program takvimindeki yeri: E12 (takvimde yok), E13 (gelecek). */
@@ -230,8 +271,8 @@ export interface AktiflikOkumaBagimliliklari {
   kisiGorebilir(): Promise<boolean>;
   /** Görünümün ham satırları; görünüm henüz yoksa null. */
   oku(): Promise<readonly unknown[] | null>;
-  /** Ortak program takvimindeki günler (ortak.events, Türkiye günü). */
-  programGunleri(): Promise<ReadonlySet<Gun>>;
+  /** Bugünkü programın günleri (programGunleriniSec; Türkiye günü). */
+  programGunleri(bugun: Gun): Promise<ReadonlySet<Gun>>;
   /** Verilen kimliklerden ortak.users'ta olanlar. */
   ortakKatilimcilar(kimlikler: readonly string[]): Promise<ReadonlySet<string>>;
   eslesmeyenleriYaz(kayitlar: readonly EslesmeyenKatilimci[]): Promise<void>;
@@ -301,8 +342,8 @@ export async function gunlukAktifliginiOku(
     const ham = await b.oku();
     if (ham === null) return { durum: "gorunum_yok" };
 
-    const programGunleri = await b.programGunleri();
     const bugun = istanbulGunu(baslangic);
+    const programGunleri = await b.programGunleri(bugun);
     const { kayitlar, hatalar } = satirlariDogrula(ham, programGunleri, bugun);
     const kimlikler = tekilKimlikler(kayitlar);
     const ortak =

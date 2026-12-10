@@ -27,7 +27,7 @@ Sayma kuralı T-2.2'nindir; bu fonksiyon onu yeniden yazmaz:
 
 ## Program günlerine yerleştirme
 
-- Ortak program takvimindeki (`ortak.events`, Türkiye günü) her **gerçekleşmiş** program günü, bugün dahil, listede yer alır. Liste eskiden yeniye sıralıdır.
+- Bugünkü programın ([program günü](gunluk-aktiflik.md#program-günü): bitişik iterasyon zinciri; seed iterasyonları ve iterasyonsuz etkinlikler girmez) her **gerçekleşmiş** program günü, bugün dahil, listede yer alır. Liste eskiden yeniye sıralıdır.
 - O gün kaydı olmayan program gününün sayısı **0**'dır.
 - Henüz gelmemiş program günü listede yoktur.
 

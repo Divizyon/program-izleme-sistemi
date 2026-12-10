@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   gunlukAktifliginiOku,
+  programGunleriniSec,
   type AktiflikOkumaBagimliliklari,
 } from "@/lib/gunluk-aktiflik";
 
@@ -114,6 +115,26 @@ describe("Günlük okumasından etkileşim sayısı", () => {
     await oku(b);
     await oku(b);
     expect(b.oku).toHaveBeenCalledTimes(2);
+  });
+
+  it("seed iterasyonundaki gün program günü değil; listede yok, kaydı sayılmaz", async () => {
+    // Gerçek program 19 Kasım–18 Aralık; seed iterasyonu 7 Aralık'ta tek
+    // etkinlikle, gerçek takvime bitişik değil.
+    const iterasyonlar = [
+      { id: 1, starts_on: "2026-11-19", ends_on: "2026-12-18" },
+      { id: 9, starts_on: "2026-12-07", ends_on: "2026-12-07" },
+    ];
+    const etkinlikler = [
+      { id: 1, iteration_id: 1, starts_at: "2026-12-08T15:00:00+00:00" },
+      { id: 2, iteration_id: 9, starts_at: "2026-12-07T15:00:00+00:00" },
+    ];
+    const b = {
+      ...okuma(() => [satir(ALI, "2026-12-07"), satir(AYSE, "2026-12-08")]),
+      programGunleri: vi.fn(async (bugun: string) =>
+        programGunleriniSec(iterasyonlar, etkinlikler, bugun),
+      ),
+    };
+    expect(await oku(b)).toEqual([{ gun: "2026-12-08", kisiSayisi: 1 }]);
   });
 
   it("kişi verisini göremeyen rolde de gün bazındaki sayı gelir", async () => {
