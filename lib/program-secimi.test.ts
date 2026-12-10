@@ -45,6 +45,31 @@ describe("seçimler", () => {
     expect(guncelProgram(PROGRAMLAR, "2025-01-01")).toBeNull();
   });
 
+  it("aynı gün başlayan programlarda bitişi geç olan, sonra kimliği büyük olan", () => {
+    // Dev'deki durum: Seed İterasyon 2 (7–11 Ara) ve İterasyon 4 (7–13 Ara).
+    const ikisi = [
+      {
+        id: 2,
+        ad: "Seed İterasyon 2",
+        baslangic: "2026-12-07",
+        bitis: "2026-12-11",
+      },
+      {
+        id: 6,
+        ad: "İterasyon 4",
+        baslangic: "2026-12-07",
+        bitis: "2026-12-13",
+      },
+    ];
+    expect(guncelProgram(ikisi, "2026-12-10")?.id).toBe(6);
+    expect(guncelProgram([...ikisi].reverse(), "2026-12-10")?.id).toBe(6);
+    const ayni = [
+      { id: 3, ad: "A", baslangic: "2026-12-07", bitis: "2026-12-13" },
+      { id: 9, ad: "B", baslangic: "2026-12-07", bitis: "2026-12-13" },
+    ];
+    expect(guncelProgram(ayni, "2026-12-10")?.id).toBe(9);
+  });
+
   it("programın sprintleri sıralı; başka programınki yok", () => {
     expect(programinSprintleri(SPRINTLER, 2).map((s) => s.id)).toEqual([6, 7]);
   });
