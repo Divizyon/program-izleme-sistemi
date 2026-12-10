@@ -627,6 +627,7 @@ export type Database = {
           clickup_created_at: string | null;
           clickup_done_at: string | null;
           common_status: string | null;
+          description_markdown: string | null;
           due_at: string | null;
           due_date: string | null;
           is_active: boolean;
@@ -658,6 +659,7 @@ export type Database = {
           clickup_created_at?: string | null;
           clickup_done_at?: string | null;
           common_status?: string | null;
+          description_markdown?: string | null;
           due_at?: string | null;
           due_date?: string | null;
           is_active?: boolean;
@@ -688,6 +690,7 @@ export type Database = {
           clickup_created_at?: string | null;
           clickup_done_at?: string | null;
           common_status?: string | null;
+          description_markdown?: string | null;
           due_at?: string | null;
           due_date?: string | null;
           is_active?: boolean;
@@ -1303,6 +1306,7 @@ export type Database = {
           email: string;
           id: string;
           is_active: boolean;
+          is_active_changed_at: string | null;
           name: string;
           surname: string;
           updated_at: string;
@@ -1314,6 +1318,7 @@ export type Database = {
           email: string;
           id: string;
           is_active?: boolean;
+          is_active_changed_at?: string | null;
           name: string;
           surname: string;
           updated_at?: string;
@@ -1324,6 +1329,7 @@ export type Database = {
           email?: string;
           id?: string;
           is_active?: boolean;
+          is_active_changed_at?: string | null;
           name?: string;
           surname?: string;
           updated_at?: string;
@@ -1340,6 +1346,13 @@ export type Database = {
         Returns: boolean;
       };
       is_mentor_of: { Args: { p_user: string }; Returns: boolean };
+      set_user_active: {
+        Args: { p_active: boolean; p_user_id: string };
+        Returns: {
+          is_active: boolean;
+          is_active_changed_at: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
