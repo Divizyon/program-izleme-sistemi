@@ -26,6 +26,15 @@ describe("ortak yenileme (T-52.2)", () => {
     });
   });
 
+  it("kaynak adı verilirse hata metni kaynağı söyler (T-13.1)", () => {
+    expect(yenilemeGorunumu(true, true, "Dijital Günlük").uyari).toBe(
+      "Dijital Günlük verisi alınamadı. Önceki veri gösteriliyor.",
+    );
+    expect(yenilemeGorunumu(true, false, "Dijital Günlük").uyari).toBe(
+      "Dijital Günlük verisi alınamadı. Sayılar gösterilemiyor.",
+    );
+  });
+
   it("ilk yükleme hatasında boş hali (sayılar '—') gösterilir", () => {
     expect(yenilemeGorunumu(true, false)).toEqual({
       icerik: "bos",
