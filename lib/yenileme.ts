@@ -40,17 +40,22 @@ export interface YenilemeGorunumu {
 export function yenilemeGorunumu(
   hata: boolean,
   oncekiVar: boolean,
+  /** Kaynağın adı (ör. "Dijital Günlük"); verilirse hata metni kaynağı söyler (T-13.1). */
+  kaynak?: string,
 ): YenilemeGorunumu {
   if (!hata) return { icerik: "guncel", uyari: null };
+  const hataMetni = kaynak
+    ? `${kaynak} verisi alınamadı.`
+    : YENILEME_METINLERI.hata;
   if (oncekiVar) {
     return {
       icerik: "onceki",
-      uyari: `${YENILEME_METINLERI.hata} ${YENILEME_METINLERI.oncekiGosteriliyor}`,
+      uyari: `${hataMetni} ${YENILEME_METINLERI.oncekiGosteriliyor}`,
     };
   }
   return {
     icerik: "bos",
-    uyari: `${YENILEME_METINLERI.hata} ${YENILEME_METINLERI.ilkYuklemeHatasi}`,
+    uyari: `${hataMetni} ${YENILEME_METINLERI.ilkYuklemeHatasi}`,
   };
 }
 

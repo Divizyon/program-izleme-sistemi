@@ -3,7 +3,8 @@
 - **Task:** [CU-z8r3fe99jt · 081 · T-52.2 · Ortak yenileme ve hata davranışını ekle](https://app.clickup.com/t/z8r3fe99jt)
 - **Karşıladığı AC'ler:** AC-52.3, AC-58.4
 - **Kod:** [`lib/yenileme.ts`](../../lib/yenileme.ts), [`components/OrtakYenileme.tsx`](../../components/OrtakYenileme.tsx), [`lib/son-guncelleme-oku.ts`](../../lib/son-guncelleme-oku.ts) · `sonBasariliGuncellemeyiOku`
-- **Kullanan ekranlar:** ekip listesi (`/program`, US-52); Tamamlanan ve Bekleyen işler listeleri (US-58, T-58.1).
+- **Kullanan ekranlar:** ekip listesi (`/program`, US-52); Tamamlanan ve Bekleyen işler listeleri (US-58, T-58.1); Dijital Günlük ekranları (T-13.1): ekip özeti (`/katilim`), katılımcı devam listesi (`/katilim/katilimcilar`), haftalık ve sprint bazlı devam (`/katilim/haftalik`), toplu katılım (`/katilim/toplu`). 360 paneli (`/degerlendirme`) aynı davranışı kendi "Yenile"siyle yapar (T-3.3).
+- **Kaynak adı (T-13.1):** ekran kaynak adını verirse hata metni kaynağı söyler: "Dijital Günlük verisi alınamadı. Önceki veri gösteriliyor." "Yenile" yalnızca ekranın kaynağını yeniden okur; ClickUp aktarımı başlatmaz.
 
 ## Kural
 

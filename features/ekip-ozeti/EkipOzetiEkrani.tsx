@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
-import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
+import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
@@ -81,42 +82,41 @@ export async function EkipOzetiEkrani({
             Eşiği değiştir
           </Link>
         </p>
-        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         <div className="flex justify-end">
           <KritikFiltresiDugmesi filtre={filtre} />
         </div>
-        {kritik === null ? (
-          <p
-            role="alert"
-            className="text-body-md text-foreground nokta-destructive"
-          >
-            Devam verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
-          </p>
-        ) : kritik.bosMetni !== null ? (
-          <p role="status" className="text-body-md text-muted-foreground">
-            {kritik.bosMetni}
-          </p>
-        ) : (
-          <OzetTablosu
-            filtre={filtre}
-            satirlar={
-              // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
-              filtre.siralama
-                ? devamaGoreSirala(
-                    kritik.satirlar,
-                    filtre.siralama.yon,
-                    (s) => ({
-                      oran: s.oran,
-                      devamsiz: s.devamsizEtkinlik,
-                    }),
-                  )
-                : kritik.satirlar
-            }
-          />
-        )}
+        <OrtakYenileme
+          hata={kritik === null}
+          sonGuncelleme={sonGuncelleme}
+          kaynak={"Dijital Günlük"}
+          bos={<IlkYuklemeHatasi metin="Ekiplerin ortalama devamı" />}
+        >
+          {kritik === null ? null : kritik.bosMetni !== null ? (
+            <p role="status" className="text-body-md text-muted-foreground">
+              {kritik.bosMetni}
+            </p>
+          ) : (
+            <OzetTablosu
+              filtre={filtre}
+              satirlar={
+                // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
+                filtre.siralama
+                  ? devamaGoreSirala(
+                      kritik.satirlar,
+                      filtre.siralama.yon,
+                      (s) => ({
+                        oran: s.oran,
+                        devamsiz: s.devamsizEtkinlik,
+                      }),
+                    )
+                  : kritik.satirlar
+              }
+            />
+          )}
+        </OrtakYenileme>
       </section>
     </main>
   );

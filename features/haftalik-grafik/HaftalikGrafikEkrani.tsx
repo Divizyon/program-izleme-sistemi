@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
+import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { haftalikDevam } from "@/lib/haftalik-devam";
 import { oturumuOku } from "@/lib/oturum";
 import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
@@ -100,25 +101,27 @@ export async function HaftalikGrafikEkrani({
           Oranlar etkinlik bazında ortak devam kuralıyla hesaplanır; kişi bazlı
           veri gösterilmez.
         </p>
-        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
       <GorunumSecici aktif={gorunum} />
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        {veri === null ? (
-          <p className="text-body-md text-muted-foreground">
-            Katılım verisi henüz bağlı değil.
-          </p>
-        ) : !veriVar ? (
-          <p className="text-body-md text-muted-foreground">
-            Henüz devam verisi yok.
-          </p>
-        ) : gorunum === "hafta" ? (
-          <HaftalikGrafik noktalar={noktalar} />
-        ) : (
-          <SprintGrafigi noktalar={sprintler} />
-        )}
+        <OrtakYenileme
+          hata={veri === null}
+          sonGuncelleme={sonGuncelleme}
+          kaynak="Dijital Günlük"
+          bos={<IlkYuklemeHatasi metin="Ortalama devam" />}
+        >
+          {veri === null ? null : !veriVar ? (
+            <p className="text-body-md text-muted-foreground">
+              Henüz devam verisi yok.
+            </p>
+          ) : gorunum === "hafta" ? (
+            <HaftalikGrafik noktalar={noktalar} />
+          ) : (
+            <SprintGrafigi noktalar={sprintler} />
+          )}
+        </OrtakYenileme>
       </section>
     </main>
   );

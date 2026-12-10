@@ -1,4 +1,5 @@
-import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
+import { OrtakYenileme } from "@/components/OrtakYenileme";
 import {
   direktorlukOzeti,
   topluSatirlariDogrula,
@@ -54,19 +55,16 @@ export async function DirektorlukTopluEkrani() {
           başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri
           gösterilmez.
         </p>
-        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
-      {ozet === null ? (
-        <p
-          role="alert"
-          className="text-body-md text-foreground nokta-destructive"
-        >
-          Toplu veriler okunamadı. Lütfen Direktörlüğe bildirin.
-        </p>
-      ) : (
-        <TopluOranlar ozet={ozet} />
-      )}
+      <OrtakYenileme
+        hata={ozet === null}
+        sonGuncelleme={sonGuncelleme}
+        kaynak="Dijital Günlük"
+        bos={<IlkYuklemeHatasi metin="Program ve squad ortalamaları" />}
+      >
+        {ozet === null ? null : <TopluOranlar ozet={ozet} />}
+      </OrtakYenileme>
     </main>
   );
 }

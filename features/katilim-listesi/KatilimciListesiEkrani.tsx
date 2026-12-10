@@ -12,10 +12,13 @@ import {
   type AdresParametreleri,
 } from "@/lib/ortak-filtre";
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
+import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
+import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import {
@@ -77,12 +80,15 @@ export async function KatilimciListesiEkrani({
 }: {
   parametreler: AdresParametreleri;
 }) {
-  const sonuc = await katilimciListesineEris({
-    oturum: await oturumuOku(),
-    parametreler,
-    veriOku: listeVerisiniOku,
-    depo: erisimKaydiDeposu,
-  });
+  const [sonuc, sonGuncelleme] = await Promise.all([
+    katilimciListesineEris({
+      oturum: await oturumuOku(),
+      parametreler,
+      veriOku: listeVerisiniOku,
+      depo: erisimKaydiDeposu,
+    }),
+    sonGuncellemeyiOku("gunluk"),
+  ]);
 
   if (sonuc.durum !== 200) {
     return (
@@ -178,129 +184,129 @@ export async function KatilimciListesiEkrani({
           </p>
         )}
 
-        {veriDurumu === "hata" ? (
-          <p
-            role="alert"
-            className="text-body-md text-foreground nokta-destructive"
-          >
-            Katılım verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
-          </p>
-        ) : veriDurumu === "yetkisiz" ? (
-          <p
-            role="alert"
-            className="text-body-md text-foreground nokta-destructive"
-          >
-            Katılım verisini görme izniniz yok.
-          </p>
-        ) : bosSonuc !== null ? (
-          <p role="status" className="text-body-md text-muted-foreground">
-            {BOS_SONUC_MESAJLARI[bosSonuc]}
-          </p>
-        ) : kritikBosMetni !== null ? (
-          <p role="status" className="text-body-md text-muted-foreground">
-            {kritikBosMetni}
-          </p>
-        ) : (
-          <table className="w-full text-left text-body-md">
-            <thead className="text-label text-muted-foreground">
-              <tr className="border-b border-border">
-                <th scope="col" className="px-3 py-2">
-                  Ad Soyad
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Rol
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Ekip
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Katıldığı Etkinlik
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Devamsız Olduğu Etkinlik
-                </th>
-                <SiralamaBasligi filtre={filtre} alan={DEVAM_SIRALAMA_ALANI}>
-                  Devam Oranı (%)
-                </SiralamaBasligi>
-                <th scope="col" className="px-3 py-2">
-                  Durum
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Haftalık Değişim
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Uyarı
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Mentor
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {satirlar.map((s) => (
-                <tr
-                  key={s.id}
-                  className="border-b border-border hover:bg-muted"
-                >
-                  <td className="px-3 py-2">
-                    {/* Etkinlik bazlı katılım detayı (T-22.1). */}
-                    <Link
-                      href={`/katilim/katilimcilar/${s.id}`}
-                      className="font-medium text-foreground underline-offset-2 hover:underline"
-                    >
-                      {s.ad}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2">{s.rol}</td>
-                  <td className="px-3 py-2">{s.ekip ?? "—"}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {s.katildigiEtkinlik}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {s.devamsizEtkinlik}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {s.oranMetni}
-                  </td>
-                  <td className="px-3 py-2">
-                    {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
-                    <DurumEtiketiRozeti durum={s.durum} />
-                  </td>
-                  <td
-                    className={
-                      s.degisim === null
-                        ? "px-3 py-2 text-right text-muted-foreground"
-                        : s.degisim.yon === "artis"
-                          ? "px-3 py-2 text-right"
-                          : s.degisim.yon === "dusus"
-                            ? "px-3 py-2 text-right"
-                            : "px-3 py-2 text-right"
-                    }
-                  >
-                    {s.degisimIkonu && (
-                      <span aria-hidden="true" className="mr-1">
-                        {s.degisimIkonu}
-                      </span>
-                    )}
-                    <span className="tabular-nums">{s.degisimMetni}</span>
-                  </td>
-                  <td className="px-3 py-2">
-                    {s.etiketler.length === 0 ? (
-                      <span className="text-muted-foreground">—</span>
-                    ) : (
-                      <span className="flex flex-wrap gap-1">
-                        {s.etiketler.map((e) => (
-                          <UyariRozeti key={e} etiket={e} />
-                        ))}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">{mentorMetni(s)}</td>
+        <OrtakYenileme
+          hata={veriDurumu === "hata"}
+          sonGuncelleme={sonGuncelleme}
+          kaynak="Dijital Günlük"
+          bos={<IlkYuklemeHatasi metin="Katılımcıların devam oranları" />}
+        >
+          {veriDurumu === "hata" ? null : veriDurumu === "yetkisiz" ? (
+            <p
+              role="alert"
+              className="text-body-md text-foreground nokta-destructive"
+            >
+              Katılım verisini görme izniniz yok.
+            </p>
+          ) : bosSonuc !== null ? (
+            <p role="status" className="text-body-md text-muted-foreground">
+              {BOS_SONUC_MESAJLARI[bosSonuc]}
+            </p>
+          ) : kritikBosMetni !== null ? (
+            <p role="status" className="text-body-md text-muted-foreground">
+              {kritikBosMetni}
+            </p>
+          ) : (
+            <table className="w-full text-left text-body-md">
+              <thead className="text-label text-muted-foreground">
+                <tr className="border-b border-border">
+                  <th scope="col" className="px-3 py-2">
+                    Ad Soyad
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Rol
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Ekip
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Katıldığı Etkinlik
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Devamsız Olduğu Etkinlik
+                  </th>
+                  <SiralamaBasligi filtre={filtre} alan={DEVAM_SIRALAMA_ALANI}>
+                    Devam Oranı (%)
+                  </SiralamaBasligi>
+                  <th scope="col" className="px-3 py-2">
+                    Durum
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Haftalık Değişim
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Uyarı
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Mentor
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {satirlar.map((s) => (
+                  <tr
+                    key={s.id}
+                    className="border-b border-border hover:bg-muted"
+                  >
+                    <td className="px-3 py-2">
+                      {/* Etkinlik bazlı katılım detayı (T-22.1). */}
+                      <Link
+                        href={`/katilim/katilimcilar/${s.id}`}
+                        className="font-medium text-foreground underline-offset-2 hover:underline"
+                      >
+                        {s.ad}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2">{s.rol}</td>
+                    <td className="px-3 py-2">{s.ekip ?? "—"}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {s.katildigiEtkinlik}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {s.devamsizEtkinlik}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {s.oranMetni}
+                    </td>
+                    <td className="px-3 py-2">
+                      {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
+                      <DurumEtiketiRozeti durum={s.durum} />
+                    </td>
+                    <td
+                      className={
+                        s.degisim === null
+                          ? "px-3 py-2 text-right text-muted-foreground"
+                          : s.degisim.yon === "artis"
+                            ? "px-3 py-2 text-right"
+                            : s.degisim.yon === "dusus"
+                              ? "px-3 py-2 text-right"
+                              : "px-3 py-2 text-right"
+                      }
+                    >
+                      {s.degisimIkonu && (
+                        <span aria-hidden="true" className="mr-1">
+                          {s.degisimIkonu}
+                        </span>
+                      )}
+                      <span className="tabular-nums">{s.degisimMetni}</span>
+                    </td>
+                    <td className="px-3 py-2">
+                      {s.etiketler.length === 0 ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : (
+                        <span className="flex flex-wrap gap-1">
+                          {s.etiketler.map((e) => (
+                            <UyariRozeti key={e} etiket={e} />
+                          ))}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">{mentorMetni(s)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </OrtakYenileme>
 
         {kayitEksikVar && (
           <p className="text-body-sm text-muted-foreground">

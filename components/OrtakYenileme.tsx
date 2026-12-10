@@ -29,7 +29,10 @@ export function OrtakYenileme({
   sonGuncelleme,
   children,
   bos,
+  kaynak,
 }: {
+  /** Hata metninde geçen kaynak adı (ör. "Dijital Günlük", T-13.1). */
+  kaynak?: string;
   hata: boolean;
   sonGuncelleme: SonGuncellemeVerisi;
   children: ReactNode | null;
@@ -43,7 +46,7 @@ export function OrtakYenileme({
   const korunan = korunanIcerik(onceki, hata ? null : children);
   if (korunan !== onceki) setOnceki(korunan);
 
-  const gorunum = yenilemeGorunumu(hata, korunan !== null);
+  const gorunum = yenilemeGorunumu(hata, korunan !== null, kaynak);
   const yenile = () => baslat(() => router.refresh());
 
   return (
