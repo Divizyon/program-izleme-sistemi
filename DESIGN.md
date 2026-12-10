@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Program İzleme Sistemi
-description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (1.1, 9 Aralık 2026): Atlassian Design System, Divizyon paleti, varsayılan Gündüz, ikinci mod Gece, Montserrat + Open Sans."
+description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (1.2, 10 Aralık 2026): Atlassian Design System, Divizyon paleti, varsayılan Gündüz, ikinci mod Gece, Montserrat + Open Sans."
 source: DESIGN_RULES.md
 omitted: # kapsam dışı olanlar
   - section: Motion & Micro-interaction
@@ -24,6 +24,14 @@ colors:
     success: "#4FAF76"
     warning: "#CA974C"
     danger: "#FF6B6B"
+    chart1: "#C97A12"
+    chart2: "#2F7FD1"
+    chart3: "#8A5CD6"
+    chart4: "#1F9A8A"
+    chart5: "#D14F8F"
+    chart6: "#7F8F1F"
+    chart7: "#A86A3C"
+    chart8: "#5F7A99"
   gece:
     page: "#141414"
     panel: "#1A1917"
@@ -39,6 +47,14 @@ colors:
     success: "#4FAF76"
     warning: "#CA974C"
     danger: "#FF6B6B"
+    chart1: "#C97A12"
+    chart2: "#2F7FD1"
+    chart3: "#8A5CD6"
+    chart4: "#1F9A8A"
+    chart5: "#D14F8F"
+    chart6: "#7F8F1F"
+    chart7: "#A86A3C"
+    chart8: "#5F7A99"
 typography:
   h1:
     fontFamily: Montserrat
@@ -123,6 +139,14 @@ Ekranlarda kullanılan Tailwind adları korunmuştur; değerleri DESIGN_RULES §
 | `bg-warning-subtle` / `nokta-warning`                         | `warning` %16 / nokta     | Uyarı durumu                                     |
 | `bg-destructive-subtle` / `nokta-destructive`                 | `danger` %16 / nokta      | Hata, kritik durum                               |
 | `nokta-notr`                                                  | `text2` nokta             | Nötr durum (ör. açık, kayıt yok)                 |
+| `stroke-chart-1` … `stroke-chart-8` (`fill-`, `bg-` de)       | `chart1` … `chart8`       | Çok serili grafikte seri rengi (§3.2)            |
+
+### Grafik serisi renkleri (§3.2)
+
+- Çok serili grafikte (ör. ekip karşılaştırması, `/katilim/haftalik/ekipler`) her seri sırayla `chart-1` … `chart-8`'den bir renk alır. Kodlar Gündüz ve Gece'de aynıdır; `app/globals.css`'te yalnızca `@theme`'de tanımlıdır.
+- Seri rengi metin rengi değildir: seri adı `text-foreground` (SVG'de `fill-foreground`) ile yazılır.
+- Renk tek başına anlam taşımaz: seri adı çizginin ucunda ve lejantta yazar, komşu seriler farklı desen alır, ipucunda ve ekran okuyucu tablosunda da yer alır.
+- Tek serili grafikte `brand` / `primary` kullanılır; seri paleti gerekmez.
 
 ### Durum renkleri metin rengi değildir (§4)
 

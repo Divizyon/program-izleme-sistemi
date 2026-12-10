@@ -2,7 +2,12 @@ import { formatDegisim, YON_IKONLARI } from "@/lib/degisim";
 import { formatOran } from "@/lib/devam";
 import type { SprintNoktasi } from "@/lib/sprint-devam";
 
-import { aralikMetni, cizimHesapla, GRAFIK, Y_CIZGILERI } from "./grafik";
+import {
+  aralikMetni,
+  cizimHesapla,
+  GRAFIK,
+  Y_CIZGILERI,
+} from "@/lib/haftalik-grafik";
 
 /** Noktanın üzerine gelince görünen metin: sprint, tarih aralığı, kesin oran. */
 export function sprintIpucuMetni(n: SprintNoktasi): string {
