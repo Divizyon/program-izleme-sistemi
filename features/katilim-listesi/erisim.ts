@@ -1,5 +1,6 @@
 import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
+import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import {
   bosSonucDurumu,
   etkinlikKaydiVarMi,
@@ -65,6 +66,8 @@ export type ListeErisimSonucu =
        * veri varsa ya da kaynak bağlı değilse null. Mesaj varken satır yoktur.
        */
       bosSonuc: BosSonuc | null;
+      /** Kritik filtresi açık ve satır kalmadıysa gösterilecek metin (T-28.1). */
+      kritikBosMetni: string | null;
       satirlar: ListeSatiri[];
     }
   /** 401 oturum yok · 403 rol yetmiyor · 503 erişim kaydı yazılamadı */
@@ -142,7 +145,13 @@ export async function katilimciListesineEris({
               }),
           })
         : null;
-  const satirlar = bosSonuc === null ? hesaplanan : [];
+  // "Yalnızca Kritik Durumdakileri Göster" (T-28.1): Kritik ve Sınırda kalır.
+  // Erişim kaydı yalnızca görünen satırlar için yazılır.
+  const kritik = kritikFiltresiUygula(
+    bosSonuc === null ? hesaplanan : [],
+    filtre.devamFiltresi,
+  );
+  const satirlar = [...kritik.satirlar];
 
   if (satirlar.length > 0) {
     const zaman = simdi();
@@ -175,6 +184,7 @@ export async function katilimciListesineEris({
       sinir,
     },
     bosSonuc,
+    kritikBosMetni: kritik.bosMetni,
     satirlar,
   };
 }

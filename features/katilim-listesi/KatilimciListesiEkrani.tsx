@@ -12,6 +12,7 @@ import {
   type AdresParametreleri,
 } from "@/lib/ortak-filtre";
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -94,8 +95,16 @@ export async function KatilimciListesiEkrani({
     );
   }
 
-  const { veriDurumu, secenekler, filtre, sinir, kisayol, bosSonuc, satirlar } =
-    sonuc;
+  const {
+    veriDurumu,
+    secenekler,
+    filtre,
+    sinir,
+    kisayol,
+    bosSonuc,
+    kritikBosMetni,
+    satirlar,
+  } = sonuc;
   // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
   // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
   const digerFiltreler = [
@@ -126,7 +135,10 @@ export async function KatilimciListesiEkrani({
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        <DonemKisayollari filtre={filtre} girdi={kisayol} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <DonemKisayollari filtre={filtre} girdi={kisayol} />
+          <KritikFiltresiDugmesi filtre={filtre} />
+        </div>
         <form method="get" className="flex flex-wrap items-end gap-3">
           <EkipCokluSecim
             key={filtre.ekipler.join("|")}
@@ -181,6 +193,10 @@ export async function KatilimciListesiEkrani({
         ) : bosSonuc !== null ? (
           <p role="status" className="text-body-md text-muted-foreground">
             {BOS_SONUC_MESAJLARI[bosSonuc]}
+          </p>
+        ) : kritikBosMetni !== null ? (
+          <p role="status" className="text-body-md text-muted-foreground">
+            {kritikBosMetni}
           </p>
         ) : (
           <table className="w-full text-left text-body-md">

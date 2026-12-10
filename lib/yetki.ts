@@ -69,12 +69,6 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/toplu",
   },
-  kritik_devamsizlik: {
-    story: "US-27",
-    ad: "Kritik devamsız katılımcılar",
-    veri: "bireysel",
-    adres: "/katilim/kritik",
-  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",

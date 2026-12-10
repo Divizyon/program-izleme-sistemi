@@ -234,6 +234,7 @@ describe("katilimciListesineEris (T-21.1)", () => {
       bosSonuc: null,
       // Veri yokken de kısayollar çalışır: bugün saatten, aktif sprint yok.
       kisayol: { bugun: "2026-12-06", aktifSprint: null, sinir: null },
+      kritikBosMetni: null,
       satirlar: [],
     });
     expect(kayitlar).toEqual([]);
@@ -292,6 +293,53 @@ describe("katilimciListesineEris (T-21.1)", () => {
     }
     // Ad gösterildiği için erişim kaydı yine yazılır.
     expect(kayitlar.map((k) => k.katilimciId)).toEqual(["a", "b"]);
+  });
+});
+
+describe("Yalnızca Kritik Durumdakileri Göster (T-28.1)", () => {
+  // a ve b: iki etkinliğin birine katıldı, oran %50.
+  const filtreli = (esik: number) =>
+    girdi({
+      parametreler: { devam: "kritik" },
+      veriOku: async () => tamam({ ...VERI, esik }),
+    });
+
+  it("açıkken Kritik ve Sınırda kalıyor, durum etiketiyle", async () => {
+    const kritik = await katilimciListesineEris(filtreli(80));
+    if (kritik.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(kritik.satirlar.map((s) => [s.id, s.durum])).toEqual([
+      ["a", "kritik"],
+      ["b", "kritik"],
+    ]);
+    const sinirda = await katilimciListesineEris(filtreli(50));
+    if (sinirda.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sinirda.satirlar.map((s) => s.durum)).toEqual([
+      "sinirda",
+      "sinirda",
+    ]);
+  });
+
+  it("Normal satır kalmazsa metin çıkıyor, erişim kaydı yazılmıyor", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    const sonuc = await katilimciListesineEris({
+      ...filtreli(40),
+      depo,
+    });
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sonuc.satirlar).toEqual([]);
+    expect(sonuc.kritikBosMetni).toBe(
+      "Kritik eşiğin altında ekip veya katılımcı bulunmuyor.",
+    );
+    expect(kayitlar).toEqual([]);
+  });
+
+  it("kapatınca satır sayısı ilk hâline dönüyor", async () => {
+    const sonuc = await katilimciListesineEris(
+      girdi({ veriOku: async () => tamam({ ...VERI, esik: 40 }) }),
+    );
+    if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
+    expect(sonuc.satirlar).toHaveLength(2);
+    expect(sonuc.kritikBosMetni).toBeNull();
   });
 });
 
