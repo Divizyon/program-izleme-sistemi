@@ -50,7 +50,7 @@ Tablo `divizyon-veri`'de kurulu ve dev'de var. Yalnızca **ekleme** yapılır: e
 | `set_by` | `uuid`        | Değeri giren kişi; politika gereği `auth.uid()` olmalı               |
 | `set_at` | `timestamptz` | Giriş zamanı (`now()`)                                               |
 
-- **Geçerli eşik:** `set_at`'e göre en son satırın `value`'su. Hiç satır yoksa ya da değer bozuksa varsayılan (`gecerliKritikEsik`).
+- **Geçerli eşik:** `set_at`'e göre en son satırın `value`'su; `set_at` eşitse `id`'si büyük olan. Hiç satır yoksa ya da değer bozuksa varsayılan (`gecerliKritikEsik`).
 - **Okuma:** `ortak.has_permission('izleme', 'critical_thresholds', 'read')`, kullanıcının oturumuyla.
 - **Ekleme:** izni olan kişi kendi adına ekler (`set_by = auth.uid()`); `authenticated`'ın ekleme yetkisi yalnızca `value` ve `set_by` kolonlarında. Güncelleme ve silme politikası yok.
 - Değer `smallint` değil `numeric`: `smallint` 85,5'i sessizce 86'ya yuvarlardı; `numeric` + `check` ondalıklı değeri reddeder.

@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   ESLESMEYEN_NEDENI,
+  GECMIS_DONEM_ETIKETI,
+  sayimaGirenUrunler,
+  urunBaglantisi,
   kisiVerisiniSuz,
   marketplaceUrunleriniOku,
   OKUMA_HATASI_MESAJI,
@@ -29,6 +32,8 @@ function satir(ek: Record<string, unknown> = {}) {
     published_at: "2026-12-08T10:00:00+00:00",
     status: "published",
     updated_at: "2026-12-08T12:00:00+00:00",
+    product_path: "/showcase/divizyon-asistan",
+    is_past_period: false,
     ...ek,
   };
 }
@@ -166,9 +171,12 @@ describe("urunleriDonustur", () => {
         { kaynakKimlik: AYSE, katilimciId: AYSE, eslesti: true },
       ],
       uyeKimlikleri: [AYSE],
-      yayimTarihi: "2026-12-08T10:00:00+00:00",
+      ilkYayinTarihi: "2026-12-08T10:00:00+00:00",
       durum: "published",
       guncellemeTarihi: "2026-12-08T12:00:00+00:00",
+      urunYolu: "/showcase/divizyon-asistan",
+      baglanti: null,
+      gecmisDonem: false,
     });
     expect(urunler[1].sprintId).toBeNull();
     expect(urunler[1].sprintEslesme).toBe("eslesmedi");
@@ -440,5 +448,105 @@ describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
       expect(KISIT.field).toContain(k.alan);
       expect(KISIT.reason).toContain(k.neden);
     }
+  });
+});
+
+describe("ürün bağlantısı, ilk yayın tarihi ve geçmiş dönem (T-4.6)", () => {
+  const LISTELER = {
+    ortakKatilimcilar: new Set([ALI, AYSE]),
+    ortakSprintler: new Set([3]),
+  };
+
+  it("üç alan okunur: product_path, published_at (ilk yayın) ve is_past_period", () => {
+    const { satirlar, hatalar } = satirlariDogrula([
+      satir({
+        is_past_period: true,
+        published_at: "2026-11-06T09:00:00+00:00",
+      }),
+    ]);
+    expect(hatalar).toEqual([]);
+    const [urun] = urunleriDonustur(satirlar, {
+      ...LISTELER,
+      siteAdresi: "https://marketplace.example",
+    }).urunler;
+    expect(urun).toMatchObject({
+      urunYolu: "/showcase/divizyon-asistan",
+      baglanti: "https://marketplace.example/showcase/divizyon-asistan",
+      ilkYayinTarihi: "2026-11-06T09:00:00+00:00",
+      gecmisDonem: true,
+    });
+  });
+
+  it("ürün adı Marketplace sayfasına bağlanır; product_path boşsa bağlantı yok", () => {
+    const { satirlar } = satirlariDogrula([
+      satir({ product_id: URUN_1, product_path: null }),
+      satir({
+        product_id: URUN_2,
+        name: "Başka",
+        product_path: "/showcase/baska",
+      }),
+    ]);
+    const { urunler } = urunleriDonustur(satirlar, {
+      ...LISTELER,
+      siteAdresi: "https://marketplace.example/",
+    });
+    const bul = (id: string) => urunler.find((u) => u.id === id);
+    expect(bul(URUN_1)).toMatchObject({ urunYolu: null, baglanti: null });
+    expect(bul(URUN_2)?.baglanti).toBe(
+      "https://marketplace.example/showcase/baska",
+    );
+  });
+
+  it("ortamın Marketplace adresi tanımlı değilse bağlantı yok", () => {
+    expect(urunBaglantisi("/showcase/x", null)).toBeNull();
+    expect(urunBaglantisi("/showcase/x", undefined)).toBeNull();
+    expect(urunBaglantisi(null, "https://marketplace.example")).toBeNull();
+    expect(urunBaglantisi("/showcase/x", "https://m.example/alt/yol")).toBe(
+      "https://m.example/showcase/x",
+    );
+  });
+
+  it("product_path '/' ile başlamıyorsa E02, is_past_period eksikse E01, boolean değilse E02", () => {
+    const { satirlar, hatalar } = satirlariDogrula([
+      satir({ product_path: "https://baska.site/x" }),
+      satir({ is_past_period: undefined }),
+      satir({ is_past_period: "evet" }),
+    ]);
+    expect(satirlar).toEqual([]);
+    expect(hatalar.map((h) => [h.sira, h.kod])).toEqual([
+      [1, "E02"],
+      [2, "E01"],
+      [3, "E02"],
+    ]);
+  });
+
+  it("geçmiş dönem ürünü listede kalır ama yayın sayısına girmez", () => {
+    const { satirlar } = satirlariDogrula([
+      satir({ product_id: URUN_1, is_past_period: true }),
+      satir({ product_id: URUN_2, name: "Bu dönem", is_past_period: false }),
+    ]);
+    const { urunler } = urunleriDonustur(satirlar, LISTELER);
+    expect(urunler).toHaveLength(2);
+    expect(sayimaGirenUrunler(urunler).map((u) => u.id)).toEqual([URUN_2]);
+    expect(GECMIS_DONEM_ETIKETI).toBe("Geçmiş dönem");
+  });
+
+  it("okuma sırasında ortamın adresi bağımlılıktan alınır", async () => {
+    const b: MarketplaceOkumaBagimliliklari = {
+      izinVar: vi.fn(async () => true),
+      kisiGorebilir: vi.fn(async () => true),
+      oku: vi.fn(async () => [satir()]),
+      ortakKatilimcilar: vi.fn(async () => new Set([ALI, AYSE])),
+      ortakSprintler: vi.fn(async () => new Set([3])),
+      eslesmeyenleriYaz: vi.fn(async () => {}),
+      logYaz: vi.fn(async () => {}),
+      siteAdresi: () => "https://marketplace.example",
+    };
+    const sonuc = await marketplaceUrunleriniOku(b);
+    expect(sonuc.durum).toBe("tamam");
+    if (sonuc.durum !== "tamam") return;
+    expect(sonuc.urunler[0].baglanti).toBe(
+      "https://marketplace.example/showcase/divizyon-asistan",
+    );
   });
 });

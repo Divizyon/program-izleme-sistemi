@@ -15,6 +15,11 @@ import {
 } from "@/lib/devam";
 import { durumlariHesapla, type DurumluSatir } from "@/lib/esik-yeniden-hesap";
 import type { KritikEsik } from "@/lib/kritik-esik";
+import {
+  surekliDusus,
+  tamamlanmisProgramHaftalari,
+  type SurekliDusus,
+} from "@/lib/surekli-dusus";
 
 // Ekip özet tablosu · T-20.1 (US-20)
 //
@@ -32,6 +37,10 @@ import type { KritikEsik } from "@/lib/kritik-esik";
 //   Haftalık değişim (T-31.1): son biten haftanın ekip ortalaması − ondan
 //   önceki haftanınki, puan olarak (lib/degisim.ts, T-31.0). Haftanın oranı o
 //   haftanın etkinlikleriyle aynı ekip hesabından bulunur.
+//
+//   Sürekli düşüş eğilimi (T-33.1): son üç tamamlanmış program haftasında
+//   H1 > H2 > H3 olan ekip etiketlenir; son iki haftanın oranı yanında yazılır
+//   (lib/surekli-dusus.ts). Program haftası = içinde etkinlik olan hafta.
 //
 // Ekran toplu veridir (docs/kurallar/rol-ve-ekran-yetkileri.md): satırlarda
 // katılımcı adı, kimliği ya da kişi bazlı sayı yoktur. Katılımcılar yalnızca
@@ -75,6 +84,10 @@ export interface EkipOzetiSatiri {
   degisimMetni: string;
   /** "▲", "▼", "■"; değişim yoksa null. */
   degisimIkonu: string | null;
+  /** Sürekli düşüş eğilimi (T-33.1); yoksa null. */
+  surekliDusus: SurekliDusus | null;
+  /** Ekranda: "Son iki hafta: %70,0 → %60,0"; eğilim yoksa null. */
+  surekliDususMetni: string | null;
 }
 
 /** Ekibin verilen haftadaki ortalaması (o haftanın etkinlikleriyle). */
@@ -96,6 +109,10 @@ const siralama = new Intl.Collator("tr", { sensitivity: "base" });
 /** Tablonun satırları; ekip adına göre (Türkçe alfabe) sıralı, her ekip bir kez. */
 export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
   const haftalar = karsilastirilanHaftalar(girdi.devam.bugun);
+  const programHaftalari = tamamlanmisProgramHaftalari(
+    girdi.devam.etkinlikler.map((e) => e.gun),
+    girdi.devam.bugun,
+  );
   const tekil = new Map<string, OzetEkibi>();
   for (const ekip of girdi.ekipler) tekil.set(ekip.id, ekip);
 
@@ -108,6 +125,9 @@ export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
         haftaOrani(uyeler, girdi.devam, haftalar.mevcut),
         haftaOrani(uyeler, girdi.devam, haftalar.onceki),
       );
+      const dusus = surekliDusus(programHaftalari, (hafta) =>
+        haftaOrani(uyeler, girdi.devam, hafta),
+      );
       const mentorler = [...new Set(ekip.mentorler)].sort(siralama.compare);
       return {
         ekipId: ekip.id,
@@ -119,6 +139,10 @@ export function ekipOzeti(girdi: EkipOzetiGirdisi): EkipOzetiSatiri[] {
         degisim,
         degisimMetni: formatDegisim(degisim),
         degisimIkonu: degisim ? YON_IKONLARI[degisim.yon] : null,
+        surekliDusus: dusus,
+        surekliDususMetni: dusus
+          ? `Son iki hafta: ${formatOran(dusus.oranlar[1])} → ${formatOran(dusus.oranlar[2])}`
+          : null,
       };
     })
     .sort((a, b) => siralama.compare(a.ad, b.ad));

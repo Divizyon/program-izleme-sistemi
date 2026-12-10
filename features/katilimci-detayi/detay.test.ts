@@ -5,6 +5,7 @@ import {
   katilimciDetayinaEris,
   type DetayErisimGirdisi,
 } from "./detay";
+import type { DetayVerisi } from "./etkinlikler";
 import type { ErisimKaydi, ErisimKaydiDeposu } from "@/lib/erisim-kaydi";
 
 const ZAMAN = new Date("2026-12-05T10:00:00Z");
@@ -26,11 +27,15 @@ const bozukDepo: ErisimKaydiDeposu = {
   },
 };
 
+const VERI: DetayVerisi = { durum: "program_yok" };
+const veriOku = async (): Promise<DetayVerisi> => VERI;
+
 function girdi(ek: Partial<DetayErisimGirdisi>): DetayErisimGirdisi {
   return {
     oturum: { kullaniciId: "kullanici-1", rol: "direktor" },
     katilimciId: KATILIMCI,
     depo: sahteDepo().depo,
+    veriOku,
     simdi: () => ZAMAN,
     ...ek,
   };
@@ -43,7 +48,7 @@ describe("katilimciDetayinaEris", () => {
 
     expect(sonuc).toEqual({
       durum: 200,
-      detay: { katilimciId: KATILIMCI },
+      detay: { katilimciId: KATILIMCI, veri: VERI },
     });
     expect(kayitlar).toEqual([
       {
@@ -102,10 +107,43 @@ describe("katilimciDetayinaEris", () => {
     expect(sonuc).toEqual({ durum: 403 });
   });
 
-  it("kayıt yazılamazsa veri gösterilmez (503)", async () => {
-    const sonuc = await katilimciDetayinaEris(girdi({ depo: bozukDepo }));
+  it("kayıt yazılamazsa veri gösterilmez (503) ve okunmaz", async () => {
+    let okundu = false;
+    const sonuc = await katilimciDetayinaEris(
+      girdi({
+        depo: bozukDepo,
+        veriOku: async () => {
+          okundu = true;
+          return VERI;
+        },
+      }),
+    );
 
     expect(sonuc).toEqual({ durum: 503 });
+    expect(okundu).toBe(false);
+  });
+
+  it("rolü olmayan hesapta veri okunmaz", async () => {
+    let okundu = false;
+    await katilimciDetayinaEris(
+      girdi({
+        oturum: { kullaniciId: "kullanici-1", rol: null },
+        veriOku: async () => {
+          okundu = true;
+          return VERI;
+        },
+      }),
+    );
+
+    expect(okundu).toBe(false);
+  });
+
+  it("katılımcı programda bulunamazsa 404", async () => {
+    const sonuc = await katilimciDetayinaEris(
+      girdi({ veriOku: async () => ({ durum: "bulunamadi" }) }),
+    );
+
+    expect(sonuc).toEqual({ durum: 404 });
   });
 });
 
@@ -152,6 +190,6 @@ describe("katilimciDetayiCevabi", () => {
 
     expect(cevap.status).toBe(200);
     expect(cevap.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(await cevap.json()).toEqual({ katilimciId: KATILIMCI });
+    expect(await cevap.json()).toEqual({ katilimciId: KATILIMCI, veri: VERI });
   });
 });
