@@ -75,6 +75,13 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/kritik",
   },
+  // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
+  kritik_esik: {
+    story: "US-25",
+    ad: "Kritik eşik",
+    veri: "toplu",
+    adres: "/katilim/kritik-esik",
+  },
   haftalik_grafik: {
     story: "US-30",
     ad: "Haftalık ortalama devam grafiği",
