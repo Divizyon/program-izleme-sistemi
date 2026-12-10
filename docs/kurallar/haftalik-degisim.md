@@ -2,6 +2,7 @@
 
 - **Task:** [CU-z8r3fe99fh · 014 · T-31.0 · Ortak haftalık değişim kuralını yaz](https://app.clickup.com/t/1100340000034725/z8r3fe99fh)
 - **Kullanan story'ler:** US-31, US-33, US-34
+- **US-33:** sürekli düşüş eğilimi bu kuralın karşılaştırmasını kullanır ([`surekli-dusus.md`](surekli-dusus.md))
 - **Karşıladığı AC'ler:** AC-31.3, AC-31.4, AC-34.4, AC-34.5
 - **Dayandığı kural:** Ortak devam hesaplama kuralı (T-20.0, `docs/kurallar/devam-hesaplama.md`)
 - **Kod:** [`lib/degisim.ts`](../../lib/degisim.ts) · testler: [`lib/degisim.test.ts`](../../lib/degisim.test.ts)

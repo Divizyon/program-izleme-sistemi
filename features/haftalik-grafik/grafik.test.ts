@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import type { HaftaNoktasi } from "@/lib/haftalik-devam";
@@ -5,6 +7,8 @@ import type { HaftaNoktasi } from "@/lib/haftalik-devam";
 import { haftalikGrafikErisimi } from "./erisim";
 import { grafikGirdisiniKur, type HamVeri } from "./donusum";
 import { aralikMetni, cizimHesapla, GRAFIK, ipucuMetni } from "./grafik";
+import { gorunumuOku } from "./gorunum";
+import { SprintGrafigi, sprintIpucuMetni } from "./SprintGrafigi";
 
 const nokta = (no: number, oran: number | null): HaftaNoktasi => ({
   no,
@@ -156,6 +160,35 @@ describe("grafiğin girdisi", () => {
     ]);
   });
 
+  it("sprintler programın iterasyonlarına bağlı olanlar; tarihler olduğu gibi (T-34.1)", () => {
+    const girdi = grafikGirdisiniKur(
+      {
+        ...ham,
+        sprintler: [
+          {
+            id: 1,
+            name: "Seed Sprint",
+            iteration_id: 1,
+            starts_on: "2026-10-26",
+            ends_on: "2026-11-13",
+          },
+          {
+            id: 9,
+            name: "Sprint 1",
+            iteration_id: 2,
+            starts_on: "2026-12-02",
+            ends_on: "2026-12-09",
+          },
+        ],
+      },
+      { etkinlikler: [], kayitlar: [] },
+      "2026-12-08",
+    );
+    expect(girdi?.sprintler).toEqual([
+      { id: 9, ad: "Sprint 1", baslangic: "2026-12-02", bitis: "2026-12-09" },
+    ]);
+  });
+
   it("program yoksa null", () => {
     expect(
       grafikGirdisiniKur(
@@ -164,5 +197,63 @@ describe("grafiğin girdisi", () => {
         "2026-12-08",
       ),
     ).toBeNull();
+  });
+});
+
+describe("sprint görünümü (T-34.1)", () => {
+  const noktalar = [
+    {
+      no: 1,
+      id: 4,
+      ad: "Sprint 1",
+      baslangic: "2026-11-19",
+      bitis: "2026-11-24",
+      oran: 80,
+      payda: 10,
+      devamEdiyor: false,
+      degisim: null,
+    },
+    {
+      no: 2,
+      id: 5,
+      ad: "Sprint 2",
+      baslangic: "2026-11-25",
+      bitis: "2026-11-29",
+      oran: 70,
+      payda: 10,
+      devamEdiyor: true,
+      degisim: { puan: -10, yon: "dusus" as const },
+    },
+  ];
+
+  it("adresteki ?gorunum=sprint sprint görünümünü açar; diğer her değer haftalık", () => {
+    expect(gorunumuOku("sprint")).toBe("sprint");
+    expect(gorunumuOku(undefined)).toBe("hafta");
+    expect(gorunumuOku("baska")).toBe("hafta");
+    expect(gorunumuOku(["sprint", "hafta"])).toBe("hafta");
+  });
+
+  it("grafik ve tablo sprint bazında: ad, tarih aralığı, ortalama, değişim (ilk sprintte —)", () => {
+    const html = renderToStaticMarkup(
+      createElement(SprintGrafigi, { noktalar }),
+    );
+    for (const metin of [
+      "Sprint 1",
+      "Sprint 2",
+      "19–24 Kasım 2026",
+      "%80,0",
+      "%70,0",
+      "−10 puan, düşüş",
+      "(devam ediyor)",
+    ]) {
+      expect(html).toContain(metin);
+    }
+    expect(html).toMatch(/<td[^>]*>—<\/td>|>—</);
+  });
+
+  it("üzerine gelince sprint, tarih aralığı ve kesin oran", () => {
+    expect(sprintIpucuMetni(noktalar[1])).toBe(
+      "Sprint 2 · 25–29 Kasım 2026 · %70,0 (sprint devam ediyor)",
+    );
   });
 });

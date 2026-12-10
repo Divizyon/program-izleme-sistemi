@@ -21,8 +21,10 @@ export async function kritikEsigiOku(): Promise<KritikEsik> {
   const { data, error } = await supabase
     .schema("izleme")
     .from("critical_thresholds")
-    .select("value, set_at")
+    .select("id, value, set_at")
     .order("set_at", { ascending: false })
+    // set_at eşitse sonra eklenen satır (T-25.2 review notu).
+    .order("id", { ascending: false })
     .limit(1);
   return gecerliEsikKayitlardan(error || !data ? [] : data);
 }
