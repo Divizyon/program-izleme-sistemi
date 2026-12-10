@@ -1,6 +1,11 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import {
+  iterasyondanProgram,
+  programEtkinlikleri,
+  programKapsami,
+} from "@/lib/program-secimi";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -14,6 +19,8 @@ import type { EkipOzetiGirdisi } from "./ozet";
 //   - ekipler: ortak.squads
 //   - üyelikler (rol, başlangıç, ayrılış): ortak.squad_members
 //   - mentor adları: ortak.users
+//   - program kapsamı: ortak.iterations ve ortak.events; oranlar programın
+//     tamamındaki etkinliklerden (bitişik iterasyon zinciri, T-1.1)
 //
 // Katılım Program İzleme'de tutulmaz, Dijital Günlük'ten etkinlik bazında
 // okunur (PO kararı, 6 Aralık): gunluk.pizle_gunluk_katilim_v1
@@ -29,16 +36,30 @@ export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
 
-  const [squadlar, uyelikler, katilim] = await Promise.all([
-    ortak.from("squads").select("id, name"),
-    ortak
-      .from("squad_members")
-      .select("squad_id, user_id, member_role, joined_on, left_on"),
-    gunlukKatiliminiOku(),
-  ]);
-  if (squadlar.error || uyelikler.error) return null;
+  const [squadlar, uyelikler, programlar, olaylar, katilim] = await Promise.all(
+    [
+      ortak.from("squads").select("id, name"),
+      ortak
+        .from("squad_members")
+        .select("squad_id, user_id, member_role, joined_on, left_on"),
+      ortak.from("iterations").select("id, name, starts_on, ends_on"),
+      ortak.from("events").select("id, iteration_id"),
+      gunlukKatiliminiOku(),
+    ],
+  );
+  if (squadlar.error || uyelikler.error || programlar.error || olaylar.error) {
+    return null;
+  }
 
-  const devam = devamGirdisiniKur(katilim, bugun);
+  const kapsam = programKapsami(
+    programlar.data.map(iterasyondanProgram),
+    bugun,
+  );
+  const devam = devamGirdisiniKur(
+    katilim,
+    bugun,
+    programEtkinlikleri(kapsam, olaylar.data),
+  );
   if (devam === null) return null;
 
   const mentorIdleri = [

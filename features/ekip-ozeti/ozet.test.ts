@@ -358,6 +358,16 @@ describe("devamGirdisiniKur (Dijital Günlük okuması, T-1.1)", () => {
     expect(sonuc?.kayitlar).toEqual(devam.kayitlar);
   });
 
+  it("program etkinlikleri verilirse yalnızca onlar sayılır (T-1.1)", () => {
+    const programda = new Set(etkinlikler.slice(0, 2).map((e) => e.id));
+    const sonuc = devamGirdisiniKur(tamam, "2026-12-10", programda);
+    expect(sonuc?.etkinlikler.map((e) => e.id)).toEqual([...programda]);
+    expect(sonuc?.kayitlar).toEqual(devam.kayitlar);
+    expect(
+      devamGirdisiniKur(tamam, "2026-12-10", new Set())?.etkinlikler,
+    ).toEqual([]);
+  });
+
   it("kayıtlar kişi kimliğiyle ekiplere eşlenir; oranlar Ortak Veri üyelikleriyle hesaplanır", () => {
     const girdiGunluk = girdiyiKur(
       ham,
