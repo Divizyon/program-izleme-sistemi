@@ -1,7 +1,10 @@
 import Link from "next/link";
 
+import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
+import { ortakFiltreyiOku, type AdresParametreleri } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 import { EKRANLAR } from "@/lib/yetki";
@@ -13,9 +16,15 @@ import { ekipOzetiVerisiniOku } from "./veri";
 
 /**
  * Ekip özet tablosu ekranı (T-20.1 · US-20). Rol sunucuda kontrol edilir;
- * yetkisi olmayan role ekran ve veri hiç render edilmez.
+ * yetkisi olmayan role ekran ve veri hiç render edilmez. "Yalnızca Kritik
+ * Durumdakileri Göster" (T-28.1) açıkken Kritik ve Sınırda ekipler kalır.
  */
-export async function EkipOzetiEkrani() {
+export async function EkipOzetiEkrani({
+  parametreler = {},
+}: {
+  /** Sayfa adresi; yalnızca devam filtresi okunur (?devam=kritik, T-28.1). */
+  parametreler?: AdresParametreleri;
+}) {
   const erisim = ekipOzetiErisimi(await oturumuOku());
 
   if (erisim !== 200) {
@@ -38,6 +47,15 @@ export async function EkipOzetiEkrani() {
     kritikEsigiOku(),
     sonGuncellemeyiOku("gunluk"),
   ]);
+
+  const filtre = ortakFiltreyiOku(parametreler, { ekipler: [] });
+  const kritik =
+    veri === null
+      ? null
+      : kritikFiltresiUygula(
+          durumluEkipOzeti(veri, esik),
+          filtre.devamFiltresi,
+        );
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -63,15 +81,22 @@ export async function EkipOzetiEkrani() {
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        {veri === null ? (
+        <div className="flex justify-end">
+          <KritikFiltresiDugmesi filtre={filtre} />
+        </div>
+        {kritik === null ? (
           <p
             role="alert"
             className="text-body-md text-foreground nokta-destructive"
           >
             Devam verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
           </p>
+        ) : kritik.bosMetni !== null ? (
+          <p role="status" className="text-body-md text-muted-foreground">
+            {kritik.bosMetni}
+          </p>
         ) : (
-          <OzetTablosu satirlar={durumluEkipOzeti(veri, esik)} />
+          <OzetTablosu satirlar={kritik.satirlar} />
         )}
       </section>
     </main>

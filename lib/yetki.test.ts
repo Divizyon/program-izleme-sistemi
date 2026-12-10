@@ -21,7 +21,6 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   katilimci_listesi: { direktor: true },
   katilimci_detayi: { direktor: true },
   direktorluk_ozeti: { direktor: true },
-  kritik_devamsizlik: { direktor: true },
   kritik_esik: { direktor: true },
   haftalik_grafik: { direktor: true },
   ekip_haftalik_karsilastirma: { direktor: true },
@@ -114,7 +113,6 @@ describe("ekranBul", () => {
     ["/katilim/katilimcilar/3f2b-uuid", "katilimci_detayi"],
     ["/katilim/katilimcilar/3f2b-uuid?hafta=12", "katilimci_detayi"],
     ["/katilim/toplu", "direktorluk_ozeti"],
-    ["/katilim/kritik", "kritik_devamsizlik"],
     ["/katilim/haftalik", "haftalik_grafik"],
     ["/katilim/haftalik/ekipler", "ekip_haftalik_karsilastirma"],
     ["/katilim/kritik-esik", "kritik_esik"],
@@ -136,6 +134,9 @@ describe("ekranBul", () => {
     "/katilimxyz",
     // Kapatılan CSV yükleme ekranı (Selçuk, 7 Aralık).
     "/katilim/csv-yukleme",
+    // Kritik devamsızlar ayrı ekran değil; katılımcı listesinde etiket ve
+    // filtre (T-27.1, T-28.1).
+    "/katilim/kritik",
   ])("%s bir ekran değil", (adres) => {
     expect(ekranBul(adres)).toBeNull();
   });
@@ -149,7 +150,6 @@ describe("erisimDurumu (tamamlanma koşulları)", () => {
     expect(erisimDurumu({ rol: "direktor" }, "/katilim/katilimcilar")).toBe(
       200,
     );
-    expect(erisimDurumu({ rol: "direktor" }, "/katilim/kritik")).toBe(200);
     expect(
       erisimDurumu({ rol: "direktor" }, "/katilim/degisim/katilimcilar"),
     ).toBe(200);
