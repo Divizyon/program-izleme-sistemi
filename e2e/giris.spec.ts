@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser } from "@playwright/test";
 
 // Giriş akışı (T-0.3).
 //
@@ -28,28 +28,9 @@ test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async
 });
 
 test.describe("dev hesaplarıyla", () => {
-  test("direktor giriş yapar, paneli görür ve çıkış yapar", async ({
-    page,
-  }) => {
-    test.skip(
-      !direktor.eposta || !direktor.parola,
-      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
-    );
-
-    await page.goto("/");
-    await expect(page).toHaveURL(/\/giris$/);
-    await page.getByLabel("E-posta").fill(direktor.eposta!);
-    await page.getByLabel("Parola").fill(direktor.parola!);
-    await page.getByRole("button", { name: "Giriş yap" }).click();
-
-    await expect(page).toHaveURL(/\/$/);
-    await expect(
-      page.getByText("Direktörlük olarak giriş yaptınız."),
-    ).toBeVisible();
-
-    await page.getByRole("button", { name: "Çıkış yap" }).click();
-    await expect(page).toHaveURL(/\/giris$/);
-  });
+  // Bu testler aynı direktör hesabını paralel kullanır. Çıkış yalnızca o
+  // tarayıcının oturumunu kapattığı için (scope: local, T-0.12) birbirlerinin
+  // oturumunu düşürmezler; bunu aşağıdaki iki bağlamlı test doğrular.
 
   test("girişten sonra istenen sayfaya döner", async ({ page }) => {
     test.skip(
@@ -134,4 +115,66 @@ test.describe("dev hesaplarıyla", () => {
       page.getByRole("navigation", { name: "Panel menüsü" }),
     ).toHaveCount(0);
   });
+
+  test("direktor giriş yapar, paneli görür ve çıkış yapar", async ({
+    page,
+  }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/giris$/);
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill(direktor.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByText("Direktörlük olarak giriş yaptınız."),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Çıkış yap" }).click();
+    await expect(page).toHaveURL(/\/giris$/);
+  });
+
+  test("bir tarayıcıda çıkış, aynı hesabın başka tarayıcıdaki oturumunu kapatmaz (T-0.12)", async ({
+    browser,
+  }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    const a = await girisYapmisSayfa(browser);
+    const b = await girisYapmisSayfa(browser);
+
+    await a.getByRole("button", { name: "Çıkış yap" }).click();
+    await expect(a).toHaveURL(/\/giris$/);
+
+    // Diğer bağlam sunucudan yeniden ister: oturum hâlâ geçerli olmalı.
+    await b.goto("/program");
+    await expect(b).toHaveURL(/\/program$/);
+    await expect(b.getByRole("heading", { name: "Ekipler" })).toBeVisible();
+
+    // Çıkan bağlam korumalı sayfaya giremez.
+    await a.goto("/program");
+    await expect(a).toHaveURL(/\/giris\?sonra=%2Fprogram$/);
+
+    await a.context().close();
+    await b.context().close();
+  });
 });
+
+/** Ayrı bir tarayıcı bağlamında (ayrı çerezler) direktör olarak giriş yapar. */
+async function girisYapmisSayfa(browser: Browser) {
+  const baglam = await browser.newContext();
+  const sayfa = await baglam.newPage();
+  await sayfa.goto("/giris");
+  await sayfa.getByLabel("E-posta").fill(direktor.eposta!);
+  await sayfa.getByLabel("Parola").fill(direktor.parola!);
+  await sayfa.getByRole("button", { name: "Giriş yap" }).click();
+  await expect(sayfa).toHaveURL(/\/$/);
+  return sayfa;
+}

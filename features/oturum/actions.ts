@@ -7,6 +7,9 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import { donusAdresi } from "./donus";
 
+/** Çıkış yalnızca bu cihazdan (T-0.12). */
+const CIKIS_KAPSAMI = "local" as const;
+
 export type GirisSonucu = { hata: string } | null;
 
 const girisSemasi = z.object({
@@ -38,9 +41,13 @@ export async function girisYap(
   redirect(donusAdresi(form.get("sonra")));
 }
 
-/** Oturumu kapatır ve girişe döner. */
+/**
+ * Oturumu yalnızca bu cihazda kapatır ve girişe döner. Aynı hesabın başka
+ * cihaz ya da tarayıcıdaki oturumları açık kalır (Selçuk, 10 Aralık; T-0.12).
+ * Supabase'in varsayılanı "global" olduğu için kapsam açıkça verilir.
+ */
 export async function cikisYap(): Promise<void> {
   const supabase = await sunucuIstemcisi();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: CIKIS_KAPSAMI });
   redirect("/giris");
 }

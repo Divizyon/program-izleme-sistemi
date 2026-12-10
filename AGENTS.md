@@ -21,7 +21,7 @@ npm run typecheck
 npm run build
 npm test                    # Vitest birim testleri · izleme modu: npm run test:watch
 npx playwright install chromium  # Playwright tarayıcısı, bir kez
-npm run e2e                 # Playwright uçtan uca testleri; uygulamayı kendisi başlatır
+npm run e2e                 # Playwright uçtan uca testleri; güncel koddan build alıp 3100'de kendi sunucusunu açar
 ```
 
 PR açmadan önce `lint`, `format:check`, `typecheck`, `build`, `test` ve `e2e` yeşil olmalı.

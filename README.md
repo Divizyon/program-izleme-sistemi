@@ -73,7 +73,7 @@ Playwright yalnızca Chromium kullanır. `npm ci`'dan sonra tarayıcıyı bir ke
 npx playwright install chromium
 ```
 
-`npm run e2e` uygulamayı `npm run dev` ile kendisi başlatır; bu yüzden `.env.local` dolu olmalı. Zaten açık bir `npm run dev` varsa onu kullanır. Testler `e2e/` altında `*.spec.ts` olarak durur.
+`npm run e2e` uygulamayı o anki koddan kurup (`next build && next start`) 3100 portunda kendisi başlatır (`E2E_PORT` ile değişir); bu yüzden `.env.local` dolu olmalı. Açık bir `npm run dev`'e bağlanmaz; 3100 doluysa açık bir hatayla durur. Testler `e2e/` altında `*.spec.ts` olarak durur.
 
 PR açmadan önce `lint`, `format:check`, `typecheck`, `test`, `build` ve `e2e` yeşil olmalı.
 
