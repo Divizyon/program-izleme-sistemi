@@ -154,6 +154,15 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
         </section>
       )}
 
+      {veri.seviyeKarsilastirmasi?.durum === "bekleniyor" && (
+        // Rol bazlı seviyeler ve sprintler arası karşılaştırma (T-3.4) 360'ın
+        // değerlendirici rolü ve yetkinlik tanımı alanlarını bekliyor.
+        <p role="status" className="text-body-md text-muted-foreground">
+          Role göre seviyeler ve sprintler arası seviye karşılaştırması:{" "}
+          {veri.seviyeKarsilastirmasi.metin}.
+        </p>
+      )}
+
       {veri.donemler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
           Yayımlanmış 360° dönemi yok.

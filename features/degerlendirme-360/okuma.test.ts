@@ -392,6 +392,7 @@ describe("kişi puanları", () => {
           technical_score: null,
           overall_score: null,
         },
+        akranEsigiAltinda: true,
       },
       {
         ekip: "Kuzey",
@@ -407,6 +408,7 @@ describe("kişi puanları", () => {
           technical_score: null,
           overall_score: 3.9667,
         },
+        akranEsigiAltinda: false,
       },
     ]);
   });
