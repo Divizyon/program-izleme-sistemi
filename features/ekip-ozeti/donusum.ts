@@ -17,15 +17,22 @@ import type { EkipOzetiGirdisi, OzetEkibi } from "./ozet";
  *   - gorunum_yok (görünüm dev'de henüz yok) ve yetkisiz (katılım okuma izni
  *     yok): etkinlik yok sayılır; tablo ekiplerle görünür, oranlar "—".
  *   - hata: null; ekran "Devam verisi okunamadı" der.
+ * programEtkinlikleri verilirse yalnızca onlar sayılır: dönem programın
+ * tamamıdır (bitişik iterasyon zinciri, lib/program-secimi.ts ·
+ * programKapsami, T-1.1); seed iterasyonlarının ve iterasyonsuz etkinlikler
+ * sayılmaz.
  */
 export function devamGirdisiniKur(
   katilim: KatilimOkumaSonucu,
   bugun: Gun,
+  programEtkinlikleri?: ReadonlySet<string>,
 ): EtkinlikDevamGirdisi | null {
   switch (katilim.durum) {
     case "tamam":
       return {
-        etkinlikler: katilim.etkinlikler,
+        etkinlikler: programEtkinlikleri
+          ? katilim.etkinlikler.filter((e) => programEtkinlikleri.has(e.id))
+          : katilim.etkinlikler,
         kayitlar: katilim.kayitlar,
         bugun,
       };

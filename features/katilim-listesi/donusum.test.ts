@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  guncelProgram,
   listeGirdisiniKur,
   type GunlukKatilimi,
   type HamVeri,
@@ -10,7 +9,8 @@ import {
 const BUGUN = "2026-12-08";
 
 const PROGRAMLAR: HamVeri["programlar"] = [
-  { id: 1, name: "Güz", starts_on: "2026-10-01", ends_on: "2026-11-30" },
+  // Bitişik değil (28 Kasım → 1 Aralık): ayrı programlar.
+  { id: 1, name: "Güz", starts_on: "2026-10-01", ends_on: "2026-11-28" },
   { id: 2, name: "Kış", starts_on: "2026-12-01", ends_on: "2027-02-28" },
 ];
 
@@ -18,7 +18,7 @@ function ham(ek: Partial<HamVeri> = {}): HamVeri {
   return {
     programlar: PROGRAMLAR,
     sprintler: [
-      { iteration_id: 1, starts_on: "2026-11-17", ends_on: "2026-11-30" },
+      { iteration_id: 1, starts_on: "2026-11-17", ends_on: "2026-11-28" },
       { iteration_id: 2, starts_on: "2026-12-01", ends_on: "2026-12-14" },
     ],
     olaylar: [
@@ -73,43 +73,65 @@ const KATILIM: GunlukKatilimi = {
   kayitlar: [{ katilimciId: "a", etkinlikId: "10", durum: "attended" }],
 };
 
-describe("güncel program", () => {
-  it("bugünü kapsayan dönem", () => {
-    expect(guncelProgram(PROGRAMLAR, BUGUN)?.id).toBe(2);
+describe("program kapsamı (T-1.1)", () => {
+  it("program yoksa null", () => {
+    expect(listeGirdisiniKur(ham(), KATILIM, "2026-09-01")).toBeNull();
   });
 
-  it("kapsayan yoksa bugünden önce başlamış en son dönem; o da yoksa null", () => {
-    expect(guncelProgram([PROGRAMLAR[0]], BUGUN)?.id).toBe(1);
-    expect(guncelProgram(PROGRAMLAR, "2026-09-01")).toBeNull();
-  });
-
-  it("aynı gün başlayanlarda bitişi geç olan, sonra kimliği büyük olan", () => {
-    // Dev: Seed İterasyon 2 (7–11 Ara) ve İterasyon 4 (7–13 Ara).
-    const ikisi = [
-      {
-        id: 2,
-        name: "Seed İterasyon 2",
-        starts_on: "2026-12-07",
-        ends_on: "2026-12-11",
-      },
-      {
-        id: 6,
-        name: "İterasyon 4",
-        starts_on: "2026-12-07",
-        ends_on: "2026-12-13",
-      },
-    ];
-    expect(guncelProgram(ikisi, "2026-12-10")?.id).toBe(6);
-    expect(guncelProgram([...ikisi].reverse(), "2026-12-10")?.id).toBe(6);
-    expect(
-      guncelProgram(
-        [
-          { ...ikisi[1], id: 3 },
-          { ...ikisi[1], id: 9 },
+  it("bitişik iterasyonlar tek program: etkinlik, gün ve sprintler zincirden", () => {
+    // Dev'deki gibi: İterasyon 3 (30 Kas–6 Ara) ve İterasyon 4 (7–13 Ara)
+    // bitişik; aynı gün başlayan Seed İterasyon 2 (7–11 Ara) zincire girmez.
+    const girdi = listeGirdisiniKur(
+      ham({
+        programlar: [
+          {
+            id: 5,
+            name: "İterasyon 3",
+            starts_on: "2026-11-30",
+            ends_on: "2026-12-06",
+          },
+          {
+            id: 2,
+            name: "Seed İterasyon 2",
+            starts_on: "2026-12-07",
+            ends_on: "2026-12-11",
+          },
+          {
+            id: 6,
+            name: "İterasyon 4",
+            starts_on: "2026-12-07",
+            ends_on: "2026-12-13",
+          },
         ],
-        "2026-12-10",
-      )?.id,
-    ).toBe(9);
+        sprintler: [
+          { iteration_id: 5, starts_on: "2026-11-30", ends_on: "2026-12-06" },
+          { iteration_id: 2, starts_on: "2026-12-07", ends_on: "2026-12-11" },
+          { iteration_id: 6, starts_on: "2026-12-07", ends_on: "2026-12-13" },
+        ],
+        olaylar: [
+          { id: 20, iteration_id: 5, starts_at: "2026-12-01T07:00:00Z" },
+          { id: 21, iteration_id: 6, starts_at: "2026-12-08T07:00:00Z" },
+          { id: 22, iteration_id: 2, starts_at: "2026-12-09T07:00:00Z" },
+          { id: 23, iteration_id: null, starts_at: "2026-12-09T09:00:00Z" },
+        ],
+      }),
+      {
+        etkinlikler: [
+          { id: "20", gun: "2026-12-01", senkronBasarili: true },
+          { id: "21", gun: "2026-12-08", senkronBasarili: true },
+          { id: "22", gun: "2026-12-09", senkronBasarili: true },
+          { id: "23", gun: "2026-12-09", senkronBasarili: true },
+        ],
+        kayitlar: [],
+      },
+      "2026-12-10",
+    )!;
+    expect(girdi.etkinlikler.map((e) => e.id)).toEqual(["20", "21"]);
+    expect(girdi.programGunleri).toEqual(["2026-12-01", "2026-12-08"]);
+    expect(girdi.sprintler).toEqual([
+      { baslangic: "2026-11-30", bitis: "2026-12-06" },
+      { baslangic: "2026-12-07", bitis: "2026-12-13" },
+    ]);
   });
 });
 
