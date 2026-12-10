@@ -47,7 +47,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | ---------------------------------------- | ----- | -------- | :---------: | :------: |
 | Ekip özet tablosu                        | US-20 | Toplu    |      ✓      |    ✗     |
 | Katılımcı devam listesi                  | US-21 | Bireysel |      ✓      |    ✗     |
-| Katılımcının program günü detayı         | US-22 | Bireysel |      ✓      |    ✗     |
+| Katılımcının etkinlik detayı             | US-22 | Bireysel |      ✓      |    ✗     |
 | Program geneli ve squad bazlı toplu oran | US-23 | Toplu    |      ✓      |    ✗     |
 | Kritik devamsız katılımcılar             | US-27 | Bireysel |      ✓      |    ✗     |
 | Haftalık ortalama devam grafiği          | US-30 | Toplu    |      ✓      |    ✗     |

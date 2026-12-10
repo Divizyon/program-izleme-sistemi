@@ -4,6 +4,7 @@ import {
   katilimciDetayiCevabi,
   katilimciDetayinaEris,
 } from "@/features/katilimci-detayi/detay";
+import { detayVerisiniOku } from "@/features/katilimci-detayi/veri";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -16,6 +17,7 @@ export async function GET(
     oturum: await oturumuOku(),
     katilimciId: id,
     depo: erisimKaydiDeposu,
+    veriOku: detayVerisiniOku,
   });
   return katilimciDetayiCevabi(sonuc);
 }
