@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ErisimKaydi } from "@/lib/erisim-kaydi";
 
 import {
+  ADI_GIRILMEMIS,
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
@@ -25,12 +26,14 @@ const BUSE = "a0000000-0000-4000-8000-000000000002";
 const CEM = "a0000000-0000-4000-8000-000000000003";
 const PASIF = "a0000000-0000-4000-8000-000000000004";
 const YABANCI = "a0000000-0000-4000-8000-000000000005";
+const ADSIZ = "a0000000-0000-4000-8000-000000000006";
 
 const KISILER = new Map<string, Kisi>([
   [ALI, { ad: "Ali Kaya", aktif: true }],
   [BUSE, { ad: "Buse Öztürk", aktif: true }],
   [CEM, { ad: "Cem Şahin", aktif: true }],
   [PASIF, { ad: "Pasif Kişi", aktif: false }],
+  [ADSIZ, { ad: "", aktif: true }],
 ]);
 
 const SEVIYELER = [D1, D2, D3, D4].flatMap((period_id) => [
@@ -888,5 +891,15 @@ describe("dv#203 görünümleri (T-3.3)", () => {
       ham: { ...YENI, turler: [...YENI.turler!, { period_id: D1 }] },
     });
     expect(veri.hatalar.some((h) => h.gorunum === "tur")).toBe(true);
+  });
+
+  it("adı boş kişi boş hücre değil, açık metinle görünür", async () => {
+    const { d1 } = await donem({
+      ham: {
+        ...YENI,
+        turler: [{ ...(YENI.turler![1] as object), participant_id: ADSIZ }],
+      },
+    });
+    expect(d1.rolSeviyeleri.map((s) => s.katilimci)).toEqual([ADI_GIRILMEMIS]);
   });
 });

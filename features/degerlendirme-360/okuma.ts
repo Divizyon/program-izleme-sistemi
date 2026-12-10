@@ -93,6 +93,9 @@ export type PuanAlani = keyof typeof PUANLAR;
 
 export const PUAN_ALANLARI = Object.keys(PUANLAR) as PuanAlani[];
 
+/** Ortak listede adı ve soyadı boş kişinin gösterimi. */
+export const ADI_GIRILMEMIS = "Adı girilmemiş kişi";
+
 /**
  * Görünen dönem: yalnızca yayımlanmış (K1, PO). Görünüm onaylanmış ama
  * yayımlanmamış dönemi de verir; burada süzülür.
@@ -652,7 +655,12 @@ export async function degerlendirmeyiOku(
     }
   }
 
-  const adi = (id: string) => kisiler.get(id)?.ad ?? id;
+  // Ortak listede adı ve soyadı boş kişi (dev'de var): hücre boş kalmasın.
+  const adi = (id: string) => {
+    const kisi = kisiler.get(id);
+    if (!kisi) return id;
+    return kisi.ad || ADI_GIRILMEMIS;
+  };
   // Akran eşiği (T-3.3, 10 Aralık 01:26): sayım 360'ın ilişki görünümünden;
   // kişi eşleşmesinden bağımsızdır.
   const akranSayimi = akranlariSay(iliskiler.map(({ veri }) => veri));
