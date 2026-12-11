@@ -90,6 +90,26 @@ Hook'u istemiyorsan token dosyasını oluşturma; hook her seferinde kartı elle
 
 **Eski kurulum:** Token'ı daha önce Claude ayarlarındaki `env` bloğuna `CLICKUP_KISISEL_TOKEN` olarak yazdıysan hook onu da okur, ama her kart geçişinde dosyaya taşımanı hatırlatır. Dosyayı oluşturduktan sonra `CLICKUP_KISISEL_TOKEN` satırını `settings.json`'dan sil (`CLAUDE_CONFIG_DIR` kullanıyorsan o klasördeki `settings.json`; boşsa `~/.claude/settings.json`) ve Claude Code'u yeniden başlat.
 
+## Tasarım kuralları denetimi
+
+Ekranlar [DESIGN_RULES.md](DESIGN_RULES.md)'ye uymalı. Kuralların koda dökülebilenleri `scripts/claude/tasarim-kurallari.mts` ile denetlenir:
+
+- **Claude Code ile:** `.claude/settings.json`'daki hook, Claude `app/`, `components/` ya da `features/` altında bir dosyayı yazınca ya da düzenleyince o dosyayı denetler. Hata varsa Claude'a ne bulduğunu ve token karşılığını söyler, Claude düzeltir. Temiz dosyada hiçbir şey göstermez. Ek kurulum gerekmez.
+- **Elle ya da başka bir araçla:** `npm run check:tasarim` bütün ekran kodunu tarar. CI'da da çalışır; hata varsa PR kırmızı olur.
+
+| Hata (düzeltilmeli)                                                              | Uyarı (bakılmalı)                                   |
+| -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Ham renk kodu (`#fab758`, `rgb(…)`)                                              | Durum rengi yazıda (`text-warning`; ikonda serbest) |
+| Köşeli parantezli keyfi değer (`bg-[…]`, `text-[13px]`; `grid-cols-[…]` serbest) | Satır içi stilde görsel değer                       |
+| Tailwind'in hazır paleti (`bg-red-500`, `text-white`)                            | `aria-label`'sız ikon buton (`size-9`)              |
+| Hap köşe (`rounded-full`, `rounded-xl`)                                          | Aynı dosyada birden fazla birincil buton            |
+| Odak halkasını silmek (`outline-none`, `ring-0`)                                 |                                                     |
+| `dark:` varyantı                                                                 |                                                     |
+| Hazır yazı boyutu (`text-sm` vb.; yerine `text-body-sm`, `text-label`…)          |                                                     |
+| Marka, accent ya da grafik serisi rengini yazı rengi yapmak (`text-primary`)     |                                                     |
+
+Bilerek yapılan bir istisnada satırın sonuna ya da bir üst satıra yorum olarak `tasarim-kurallari-yoksay: <neden>` yazılır; PR açıklamasında da belirtilir. Yeni bir renk ya da değer gerekiyorsa önce DESIGN_RULES.md'ye önerilir (Niyazi).
+
 ## CI ve Vercel önizlemesi
 
 Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squad'lar aynı hakkı kullanıyor. Bu yüzden önizleme her push'ta değil, yalnızca gerektiğinde oluşur (T-0.6):

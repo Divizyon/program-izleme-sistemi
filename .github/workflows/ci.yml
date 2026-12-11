@@ -1,4 +1,4 @@
-# Kontroller: lint, format, tip, test, build. PR'larda (taslak dahil) ve dev'e
+# Kontroller: lint, format, tasarım kuralları, tip, test, build. PR'larda (taslak dahil) ve dev'e
 # push'ta çalışır. PR'da kontroller yeşilse önizleme işi (onizleme.yml) çağrılır;
 # Vercel'e yalnızca başarılı build yüklenir (T-0.6).
 name: CI
@@ -42,6 +42,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - name: Tasarım kuralları (DESIGN_RULES)
+        run: npm run check:tasarim
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

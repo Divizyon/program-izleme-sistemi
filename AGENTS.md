@@ -17,6 +17,7 @@ cp .env.example .env.local  # değerleri TL'den al; boşken dev, typecheck ve bu
 npm run dev                 # http://localhost:3000
 npm run lint
 npm run format:check        # düzeltmek için: npm run format
+npm run check:tasarim       # DESIGN_RULES denetimi (ham renk, keyfi değer, köşe, odak halkası…)
 npm run typecheck
 npm run build
 npm test                    # Vitest birim testleri · izleme modu: npm run test:watch
@@ -24,7 +25,7 @@ npx playwright install chromium  # Playwright tarayıcısı, bir kez
 npm run e2e                 # Playwright uçtan uca testleri; güncel koddan build alıp 3100'de kendi sunucusunu açar
 ```
 
-PR açmadan önce `lint`, `format:check`, `typecheck`, `build`, `test` ve `e2e` yeşil olmalı.
+PR açmadan önce `lint`, `format:check`, `check:tasarim`, `typecheck`, `build`, `test` ve `e2e` yeşil olmalı.
 
 ## Kurallar
 
@@ -41,7 +42,7 @@ PR açmadan önce `lint`, `format:check`, `typecheck`, `build`, `test` ve `e2e` 
 - `pizle_*_v1` görünümleri yalnızca `service_role`'e açıktır; sunucuda, `server-only` bir dosyada `service_role` ile okunur. Okumadan önce kişinin rolü `getUser()` ve `ortak.has_permission` ile kontrol edilir; veri rol matrisine göre sunucuda süzülür, yetkisiz role kişi düzeyindeki veri gönderilmez. Okumada bulunan eşleşmeyen kayıtlar da aynı yerde `service_role` ile yazılır.
 - Klasör yönü: `app/` → `features/` → `components/`, `lib/`. Bir özellik (`features/<ad>/`) başka bir özelliği içe aktarmaz.
 - Birim testler test ettiği dosyanın yanında durur (`*.test.ts`); `tests/` yalnızca ortak kurulum içindir, uçtan uca testler `e2e/`'de.
-- Renk, boşluk, yazı tipi ve köşe gibi görsel değerler [DESIGN.md](DESIGN.md)'deki design token'larından gelir; değer elle yazılmaz. Token'ların ve bileşen kurallarının tek doğru kaynağı [DESIGN_RULES.md](DESIGN_RULES.md)'dir; DESIGN.md onun Tailwind karşılığını gösterir.
+- Renk, boşluk, yazı tipi ve köşe gibi görsel değerler [DESIGN.md](DESIGN.md)'deki design token'larından gelir; değer elle yazılmaz. Token'ların ve bileşen kurallarının tek doğru kaynağı [DESIGN_RULES.md](DESIGN_RULES.md)'dir; DESIGN.md onun Tailwind karşılığını gösterir. `npm run check:tasarim` bu kuralların koda dökülebilenlerini denetler (CI'da da çalışır); Claude Code'da aynı denetim her dosya düzenlemesinden sonra hook olarak çalışır.
 - Tarihler `lib/tarih.ts` ile tr-TR ve Europe/Istanbul olarak gösterilir.
 - Commit mesajı Türkçe. Dal: `feature/CU-xxx-kisa-ad`, `dev`'den açılır; PR `dev`'e. Bir PR, bir task.
 - Bir iş kuralından emin değilsen uydurma; soruyu PR açıklamasına yaz.
