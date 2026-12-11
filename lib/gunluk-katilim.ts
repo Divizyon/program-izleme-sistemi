@@ -89,12 +89,18 @@ const etkinlikKimligi = () =>
 export const katilimSatiriSemasi = z.object({
   event_id: etkinlikKimligi(),
   event_title: secimli(z.string()),
-  event_kind: zorunlu(zorunluMetin()),
+  /**
+   * Etkinlik türü. Eksikse satır atlanmaz: etkinlik listede kalır, türü
+   * "Belirtilmemiş" görünür (T10.1). Katılım ve devam hesabı türe bakmaz.
+   */
+  event_kind: secimli(z.string()),
   /** Etkinliğin günü, Türkiye saatiyle (görünüm İstanbul günü verir). */
   event_date: zorunlu(tarih()),
   event_starts_at: zorunlu(zorunluMetin()),
   event_ends_at: secimli(z.string()),
   user_id: zorunlu(kimlik()),
+  /** Kişinin etkinlik günündeki ekibi (ortak.squads.id); yoksa boş. */
+  squad_id: secimli(z.union([z.number().int(), z.string()]).transform(String)),
   /** Dört değer dışındaki durum E04 (büyük/küçük harf farkı dahil). */
   status: zorunlu(izinliDeger(DURUM_KODLARI)),
   /** qr ya da manual; absent satırında boş. */
@@ -171,11 +177,15 @@ export function katilimcilarlaEslestir(
   return { kayitlar, eslesmeyenler };
 }
 
-/** Ekranın etkinlik bilgisi: lib/devam.ts Etkinlik'e ad ve tür eklenmiş hali. */
+/** Ekranın etkinlik bilgisi: lib/devam.ts Etkinlik'e ad, tür ve saat eklenmiş hali. */
 export interface GunlukEtkinligi extends Etkinlik {
   baslik: string | null;
-  /** Dijital Günlük'ün atadığı tür (ortak.events.kind). */
-  tur: string;
+  /** Dijital Günlük'ün atadığı tür (ortak.events.kind); eksikse null. */
+  tur: string | null;
+  /** Başlangıç anı (ISO, görünümdeki event_starts_at). */
+  baslangic: string;
+  /** Bitiş anı (ISO); eksikse null. */
+  bitis: string | null;
 }
 
 /**
@@ -196,7 +206,9 @@ export function etkinlikleriCikar(
       gun: s.event_date,
       senkronBasarili: true,
       baslik: s.event_title ?? null,
-      tur: s.event_kind,
+      tur: s.event_kind ?? null,
+      baslangic: s.event_starts_at,
+      bitis: s.event_ends_at ?? null,
     });
   }
   return [...etkinlikler.values()].sort(

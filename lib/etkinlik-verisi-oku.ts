@@ -1,0 +1,92 @@
+import "server-only";
+
+import {
+  ETKINLIK_KAYNAKLARI,
+  etkinlikVerisi,
+  type EtkinlikKaynagi,
+  type EtkinlikVerisi,
+  type GunlukOkumasi,
+  type KaynakGecmisi,
+} from "@/lib/etkinlik-verisi";
+import { lumaKayitlariniOku } from "@/lib/luma";
+import { lumaBagimliliklari } from "@/lib/luma-istemci";
+import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
+import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+
+// Etkinlik verisinin tek giriş noktası · T10.1. Etkinlik ekranları (T10.2 –
+// T10.5) iki kaynağı kendileri okumaz, etkinlikVerisiniOku()'yu çağırır.
+//
+// - İzin: Günlük okumasıyla aynı (getUser + ortak.has_permission,
+//   attendance/read). İzin yoksa Luma'ya da gidilmez.
+// - Günlük: gunluk.pizle_gunluk_katilim_v1, service_role (K4).
+// - Luma: API, LUMA_API_KEY ile (lib/luma-istemci.ts).
+// - Son güncelleme: izleme.import_log, kullanıcının oturumuyla (RLS).
+// Kayıt olan adları kişi düzeyindedir: ekrana gönderen taraf rol matrisine
+// göre süzer ve erişim kaydını yazar (T10.4).
+
+export type EtkinlikVerisiSonucu =
+  { durum: "yetkisiz" } | { durum: "tamam"; veri: EtkinlikVerisi };
+
+/** Kaynağın son import_log satırı ve son başarılı (success/partial) satırı. */
+async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
+  try {
+    const supabase = await sunucuIstemcisi();
+    const tablo = () =>
+      supabase
+        .schema("izleme")
+        .from("import_log")
+        .select("finished_at, started_at, result")
+        .eq("source", kaynak);
+    const [son, basarili] = await Promise.all([
+      tablo().order("started_at", { ascending: false }).limit(1).maybeSingle(),
+      tablo()
+        .in("result", ["success", "partial"])
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    if (son.error || basarili.error) return { durum: "okunamadi" };
+    return { durum: "tamam", son: son.data, sonBasarili: basarili.data };
+  } catch {
+    return { durum: "okunamadi" };
+  }
+}
+
+/** Ekran açılışı ve "Yenile" için iki kaynağın okuması. */
+export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
+  const okuma = await gunlukKatiliminiOku();
+  if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
+
+  const gunluk: GunlukOkumasi =
+    okuma.durum === "tamam"
+      ? { durum: "tamam", etkinlikler: okuma.etkinlikler }
+      : { durum: okuma.durum };
+
+  // Günlük okunamadıysa bağlanacak etkinlik yoktur; Luma yine okunur ki
+  // kendi güncelliği ayrı tutulsun (kayıtlar istenmez).
+  const luma = await lumaKayitlariniOku(
+    gunluk.durum === "tamam"
+      ? gunluk.etkinlikler.map(({ id, baslik, gun }) => ({ id, baslik, gun }))
+      : [],
+    lumaBagimliliklari,
+  );
+
+  // Log'lar okumalardan sonra okunur: bu yenilemenin satırı da sayılsın.
+  const gecmisler = await Promise.all(
+    ETKINLIK_KAYNAKLARI.map(
+      async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
+    ),
+  );
+
+  return {
+    durum: "tamam",
+    veri: etkinlikVerisi({
+      gunluk,
+      luma,
+      gecmis: Object.fromEntries(gecmisler) as Record<
+        EtkinlikKaynagi,
+        KaynakGecmisi
+      >,
+    }),
+  };
+}

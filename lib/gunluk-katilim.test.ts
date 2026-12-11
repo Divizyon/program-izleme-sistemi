@@ -147,6 +147,8 @@ describe("etkinlikleriCikar", () => {
         senkronBasarili: true,
         baslik: "Program günü",
         tur: "program_gunu",
+        baslangic: "2026-12-07T06:00:00+00:00",
+        bitis: "2026-12-07T14:00:00+00:00",
       },
       {
         id: "9",
@@ -154,8 +156,22 @@ describe("etkinlikleriCikar", () => {
         senkronBasarili: true,
         baslik: "Program günü",
         tur: "ders",
+        baslangic: "2026-12-07T06:00:00+00:00",
+        bitis: "2026-12-07T14:00:00+00:00",
       },
     ]);
+  });
+
+  it("türü ya da bitişi eksik etkinlik atlanmaz; eksik alan null kalır (T10.1)", () => {
+    const { satirlar, hatalar } = satirlariDogrula([
+      satir({ event_kind: null, event_ends_at: null, squad_id: 12 }),
+    ]);
+    expect(hatalar).toEqual([]);
+    expect(satirlar[0].squad_id).toBe("12");
+    expect(etkinlikleriCikar(satirlar)[0]).toMatchObject({
+      tur: null,
+      bitis: null,
+    });
   });
 
   it("çıkan etkinlik ve kayıtlar devam kuralına doğrudan girer (Online katıldı, Mazeretli katılmadı)", () => {
