@@ -19,9 +19,6 @@ const serverSchema = z.object({
   // Marketplace sitesinin kök adresi (ör. https://marketplace.example). Ürün
   // bağlantısı = bu adres + product_path (T-4.6). Boşsa ürün adı bağlantısız.
   MARKETPLACE_SITE_URL: z.url().optional(),
-  // Luma takviminin API anahtarı (T10.1). Kayıt sayıları buradan okunur;
-  // geliştiricilere verilmez, Vercel'de DevOps girer. Boşsa Luma okunmaz.
-  LUMA_API_KEY: z.string().min(1).optional(),
 });
 
 function parse<T extends z.ZodType>(
@@ -65,7 +62,6 @@ export function getServerEnv() {
     {
       SUPABASE_SECRET_KEY: value(process.env.SUPABASE_SECRET_KEY),
       MARKETPLACE_SITE_URL: value(process.env.MARKETPLACE_SITE_URL),
-      LUMA_API_KEY: value(process.env.LUMA_API_KEY),
     },
     "Sunucu",
   );

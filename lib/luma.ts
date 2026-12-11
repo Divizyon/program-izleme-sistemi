@@ -6,15 +6,17 @@ import { istanbulGunu, type Gun } from "@/lib/devam";
 //
 // Luma'dan yalnızca onaylı (Going) kayıtların sayısı ve kayıt olanların adı
 // alınır; etkinlik listesine Luma'dan etkinlik eklenmez (tek kaynak Dijital
-// Günlük, lib/gunluk-katilim.ts). Veri kopyalanmaz: ekran açılınca ve
-// "Yenile"de Luma API'den okunur (K4).
+// Günlük, lib/gunluk-katilim.ts). Veri kopyalanmaz (K4).
 //
 // Bu dosya saf mantıktır: satır doğrulama, Going sayımı, Günlük etkinliğine
-// bağlama ve okumanın sırası. API çağrıları lib/luma-istemci.ts'te
-// (server-only, LUMA_API_KEY).
+// bağlama ve okumanın sırası. Luma verisinin Program İzleme'ye hangi yoldan
+// geleceği henüz belli değil: API anahtarı verilmeyecek, veri başka bir yolla
+// çekilecek (PR #169'da açık soru). Kaynak belli olunca yalnızca
+// LumaOkumaBagimliliklari'nı gerçekleyen server-only bir depo yazılır.
 //
-// Luma API: https://docs.luma.com/reference/getting-started-with-your-api
-//   GET /v1/calendars/events/list · GET /v1/events/guests/list
+// Alan adları Luma'nın kendi adlarıdır (docs.luma.com: etkinlik id, name,
+// start_at; kayıt approval_status, user_name …). Kaynak başka adlar verirse
+// şemalar ona göre uyarlanır.
 
 /** import_log'da Luma'nın kaynak adı. */
 export const LUMA_KAYNAGI = "luma";
@@ -197,8 +199,8 @@ export interface LumaAktarimLogu {
 
 /** Okumanın dış işleri; server-only istemcide gerçeklenir. */
 export interface LumaOkumaBagimliliklari {
-  /** LUMA_API_KEY tanımlı mı; değilse Luma'ya gidilmez. */
-  anahtarVar(): boolean;
+  /** Luma kaynağı tanımlı mı; değilse okunmaz. */
+  kaynakVar(): boolean;
   /** Takvimin bütün etkinlikleri (ham). */
   etkinlikleriOku(): Promise<readonly unknown[]>;
   /** Bir etkinliğin kayıtları (ham). */
@@ -208,9 +210,20 @@ export interface LumaOkumaBagimliliklari {
   simdi?: () => Date;
 }
 
+/**
+ * Luma kaynağı belli olana kadar kullanılan bağımlılık: kaynak yok, hiçbir
+ * şey okunmaz ve yazılmaz (lumaKayitlariniOku "kaynak_yok" döner).
+ */
+export const LUMA_KAYNAGI_YOK: LumaOkumaBagimliliklari = {
+  kaynakVar: () => false,
+  etkinlikleriOku: () => Promise.reject(new Error("Luma kaynağı yok.")),
+  kayitlariOku: () => Promise.reject(new Error("Luma kaynağı yok.")),
+  logYaz: () => Promise.resolve(),
+};
+
 export type LumaOkumaSonucu =
-  /** LUMA_API_KEY tanımlı değil; Luma verisi hiç alınmadı. */
-  | { durum: "anahtar_yok" }
+  /** Luma kaynağı henüz yok; Luma verisi hiç alınmadı. */
+  | { durum: "kaynak_yok" }
   /** Okuma başarısız; ekran uyarı gösterir, son başarılı veri kalır. */
   | { durum: "hata" }
   | {
@@ -220,8 +233,8 @@ export type LumaOkumaSonucu =
     };
 
 /**
- * Okuma hatasını sunucu log'una yazar: yalnızca aşama ve mesaj; anahtar,
- * kayıt ya da kişi adı yazılmaz.
+ * Okuma hatasını sunucu log'una yazar: yalnızca aşama ve mesaj; kayıt ya da
+ * kişi adı yazılmaz.
  */
 export function lumaHatasiniKaydet(asama: string, hata: unknown): void {
   const mesaj = hata instanceof Error ? hata.message : String(hata);
@@ -230,10 +243,9 @@ export function lumaHatasiniKaydet(asama: string, hata: unknown): void {
 
 /**
  * Günlük etkinliklerinin Luma kayıtlarını okur:
- *   1. Anahtar yoksa Luma'ya gidilmez ("anahtar_yok").
+ *   1. Kaynak yoksa okunmaz ("kaynak_yok").
  *   2. Etkinlikler okunur ve Günlük etkinliklerine bağlanır.
- *   3. Yalnızca bağlanan Luma etkinliklerinin kayıtları okunur (istek sayısı
- *      az kalsın; Luma takvim başına dakikada 200 istek).
+ *   3. Yalnızca bağlanan Luma etkinliklerinin kayıtları okunur.
  *   4. Okuma import_log'a yazılır (source luma, mode screen).
  * Bir adım hata verirse "hata" döner ve başarısız okuma log'a yazılmaya
  * çalışılır; önceki veriyi tutmak çağıranın işi.
@@ -242,7 +254,7 @@ export async function lumaKayitlariniOku(
   gunlukEtkinlikleri: readonly BaglanacakEtkinlik[],
   b: LumaOkumaBagimliliklari,
 ): Promise<LumaOkumaSonucu> {
-  if (!b.anahtarVar()) return { durum: "anahtar_yok" };
+  if (!b.kaynakVar()) return { durum: "kaynak_yok" };
   const simdi = b.simdi ?? (() => new Date());
   const baslangic = simdi();
 

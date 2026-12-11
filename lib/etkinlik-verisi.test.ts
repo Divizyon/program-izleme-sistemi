@@ -144,7 +144,7 @@ describe("etkinlikVerisi", () => {
   it("veri hiç alınmadıysa 'Etkinlik verisi henüz alınmadı'; boş liste verilmez", () => {
     const veri = etkinlikVerisi({
       gunluk: { durum: "gorunum_yok" },
-      luma: { durum: "anahtar_yok" },
+      luma: { durum: "kaynak_yok" },
       gecmis: { gunluk: hicYok, luma: hicYok },
     });
     expect(veri.durum).toBe("henuz_alinmadi");

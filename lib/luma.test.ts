@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   adAnahtari,
   etkinlikleriBagla,
+  LUMA_KAYNAGI_YOK,
   lumaEtkinlikleriniDogrula,
   lumaKayitlariniOku,
   onayliKayitlar,
@@ -139,7 +140,7 @@ function bagimlilik(
   const loglar: LumaAktarimLogu[] = [];
   return {
     loglar,
-    anahtarVar: () => true,
+    kaynakVar: () => true,
     etkinlikleriOku: async () => [
       { id: "evt-a", name: "Demo Günü", start_at: "2026-12-07T09:00:00Z" },
       { id: "evt-x", name: "Yalnızca Luma", start_at: "2026-12-07T09:00:00Z" },
@@ -159,14 +160,20 @@ const GUNLUK = [
 ];
 
 describe("lumaKayitlariniOku", () => {
-  it("anahtar yoksa Luma'ya gidilmez", async () => {
+  it("kaynak yoksa Luma okunmaz", async () => {
     const etkinlikleriOku = vi.fn();
-    const b = bagimlilik({ anahtarVar: () => false, etkinlikleriOku });
+    const b = bagimlilik({ kaynakVar: () => false, etkinlikleriOku });
     expect(await lumaKayitlariniOku(GUNLUK, b)).toEqual({
-      durum: "anahtar_yok",
+      durum: "kaynak_yok",
     });
     expect(etkinlikleriOku).not.toHaveBeenCalled();
     expect(b.loglar).toEqual([]);
+  });
+
+  it("kaynak belli olana kadarki bağımlılık 'kaynak_yok' verir", async () => {
+    expect(await lumaKayitlariniOku(GUNLUK, LUMA_KAYNAGI_YOK)).toEqual({
+      durum: "kaynak_yok",
+    });
   });
 
   it("yalnızca bağlanan etkinliğin kayıtlarını okur, Going sayar ve başarılı log yazar", async () => {
@@ -190,7 +197,7 @@ describe("lumaKayitlariniOku", () => {
     ]);
   });
 
-  it("API hatasında 'hata' döner ve başarısız log yazar", async () => {
+  it("okuma hatasında 'hata' döner ve başarısız log yazar", async () => {
     const b = bagimlilik({
       etkinlikleriOku: async () => {
         throw new Error("Luma yanıtı 500");

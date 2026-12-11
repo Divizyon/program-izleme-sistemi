@@ -132,7 +132,7 @@ export function etkinlikSatiri(
 }
 
 /**
- * Bu yenilemede kaynak okunabildi mi. Luma anahtarı yoksa okunamamış
+ * Bu yenilemede kaynak okunabildi mi. Luma kaynağı yoksa okunamamış
  * sayılır; Günlük görünümü yoksa veri hiç alınmamıştır.
  */
 function okundu(

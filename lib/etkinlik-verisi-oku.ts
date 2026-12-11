@@ -8,8 +8,7 @@ import {
   type GunlukOkumasi,
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
-import { lumaKayitlariniOku } from "@/lib/luma";
-import { lumaBagimliliklari } from "@/lib/luma-istemci";
+import { LUMA_KAYNAGI_YOK, lumaKayitlariniOku } from "@/lib/luma";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -19,7 +18,10 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // - İzin: Günlük okumasıyla aynı (getUser + ortak.has_permission,
 //   attendance/read). İzin yoksa Luma'ya da gidilmez.
 // - Günlük: gunluk.pizle_gunluk_katilim_v1, service_role (K4).
-// - Luma: API, LUMA_API_KEY ile (lib/luma-istemci.ts).
+// - Luma: kaynağı henüz yok. API anahtarı verilmeyecek; verinin hangi yoldan
+//   geleceği PR #169'da açık soru. O gelene kadar LUMA_KAYNAGI_YOK kullanılır
+//   ve ekranda Luma "henüz alınmadı" görünür. Kaynak gelince yalnızca
+//   aşağıdaki LUMA_KAYNAGI_YOK, onu gerçekleyen server-only depoyla değişir.
 // - Son güncelleme: izleme.import_log, kullanıcının oturumuyla (RLS).
 // Kayıt olan adları kişi düzeyindedir: ekrana gönderen taraf rol matrisine
 // göre süzer ve erişim kaydını yazar (T10.4).
@@ -68,7 +70,7 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
     gunluk.durum === "tamam"
       ? gunluk.etkinlikler.map(({ id, baslik, gun }) => ({ id, baslik, gun }))
       : [],
-    lumaBagimliliklari,
+    LUMA_KAYNAGI_YOK,
   );
 
   // Log'lar okumalardan sonra okunur: bu yenilemenin satırı da sayılsın.
