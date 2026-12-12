@@ -83,3 +83,59 @@ describe("OrtakYenileme (T-52.2)", () => {
     );
   });
 });
+
+describe("OrtakYenileme · ClickUp güncelleme uyarısı (E4-T08)", () => {
+  function cizUyari(
+    kaynakUyarisi: Parameters<typeof OrtakYenileme>[0]["kaynakUyarisi"],
+    sonGuncelleme: SonGuncellemeVerisi = GUNCELLEME,
+  ) {
+    return renderToStaticMarkup(
+      <OrtakYenileme
+        hata={false}
+        sonGuncelleme={sonGuncelleme}
+        bos={null}
+        kaynakUyarisi={kaynakUyarisi}
+      >
+        <p>Tablo</p>
+      </OrtakYenileme>,
+    );
+  }
+
+  it("son senkron başarısızsa uyarı çıkar; veri ve son başarılı zaman kalır", () => {
+    const html = cizUyari({
+      tur: "basarisiz",
+      metin: "ClickUp verisi güncellenemedi.",
+    });
+    expect(html).toContain("ClickUp verisi güncellenemedi.");
+    expect(html).toContain("Son başarılı güncelleme:");
+    expect(html).toContain("10.12.2026 02:05");
+    expect(html).toContain("Tablo");
+  });
+
+  it("kısmi senkronda 'x görev alınamadı' yazar, genel kısmi metni çıkmaz", () => {
+    const html = cizUyari(
+      { tur: "kismi", alinamayan: 3, metin: "3 görev alınamadı." },
+      {
+        durum: "var",
+        zamanMetni: "10.12.2026 03:05",
+        sonuc: "partial",
+        sonucMetni: "Kısmi başarılı",
+      },
+    );
+    expect(html).toContain("3 görev alınamadı.");
+    expect(html).not.toContain("Bazı kayıtlar alınamadı.");
+  });
+
+  it("sonraki başarılı senkronda uyarı kalkar", () => {
+    const html = cizUyari({ tur: "yok" });
+    expect(html).not.toContain("ClickUp verisi güncellenemedi.");
+    expect(html).not.toContain("görev alınamadı");
+    expect(html).toContain("Tablo");
+  });
+
+  it("uyarı verilmeyen ekranlarda (Katılım, Üretim, Gelişim) çıkmaz", () => {
+    const html = ciz(false, "Tablo");
+    expect(html).not.toContain("ClickUp verisi güncellenemedi.");
+    expect(html).not.toContain("görev alınamadı");
+  });
+});
