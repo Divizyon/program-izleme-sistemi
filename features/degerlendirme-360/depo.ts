@@ -37,7 +37,9 @@ export const IZIN_KAYNAKLARI = {
 const SONUC_KOLONLARI =
   "period_id, period_title, period_source, result_status, team_id, team_name, participant_id, sprint_id, competency_id, competency_type, competency_name, indicator, level_label, level_rank, source_updated_at, " +
   // Puan kolonları ve teknik alan (divizyon-veri#137, 20261211027000).
-  "self_score, teammate_score, mentor_score, program_team_score, baseline_inventory_score, end_inventory_score, technical_score, competency_score, overall_score, technical_area";
+  "self_score, teammate_score, mentor_score, program_team_score, baseline_inventory_score, end_inventory_score, technical_score, competency_score, overall_score, technical_area, " +
+  // dv#203 (20261211074900, sözleşme Rev. 18).
+  "rater_role, competency_definition_key, baseline_gap, team_competency_score";
 
 /**
  * deg360 şeması database.types.ts'te yok (görünümler yalnızca service_role'e
@@ -67,15 +69,31 @@ async function hepsiniOku(
  */
 export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   async oku() {
-    const [sonuclar, iliskiler, seviyeler] = await Promise.all([
-      hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
-      hepsiniOku(
-        "pizle_360_iliski_v1",
-        "period_id, period_source, rater_id, ratee_id, rater_type",
-      ),
-      hepsiniOku("pizle_360_seviye_v1", "period_id, level_label, level_rank"),
-    ]);
-    return { sonuclar, iliskiler, seviyeler };
+    const [sonuclar, iliskiler, seviyeler, turler, metinler, ozFarklari] =
+      await Promise.all([
+        hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
+        hepsiniOku(
+          "pizle_360_iliski_v1",
+          "period_id, period_source, rater_id, ratee_id, rater_type, average_score, competency_scores",
+        ),
+        hepsiniOku(
+          "pizle_360_seviye_v1",
+          "period_id, level_label, level_rank, rater_type",
+        ),
+        hepsiniOku(
+          "pizle_360_tur_v1",
+          "period_id, participant_id, competency_id, rater_type, score, level_label, level_rank",
+        ),
+        hepsiniOku(
+          "pizle_360_metin_v1",
+          "period_id, ratee_id, rater_type, competency_id, question_body, text_answer, peer_hidden",
+        ),
+        hepsiniOku(
+          "pizle_360_oz_farki_v1",
+          "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
+        ),
+      ]);
+    return { sonuclar, iliskiler, seviyeler, turler, metinler, ozFarklari };
   },
 
   async kisiler(kimlikler) {

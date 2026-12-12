@@ -62,6 +62,20 @@ export function akranEsigiAltinda(
   return (sayim.sayilar.get(anahtar(donemId, katilimciId)) ?? 0) < AKRAN_ESIGI;
 }
 
+/**
+ * Puanı olmayan veri (akran metni) için: dönemin ilişki satırları varsa ve
+ * katılımcıyı değerlendiren farklı akran sayısı 3'ten azsa true. İlişki satırı
+ * yoksa 360'ın işaretine (peer_hidden) güvenilir; burada false.
+ */
+export function akranSayisiEsikAltinda(
+  donemId: string,
+  katilimciId: string,
+  sayim: AkranSayimi,
+): boolean {
+  if (!sayim.iliskiliDonemler.has(donemId)) return false;
+  return (sayim.sayilar.get(anahtar(donemId, katilimciId)) ?? 0) < AKRAN_ESIGI;
+}
+
 /** Eşiğin altında boş gösterilen puan alanları (akran ve genel dönem puanı). */
 export const ESIKTE_BOS_ALANLAR = ["teammate_score", "overall_score"] as const;
 

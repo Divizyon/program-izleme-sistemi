@@ -12,6 +12,7 @@ import {
   type Degerlendirme360Verisi,
   type Gorunum,
   type KisiPuanSatiri,
+  type DonemGorunumu,
   type OkumaSonucu,
   type SeviyeSatiri,
 } from "./okuma";
@@ -33,6 +34,9 @@ const GORUNUM_ADLARI: Record<Gorunum, string> = {
   sonuc: "Sonuçlar",
   iliski: "Değerlendirme ilişkileri",
   seviye: "Seviye listesi",
+  tur: "Role göre seviyeler",
+  metin: "Açık uçlu metinler",
+  ozFarki: "Öz değerlendirme farkı",
 };
 
 const TABLO = "w-full text-left text-body-md";
@@ -192,6 +196,11 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                   kisi
                 />
                 <PuanTablosu satirlar={d.kisiPuanlari} />
+                <RolSeviyeTablosu satirlar={d.rolSeviyeleri} />
+                <OzFarkiTablosu satirlar={d.ozFarklari} />
+                {veri.iliskiler !== null && (
+                  <MetinListesi satirlar={d.metinler} />
+                )}
               </>
             )}
           </section>
@@ -219,6 +228,12 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                   <th scope="col" className={BASLIK}>
                     Tür
                   </th>
+                  <th scope="col" className={BASLIK}>
+                    Ortalama
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Yetkinlik puanları
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -228,6 +243,14 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                     <td className={HUCRE}>{i.degerlendirilen}</td>
                     <td className={HUCRE}>{i.degerlendiren}</td>
                     <td className={HUCRE}>{i.tur}</td>
+                    <td className={HUCRE}>{puanYaz(i.ortalama)}</td>
+                    <td className={HUCRE}>
+                      {i.yetkinlikPuanlari.length === 0
+                        ? "—"
+                        : i.yetkinlikPuanlari
+                            .map((p) => `${p.yetkinlik}: ${puanYaz(p.puan)}`)
+                            .join(" · ")}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -271,11 +294,9 @@ function SeviyeTablosu({
               <th scope="col" className={BASLIK}>
                 Seviye
               </th>
-              {kisi && (
-                <th scope="col" className={BASLIK}>
-                  Yetkinlik puanı
-                </th>
-              )}
+              <th scope="col" className={BASLIK}>
+                {kisi ? "Yetkinlik puanı" : "Ekip ortalaması"}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -285,7 +306,9 @@ function SeviyeTablosu({
                 <td className={HUCRE}>{s.ekip}</td>
                 <td className={HUCRE}>{s.yetkinlik}</td>
                 <td className={HUCRE}>{s.seviye}</td>
-                {kisi && <td className={HUCRE}>{puanYaz(s.puan)}</td>}
+                <td className={HUCRE}>
+                  {puanYaz(kisi ? s.puan : s.ekipPuani)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -322,6 +345,9 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                       {PUANLAR[alan]}
                     </th>
                   ))}
+                  <th scope="col" className={BASLIK}>
+                    Envanter farkı
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -335,16 +361,169 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                         {puanYaz(s.puanlar[alan])}
                       </td>
                     ))}
+                    <td className={HUCRE}>{puanYaz(s.envanterFarki)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="text-body-md text-muted-foreground">
-            “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran ve
-            genel puan verilmez.
+            “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran
+            puanı, genel puan ve envanter farkı verilmez; öz, mentor ve program
+            yürütücüsü puanları görünür. Envanter farkı = genel − başlangıç
+            envanteri (360&apos;ın verdiği gibi).
           </p>
         </>
+      )}
+    </div>
+  );
+}
+
+/** Değerlendirici rolüne göre puan ve seviye (pizle_360_tur_v1). */
+function RolSeviyeTablosu({
+  satirlar,
+}: {
+  satirlar: DonemGorunumu["rolSeviyeleri"];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">Role göre seviyeler</h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <>
+          <table className={TABLO}>
+            <thead>
+              <tr>
+                <th scope="col" className={BASLIK}>
+                  Katılımcı
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Yetkinlik
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Değerlendirici
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Puan
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Seviye
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {satirlar.map((s, n) => (
+                <tr key={n} className="border-t border-border">
+                  <td className={HUCRE}>{s.katilimci}</td>
+                  <td className={HUCRE}>{s.yetkinlik}</td>
+                  <td className={HUCRE}>{s.rol}</td>
+                  <td className={HUCRE}>{puanYaz(s.puan)}</td>
+                  <td className={HUCRE}>{s.seviye ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-body-md text-muted-foreground">
+            Seviye 360&apos;ın rol seviyesidir; vermezse “—” (hesaplanmaz).
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Öz değerlendirme farkı; eşik altında akran, karşılaştırma, fark ve etiket boş. */
+function OzFarkiTablosu({
+  satirlar,
+}: {
+  satirlar: DonemGorunumu["ozFarklari"];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">
+        Öz değerlendirme farkı (kör nokta / gizli güç)
+      </h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <table className={TABLO}>
+          <thead>
+            <tr>
+              {[
+                "Katılımcı",
+                "Yetkinlik",
+                "Öz",
+                "Akran",
+                "Mentor",
+                "Karşılaştırma",
+                "Fark",
+                "Etiket",
+              ].map((b) => (
+                <th key={b} scope="col" className={BASLIK}>
+                  {b}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((s, n) => (
+              <tr key={n} className="border-t border-border">
+                <td className={HUCRE}>{s.katilimci}</td>
+                <td className={HUCRE}>{s.yetkinlik}</td>
+                <td className={HUCRE}>{puanYaz(s.oz)}</td>
+                <td className={HUCRE}>{puanYaz(s.akran)}</td>
+                <td className={HUCRE}>{puanYaz(s.mentor)}</td>
+                <td className={HUCRE}>{puanYaz(s.karsilastirma)}</td>
+                <td className={HUCRE}>{puanYaz(s.fark)}</td>
+                <td className={HUCRE}>{s.etiket ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+/** Açık uçlu metinler (yalnız Direktörlük); değerlendirenin adı gösterilmez. */
+function MetinListesi({ satirlar }: { satirlar: DonemGorunumu["metinler"] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">Açık uçlu metinler</h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <table className={TABLO}>
+          <thead>
+            <tr>
+              {[
+                "Katılımcı",
+                "Değerlendirici",
+                "Yetkinlik",
+                "Soru",
+                "Metin",
+              ].map((b) => (
+                <th key={b} scope="col" className={BASLIK}>
+                  {b}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((s, n) => (
+              <tr key={n} className="border-t border-border align-top">
+                <td className={HUCRE}>{s.katilimci}</td>
+                <td className={HUCRE}>{s.rol}</td>
+                <td className={HUCRE}>{s.yetkinlik}</td>
+                <td className={HUCRE}>{s.soru}</td>
+                <td className={`${HUCRE} whitespace-pre-wrap`}>
+                  {s.metin ?? "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );

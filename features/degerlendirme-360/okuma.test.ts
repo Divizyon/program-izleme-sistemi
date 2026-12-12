@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ErisimKaydi } from "@/lib/erisim-kaydi";
 
 import {
+  ADI_GIRILMEMIS,
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
@@ -25,12 +26,14 @@ const BUSE = "a0000000-0000-4000-8000-000000000002";
 const CEM = "a0000000-0000-4000-8000-000000000003";
 const PASIF = "a0000000-0000-4000-8000-000000000004";
 const YABANCI = "a0000000-0000-4000-8000-000000000005";
+const ADSIZ = "a0000000-0000-4000-8000-000000000006";
 
 const KISILER = new Map<string, Kisi>([
   [ALI, { ad: "Ali Kaya", aktif: true }],
   [BUSE, { ad: "Buse Öztürk", aktif: true }],
   [CEM, { ad: "Cem Şahin", aktif: true }],
   [PASIF, { ad: "Pasif Kişi", aktif: false }],
+  [ADSIZ, { ad: "", aktif: true }],
 ]);
 
 const SEVIYELER = [D1, D2, D3, D4].flatMap((period_id) => [
@@ -241,12 +244,16 @@ describe("yetki", () => {
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Ali Kaya",
         tur: "Kendisi",
+        ortalama: null,
+        yetkinlikPuanlari: [],
       },
       {
         donem: "Sprint 2 · 360",
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Buse Öztürk",
         tur: "Ekip arkadaşı",
+        ortalama: null,
+        yetkinlikPuanlari: [],
       },
     ]);
   });
@@ -287,6 +294,7 @@ describe("dönemler ve seviyeler", () => {
         seviye: "Yeterli",
         sira: 2,
         puan: null,
+        ekipPuani: null,
       },
     ]);
     expect(sistem?.kisiSeviyeleri.map((s) => [s.katilimci, s.seviye])).toEqual([
@@ -393,6 +401,7 @@ describe("kişi puanları", () => {
           overall_score: null,
         },
         akranEsigiAltinda: true,
+        envanterFarki: null,
       },
       {
         ekip: "Kuzey",
@@ -409,6 +418,7 @@ describe("kişi puanları", () => {
           overall_score: 3.9667,
         },
         akranEsigiAltinda: false,
+        envanterFarki: null,
       },
     ]);
   });
@@ -723,5 +733,173 @@ describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
       expect(["participant", "team", "sprint"]).toContain(k.alan);
       expect(["no_match", "multiple_candidates"]).toContain(k.neden);
     }
+  });
+});
+
+describe("dv#203 görünümleri (T-3.3)", () => {
+  const Y1 = "c0000000-0000-4000-8000-000000000001";
+  const YENI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      ...HAM.sonuclar,
+      sonuc({
+        participant_id: ALI,
+        competency_id: Y1,
+        competency_type: "yetkinlik",
+        sprint_id: 4,
+        rater_role: "combined",
+        competency_definition_key: "k1",
+      }),
+      sonuc({ competency_id: Y1, team_competency_score: 3.75 }),
+    ],
+    iliskiler: [
+      {
+        ...ILISKILER[0],
+        average_score: 3.4,
+        competency_scores: [{ competency_id: Y1, score: 3.4, answer_count: 2 }],
+      },
+      ...ILISKILER.slice(1),
+    ],
+    turler: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: Y1,
+        rater_type: "teammate",
+        score: 3.4,
+        level_label: null,
+        level_rank: null,
+      },
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: Y1,
+        rater_type: "self",
+        score: 4,
+        level_label: null,
+        level_rank: null,
+      },
+      {
+        period_id: D1,
+        participant_id: YABANCI,
+        competency_id: Y1,
+        rater_type: "self",
+        score: 2,
+        level_label: null,
+        level_rank: null,
+      },
+    ],
+    metinler: [
+      {
+        period_id: D1,
+        ratee_id: ALI,
+        rater_type: "teammate",
+        competency_id: Y1,
+        question_body: "Soru",
+        text_answer: "Akran metni",
+        peer_hidden: true,
+      },
+      {
+        period_id: D1,
+        ratee_id: ALI,
+        rater_type: "mentor",
+        competency_id: Y1,
+        question_body: "Soru",
+        text_answer: "Mentor metni",
+        peer_hidden: false,
+      },
+    ],
+    ozFarklari: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: Y1,
+        self_score: 4,
+        peer_score: null,
+        mentor_score: 3,
+        comparison_score: null,
+        self_gap: null,
+        self_gap_label: "hidden_strength",
+        peer_rater_count: 1,
+        peer_hidden: true,
+      },
+    ],
+  };
+  const donem = async (ek: Parameters<typeof bagimliliklar>[0] = {}) => {
+    const r = await veriOku({ ham: YENI, ...ek });
+    return { ...r, d1: r.veri.donemler.find((d) => d.donemId === D1)! };
+  };
+
+  it("eşik altındaki Ali: öz ve mentor görünür, akran, metin ve etiket boş; satır düşmez", async () => {
+    const { d1 } = await donem();
+    expect(d1.rolSeviyeleri.map((s) => [s.katilimci, s.rol, s.puan])).toEqual([
+      ["Ali Kaya", "Ekip arkadaşı", null],
+      ["Ali Kaya", "Kendisi", 4],
+    ]);
+    expect(d1.metinler.map((s) => [s.rol, s.metin])).toEqual([
+      ["Ekip arkadaşı", null],
+      ["Mentor", "Mentor metni"],
+    ]);
+    expect(d1.ozFarklari).toEqual([
+      expect.objectContaining({ oz: 4, mentor: 3, etiket: null, gizli: true }),
+    ]);
+  });
+
+  it("kim kime: ortalama ve yetkinlik puanları, eşik yok", async () => {
+    const { veri } = await donem();
+    expect(
+      veri.iliskiler?.find((i) => i.tur === "Ekip arkadaşı"),
+    ).toMatchObject({
+      ortalama: 3.4,
+      yetkinlikPuanlari: [{ yetkinlik: "İletişim", puan: 3.4, yanitSayisi: 2 }],
+    });
+  });
+
+  it("ekip seviyesinde yetkinlik ortalaması 360'tan geldiği gibi", async () => {
+    const { d1 } = await donem();
+    expect(d1.ekipSeviyeleri.map((s) => s.ekipPuani)).toContain(3.75);
+  });
+
+  it("rol ve tanım geldiğinde adaptör karşılaştırma girdisi üretir", async () => {
+    const { veri } = await donem({
+      ham: { ...YENI, sonuclar: YENI.sonuclar.slice(-2) },
+    });
+    expect(veri.seviyeKarsilastirmasi).toMatchObject({ durum: "tamam" });
+  });
+
+  it("ortak listede olmayan kişinin rol satırı gösterilmez, eşleşmeyene yazılır", async () => {
+    const { d1, eslesmeyenler } = await donem();
+    expect(d1.rolSeviyeleri.some((s) => s.puan === 2)).toBe(false);
+    expect(eslesmeyenler.map((e) => e.kaynakKayitKimligi)).toContain(
+      `${D1}:${YABANCI}`,
+    );
+  });
+
+  it("kişi düzeyi izni yoksa rol seviyeleri, metinler ve farklar boş", async () => {
+    const { d1 } = await donem({
+      izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
+    });
+    expect([d1.rolSeviyeleri, d1.metinler, d1.ozFarklari]).toEqual([
+      [],
+      [],
+      [],
+    ]);
+  });
+
+  it("yeni görünümlerdeki hatalı satır raporlanır, diğerleri gösterilir", async () => {
+    const { veri } = await donem({
+      ham: { ...YENI, turler: [...YENI.turler!, { period_id: D1 }] },
+    });
+    expect(veri.hatalar.some((h) => h.gorunum === "tur")).toBe(true);
+  });
+
+  it("adı boş kişi boş hücre değil, açık metinle görünür", async () => {
+    const { d1 } = await donem({
+      ham: {
+        ...YENI,
+        turler: [{ ...(YENI.turler![1] as object), participant_id: ADSIZ }],
+      },
+    });
+    expect(d1.rolSeviyeleri.map((s) => s.katilimci)).toEqual([ADI_GIRILMEMIS]);
   });
 });
