@@ -1,0 +1,180 @@
+# Birleşik önizleme: birden fazla PR'ı dev'in üstünde birleştirip tek bir
+# Vercel önizlemesinde gösterir (QA ve PO, birbirine bağlı ekranları birlikte
+# görsün diye). Elle çalıştırılır: Actions → "Birleşik önizleme" → Run workflow,
+# PR numaraları "179,180,181" biçiminde.
+#
+# - Yalnızca bu repodan açılmış, dev'e giden açık PR'lar alınır (fork yok).
+# - PR'lar verilen sırayla dev'in üstüne merge edilir; çakışma olursa iş durur
+#   ve hangi PR'ın hangi dosyada çakıştığını yazar. Hiçbir dala push edilmez.
+# - Birleşik kodda typecheck ve test koşar; kırmızıysa yükleme yapılmaz.
+# - Build, onizleme.yml'deki gibi GitHub'da alınır ve gizli anahtar taramasından
+#   geçer. Adres iş özetine ve her PR'a tek bir yorum olarak yazılır.
+# - Vercel'in ortak günlük deployment hakkından bir tane harcar.
+name: Birleşik önizleme
+
+on:
+  workflow_dispatch:
+    inputs:
+      prler:
+        description: "PR numaraları, virgülle (ör. 179,180,181). En fazla 8."
+        required: true
+        type: string
+
+concurrency:
+  group: birlesik-onizleme
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  birlesik:
+    name: Birleşik önizleme
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: PR'ları doğrula
+        id: prler
+        uses: actions/github-script@v7
+        env:
+          GIRDI: ${{ inputs.prler }}
+        with:
+          script: |
+            const girdi = (process.env.GIRDI || '').trim();
+            if (!/^\d+([\s,]+\d+)*$/.test(girdi)) {
+              core.setFailed('PR numaraları yalnızca rakam ve virgül olmalı (ör. 179,180,181).');
+              return;
+            }
+            const numaralar = [...new Set(girdi.split(/[\s,]+/).map(Number))];
+            if (numaralar.length > 8) {
+              core.setFailed('En fazla 8 PR birleştirilebilir.');
+              return;
+            }
+            const satirlar = [];
+            for (const n of numaralar) {
+              const { data: pr } = await github.rest.pulls.get({
+                owner: context.repo.owner, repo: context.repo.repo, pull_number: n,
+              });
+              const hatalar = [];
+              if (pr.state !== 'open') hatalar.push('açık değil');
+              if (pr.base.ref !== 'dev') hatalar.push(`hedefi dev değil (${pr.base.ref})`);
+              if (pr.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) hatalar.push('fork PR alınmaz');
+              if (hatalar.length) {
+                core.setFailed(`#${n}: ${hatalar.join(', ')}.`);
+                return;
+              }
+              satirlar.push(`${n} ${pr.head.sha}`);
+            }
+            core.setOutput('liste', satirlar.join('\n'));
+            core.setOutput('numaralar', numaralar.join(','));
+
+      - name: Vercel secret'ları var mı
+        env:
+          TOKEN_VAR: ${{ secrets.VERCEL_TOKEN != '' }}
+        run: |
+          if [ "$TOKEN_VAR" != "true" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_TOKEN, VERCEL_ORG_ID ya da VERCEL_PROJECT_ID secret'ı yok."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: PR'ları dev'in üstünde birleştir
+        env:
+          LISTE: ${{ steps.prler.outputs.liste }}
+        run: |
+          git config user.name "birlesik-onizleme"
+          git config user.email "birlesik-onizleme@users.noreply.github.com"
+          while read -r n sha; do
+            [ -z "$n" ] && continue
+            git fetch --quiet origin "pull/$n/head"
+            if [ "$(git rev-parse FETCH_HEAD)" != "$sha" ]; then
+              echo "::error::#$n doğrulamadan sonra değişti; işi yeniden çalıştırın."
+              exit 1
+            fi
+            if ! git merge --no-ff --no-edit -m "birleşik önizleme: #$n" FETCH_HEAD >/dev/null; then
+              echo "::error::#$n öncekilerle çakışıyor: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+              git merge --abort
+              exit 1
+            fi
+            echo "#$n (${sha:0:7}) birleştirildi" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$LISTE"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Bağımlılıklar ve Vercel CLI
+        run: |
+          npm ci
+          npm install --global vercel@68
+      - name: Birleşik kodda tip ve test
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ornek.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci-ornek
+        run: |
+          npm run typecheck
+          npm test
+      - name: Vercel ayarlarını çek
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+      - name: Build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel build --token="$VERCEL_TOKEN"
+      - name: Yüklenecek pakette gizli anahtar yok
+        env:
+          GIZLI_ENV_DOSYASI: .vercel/.env.preview.local
+        run: npm run check:gizli -- .vercel/output/static
+      - name: Yükle
+        id: yukle
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NUMARALAR: ${{ steps.prler.outputs.numaralar }}
+        run: |
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN" \
+            --meta birlesikPrler="$NUMARALAR" \
+            --meta githubCommitSha="$(git rev-parse HEAD)")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Birleşik önizleme:** $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: PR yorumları
+        uses: actions/github-script@v7
+        env:
+          ONIZLEME_URL: ${{ steps.yukle.outputs.url }}
+          NUMARALAR: ${{ steps.prler.outputs.numaralar }}
+        with:
+          script: |
+            const isaret = '<!-- birlesik-onizleme-url -->';
+            const numaralar = process.env.NUMARALAR.split(',').map(Number);
+            const govde = [
+              isaret,
+              `**Birleşik önizleme:** ${process.env.ONIZLEME_URL}`,
+              '',
+              `dev + ${numaralar.map((n) => `#${n}`).join(', ')} birlikte. Kontroller (tip, test) birleşik kodda yeşil.`,
+            ].join('\n');
+            for (const n of numaralar) {
+              const yorumlar = await github.paginate(github.rest.issues.listComments, {
+                owner: context.repo.owner, repo: context.repo.repo, issue_number: n, per_page: 100,
+              });
+              const eski = yorumlar.find((c) => c.user.type === 'Bot' && c.body.includes(isaret));
+              if (eski) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner, repo: context.repo.repo, comment_id: eski.id, body: govde,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner, repo: context.repo.repo, issue_number: n, body: govde,
+                });
+              }
+            }
