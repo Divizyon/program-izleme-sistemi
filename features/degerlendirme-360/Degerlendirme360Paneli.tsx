@@ -6,6 +6,12 @@ import { formatTarihSaat } from "@/lib/tarih";
 
 import { degerlendirmeyiYenile } from "./actions";
 import {
+  secilenDonemler,
+  seciliSecenek,
+  sonYayimlananMetni,
+  tarihAraligiMetni,
+} from "./donem-secimi";
+import {
   DONEM_KAYNAKLARI,
   PUAN_ALANLARI,
   PUANLAR,
@@ -37,6 +43,7 @@ const GORUNUM_ADLARI: Record<Gorunum, string> = {
   tur: "Role göre seviyeler",
   metin: "Açık uçlu metinler",
   ozFarki: "Öz değerlendirme farkı",
+  donem: "Dönem bilgisi",
 };
 
 const TABLO = "w-full text-left text-body-md";
@@ -57,6 +64,12 @@ export function Degerlendirme360Paneli({
   const [veri, setVeri] = useState(ilkVeri);
   const [hata, setHata] = useState(ilkHata);
   const [yenileniyor, baslat] = useTransition();
+  // Seçili dönem seçeneği (E5-T01). Yenile sonrası seçenek listede kaldıysa
+  // korunur; kalktıysa (yayından kaldırıldı) en son döneme dönülür.
+  const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
+  const secenek = veri
+    ? seciliSecenek(veri.donemSecenekleri, seciliAnahtar)
+    : null;
 
   function yenile() {
     baslat(async () => {
@@ -87,10 +100,40 @@ export function Degerlendirme360Paneli({
         </button>
         {veri && (
           <p className="text-body-md text-muted-foreground">
-            Son okuma: {formatTarihSaat(veri.okunduguAn)}
+            Son başarılı okuma: {formatTarihSaat(veri.okunduguAn)}
+          </p>
+        )}
+        {veri && (
+          <p className="text-body-md text-muted-foreground">
+            {sonYayimlananMetni(veri.sonYayimlanan)}
           </p>
         )}
       </div>
+
+      {veri && veri.donemSecenekleri.length > 0 && secenek && (
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            Dönem
+            <select
+              value={secenek.anahtar}
+              onChange={(e) => setSeciliAnahtar(e.target.value)}
+              className="min-w-72 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+            >
+              {veri.donemSecenekleri.map((s) => (
+                <option key={s.anahtar} value={s.anahtar}>
+                  {s.ad}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p
+            className="pb-2 text-body-md text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
+            {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
+          </p>
+        </div>
+      )}
 
       {hata && (
         <p
@@ -101,7 +144,21 @@ export function Degerlendirme360Paneli({
         </p>
       )}
 
-      {veri && <Sonuclar veri={veri} />}
+      {veri ? (
+        <Sonuclar
+          veri={{
+            ...veri,
+            donemler: secilenDonemler(veri.donemler, secenek),
+            iliskiler:
+              veri.iliskiler === null
+                ? null
+                : secilenDonemler(veri.iliskiler, secenek),
+          }}
+        />
+      ) : (
+        // Hiç başarılı okuma yoksa (F4.4) "veri yok".
+        <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+      )}
     </div>
   );
 }

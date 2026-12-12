@@ -41,10 +41,10 @@ export async function Degerlendirme360Ekrani() {
           360° değerlendirme sonuçları
         </h1>
         <p className="text-body-md text-muted-foreground">
-          Yalnızca yayımlanmış dönemler gösterilir. Her dönem ve dönem kaynağı
-          ayrı görünür. Sonuçlar 360° Değerlendirme uygulamasından okunur,
-          Program İzleme&apos;ye kopyalanmaz; son hali için Yenile düğmesine
-          basın.
+          Yalnızca yayımlanmış dönemler gösterilir. Dönem seçicide her sprint
+          bir kez görünür; o sprintin bütün ekip dönemleri birlikte gelir.
+          Sonuçlar 360° Değerlendirme uygulamasından okunur, Program
+          İzleme&apos;ye kopyalanmaz; son hali için Yenile düğmesine basın.
         </p>
       </header>
       <Degerlendirme360Paneli

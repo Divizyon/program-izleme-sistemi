@@ -18,6 +18,12 @@ import {
 
 import { akranEsigiAltinda, akranlariSay, esigiUygula } from "./akran-esigi";
 import {
+  donemSecenekleri,
+  sonYayimlanan,
+  type DonemSecenegi,
+  type SonYayimlanan,
+} from "./donem-secimi";
+import {
   metinler as metinSatirlari,
   metinSemasi,
   ozFarkiSemasi,
@@ -176,6 +182,19 @@ const seviyeSemasi = z.object({
   rater_type: secimli(z.string()),
 });
 
+/**
+ * pizle_360_donem_v1'in bir satırı (dönem × ekip; E5-T01). Dönem listesi için
+ * yalnızca yayım tarihi ve sprintin tarih aralığı okunur; puan kolonları
+ * bu ekranda kullanılmaz.
+ */
+const donemBilgisiSemasi = z.object({
+  period_id: zorunlu(kimlik()),
+  sprint_id: secimli(z.union([z.number(), z.string()])),
+  published_at: secimli(zorunluMetin()),
+  sprint_starts_on: secimli(zorunluMetin()),
+  sprint_ends_on: secimli(zorunluMetin()),
+});
+
 type SonucSatiri = z.infer<typeof sonucSemasi>;
 type IliskiSatiri = z.infer<typeof iliskiSemasi>;
 
@@ -188,10 +207,12 @@ export interface HamVeri {
   turler?: readonly unknown[];
   metinler?: readonly unknown[];
   ozFarklari?: readonly unknown[];
+  /** E5-T01: pizle_360_donem_v1 (yayım tarihi, sprint tarihleri). */
+  donemler?: readonly unknown[];
 }
 
 export type Gorunum =
-  "sonuc" | "iliski" | "seviye" | "tur" | "metin" | "ozFarki";
+  "sonuc" | "iliski" | "seviye" | "tur" | "metin" | "ozFarki" | "donem";
 
 /** Hata raporunda bir satır: hangi görünümün kaçıncı kaydı, hangi alan. */
 export interface OkumaHatasi extends DogrulamaHatasi {
@@ -272,6 +293,15 @@ export interface DonemGorunumu {
   donemId: string;
   baslik: string;
   kaynak: DonemKaynagi;
+  /** E5-T01: dönemin sprinti (ortak.sprints.id); aktarılan eski dönemde null. */
+  sprintId: string | null;
+  /** Sprintin adı (ortak.sprints); bilinmiyorsa null. */
+  sprintAdi: string | null;
+  /** Sprintin ilk ve son günü (pizle_360_donem_v1); bilinmiyorsa null. */
+  sprintBaslangic: string | null;
+  sprintBitis: string | null;
+  /** Son yayım zamanı (ISO, pizle_360_donem_v1.published_at); yoksa null. */
+  yayimTarihi: string | null;
   /** Dönemin en son güncellenen sonucunun zamanı (ISO). */
   guncellenme: string;
   ekipSeviyeleri: SeviyeSatiri[];
@@ -288,6 +318,8 @@ export interface DonemGorunumu {
 }
 
 export interface IliskiGorunumu {
+  /** E5-T01: seçili döneme göre süzmek için. */
+  donemId: string;
   donem: string;
   degerlendiren: string;
   degerlendirilen: string;
@@ -299,6 +331,10 @@ export interface IliskiGorunumu {
 
 export interface Degerlendirme360Verisi {
   donemler: DonemGorunumu[];
+  /** E5-T01: dönem seçicinin seçenekleri, en yeni üstte (donem-secimi.ts). */
+  donemSecenekleri: DonemSecenegi[];
+  /** Son yayımlanan dönem ve yayım tarihi; yayımlanmış dönem yoksa null. */
+  sonYayimlanan: SonYayimlanan | null;
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
   iliskiler: IliskiGorunumu[] | null;
   kisiDuzeyiGosteriliyor: boolean;
@@ -334,6 +370,13 @@ export interface Izinler {
 export interface OkumaBagimliliklari {
   /** Üç görünümü service_role ile okur (server-only). */
   oku(): Promise<HamVeri>;
+  /**
+   * E5-T01: sprint adları (ortak.sprints, kullanıcının oturumuyla).
+   * Verilmezse ya da okunamazsa dönem başlığı kullanılır.
+   */
+  sprintAdlari?(
+    kimlikler: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
   /** Kişilerin ortak.users'taki adı ve aktifliği. Listede olmayan dönmez. */
   kisiler(kimlikler: readonly string[]): Promise<ReadonlyMap<string, Kisi>>;
   izinler(): Promise<Izinler>;
@@ -367,6 +410,7 @@ export function satirlariDogrula(ham: HamVeri): {
   turler: Sirali<z.infer<typeof turSemasi>>[];
   metinler: Sirali<z.infer<typeof metinSemasi>>[];
   ozFarklari: Sirali<z.infer<typeof ozFarkiSemasi>>[];
+  donemBilgileri: Sirali<z.infer<typeof donemBilgisiSemasi>>[];
   hatalar: OkumaHatasi[];
 } {
   const hatalar: OkumaHatasi[] = [];
@@ -410,12 +454,18 @@ export function satirlariDogrula(ham: HamVeri): {
   const turler = gecerli("tur", ham.turler ?? [], turSemasi);
   const metinler = gecerli("metin", ham.metinler ?? [], metinSemasi);
   const ozFarklari = gecerli("ozFarki", ham.ozFarklari ?? [], ozFarkiSemasi);
+  const donemBilgileri = gecerli(
+    "donem",
+    ham.donemler ?? [],
+    donemBilgisiSemasi,
+  );
   return {
     sonuclar,
     iliskiler,
     turler,
     metinler,
     ozFarklari,
+    donemBilgileri,
     hatalar: hatalar.sort(siraya),
   };
 }
@@ -436,6 +486,7 @@ const GORUNUM_SIRASI: Record<Gorunum, number> = {
   tur: 3,
   ozFarki: 4,
   metin: 5,
+  donem: 6,
 };
 
 function siraya(a: OkumaHatasi, b: OkumaHatasi): number {
@@ -517,7 +568,8 @@ export async function degerlendirmeyiOku(
     ham.seviyeler.length +
     (ham.turler?.length ?? 0) +
     (ham.metinler?.length ?? 0) +
-    (ham.ozFarklari?.length ?? 0);
+    (ham.ozFarklari?.length ?? 0) +
+    (ham.donemler?.length ?? 0);
 
   const dogrulanmis = satirlariDogrula(ham);
   const sonuclar = dogrulanmis.sonuclar.filter(
@@ -687,6 +739,11 @@ export async function degerlendirmeyiOku(
       donemId: veri.period_id,
       baslik: veri.period_title ?? "Adsız dönem",
       kaynak: veri.period_source,
+      sprintId: veri.sprint_id === undefined ? null : String(veri.sprint_id),
+      sprintAdi: null,
+      sprintBaslangic: null,
+      sprintBitis: null,
+      yayimTarihi: null,
       guncellenme: veri.source_updated_at,
       ekipSeviyeleri: [],
       kisiSeviyeleri: [],
@@ -785,6 +842,7 @@ export async function degerlendirmeyiOku(
   const iliskiListesi = iliskiDuzeyi
     ? eslesenIliskiler
         .map(({ veri }) => ({
+          donemId: veri.period_id,
           donem: donemAdi.get(veri.period_id) ?? "Adsız dönem",
           degerlendiren: adi(veri.rater_id),
           degerlendirilen: adi(veri.ratee_id),
@@ -855,10 +913,39 @@ export async function degerlendirmeyiOku(
     hatalar: logHatalari(dogrulanmis.hatalar),
   });
 
+  // E5-T01: dönem listesine yayım tarihi, sprint tarihleri ve sprint adı.
+  // Bunlar okunamazsa sonuçlar yine gösterilir; seçici dönem başlığıyla çalışır.
+  const bilgiler = new Map(
+    dogrulanmis.donemBilgileri.map(({ veri }) => [veri.period_id, veri]),
+  );
+  const sprintKimlikleri = [
+    ...new Set(donemListesi.flatMap((d) => (d.sprintId ? [d.sprintId] : []))),
+  ];
+  let sprintAdlari: ReadonlyMap<string, string> = new Map();
+  if (girdi.sprintAdlari && sprintKimlikleri.length > 0) {
+    try {
+      sprintAdlari = await girdi.sprintAdlari(sprintKimlikleri);
+    } catch {
+      // Sprint adı okunamazsa seçici dönem başlığını gösterir.
+    }
+  }
+  const zenginDonemler = donemListesi.map((d) => {
+    const b = bilgiler.get(d.donemId);
+    return {
+      ...d,
+      sprintAdi: d.sprintId ? (sprintAdlari.get(d.sprintId) ?? null) : null,
+      sprintBaslangic: b?.sprint_starts_on ?? null,
+      sprintBitis: b?.sprint_ends_on ?? null,
+      yayimTarihi: b?.published_at ?? null,
+    };
+  });
+
   return {
     durum: 200,
     veri: {
-      donemler: donemListesi,
+      donemler: zenginDonemler,
+      donemSecenekleri: donemSecenekleri(zenginDonemler),
+      sonYayimlanan: sonYayimlanan(zenginDonemler),
       iliskiler: iliskiListesi,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,
       seviyeKarsilastirmasi: kisiDuzeyi
