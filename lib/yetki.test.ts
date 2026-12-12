@@ -28,6 +28,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   ekip_haftalik_degisim: { direktor: true },
   katilimci_haftalik_degisim: { direktor: true },
   ekip_listesi: { direktor: true },
+  program_ilerlemesi: { direktor: true },
   tamamlanan_isler: { direktor: true },
   plan_ozeti: { direktor: true },
   ilk_guncel_plan: { direktor: true },

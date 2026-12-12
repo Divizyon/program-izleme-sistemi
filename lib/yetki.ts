@@ -117,6 +117,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program",
   },
+  // Program İlerlemesi (E6-T01, F6.1): aktif ekipler ve ekip başına katılım,
+  // üretim, gelişim değerleri; kişi yok.
+  program_ilerlemesi: {
+    story: "F6.1",
+    ad: "Program İlerlemesi",
+    veri: "toplu",
+    adres: "/program/ilerleme",
+  },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.
   tamamlanan_isler: {
