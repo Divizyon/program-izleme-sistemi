@@ -23,10 +23,11 @@ export async function TalepOzeti({
   ekipler: readonly EkipSatiri[];
   sprint: Sprint | null;
 }) {
-  const [okuma, sonGuncelleme] = await Promise.all([
-    talepleriOku(),
-    sonGuncellemeyiOku("gunluk"),
-  ]);
+  const okuma = await talepleriOku();
+  // Talep okunmadıysa Günlük'ün son güncellemesi bu bölüm için yanıltıcı
+  // olur (#194, Selçuk): zaman yalnızca veri varken gösterilir.
+  const sonGuncelleme =
+    okuma.durum === "tamam" ? await sonGuncellemeyiOku("gunluk") : null;
 
   return (
     <section
@@ -37,14 +38,16 @@ export async function TalepOzeti({
         <h2 id="talep-ozeti-baslik" className="font-heading text-heading-md">
           {M.baslik}
         </h2>
-        <p className="text-body-sm text-muted-foreground">
-          Son güncelleme:{" "}
-          <span className="tabular-nums">
-            {sonGuncelleme.durum === "var"
-              ? sonGuncelleme.zamanMetni
-              : sonGuncelleme.metin}
-          </span>
-        </p>
+        {sonGuncelleme && (
+          <p className="text-body-sm text-muted-foreground">
+            Son güncelleme:{" "}
+            <span className="tabular-nums">
+              {sonGuncelleme.durum === "var"
+                ? sonGuncelleme.zamanMetni
+                : sonGuncelleme.metin}
+            </span>
+          </p>
+        )}
       </div>
 
       {okuma.durum === "veri_yok" ? (

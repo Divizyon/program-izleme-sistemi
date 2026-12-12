@@ -26,7 +26,7 @@
 | Sprint seçili değil             | "Talep özeti için sprint seçin."    |
 | Yanıtlanan talep yok            | Ortalama "—"                        |
 
-Son güncelleme bölümün sağ üstünde (`import_log`, kaynak `gunluk`).
+Son güncelleme bölümün sağ üstünde (`import_log`, kaynak `gunluk`); yalnızca talep verisi varken. "Veri yok" durumunda gizlenir, çünkü Günlük'ün zamanı talebin okunduğunu göstermez (#194, Selçuk).
 
 ## Açık
 
