@@ -134,7 +134,12 @@ export function EtkinlikGorunumu({
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+      {/* Detay sütunu yalnızca bir etkinlik seçiliyken açılır; kapalıyken
+          22rem ayrılırsa 1280 px'te liste kartı sabit sütunlardan dar kalıyor
+          (#188 QA, Selçuk). */}
+      <div
+        className={`grid items-start gap-4 ${secili ? "lg:grid-cols-[1fr_22rem]" : ""}`}
+      >
         <section
           aria-label={
             gorunum === "liste" ? "Etkinlik listesi" : "Etkinlik takvimi"
