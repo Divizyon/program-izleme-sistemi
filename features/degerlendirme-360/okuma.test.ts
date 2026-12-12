@@ -240,6 +240,7 @@ describe("yetki", () => {
     const { veri } = await veriOku();
     expect(veri.iliskiler).toEqual([
       {
+        donemId: expect.any(String),
         donem: "Sprint 2 · 360",
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Ali Kaya",
@@ -248,6 +249,7 @@ describe("yetki", () => {
         yetkinlikPuanlari: [],
       },
       {
+        donemId: expect.any(String),
         donem: "Sprint 2 · 360",
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Buse Öztürk",
@@ -901,5 +903,82 @@ describe("dv#203 görünümleri (T-3.3)", () => {
       },
     });
     expect(d1.rolSeviyeleri.map((s) => s.katilimci)).toEqual([ADI_GIRILMEMIS]);
+  });
+});
+
+describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
+  const DONEM_SATIRLARI = [
+    {
+      period_id: D1,
+      sprint_id: 2,
+      published_at: "2026-12-05T12:00:00Z",
+      sprint_starts_on: "2026-11-24",
+      sprint_ends_on: "2026-12-07",
+    },
+    // Biçimi hatalı satır: hata raporuna girer, okuma sürer.
+    { period_id: "bozuk", sprint_id: 2 },
+  ];
+
+  async function donemliOku(sprintAdlari?: OkumaGirdisi["sprintAdlari"]) {
+    const b = bagimliliklar({
+      ham: {
+        ...HAM,
+        sonuclar: SONUCLAR.map((s) =>
+          s.period_id === D1 ? { ...s, sprint_id: 2 } : s,
+        ),
+        donemler: DONEM_SATIRLARI,
+      },
+    });
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      sprintAdlari,
+      oturum: DIREKTOR,
+    });
+    if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+    return sonuc.veri;
+  }
+
+  it("dönemlere yayım tarihi, sprint tarihleri ve sprint adı eklenir", async () => {
+    const veri = await donemliOku(async () => new Map([["2", "Sprint 2"]]));
+    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
+    expect(d1).toMatchObject({
+      sprintId: "2",
+      sprintAdi: "Sprint 2",
+      sprintBaslangic: "2026-11-24",
+      sprintBitis: "2026-12-07",
+      yayimTarihi: "2026-12-05T12:00:00Z",
+    });
+    expect(veri.donemSecenekleri[0]).toMatchObject({
+      ad: "Sprint 2",
+      donemIdleri: [D1],
+    });
+    expect(veri.sonYayimlanan).toEqual({
+      ad: "Sprint 2",
+      tarih: "2026-12-05T12:00:00Z",
+    });
+  });
+
+  it("yalnızca yayımlanmış dönemler seçenek olur (K1)", async () => {
+    const veri = await donemliOku();
+    const idler = veri.donemSecenekleri.flatMap((s) => s.donemIdleri);
+    expect(idler).not.toContain(D4);
+  });
+
+  it("biçimi hatalı dönem satırı hata raporuna girer, sonuçlar yine gelir", async () => {
+    const veri = await donemliOku();
+    expect(veri.hatalar.some((h) => h.gorunum === "donem")).toBe(true);
+    expect(veri.donemler.length).toBeGreaterThan(0);
+  });
+
+  it("sprint adı okunamazsa dönem başlığı kullanılır", async () => {
+    const veri = await donemliOku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(veri.donemSecenekleri[0].ad).toBe("Sprint 2 · 360");
+  });
+
+  it("ilişkiler dönem kimliğini taşır (seçili döneme göre süzülür)", async () => {
+    const veri = await donemliOku();
+    expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);
   });
 });

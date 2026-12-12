@@ -69,31 +69,63 @@ async function hepsiniOku(
  */
 export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   async oku() {
-    const [sonuclar, iliskiler, seviyeler, turler, metinler, ozFarklari] =
-      await Promise.all([
-        hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
-        hepsiniOku(
-          "pizle_360_iliski_v1",
-          "period_id, period_source, rater_id, ratee_id, rater_type, average_score, competency_scores",
-        ),
-        hepsiniOku(
-          "pizle_360_seviye_v1",
-          "period_id, level_label, level_rank, rater_type",
-        ),
-        hepsiniOku(
-          "pizle_360_tur_v1",
-          "period_id, participant_id, competency_id, rater_type, score, level_label, level_rank",
-        ),
-        hepsiniOku(
-          "pizle_360_metin_v1",
-          "period_id, ratee_id, rater_type, competency_id, question_body, text_answer, peer_hidden",
-        ),
-        hepsiniOku(
-          "pizle_360_oz_farki_v1",
-          "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
-        ),
-      ]);
-    return { sonuclar, iliskiler, seviyeler, turler, metinler, ozFarklari };
+    const [
+      sonuclar,
+      iliskiler,
+      seviyeler,
+      turler,
+      metinler,
+      ozFarklari,
+      donemler,
+    ] = await Promise.all([
+      hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
+      hepsiniOku(
+        "pizle_360_iliski_v1",
+        "period_id, period_source, rater_id, ratee_id, rater_type, average_score, competency_scores",
+      ),
+      hepsiniOku(
+        "pizle_360_seviye_v1",
+        "period_id, level_label, level_rank, rater_type",
+      ),
+      hepsiniOku(
+        "pizle_360_tur_v1",
+        "period_id, participant_id, competency_id, rater_type, score, level_label, level_rank",
+      ),
+      hepsiniOku(
+        "pizle_360_metin_v1",
+        "period_id, ratee_id, rater_type, competency_id, question_body, text_answer, peer_hidden",
+      ),
+      hepsiniOku(
+        "pizle_360_oz_farki_v1",
+        "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
+      ),
+      // E5-T01: dönem listesi için yayım tarihi ve sprint tarihleri.
+      hepsiniOku(
+        "pizle_360_donem_v1",
+        "period_id, sprint_id, published_at, sprint_starts_on, sprint_ends_on",
+      ),
+    ]);
+    return {
+      sonuclar,
+      iliskiler,
+      seviyeler,
+      turler,
+      metinler,
+      ozFarklari,
+      donemler,
+    };
+  },
+
+  async sprintAdlari(kimlikler) {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("sprints")
+      .select("id, name")
+      .in("id", kimlikler.map(Number));
+    if (error) throw new Error(`Sprintler okunamadı: ${error.message}`);
+    return new Map(data.map((s) => [String(s.id), s.name]));
   },
 
   async kisiler(kimlikler) {
