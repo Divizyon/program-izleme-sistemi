@@ -12,6 +12,7 @@ import {
   SPRINT_PARAMETRESI,
   sprintMetni,
 } from "./liste";
+import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "./veri";
 
 /** Ekip satırındaki sütunlar; veri E6-T02 (Katılım, Üretim) ve E6-T03 (Gelişim) ile bağlanır. */
@@ -156,6 +157,11 @@ export async function ProgramIlerlemesiEkrani({
           </>
         )}
       </section>
+
+      {/* E6-T08: ekip tablosunun altında, aynı sprint ve ekip sırasıyla. */}
+      {ilerleme?.programVar && ilerleme.satirlar.length > 0 && (
+        <TalepOzeti ekipler={ilerleme.satirlar} sprint={ilerleme.sprint} />
+      )}
     </main>
   );
 }
