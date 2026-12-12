@@ -98,6 +98,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/etkinlikler",
   },
+  // Üretim görünümü ürün listesi ve olgunluk dağılımı (E4-T04): ürünün ekip
+  // üyelerinin adları görünür, bu yüzden bireysel.
+  uretim_urunleri: {
+    story: "US-6",
+    ad: "Ürün listesi ve olgunluk dağılımı",
+    veri: "bireysel",
+    adres: "/uretim",
+  },
   ekip_haftalik_degisim: {
     story: "US-31",
     ad: "Ekiplerin haftalık değişimi",
