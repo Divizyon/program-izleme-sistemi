@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
 
+import { urunDetayiAdresi } from "./olgunluk-gecmisi";
 import {
   filtrele,
   OLGUNLUK_SEVIYELERI,
@@ -258,6 +260,13 @@ function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
                   ) : (
                     <span className="font-medium text-foreground">{u.ad}</span>
                   )}
+                  <Link
+                    href={urunDetayiAdresi(u.id)}
+                    className="text-body-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  >
+                    Olgunluk geçmişi
+                    <span className="sr-only">: {u.ad}</span>
+                  </Link>
                   {u.gecmisDonem && (
                     <span className="rounded-sm bg-muted px-2 py-0.5 text-body-sm text-foreground">
                       {M.gecmisDonem}
