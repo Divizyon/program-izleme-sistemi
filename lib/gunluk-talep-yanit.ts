@@ -34,7 +34,8 @@ import {
 // okunur. Sonuç T-18.6'nın listesine talep kimliğiyle bağlanır.
 //
 // Okunmayanlar: üstlenen kişi, kapanış zamanı, "çözümle kapandı mı", talep
-// sahibi ve durumu değiştirenin kimliği.
+// sahibi ve durumu değiştirenin kimliği. Geri alınan (cancelled) talep
+// hiçbir sayıya girmez.
 //
 // Program, katılım ekranlarıyla aynı kuralla seçilir (programKapsami); talep,
 // açılış günü (Türkiye günü) programın içindeyse alınır.
@@ -66,17 +67,21 @@ export const TALEP_DURUM_SUTUNLARI =
 export const TALEP_IZIN_KAYNAGI = KATILIM_IZIN_KAYNAGI;
 
 /**
- * Durum kodlarının ekrandaki adı (kart: Açıldı, Üstlendi, Çözüldü,
- * Kapatıldı). "answered" = Çözüldü ve "cancelled" eşlemesi PO'ya soruldu
- * (PR açıklaması); bilinmeyen kod olduğu gibi gösterilir.
+ * Durum kodlarının ekrandaki adı (PO, Sıla Ergezen, 12 Aralık). Bilinmeyen
+ * kod olduğu gibi gösterilir.
  */
 export const DURUM_ADLARI: Readonly<Record<string, string>> = {
   open: "Açıldı",
   claimed: "Üstlendi",
   answered: "Çözüldü",
   closed: "Kapatıldı",
-  cancelled: "İptal edildi",
 };
+
+/**
+ * Geri alınan talebin durumu. Bu talep hiçbir sayıya girmez (PO, 12 Aralık);
+ * listeye alınmaz. Silinen talep görünüme hiç gelmez.
+ */
+export const GERI_ALINAN_DURUM = "cancelled";
 
 export function durumAdi(kod: string): string {
   return DURUM_ADLARI[kod] ?? kod;
@@ -186,8 +191,8 @@ export function programdaMi(
  *
  * - Zorunlu alanı eksik ya da biçimi hatalı satır (ilk yanıtı açılıştan önce
  *   olan dahil) hata raporuna girer, listeye girmez.
- * - Program dışındaki talep hata değildir; yalnızca listeye girmez. Onun
- *   durum satırları da alınmaz.
+ * - Program dışındaki ve geri alınan (cancelled) talep hata değildir;
+ *   yalnızca listeye girmez. Onun durum satırları da alınmaz.
  *
  * Sonuç açılış zamanına göre eskiden yeniye sıralanır.
  */
@@ -215,6 +220,7 @@ export function talepYanitlariniDerle(
     }
     gecerliSatir++;
     const s = sonuc.veri;
+    if (s.status === GERI_ALINAN_DURUM) return;
     if (!programdaMi(s.created_at, kapsam)) return;
     talepler.set(s.request_id, {
       talepId: s.request_id,

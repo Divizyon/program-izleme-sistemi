@@ -26,6 +26,7 @@ const BEKLEYEN = "22222222-2222-4222-8222-222222222222";
 const YENIDEN = "33333333-3333-4333-8333-333333333333";
 const COZULMEMIS = "44444444-4444-4444-8444-444444444444";
 const ESKI = "55555555-5555-4555-8555-555555555555";
+const GERI_ALINAN = "88888888-8888-4888-8888-888888888888";
 
 const TALEPLER = [
   // Yanıtlı ve kapanmış; fazladan gelen alanlar taşınmamalı.
@@ -58,6 +59,13 @@ const TALEPLER = [
     created_at: "2026-12-01T07:00:00Z",
     first_reply_at: "2026-12-02T08:00:00Z",
     status: "claimed",
+  },
+  // Geri alınmış: hiçbir sayıya girmez, listeye alınmaz.
+  {
+    request_id: GERI_ALINAN,
+    created_at: "2026-11-25T10:00:00Z",
+    first_reply_at: "2026-11-25T11:00:00Z",
+    status: "cancelled",
   },
   // Seed dönemi: program dışında.
   {
@@ -134,6 +142,14 @@ const DURUMLAR = [
     to_status: "open",
     changed_at: "2026-11-05T10:00:00Z",
   },
+  // Geri alınan talebin geçmişi alınmaz.
+  {
+    event_id: 30,
+    request_id: GERI_ALINAN,
+    from_status: "open",
+    to_status: "cancelled",
+    changed_at: "2026-11-25T12:00:00Z",
+  },
   // Program dışı talebin geçmişi alınmaz.
   {
     event_id: 20,
@@ -199,6 +215,13 @@ describe("talepYanitlariniOku", () => {
     );
   });
 
+  it("geri alınan (cancelled) talep ve geçmişi hiçbir yere girmez", async () => {
+    const { talepler, hatalar } = await tamam();
+    expect(talepler.some((t) => t.talepId === GERI_ALINAN)).toBe(false);
+    expect(talepler.some((t) => t.durum === "cancelled")).toBe(false);
+    expect(hatalar.some((h) => h.sira === 5)).toBe(false);
+  });
+
   it("ilk yanıtı olan yanıtlandı, olmayan bekliyor; çözülmemiş yanıtlı da yanıtlandı", async () => {
     const { talepler } = await tamam();
     const durum = Object.fromEntries(
@@ -252,19 +275,19 @@ describe("talepYanitlariniOku", () => {
     expect(hatalar).toEqual([
       expect.objectContaining({
         gorunum: TALEP_GORUNUMU,
-        sira: 6,
+        sira: 7,
         alan: "request_id",
         kod: "E01",
       }),
       expect.objectContaining({
         gorunum: TALEP_GORUNUMU,
-        sira: 7,
+        sira: 8,
         alan: "first_reply_at",
         kod: "E02",
       }),
       expect.objectContaining({
         gorunum: TALEP_DURUM_GORUNUMU,
-        sira: 9,
+        sira: 10,
         alan: "to_status",
         kod: "E01",
       }),
@@ -277,15 +300,15 @@ describe("talepYanitlariniOku", () => {
     expect(b.loglar).toHaveLength(1);
     expect(b.loglar[0]).toMatchObject({
       sonuc: "partial",
-      islenen: 5 + 8,
+      islenen: 6 + 9,
       reddedilen: 3,
     });
   });
 
   it("hata yoksa log success, iki okumada iki satır", async () => {
     const b = bagimliliklar({
-      talepleriOku: async () => TALEPLER.slice(0, 5),
-      durumlariOku: async () => DURUMLAR.slice(0, 8),
+      talepleriOku: async () => TALEPLER.slice(0, 6),
+      durumlariOku: async () => DURUMLAR.slice(0, 9),
     });
     await tamam(b);
     await tamam(b);
@@ -294,8 +317,8 @@ describe("talepYanitlariniOku", () => {
 
   it("hiç geçerli satır yoksa log failed", async () => {
     const b = bagimliliklar({
-      talepleriOku: async () => [TALEPLER[5]],
-      durumlariOku: async () => [DURUMLAR[8]],
+      talepleriOku: async () => [TALEPLER[6]],
+      durumlariOku: async () => [DURUMLAR[9]],
     });
     await tamam(b);
     expect(b.loglar[0]).toMatchObject({
