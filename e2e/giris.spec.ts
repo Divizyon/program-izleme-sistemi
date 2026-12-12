@@ -91,6 +91,7 @@ test.describe("dev hesaplarıyla", () => {
     );
 
     for (const [ad, adres] of [
+      ["Program İlerlemesi", "/program/ilerleme"],
       ["Ekip özeti", "/katilim"],
       ["Katılımcılar", "/katilim/katilimcilar"],
       ["Program geneli", "/katilim/toplu"],
