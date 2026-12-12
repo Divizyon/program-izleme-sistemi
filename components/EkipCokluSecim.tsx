@@ -11,6 +11,21 @@ import {
 } from "@/lib/ekip-secimi";
 import { FILTRE_PARAMETRELERI } from "@/lib/ortak-filtre";
 
+import { Ikon } from "./Ikon";
+
+// Seçim hapı: onay kutusu görünmez ama odaklanabilir; işaretliyken hap koyu
+// (ters renk) olur ve solunda tik belirir. Klavye odağı hapın çevresinde.
+const HAP =
+  "group/hap inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 text-body-sm font-medium text-foreground transition-[background-color,color,border-color,translate] duration-200 ease-out select-none hover:-translate-y-px hover:bg-muted has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring motion-reduce:transition-none";
+
+function Tik() {
+  return (
+    <span className="hidden group-has-checked/hap:inline-flex">
+      <Ikon ad="tik" className="size-3.5" />
+    </span>
+  );
+}
+
 /**
  * Ekip çoklu seçimi (T-35.1). Bir GET formunun içinde kullanılır: işaretli her
  * ekip `ekip` adıyla gönderilir, adres ?ekip=A&ekip=B olur ve ortak filtre
@@ -37,34 +52,57 @@ export function EkipCokluSecim({
   const tumu = tumuIsaretliMi(secenekler, isaretli);
 
   return (
-    <fieldset className="flex min-w-64 flex-col gap-2">
-      <legend className="text-label text-muted-foreground">Ekip</legend>
-      <input
-        type="search"
-        value={arama}
-        onChange={(e) => setArama(e.target.value)}
-        placeholder="Ekip ara"
-        aria-label="Ekip ara"
-        aria-controls={`${kimlik}-liste`}
-        className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
-      />
-      <label className="flex items-center gap-2 text-body-md">
+    <fieldset className="relative flex min-w-72 flex-1 flex-col gap-3">
+      <legend className="mb-3 font-heading text-heading-sm text-foreground">
+        Ekip
+      </legend>
+      {/* Seçim özeti başlığın sağında */}
+      <div className="absolute end-0 top-0">
+        <p
+          className="rounded-full bg-muted px-2.5 py-0.5 text-label text-muted-foreground"
+          aria-live="polite"
+        >
+          {tumu || isaretli.length === 0
+            ? "Tüm ekipler"
+            : `${isaretli.length} ekip seçili`}
+        </p>
+      </div>
+      <label className="relative block">
+        <span className="pointer-events-none absolute inset-y-0 start-3.5 flex items-center text-muted-foreground">
+          <Ikon ad="arama" />
+        </span>
         <input
-          type="checkbox"
-          checked={tumu}
-          disabled={secenekler.length === 0}
-          onChange={() => setIsaretli(tumunuSecDegistir(secenekler, isaretli))}
-          className="accent-primary"
+          type="search"
+          value={arama}
+          onChange={(e) => setArama(e.target.value)}
+          placeholder="Ekip ara"
+          aria-label="Ekip ara"
+          aria-controls={`${kimlik}-liste`}
+          className="h-10 w-full rounded-full border border-border bg-muted ps-10 pe-4 text-body-md text-foreground transition-colors duration-200 placeholder:text-muted-foreground hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card"
         />
-        Tümünü Seç
       </label>
       <ul
         id={`${kimlik}-liste`}
-        className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-sm border border-border p-2"
+        className="flex max-h-40 flex-wrap content-start gap-2 overflow-y-auto"
       >
+        <li>
+          <label className={HAP}>
+            <input
+              type="checkbox"
+              checked={tumu}
+              disabled={secenekler.length === 0}
+              onChange={() =>
+                setIsaretli(tumunuSecDegistir(secenekler, isaretli))
+              }
+              className="sr-only"
+            />
+            <Tik />
+            Tümünü Seç
+          </label>
+        </li>
         {secenekler.map((ekip) => (
           <li key={ekip} hidden={!gorunen.has(ekip)}>
-            <label className="flex items-center gap-2 text-body-md">
+            <label className={HAP}>
               <input
                 type="checkbox"
                 name={FILTRE_PARAMETRELERI.ekip}
@@ -73,25 +111,21 @@ export function EkipCokluSecim({
                 onChange={() =>
                   setIsaretli(ekibiDegistir(secenekler, isaretli, ekip))
                 }
-                className="accent-primary"
+                className="sr-only"
               />
+              <Tik />
               {ekip}
             </label>
           </li>
         ))}
         {gorunen.size === 0 && (
-          <li className="text-body-sm text-muted-foreground">
+          <li className="flex h-8 items-center text-body-sm text-muted-foreground">
             {secenekler.length === 0
               ? "Seçilebilecek ekip yok."
               : "Bu adla ekip yok."}
           </li>
         )}
       </ul>
-      <p className="text-body-sm text-muted-foreground" aria-live="polite">
-        {tumu || isaretli.length === 0
-          ? "Tüm ekipler"
-          : `${isaretli.length} ekip seçili`}
-      </p>
     </fieldset>
   );
 }

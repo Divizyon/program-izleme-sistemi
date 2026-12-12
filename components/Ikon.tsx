@@ -32,6 +32,20 @@ const CIZGILER = {
       <circle cx="9" cy="17" r="2" />
     </>
   ),
+  arama: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
+  takvim: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="3" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  ),
+  kapat: <path d="M18 6 6 18M6 6l12 12" />,
+  ok: <path d="M5 12h14m-6-6 6 6-6 6" />,
   yukari: <path d="m7 14 5-5 5 5" />,
   asagi: <path d="m7 10 5 5 5-5" />,
   ekip: (

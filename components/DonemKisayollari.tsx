@@ -1,13 +1,17 @@
 import { donemKisayollari, type KisayolGirdisi } from "@/lib/donem-kisayollari";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
-const TEMEL = "rounded-sm border px-3 py-1 text-body-sm";
+const TEMEL =
+  "inline-flex h-8 items-center rounded-full px-3.5 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none";
 
 /**
  * Hazır dönem kısayolları (T-37.1). Her kısayol tarih filtresini değiştiren
  * bir bağlantıdır: tıklanınca adres değişir ve veri sunucuda hemen yeniden
  * okunur, 'Uygula' gerekmez. Ekip, devam filtresi ve sıralama korunur.
  * Seçilemeyen kısayol (aktif sprint yok, aralık program dışında) pasif görünür.
+ *
+ * Görünüm: muted zeminli tek bir hap içinde bölümlü seçim (segmented);
+ * seçili kısayol beyaz, gölgeli bir "tuş" olarak öne çıkar.
  */
 export function DonemKisayollari({
   filtre,
@@ -17,13 +21,16 @@ export function DonemKisayollari({
   girdi: KisayolGirdisi;
 }) {
   return (
-    <nav aria-label="Dönem kısayolları" className="flex flex-wrap gap-2">
+    <nav
+      aria-label="Dönem kısayolları"
+      className="inline-flex flex-wrap gap-1 rounded-full bg-muted p-1"
+    >
       {donemKisayollari(filtre, girdi).map((k) =>
         k.sorgu === null ? (
           <span
             key={k.kod}
             aria-disabled="true"
-            className={`${TEMEL} border-border text-muted-foreground opacity-50`}
+            className={`${TEMEL} cursor-not-allowed text-muted-foreground opacity-50`}
           >
             {k.ad}
           </span>
@@ -34,8 +41,8 @@ export function DonemKisayollari({
             aria-current={k.secili ? "true" : undefined}
             className={
               k.secili
-                ? `${TEMEL} border-primary bg-nav-active font-semibold text-foreground`
-                : `${TEMEL} border-border bg-card text-foreground hover:bg-muted`
+                ? `${TEMEL} bg-card font-semibold text-foreground shadow-card`
+                : `${TEMEL} text-muted-foreground hover:bg-card/60 hover:text-foreground`
             }
           >
             {k.ad}

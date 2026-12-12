@@ -1,5 +1,6 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import type { DegisimYonu } from "@/lib/degisim";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
@@ -75,10 +76,10 @@ export function OzetTablosu({
             <tr
               key={s.ekipId}
               style={{ animationDelay: `${120 + i * 45}ms` }}
-              className="group/satir transition-colors duration-150 motion-safe:animate-belir [&>td]:border-b [&>td]:border-border"
+              className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border`}
             >
-              <td className="px-4 py-3">
-                <span className="flex items-center gap-3">
+              <td className={`px-4 py-3 ${ILK_HUCRE}`}>
+                <span className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}>
                   <span
                     aria-hidden="true"
                     className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"

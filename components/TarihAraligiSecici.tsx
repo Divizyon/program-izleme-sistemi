@@ -7,8 +7,10 @@ import { FILTRE_PARAMETRELERI, type TarihFiltresi } from "@/lib/ortak-filtre";
 import { formatGun } from "@/lib/tarih";
 import { seciciSinirlari, type ProgramSiniri } from "@/lib/tarih-araligi";
 
+import { Ikon } from "./Ikon";
+
 const ALAN =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground tabular-nums focus-visible:border-ring";
+  "h-10 rounded-full border border-border bg-muted px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card";
 
 /**
  * Tarih aralığı seçici (T-36.1). Bir GET formunun içinde kullanılır:
@@ -35,10 +37,12 @@ export function TarihAraligiSecici({
   const s = seciciSinirlari(sinir, baslangic, bitis);
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="text-label text-muted-foreground">Tarih</legend>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-3 font-heading text-heading-sm text-foreground">
+        Tarih
+      </legend>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Başlangıç
           <input
             type="date"
@@ -51,7 +55,13 @@ export function TarihAraligiSecici({
             className={ALAN}
           />
         </label>
-        <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="flex h-10 items-center text-muted-foreground"
+        >
+          <Ikon ad="ok" />
+        </span>
+        <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Bitiş
           <input
             type="date"
@@ -65,12 +75,20 @@ export function TarihAraligiSecici({
           />
         </label>
       </div>
-      <p className="text-body-sm text-muted-foreground tabular-nums">
-        {baslangic && bitis
-          ? `Seçili: ${formatGun(baslangic)} – ${formatGun(bitis)}`
-          : "Seçili: Tüm Program"}
-        {sinir &&
-          ` · Program: ${formatGun(sinir.ilk)} – ${formatGun(sinir.son)}`}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground tabular-nums">
+        <span className="inline-flex items-center gap-1.5">
+          <Ikon ad="takvim" className="size-3.5" />
+          <span className="text-foreground">
+            {baslangic && bitis
+              ? `Seçili: ${formatGun(baslangic)} – ${formatGun(bitis)}`
+              : "Seçili: Tüm Program"}
+          </span>
+        </span>
+        {sinir && (
+          <span>
+            · Program: {formatGun(sinir.ilk)} – {formatGun(sinir.son)}
+          </span>
+        )}
       </p>
     </fieldset>
   );

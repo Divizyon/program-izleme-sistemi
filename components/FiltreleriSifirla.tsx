@@ -1,6 +1,8 @@
 import { sifirlaGorunurMu, sifirlamaSorgusu } from "@/lib/filtreleri-sifirla";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
+import { Ikon } from "./Ikon";
+
 /**
  * 'Filtreleri Sıfırla' · T-38.1 (AC-38.1, AC-38.2). Filtre çubuğunda yalnızca
  * bir filtre varsayılandan farklıysa görünür. Tıklanınca ekip, tarih ve devam
@@ -20,8 +22,11 @@ export function FiltreleriSifirla({
   return (
     <a
       href={sorgu === "" ? "?" : `?${sorgu}`}
-      className="inline-flex h-8 items-center justify-center rounded-sm bg-muted text-body-md text-foreground hover:bg-muted-hover px-3 font-medium"
+      className="group/sifirla inline-flex h-10 items-center justify-center gap-2 rounded-full ps-3.5 pe-4 text-body-md font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground motion-reduce:transition-none"
     >
+      <span className="transition-transform duration-300 ease-out group-hover/sifirla:rotate-90 motion-reduce:transition-none">
+        <Ikon ad="kapat" />
+      </span>
       Filtreleri Sıfırla
     </a>
   );

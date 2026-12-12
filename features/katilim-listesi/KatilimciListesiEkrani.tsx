@@ -1,10 +1,13 @@
 import Link from "next/link";
 
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { DonemKisayollari } from "@/components/DonemKisayollari";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
 import { BOS_SONUC_MESAJLARI, sifirlaGosterilsinMi } from "@/lib/bos-sonuc";
+import { donemKisayollari } from "@/lib/donem-kisayollari";
 import {
   filtreyiDegistir,
   ORTAK_FILTRE_VARSAYILAN,
@@ -12,10 +15,12 @@ import {
   type AdresParametreleri,
 } from "@/lib/ortak-filtre";
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+import { Ikon } from "@/components/Ikon";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
 import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
@@ -61,11 +66,27 @@ const UYARI_GORUNUMU: Record<
   },
 };
 
+// Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (muted bant, büyük ve
+// koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
+// yerine geçer.
+const BASLIK =
+  "border-b-0 px-4 py-3 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+
+/** Ad ve soyadın baş harfleri (ör. "Ayşe Yılmaz" → "AY"). */
+function basHarfler(ad: string): string {
+  return ad
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toLocaleUpperCase("tr"))
+    .join("");
+}
+
 function UyariRozeti({ etiket }: { etiket: KritikEtiketi }) {
   const g = UYARI_GORUNUMU[etiket];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
     >
       <span aria-hidden="true" className={g.ikonRengi}>
         {g.ikon}
@@ -126,57 +147,76 @@ export async function KatilimciListesiEkrani({
     ),
   ];
   const kayitEksikVar = satirlar.some((s) => s.kayitEksikEtkinlik > 0);
+  // Kutudaki etkin filtreler: ekip seçimi ve kısayola uymayan özel tarih.
+  const ozelTarih =
+    filtre.tarih.tur === "aralik" &&
+    !donemKisayollari(filtre, kisayol).some((k) => k.secili);
+  const etkinFiltre = (filtre.ekipler.length > 0 ? 1 : 0) + (ozelTarih ? 1 : 0);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">
-          Katılımcı devam listesi
-        </h1>
-        <p className="text-body-md text-muted-foreground">
-          Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve
-          devamsız olduğu etkinlikler ile devam oranı. Her katılımcı için
-          programa başladığı tarihten sonraki etkinlikler sayılır. Haftalık
-          değişim, son biten haftanın oranının bir önceki haftaya göre farkıdır
-          (puan).
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Katılımcı devam listesi"
+          aciklama={[
+            "Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve devamsız olduğu etkinlikler ile devam oranı.",
+            "Her katılımcı için programa başladığı tarihten sonraki etkinlikler sayılır.",
+            "Haftalık değişim, son biten haftanın oranının bir önceki haftaya göre farkıdır (puan).",
+          ]}
+        />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <DonemKisayollari filtre={filtre} girdi={kisayol} />
-          <KritikFiltresiDugmesi filtre={filtre} />
-        </div>
-        <form method="get" className="flex flex-wrap items-end gap-3">
-          <EkipCokluSecim
-            key={filtre.ekipler.join("|")}
-            secenekler={secenekler}
-            secili={filtre.ekipler}
-          />
-          <TarihAraligiSecici
-            key={ortakFiltreSorgusu(
-              filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, {
-                tarih: filtre.tarih,
-              }),
-            )}
-            tarih={filtre.tarih}
-            sinir={sinir}
-          />
-          {digerFiltreler.map(([ad, deger], i) => (
-            <input key={`${ad}-${i}`} type="hidden" name={ad} value={deger} />
-          ))}
-          <button
-            type="submit"
-            className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
-          >
-            Göster
-          </button>
-          <FiltreleriSifirla
-            filtre={filtre}
-            gorunur={sifirlaGosterilsinMi(filtre, bosSonuc)}
-          />
-        </form>
+      {/* Filtreler: dönem kısayolları ve kritik filtresi her zaman görünür;
+          ekip ve tarih seçimi "Filtrele" ile açılan kutuda. */}
+      <section
+        aria-label="Filtreler"
+        className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      >
+        <AcilirFiltre
+          sol={<DonemKisayollari filtre={filtre} girdi={kisayol} />}
+          sag={<KritikFiltresiDugmesi filtre={filtre} />}
+          etkinSayisi={etkinFiltre}
+        >
+          <form method="get" className="flex flex-col gap-5">
+            <div className="flex flex-wrap gap-x-8 gap-y-5">
+              <EkipCokluSecim
+                key={filtre.ekipler.join("|")}
+                secenekler={secenekler}
+                secili={filtre.ekipler}
+              />
+              <TarihAraligiSecici
+                key={ortakFiltreSorgusu(
+                  filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, {
+                    tarih: filtre.tarih,
+                  }),
+                )}
+                tarih={filtre.tarih}
+                sinir={sinir}
+              />
+            </div>
+            {digerFiltreler.map(([ad, deger], i) => (
+              <input key={`${ad}-${i}`} type="hidden" name={ad} value={deger} />
+            ))}
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <FiltreleriSifirla
+                filtre={filtre}
+                gorunur={sifirlaGosterilsinMi(filtre, bosSonuc)}
+              />
+              <button
+                type="submit"
+                className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
+              >
+                Göster
+                <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
+                  <Ikon ad="ok" />
+                </span>
+              </button>
+            </div>
+          </form>
+        </AcilirFiltre>
+      </section>
 
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {veriDurumu === "gorunum_yok" && (
           <p className="text-body-sm text-muted-foreground">
             Dijital Günlük katılım görünümü henüz yok; oranlar &quot;—&quot;
@@ -206,105 +246,118 @@ export async function KatilimciListesiEkrani({
               {kritikBosMetni}
             </p>
           ) : (
-            <table className="w-full text-left text-body-md">
-              <thead className="text-label text-muted-foreground">
-                <tr className="border-b border-border">
-                  <th scope="col" className="px-3 py-2">
-                    Ad Soyad
-                  </th>
-                  <th scope="col" className="px-3 py-2">
-                    Rol
-                  </th>
-                  <th scope="col" className="px-3 py-2">
-                    Ekip
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Katıldığı Etkinlik
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Devamsız Olduğu Etkinlik
-                  </th>
-                  <SiralamaBasligi filtre={filtre} alan={DEVAM_SIRALAMA_ALANI}>
-                    Devam Oranı (%)
-                  </SiralamaBasligi>
-                  <th scope="col" className="px-3 py-2">
-                    Durum
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Haftalık Değişim
-                  </th>
-                  <th scope="col" className="px-3 py-2">
-                    Uyarı
-                  </th>
-                  <th scope="col" className="px-3 py-2">
-                    Mentor
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {satirlar.map((s) => (
-                  <tr
-                    key={s.id}
-                    className="border-b border-border hover:bg-muted"
-                  >
-                    <td className="px-3 py-2">
-                      {/* Etkinlik bazlı katılım detayı (T-22.1). */}
-                      <Link
-                        href={`/katilim/katilimcilar/${s.id}`}
-                        className="font-medium text-foreground underline-offset-2 hover:underline"
-                      >
-                        {s.ad}
-                      </Link>
-                    </td>
-                    <td className="px-3 py-2">{s.rol}</td>
-                    <td className="px-3 py-2">{s.ekip ?? "—"}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {s.katildigiEtkinlik}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {s.devamsizEtkinlik}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {s.oranMetni}
-                    </td>
-                    <td className="px-3 py-2">
-                      {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
-                      <DurumEtiketiRozeti durum={s.durum} />
-                    </td>
-                    <td
-                      className={
-                        s.degisim === null
-                          ? "px-3 py-2 text-right text-muted-foreground"
-                          : s.degisim.yon === "artis"
-                            ? "px-3 py-2 text-right"
-                            : s.degisim.yon === "dusus"
-                              ? "px-3 py-2 text-right"
-                              : "px-3 py-2 text-right"
-                      }
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+                <thead>
+                  <tr className="bg-muted">
+                    <th scope="col" className={`${BASLIK}`}>
+                      Ad Soyad
+                    </th>
+                    <th scope="col" className={`${BASLIK}`}>
+                      Rol
+                    </th>
+                    <th scope="col" className={`${BASLIK}`}>
+                      Ekip
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Katıldığı Etkinlik
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Devamsız Olduğu Etkinlik
+                    </th>
+                    <SiralamaBasligi
+                      filtre={filtre}
+                      alan={DEVAM_SIRALAMA_ALANI}
+                      className={`${BASLIK} text-right`}
                     >
-                      {s.degisimIkonu && (
-                        <span aria-hidden="true" className="mr-1">
-                          {s.degisimIkonu}
-                        </span>
-                      )}
-                      <span className="tabular-nums">{s.degisimMetni}</span>
-                    </td>
-                    <td className="px-3 py-2">
-                      {s.etiketler.length === 0 ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        <span className="flex flex-wrap gap-1">
-                          {s.etiketler.map((e) => (
-                            <UyariRozeti key={e} etiket={e} />
-                          ))}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2">{mentorMetni(s)}</td>
+                      Devam Oranı (%)
+                    </SiralamaBasligi>
+                    <th scope="col" className={`${BASLIK}`}>
+                      Durum
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Haftalık Değişim
+                    </th>
+                    <th scope="col" className={`${BASLIK}`}>
+                      Uyarı
+                    </th>
+                    <th scope="col" className={`${BASLIK}`}>
+                      Mentor
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {satirlar.map((s, i) => (
+                    <tr
+                      key={s.id}
+                      style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
+                      className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-4 [&>td]:py-3`}
+                    >
+                      <td className={ILK_HUCRE}>
+                        {/* Etkinlik bazlı katılım detayı (T-22.1). */}
+                        <Link
+                          href={`/katilim/katilimcilar/${s.id}`}
+                          className={`group/ad flex items-center gap-3 rounded-lg font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                          >
+                            {basHarfler(s.ad)}
+                          </span>
+                          <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-primary group-hover/ad:decoration-2">
+                            {s.ad}
+                          </span>
+                        </Link>
+                      </td>
+                      <td className="text-muted-foreground">{s.rol}</td>
+                      <td>{s.ekip ?? "—"}</td>
+                      <td className="text-right tabular-nums">
+                        {s.katildigiEtkinlik}
+                      </td>
+                      <td className="text-right tabular-nums">
+                        {s.devamsizEtkinlik}
+                      </td>
+                      <td className="text-right font-medium tabular-nums">
+                        {s.oranMetni}
+                      </td>
+                      <td>
+                        {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
+                        <DurumEtiketiRozeti durum={s.durum} />
+                      </td>
+                      <td
+                        className={
+                          s.degisim === null
+                            ? "text-right text-muted-foreground"
+                            : "text-right"
+                        }
+                      >
+                        {s.degisimIkonu && (
+                          <span aria-hidden="true" className="me-1">
+                            {s.degisimIkonu}
+                          </span>
+                        )}
+                        <span className="tabular-nums">{s.degisimMetni}</span>
+                      </td>
+                      <td>
+                        {s.etiketler.length === 0 ? (
+                          <span className="text-muted-foreground">—</span>
+                        ) : (
+                          <span className="flex flex-wrap gap-1">
+                            {s.etiketler.map((e) => (
+                              <UyariRozeti key={e} etiket={e} />
+                            ))}
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-muted-foreground">
+                        {mentorMetni(s)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </OrtakYenileme>
 
