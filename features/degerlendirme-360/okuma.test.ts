@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ErisimKaydi } from "@/lib/erisim-kaydi";
 
 import {
+  ADI_GIRILMEMIS,
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
@@ -25,12 +26,14 @@ const BUSE = "a0000000-0000-4000-8000-000000000002";
 const CEM = "a0000000-0000-4000-8000-000000000003";
 const PASIF = "a0000000-0000-4000-8000-000000000004";
 const YABANCI = "a0000000-0000-4000-8000-000000000005";
+const ADSIZ = "a0000000-0000-4000-8000-000000000006";
 
 const KISILER = new Map<string, Kisi>([
   [ALI, { ad: "Ali Kaya", aktif: true }],
   [BUSE, { ad: "Buse Öztürk", aktif: true }],
   [CEM, { ad: "Cem Şahin", aktif: true }],
   [PASIF, { ad: "Pasif Kişi", aktif: false }],
+  [ADSIZ, { ad: "", aktif: true }],
 ]);
 
 const SEVIYELER = [D1, D2, D3, D4].flatMap((period_id) => [
@@ -237,16 +240,22 @@ describe("yetki", () => {
     const { veri } = await veriOku();
     expect(veri.iliskiler).toEqual([
       {
+        donemId: expect.any(String),
         donem: "Sprint 2 · 360",
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Ali Kaya",
         tur: "Kendisi",
+        ortalama: null,
+        yetkinlikPuanlari: [],
       },
       {
+        donemId: expect.any(String),
         donem: "Sprint 2 · 360",
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Buse Öztürk",
         tur: "Ekip arkadaşı",
+        ortalama: null,
+        yetkinlikPuanlari: [],
       },
     ]);
   });
@@ -287,6 +296,7 @@ describe("dönemler ve seviyeler", () => {
         seviye: "Yeterli",
         sira: 2,
         puan: null,
+        ekipPuani: null,
       },
     ]);
     expect(sistem?.kisiSeviyeleri.map((s) => [s.katilimci, s.seviye])).toEqual([
@@ -393,6 +403,7 @@ describe("kişi puanları", () => {
           overall_score: null,
         },
         akranEsigiAltinda: true,
+        envanterFarki: null,
       },
       {
         ekip: "Kuzey",
@@ -409,6 +420,7 @@ describe("kişi puanları", () => {
           overall_score: 3.9667,
         },
         akranEsigiAltinda: false,
+        envanterFarki: null,
       },
     ]);
   });
@@ -723,5 +735,350 @@ describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
       expect(["participant", "team", "sprint"]).toContain(k.alan);
       expect(["no_match", "multiple_candidates"]).toContain(k.neden);
     }
+  });
+});
+
+describe("dv#203 görünümleri (T-3.3)", () => {
+  const Y1 = "c0000000-0000-4000-8000-000000000001";
+  const YENI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      ...HAM.sonuclar,
+      sonuc({
+        participant_id: ALI,
+        competency_id: Y1,
+        competency_type: "yetkinlik",
+        sprint_id: 4,
+        rater_role: "combined",
+        competency_definition_key: "k1",
+      }),
+      sonuc({ competency_id: Y1, team_competency_score: 3.75 }),
+    ],
+    iliskiler: [
+      {
+        ...ILISKILER[0],
+        average_score: 3.4,
+        competency_scores: [{ competency_id: Y1, score: 3.4, answer_count: 2 }],
+      },
+      ...ILISKILER.slice(1),
+    ],
+    turler: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: Y1,
+        rater_type: "teammate",
+        score: 3.4,
+        level_label: null,
+        level_rank: null,
+      },
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: Y1,
+        rater_type: "self",
+        score: 4,
+        level_label: null,
+        level_rank: null,
+      },
+      {
+        period_id: D1,
+        participant_id: YABANCI,
+        competency_id: Y1,
+        rater_type: "self",
+        score: 2,
+        level_label: null,
+        level_rank: null,
+      },
+    ],
+    metinler: [
+      {
+        period_id: D1,
+        ratee_id: ALI,
+        rater_type: "teammate",
+        competency_id: Y1,
+        question_body: "Soru",
+        text_answer: "Akran metni",
+        peer_hidden: true,
+      },
+      {
+        period_id: D1,
+        ratee_id: ALI,
+        rater_type: "mentor",
+        competency_id: Y1,
+        question_body: "Soru",
+        text_answer: "Mentor metni",
+        peer_hidden: false,
+      },
+    ],
+    ozFarklari: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: Y1,
+        self_score: 4,
+        peer_score: null,
+        mentor_score: 3,
+        comparison_score: null,
+        self_gap: null,
+        self_gap_label: "hidden_strength",
+        peer_rater_count: 1,
+        peer_hidden: true,
+      },
+    ],
+  };
+  const donem = async (ek: Parameters<typeof bagimliliklar>[0] = {}) => {
+    const r = await veriOku({ ham: YENI, ...ek });
+    return { ...r, d1: r.veri.donemler.find((d) => d.donemId === D1)! };
+  };
+
+  it("eşik altındaki Ali: öz ve mentor görünür, akran, metin ve etiket boş; satır düşmez", async () => {
+    const { d1 } = await donem();
+    expect(d1.rolSeviyeleri.map((s) => [s.katilimci, s.rol, s.puan])).toEqual([
+      ["Ali Kaya", "Ekip arkadaşı", null],
+      ["Ali Kaya", "Kendisi", 4],
+    ]);
+    expect(d1.metinler.map((s) => [s.rol, s.metin])).toEqual([
+      ["Ekip arkadaşı", null],
+      ["Mentor", "Mentor metni"],
+    ]);
+    expect(d1.ozFarklari).toEqual([
+      expect.objectContaining({ oz: 4, mentor: 3, etiket: null, gizli: true }),
+    ]);
+  });
+
+  it("kim kime: ortalama ve yetkinlik puanları, eşik yok", async () => {
+    const { veri } = await donem();
+    expect(
+      veri.iliskiler?.find((i) => i.tur === "Ekip arkadaşı"),
+    ).toMatchObject({
+      ortalama: 3.4,
+      yetkinlikPuanlari: [{ yetkinlik: "İletişim", puan: 3.4, yanitSayisi: 2 }],
+    });
+  });
+
+  it("ekip seviyesinde yetkinlik ortalaması 360'tan geldiği gibi", async () => {
+    const { d1 } = await donem();
+    expect(d1.ekipSeviyeleri.map((s) => s.ekipPuani)).toContain(3.75);
+  });
+
+  it("rol ve tanım geldiğinde adaptör karşılaştırma girdisi üretir", async () => {
+    const { veri } = await donem({
+      ham: { ...YENI, sonuclar: YENI.sonuclar.slice(-2) },
+    });
+    expect(veri.seviyeKarsilastirmasi).toMatchObject({ durum: "tamam" });
+  });
+
+  it("ortak listede olmayan kişinin rol satırı gösterilmez, eşleşmeyene yazılır", async () => {
+    const { d1, eslesmeyenler } = await donem();
+    expect(d1.rolSeviyeleri.some((s) => s.puan === 2)).toBe(false);
+    expect(eslesmeyenler.map((e) => e.kaynakKayitKimligi)).toContain(
+      `${D1}:${YABANCI}`,
+    );
+  });
+
+  it("kişi düzeyi izni yoksa rol seviyeleri, metinler ve farklar boş", async () => {
+    const { d1 } = await donem({
+      izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
+    });
+    expect([d1.rolSeviyeleri, d1.metinler, d1.ozFarklari]).toEqual([
+      [],
+      [],
+      [],
+    ]);
+  });
+
+  it("yeni görünümlerdeki hatalı satır raporlanır, diğerleri gösterilir", async () => {
+    const { veri } = await donem({
+      ham: { ...YENI, turler: [...YENI.turler!, { period_id: D1 }] },
+    });
+    expect(veri.hatalar.some((h) => h.gorunum === "tur")).toBe(true);
+  });
+
+  it("adı boş kişi boş hücre değil, açık metinle görünür", async () => {
+    const { d1 } = await donem({
+      ham: {
+        ...YENI,
+        turler: [{ ...(YENI.turler![1] as object), participant_id: ADSIZ }],
+      },
+    });
+    expect(d1.rolSeviyeleri.map((s) => s.katilimci)).toEqual([ADI_GIRILMEMIS]);
+  });
+});
+
+describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
+  const DONEM_SATIRLARI = [
+    {
+      period_id: D1,
+      sprint_id: 2,
+      published_at: "2026-12-05T12:00:00Z",
+      sprint_starts_on: "2026-11-24",
+      sprint_ends_on: "2026-12-07",
+    },
+    // Biçimi hatalı satır: hata raporuna girer, okuma sürer.
+    { period_id: "bozuk", sprint_id: 2 },
+  ];
+
+  async function donemliOku(sprintAdlari?: OkumaGirdisi["sprintAdlari"]) {
+    const b = bagimliliklar({
+      ham: {
+        ...HAM,
+        sonuclar: SONUCLAR.map((s) =>
+          s.period_id === D1 ? { ...s, sprint_id: 2 } : s,
+        ),
+        donemler: DONEM_SATIRLARI,
+      },
+    });
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      sprintAdlari,
+      oturum: DIREKTOR,
+    });
+    if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+    return sonuc.veri;
+  }
+
+  it("dönemlere yayım tarihi, sprint tarihleri ve sprint adı eklenir", async () => {
+    const veri = await donemliOku(async () => new Map([["2", "Sprint 2"]]));
+    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
+    expect(d1).toMatchObject({
+      sprintId: "2",
+      sprintAdi: "Sprint 2",
+      sprintBaslangic: "2026-11-24",
+      sprintBitis: "2026-12-07",
+      yayimTarihi: "2026-12-05T12:00:00Z",
+    });
+    expect(veri.donemSecenekleri[0]).toMatchObject({
+      ad: "Sprint 2",
+      donemIdleri: [D1],
+    });
+    expect(veri.sonYayimlanan).toEqual({
+      ad: "Sprint 2",
+      tarih: "2026-12-05T12:00:00Z",
+    });
+  });
+
+  it("yalnızca yayımlanmış dönemler seçenek olur (K1)", async () => {
+    const veri = await donemliOku();
+    const idler = veri.donemSecenekleri.flatMap((s) => s.donemIdleri);
+    expect(idler).not.toContain(D4);
+  });
+
+  it("biçimi hatalı dönem satırı hata raporuna girer, sonuçlar yine gelir", async () => {
+    const veri = await donemliOku();
+    expect(veri.hatalar.some((h) => h.gorunum === "donem")).toBe(true);
+    expect(veri.donemler.length).toBeGreaterThan(0);
+  });
+
+  it("sprint adı okunamazsa dönem başlığı kullanılır", async () => {
+    const veri = await donemliOku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(veri.donemSecenekleri[0].ad).toBe("Sprint 2 · 360");
+  });
+
+  it("ilişkiler dönem kimliğini taşır (seçili döneme göre süzülür)", async () => {
+    const veri = await donemliOku();
+    expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);
+  });
+});
+
+describe("envanter ilerlemesi (E5-T05)", () => {
+  const HAM_ENVANTER = {
+    satirlar: [
+      {
+        participant_id: ALI,
+        competency_id: "c1",
+        iteration_id: 7,
+        baseline_score: 2,
+        end_score: 3,
+        inventory_gap: 1,
+        baseline_result_status: "published",
+        end_result_status: "published",
+      },
+      // Pasif kişi gösterilmez.
+      {
+        participant_id: PASIF,
+        competency_id: "c1",
+        iteration_id: 7,
+        baseline_score: 2,
+        end_score: 4,
+        inventory_gap: 2,
+        baseline_result_status: "published",
+        end_result_status: "published",
+      },
+      // Hatalı satır (kimlik yok) atlanır.
+      { participant_id: null, competency_id: "c1", iteration_id: 7 },
+    ],
+    iterasyonlar: [{ id: 7, ad: "Proje 1", baslangic: "2026-11-01" }],
+    sprintIterasyonlari: [{ sprintId: "5", iterasyonId: 7 }],
+  };
+  const HAM_SPRINTLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({
+        participant_id: ALI,
+        sprint_id: 5,
+        competency_id: "c1",
+        team_name: "Kuzey",
+      }),
+    ],
+  };
+
+  async function envanterOku(
+    envanter: () => Promise<typeof HAM_ENVANTER>,
+    izinler: Izinler = TUM_IZINLER,
+  ) {
+    const b = bagimliliklar({ ham: HAM_SPRINTLI, izinler });
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      envanter,
+      oturum: DIREKTOR,
+    });
+    if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+    return sonuc.veri.envanter;
+  }
+
+  it("katılımcı adı, iterasyondaki ekibi ve yetkinlik adıyla gelir", async () => {
+    const envanter = await envanterOku(async () => HAM_ENVANTER);
+    expect(envanter).not.toBe("hata");
+    if (envanter === null || envanter === "hata") return;
+    expect(envanter.iterasyonlar[0].katilimcilar).toEqual([
+      {
+        kisiId: ALI,
+        ad: "Ali Kaya",
+        ekip: "Kuzey",
+        yetkinlik: "İletişim",
+        baslangic: 2,
+        bitis: 3,
+        fark: 1,
+        beklenen: null,
+      },
+    ]);
+    expect(envanter.iterasyonlar[0].program[0]).toMatchObject({
+      ortalama: 1,
+      katilimciSayisi: 1,
+      yon: "artis",
+    });
+  });
+
+  it("okunamazsa yalnız envanter bölümü hata; ekran açılır", async () => {
+    const envanter = await envanterOku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(envanter).toBe("hata");
+  });
+
+  it("kişi düzeyi izni yoksa envanter okunmaz", async () => {
+    let okundu = false;
+    const envanter = await envanterOku(
+      async () => {
+        okundu = true;
+        return HAM_ENVANTER;
+      },
+      { ...TUM_IZINLER, kisiOkur: false },
+    );
+    expect(envanter).toBeNull();
+    expect(okundu).toBe(false);
   });
 });

@@ -67,7 +67,7 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
       gunluk()
         .from(KATILIM_GORUNUMU)
         .select(
-          "event_id, event_title, event_kind, event_date, event_starts_at, event_ends_at, user_id, status, source, checked_in_at",
+          "event_id, event_title, event_kind, event_date, event_starts_at, event_ends_at, user_id, squad_id, status, source, checked_in_at",
         )
         .order("event_starts_at", { ascending: true })
         .order("event_id", { ascending: true })

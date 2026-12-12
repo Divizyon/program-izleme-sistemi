@@ -18,6 +18,34 @@ import {
 
 import { akranEsigiAltinda, akranlariSay, esigiUygula } from "./akran-esigi";
 import {
+  donemSecenekleri,
+  sonYayimlanan,
+  type DonemSecenegi,
+  type SonYayimlanan,
+} from "./donem-secimi";
+import {
+  metinler as metinSatirlari,
+  metinSemasi,
+  ozFarkiSemasi,
+  ozFarklari as ozFarkiSatirlari,
+  rolSeviyeleri as rolSeviyeSatirlari,
+  turSemasi,
+  yetkinlikPuanlari,
+  yetkinlikPuanlariSemasi,
+  type Adlar,
+  type MetinSatiri,
+  type OzFarkiSatiri,
+  type RolSeviyeSatiri,
+  type YetkinlikPuani,
+} from "./ek-gorunumler";
+import {
+  envanterFarkiSemasi,
+  type EnvanterFarkiSatiri,
+  type EnvanterVerisi,
+  envanterVerisiniKur,
+  type HamEnvanter,
+} from "./envanter-ilerlemesi";
+import {
   seviyeSonuclarinaCevir,
   sonucSatirindan,
   type AdaptorSatiri,
@@ -78,6 +106,9 @@ export type PuanAlani = keyof typeof PUANLAR;
 
 export const PUAN_ALANLARI = Object.keys(PUANLAR) as PuanAlani[];
 
+/** Ortak listede adı ve soyadı boş kişinin gösterimi. */
+export const ADI_GIRILMEMIS = "Adı girilmemiş kişi";
+
 /**
  * Görünen dönem: yalnızca yayımlanmış (K1, PO). Görünüm onaylanmış ama
  * yayımlanmamış dönemi de verir; burada süzülür.
@@ -129,6 +160,12 @@ const sonucSemasi = z.object({
   competency_score: puan(),
   overall_score: puan(),
   technical_area: secimli(z.string()),
+  // dv#203 (Rev. 18): değerlendirici rolü ('combined'), yetkinlik tanımının
+  // parmak izi, envanter farkı ve ekip satırında yetkinlik ortalaması.
+  rater_role: secimli(z.string()),
+  competency_definition_key: secimli(z.string()),
+  baseline_gap: puan(),
+  team_competency_score: puan(),
 });
 
 /** pizle_360_iliski_v1'in bir satırı. */
@@ -138,6 +175,9 @@ const iliskiSemasi = z.object({
   rater_id: zorunlu(kimlik()),
   ratee_id: zorunlu(kimlik()),
   rater_type: zorunlu(zorunluMetin()),
+  // dv#203: ortalama ve yetkinlik puanları (kim kime; eşik yok, PO 20:37).
+  average_score: puan(),
+  competency_scores: yetkinlikPuanlariSemasi,
 });
 
 /** pizle_360_seviye_v1'in bir satırı. */
@@ -145,6 +185,21 @@ const seviyeSemasi = z.object({
   period_id: zorunlu(kimlik()),
   level_label: zorunlu(zorunluMetin()),
   level_rank: zorunlu(sayi()),
+  // dv#203: boş = rolsüz (birleşik) liste.
+  rater_type: secimli(z.string()),
+});
+
+/**
+ * pizle_360_donem_v1'in bir satırı (dönem × ekip; E5-T01). Dönem listesi için
+ * yalnızca yayım tarihi ve sprintin tarih aralığı okunur; puan kolonları
+ * bu ekranda kullanılmaz.
+ */
+const donemBilgisiSemasi = z.object({
+  period_id: zorunlu(kimlik()),
+  sprint_id: secimli(z.union([z.number(), z.string()])),
+  published_at: secimli(zorunluMetin()),
+  sprint_starts_on: secimli(zorunluMetin()),
+  sprint_ends_on: secimli(zorunluMetin()),
 });
 
 type SonucSatiri = z.infer<typeof sonucSemasi>;
@@ -155,9 +210,16 @@ export interface HamVeri {
   sonuclar: readonly unknown[];
   iliskiler: readonly unknown[];
   seviyeler: readonly unknown[];
+  /** dv#203: pizle_360_tur_v1, pizle_360_metin_v1, pizle_360_oz_farki_v1. */
+  turler?: readonly unknown[];
+  metinler?: readonly unknown[];
+  ozFarklari?: readonly unknown[];
+  /** E5-T01: pizle_360_donem_v1 (yayım tarihi, sprint tarihleri). */
+  donemler?: readonly unknown[];
 }
 
-export type Gorunum = "sonuc" | "iliski" | "seviye";
+export type Gorunum =
+  "sonuc" | "iliski" | "seviye" | "tur" | "metin" | "ozFarki" | "donem";
 
 /** Hata raporunda bir satır: hangi görünümün kaçıncı kaydı, hangi alan. */
 export interface OkumaHatasi extends DogrulamaHatasi {
@@ -216,6 +278,8 @@ export interface SeviyeSatiri {
   sira: number | null;
   /** Yetkinlik bazlı puan (competency_score); ekip satırında ve 360 vermezse null. */
   puan: number | null;
+  /** Ekip satırında yetkinlik bazında ekip ortalaması (team_competency_score); 360'ın verdiği gibi. */
+  ekipPuani: number | null;
 }
 
 /** Kişinin dönemdeki puanları (indicator = 'score'). */
@@ -228,12 +292,23 @@ export interface KisiPuanSatiri {
   puanlar: Record<PuanAlani, number | null>;
   /** Akran sayısı 3'ün altında: akran ve genel puan boş (akran-esigi.ts). */
   akranEsigiAltinda: boolean;
+  /** Genel − başlangıç envanteri (baseline_gap); 360 vermezse ya da eşik altında boş. */
+  envanterFarki: number | null;
 }
 
 export interface DonemGorunumu {
   donemId: string;
   baslik: string;
   kaynak: DonemKaynagi;
+  /** E5-T01: dönemin sprinti (ortak.sprints.id); aktarılan eski dönemde null. */
+  sprintId: string | null;
+  /** Sprintin adı (ortak.sprints); bilinmiyorsa null. */
+  sprintAdi: string | null;
+  /** Sprintin ilk ve son günü (pizle_360_donem_v1); bilinmiyorsa null. */
+  sprintBaslangic: string | null;
+  sprintBitis: string | null;
+  /** Son yayım zamanı (ISO, pizle_360_donem_v1.published_at); yoksa null. */
+  yayimTarihi: string | null;
   /** Dönemin en son güncellenen sonucunun zamanı (ISO). */
   guncellenme: string;
   ekipSeviyeleri: SeviyeSatiri[];
@@ -241,17 +316,32 @@ export interface DonemGorunumu {
   kisiSeviyeleri: SeviyeSatiri[];
   /** Kişi düzeyi yetkisi yoksa boş. */
   kisiPuanlari: KisiPuanSatiri[];
+  /** Değerlendirici rolüne göre puan ve seviye (pizle_360_tur_v1); kişi düzeyi. */
+  rolSeviyeleri: RolSeviyeSatiri[];
+  /** Öz değerlendirme farkı, kör nokta / gizli güç; kişi düzeyi. */
+  ozFarklari: OzFarkiSatiri[];
+  /** Açık uçlu metinler; yalnızca Direktörlük, diğer rollerde boş. */
+  metinler: MetinSatiri[];
 }
 
 export interface IliskiGorunumu {
+  /** E5-T01: seçili döneme göre süzmek için. */
+  donemId: string;
   donem: string;
   degerlendiren: string;
   degerlendirilen: string;
   tur: string;
+  /** Değerlendirmenin ortalaması; eşik yok (PO 20:37). */
+  ortalama: number | null;
+  yetkinlikPuanlari: YetkinlikPuani[];
 }
 
 export interface Degerlendirme360Verisi {
   donemler: DonemGorunumu[];
+  /** E5-T01: dönem seçicinin seçenekleri, en yeni üstte (donem-secimi.ts). */
+  donemSecenekleri: DonemSecenegi[];
+  /** Son yayımlanan dönem ve yayım tarihi; yayımlanmış dönem yoksa null. */
+  sonYayimlanan: SonYayimlanan | null;
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
   iliskiler: IliskiGorunumu[] | null;
   kisiDuzeyiGosteriliyor: boolean;
@@ -260,6 +350,11 @@ export interface Degerlendirme360Verisi {
    * yetkisi yoksa null. Rol ya da tanım 360'tan gelmezse "bekleniyor".
    */
   seviyeKarsilastirmasi: AdaptorSonucu | null;
+  /**
+   * E5-T05: envanter ilerlemesi; kişi düzeyi yetkisi yoksa ya da bağımlılık
+   * verilmemişse null, okunamadıysa "hata" (yalnız o bölüm hata gösterir).
+   */
+  envanter: EnvanterVerisi | "hata" | null;
   hatalar: OkumaHatasi[];
   eslesmeyenSayisi: number;
   /** ISO zaman damgası. */
@@ -287,6 +382,18 @@ export interface Izinler {
 export interface OkumaBagimliliklari {
   /** Üç görünümü service_role ile okur (server-only). */
   oku(): Promise<HamVeri>;
+  /**
+   * E5-T01: sprint adları (ortak.sprints, kullanıcının oturumuyla).
+   * Verilmezse ya da okunamazsa dönem başlığı kullanılır.
+   */
+  sprintAdlari?(
+    kimlikler: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
+  /**
+   * E5-T05: envanter farkı görünümü (service_role) ve iterasyonlar (oturumla).
+   * Verilmezse envanter bölümü gösterilmez.
+   */
+  envanter?(): Promise<HamEnvanter>;
   /** Kişilerin ortak.users'taki adı ve aktifliği. Listede olmayan dönmez. */
   kisiler(kimlikler: readonly string[]): Promise<ReadonlyMap<string, Kisi>>;
   izinler(): Promise<Izinler>;
@@ -317,6 +424,10 @@ interface Sirali<T> {
 export function satirlariDogrula(ham: HamVeri): {
   sonuclar: Sirali<SonucSatiri>[];
   iliskiler: Sirali<IliskiSatiri>[];
+  turler: Sirali<z.infer<typeof turSemasi>>[];
+  metinler: Sirali<z.infer<typeof metinSemasi>>[];
+  ozFarklari: Sirali<z.infer<typeof ozFarkiSemasi>>[];
+  donemBilgileri: Sirali<z.infer<typeof donemBilgisiSemasi>>[];
   hatalar: OkumaHatasi[];
 } {
   const hatalar: OkumaHatasi[] = [];
@@ -357,7 +468,23 @@ export function satirlariDogrula(ham: HamVeri): {
     },
   );
   const iliskiler = gecerli("iliski", ham.iliskiler, iliskiSemasi);
-  return { sonuclar, iliskiler, hatalar: hatalar.sort(siraya) };
+  const turler = gecerli("tur", ham.turler ?? [], turSemasi);
+  const metinler = gecerli("metin", ham.metinler ?? [], metinSemasi);
+  const ozFarklari = gecerli("ozFarki", ham.ozFarklari ?? [], ozFarkiSemasi);
+  const donemBilgileri = gecerli(
+    "donem",
+    ham.donemler ?? [],
+    donemBilgisiSemasi,
+  );
+  return {
+    sonuclar,
+    iliskiler,
+    turler,
+    metinler,
+    ozFarklari,
+    donemBilgileri,
+    hatalar: hatalar.sort(siraya),
+  };
 }
 
 function hata(
@@ -373,6 +500,10 @@ const GORUNUM_SIRASI: Record<Gorunum, number> = {
   seviye: 0,
   sonuc: 1,
   iliski: 2,
+  tur: 3,
+  ozFarki: 4,
+  metin: 5,
+  donem: 6,
 };
 
 function siraya(a: OkumaHatasi, b: OkumaHatasi): number {
@@ -449,7 +580,13 @@ export async function degerlendirmeyiOku(
     return { durum: 502 };
   }
   const islenen =
-    ham.sonuclar.length + ham.iliskiler.length + ham.seviyeler.length;
+    ham.sonuclar.length +
+    ham.iliskiler.length +
+    ham.seviyeler.length +
+    (ham.turler?.length ?? 0) +
+    (ham.metinler?.length ?? 0) +
+    (ham.ozFarklari?.length ?? 0) +
+    (ham.donemler?.length ?? 0);
 
   const dogrulanmis = satirlariDogrula(ham);
   const sonuclar = dogrulanmis.sonuclar.filter(
@@ -463,14 +600,50 @@ export async function degerlendirmeyiOku(
   const iliskiler = dogrulanmis.iliskiler.filter(({ veri }) =>
     yayimlanan.has(veri.period_id),
   );
+  const turler = dogrulanmis.turler.filter(({ veri }) =>
+    yayimlanan.has(veri.period_id),
+  );
+  const metinler = dogrulanmis.metinler.filter(({ veri }) =>
+    yayimlanan.has(veri.period_id),
+  );
+  const ozFarklari = dogrulanmis.ozFarklari.filter(({ veri }) =>
+    yayimlanan.has(veri.period_id),
+  );
+  // Açık uçlu metinler yalnızca Direktörlüğe (T-3.3).
+  const metinDuzeyi = kisiDuzeyi && oturum.rol === "direktor";
+
+  // E5-T05: envanter okuması ayrı; hatası yalnız envanter bölümünü etkiler.
+  let hamEnvanter: HamEnvanter | "hata" | null = null;
+  if (kisiDuzeyi && girdi.envanter) {
+    try {
+      hamEnvanter = await girdi.envanter();
+    } catch {
+      hamEnvanter = "hata";
+    }
+  }
+  const envanterSatirlari: EnvanterFarkiSatiri[] = [];
+  if (hamEnvanter !== null && hamEnvanter !== "hata") {
+    for (const ham of hamEnvanter.satirlar ?? []) {
+      const dogru = envanterFarkiSemasi.safeParse(ham);
+      if (dogru.success) envanterSatirlari.push(dogru.data);
+    }
+  }
 
   const kimlikler = new Set<string>();
+  for (const s of envanterSatirlari) kimlikler.add(s.participant_id);
   for (const { veri } of sonuclar) {
     if (veri.participant_id) kimlikler.add(veri.participant_id);
   }
   for (const { veri } of iliskiler) {
     kimlikler.add(veri.rater_id);
     kimlikler.add(veri.ratee_id);
+  }
+  if (kisiDuzeyi) {
+    for (const { veri } of turler) kimlikler.add(veri.participant_id);
+    for (const { veri } of ozFarklari) kimlikler.add(veri.participant_id);
+  }
+  if (metinDuzeyi) {
+    for (const { veri } of metinler) kimlikler.add(veri.ratee_id);
   }
 
   let kisiler: ReadonlyMap<string, Kisi>;
@@ -527,6 +700,26 @@ export async function degerlendirmeyiOku(
     );
     return !degerlendiren && !degerlendirilen;
   });
+  const eslesenTurler = kisiDuzeyi
+    ? turler.filter(
+        ({ veri, sira }) =>
+          !eslesmeyenEkle("tur", sira, veri.period_id, veri.participant_id),
+      )
+    : [];
+  const eslesenOzFarklari = kisiDuzeyi
+    ? ozFarklari.filter(
+        ({ veri, sira }) =>
+          !eslesmeyenEkle("ozFarki", sira, veri.period_id, veri.participant_id),
+      )
+    : [];
+  // Metinde yalnızca değerlendirilen gösterilir; değerlendiren adı gösterilmez
+  // (akran anonimliği).
+  const eslesenMetinler = metinDuzeyi
+    ? metinler.filter(
+        ({ veri, sira }) =>
+          !eslesmeyenEkle("metin", sira, veri.period_id, veri.ratee_id),
+      )
+    : [];
 
   let eslesmeyenYazildi = true;
   if (eslesmeyen.size > 0) {
@@ -549,11 +742,30 @@ export async function degerlendirmeyiOku(
     }
   }
 
-  const adi = (id: string) => kisiler.get(id)?.ad ?? id;
+  // Ortak listede adı ve soyadı boş kişi (dev'de var): hücre boş kalmasın.
+  const adi = (id: string) => {
+    const kisi = kisiler.get(id);
+    if (!kisi) return id;
+    return kisi.ad || ADI_GIRILMEMIS;
+  };
   // Akran eşiği (T-3.3, 10 Aralık 01:26): sayım 360'ın ilişki görünümünden;
   // kişi eşleşmesinden bağımsızdır.
   const akranSayimi = akranlariSay(iliskiler.map(({ veri }) => veri));
   const adaptorSatirlari: AdaptorSatiri[] = [];
+  const yetkinlikAdlari = new Map<string, string>();
+  for (const { veri } of sonuclar) {
+    if (veri.competency_id !== undefined && veri.competency_name) {
+      yetkinlikAdlari.set(String(veri.competency_id), veri.competency_name);
+    }
+  }
+  const adlar: Adlar = {
+    kisi: adi,
+    yetkinlik: (id) =>
+      id === undefined
+        ? "Genel"
+        : (yetkinlikAdlari.get(String(id)) ?? "Adsız yetkinlik"),
+    rol: (tur) => DEGERLENDIRICI_TURLERI[tur] ?? tur,
+  };
   const donemler = new Map<string, DonemGorunumu>();
   for (const { veri } of eslesenSonuclar) {
     if (!gosterilir(veri)) continue;
@@ -562,10 +774,18 @@ export async function degerlendirmeyiOku(
       donemId: veri.period_id,
       baslik: veri.period_title ?? "Adsız dönem",
       kaynak: veri.period_source,
+      sprintId: veri.sprint_id === undefined ? null : String(veri.sprint_id),
+      sprintAdi: null,
+      sprintBaslangic: null,
+      sprintBitis: null,
+      yayimTarihi: null,
       guncellenme: veri.source_updated_at,
       ekipSeviyeleri: [],
       kisiSeviyeleri: [],
       kisiPuanlari: [],
+      rolSeviyeleri: [],
+      ozFarklari: [],
+      metinler: [],
     };
     if (veri.source_updated_at > donem.guncellenme) {
       donem.guncellenme = veri.source_updated_at;
@@ -588,6 +808,7 @@ export async function degerlendirmeyiOku(
           altinda,
         ),
         akranEsigiAltinda: altinda,
+        envanterFarki: altinda ? null : (veri.baseline_gap ?? null),
       });
     } else if (veri.level_label !== undefined) {
       const adaptorSatiri = sonucSatirindan(veri);
@@ -601,6 +822,9 @@ export async function degerlendirmeyiOku(
         seviye: veri.level_label,
         sira: veri.level_rank ?? null,
         puan: veri.participant_id ? (veri.competency_score ?? null) : null,
+        ekipPuani: veri.participant_id
+          ? null
+          : (veri.team_competency_score ?? null),
       };
       (veri.participant_id ? donem.kisiSeviyeleri : donem.ekipSeviyeleri).push(
         satir,
@@ -608,6 +832,36 @@ export async function degerlendirmeyiOku(
     }
     donemler.set(veri.period_id, donem);
   }
+  const donemeGore = <T extends { period_id: string }>(
+    satirlar: readonly Sirali<T>[],
+  ) => {
+    const harita = new Map<string, T[]>();
+    for (const { veri } of satirlar) {
+      if (!donemler.has(veri.period_id)) continue;
+      const liste = harita.get(veri.period_id) ?? [];
+      liste.push(veri);
+      harita.set(veri.period_id, liste);
+    }
+    return harita;
+  };
+  for (const [donemId, liste] of donemeGore(eslesenTurler)) {
+    donemler.get(donemId)!.rolSeviyeleri = rolSeviyeSatirlari(
+      liste,
+      adlar,
+      akranSayimi,
+    );
+  }
+  for (const [donemId, liste] of donemeGore(eslesenOzFarklari)) {
+    donemler.get(donemId)!.ozFarklari = ozFarkiSatirlari(
+      liste,
+      adlar,
+      akranSayimi,
+    );
+  }
+  for (const [donemId, liste] of donemeGore(eslesenMetinler)) {
+    donemler.get(donemId)!.metinler = metinSatirlari(liste, adlar, akranSayimi);
+  }
+
   const donemListesi = [...donemler.values()]
     .map((d) => ({
       ...d,
@@ -623,10 +877,13 @@ export async function degerlendirmeyiOku(
   const iliskiListesi = iliskiDuzeyi
     ? eslesenIliskiler
         .map(({ veri }) => ({
+          donemId: veri.period_id,
           donem: donemAdi.get(veri.period_id) ?? "Adsız dönem",
           degerlendiren: adi(veri.rater_id),
           degerlendirilen: adi(veri.ratee_id),
           tur: DEGERLENDIRICI_TURLERI[veri.rater_type] ?? veri.rater_type,
+          ortalama: veri.average_score ?? null,
+          yetkinlikPuanlari: yetkinlikPuanlari(veri.competency_scores, adlar),
         }))
         .sort(
           (a, b) =>
@@ -647,6 +904,13 @@ export async function degerlendirmeyiOku(
         gosterilenKisiler.add(veri.participant_id);
       }
     }
+  }
+  for (const { veri } of [...eslesenTurler, ...eslesenOzFarklari]) {
+    if (donemler.has(veri.period_id))
+      gosterilenKisiler.add(veri.participant_id);
+  }
+  for (const { veri } of eslesenMetinler) {
+    if (donemler.has(veri.period_id)) gosterilenKisiler.add(veri.ratee_id);
   }
   if (iliskiDuzeyi) {
     for (const { veri } of eslesenIliskiler) {
@@ -684,15 +948,49 @@ export async function degerlendirmeyiOku(
     hatalar: logHatalari(dogrulanmis.hatalar),
   });
 
+  // E5-T01: dönem listesine yayım tarihi, sprint tarihleri ve sprint adı.
+  // Bunlar okunamazsa sonuçlar yine gösterilir; seçici dönem başlığıyla çalışır.
+  const bilgiler = new Map(
+    dogrulanmis.donemBilgileri.map(({ veri }) => [veri.period_id, veri]),
+  );
+  const sprintKimlikleri = [
+    ...new Set(donemListesi.flatMap((d) => (d.sprintId ? [d.sprintId] : []))),
+  ];
+  let sprintAdlari: ReadonlyMap<string, string> = new Map();
+  if (girdi.sprintAdlari && sprintKimlikleri.length > 0) {
+    try {
+      sprintAdlari = await girdi.sprintAdlari(sprintKimlikleri);
+    } catch {
+      // Sprint adı okunamazsa seçici dönem başlığını gösterir.
+    }
+  }
+  const zenginDonemler = donemListesi.map((d) => {
+    const b = bilgiler.get(d.donemId);
+    return {
+      ...d,
+      sprintAdi: d.sprintId ? (sprintAdlari.get(d.sprintId) ?? null) : null,
+      sprintBaslangic: b?.sprint_starts_on ?? null,
+      sprintBitis: b?.sprint_ends_on ?? null,
+      yayimTarihi: b?.published_at ?? null,
+    };
+  });
+
   return {
     durum: 200,
     veri: {
-      donemler: donemListesi,
+      donemler: zenginDonemler,
+      donemSecenekleri: donemSecenekleri(zenginDonemler),
+      sonYayimlanan: sonYayimlanan(zenginDonemler),
       iliskiler: iliskiListesi,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,
       seviyeKarsilastirmasi: kisiDuzeyi
         ? seviyeSonuclarinaCevir(adaptorSatirlari)
         : null,
+      envanter: envanteriKur(hamEnvanter, envanterSatirlari, {
+        sonuclar: sonuclar.map(({ veri }) => veri),
+        kisiler,
+        yetkinlikAdlari,
+      }),
       hatalar: dogrulanmis.hatalar,
       eslesmeyenSayisi: eslesmeyen.size,
       okunduguAn: baslangic.toISOString(),
@@ -721,4 +1019,47 @@ function logHatalari(hatalar: readonly OkumaHatasi[]): AktarimLogu["hatalar"] {
     alan,
     kod,
   }));
+}
+
+/**
+ * E5-T05: envanter ilerlemesinin girdisini kurar. Katılımcının iterasyondaki
+ * ekibi, o iterasyonun sprintlerindeki 360 sonuç satırından gelir; ortak
+ * listede olmayan ya da pasif kişi gösterilmez (kisiSorunu).
+ */
+function envanteriKur(
+  ham: HamEnvanter | "hata" | null,
+  satirlar: readonly EnvanterFarkiSatiri[],
+  kaynak: {
+    sonuclar: readonly {
+      participant_id?: string;
+      team_name: string;
+      sprint_id?: number | string;
+    }[];
+    kisiler: ReadonlyMap<string, Kisi>;
+    yetkinlikAdlari: ReadonlyMap<string, string>;
+  },
+): EnvanterVerisi | "hata" | null {
+  if (ham === null || ham === "hata") return ham;
+  const sprintIterasyonu = new Map(
+    ham.sprintIterasyonlari.map((s) => [s.sprintId, s.iterasyonId]),
+  );
+  const ekipler = new Map<string, string>();
+  for (const s of kaynak.sonuclar) {
+    if (!s.participant_id || s.sprint_id === undefined) continue;
+    const iterasyon = sprintIterasyonu.get(String(s.sprint_id));
+    if (iterasyon === undefined) continue;
+    ekipler.set(`${s.participant_id}|${iterasyon}`, s.team_name);
+  }
+  return envanterVerisiniKur({
+    satirlar: ham.satirlar === null ? null : satirlar,
+    iterasyonlar: ham.iterasyonlar,
+    sprintIterasyonlari: ham.sprintIterasyonlari,
+    kisiAdi: (id) => {
+      const kisi = kaynak.kisiler.get(id);
+      if (kisi === undefined || kisiSorunu(kisi)) return null;
+      return kisi.ad || ADI_GIRILMEMIS;
+    },
+    ekipAdi: (id, iterasyon) => ekipler.get(`${id}|${iterasyon}`) ?? null,
+    yetkinlikAdi: (id) => kaynak.yetkinlikAdlari.get(id) ?? id,
+  });
 }

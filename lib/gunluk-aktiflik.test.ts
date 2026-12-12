@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   aktifligiHesapla,
+  girdiSayilariniHesapla,
   gunlukAktifliginiOku,
   kisiVerisiniSuz,
   OKUMA_HATASI_MESAJI,
@@ -382,7 +383,7 @@ describe("gunlukAktifliginiOku", () => {
     expect(b.eslesenleriIsaretle).not.toHaveBeenCalled();
   });
 
-  it("hatalı satırlar log'da reddedilen olarak sayılır, diğerleri okunur", async () => {
+  it("hatalı satırlar log'da reddedilen olarak sayılır; program dışı girdi işlenir", async () => {
     const b = bagimliliklar({
       oku: vi.fn(async () => [
         satir(),
@@ -397,7 +398,9 @@ describe("gunlukAktifliginiOku", () => {
       gunler: [{ gun: "2026-12-08", aktifKisiSayisi: 1 }],
     });
     expect(b.logYaz).toHaveBeenCalledWith(
-      expect.objectContaining({ sonuc: "partial", islenen: 1, reddedilen: 3 }),
+      // Eksik alan ve gelecek tarih reddedilir; 6 Aralık (program dışı) E12
+      // ile raporlanır ama girdi sayısına girdiği için işlenmiş sayılır (T-2.4).
+      expect.objectContaining({ sonuc: "partial", islenen: 2, reddedilen: 2 }),
     );
   });
 
@@ -473,5 +476,212 @@ describe("gunlukAktifliginiOku", () => {
     } finally {
       log.mockRestore();
     }
+  });
+});
+
+describe("T-2.4 · girdi sayısı ve silinen girdi", () => {
+  const SILINDI = "2026-12-08T12:00:00+00:00";
+
+  /** Okumayı çalıştırır; sonuç tamam değilse testi düşürür. */
+  async function oku(satirlar: readonly unknown[], kisiGorebilir = true) {
+    const b = bagimliliklar({
+      oku: vi.fn(async () => satirlar),
+      kisiGorebilir: vi.fn(async () => kisiGorebilir),
+    });
+    const sonuc = await gunlukAktifliginiOku(b);
+    if (sonuc.durum !== "tamam") throw new Error(sonuc.durum);
+    return { sonuc, b };
+  }
+
+  it("silinme zamanı boş ya da hiç yoksa okuma hata vermiyor", () => {
+    const { kayitlar, hatalar } = satirlariDogrula(
+      [satir({ deleted_at: null }), satir({ deleted_at: "" }), satir()],
+      TAKVIM,
+      BUGUN,
+    );
+    expect(hatalar).toEqual([]);
+    expect(kayitlar).toHaveLength(3);
+  });
+
+  it("silinme zamanı metin değilse E02", () => {
+    const { hatalar, reddedilen } = satirlariDogrula(
+      [satir({ deleted_at: 42 })],
+      TAKVIM,
+      BUGUN,
+    );
+    expect(hatalar).toEqual([
+      expect.objectContaining({ alan: "deleted_at", kod: "E02", sira: 1 }),
+    ]);
+    expect(reddedilen).toBe(1);
+  });
+
+  it("silinme zamanı dolu girdi aktifliğe ve girdi sayısına girmiyor, hata değil", () => {
+    const sonuc = satirlariDogrula(
+      [satir({ deleted_at: SILINDI })],
+      TAKVIM,
+      BUGUN,
+    );
+    expect(sonuc).toEqual({
+      kayitlar: [],
+      girdiler: [],
+      hatalar: [],
+      reddedilen: 0,
+      silinen: 1,
+    });
+  });
+
+  it("tek girdisi silinmiş katılımcı o gün aktif sayılmıyor", async () => {
+    const { sonuc } = await oku([
+      satir({ user_id: ALI, deleted_at: SILINDI }),
+      satir({ user_id: AYSE }),
+    ]);
+    expect(sonuc.gunler).toEqual([{ gun: "2026-12-08", aktifKisiSayisi: 1 }]);
+    expect(sonuc.kisiler.map((k) => k.kullaniciId)).toEqual([AYSE]);
+  });
+
+  it("bir girdisi silinmiş, bir girdisi duran katılımcı aktif sayılıyor", async () => {
+    const { sonuc } = await oku([
+      satir({ deleted_at: SILINDI }),
+      satir({ created_at: "2026-12-08T15:00:00+00:00" }),
+    ]);
+    expect(sonuc.gunler).toEqual([{ gun: "2026-12-08", aktifKisiSayisi: 1 }]);
+    expect(sonuc.girdiler).toEqual([
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-08",
+        girdiSayisi: 1,
+        programGunu: true,
+      },
+    ]);
+  });
+
+  it("üç girdisi olan katılımcının girdi sayısı 3, aktiflikte 1 kişi", async () => {
+    const { sonuc } = await oku([satir(), satir(), satir()]);
+    expect(sonuc.girdiler).toEqual([
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-08",
+        girdiSayisi: 3,
+        programGunu: true,
+      },
+    ]);
+    expect(sonuc.gunler).toEqual([{ gun: "2026-12-08", aktifKisiSayisi: 1 }]);
+  });
+
+  it("üç girdisinden biri silinmiş katılımcının girdi sayısı 2", async () => {
+    const { sonuc } = await oku([
+      satir(),
+      satir({ deleted_at: SILINDI }),
+      satir(),
+    ]);
+    expect(sonuc.girdiler).toEqual([
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-08",
+        girdiSayisi: 2,
+        programGunu: true,
+      },
+    ]);
+  });
+
+  it("program dışı güne yazılan girdi sayılıyor, program dışı dönüyor, aktifliğe girmiyor", async () => {
+    // 6 Aralık takvimde yok.
+    const { sonuc } = await oku([
+      satir({ entry_day: "2026-12-06" }),
+      satir({ user_id: AYSE }),
+    ]);
+    expect(sonuc.girdiler).toEqual([
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-06",
+        girdiSayisi: 1,
+        programGunu: false,
+      },
+      {
+        kullaniciId: AYSE,
+        gun: "2026-12-08",
+        girdiSayisi: 1,
+        programGunu: true,
+      },
+    ]);
+    expect(sonuc.gunler).toEqual([{ gun: "2026-12-08", aktifKisiSayisi: 1 }]);
+    expect(sonuc.kisiler.map((k) => k.kullaniciId)).toEqual([AYSE]);
+  });
+
+  it("gece 23:30'da (Türkiye saatiyle) yazılan girdi o günün sayısına giriyor", async () => {
+    // 8 Aralık 23:30 Türkiye = 20:30 UTC; Günlük kaydı o günün tarihiyle yazar.
+    const { sonuc } = await oku([
+      satir({
+        entry_day: "2026-12-08",
+        created_at: "2026-12-08T20:30:00+00:00",
+      }),
+    ]);
+    expect(sonuc.girdiler).toEqual([
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-08",
+        girdiSayisi: 1,
+        programGunu: true,
+      },
+    ]);
+  });
+
+  it("gelecek tarihli girdi girdi sayısına da girmiyor", async () => {
+    const { sonuc } = await oku([satir({ entry_day: "2026-12-10" })]);
+    expect(sonuc.girdiler).toEqual([]);
+  });
+
+  it("girdi sayısı kişi düzeyidir; kişi verisini göremeyen role gitmez", async () => {
+    const { sonuc } = await oku([satir(), satir()], false);
+    expect(sonuc.girdiler).toEqual([]);
+    expect(sonuc.gunler).toEqual([{ gun: "2026-12-08", aktifKisiSayisi: 1 }]);
+  });
+
+  it("yalnızca program dışı girdisi olan eşleşmeyen kişi de eşleşmeyen yazılır", async () => {
+    const { b } = await oku([
+      satir({ user_id: YABANCI, entry_day: "2026-12-06" }),
+    ]);
+    expect(b.eslesmeyenleriYaz).toHaveBeenCalledWith([
+      expect.objectContaining({ kaynakKayitKimligi: YABANCI }),
+    ]);
+  });
+
+  it("silinen girdiler log'da reddedilen sayılmaz", async () => {
+    const { b } = await oku([satir(), satir({ deleted_at: SILINDI })]);
+    expect(b.logYaz).toHaveBeenCalledWith(
+      expect.objectContaining({ sonuc: "success", islenen: 1, reddedilen: 0 }),
+    );
+  });
+});
+
+describe("girdiSayilariniHesapla", () => {
+  it("kişi ve gün başına sayar, kişi sonra gün sırasıyla döner", () => {
+    expect(
+      girdiSayilariniHesapla([
+        { kullaniciId: AYSE, gun: "2026-12-08", programGunu: true },
+        { kullaniciId: ALI, gun: "2026-12-09", programGunu: true },
+        { kullaniciId: ALI, gun: "2026-12-06", programGunu: false },
+        { kullaniciId: ALI, gun: "2026-12-09", programGunu: true },
+      ]),
+    ).toEqual([
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-06",
+        girdiSayisi: 1,
+        programGunu: false,
+      },
+      {
+        kullaniciId: ALI,
+        gun: "2026-12-09",
+        girdiSayisi: 2,
+        programGunu: true,
+      },
+      {
+        kullaniciId: AYSE,
+        gun: "2026-12-08",
+        girdiSayisi: 1,
+        programGunu: true,
+      },
+    ]);
   });
 });

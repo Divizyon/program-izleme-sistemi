@@ -1,0 +1,289 @@
+import Link from "next/link";
+
+import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import type { AdresParametreleri } from "@/lib/ortak-filtre";
+import { oturumuOku } from "@/lib/oturum";
+import {
+  ekipSutunlari,
+  katilimBaglantisi,
+  uretimBaglantisi,
+  type EkipSutunlari,
+  type IlerlemeEkibi,
+} from "@/lib/program-ilerlemesi";
+import { ilerlemeKaynaklariniOku } from "@/lib/program-ilerlemesi-oku";
+import type { Sprint } from "@/lib/program-secimi";
+import { SAYI_YOK } from "@/lib/yenileme";
+
+import { programIlerlemesiErisimi } from "./erisim";
+import {
+  AKTIF_SPRINT_YOK,
+  BUGUN_EKIP_YOK_METNI,
+  EKIP_YOK_METNI,
+  PROGRAM_YOK_METNI,
+  programIlerlemesi,
+  SPRINT_PARAMETRESI,
+  sprintMetni,
+} from "./liste";
+import { TalepOzeti } from "./TalepOzeti";
+import { programIlerlemesiVerisiniOku } from "./veri";
+
+/** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de bağlı, Gelişim E6-T03 ile bağlanır. */
+export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
+
+const BAGLANTI =
+  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+
+/**
+ * Katılım ve Üretim hücreleri (E6-T02). Kaynak yoksa yalnızca o hücrede
+ * "Veri yok" (AC-04); değer varsa hücre ilgili epicin görünümünü aynı ekip ve
+ * sprint seçili açar.
+ */
+function KatilimHucresi({
+  ekip,
+  sprint,
+  hucre,
+}: {
+  ekip: IlerlemeEkibi;
+  sprint: Sprint;
+  hucre: EkipSutunlari["katilim"];
+}) {
+  if (hucre.durum === "veri_yok") {
+    return <span className="text-muted-foreground">{hucre.metin}</span>;
+  }
+  return (
+    <Link
+      href={katilimBaglantisi(ekip, sprint)}
+      className={BAGLANTI}
+      aria-label={`${ekip.ad} katılım ${hucre.oranMetni}: katılımcı listesini aç`}
+    >
+      {hucre.oranMetni}
+    </Link>
+  );
+}
+
+function UretimHucresi({
+  ekip,
+  sprint,
+  hucre,
+}: {
+  ekip: IlerlemeEkibi;
+  sprint: Sprint;
+  hucre: EkipSutunlari["uretim"];
+}) {
+  if (hucre.durum === "veri_yok") {
+    return <span className="text-muted-foreground">{hucre.metin}</span>;
+  }
+  const { tamamlanan, toplam } = hucre.isSayisi;
+  return (
+    <Link
+      href={uretimBaglantisi(ekip, sprint)}
+      className={`${BAGLANTI} flex flex-col`}
+      aria-label={`${ekip.ad} üretim: planlanan ${toplam}, tamamlanan ${tamamlanan}, durum ${hucre.durumMetni}. Ekip listesini aç`}
+    >
+      <span>
+        {tamamlanan} / {toplam} iş tamamlandı
+      </span>
+      <span className="text-body-sm text-muted-foreground">
+        {hucre.durumMetni}
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Program İlerlemesi ekranı (E6-T01 · F6.1 AC-01, AC-05). Rol sunucuda
+ * kontrol edilir; Direktörlük dışındaki hesaplara ekran ve veri hiç render
+ * edilmez. Varsayılan olarak aktif sprint seçilidir; sprint adresteki
+ * ?sprint= ile değişir.
+ */
+export async function ProgramIlerlemesiEkrani({
+  parametreler,
+}: {
+  parametreler: AdresParametreleri;
+}) {
+  const erisim = programIlerlemesiErisimi(await oturumuOku());
+
+  if (erisim !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
+          {erisim === 401
+            ? "Bu ekranı görmek için giriş yapın."
+            : "403 Yetkisiz Erişim"}
+        </p>
+      </main>
+    );
+  }
+
+  const [veri, { kaynaklar, sonGuncelleme }] = await Promise.all([
+    programIlerlemesiVerisiniOku(),
+    ilerlemeKaynaklariniOku(),
+  ]);
+  const ilerleme = veri
+    ? programIlerlemesi(veri, parametreler[SPRINT_PARAMETRESI])
+    : null;
+
+  return (
+    <main className="flex flex-1 flex-col gap-4 p-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="font-heading text-heading-lg">Program İlerlemesi</h1>
+        <p className="text-body-md text-muted-foreground">
+          Seçili sprintte aktif ekiplerin katılım, üretim ve gelişim durumu.
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+        {ilerleme === null ? (
+          <p role="alert" className="text-body-md text-foreground">
+            Veri alınamadı. Sayfayı yenileyip tekrar deneyin.
+          </p>
+        ) : !ilerleme.programVar ? (
+          <p className="text-body-md text-muted-foreground">
+            {PROGRAM_YOK_METNI}
+          </p>
+        ) : (
+          <>
+            {ilerleme.sprintler.length > 0 && (
+              <form method="get" className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1 text-label text-muted-foreground">
+                  Sprint
+                  <select
+                    name={SPRINT_PARAMETRESI}
+                    defaultValue={
+                      ilerleme.sprint ? String(ilerleme.sprint.id) : ""
+                    }
+                    className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+                  >
+                    {ilerleme.sprint === null && (
+                      <option value="">{AKTIF_SPRINT_YOK}</option>
+                    )}
+                    {ilerleme.sprintler.map((s) => (
+                      <option key={s.id} value={String(s.id)}>
+                        {sprintMetni(s)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="submit"
+                  className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md font-medium text-primary-foreground hover:bg-primary-hover"
+                >
+                  Göster
+                </button>
+              </form>
+            )}
+
+            <p className="text-body-md text-muted-foreground">
+              Gösterilen:{" "}
+              <span className="text-foreground">
+                {ilerleme.sprint
+                  ? `${sprintMetni(ilerleme.sprint)}${ilerleme.aktifSprintMi ? " (aktif sprint)" : ""}`
+                  : AKTIF_SPRINT_YOK}
+              </span>
+            </p>
+
+            {ilerleme.satirlar.length === 0 ? (
+              <p className="text-body-md text-muted-foreground">
+                {ilerleme.sprint ? EKIP_YOK_METNI : BUGUN_EKIP_YOK_METNI}
+              </p>
+            ) : (
+              <table className="w-full text-left text-body-md">
+                <caption className="sr-only">
+                  Aktif ekipler ve ilerleme sütunları
+                </caption>
+                <thead className="text-label text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th scope="col" className="px-3 py-2">
+                      Ekip
+                    </th>
+                    {SUTUNLAR.map((s) => (
+                      <th
+                        key={s}
+                        scope="col"
+                        className="px-3 py-2 align-bottom"
+                      >
+                        {s}
+                        {s === "Katılım" && (
+                          <SonGuncellemeBilgisi bilgi={sonGuncelleme.katilim} />
+                        )}
+                        {s === "Üretim" && (
+                          <SonGuncellemeBilgisi
+                            bilgi={sonGuncelleme.uretim}
+                            etiket="Son başarılı güncelleme"
+                          />
+                        )}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ilerleme.satirlar.map((e) => {
+                    const sprint = ilerleme.sprint;
+                    const sutunlar = sprint
+                      ? ekipSutunlari(kaynaklar, e, sprint)
+                      : null;
+                    return (
+                      <tr
+                        key={e.id}
+                        className="border-b border-border hover:bg-muted"
+                      >
+                        <th scope="row" className="px-3 py-2 font-normal">
+                          {e.ad}
+                        </th>
+                        <td className="px-3 py-2 tabular-nums">
+                          {sprint && sutunlar ? (
+                            <KatilimHucresi
+                              ekip={e}
+                              sprint={sprint}
+                              hucre={sutunlar.katilim}
+                            />
+                          ) : (
+                            <BosHucre />
+                          )}
+                        </td>
+                        <td className="px-3 py-2 tabular-nums">
+                          {sprint && sutunlar ? (
+                            <UretimHucresi
+                              ekip={e}
+                              sprint={sprint}
+                              hucre={sutunlar.uretim}
+                            />
+                          ) : (
+                            <BosHucre />
+                          )}
+                        </td>
+                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                          <BosHucre />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* E6-T08: ekip tablosunun altında, aynı sprint ve ekip sırasıyla. */}
+      {ilerleme?.programVar && ilerleme.satirlar.length > 0 && (
+        <TalepOzeti ekipler={ilerleme.satirlar} sprint={ilerleme.sprint} />
+      )}
+    </main>
+  );
+}
+
+/** Değeri olmayan hücre: sprint seçili değil ya da sütun henüz bağlı değil (Gelişim, E6-T03). */
+function BosHucre() {
+  return (
+    <>
+      <span aria-hidden="true" className="text-muted-foreground">
+        {SAYI_YOK}
+      </span>
+      <span className="sr-only">Veri henüz yok</span>
+    </>
+  );
+}

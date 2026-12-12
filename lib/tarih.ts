@@ -5,6 +5,7 @@
 // Örnek çıktılar (2026-11-29T11:30:00Z için):
 //   formatTarih(tarih)     → "29 Kasım 2026"
 //   formatTarihSaat(tarih) → "29.11.2026 14:30"
+//   formatSaat(tarih)      → "14:30"
 
 export type TarihGirdisi = Date | string | number;
 
@@ -27,6 +28,13 @@ const tarihSaatBicimi = new Intl.DateTimeFormat("tr-TR", {
   hourCycle: "h23",
 });
 
+const saatBicimi = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: SAAT_DILIMI,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 function tariheCevir(tarih: TarihGirdisi): Date {
   const sonuc = tarih instanceof Date ? tarih : new Date(tarih);
   if (Number.isNaN(sonuc.getTime())) {
@@ -43,6 +51,11 @@ export function formatTarih(tarih: TarihGirdisi): string {
 /** İstanbul saatine göre tarih ve 24 saatlik saat: "29.11.2026 14:30" */
 export function formatTarihSaat(tarih: TarihGirdisi): string {
   return tarihSaatBicimi.format(tariheCevir(tarih));
+}
+
+/** İstanbul saatine göre yalnızca 24 saatlik saat: "14:30" */
+export function formatSaat(tarih: TarihGirdisi): string {
+  return saatBicimi.format(tariheCevir(tarih));
 }
 
 const GUN_METNI = /^(\d{4})-(\d{2})-(\d{2})$/;

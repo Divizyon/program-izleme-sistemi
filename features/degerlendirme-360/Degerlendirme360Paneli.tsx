@@ -4,7 +4,20 @@ import { useState, useTransition } from "react";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
+import {
+  secilenDonemler,
+  seciliSecenek,
+  sonYayimlananMetni,
+  tarihAraligiMetni,
+} from "./donem-secimi";
+import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
+import {
+  ILERLEMEYEN_METINLERI,
+  karsilastirmaDonemleri,
+  type IlerlemeVerisi,
+} from "./ilerlemeyen-yetkinlikler";
 import {
   DONEM_KAYNAKLARI,
   PUAN_ALANLARI,
@@ -12,6 +25,7 @@ import {
   type Degerlendirme360Verisi,
   type Gorunum,
   type KisiPuanSatiri,
+  type DonemGorunumu,
   type OkumaSonucu,
   type SeviyeSatiri,
 } from "./okuma";
@@ -33,6 +47,10 @@ const GORUNUM_ADLARI: Record<Gorunum, string> = {
   sonuc: "Sonuçlar",
   iliski: "Değerlendirme ilişkileri",
   seviye: "Seviye listesi",
+  tur: "Role göre seviyeler",
+  metin: "Açık uçlu metinler",
+  ozFarki: "Öz değerlendirme farkı",
+  donem: "Dönem bilgisi",
 };
 
 const TABLO = "w-full text-left text-body-md";
@@ -46,13 +64,22 @@ const HUCRE = "py-2 pr-4";
 export function Degerlendirme360Paneli({
   ilkVeri,
   ilkHata,
+  ilerleme = null,
 }: {
   ilkVeri: Degerlendirme360Verisi | null;
   ilkHata: string | null;
+  /** E5-T07: "ilerleme yok" işaretleri ve kırılım (E5-T06); gelene kadar null. */
+  ilerleme?: IlerlemeVerisi | null;
 }) {
   const [veri, setVeri] = useState(ilkVeri);
   const [hata, setHata] = useState(ilkHata);
   const [yenileniyor, baslat] = useTransition();
+  // Seçili dönem seçeneği (E5-T01). Yenile sonrası seçenek listede kaldıysa
+  // korunur; kalktıysa (yayından kaldırıldı) en son döneme dönülür.
+  const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
+  const secenek = veri
+    ? seciliSecenek(veri.donemSecenekleri, seciliAnahtar)
+    : null;
 
   function yenile() {
     baslat(async () => {
@@ -83,10 +110,40 @@ export function Degerlendirme360Paneli({
         </button>
         {veri && (
           <p className="text-body-md text-muted-foreground">
-            Son okuma: {formatTarihSaat(veri.okunduguAn)}
+            Son başarılı okuma: {formatTarihSaat(veri.okunduguAn)}
+          </p>
+        )}
+        {veri && (
+          <p className="text-body-md text-muted-foreground">
+            {sonYayimlananMetni(veri.sonYayimlanan)}
           </p>
         )}
       </div>
+
+      {veri && veri.donemSecenekleri.length > 0 && secenek && (
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            Dönem
+            <select
+              value={secenek.anahtar}
+              onChange={(e) => setSeciliAnahtar(e.target.value)}
+              className="min-w-72 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+            >
+              {veri.donemSecenekleri.map((s) => (
+                <option key={s.anahtar} value={s.anahtar}>
+                  {s.ad}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p
+            className="pb-2 text-body-md text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
+            {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
+          </p>
+        </div>
+      )}
 
       {hata && (
         <p
@@ -97,7 +154,48 @@ export function Degerlendirme360Paneli({
         </p>
       )}
 
-      {veri && <Sonuclar veri={veri} />}
+      {veri ? (
+        <Sonuclar
+          veri={{
+            ...veri,
+            donemler: secilenDonemler(veri.donemler, secenek),
+            iliskiler:
+              veri.iliskiler === null
+                ? null
+                : secilenDonemler(veri.iliskiler, secenek),
+          }}
+        />
+      ) : (
+        // Hiç başarılı okuma yoksa (F4.4) "veri yok".
+        <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+      )}
+
+      {/* E5-T07: seçili dönem ve öncesindeki işaretler; dönem değişince görünüm sıfırlanır. */}
+      {veri && secenek && (
+        <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+          {ilerleme === null ? (
+            <>
+              <h2 className="text-heading-md">
+                {ILERLEMEYEN_METINLERI.baslik}
+              </h2>
+              <p className="text-body-md text-muted-foreground">
+                {ILERLEMEYEN_METINLERI.veriYok}
+              </p>
+            </>
+          ) : (
+            <IlerlemeyenYetkinlikler
+              key={secenek.anahtar}
+              girdi={{
+                donemler: karsilastirmaDonemleri(
+                  veri.donemSecenekleri,
+                  secenek.anahtar,
+                ),
+                ...ilerleme,
+              }}
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }
@@ -192,10 +290,26 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                   kisi
                 />
                 <PuanTablosu satirlar={d.kisiPuanlari} />
+                <RolSeviyeTablosu satirlar={d.rolSeviyeleri} />
+                <OzFarkiTablosu satirlar={d.ozFarklari} />
+                {veri.iliskiler !== null && (
+                  <MetinListesi satirlar={d.metinler} />
+                )}
               </>
             )}
           </section>
         ))
+      )}
+
+      {veri.envanter !== null && (
+        <EnvanterIlerlemesi
+          veri={veri.envanter}
+          // Sonuclar yalnız seçili seçeneğin dönemlerini alır; hepsi aynı
+          // sprintin ekip dönemleri.
+          sprintId={
+            veri.donemler.find((d) => d.sprintId !== null)?.sprintId ?? null
+          }
+        />
       )}
 
       {veri.iliskiler && (
@@ -219,6 +333,12 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                   <th scope="col" className={BASLIK}>
                     Tür
                   </th>
+                  <th scope="col" className={BASLIK}>
+                    Ortalama
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Yetkinlik puanları
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -228,6 +348,14 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
                     <td className={HUCRE}>{i.degerlendirilen}</td>
                     <td className={HUCRE}>{i.degerlendiren}</td>
                     <td className={HUCRE}>{i.tur}</td>
+                    <td className={HUCRE}>{puanYaz(i.ortalama)}</td>
+                    <td className={HUCRE}>
+                      {i.yetkinlikPuanlari.length === 0
+                        ? "—"
+                        : i.yetkinlikPuanlari
+                            .map((p) => `${p.yetkinlik}: ${puanYaz(p.puan)}`)
+                            .join(" · ")}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -271,11 +399,9 @@ function SeviyeTablosu({
               <th scope="col" className={BASLIK}>
                 Seviye
               </th>
-              {kisi && (
-                <th scope="col" className={BASLIK}>
-                  Yetkinlik puanı
-                </th>
-              )}
+              <th scope="col" className={BASLIK}>
+                {kisi ? "Yetkinlik puanı" : "Ekip ortalaması"}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -285,7 +411,9 @@ function SeviyeTablosu({
                 <td className={HUCRE}>{s.ekip}</td>
                 <td className={HUCRE}>{s.yetkinlik}</td>
                 <td className={HUCRE}>{s.seviye}</td>
-                {kisi && <td className={HUCRE}>{puanYaz(s.puan)}</td>}
+                <td className={HUCRE}>
+                  {puanYaz(kisi ? s.puan : s.ekipPuani)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -322,6 +450,9 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                       {PUANLAR[alan]}
                     </th>
                   ))}
+                  <th scope="col" className={BASLIK}>
+                    Envanter farkı
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -335,16 +466,169 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                         {puanYaz(s.puanlar[alan])}
                       </td>
                     ))}
+                    <td className={HUCRE}>{puanYaz(s.envanterFarki)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="text-body-md text-muted-foreground">
-            “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran ve
-            genel puan verilmez.
+            “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran
+            puanı, genel puan ve envanter farkı verilmez; öz, mentor ve program
+            yürütücüsü puanları görünür. Envanter farkı = genel − başlangıç
+            envanteri (360&apos;ın verdiği gibi).
           </p>
         </>
+      )}
+    </div>
+  );
+}
+
+/** Değerlendirici rolüne göre puan ve seviye (pizle_360_tur_v1). */
+function RolSeviyeTablosu({
+  satirlar,
+}: {
+  satirlar: DonemGorunumu["rolSeviyeleri"];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">Role göre seviyeler</h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <>
+          <table className={TABLO}>
+            <thead>
+              <tr>
+                <th scope="col" className={BASLIK}>
+                  Katılımcı
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Yetkinlik
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Değerlendirici
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Puan
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Seviye
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {satirlar.map((s, n) => (
+                <tr key={n} className="border-t border-border">
+                  <td className={HUCRE}>{s.katilimci}</td>
+                  <td className={HUCRE}>{s.yetkinlik}</td>
+                  <td className={HUCRE}>{s.rol}</td>
+                  <td className={HUCRE}>{puanYaz(s.puan)}</td>
+                  <td className={HUCRE}>{s.seviye ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-body-md text-muted-foreground">
+            Seviye 360&apos;ın rol seviyesidir; vermezse “—” (hesaplanmaz).
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Öz değerlendirme farkı; eşik altında akran, karşılaştırma, fark ve etiket boş. */
+function OzFarkiTablosu({
+  satirlar,
+}: {
+  satirlar: DonemGorunumu["ozFarklari"];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">
+        Öz değerlendirme farkı (kör nokta / gizli güç)
+      </h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <table className={TABLO}>
+          <thead>
+            <tr>
+              {[
+                "Katılımcı",
+                "Yetkinlik",
+                "Öz",
+                "Akran",
+                "Mentor",
+                "Karşılaştırma",
+                "Fark",
+                "Etiket",
+              ].map((b) => (
+                <th key={b} scope="col" className={BASLIK}>
+                  {b}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((s, n) => (
+              <tr key={n} className="border-t border-border">
+                <td className={HUCRE}>{s.katilimci}</td>
+                <td className={HUCRE}>{s.yetkinlik}</td>
+                <td className={HUCRE}>{puanYaz(s.oz)}</td>
+                <td className={HUCRE}>{puanYaz(s.akran)}</td>
+                <td className={HUCRE}>{puanYaz(s.mentor)}</td>
+                <td className={HUCRE}>{puanYaz(s.karsilastirma)}</td>
+                <td className={HUCRE}>{puanYaz(s.fark)}</td>
+                <td className={HUCRE}>{s.etiket ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+/** Açık uçlu metinler (yalnız Direktörlük); değerlendirenin adı gösterilmez. */
+function MetinListesi({ satirlar }: { satirlar: DonemGorunumu["metinler"] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-label text-muted-foreground">Açık uçlu metinler</h3>
+      {satirlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">Kayıt yok.</p>
+      ) : (
+        <table className={TABLO}>
+          <thead>
+            <tr>
+              {[
+                "Katılımcı",
+                "Değerlendirici",
+                "Yetkinlik",
+                "Soru",
+                "Metin",
+              ].map((b) => (
+                <th key={b} scope="col" className={BASLIK}>
+                  {b}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((s, n) => (
+              <tr key={n} className="border-t border-border align-top">
+                <td className={HUCRE}>{s.katilimci}</td>
+                <td className={HUCRE}>{s.rol}</td>
+                <td className={HUCRE}>{s.yetkinlik}</td>
+                <td className={HUCRE}>{s.soru}</td>
+                <td className={`${HUCRE} whitespace-pre-wrap`}>
+                  {s.metin ?? "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );

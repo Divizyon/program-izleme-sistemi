@@ -52,6 +52,7 @@ PR açmadan önce `lint`, `format:check`, `check:tasarim`, `typecheck`, `build`,
 - Gizli anahtar, gerçek kişi verisi, `.env` / `.env.local` commit'lemek.
 - force push; `main` ya da `dev`'e doğrudan push.
 - Uygulanmış bir migration'ı ya da paylaşılan veritabanını elle değiştirmek.
+- Birleşik önizlemeyi başlatmak ya da Vercel'e deployment açmak (ortak Vercel kotası, önizleme secret'ları). Önizleme gerekiyorsa komutu yaz (`gh workflow run birlesik-onizleme.yml --ref dev -f prler=<PR_NO>`), insan çalıştırır.
 
 ## Next.js 16 uyarısı
 

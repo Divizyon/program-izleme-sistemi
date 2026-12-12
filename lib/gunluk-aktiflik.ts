@@ -56,6 +56,16 @@ export const aktiflikSatiriSemasi = z.object({
   /** Kaydın günü (Europe/Istanbul günü, entries.entry_date). */
   entry_day: zorunlu(tarih()),
   created_at: zorunlu(zorunluMetin()),
+  /**
+   * Silinme zamanı (T-2.4, divizyon-veri#213). Günlük'te silme mantıksaldır;
+   * silinen girdi görünümden çıkmaz, bu alan dolu gelir. Silme özelliği
+   * gelene kadar hep boş (null). Alan yoksa da boş sayılır; doluysa metin
+   * olmalı (E02).
+   */
+  deleted_at: z.preprocess(
+    (d) => (d === null || d === "" ? undefined : d),
+    z.string({ error: "E02" }).optional(),
+  ),
 });
 
 export type AktiflikSatiri = z.infer<typeof aktiflikSatiriSemasi>;
@@ -66,19 +76,46 @@ export interface AktiflikOkumaHatasi extends DogrulamaHatasi {
   sira: number;
 }
 
-/** Hesaba girecek, doğrulanmış ve takvim kontrolünden geçmiş kayıt. */
+/** Aktiflik hesabına girecek kayıt: doğrulanmış, silinmemiş, program gününde. */
 export interface AktiflikKaydi {
   kullaniciId: string;
   gun: Gun;
 }
 
 /**
+ * Girdi sayısına girecek kayıt (T-2.4): doğrulanmış, silinmemiş, gelecek
+ * tarihli değil. Program günü olsun olmasın.
+ */
+export interface GirdiKaydi extends AktiflikKaydi {
+  /** Gün ortak program takviminde mi (programGunleriniSec). */
+  programGunu: boolean;
+}
+
+export interface SatirDogrulamaSonucu {
+  /** Aktiflik hesabına girenler (yalnızca program günleri). */
+  kayitlar: AktiflikKaydi[];
+  /** Girdi sayısına girenler (program günü olsun olmasın). */
+  girdiler: GirdiKaydi[];
+  hatalar: AktiflikOkumaHatasi[];
+  /** Hiçbir hesaba girmeyen hatalı satır sayısı (E01–E03, E13). */
+  reddedilen: number;
+  /** Silinme zamanı dolu, hesaplara girmeyen satır sayısı. */
+  silinen: number;
+}
+
+/**
  * Görünümün satırlarını doğrular ve program takvimiyle karşılaştırır.
  *
  * - Zorunlu alanı eksik ya da biçimi hatalı satır T-1.2'nin kodlarıyla
- *   (E01, E02, E03) rapora girer, hesaba girmez.
- * - Kaydın günü program takviminde yoksa E12.
- * - Kaydın günü bugünden (Türkiye saatiyle) sonraysa E13.
+ *   (E01, E02, E03) rapora girer, hiçbir hesaba girmez.
+ * - Silinme zamanı dolu satır (T-2.4) hiçbir hesaba girmez; hata değildir.
+ * - Kaydın günü bugünden (Türkiye saatiyle) sonraysa E13; hiçbir hesaba girmez.
+ * - Kaydın günü program takviminde yoksa E12 rapora girer (T-2.2); girdi
+ *   yine girdi sayısına "program dışı" olarak girer, aktifliğe girmez (T-2.4).
+ *
+ * Kaydın günü entry_day'dir: Günlük'te kayıt yalnızca bugünün tarihiyle
+ * yazılır, yani entry_day girdinin yazıldığı Türkiye günüdür (divizyon-veri
+ * docs/gunluk/program-sprint-ekip-sozlesmesi.md).
  *
  * Hatalı satır atlanır; diğer satırlar hesaplanmaya devam eder. Bir satırın
  * bütün hataları birlikte raporlanır. Satırda başka alan varsa taşınmaz
@@ -88,14 +125,24 @@ export function satirlariDogrula(
   ham: readonly unknown[],
   programGunleri: ReadonlySet<Gun>,
   bugun: Gun,
-): { kayitlar: AktiflikKaydi[]; hatalar: AktiflikOkumaHatasi[] } {
-  const kayitlar: AktiflikKaydi[] = [];
-  const hatalar: AktiflikOkumaHatasi[] = [];
+): SatirDogrulamaSonucu {
+  const sonucu: SatirDogrulamaSonucu = {
+    kayitlar: [],
+    girdiler: [],
+    hatalar: [],
+    reddedilen: 0,
+    silinen: 0,
+  };
   ham.forEach((girdi, i) => {
     const sira = i + 1;
     const sonuc = dogrula(aktiflikSatiriSemasi, girdi);
     if (!sonuc.basarili) {
-      for (const h of sonuc.hatalar) hatalar.push({ ...h, sira });
+      for (const h of sonuc.hatalar) sonucu.hatalar.push({ ...h, sira });
+      sonucu.reddedilen++;
+      return;
+    }
+    if (sonuc.veri.deleted_at !== undefined) {
+      sonucu.silinen++;
       return;
     }
     const takvimHatalari = programTakvimiKontrolu(
@@ -103,16 +150,52 @@ export function satirlariDogrula(
       programGunleri,
       bugun,
     );
-    if (takvimHatalari.length > 0) {
-      for (const h of takvimHatalari) hatalar.push({ ...h, sira });
+    for (const h of takvimHatalari) sonucu.hatalar.push({ ...h, sira });
+    if (takvimHatalari.some((h) => h.kod === "E13")) {
+      sonucu.reddedilen++;
       return;
     }
-    kayitlar.push({
+    const kayit = {
       kullaniciId: sonuc.veri.user_id,
       gun: sonuc.veri.entry_day,
-    });
+    };
+    const programGunu = takvimHatalari.length === 0;
+    sonucu.girdiler.push({ ...kayit, programGunu });
+    if (programGunu) sonucu.kayitlar.push(kayit);
   });
-  return { kayitlar, hatalar };
+  return sonucu;
+}
+
+/** Bir kişinin bir gündeki girdi sayısı (T-2.4; kişi düzeyi veri). */
+export interface GirdiSayisi {
+  kullaniciId: string;
+  gun: Gun;
+  /** O gün yazdığı, silinmemiş girdi sayısı. */
+  girdiSayisi: number;
+  /** false: gün ortak program takviminde yok ("program dışı"). */
+  programGunu: boolean;
+}
+
+/**
+ * Kişi ve gün başına silinmemiş girdi sayısı; kişi, sonra gün sırasıyla.
+ * Program günü olsun olmasın her girdi sayılır. Girdi sayısı aktifliği
+ * etkilemez: aynı gündeki üç girdi aktiflikte bir kişidir.
+ */
+export function girdiSayilariniHesapla(
+  girdiler: readonly GirdiKaydi[],
+): GirdiSayisi[] {
+  const sayilar = new Map<string, GirdiSayisi>();
+  for (const { kullaniciId, gun, programGunu } of girdiler) {
+    const anahtar = `${kullaniciId}|${gun}`;
+    const mevcut = sayilar.get(anahtar);
+    if (mevcut) mevcut.girdiSayisi++;
+    else
+      sayilar.set(anahtar, { kullaniciId, gun, girdiSayisi: 1, programGunu });
+  }
+  return [...sayilar.values()].sort(
+    (a, b) =>
+      a.kullaniciId.localeCompare(b.kullaniciId) || a.gun.localeCompare(b.gun),
+  );
 }
 
 /** ortak.iterations satırı (programKapsami'nin girdisi). */
@@ -237,16 +320,27 @@ export function aktifligiHesapla(
     }))
     .sort((a, b) => a.kullaniciId.localeCompare(b.kullaniciId));
 
-  const eslesmeyenler = kisiler
-    .filter((k) => !k.eslesti)
+  const eslesmeyenler = eslesmeyenKayitlari(
+    kisiler.map((k) => k.kullaniciId),
+    ortakKatilimcilar,
+  );
+
+  return { gunler, kisiler, eslesmeyenler };
+}
+
+/** Ortak listede olmayan kimlikler, kişi başına bir eşleşmeyen kayıt. */
+export function eslesmeyenKayitlari(
+  kimlikler: Iterable<string>,
+  ortakKatilimcilar: ReadonlySet<string>,
+): EslesmeyenKatilimci[] {
+  return [...new Set(kimlikler)]
+    .filter((k) => !ortakKatilimcilar.has(k))
     .map((k): EslesmeyenKatilimci => ({
       kaynak: GUNLUK_KAYNAGI,
-      kaynakKayitKimligi: k.kullaniciId,
+      kaynakKayitKimligi: k,
       alan: "participant",
       neden: ESLESMEYEN_NEDENI,
     }));
-
-  return { gunler, kisiler, eslesmeyenler };
 }
 
 /**
@@ -297,6 +391,11 @@ export type AktiflikOkumaSonucu =
       kisiler: KisiAktifligi[];
       hatalar: AktiflikOkumaHatasi[];
       eslesmeyenSayisi: number;
+      /**
+       * Kişi ve gün başına silinmemiş girdi sayısı, program günü olsun
+       * olmasın (T-2.4). Kişi düzeyi; yetkisiz rolde boş.
+       */
+      girdiler: GirdiSayisi[];
       /** Ortak program takvimindeki günler, eskiden yeniye (T-2.3). */
       programGunleri: Gun[];
       /** Okumanın Türkiye günü; gelecek gün buna göre ayrılır. */
@@ -344,15 +443,21 @@ export async function gunlukAktifliginiOku(
 
     const bugun = istanbulGunu(baslangic);
     const programGunleri = await b.programGunleri(bugun);
-    const { kayitlar, hatalar } = satirlariDogrula(ham, programGunleri, bugun);
-    const kimlikler = tekilKimlikler(kayitlar);
+    const { kayitlar, girdiler, hatalar, reddedilen } = satirlariDogrula(
+      ham,
+      programGunleri,
+      bugun,
+    );
+    // Program dışı güne yazan kişi de eşleştirilir (girdiler ⊇ kayitlar).
+    const kimlikler = tekilKimlikler(girdiler);
     const ortak =
       kimlikler.length > 0
         ? await b.ortakKatilimcilar(kimlikler)
         : new Set<string>();
     const hesap = aktifligiHesapla(kayitlar, ortak);
-    if (hesap.eslesmeyenler.length > 0) {
-      await b.eslesmeyenleriYaz(hesap.eslesmeyenler);
+    const eslesmeyenler = eslesmeyenKayitlari(kimlikler, ortak);
+    if (eslesmeyenler.length > 0) {
+      await b.eslesmeyenleriYaz(eslesmeyenler);
     }
     if (ortak.size > 0) {
       const kapanacak = (await b.acikEslesmeyenler()).filter((k) =>
@@ -361,17 +466,16 @@ export async function gunlukAktifliginiOku(
       if (kapanacak.length > 0) await b.eslesenleriIsaretle(kapanacak);
     }
 
-    const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
     await b.logYaz({
       baslangic,
       bitis: simdi(),
       sonuc:
         reddedilen === 0
           ? "success"
-          : kayitlar.length > 0
+          : girdiler.length > 0
             ? "partial"
             : "failed",
-      islenen: kayitlar.length,
+      islenen: girdiler.length,
       reddedilen,
       hatalar,
     });
@@ -380,7 +484,8 @@ export async function gunlukAktifliginiOku(
       durum: "tamam",
       ...kisiVerisiniSuz(hesap, kisiIzni),
       hatalar,
-      eslesmeyenSayisi: hesap.eslesmeyenler.length,
+      eslesmeyenSayisi: eslesmeyenler.length,
+      girdiler: kisiIzni ? girdiSayilariniHesapla(girdiler) : [],
       programGunleri: [...programGunleri].sort(),
       bugun,
     };

@@ -426,6 +426,8 @@ describe("devamGirdisiniKur (Dijital Günlük okuması, T-1.1)", () => {
       ...e,
       baslik: null,
       tur: "egitim",
+      baslangic: `${e.gun}T06:00:00Z`,
+      bitis: null,
     })),
     kayitlar: [...devam.kayitlar],
     satirlar: [],
