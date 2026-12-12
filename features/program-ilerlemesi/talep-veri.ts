@@ -4,12 +4,16 @@ import type { Talep } from "./talep-ozeti";
 
 // Talep verisi · E6-T08'in okuma ucu.
 //
-// Talepler Günlük'ün talep görünümünden (divizyon-veri#214) okunacak:
-// temel alanlar T-18.6, ilk yanıt ve durum T-18.7, ekip ve sprint eşlemesi
-// E6-T07. O okuma bu repoya gelene kadar burası "veri_yok" döner ve ekranda
-// yalnızca Talep özeti bölümünde "Veri yok" görünür; ekip tablosu etkilenmez.
-// Okuma gelince yalnızca bu fonksiyonun gövdesi değişir; sayma kuralı
-// (talep-ozeti.ts) ve ekran aynı kalır.
+// Karar (PO Ayşegül Kocabaş ve TL Selçuk, 12 Aralık): bu task yalnızca
+// gösterir, görünüm okumaz. Veri şuralardan gelecek:
+//   - T-18.6 (Fatmagül, pi#175): talep listesi; açılış, ilk yanıt, durum,
+//     durum geçmişi (pizle_gunluk_talep_v1, pizle_gunluk_talep_durum_v1).
+//   - T-18.7 (Fatmagül): yanıt ve durum bilgisi, yanıt süresinin hesabı.
+//   - E6-T07 (Muzaffer): talebin ekip ve sprintle eşlenmesi.
+// Onlar gelene kadar burası "veri_yok" döner; ekranda yalnızca Talep özeti
+// bölümünde "Veri yok" görünür, ekip tablosu etkilenmez. Bağlantı gelince
+// yalnızca bu fonksiyonun gövdesi değişir; sayma kuralı (talep-ozeti.ts) ve
+// ekran aynı kalır.
 
 export type TalepOkumasi =
   | { durum: "tamam"; talepler: Talep[] }

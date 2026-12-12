@@ -30,5 +30,5 @@ Son güncelleme bölümün sağ üstünde (`import_log`, kaynak `gunluk`).
 
 ## Açık
 
-- **Okuma:** Talep okuması (T-18.6, T-18.7, E6-T07) henüz repoda yok; `talepleriOku()` o gelene kadar "veri_yok" döner. Okuma gelince yalnızca bu fonksiyon değişir.
+- **Okuma (PO ve TL kararı, 12 Aralık):** Bu task yalnızca gösterir, görünüm okumaz. Talep listesi, ilk yanıt ve durum T-18.6 (pi#175) ve T-18.7'den, ekip ve sprint eşlemesi E6-T07'den gelir. O zamana kadar `talepleriOku()` "veri_yok" döner; bağlantı gelince yalnızca bu fonksiyon değişir.
 - Kartta beş durum adı (Açık, Üstlenildi, Yanıtlandı, Kapandı, İptal edildi) geçiyor; T-18.7'deki kodlar `open`, `claimed`, `answered`, `closed`, `cancelled`. Sayım duruma değil ilk yanıt zamanına baktığı için sonuç aynı; kart metni güncellenmeli.
