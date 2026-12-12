@@ -1,7 +1,10 @@
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
 import { degerlendirme360Bagimliliklari } from "./depo";
+import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
+import { ilerlemeIsaretleriniOku } from "./ilerleme-veri";
 import { degerlendirmeyiOku } from "./okuma";
 
 const UYARILAR = {
@@ -16,8 +19,9 @@ const UYARILAR = {
  * edilir; yetkisi olmayana ekran hiç render edilmez.
  */
 export async function Degerlendirme360Ekrani() {
+  const oturum = await oturumuOku();
   const sonuc = await degerlendirmeyiOku({
-    oturum: await oturumuOku(),
+    oturum,
     ...degerlendirme360Bagimliliklari,
   });
 
@@ -33,6 +37,12 @@ export async function Degerlendirme360Ekrani() {
       </main>
     );
   }
+
+  // E5-T07: işaretler (E5-T06) ve katılımcı adları için erişim kaydı.
+  const ilerleme = await ilerlemeyiHazirla(await ilerlemeIsaretleriniOku(), {
+    oturum,
+    erisimDeposu: erisimKaydiDeposu,
+  });
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -54,6 +64,7 @@ export async function Degerlendirme360Ekrani() {
             ? "360° sonuçları okunamadı. Yenile'yi deneyin."
             : null
         }
+        ilerleme={ilerleme}
       />
     </main>
   );
