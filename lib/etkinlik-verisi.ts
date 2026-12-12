@@ -1,0 +1,213 @@
+import type { Gun } from "@/lib/devam";
+import type { GunlukEtkinligi } from "@/lib/gunluk-katilim";
+import type { LumaKayitlari, LumaOkumaSonucu } from "@/lib/luma";
+import type { SonGuncellemeSatiri } from "@/lib/son-guncelleme";
+import { formatGun, formatSaat, formatTarihSaat } from "@/lib/tarih";
+
+// Etkinlik verisi · T10.1 (US-10.1.4: AC-1–4, US-10.2.1: AC-11 veri, AC-13)
+//
+// Etkinlik ekranlarının (T10.2–T10.5) okuyacağı tek model: etkinlik listesi
+// Dijital Günlük'ten, kayıt sayısı Luma'dan; her kaynağın son güncellemesi
+// ayrı. Veri kopyalanmaz (K4): her yenilemede iki kaynak da okunur. Son
+// başarılı veriyi ekranda tutmak ekranın işidir (lib/yenileme.ts ·
+// korunanIcerik); bu model güncellenemeyen kaynağı ve o kaynağın son başarılı
+// güncelleme zamanını verir. Okuma: lib/etkinlik-verisi-oku.ts (server-only).
+
+export const ETKINLIK_METINLERI = {
+  henuzAlinmadi: "Etkinlik verisi henüz alınmadı",
+  guncellenemedi: "Etkinlik verisi güncellenemedi",
+  belirtilmemis: "Belirtilmemiş",
+  kayitYok: "Kayıt yok",
+  sonBasarili: "Son başarılı güncelleme",
+  sonBasariliYok: "yok",
+  henuzGuncellenmedi: "Henüz güncellenmedi",
+} as const;
+
+/** Ekrandaki sırayla etkinlik verisinin kaynakları; `kaynak` import_log.source. */
+export const ETKINLIK_KAYNAKLARI = [
+  { kaynak: "luma", ad: "Luma kayıtları" },
+  { kaynak: "gunluk", ad: "Dijital Günlük" },
+] as const;
+
+export type EtkinlikKaynagi = (typeof ETKINLIK_KAYNAKLARI)[number]["kaynak"];
+
+/** Bir kaynağın import_log'daki son satırı ve son başarılı satırı. */
+export type KaynakGecmisi =
+  | {
+      durum: "tamam";
+      son: SonGuncellemeSatiri | null;
+      /** Sonucu success ya da partial olan son satır (lib/yenileme.ts gibi). */
+      sonBasarili: SonGuncellemeSatiri | null;
+    }
+  | { durum: "okunamadi" };
+
+/** Günlük okumasının bu modelde kullanılan sonucu. */
+export type GunlukOkumasi =
+  | { durum: "tamam"; etkinlikler: GunlukEtkinligi[] }
+  /** Görünüm henüz yok: veri hiç alınmadı sayılır. */
+  | { durum: "gorunum_yok" }
+  | { durum: "hata" };
+
+export type KayitBilgisi =
+  | { durum: "var"; sayi: number; adlar: string[] }
+  /** Luma'da karşılığı yok. */
+  | { durum: "kayit_yok"; metin: string }
+  /** Luma okunamadı ya da hiç alınmadı; kaynak uyarısı açıklar. */
+  | { durum: "bilinmiyor" };
+
+export interface EtkinlikSatiri {
+  id: string;
+  gun: Gun;
+  ad: string;
+  tur: string;
+  /** "GG.AA.YYYY" */
+  tarihMetni: string;
+  /** "SS:dd", Türkiye saati. */
+  baslangicSaati: string;
+  bitisSaati: string;
+  kayit: KayitBilgisi;
+}
+
+export interface KaynakGuncelligi {
+  kaynak: EtkinlikKaynagi;
+  ad: string;
+  /** Son güncellemenin zamanı ("GG.AA.YYYY SS:dd") ya da "Henüz güncellenmedi". */
+  sonGuncellemeMetni: string;
+  /** Bu yenilemede kaynak okunabildi mi. */
+  basarili: boolean;
+}
+
+export interface EtkinlikVerisi {
+  /** Günlük verisi hiç alınmadıysa "henuz_alinmadi": boş liste ya da 0 gösterilmez. */
+  durum: "liste" | "henuz_alinmadi" | "guncellenemedi";
+  /** Bu yenilemenin satırları; Günlük okunamadıysa null (ekran son başarılı veriyi tutar). */
+  satirlar: EtkinlikSatiri[] | null;
+  kaynaklar: KaynakGuncelligi[];
+  /** Güncellenemeyen her kaynak için bir uyarı. */
+  uyarilar: string[];
+}
+
+const B = ETKINLIK_METINLERI.belirtilmemis;
+
+function saatMetni(an: string | null): string {
+  if (!an) return B;
+  try {
+    return formatSaat(an);
+  } catch {
+    return B;
+  }
+}
+
+function zamanMetni(satir: SonGuncellemeSatiri | null): string | null {
+  if (!satir) return null;
+  try {
+    return formatTarihSaat(satir.finished_at ?? satir.started_at);
+  } catch {
+    return null;
+  }
+}
+
+function kayitBilgisi(luma: LumaOkumaSonucu, etkinlikId: string): KayitBilgisi {
+  if (luma.durum !== "tamam") return { durum: "bilinmiyor" };
+  const kayit: LumaKayitlari | null | undefined = luma.kayitlar.get(etkinlikId);
+  if (!kayit) return { durum: "kayit_yok", metin: ETKINLIK_METINLERI.kayitYok };
+  return { durum: "var", sayi: kayit.sayi, adlar: kayit.adlar };
+}
+
+/** Günlük etkinliğini ekran satırına çevirir; eksik alan "Belirtilmemiş". */
+export function etkinlikSatiri(
+  e: GunlukEtkinligi,
+  luma: LumaOkumaSonucu,
+): EtkinlikSatiri {
+  return {
+    id: e.id,
+    gun: e.gun,
+    ad: e.baslik?.trim() || B,
+    tur: e.tur?.trim() || B,
+    tarihMetni: formatGun(e.gun),
+    baslangicSaati: saatMetni(e.baslangic),
+    bitisSaati: saatMetni(e.bitis),
+    kayit: kayitBilgisi(luma, e.id),
+  };
+}
+
+/**
+ * Bu yenilemede kaynak okunabildi mi. Luma kaynağı yoksa okunamamış
+ * sayılır; Günlük görünümü yoksa veri hiç alınmamıştır.
+ */
+function okundu(
+  kaynak: EtkinlikKaynagi,
+  gunluk: GunlukOkumasi,
+  luma: LumaOkumaSonucu,
+): boolean {
+  return kaynak === "gunluk"
+    ? gunluk.durum === "tamam"
+    : luma.durum === "tamam";
+}
+
+/**
+ * Kaynak hiç alınmadı mı: bu yenilemede okunamadı ve geçmişte başarılı
+ * güncellemesi yok (geçmiş okunamadıysa alınmış olabilir, uyarı verilir).
+ */
+function hicAlinmadi(okunabildi: boolean, gecmis: KaynakGecmisi): boolean {
+  return !okunabildi && gecmis.durum === "tamam" && gecmis.sonBasarili === null;
+}
+
+/**
+ * İki kaynağın okumasını ve import_log geçmişini ekran modeline çevirir.
+ *
+ * - Liste yalnızca Günlük etkinlikleridir, gün ve başlangıç sırasıyla.
+ * - Luma'da karşılığı olmayan etkinlikte "Kayıt yok".
+ * - Güncellenemeyen kaynak için "Etkinlik verisi güncellenemedi" uyarısı,
+ *   kaynağın adı ve son başarılı güncellemesinin zamanıyla.
+ * - Günlük verisi hiç alınmadıysa "Etkinlik verisi henüz alınmadı".
+ */
+export function etkinlikVerisi(girdi: {
+  gunluk: GunlukOkumasi;
+  luma: LumaOkumaSonucu;
+  gecmis: Readonly<Record<EtkinlikKaynagi, KaynakGecmisi>>;
+}): EtkinlikVerisi {
+  const { gunluk, luma, gecmis } = girdi;
+
+  const kaynaklar: KaynakGuncelligi[] = [];
+  const uyarilar: string[] = [];
+  for (const { kaynak, ad } of ETKINLIK_KAYNAKLARI) {
+    const okunabildi = okundu(kaynak, gunluk, luma);
+    const g = gecmis[kaynak];
+    const son = g.durum === "tamam" ? zamanMetni(g.son) : null;
+    kaynaklar.push({
+      kaynak,
+      ad,
+      sonGuncellemeMetni: son ?? ETKINLIK_METINLERI.henuzGuncellenmedi,
+      basarili: okunabildi,
+    });
+    if (okunabildi) continue;
+    if (hicAlinmadi(okunabildi, g)) {
+      uyarilar.push(`${ETKINLIK_METINLERI.henuzAlinmadi}: ${ad}.`);
+      continue;
+    }
+    const sonBasarili = g.durum === "tamam" ? zamanMetni(g.sonBasarili) : null;
+    uyarilar.push(
+      `${ETKINLIK_METINLERI.guncellenemedi}: ${ad}. ` +
+        `${ETKINLIK_METINLERI.sonBasarili}: ${sonBasarili ?? ETKINLIK_METINLERI.sonBasariliYok}.`,
+    );
+  }
+
+  if (gunluk.durum !== "tamam") {
+    const durum =
+      gunluk.durum === "gorunum_yok" || hicAlinmadi(false, gecmis.gunluk)
+        ? "henuz_alinmadi"
+        : "guncellenemedi";
+    return { durum, satirlar: null, kaynaklar, uyarilar };
+  }
+
+  const satirlar = [...gunluk.etkinlikler]
+    .sort(
+      (a, b) =>
+        a.gun.localeCompare(b.gun) ||
+        a.baslangic.localeCompare(b.baslangic) ||
+        Number(a.id) - Number(b.id),
+    )
+    .map((e) => etkinlikSatiri(e, luma));
+  return { durum: "liste", satirlar, kaynaklar, uyarilar };
+}

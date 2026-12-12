@@ -36,7 +36,7 @@ Dışarıdan gelen her kayıt (Dijital Günlük ve 360° görünümleri, ClickUp
 
 E06, E07, E08 ve E11 CSV yükleme içindi. CSV kodu T-1.1 ile kaldırıldı (PO, 6 Aralık: katılım Program İzleme'de tutulmaz); kodlar kurala göre silinmez, yeniden kullanılmaz.
 
-Dijital Günlük katılım görünümünde (`gunluk.pizle_gunluk_katilim_v1`, T-1.1) geçersiz durum E04, eksik zorunlu alan (etkinlik, tür, gün, başlangıç, kullanıcı, durum) E01, biçimi hatalı alan E02, takvimde olmayan gün E03 alır. Hatalı satır atlanır, diğer satırlar okunur (`satirlariDogrula()`).
+Dijital Günlük katılım görünümünde (`gunluk.pizle_gunluk_katilim_v1`, T-1.1) geçersiz durum E04, eksik zorunlu alan (etkinlik, gün, başlangıç, kullanıcı, durum) E01, biçimi hatalı alan E02, takvimde olmayan gün E03 alır. Hatalı satır atlanır, diğer satırlar okunur (`satirlariDogrula()`). Türü eksik etkinlik hata almaz; listede türü "Belirtilmemiş" görünür (T10.1).
 
 ClickUp görevinde kimlik ya da ad var ama metin değilse E02 döner. Görevde ikisi de eksikse E09 ve E10 birlikte raporlanır.
 

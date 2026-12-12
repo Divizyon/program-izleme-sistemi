@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatGun, formatTarih, formatTarihSaat } from "./tarih";
+import { formatGun, formatSaat, formatTarih, formatTarihSaat } from "./tarih";
 
 describe("formatTarih", () => {
   it("gün, Türkçe ay adı ve yılı yazar", () => {
@@ -50,5 +50,16 @@ describe("formatGun", () => {
 
   it("geçersiz girdide hata verir", () => {
     expect(() => formatGun("7.12.2026")).toThrow(RangeError);
+  });
+});
+
+describe("formatSaat", () => {
+  it("İstanbul saatine göre 24 saatlik saat", () => {
+    expect(formatSaat("2026-11-29T11:30:00Z")).toBe("14:30");
+    expect(formatSaat("2026-11-29T21:05:00Z")).toBe("00:05");
+  });
+
+  it("geçersiz tarihte hata verir", () => {
+    expect(() => formatSaat("bozuk")).toThrow(RangeError);
   });
 });
