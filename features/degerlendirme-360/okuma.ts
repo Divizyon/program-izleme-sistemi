@@ -9,6 +9,7 @@ import {
   type HataKodu,
 } from "@/lib/dogrulama";
 import type { ErisimKaydi, TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
+import { okumaHatasiKaydi, type OkumaHatasiKaydi } from "@/lib/okuma-logu";
 import {
   EKRANLAR,
   erisimDurumu,
@@ -260,12 +261,16 @@ export interface AktarimLogu {
   sonuc: "success" | "partial" | "failed";
   islenen: number;
   reddedilen: number;
-  hatalar: readonly {
-    gorunum: Gorunum;
-    sira: number;
-    alan: string;
-    kod: string;
-  }[];
+  /** Satır hataları; başarısız okumada nedeni (T-13.1). */
+  hatalar: readonly (
+    | {
+        gorunum: Gorunum;
+        sira: number;
+        alan: string;
+        kod: string;
+      }
+    | OkumaHatasiKaydi
+  )[];
 }
 
 export interface SeviyeSatiri {
@@ -575,8 +580,13 @@ export async function degerlendirmeyiOku(
   let ham: HamVeri;
   try {
     ham = await girdi.oku();
-  } catch {
-    await logYaz({ sonuc: "failed", islenen: 0, reddedilen: 0, hatalar: [] });
+  } catch (hata) {
+    await logYaz({
+      sonuc: "failed",
+      islenen: 0,
+      reddedilen: 0,
+      hatalar: [okumaHatasiKaydi("okuma", hata)],
+    });
     return { durum: 502 };
   }
   const islenen =
@@ -649,8 +659,13 @@ export async function degerlendirmeyiOku(
   let kisiler: ReadonlyMap<string, Kisi>;
   try {
     kisiler = await girdi.kisiler([...kimlikler]);
-  } catch {
-    await logYaz({ sonuc: "failed", islenen, reddedilen: 0, hatalar: [] });
+  } catch (hata) {
+    await logYaz({
+      sonuc: "failed",
+      islenen,
+      reddedilen: 0,
+      hatalar: [okumaHatasiKaydi("kisiler", hata)],
+    });
     return { durum: 502 };
   }
 

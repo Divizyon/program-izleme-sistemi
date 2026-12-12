@@ -692,7 +692,12 @@ describe("erişim kaydı ve aktarım log'u", () => {
     const { sonuc, loglar } = await oku({ okumaHatasi: true });
     expect(sonuc).toEqual({ durum: 502 });
     expect(loglar).toEqual([
-      expect.objectContaining({ sonuc: "failed", islenen: 0 }),
+      expect.objectContaining({
+        sonuc: "failed",
+        islenen: 0,
+        // Neden errors'a yazılır (T-13.1).
+        hatalar: [{ kod: "OKUMA", asama: "okuma", neden: "okunamadı" }],
+      }),
     ]);
   });
 
