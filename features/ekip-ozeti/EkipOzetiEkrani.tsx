@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
@@ -11,6 +13,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 import { EKRANLAR } from "@/lib/yetki";
 
+import { DurumSayaclari } from "./DurumSayaclari";
 import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti } from "./ozet";
 import { OzetTablosu } from "./OzetTablosu";
@@ -63,28 +66,38 @@ export async function EkipOzetiEkrani({
         );
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Ekip özeti</h1>
-        <p className="text-body-md text-muted-foreground">
-          Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son
-          gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla
-          hesaplanır. Haftalık değişim son biten haftanın bir önceki haftaya
-          göre farkıdır (puan). Katılımcı bazlı veri gösterilmez.
-        </p>
-        <p className="text-body-md text-muted-foreground">
-          Kritik eşik: %{esik}. Ortalaması eşiğin altındaki ekip Kritik, eşikte
-          olan Sınırda, üstündeki Normal görünür.{" "}
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Ekip özeti"
+          aciklama={[
+            "Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla hesaplanır.",
+            "Haftalık değişim son biten haftanın bir önceki haftaya göre farkıdır (puan). Katılımcı bazlı veri gösterilmez.",
+            `Kritik eşik %${esik}: ortalaması eşiğin altındaki ekip Kritik, eşikte olan Sınırda, üstündeki Normal görünür.`,
+          ]}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
+            Kritik eşik
+            <span className="font-heading text-heading-sm text-foreground tabular-nums">
+              %{esik}
+            </span>
+          </span>
           <Link
             href={EKRANLAR.kritik_esik.adres}
-            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
           >
+            <Ikon ad="ayar" />
             Eşiği değiştir
           </Link>
-        </p>
+        </div>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+      {kritik !== null && kritik.bosMetni === null ? (
+        <DurumSayaclari satirlar={kritik.satirlar} />
+      ) : null}
+
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <div className="flex justify-end">
           <KritikFiltresiDugmesi filtre={filtre} />
         </div>

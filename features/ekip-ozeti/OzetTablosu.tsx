@@ -1,5 +1,6 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import type { DegisimYonu } from "@/lib/degisim";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 import { SUREKLI_DUSUS_ETIKETI } from "@/lib/surekli-dusus";
@@ -8,10 +9,19 @@ import type { DurumluEkipOzetiSatiri } from "./ozet";
 
 export const BOS_MESAJI = "Henüz ekip yok.";
 
+// Başlık hücresi: büyük, koyu, Montserrat. Satır başlığı muted zeminli bir
+// bant; ilk ve son hücre yuvarlak köşeli. globals.css'teki thead taban
+// stilinin (12px, gri, alt çizgi) yerine geçer.
+const BASLIK =
+  "border-b-0 px-4 py-3 font-heading text-heading-sm text-foreground first:rounded-s-xl last:rounded-e-xl";
+
 /**
  * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı, ekip
  * ortalaması, durum etiketi (T-26.1) ve sürekli düşüş eğilimi (T-33.1) çizilir; katılımcı adı, kişi bazlı
  * sayı ya da katılımcı bağlantısı yok.
+ *
+ * Satırlar sırayla hafifçe yükselerek belirir; ortalama devamın yanındaki
+ * çubuk açılışta soldan dolar. Hareketi azaltma tercihinde ikisi de kapalı.
  */
 export function OzetTablosu({
   satirlar,
@@ -26,86 +36,144 @@ export function OzetTablosu({
   }
 
   return (
-    <table className="w-full text-left text-body-md">
-      <thead className="text-label text-muted-foreground">
-        <tr className="border-b border-border">
-          <th scope="col" className="px-3 py-2">
-            Ekip
-          </th>
-          <th scope="col" className="px-3 py-2">
-            Mentor
-          </th>
-          <th scope="col" className="px-3 py-2 text-right">
-            Katılımcı
-          </th>
-          {filtre ? (
-            <SiralamaBasligi filtre={filtre} alan={DEVAM_SIRALAMA_ALANI}>
-              Ortalama Devam
-            </SiralamaBasligi>
-          ) : (
-            <th scope="col" className="px-3 py-2 text-right">
-              Ortalama Devam
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+        <thead>
+          <tr className="bg-muted">
+            <th scope="col" className={BASLIK}>
+              Ekip
             </th>
-          )}
-          <th scope="col" className="px-3 py-2">
-            Durum
-          </th>
-          <th scope="col" className="px-3 py-2 text-right">
-            Haftalık Değişim
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {satirlar.map((s) => (
-          <tr key={s.ekipId} className="border-b border-border hover:bg-muted">
-            <td className="px-3 py-2">{s.ad}</td>
-            <td
-              className={
-                s.mentorMetni === "—"
-                  ? "px-3 py-2 text-muted-foreground"
-                  : "px-3 py-2"
-              }
-            >
-              {s.mentorMetni}
-            </td>
-            <td className="px-3 py-2 text-right tabular-nums">
-              {s.katilimciSayisi}
-            </td>
-            <td className="px-3 py-2 text-right tabular-nums">{s.oranMetni}</td>
-            <td className="px-3 py-2">
-              <DurumEtiketiRozeti durum={s.durum} />
-            </td>
-            <td
-              className={
-                s.degisim === null
-                  ? "px-3 py-2 text-right text-muted-foreground"
-                  : s.degisim.yon === "artis"
-                    ? "px-3 py-2 text-right text-foreground nokta-success"
-                    : s.degisim.yon === "dusus"
-                      ? "px-3 py-2 text-right text-foreground nokta-destructive"
-                      : "px-3 py-2 text-right"
-              }
-            >
-              {s.degisimIkonu && (
-                <span aria-hidden="true" className="mr-1">
-                  {s.degisimIkonu}
-                </span>
-              )}
-              <span className="tabular-nums">{s.degisimMetni}</span>
-              {s.surekliDususMetni && (
-                <span className="mt-1 flex flex-col items-end gap-0.5 text-body-sm">
-                  <span className="inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-foreground nokta-warning">
-                    {SUREKLI_DUSUS_ETIKETI}
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {s.surekliDususMetni}
-                  </span>
-                </span>
-              )}
-            </td>
+            <th scope="col" className={BASLIK}>
+              Mentor
+            </th>
+            <th scope="col" className={`${BASLIK} text-right`}>
+              Katılımcı
+            </th>
+            {filtre ? (
+              <SiralamaBasligi
+                filtre={filtre}
+                alan={DEVAM_SIRALAMA_ALANI}
+                className={BASLIK}
+              >
+                Ortalama Devam
+              </SiralamaBasligi>
+            ) : (
+              <th scope="col" className={BASLIK}>
+                Ortalama Devam
+              </th>
+            )}
+            <th scope="col" className={BASLIK}>
+              Durum
+            </th>
+            <th scope="col" className={`${BASLIK} text-right`}>
+              Haftalık Değişim
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {satirlar.map((s, i) => (
+            <tr
+              key={s.ekipId}
+              style={{ animationDelay: `${120 + i * 45}ms` }}
+              className="group/satir transition-colors duration-150 motion-safe:animate-belir [&>td]:border-b [&>td]:border-border"
+            >
+              <td className="px-4 py-3">
+                <span className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                  >
+                    {s.ad.charAt(0).toLocaleUpperCase("tr")}
+                  </span>
+                  <span className="font-medium text-foreground">{s.ad}</span>
+                </span>
+              </td>
+              <td
+                className={
+                  s.mentorMetni === "—"
+                    ? "px-4 py-3 text-muted-foreground"
+                    : "px-4 py-3 text-foreground"
+                }
+              >
+                {s.mentorMetni}
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums">
+                {s.katilimciSayisi}
+              </td>
+              <td className="px-4 py-3">
+                <OranHucresi oran={s.oran} metin={s.oranMetni} />
+              </td>
+              <td className="px-4 py-3">
+                <DurumEtiketiRozeti durum={s.durum} />
+              </td>
+              <td className="px-4 py-3 text-right">
+                <DegisimHucresi satir={s} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Yüzde ve altında soldan dolan ince çubuk (tek seri: marka rengi). */
+function OranHucresi({ oran, metin }: { oran: number | null; metin: string }) {
+  if (oran === null) {
+    return <span className="text-muted-foreground tabular-nums">{metin}</span>;
+  }
+  const genislik = Math.max(0, Math.min(100, oran));
+  return (
+    <span className="flex min-w-32 items-center gap-3">
+      <span className="w-14 shrink-0 font-medium tabular-nums">{metin}</span>
+      <span
+        aria-hidden="true"
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+      >
+        <span
+          className="block h-full origin-left rounded-full bg-primary motion-safe:animate-dolum"
+          style={{ width: `${genislik}%` }}
+        />
+      </span>
+    </span>
+  );
+}
+
+const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
+  artis: "bg-success-subtle nokta-success",
+  dusus: "bg-destructive-subtle nokta-destructive",
+  degismedi: "bg-muted",
+};
+
+function DegisimHucresi({ satir: s }: { satir: DurumluEkipOzetiSatiri }) {
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      {s.degisim === null ? (
+        <span className="text-muted-foreground tabular-nums">
+          {s.degisimMetni}
+        </span>
+      ) : (
+        <span
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+        >
+          {s.degisimIkonu && (
+            <span aria-hidden="true" className="me-1">
+              {s.degisimIkonu}
+            </span>
+          )}
+          <span className="tabular-nums">{s.degisimMetni}</span>
+        </span>
+      )}
+      {s.surekliDususMetni && (
+        <span className="flex flex-col items-end gap-0.5 text-body-sm">
+          <span className="inline-flex items-center rounded-full bg-warning-subtle px-2.5 py-0.5 text-label text-foreground nokta-warning">
+            {SUREKLI_DUSUS_ETIKETI}
+          </span>
+          <span className="tabular-nums text-muted-foreground">
+            {s.surekliDususMetni}
+          </span>
+        </span>
+      )}
+    </span>
   );
 }

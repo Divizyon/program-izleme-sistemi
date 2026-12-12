@@ -126,6 +126,25 @@
 
   /* ---------- Boşluk: 8px tabanlı ızgara; p-4 = 16px (§7) ---------- */
   --spacing: 0.25rem;
+
+  /* ---------- Hareket (deneme/ui-ux; DESIGN.md'ye sonra işlenecek) ----------
+   * belir: aşağıdan hafifçe yükselerek görünür (satır, kart).
+   * dolum: çubuk soldan sağa dolar (oran çubuğu). */
+  --animate-belir: belir 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes belir {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes dolum {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 /* Yazı tipleri: next/font'un tanımladığı değişkenlere bağlanır (layout.tsx) */

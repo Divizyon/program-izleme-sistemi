@@ -1,0 +1,71 @@
+import type { ReactNode } from "react";
+
+/** Ekranlarda kullanılan çizgi ikonlar (24×24). Ad → çizgiler. */
+const CIZGILER = {
+  bilgi: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5" />
+      <path d="M12 8h.01" />
+    </>
+  ),
+  yenile: (
+    <>
+      <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16" />
+      <path d="M3 21v-5h5" />
+      <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8" />
+      <path d="M21 3v5h-5" />
+    </>
+  ),
+  filtre: <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z" />,
+  tik: <path d="m5 12 5 5 9-10" />,
+  sirala: (
+    <>
+      <path d="m7 15 5 5 5-5" />
+      <path d="m7 9 5-5 5 5" />
+    </>
+  ),
+  ayar: (
+    <>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </>
+  ),
+  yukari: <path d="m7 14 5-5 5 5" />,
+  asagi: <path d="m7 10 5 5 5-5" />,
+  ekip: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+} satisfies Record<string, ReactNode>;
+
+export type IkonAdi = keyof typeof CIZGILER;
+
+/** Süs ikonu; anlamı yanındaki metin ya da düğmenin aria-label'ı taşır. */
+export function Ikon({
+  ad,
+  className = "size-4",
+}: {
+  ad: IkonAdi;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className}`}
+    >
+      {CIZGILER[ad]}
+    </svg>
+  );
+}
