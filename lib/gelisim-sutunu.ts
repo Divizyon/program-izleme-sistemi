@@ -7,6 +7,11 @@ import {
   type DogrulamaHatasi,
   type HataKodu,
 } from "@/lib/dogrulama";
+import {
+  loguDene,
+  okumaHatasiKaydi,
+  type OkumaHatasiKaydi,
+} from "@/lib/okuma-logu";
 
 // Program İlerlemesi ekranının Gelişim sütunu · E6-T03 (F6.1)
 //
@@ -25,6 +30,9 @@ import {
 
 export const GELISIM_SEMASI = "deg360";
 export const GELISIM_GORUNUMU = "pizle_360_donem_v1";
+
+/** import_log'da kaynak adı: 360 okumasıyla aynı (degerlendirme). */
+export const GELISIM_KAYNAGI = "degerlendirme";
 
 /** Sorguda seçilen kolonlar; toplam ve sayılar seçilmez (ekranda yok). */
 export const GELISIM_KOLONLARI = [
@@ -168,11 +176,25 @@ export function gelisimHucresi(
 }
 
 /** Okumanın veritabanı işleri; server-only depoda gerçeklenir. */
+/** import_log'a yazılacak okuma özeti (source degerlendirme, mode screen). */
+export interface GelisimAktarimLogu {
+  baslangic: Date;
+  bitis: Date;
+  sonuc: "success" | "partial" | "failed";
+  islenen: number;
+  reddedilen: number;
+  /** Satır hataları; başarısız okumada nedeni (T-13.1). */
+  hatalar: readonly (GelisimOkumaHatasi | OkumaHatasiKaydi)[];
+}
+
 export interface GelisimOkumaBagimliliklari {
   /** Kullanıcının oturumuyla has_permission('izleme', 'degerlendirme_sonuc', 'read'). */
   izinVar(): Promise<boolean>;
   /** Seçili sprintin satırları; görünüm henüz yoksa null. */
   oku(sprintId: number): Promise<readonly unknown[] | null>;
+  logYaz(log: GelisimAktarimLogu): Promise<void>;
+  /** Saat; testte sabitlenir. */
+  simdi?: () => Date;
 }
 
 export type GelisimOkumaSonucu =
@@ -196,25 +218,63 @@ export const GELISIM_OKUMA_HATASI =
  *   2. Seçili sprint yoksa görünüme gidilmez; bütün ekipler "Veri yok".
  *   3. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   4. Satırlar doğrulanır, geçersizler hata raporuna girer.
+ *   5. Okuma import_log'a yazılır (source degerlendirme, mode screen).
+ *      Başarısız okuma da "failed" ve nedeniyle yazılır; log yazılamaması
+ *      okumayı durdurmaz (T-13.1, divizyon-veri kaynak-okuma-zamani.md).
  */
 export async function gelisimOku(
   b: GelisimOkumaBagimliliklari,
   sprintId: number | null,
 ): Promise<GelisimOkumaSonucu> {
+  const simdi = b.simdi ?? (() => new Date());
   try {
     if (!(await b.izinVar())) return { durum: "yetkisiz" };
-    if (sprintId === null) {
-      return { durum: "tamam", ortalamalar: new Map(), hatalar: [] };
-    }
+  } catch {
+    return { durum: "hata", mesaj: GELISIM_OKUMA_HATASI };
+  }
+  if (sprintId === null) {
+    return { durum: "tamam", ortalamalar: new Map(), hatalar: [] };
+  }
+
+  const baslangic = simdi();
+  try {
     const ham = await b.oku(sprintId);
     if (ham === null) return { durum: "gorunum_yok" };
     const { satirlar, hatalar } = satirlariDogrula(ham);
+
+    const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
+    await loguDene(GELISIM_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis: simdi(),
+        sonuc:
+          reddedilen === 0
+            ? "success"
+            : satirlar.length > 0
+              ? "partial"
+              : "failed",
+        islenen: satirlar.length,
+        reddedilen,
+        hatalar,
+      }),
+    );
+
     return {
       durum: "tamam",
       ortalamalar: gelisimOrtalamalari(satirlar, sprintId),
       hatalar,
     };
-  } catch {
+  } catch (hata) {
+    await loguDene(GELISIM_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis: simdi(),
+        sonuc: "failed",
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("gelisim-okuma", hata)],
+      }),
+    );
     return { durum: "hata", mesaj: GELISIM_OKUMA_HATASI };
   }
 }
