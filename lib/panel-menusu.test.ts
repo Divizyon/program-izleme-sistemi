@@ -19,6 +19,7 @@ describe("panelMenusu", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.map((g) => g.baslik)).toEqual([
       "Katılım",
+      "Üretim",
       "Program",
       "360°",
       "Veri",

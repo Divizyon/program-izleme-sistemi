@@ -60,6 +60,10 @@ export const MENU_TANIMI: ReadonlyArray<{
     ],
   },
   {
+    baslik: "Üretim",
+    ogeler: [["uretim_urunleri", "Ürünler"]],
+  },
+  {
     baslik: "Program",
     ogeler: [
       ["ekip_listesi", "Ekipler"],
