@@ -90,6 +90,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/haftalik/ekipler",
   },
+  // Etkinlikler (T10.2): etkinlik adı, türü, planlanan zamanı ve durumu;
+  // kişi yok. Kayıt ve katılım sayıları T10.3 ile gelir (yine toplu).
+  etkinlikler: {
+    story: "US-10.1",
+    ad: "Etkinlikler",
+    veri: "toplu",
+    adres: "/etkinlikler",
+  },
   ekip_haftalik_degisim: {
     story: "US-31",
     ad: "Ekiplerin haftalık değişimi",

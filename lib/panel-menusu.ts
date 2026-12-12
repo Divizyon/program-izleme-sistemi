@@ -60,6 +60,10 @@ export const MENU_TANIMI: ReadonlyArray<{
     ],
   },
   {
+    baslik: "Etkinlik",
+    ogeler: [["etkinlikler", "Etkinlikler"]],
+  },
+  {
     baslik: "Program",
     ogeler: [
       ["program_ilerlemesi", "Program İlerlemesi"],

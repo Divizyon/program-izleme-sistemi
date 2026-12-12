@@ -1,0 +1,75 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import { DurumRozeti } from "./DurumRozeti";
+import {
+  etkinlikDurumu,
+  planlananZamanMetni,
+  type EkranEtkinligi,
+} from "./etkinlikler";
+
+/**
+ * Etkinlik detayı (US-10.1.1). Liste ve Takvim aynı paneli açar.
+ *
+ * Kayıt ve katılım sayıları T10.3'ün işi (kayıt/katılım sayma, oran ve
+ * kesinleşme kuralları orada). Bu panel onlara `sayilar` ile yer ayırır;
+ * T10.3 bileşenini buraya verir, panel değişmez.
+ */
+export function EtkinlikDetayi({
+  etkinlik,
+  simdi,
+  kapat,
+  sayilar,
+}: {
+  etkinlik: EkranEtkinligi;
+  simdi: Date;
+  kapat: () => void;
+  /** T10.3: kayıt ve katılım sayıları. */
+  sayilar?: ReactNode;
+}) {
+  return (
+    <aside
+      aria-labelledby={`etkinlik-detay-${etkinlik.id}`}
+      className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <h2
+          id={`etkinlik-detay-${etkinlik.id}`}
+          className="font-heading text-heading-md"
+        >
+          {etkinlik.ad}
+        </h2>
+        <button
+          type="button"
+          onClick={kapat}
+          aria-label="Detayı kapat"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-md">
+        <dt className="text-muted-foreground">Tür</dt>
+        <dd>{etkinlik.turAdi}</dd>
+        <dt className="text-muted-foreground">Planlanan</dt>
+        <dd className="tabular-nums">{planlananZamanMetni(etkinlik)}</dd>
+        <dt className="text-muted-foreground">Durum</dt>
+        <dd>
+          <DurumRozeti durum={etkinlikDurumu(etkinlik, simdi)} />
+        </dd>
+      </dl>
+      <section
+        aria-label="Kayıt ve katılım"
+        className="flex flex-col gap-2 border-t border-border pt-3"
+      >
+        <h3 className="text-label text-muted-foreground">Kayıt ve katılım</h3>
+        {sayilar ?? (
+          <p className="text-body-sm text-muted-foreground">
+            Kayıt ve katılım sayıları henüz eklenmedi.
+          </p>
+        )}
+      </section>
+    </aside>
+  );
+}
