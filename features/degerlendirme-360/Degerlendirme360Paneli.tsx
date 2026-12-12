@@ -13,6 +13,8 @@ import {
   tarihAraligiMetni,
 } from "./donem-secimi";
 import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
+import { KATILIMCI_DETAYI_METINLERI } from "./katilimci-detayi";
+import { KatilimciDetayi } from "./KatilimciDetayi";
 import {
   ILERLEMEYEN_METINLERI,
   karsilastirmaDonemleri,
@@ -79,6 +81,17 @@ export function Degerlendirme360Paneli({
   const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
   const secenek = veri
     ? seciliSecenek(veri.donemSecenekleri, seciliAnahtar)
+    : null;
+
+  const seciliVeri: Degerlendirme360Verisi | null = veri
+    ? {
+        ...veri,
+        donemler: secilenDonemler(veri.donemler, secenek),
+        iliskiler:
+          veri.iliskiler === null
+            ? null
+            : secilenDonemler(veri.iliskiler, secenek),
+      }
     : null;
 
   function yenile() {
@@ -154,17 +167,18 @@ export function Degerlendirme360Paneli({
         </p>
       )}
 
-      {veri ? (
-        <Sonuclar
-          veri={{
-            ...veri,
-            donemler: secilenDonemler(veri.donemler, secenek),
-            iliskiler:
-              veri.iliskiler === null
-                ? null
-                : secilenDonemler(veri.iliskiler, secenek),
-          }}
-        />
+      {seciliVeri ? (
+        <>
+          <Sonuclar veri={seciliVeri} />
+          {/* E5-T03: yalnız kişi düzeyi yetkisinde; dönem değişince seçim sıfırlanır. */}
+          {seciliVeri.kisiDuzeyiGosteriliyor && (
+            <KatilimciDetayi
+              key={secenek?.anahtar ?? "tum"}
+              donemler={seciliVeri.donemler}
+              iliskiler={seciliVeri.iliskiler}
+            />
+          )}
+        </>
       ) : (
         // Hiç başarılı okuma yoksa (F4.4) "veri yok".
         <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
@@ -463,7 +477,10 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                     <td className={HUCRE}>{s.teknikAlan ?? "—"}</td>
                     {PUAN_ALANLARI.map((alan) => (
                       <td key={alan} className={HUCRE}>
-                        {puanYaz(s.puanlar[alan])}
+                        {s.akranEsigiAltinda &&
+                        (alan === "teammate_score" || alan === "overall_score")
+                          ? KATILIMCI_DETAYI_METINLERI.akranYetersiz
+                          : puanYaz(s.puanlar[alan])}
                       </td>
                     ))}
                     <td className={HUCRE}>{puanYaz(s.envanterFarki)}</td>
@@ -474,9 +491,10 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
           </div>
           <p className="text-body-md text-muted-foreground">
             “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran
-            puanı, genel puan ve envanter farkı verilmez; öz, mentor ve program
-            yürütücüsü puanları görünür. Envanter farkı = genel − başlangıç
-            envanteri (360&apos;ın verdiği gibi).
+            puanı ve genel puan yerine “Akran sayısı yetersiz” yazar, envanter
+            farkı verilmez; öz, mentor ve program yürütücüsü puanları görünür.
+            Envanter farkı = genel − başlangıç envanteri (360&apos;ın verdiği
+            gibi).
           </p>
         </>
       )}
