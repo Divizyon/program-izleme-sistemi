@@ -11,6 +11,12 @@ import {
   sonYayimlananMetni,
   tarihAraligiMetni,
 } from "./donem-secimi";
+import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
+import {
+  ILERLEMEYEN_METINLERI,
+  karsilastirmaDonemleri,
+  type IlerlemeVerisi,
+} from "./ilerlemeyen-yetkinlikler";
 import {
   DONEM_KAYNAKLARI,
   PUAN_ALANLARI,
@@ -57,9 +63,12 @@ const HUCRE = "py-2 pr-4";
 export function Degerlendirme360Paneli({
   ilkVeri,
   ilkHata,
+  ilerleme = null,
 }: {
   ilkVeri: Degerlendirme360Verisi | null;
   ilkHata: string | null;
+  /** E5-T07: "ilerleme yok" işaretleri ve kırılım (E5-T06); gelene kadar null. */
+  ilerleme?: IlerlemeVerisi | null;
 }) {
   const [veri, setVeri] = useState(ilkVeri);
   const [hata, setHata] = useState(ilkHata);
@@ -158,6 +167,33 @@ export function Degerlendirme360Paneli({
       ) : (
         // Hiç başarılı okuma yoksa (F4.4) "veri yok".
         <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+      )}
+
+      {/* E5-T07: seçili dönem ve öncesindeki işaretler; dönem değişince görünüm sıfırlanır. */}
+      {veri && secenek && (
+        <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+          {ilerleme === null ? (
+            <>
+              <h2 className="text-heading-md">
+                {ILERLEMEYEN_METINLERI.baslik}
+              </h2>
+              <p className="text-body-md text-muted-foreground">
+                {ILERLEMEYEN_METINLERI.veriYok}
+              </p>
+            </>
+          ) : (
+            <IlerlemeyenYetkinlikler
+              key={secenek.anahtar}
+              girdi={{
+                donemler: karsilastirmaDonemleri(
+                  veri.donemSecenekleri,
+                  secenek.anahtar,
+                ),
+                ...ilerleme,
+              }}
+            />
+          )}
+        </section>
       )}
     </div>
   );
