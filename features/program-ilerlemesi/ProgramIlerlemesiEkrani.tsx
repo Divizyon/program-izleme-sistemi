@@ -1,4 +1,6 @@
+import { gelisimHucresi, VERI_YOK } from "@/lib/gelisim-sutunu";
 import type { AdresParametreleri } from "@/lib/ortak-filtre";
+import { gelisimOrtalamalariniGetir } from "@/lib/supabase/gelisim-deposu";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_YOK } from "@/lib/yenileme";
 
@@ -49,6 +51,18 @@ export async function ProgramIlerlemesiEkrani({
   const ilerleme = veri
     ? programIlerlemesi(veri, parametreler[SPRINT_PARAMETRESI])
     : null;
+  // Gelişim sütunu (E6-T03): seçili sprintte 360'ın ekip ortalaması.
+  const gelisim =
+    ilerleme && ilerleme.satirlar.length > 0
+      ? await gelisimOrtalamalariniGetir(ilerleme.sprint?.id ?? null)
+      : null;
+  /** Gelişim hücresinin metni; okunamadıysa null ("—"). */
+  const gelisimMetni = (ekipId: number): string | null => {
+    if (gelisim?.durum === "tamam") {
+      return gelisimHucresi(gelisim.ortalamalar, ekipId);
+    }
+    return gelisim?.durum === "gorunum_yok" ? VERI_YOK : null;
+  };
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -139,19 +153,42 @@ export async function ProgramIlerlemesiEkrani({
                       <th scope="row" className="px-3 py-2 font-normal">
                         {e.ad}
                       </th>
-                      {SUTUNLAR.map((s) => (
-                        <td
-                          key={s}
-                          className="px-3 py-2 tabular-nums text-muted-foreground"
-                        >
-                          <span aria-hidden="true">{SAYI_YOK}</span>
-                          <span className="sr-only">Veri henüz yok</span>
-                        </td>
-                      ))}
+                      {SUTUNLAR.map((s) => {
+                        const metin =
+                          s === "Gelişim" ? gelisimMetni(e.id) : null;
+                        return (
+                          <td
+                            key={s}
+                            className={`px-3 py-2 tabular-nums ${metin === null || metin === VERI_YOK ? "text-muted-foreground" : "text-foreground"}`}
+                          >
+                            {metin ?? (
+                              <>
+                                <span aria-hidden="true">{SAYI_YOK}</span>
+                                <span className="sr-only">Veri henüz yok</span>
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>
               </table>
+            )}
+
+            {gelisim?.durum === "hata" && (
+              <p
+                role="alert"
+                className="text-body-sm text-foreground nokta-destructive"
+              >
+                {gelisim.mesaj}
+              </p>
+            )}
+            {ilerleme.satirlar.length > 0 && (
+              <p className="text-body-sm text-muted-foreground">
+                Gelişim: 360°&apos;ın genel dönem puanına göre ekip ortalaması
+                (1–5). Sonuç yayımlanana kadar “{VERI_YOK}” yazar.
+              </p>
             )}
           </>
         )}
