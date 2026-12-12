@@ -1,0 +1,48 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { AdListeleriBolumu } from "./AdListeleri";
+import type { AdListeleri } from "./liste";
+
+const render = (listeler: AdListeleri) =>
+  renderToStaticMarkup(<AdListeleriBolumu listeler={listeler} />);
+
+describe("AdListeleriBolumu", () => {
+  it("iki ayrı liste ve Online yazısı", () => {
+    const html = render({
+      kayitOlanlar: { durum: "adlar", adlar: ["Veli Aydın"] },
+      katilanlar: [
+        { kullaniciId: "u1", ad: "Ali Demir", online: false },
+        { kullaniciId: "u2", ad: "Zeynep Kaya", online: true },
+      ],
+    });
+    expect(html).toContain("Kayıt olanlar (Luma)");
+    expect(html).toContain("Katılanlar (Dijital Günlük)");
+    expect(html).toContain("Veli Aydın");
+    expect(html).toContain("Ali Demir");
+    expect(html.match(/Online/g)).toHaveLength(1);
+    expect(html).not.toContain("Kayıt oldu");
+    expect(html).not.toContain("Kayıtsız katıldı");
+  });
+
+  it("sprint etkinliğinde yalnızca katılanlar bölümü çizilir", () => {
+    const html = render({
+      kayitOlanlar: null,
+      katilanlar: [{ kullaniciId: "u1", ad: "Ali Demir", online: false }],
+    });
+    expect(html).toContain("Katılanlar (Dijital Günlük)");
+    expect(html).not.toContain("Kayıt olanlar");
+  });
+
+  it("Luma gelmediğinde uyarı yazar, boş liste çizmez", () => {
+    const html = render({
+      kayitOlanlar: {
+        durum: "henuz_alinmadi",
+        metin: "Etkinlik verisi henüz alınmadı: Luma kayıtları",
+      },
+      katilanlar: [],
+    });
+    expect(html).toContain("Etkinlik verisi henüz alınmadı: Luma kayıtları");
+    expect(html).toContain("Bu etkinlikte katılan yok.");
+  });
+});
