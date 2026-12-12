@@ -49,7 +49,7 @@ function olgunlukKodu(deger: string | null): OlgunlukSeviyesi | null {
 }
 
 /** Seviyenin adı; bilinmeyen değer olduğu gibi, boş değer "Belirtilmemiş". */
-function olgunlukAdi(deger: string | null): string {
+export function olgunlukAdi(deger: string | null): string {
   if (!deger) return URETIM_METINLERI.belirtilmemis;
   return OLGUNLUK_SEVIYELERI.find((s) => s.kod === deger)?.ad ?? deger;
 }

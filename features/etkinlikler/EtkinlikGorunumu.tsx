@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { istanbulGunu } from "@/lib/devam";
 
+import { AdListeleriPaneli } from "./AdListeleriPaneli";
 import { EtkinlikDetayi } from "./EtkinlikDetayi";
 import { EtkinlikFiltreleri, SeciliFiltreler } from "./EtkinlikFiltreleri";
 import { EtkinlikListesi } from "./EtkinlikListesi";
@@ -19,6 +20,7 @@ import {
   type SprintSecenegi,
 } from "./etkinlikler";
 import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
+import { KatilimDetayi, KatilimHucresi } from "./KatilimSayilari";
 
 type Gorunum = "liste" | "takvim";
 
@@ -132,7 +134,12 @@ export function EtkinlikGorunumu({
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+      {/* Detay sütunu yalnızca bir etkinlik seçiliyken açılır; kapalıyken
+          22rem ayrılırsa 1280 px'te liste kartı sabit sütunlardan dar kalıyor
+          (#188 QA, Selçuk). */}
+      <div
+        className={`grid items-start gap-4 ${secili ? "lg:grid-cols-[1fr_22rem]" : ""}`}
+      >
         <section
           aria-label={
             gorunum === "liste" ? "Etkinlik listesi" : "Etkinlik takvimi"
@@ -160,6 +167,7 @@ export function EtkinlikGorunumu({
               bugun={bugun}
               seciliId={secili?.id ?? null}
               sec={setSeciliId}
+              satirEki={(e) => <KatilimHucresi etkinlik={e} simdi={simdi} />}
             />
           )}
         </section>
@@ -168,6 +176,10 @@ export function EtkinlikGorunumu({
             etkinlik={secili}
             simdi={simdi}
             kapat={() => setSeciliId(null)}
+            sayilar={<KatilimDetayi etkinlik={secili} simdi={simdi} />}
+            adListeleri={
+              <AdListeleriPaneli key={secili.id} etkinlikId={secili.id} />
+            }
           />
         )}
       </div>

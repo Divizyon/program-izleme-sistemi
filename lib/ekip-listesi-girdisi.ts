@@ -1,11 +1,16 @@
 import type { Gun } from "@/lib/devam";
 
-import type { EkipKarti, EkipListesiGirdisi, EkipSprinti } from "./liste";
+import type {
+  EkipKarti,
+  EkipListesiGirdisi,
+  EkipSprinti,
+} from "@/lib/ekip-listesi";
 
-// Veritabanı satırlarını ekip listesinin girdisine çevirir (veri.ts okur, bu
-// dosya çevirir; çeviri test edilebilsin diye ayrı).
+// Veritabanı satırlarını ekip listesinin girdisine çevirir
+// (lib/ekip-listesi-oku.ts okur, bu dosya çevirir; çeviri test edilebilsin
+// diye ayrı). Ekip listesi ekranları ve Program İlerlemesi (E6-T02) kullanır.
 
-export interface HamVeri {
+export interface EkipListesiHamVerisi {
   /** ortak.iterations */
   iterasyonlar: readonly {
     id: number;
@@ -43,8 +48,8 @@ export interface HamVeri {
   }[];
 }
 
-export function girdiyiKur(
-  ham: HamVeri,
+export function ekipListesiGirdisiniKur(
+  ham: EkipListesiHamVerisi,
   bugun: Gun,
   simdi: Date | string,
 ): EkipListesiGirdisi {

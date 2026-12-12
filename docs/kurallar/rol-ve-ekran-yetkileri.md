@@ -49,12 +49,14 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Katılımcı devam listesi                  | US-21   | Bireysel |      ✓      |    ✗     |
 | Katılımcının etkinlik detayı             | US-22   | Bireysel |      ✓      |    ✗     |
 | Program geneli ve squad bazlı toplu oran | US-23   | Toplu    |      ✓      |    ✗     |
+| Günlük aktifliği                         | US-1    | Toplu    |      ✓      |    ✗     |
 | Kritik eşik                              | US-25   | Toplu    |      ✓      |    ✗     |
 | Haftalık ortalama devam grafiği          | US-30   | Toplu    |      ✓      |    ✗     |
 | Ekiplerin haftalık devam karşılaştırması | US-32   | Toplu    |      ✓      |    ✗     |
 | Ekiplerin haftalık değişimi              | US-31   | Toplu    |      ✓      |    ✗     |
 | Etkinlikler                              | US-10.1 | Toplu    |      ✓      |    ✗     |
 | Ürün listesi ve olgunluk dağılımı        | US-6    | Bireysel |      ✓      |    ✗     |
+| Ürün detayı ve olgunluk geçmişi          | US-9    | Toplu    |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31   | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46   | Toplu    |      ✓      |    ✗     |
 | Program İlerlemesi                       | F6.1    | Toplu    |      ✓      |    ✗     |
@@ -93,11 +95,13 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Katılımcı devam listesi         | `/katilim/katilimcilar`         |
 | Katılımcı detayı                | `/katilim/katilimcilar/[id]`    |
 | Direktörlük toplu görünümü      | `/katilim/toplu`                |
+| Günlük aktifliği                | `/katilim/gunluk`               |
 | Haftalık grafik                 | `/katilim/haftalik`             |
 | Ekip haftalık karşılaştırması   | `/katilim/haftalik/ekipler`     |
 | Ekip haftalık değişimi          | `/katilim/degisim`              |
 | Etkinlikler                     | `/etkinlikler`                  |
 | Ürün listesi                    | `/uretim`                       |
+| Ürün detayı                     | `/uretim/[id]`                  |
 | Katılımcı haftalık değişimi     | `/katilim/degisim/katilimcilar` |
 | Ekip listesi                    | `/program`                      |
 | Program İlerlemesi              | `/program/ilerleme`             |
