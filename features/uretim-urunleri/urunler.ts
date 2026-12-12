@@ -203,7 +203,10 @@ export interface OlgunlukDagilimi {
   seviyeler: { kod: OlgunlukSeviyesi; ad: string; sayi: number }[];
   /** Listede sayılan ürün sayısı (geçmiş dönem hariç). */
   sayilan: number;
-  /** Seviyesi boş ya da bilinmeyen sayılan ürün; 0 değilse ekranda ayrıca yazılır. */
+  /**
+   * Seviyesi boş ya da bilinmeyen sayılan ürün (görünüm boş verebilir);
+   * 0 değilse ekranda ayrıca yazılır. Dört seviye + bu = sayılan.
+   */
   seviyesiz: number;
 }
 

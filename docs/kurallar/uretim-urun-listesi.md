@@ -28,7 +28,7 @@
 - Dört seviyenin toplamı sayılan ürün sayısına eşittir. Seviyesi boş ürün varsa ayrıca yazılır (bkz. açık soru).
 - Filtre değişince dağılım da değişir. Seviyeye tıklayınca liste o seviyeye süzülür; aynı seviyeye yeniden tıklayınca süzme kalkar.
 
-## Açık sorular
+## Kararlar
 
-- Seviyesi boş yayımlanmış ürün olabilir mi? Olabilirse dört seviyenin toplamı sayılan ürüne eşit olmaz; şimdilik ayrı bir uyarı satırında sayılıyor.
-- Ekip üyesi adlarının gösterilmesi erişim kaydı gerektiriyor mu (PO kararı 5 Aralık: kişisel veriye her erişim kayda geçer)? Şimdilik kayıt yazılmıyor.
+- **Seviyesi boş ürün:** Görünüm olgunluk seviyesini boş verebilir (şema izin veriyor). Böyle bir ürün listede "Belirtilmemiş" görünür, sayılan ürünlere girer, dört seviyenin hiçbirine girmez; dağılımın altında "Olgunluk seviyesi belirtilmemiş N ürün" diye ayrıca yazılır. Böylece dört seviye + belirtilmemiş = sayılan ürün.
+- **Erişim kaydı yazılmaz:** Ekip üyesi adları Marketplace vitrininde herkese açık ürün bilgisidir; erişim kaydı kuralı (PO, 5 Aralık) katılımcının katılım ve değerlendirme gibi kişisel verileri içindir. Program İzleme'de yalnızca Direktörlük hesabı vardır.
