@@ -65,6 +65,10 @@ export interface EtkinlikSatiri {
   /** "SS:dd", Türkiye saati. */
   baslangicSaati: string;
   bitisSaati: string;
+  /** Planlanan başlangıç anı (ISO); etkinlik durumu ve takvim için (T10.2). */
+  baslangicAni: string;
+  /** Planlanan bitiş anı (ISO); eksikse null. */
+  bitisAni: string | null;
   kayit: KayitBilgisi;
 }
 
@@ -127,6 +131,8 @@ export function etkinlikSatiri(
     tarihMetni: formatGun(e.gun),
     baslangicSaati: saatMetni(e.baslangic),
     bitisSaati: saatMetni(e.bitis),
+    baslangicAni: e.baslangic,
+    bitisAni: e.bitis,
     kayit: kayitBilgisi(luma, e.id),
   };
 }

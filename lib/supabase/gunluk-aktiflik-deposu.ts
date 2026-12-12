@@ -99,11 +99,12 @@ export const gunlukAktiflikBagimliliklari: AktiflikOkumaBagimliliklari = {
   async oku() {
     // PostgREST 1000 satırda keser; sayfa sayfa okunur. Sıra kesin
     // (gün, kişi, oluşturulma) olsun ki sayfalar arasında satır atlanmasın.
-    // Yalnızca üç alan seçilir; kayıt içeriği görünümde zaten yoktur.
+    // Yalnızca dört alan seçilir; kayıt içeriği görünümde zaten yoktur.
+    // Silinen girdi görünümden çıkmaz, deleted_at dolu gelir (T-2.4).
     const { satirlar, hata } = await sayfaliOku((bas, son) =>
       gunluk()
         .from(AKTIFLIK_GORUNUMU)
-        .select("user_id, entry_day, created_at")
+        .select("user_id, entry_day, created_at, deleted_at")
         .order("entry_day", { ascending: true })
         .order("user_id", { ascending: true })
         .order("created_at", { ascending: true })
