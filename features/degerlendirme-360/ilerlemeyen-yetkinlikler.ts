@@ -8,72 +8,32 @@
 //   - "kaç ardışık dönemdir" sayısı (dönem bazında işaretlerden),
 //   - değerlendirici türü kırılımı (değerlendirici türüne göre puanlardan),
 //   - görünümün başındaki özet.
-// E5-T06 gelene kadar tipler buradadır; o gelince alan adları ona uyar.
+// İşaret tipleri E5-T06 ile ortaktır: lib/ilerleme-isareti.ts.
 
-export type Duzey = "program" | "ekip" | "katilimci";
-export type IsaretTuru = "ilerleme_yok" | "geriledi";
-export type KarsilastirmaKaynagi =
-  "iki_donem" | "donem_ici_envanter" | "baslangictan_envanter";
+import {
+  DEGERLENDIRICI_ADLARI,
+  DEGERLENDIRICI_SIRASI,
+  type DegerlendiriciDegisimi,
+  type DegerlendiriciTuru,
+  type Duzey,
+  type IsaretTuru,
+  type YetkinlikIsareti,
+} from "@/lib/ilerleme-isareti";
 
-/** Kırılımda gösterilen değerlendirici türleri (kart: kendini, akran, mentor, program yürütücüsü). */
-export const DEGERLENDIRICI_SIRASI = [
-  "self",
-  "teammate",
-  "mentor",
-  "program_team",
-] as const;
-export type DegerlendiriciTuru = (typeof DEGERLENDIRICI_SIRASI)[number];
-
-export const DEGERLENDIRICI_ADLARI: Record<DegerlendiriciTuru, string> = {
-  self: "Kendisi",
-  teammate: "Akran (ekip arkadaşı)",
-  mentor: "Mentor",
-  program_team: "Program yürütücüsü",
-};
-
-export const ISARET_ADLARI: Record<IsaretTuru, string> = {
-  ilerleme_yok: "İlerleme yok",
-  geriledi: "Geriledi",
-};
-
-export const KAYNAK_ADLARI: Record<KarsilastirmaKaynagi, string> = {
-  iki_donem: "İki dönem arası",
-  donem_ici_envanter: "Dönem içi envanter",
-  baslangictan_envanter: "Programın başından bu yana envanter",
-};
-
-/** Bir dönemdeki bir işaret (E5-T06). */
-export interface YetkinlikIsareti {
-  /** İşaretin ait olduğu dönem; `donemler` listesindeki anahtar. */
-  donem: string;
-  yetkinlikId: string;
-  yetkinlikAdi: string;
-  duzey: Duzey;
-  /** Ekip ve katılımcı düzeyinde dolu. */
-  ekipId: string | null;
-  ekipAdi: string | null;
-  /** Yalnızca katılımcı düzeyinde dolu. */
-  katilimciId: string | null;
-  katilimciAdi: string | null;
-  tur: IsaretTuru;
-  kaynak: KarsilastirmaKaynagi;
-  esik: number;
-  varsayilanEsik: boolean;
-  degisim: number;
-}
-
-/** Değerlendirici türüne göre değişim (kırılım için, E5-T06'dan). */
-export interface DegerlendiriciDegisimi {
-  donem: string;
-  yetkinlikId: string;
-  duzey: Duzey;
-  ekipId: string | null;
-  katilimciId: string | null;
-  degerlendirici: DegerlendiriciTuru;
-  /** null: o türde puan yok (ör. 3'ten az akran). */
-  degisim: number | null;
-  esik: number;
-}
+export {
+  DEGERLENDIRICI_ADLARI,
+  DEGERLENDIRICI_SIRASI,
+  ISARET_ADLARI,
+  KAYNAK_ADLARI,
+} from "@/lib/ilerleme-isareti";
+export type {
+  DegerlendiriciDegisimi,
+  DegerlendiriciTuru,
+  Duzey,
+  IsaretTuru,
+  KarsilastirmaKaynagi,
+  YetkinlikIsareti,
+} from "@/lib/ilerleme-isareti";
 
 export interface IlerlemeGirdisi {
   /** Dönemler eskiden yeniye; sonuncusu seçili karşılaştırma dönemi. */
