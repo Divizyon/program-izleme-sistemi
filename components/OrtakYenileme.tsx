@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import type { ClickUpUyarisi } from "@/lib/clickup-guncelleme-uyarisi";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
 import {
   korunanIcerik,
@@ -23,6 +24,10 @@ const DUGME_SINIFI =
  * (router.refresh), istemci durumu korunduğu için başarısız yenilemede önceki
  * veri ekranda kalır. Önceki veri yoksa (ilk yükleme hatası) `bos` gösterilir;
  * bos içinde sayılar "—" yazılır.
+ *
+ * `kaynakUyarisi` yalnızca ClickUp verisi gösteren ekranlarda verilir
+ * (E4-T08): son ClickUp senkronu başarısızsa ya da kısmiyse uyarı çıkar ve
+ * genel kısmi metninin yerini alır. Verilmezse davranış değişmez.
  */
 export function OrtakYenileme({
   hata,
@@ -30,6 +35,7 @@ export function OrtakYenileme({
   children,
   bos,
   kaynak,
+  kaynakUyarisi,
 }: {
   /** Hata metninde geçen kaynak adı (ör. "Dijital Günlük", T-13.1). */
   kaynak?: string;
@@ -37,6 +43,8 @@ export function OrtakYenileme({
   sonGuncelleme: SonGuncellemeVerisi;
   children: ReactNode | null;
   bos: ReactNode;
+  /** Son ClickUp senkronunun uyarısı (E4-T08); yalnızca ClickUp ekranları. */
+  kaynakUyarisi?: ClickUpUyarisi;
 }) {
   const router = useRouter();
   const [yenileniyor, baslat] = useTransition();
@@ -57,12 +65,25 @@ export function OrtakYenileme({
             bilgi={sonGuncelleme}
             etiket={YENILEME_METINLERI.sonBasarili}
           />
-          {sonGuncelleme.durum === "var" &&
-            sonGuncelleme.sonuc === "partial" && (
-              <p className="text-body-sm text-foreground nokta-warning">
-                {YENILEME_METINLERI.kismi}
-              </p>
-            )}
+          {kaynakUyarisi === undefined
+            ? sonGuncelleme.durum === "var" &&
+              sonGuncelleme.sonuc === "partial" && (
+                <p className="text-body-sm text-foreground nokta-warning">
+                  {YENILEME_METINLERI.kismi}
+                </p>
+              )
+            : kaynakUyarisi.tur !== "yok" && (
+                <p
+                  role="status"
+                  className={`text-body-sm text-foreground ${
+                    kaynakUyarisi.tur === "basarisiz"
+                      ? "nokta-destructive"
+                      : "nokta-warning"
+                  }`}
+                >
+                  {kaynakUyarisi.metin}
+                </p>
+              )}
         </div>
         {!gorunum.uyari && (
           <button
