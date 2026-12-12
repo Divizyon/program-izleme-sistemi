@@ -14,6 +14,14 @@ export function uretimUrunleriErisimi(oturum: Oturum): ErisimDurumu {
   return erisimDurumu(oturum, EKRANLAR.uretim_urunleri.adres);
 }
 
+/**
+ * Ürün detayı (E4-T06) de yalnızca Direktörlük'e açıktır. Detayda kişi
+ * gösterilmediği için erişim kaydı yazılmaz.
+ */
+export function urunDetayiErisimi(oturum: Oturum): ErisimDurumu {
+  return erisimDurumu(oturum, EKRANLAR.urun_detayi.adres);
+}
+
 /** participant_access_log.screen değeri; EKRANLAR'daki anahtarla aynı. */
 export const URETIM_EKRANI = "uretim_urunleri" as const;
 
