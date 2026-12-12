@@ -99,6 +99,8 @@ export interface EtkinlikDetayi {
   /** Programa başladığı gün: bütün üyeliklerindeki en erken joined_on. */
   programaBaslangic: Gun;
   aktif: boolean;
+  /** Ortak Veri'de devre dışı (users.is_active = false, T-19.1). */
+  devreDisi: boolean;
   satirlar: EtkinlikSatiri[];
   katildi: number;
   katilmadi: number;
@@ -205,6 +207,7 @@ export function etkinlikDetayiniKur(
       ekip,
       programaBaslangic,
       aktif: ham.kullanici.is_active && gecerli(uyelik, bugun),
+      devreDisi: !ham.kullanici.is_active,
       satirlar,
       katildi: devam.katildi,
       katilmadi: devam.katilmadi,
