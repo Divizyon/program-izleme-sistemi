@@ -95,10 +95,8 @@ Hook'u istemiyorsan token dosyasını oluşturma; hook her seferinde kartı elle
 Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squad'lar aynı hakkı kullanıyor. Bu yüzden önizleme her push'ta değil, yalnızca gerektiğinde oluşur (T-0.6):
 
 - **CI** (`.github/workflows/ci.yml`) her PR'da (taslak dahil) ve `dev`'e her push'ta lint, format:check, typecheck, test ve build'i çalıştırır. Kırmızı CI'lı PR merge edilmez.
-- **Önizleme** (`.github/workflows/onizleme.yml`) yalnızca CI yeşilse, PR taslak değilse ve şu iki durumdan biri varsa oluşur:
-  - `app/`, `features/`, `components/`, `lib/`, `public/`, CSS, `next.config.*`, `proxy.ts` ya da `package*.json` değişti (test ve md dosyaları sayılmaz);
-  - PR'da `preview` etiketi var.
-- Yalnızca belge, test, betik ya da `.github/` değiştiyse önizleme oluşmaz. Yine de istiyorsan PR'a `preview` etiketini ekle; CI yeniden çalışır ve önizleme açılır.
+- **Önizleme** (`.github/workflows/onizleme.yml`) yalnızca CI yeşilse, PR taslak değilse ve **PR'da `preview` etiketi varsa** oluşur. Ekran dosyası değişse de etiket yoksa önizleme açılmaz.
+- Önizleme isteniyorsa (PO ya da QA ekrana bakacaksa) PR'a `preview` etiketini ekle; CI yeniden çalışır ve önizleme açılır. Etiket durdukça her yeni push önizlemeyi yeniler ve hak harcar; inceleme bitince etiketi kaldırabilirsin.
 - Build GitHub'da alınır ve Vercel'e hazır yüklenir; build kırılırsa Vercel'de deployment açılmaz. Önizleme linki PR'a tek bir yorum olarak yazılır, her yeni push'ta güncellenir.
 - Yüklemeden önce Vercel'e gidecek istemci paketi (`.vercel/output/static`) de gizli anahtar taramasından geçer (`npm run check:gizli`); `SUPABASE_SECRET_KEY`'in adı, onu okuyan kod ya da gerçek değeri bulunursa yükleme yapılmaz. `VERCEL_TOKEN` yalnızca `vercel pull`, `build` ve `deploy` adımlarına verilir.
 - Dependabot PR'larında önizleme yoktur. Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.

@@ -1,6 +1,7 @@
 # Vercel önizlemesi (T-0.6). Yalnızca ci.yml'den, kontroller yeşilken çağrılır.
-# Önizleme şu durumda oluşur: PR'da `preview` etiketi var ya da ekranı
-# etkileyen bir dosya değişti. Build GitHub runner'da alınır ve
+# Önizleme YALNIZCA PR'da `preview` etiketi varsa oluşur. Vercel'in ücretsiz
+# planında dört squad'ın projesi günde toplam 100 deployment'ı paylaşıyor;
+# önizleme yalnızca birinin (PO, QA) bakacağı PR'larda harcanır. Build GitHub runner'da alınır ve
 # `vercel deploy --prebuilt` ile yüklenir; build kırılırsa Vercel'de
 # deployment açılmaz. Vercel'in Git entegrasyonu vercel.json'da yalnızca dev
 # ve main için açık.
@@ -34,24 +35,9 @@ jobs:
         with:
           script: |
             const pr = context.payload.pull_request;
-            const etiketli = pr.labels.some((l) => l.name === 'preview');
-            const dosyalar = await github.paginate(github.rest.pulls.listFiles, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number,
-              per_page: 100,
-            });
-            // Ekranı etkileyen yollar. Test ve md dosyaları sayılmaz.
-            const ekran = /^(app|features|components|public|lib|styles)\//;
-            const kok = /^(next\.config\.[cm]?[jt]s|package(-lock)?\.json|proxy\.ts|tsconfig\.json|postcss\.config\.[cm]?[jt]s|tailwind\.config\.[cm]?[jt]s|vercel\.json)$/;
-            const haric = /(\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|\.md)$/;
-            const etkileyen = dosyalar
-              .flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))
-              .filter((y) => (ekran.test(y) || kok.test(y) || /\.css$/.test(y)) && !haric.test(y));
-            const gerekli = etiketli || etkileyen.length > 0;
-            core.info(`preview etiketi: ${etiketli}; ekranı etkileyen dosya: ${etkileyen.length}`);
+            const gerekli = pr.labels.some((l) => l.name === 'preview');
             if (!gerekli) {
-              core.notice('Önizleme atlandı: yalnızca belge, test, betik ya da CI dosyaları değişti. Gerekirse PR\'a `preview` etiketi ekleyin.');
+              core.notice('Önizleme atlandı: PR\'da `preview` etiketi yok. Ekranın önizlemesi isteniyorsa PR\'a `preview` etiketini ekleyin.');
             }
             core.setOutput('gerekli', String(gerekli));
 
