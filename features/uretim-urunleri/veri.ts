@@ -21,7 +21,16 @@ export type UretimUrunleriVerisi =
   | { durum: "yetkisiz" }
   | { durum: "gorunum_yok" }
   | { durum: "hata" }
-  | { durum: "tamam"; urunler: UrunSatiri[]; sprintler: SprintBilgisi[] };
+  | {
+      durum: "tamam";
+      urunler: UrunSatiri[];
+      sprintler: SprintBilgisi[];
+      /**
+       * Ekrana adı giden, ortak listede eşleşmiş üyeler (kişi düzeyi; tarayıcıya
+       * gitmez). Erişim kaydı bunlar için yazılır.
+       */
+      gosterilenUyeler: string[];
+    };
 
 async function sprintleriOku(): Promise<SprintBilgisi[] | null> {
   const { data, error } = await (
@@ -85,5 +94,6 @@ export async function uretimUrunleriniOku(): Promise<UretimUrunleriVerisi> {
     durum: "tamam",
     urunler: sonuc.urunler.map((u) => urunSatiri(u, harita, adlar)),
     sprintler,
+    gosterilenUyeler: kimlikler,
   };
 }

@@ -1,14 +1,18 @@
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
-import { uretimUrunleriErisimi } from "./erisim";
+import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
 import { UrunGorunumu } from "./UrunGorunumu";
 import { URETIM_METINLERI } from "./urunler";
 import { uretimUrunleriniOku } from "./veri";
 
-function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
+const KAYIT_YAZILAMADI =
+  "Erişim kaydı yazılamadığı için ürünler gösterilemiyor.";
+
+function Yetkisiz({ kod }: { kod: 401 | 403 | 404 | 503 }) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <p
@@ -17,7 +21,9 @@ function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
       >
         {kod === 401
           ? "Bu ekranı görmek için giriş yapın."
-          : "403 Yetkisiz Erişim"}
+          : kod === 503
+            ? KAYIT_YAZILAMADI
+            : "403 Yetkisiz Erişim"}
       </p>
     </main>
   );
@@ -30,14 +36,31 @@ function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
  * ekranda kalır.
  */
 export async function UretimUrunleriEkrani() {
-  const erisim = uretimUrunleriErisimi(await oturumuOku());
-  if (erisim !== 200) return <Yetkisiz kod={erisim} />;
+  const oturum = await oturumuOku();
+  const erisim = uretimUrunleriErisimi(oturum);
+  if (erisim !== 200 || oturum === null) {
+    return <Yetkisiz kod={erisim === 200 ? 401 : erisim} />;
+  }
 
   const [veri, sonGuncelleme] = await Promise.all([
     uretimUrunleriniOku(),
     sonGuncellemeyiOku("marketplace"),
   ]);
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
+
+  // Kural 5: ekip üyelerinin adları gösterilmeden önce erişim kaydı yazılır;
+  // yazılamazsa ürünler gösterilmez.
+  if (
+    veri.durum === "tamam" &&
+    !(await erisimKaydiYaz({
+      kullaniciId: oturum.kullaniciId,
+      katilimcilar: veri.gosterilenUyeler,
+      depo: erisimKaydiDeposu,
+      zaman: new Date(),
+    }))
+  ) {
+    return <Yetkisiz kod={503} />;
+  }
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
