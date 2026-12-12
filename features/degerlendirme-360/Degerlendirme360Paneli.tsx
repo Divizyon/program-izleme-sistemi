@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
 import {
   secilenDonemler,
@@ -262,6 +263,17 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
             )}
           </section>
         ))
+      )}
+
+      {veri.envanter !== null && (
+        <EnvanterIlerlemesi
+          veri={veri.envanter}
+          // Sonuclar yalnız seçili seçeneğin dönemlerini alır; hepsi aynı
+          // sprintin ekip dönemleri.
+          sprintId={
+            veri.donemler.find((d) => d.sprintId !== null)?.sprintId ?? null
+          }
+        />
       )}
 
       {veri.iliskiler && (
