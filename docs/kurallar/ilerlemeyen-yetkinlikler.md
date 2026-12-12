@@ -23,7 +23,13 @@
 - `/degerlendirme` panelinin altında (`Degerlendirme360Paneli` · `ilerleme`). Seçili karşılaştırma panelin dönem seçimidir (E5-T01); dönem sırası seçili seçenek ve ondan eski seçenekler, eskiden yeniye (`karsilastirmaDonemleri`). Dönem değişince görünüm sıfırlanır.
 - İşaret verisi (E5-T06) gelene kadar `ilerleme` null'dır ve bölümde "İlerleme işaretleri henüz alınmadı." yazar.
 
+## Erişim kaydı (#195 incelemesi, Selçuk 13 Aralık)
+
+- Katılımcı adları görünen her açılışta, gösterilen her katılımcı (katılımcı düzeyi işaret ve kırılım) için bir erişim kaydı; ekran değeri `degerlendirme_360` (dv tarafında değişiklik yok). Kod: [`ilerleme-erisimi.ts`](../../features/degerlendirme-360/ilerleme-erisimi.ts).
+- Kişisel veriyi göremeyen role (Kural 5) katılımcı düzeyi hiç gönderilmez, kayıt yazılmaz.
+- Kayıt yazılamazsa katılımcı düzeyi gösterilmez; program ve ekip düzeyi görünür.
+- Program yürütücüsü puanını ve programın başından bu yana envanter farkını 360 henüz vermiyor; kırılımda "Puan yok" görünmesi doğru.
+
 ## Açık
 
 - **E5-T06 bağlantısı:** İşaretler ve kırılım geldiğinde `Degerlendirme360Ekrani` panele `ilerleme`yi verir; tipler (`YetkinlikIsareti`, `DegerlendiriciDegisimi`) E5-T06'nın alan adlarına uydurulur. E5-T02 ile birlikte ayrı takip PR'ı (Selçuk, 13 Aralık).
-- **Kişi düzeyi erişim kaydı:** Katılımcı adları görünür; erişim kaydı E5-T09'un kuralıyla yazılacak.
