@@ -6,7 +6,12 @@ import { formatGun, formatTarihSaat } from "@/lib/tarih";
 
 import { katilimciDetayinaEris } from "./detay";
 import type { EtkinlikDetayi, SonucEtiketi } from "./etkinlikler";
-import { detayVerisiniOku } from "./veri";
+import { katilimciAktifliginiKur } from "./gunluk-aktiflik";
+import {
+  type AktiflikDetayVerisi,
+  aktiflikDetayiniOku,
+  detayVerisiniOku,
+} from "./veri";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -51,6 +56,104 @@ function SonucRozeti({ etiket }: { etiket: SonucEtiketi | null }) {
       </span>
       {etiket.metin}
     </span>
+  );
+}
+
+/**
+ * Dijital Günlük aktifliği (E4-T02): programa başladığından bu yana kayıt
+ * bıraktığı program günü sayısı ve gün gün girdi sayısı. Girdilerin saati ve
+ * içeriği gösterilmez; girdi sayısı orana girmez.
+ */
+function GunlukAktifligi({
+  detay,
+  veri,
+}: {
+  detay: EtkinlikDetayi;
+  veri: AktiflikDetayVerisi;
+}) {
+  if (veri.durum === "hata") {
+    return (
+      <p
+        role="alert"
+        className="text-body-md text-foreground nokta-destructive"
+      >
+        Dijital Günlük verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+      </p>
+    );
+  }
+  if (veri.durum === "yetkisiz") {
+    return (
+      <p
+        role="alert"
+        className="text-body-md text-foreground nokta-destructive"
+      >
+        Günlük verisini görme izniniz yok.
+      </p>
+    );
+  }
+  if (veri.durum === "gorunum_yok") {
+    return (
+      <p role="status" className="text-body-md text-muted-foreground">
+        Dijital Günlük aktiflik görünümü henüz yok.
+      </p>
+    );
+  }
+  const aktiflik = katilimciAktifliginiKur({
+    ...veri,
+    programaBaslangic: detay.programaBaslangic,
+  });
+  return (
+    <>
+      <p className="text-body-md">
+        <span className="text-muted-foreground">
+          Kayıt bıraktığı program günü:
+        </span>{" "}
+        <span className="tabular-nums">
+          {aktiflik.kayitliGun}/{aktiflik.toplamGun}
+        </span>
+      </p>
+      {aktiflik.satirlar.length === 0 ? (
+        <p role="status" className="text-body-md text-muted-foreground">
+          Programa başladığı tarihten bu yana program günü yok.
+        </p>
+      ) : (
+        <table className="w-full text-left text-body-md">
+          <caption className="sr-only">Gün gün Dijital Günlük kaydı</caption>
+          <thead className="text-label text-muted-foreground">
+            <tr className="border-b border-border">
+              <th scope="col" className="px-3 py-2">
+                Gün
+              </th>
+              <th scope="col" className="px-3 py-2">
+                Durum
+              </th>
+              <th scope="col" className="px-3 py-2 text-right">
+                Girdi
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {aktiflik.satirlar.map((s) => (
+              <tr key={s.gun} className="border-b border-border">
+                <th scope="row" className="px-3 py-2 font-normal tabular-nums">
+                  {formatGun(s.gun)}
+                </th>
+                <td className="px-3 py-2">
+                  {!s.programGunu
+                    ? `Program dışı · ${s.girdiSayisi} girdi`
+                    : s.girdiSayisi > 0
+                      ? "Kayıt var"
+                      : "Kayıt yok"}
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {s.girdiSayisi} girdi
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
   );
 }
 
@@ -127,6 +230,7 @@ export async function KatilimciDetayiEkrani({
   }
 
   const { veri } = sonuc.detay;
+  const aktiflik = await aktiflikDetayiniOku(id);
   const detay =
     veri.durum === "tamam" || veri.durum === "gorunum_yok" ? veri.detay : null;
 
@@ -146,7 +250,7 @@ export async function KatilimciDetayiEkrani({
           <p className="text-body-md text-muted-foreground">
             {detay.ekip ?? "Ekibi yok"} · Programa başlama:{" "}
             {formatGun(detay.programaBaslangic)}
-            {!detay.aktif && " · Pasif"}
+            {detay.devreDisi ? " · Devre dışı" : !detay.aktif && " · Pasif"}
           </p>
         )}
       </header>
@@ -219,6 +323,19 @@ export async function KatilimciDetayiEkrani({
           </>
         )}
       </section>
+
+      {detay && (
+        <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+          <header className="flex flex-col gap-1">
+            <h2 className="font-heading text-heading-md">Günlük aktifliği</h2>
+            <p className="text-body-sm text-muted-foreground">
+              Programa başladığı tarihten bu yana her program günü; girdisi olan
+              program dışı günler de listede, sayıya girmez.
+            </p>
+          </header>
+          <GunlukAktifligi detay={detay} veri={aktiflik} />
+        </section>
+      )}
     </main>
   );
 }

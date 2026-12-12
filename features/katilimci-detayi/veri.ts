@@ -1,7 +1,9 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import type { GirdiSayisi } from "@/lib/gunluk-aktiflik";
 import { okumaHatasiniKaydet } from "@/lib/gunluk-katilim";
+import { gunlukAktifliginiGetir } from "@/lib/supabase/gunluk-aktiflik-deposu";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -95,5 +97,34 @@ export async function detayVerisiniOku(
   return {
     durum: katilim.durum === "tamam" ? "tamam" : "gorunum_yok",
     detay: sonuc.detay,
+  };
+}
+
+/**
+ * Katılımcının Dijital Günlük girdi sayıları (E4-T02). T-2.2/T-2.4
+ * okumasından gelir (izin, service_role ile görünüm, log orada); ekrana
+ * yalnızca bu katılımcının gün ve girdi sayıları gider, saat ve içerik yok.
+ */
+export type AktiflikDetayVerisi =
+  | {
+      durum: "tamam";
+      programGunleri: string[];
+      bugun: string;
+      girdiler: GirdiSayisi[];
+    }
+  | { durum: "yetkisiz" }
+  | { durum: "gorunum_yok" }
+  | { durum: "hata" };
+
+export async function aktiflikDetayiniOku(
+  katilimciId: string,
+): Promise<AktiflikDetayVerisi> {
+  const sonuc = await gunlukAktifliginiGetir();
+  if (sonuc.durum !== "tamam") return { durum: sonuc.durum };
+  return {
+    durum: "tamam",
+    programGunleri: sonuc.programGunleri,
+    bugun: sonuc.bugun,
+    girdiler: sonuc.girdiler.filter((g) => g.kullaniciId === katilimciId),
   };
 }
