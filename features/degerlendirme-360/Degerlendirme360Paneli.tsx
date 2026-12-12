@@ -11,6 +11,7 @@ import {
   sonYayimlananMetni,
   tarihAraligiMetni,
 } from "./donem-secimi";
+import { ProgramEkipSonuclari } from "./ProgramEkipSonuclari";
 import {
   DONEM_KAYNAKLARI,
   PUAN_ALANLARI,
@@ -229,6 +230,12 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
           Yayımlanmış 360° dönemi yok.
         </p>
       ) : (
+        <ProgramEkipSonuclari
+          bloklar={veri.donemler.map((d) => d.sonucBloklari)}
+        />
+      )}
+
+      {veri.donemler.length > 0 &&
         veri.donemler.map((d) => (
           <section
             key={`${d.donemId}-${d.kaynak}`}
@@ -261,8 +268,7 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
               </>
             )}
           </section>
-        ))
-      )}
+        ))}
 
       {veri.iliskiler && (
         <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card">

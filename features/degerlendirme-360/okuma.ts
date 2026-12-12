@@ -38,6 +38,7 @@ import {
   type RolSeviyeSatiri,
   type YetkinlikPuani,
 } from "./ek-gorunumler";
+import { sonucBloklariniKur, type DonemSonucBloklari } from "./donem-sonuclari";
 import {
   seviyeSonuclarinaCevir,
   sonucSatirindan,
@@ -315,6 +316,11 @@ export interface DonemGorunumu {
   ozFarklari: OzFarkiSatiri[];
   /** Açık uçlu metinler; yalnızca Direktörlük, diğer rollerde boş. */
   metinler: MetinSatiri[];
+  /**
+   * E5-T02: program ve ekip sonuçlarının girdisi; dönem × ekip başına
+   * yalnızca toplam ve sayı (donem-sonuclari.ts). Kişi kimliği içermez.
+   */
+  sonucBloklari: DonemSonucBloklari;
 }
 
 export interface IliskiGorunumu {
@@ -751,6 +757,7 @@ export async function degerlendirmeyiOku(
       rolSeviyeleri: [],
       ozFarklari: [],
       metinler: [],
+      sonucBloklari: { ekipler: [], yetkinlikAdlari: {} },
     };
     if (veri.source_updated_at > donem.guncellenme) {
       donem.guncellenme = veri.source_updated_at;
@@ -827,9 +834,22 @@ export async function degerlendirmeyiOku(
     donemler.get(donemId)!.metinler = metinSatirlari(liste, adlar, akranSayimi);
   }
 
+  // E5-T02: program ve ekip sonuçları. Toplu değer olduğu için kişi düzeyi
+  // yetkisinden bağımsız kurulur; yalnızca ortak listede eşleşen katılımcılar
+  // girer (ekranda gösterilenlerle aynı kişiler). Kişi kimliği istemciye
+  // gitmez.
+  const sonucBloklari = sonucBloklariniKur(
+    eslesenSonuclar.map(({ veri }) => veri),
+    turler
+      .filter(({ veri }) => !kisiSorunu(kisiler.get(veri.participant_id)))
+      .map(({ veri }) => veri),
+    akranSayimi,
+  );
+
   const donemListesi = [...donemler.values()]
     .map((d) => ({
       ...d,
+      sonucBloklari: sonucBloklari.get(d.donemId) ?? d.sonucBloklari,
       ekipSeviyeleri: d.ekipSeviyeleri.sort(seviyeSirasi),
       kisiSeviyeleri: d.kisiSeviyeleri.sort(seviyeSirasi),
       kisiPuanlari: d.kisiPuanlari.sort(

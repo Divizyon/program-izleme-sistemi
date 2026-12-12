@@ -982,3 +982,61 @@ describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
     expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);
   });
 });
+
+describe("program ve ekip sonuç blokları (E5-T02)", () => {
+  const HAM_PUANLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({ competency_id: 1, team_competency_score: 3.5 }),
+      sonuc({ participant_id: ALI, competency_id: 1, competency_score: 4 }),
+      sonuc({ participant_id: BUSE, competency_id: 1, competency_score: 3 }),
+      // Ortak listede olmayan kişi program ortalamasına girmez.
+      sonuc({ participant_id: YABANCI, competency_id: 1, competency_score: 1 }),
+      sonuc({
+        participant_id: ALI,
+        indicator: "score",
+        level_label: null,
+        level_rank: null,
+        overall_score: 4,
+        self_score: 5,
+      }),
+    ],
+    turler: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: 1,
+        rater_type: "self",
+        score: 5,
+      },
+    ],
+  };
+
+  it("dönemin ekip bloğu kurulur; eşleşmeyen kişi girmez; kişi kimliği yok", async () => {
+    const { veri } = await veriOku({ ham: HAM_PUANLI });
+    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
+    expect(d1.sonucBloklari.yetkinlikAdlari).toEqual({ "1": "İletişim" });
+    const kuzey = d1.sonucBloklari.ekipler.find((e) => e.ekip === "Kuzey")!;
+    expect(kuzey.ekipOrtalamalari).toEqual({ "1": 3.5 });
+    expect(kuzey.yetkinlikler["1"].toplam).toEqual({ toplam: 7, sayi: 2 });
+    expect(kuzey.yetkinlikler["1"].self).toEqual({ toplam: 5, sayi: 1 });
+    // Ali'yi D1'de tek akran değerlendirdi (eşik altı): genel puan girmez,
+    // öz puanı girer.
+    expect(kuzey.genel.toplam).toEqual({ toplam: 0, sayi: 0 });
+    expect(kuzey.genel.self).toEqual({ toplam: 5, sayi: 1 });
+    expect(JSON.stringify(d1.sonucBloklari)).not.toMatch(/a0000000-/);
+  });
+
+  it("kişi düzeyi izni olmayan da toplu sonuçları görür", async () => {
+    const { veri } = await veriOku({
+      ham: HAM_PUANLI,
+      izinler: { ...TUM_IZINLER, kisiOkur: false },
+    });
+    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
+    expect(
+      d1.sonucBloklari.ekipler.find((e) => e.ekip === "Kuzey")!.yetkinlikler[
+        "1"
+      ].toplam,
+    ).toEqual({ toplam: 7, sayi: 2 });
+  });
+});
