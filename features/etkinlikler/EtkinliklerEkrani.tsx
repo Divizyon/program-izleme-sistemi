@@ -1,0 +1,94 @@
+import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
+import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { ETKINLIK_METINLERI } from "@/lib/etkinlik-verisi";
+import { oturumuOku } from "@/lib/oturum";
+import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+
+import { etkinliklerErisimi } from "./erisim";
+import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
+import { etkinliklerVerisiniOku } from "./veri";
+
+function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
+  return (
+    <main className="flex flex-1 items-center justify-center p-6">
+      <p
+        role="alert"
+        className="text-heading-md text-foreground nokta-destructive"
+      >
+        {kod === 401
+          ? "Bu ekranı görmek için giriş yapın."
+          : "403 Yetkisiz Erişim"}
+      </p>
+    </main>
+  );
+}
+
+/**
+ * Etkinlikler ekranı (T10.2 · US-10.1.1, 10.1.2, 10.1.3, 10.1.5). Rol
+ * sunucuda kontrol edilir; Direktörlük dışındaki girişe ekran ve veri hiç
+ * render edilmez. Veri T10.1'in etkinlik modelinden gelir; son başarılı veri
+ * OrtakYenileme ile ekranda tutulur.
+ */
+export async function EtkinliklerEkrani() {
+  const erisim = etkinliklerErisimi(await oturumuOku());
+  if (erisim !== 200) return <Yetkisiz kod={erisim} />;
+
+  const simdi = new Date();
+  const [veri, sonGuncelleme] = await Promise.all([
+    etkinliklerVerisiniOku(),
+    sonGuncellemeyiOku("gunluk"),
+  ]);
+  if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
+
+  return (
+    <main className="flex flex-1 flex-col gap-4 p-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="font-heading text-heading-lg">Etkinlikler</h1>
+        <p className="text-body-md text-muted-foreground">
+          Programın etkinlikleri, planlanan ve gerçekleşen sayısıyla. Planlanan
+          bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye
+          saatidir.
+        </p>
+        <ul className="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground">
+          {veri.kaynaklar.map((k) => (
+            <li key={k.kaynak}>
+              {k.ad}:{" "}
+              <span className="tabular-nums">{k.sonGuncellemeMetni}</span>
+            </li>
+          ))}
+        </ul>
+        {veri.uyarilar.length > 0 && (
+          <ul className="flex flex-col gap-1">
+            {veri.uyarilar.map((u) => (
+              <li
+                key={u}
+                className="text-body-sm text-foreground nokta-warning"
+              >
+                {u}
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
+
+      <OrtakYenileme
+        hata={veri.veriDurumu === "guncellenemedi"}
+        sonGuncelleme={sonGuncelleme}
+        kaynak="Dijital Günlük"
+        bos={<IlkYuklemeHatasi metin="Etkinlikler" />}
+      >
+        {veri.veriDurumu === "henuz_alinmadi" ? (
+          <p className="text-body-md text-muted-foreground">
+            {ETKINLIK_METINLERI.henuzAlinmadi}
+          </p>
+        ) : veri.etkinlikler === null ? null : (
+          <EtkinlikGorunumu
+            etkinlikler={veri.etkinlikler}
+            sprintler={veri.sprintler}
+            simdiIlk={simdi.toISOString()}
+          />
+        )}
+      </OrtakYenileme>
+    </main>
+  );
+}
