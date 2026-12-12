@@ -69,6 +69,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/toplu",
   },
+  // Günlük aktifliği (E4-T01): gün ve ekip başına kayıt bırakan sayısı ve
+  // oran; kişi ve kayıt içeriği yok.
+  gunluk_aktiflik: {
+    story: "US-1",
+    ad: "Günlük aktifliği",
+    veri: "toplu",
+    adres: "/katilim/gunluk",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",
