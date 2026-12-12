@@ -210,6 +210,7 @@ describe("etkinlikDetayiniKur", () => {
       ekip: "Ekip Mavi",
       programaBaslangic: "2026-12-01",
       aktif: true,
+      devreDisi: false,
     });
   });
 

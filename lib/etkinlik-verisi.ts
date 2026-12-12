@@ -1,4 +1,5 @@
 import type { Gun } from "@/lib/devam";
+import { BOS_KATILIM, type EtkinlikKatilimi } from "@/lib/etkinlik-katilimi";
 import type { GunlukEtkinligi } from "@/lib/gunluk-katilim";
 import type { LumaKayitlari, LumaOkumaSonucu } from "@/lib/luma";
 import type { SonGuncellemeSatiri } from "@/lib/son-guncelleme";
@@ -43,7 +44,12 @@ export type KaynakGecmisi =
 
 /** Günlük okumasının bu modelde kullanılan sonucu. */
 export type GunlukOkumasi =
-  | { durum: "tamam"; etkinlikler: GunlukEtkinligi[] }
+  | {
+      durum: "tamam";
+      etkinlikler: GunlukEtkinligi[];
+      /** Etkinlik başına katılan ve eşleşmeyen sayısı (T10.3); yoksa 0. */
+      katilim?: ReadonlyMap<string, EtkinlikKatilimi>;
+    }
   /** Görünüm henüz yok: veri hiç alınmadı sayılır. */
   | { durum: "gorunum_yok" }
   | { durum: "hata" };
@@ -70,6 +76,8 @@ export interface EtkinlikSatiri {
   /** Planlanan bitiş anı (ISO); eksikse null. */
   bitisAni: string | null;
   kayit: KayitBilgisi;
+  /** Günlük'ten katılan ve eşleşmeyen sayısı (T10.3). */
+  katilim: EtkinlikKatilimi;
 }
 
 export interface KaynakGuncelligi {
@@ -122,6 +130,7 @@ function kayitBilgisi(luma: LumaOkumaSonucu, etkinlikId: string): KayitBilgisi {
 export function etkinlikSatiri(
   e: GunlukEtkinligi,
   luma: LumaOkumaSonucu,
+  katilim: EtkinlikKatilimi = BOS_KATILIM,
 ): EtkinlikSatiri {
   return {
     id: e.id,
@@ -134,6 +143,7 @@ export function etkinlikSatiri(
     baslangicAni: e.baslangic,
     bitisAni: e.bitis,
     kayit: kayitBilgisi(luma, e.id),
+    katilim,
   };
 }
 
@@ -214,6 +224,6 @@ export function etkinlikVerisi(girdi: {
         a.baslangic.localeCompare(b.baslangic) ||
         Number(a.id) - Number(b.id),
     )
-    .map((e) => etkinlikSatiri(e, luma));
+    .map((e) => etkinlikSatiri(e, luma, gunluk.katilim?.get(e.id)));
   return { durum: "liste", satirlar, kaynaklar, uyarilar };
 }

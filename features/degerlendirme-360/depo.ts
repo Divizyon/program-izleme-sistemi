@@ -7,12 +7,20 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
+import type { HamEnvanter } from "./envanter-ilerlemesi";
 import type {
   EslesmeyenAnahtari,
   Izinler,
   Kisi,
   OkumaBagimliliklari,
 } from "./okuma";
+
+/** Görünüm dev'de henüz yoksa PostgREST'in döndürdüğü kodlar. */
+const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
+
+/** E5-T05: dv#215 görünümünün kolonları (sözleşme pizle_360_envanter_farki_v1.md). */
+const ENVANTER_KOLONLARI =
+  "participant_id, competency_id, iteration_id, baseline_score, end_score, inventory_gap, baseline_result_status, end_result_status";
 
 /** Bir istekte sorulan kimlik sayısı; 36 karakterlik UUID'lerle URL kısa kalır. */
 const PARCA = 100;
@@ -69,31 +77,101 @@ async function hepsiniOku(
  */
 export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   async oku() {
-    const [sonuclar, iliskiler, seviyeler, turler, metinler, ozFarklari] =
-      await Promise.all([
-        hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
-        hepsiniOku(
-          "pizle_360_iliski_v1",
-          "period_id, period_source, rater_id, ratee_id, rater_type, average_score, competency_scores",
-        ),
-        hepsiniOku(
-          "pizle_360_seviye_v1",
-          "period_id, level_label, level_rank, rater_type",
-        ),
-        hepsiniOku(
-          "pizle_360_tur_v1",
-          "period_id, participant_id, competency_id, rater_type, score, level_label, level_rank",
-        ),
-        hepsiniOku(
-          "pizle_360_metin_v1",
-          "period_id, ratee_id, rater_type, competency_id, question_body, text_answer, peer_hidden",
-        ),
-        hepsiniOku(
-          "pizle_360_oz_farki_v1",
-          "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
-        ),
-      ]);
-    return { sonuclar, iliskiler, seviyeler, turler, metinler, ozFarklari };
+    const [
+      sonuclar,
+      iliskiler,
+      seviyeler,
+      turler,
+      metinler,
+      ozFarklari,
+      donemler,
+    ] = await Promise.all([
+      hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
+      hepsiniOku(
+        "pizle_360_iliski_v1",
+        "period_id, period_source, rater_id, ratee_id, rater_type, average_score, competency_scores",
+      ),
+      hepsiniOku(
+        "pizle_360_seviye_v1",
+        "period_id, level_label, level_rank, rater_type",
+      ),
+      hepsiniOku(
+        "pizle_360_tur_v1",
+        "period_id, participant_id, competency_id, rater_type, score, level_label, level_rank",
+      ),
+      hepsiniOku(
+        "pizle_360_metin_v1",
+        "period_id, ratee_id, rater_type, competency_id, question_body, text_answer, peer_hidden",
+      ),
+      hepsiniOku(
+        "pizle_360_oz_farki_v1",
+        "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
+      ),
+      // E5-T01: dönem listesi için yayım tarihi ve sprint tarihleri.
+      hepsiniOku(
+        "pizle_360_donem_v1",
+        "period_id, sprint_id, published_at, sprint_starts_on, sprint_ends_on",
+      ),
+    ]);
+    return {
+      sonuclar,
+      iliskiler,
+      seviyeler,
+      turler,
+      metinler,
+      ozFarklari,
+      donemler,
+    };
+  },
+
+  async sprintAdlari(kimlikler) {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("sprints")
+      .select("id, name")
+      .in("id", kimlikler.map(Number));
+    if (error) throw new Error(`Sprintler okunamadı: ${error.message}`);
+    return new Map(data.map((s) => [String(s.id), s.name]));
+  },
+
+  /**
+   * E5-T05: envanter farkı (service_role) ile iterasyonlar ve sprintlerin
+   * iterasyonu (oturumla). Görünüm henüz yoksa satırlar null: bölüm "veri
+   * yok" der, ekran kırılmaz.
+   */
+  async envanter(): Promise<HamEnvanter> {
+    const ortak = (await sunucuIstemcisi()).schema("ortak");
+    const [gorunum, iterasyonlar, sprintler] = await Promise.all([
+      deg360().from("pizle_360_envanter_farki_v1").select(ENVANTER_KOLONLARI),
+      ortak.from("iterations").select("id, name, starts_on"),
+      ortak.from("sprints").select("id, iteration_id"),
+    ]);
+    if (iterasyonlar.error)
+      throw new Error(`İterasyonlar okunamadı: ${iterasyonlar.error.message}`);
+    if (sprintler.error)
+      throw new Error(`Sprintler okunamadı: ${sprintler.error.message}`);
+    let satirlar: unknown[] | null;
+    if (gorunum.error) {
+      if (!GORUNUM_YOK_KODLARI.has(gorunum.error.code))
+        throw new Error(`Envanter farkı okunamadı: ${gorunum.error.message}`);
+      satirlar = null;
+    } else {
+      satirlar = gorunum.data ?? [];
+    }
+    return {
+      satirlar,
+      iterasyonlar: iterasyonlar.data.map((i) => ({
+        id: i.id,
+        ad: i.name,
+        baslangic: i.starts_on,
+      })),
+      sprintIterasyonlari: sprintler.data.map((s) => ({
+        sprintId: String(s.id),
+        iterasyonId: s.iteration_id,
+      })),
+    };
   },
 
   async kisiler(kimlikler) {
