@@ -98,6 +98,23 @@ export interface GecerliEsik {
 }
 
 /**
+ * İşaret kuralı (E5-T06). Değişim iki ondalığa yuvarlanır (E5-T05'in yön
+ * kuralıyla aynı); yuvarlanmış değer 0'ın altındaysa "geriledi", eşiğin
+ * altındaysa "ilerleme_yok", değilse işaret yok. Değişim yoksa (null) işaret
+ * yok. Geriledi ilerleme yoktan önce gelir; ikisi aynı anda konmaz.
+ */
+export function isaretTuru(
+  degisim: number | null,
+  esik: number,
+): IsaretTuru | null {
+  if (degisim === null || !Number.isFinite(degisim)) return null;
+  const yuvarlak = Math.round(degisim * 100) / 100;
+  if (yuvarlak < 0) return "geriledi";
+  if (yuvarlak < esik) return "ilerleme_yok";
+  return null;
+}
+
+/**
  * Yetkinliğin geçerli eşiği: belirlenmişse o, yoksa varsayılan. Varsayılan
  * eşiğin değeri E5-T06'da kararlaştırılacak; burada çağıran verir.
  */
