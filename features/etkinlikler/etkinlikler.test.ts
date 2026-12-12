@@ -45,6 +45,7 @@ function satir(
     baslangicAni: an(baslangic),
     bitisAni: bitis === null ? null : an(bitis),
     kayit: { durum: "kayit_yok", metin: "Kayıt yok" },
+    katilim: { katilan: 0, eslesmeyen: 0 },
     ...ek,
   };
 }
@@ -122,14 +123,14 @@ describe("tür", () => {
     expect(bul("6").turAdi).toBe("Belirtilmemiş");
   });
 
-  it("tarayıcıya kayıt olanların adları gitmez", () => {
+  it("tarayıcıya kayıt olanların adları gitmez, yalnızca sayısı gider (T10.3)", () => {
     const e = ekranEtkinligi(
       satir("9", "2026-12-20", "10:00", "11:00", {
         kayit: { durum: "var", sayi: 2, adlar: ["Ali", "Ece"] },
       }),
     );
     expect(JSON.stringify(e)).not.toContain("Ali");
-    expect(e).not.toHaveProperty("kayit");
+    expect(e.kayit).toEqual({ durum: "var", sayi: 2 });
   });
 
   it("planlanan tarih-saat tek satırda", () => {

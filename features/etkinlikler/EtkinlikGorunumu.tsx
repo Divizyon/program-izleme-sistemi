@@ -19,6 +19,7 @@ import {
   type SprintSecenegi,
 } from "./etkinlikler";
 import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
+import { KatilimDetayi, KatilimHucresi } from "./KatilimSayilari";
 
 type Gorunum = "liste" | "takvim";
 
@@ -160,6 +161,7 @@ export function EtkinlikGorunumu({
               bugun={bugun}
               seciliId={secili?.id ?? null}
               sec={setSeciliId}
+              satirEki={(e) => <KatilimHucresi etkinlik={e} simdi={simdi} />}
             />
           )}
         </section>
@@ -168,6 +170,7 @@ export function EtkinlikGorunumu({
             etkinlik={secili}
             simdi={simdi}
             kapat={() => setSeciliId(null)}
+            sayilar={<KatilimDetayi etkinlik={secili} simdi={simdi} />}
           />
         )}
       </div>

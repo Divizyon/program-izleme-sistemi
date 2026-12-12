@@ -8,6 +8,7 @@ import {
   type GunlukOkumasi,
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
+import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
 import { LUMA_KAYNAGI_YOK, lumaKayitlariniOku } from "@/lib/luma";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -61,7 +62,20 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
 
   const gunluk: GunlukOkumasi =
     okuma.durum === "tamam"
-      ? { durum: "tamam", etkinlikler: okuma.etkinlikler }
+      ? {
+          durum: "tamam",
+          etkinlikler: okuma.etkinlikler,
+          // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
+          // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
+          katilim: etkinlikKatilimlari(
+            okuma.satirlar.map((s, i) => ({
+              etkinlikId: s.event_id,
+              kisiId: s.user_id,
+              eslesti: okuma.kayitlar[i]?.katilimciId != null,
+              durum: s.status,
+            })),
+          ),
+        }
       : { durum: okuma.durum };
 
   // Günlük okunamadıysa bağlanacak etkinlik yoktur; Luma yine okunur ki

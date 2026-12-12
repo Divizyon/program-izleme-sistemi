@@ -33,6 +33,6 @@
 
 ## Diğer task'ların yeri
 
-- **T10.3:** Detay panelinin "Kayıt ve katılım" bölümü (`EtkinlikDetayi` · `sayilar`). Şu an "Kayıt ve katılım sayıları henüz eklenmedi." yazar.
+- **T10.3:** Detay panelinin "Kayıt ve katılım" bölümü (`EtkinlikDetayi` · `sayilar`) ve liste satırındaki sütun (`EtkinlikListesi` · `satirEki`). Kurallar: [etkinlik-katilim-sayilari.md](etkinlik-katilim-sayilari.md).
 - **T10.4:** Plan özeti alanındaki "Düşük katılımlı etkinlik" sayısı (`EtkinlikGorunumu` · `planOzetiEki`).
 - **T10.5:** Başlamamış etkinlikler Günlük görünümüne gelene kadar listede ve takvimde görünmez; ekran değişmeden onları da gösterir.

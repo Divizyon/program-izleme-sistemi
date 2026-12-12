@@ -1,4 +1,5 @@
 import { gunEkle, haftaAraligi, istanbulGunu, type Gun } from "@/lib/devam";
+import type { EtkinlikKatilimi, KayitSayisi } from "@/lib/etkinlik-katilimi";
 import type { EtkinlikSatiri } from "@/lib/etkinlik-verisi";
 import { formatGun } from "@/lib/tarih";
 
@@ -104,7 +105,7 @@ export function turKodu(tur: string): EtkinlikTuru | null {
 
 /**
  * Tarayıcıya giden etkinlik. Kayıt olanların adları (Luma, kişi düzeyi)
- * buraya girmez; kayıt ve katılım sayıları T10.3 ile detay paneline gelir.
+ * buraya girmez; yalnızca kayıt ve katılım sayıları gelir (T10.3).
  */
 export interface EkranEtkinligi {
   id: string;
@@ -121,6 +122,9 @@ export interface EkranEtkinligi {
   /** "SS:dd" ya da "Belirtilmemiş" */
   baslangicSaati: string;
   bitisSaati: string;
+  /** Luma kayıt sayısı, adlar olmadan. */
+  kayit: KayitSayisi;
+  katilim: EtkinlikKatilimi;
 }
 
 export function ekranEtkinligi(s: EtkinlikSatiri): EkranEtkinligi {
@@ -136,6 +140,11 @@ export function ekranEtkinligi(s: EtkinlikSatiri): EkranEtkinligi {
     tarihMetni: s.tarihMetni,
     baslangicSaati: s.baslangicSaati,
     bitisSaati: s.bitisSaati,
+    kayit:
+      s.kayit.durum === "var"
+        ? { durum: "var", sayi: s.kayit.sayi }
+        : { durum: s.kayit.durum },
+    katilim: s.katilim,
   };
 }
 

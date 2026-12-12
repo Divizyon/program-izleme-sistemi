@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { DurumRozeti } from "./DurumRozeti";
 import {
@@ -21,12 +21,15 @@ export function EtkinlikListesi({
   bugun,
   seciliId,
   sec,
+  satirEki,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
   simdi: Date;
   bugun: string;
   seciliId: string | null;
   sec: (id: string) => void;
+  /** Satırın sonuna eklenen sütun (T10.3: kayıt ve katılım). Verilmezse sütun yok. */
+  satirEki?: (e: EkranEtkinligi) => ReactNode;
 }) {
   const gruplar = haftalaraGrupla(etkinlikler);
   const hedef = konumlanilacakHafta(gruplar, bugun);
@@ -68,6 +71,7 @@ export function EtkinlikListesi({
               <col className="w-40" />
               <col className="w-40" />
               <col className="w-36" />
+              {satirEki && <col className="w-72" />}
             </colgroup>
             <thead className="sr-only">
               <tr>
@@ -76,6 +80,7 @@ export function EtkinlikListesi({
                 <th scope="col">Planlanan başlangıç</th>
                 <th scope="col">Planlanan bitiş</th>
                 <th scope="col">Durum</th>
+                {satirEki && <th scope="col">Kayıt ve katılım</th>}
               </tr>
             </thead>
             <tbody>
@@ -108,6 +113,7 @@ export function EtkinlikListesi({
                     <td className="px-2 text-right">
                       <DurumRozeti durum={etkinlikDurumu(e, simdi)} />
                     </td>
+                    {satirEki && <td className="px-2 py-1">{satirEki(e)}</td>}
                   </tr>
                 );
               })}
