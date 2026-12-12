@@ -68,7 +68,7 @@ export function EtkinlikListesi({
           {/* Sabit sütunlar 39rem; ad sütunu en az 13rem kalsın diye tablo
               52rem'den daralmaz, kart darsa yatay kaydırılır (#188 QA). */}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] table-fixed text-body-md">
+            <table className="w-full min-w-208 table-fixed text-body-md">
               <caption className="sr-only">
                 {g.baslik} haftasının etkinlikleri
               </caption>
