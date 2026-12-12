@@ -5,21 +5,21 @@
 - **Bağımlılık:** E5-T01 ([dönem seçimi](360-donem-secimi.md)): seçilen dönem = sprint başına seçenek, içinde sprintin ekip dönemleri.
 - **Ekran:** `/degerlendirme`, "Program ve ekip sonuçları" kartı; yalnızca Direktörlük.
 - **Kod:** [`features/degerlendirme-360/donem-sonuclari.ts`](../../features/degerlendirme-360/donem-sonuclari.ts) (kurallar, saf) · [`ProgramEkipSonuclari.tsx`](../../features/degerlendirme-360/ProgramEkipSonuclari.tsx) · [`okuma.ts`](../../features/degerlendirme-360/okuma.ts)
-- **Veri:** T-3.3 okumasındaki `deg360.pizle_360_v1` (katılımcı yetkinlik puanı, ekip yetkinlik ortalaması, katılımcı tür ve genel puanları) ve `pizle_360_tur_v1` (katılımcı × yetkinlik × tür). Yeni görünüm yok; kopyalanmaz (K4).
+- **Veri:** T-3.3 okumasındaki `deg360.pizle_360_v1` (katılımcı yetkinlik puanı, ekip yetkinlik ortalaması, katılımcı tür ve genel puanları), `pizle_360_tur_v1` (katılımcı × yetkinlik × tür) ve E5-T01'in okuduğu `pizle_360_donem_v1` (dönem × ekip: `sprint_average_score`, `scored_count`). Yeni görünüm yok; kopyalanmaz (K4).
 
 ## Ne gösterilir
 
 Seçilen dönemde her yetkinlik için bir satır, yanında **Program** ve seçilen **Ekip** sütunu; en altta ayrı satır olarak **Genel dönem puanı**. Değerlendirici türü seçicisi: Toplam, Kendini, Akran (ekip arkadaşı), Mentor, Program yürütücüsü.
 
-| Değer                                     | Kaynak                                                                                       |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Program, yetkinlik, toplam                | Geçerli katılımcıların yetkinlik puanı (`competency_score`) ortalaması, Program İzleme'de    |
-| Program, yetkinlik, türe göre             | Geçerli katılımcıların tür puanı (`pizle_360_tur_v1.score`) ortalaması, Program İzleme'de    |
-| Program, genel dönem puanı                | Geçerli katılımcıların genel puanı (`overall_score`) ortalaması; türe göre `self_score` vb.  |
-| Ekip, yetkinlik, toplam                   | 360'ın yetkinlik bazlı ekip ortalaması (`team_competency_score`), hesaplanmaz                |
-| Ekip, genel dönem puanına dayalı ortalama | **360'tan gelmiyor:** "veri yok" (açık soru 1)                                               |
-| Ekip, türe göre                           | **360'tan gelmiyor:** "veri yok" (açık soru 1)                                               |
-| Program yürütücüsü türü                   | **360 vermiyor** (`pizle_360_tur_v1`'de yok, `program_team_score` boş): her yerde "veri yok" |
+| Değer                                     | Kaynak                                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Program, yetkinlik, toplam                | Geçerli katılımcıların yetkinlik puanı (`competency_score`) ortalaması, Program İzleme'de            |
+| Program, yetkinlik, türe göre             | Geçerli katılımcıların tür puanı (`pizle_360_tur_v1.score`) ortalaması, Program İzleme'de            |
+| Program, genel dönem puanı                | Geçerli katılımcıların genel puanı (`overall_score`) ortalaması; türe göre `self_score` vb.          |
+| Ekip, yetkinlik, toplam                   | 360'ın yetkinlik bazlı ekip ortalaması (`team_competency_score`), hesaplanmaz                        |
+| Ekip, genel dönem puanına dayalı ortalama | 360'ın ekip ortalaması (`pizle_360_donem_v1.sprint_average_score`; sayı `scored_count`), hesaplanmaz |
+| Ekip, türe göre                           | **360'tan gelmiyor:** "veri yok"; Program İzleme hesaplamaz (Selçuk, 12 Aralık)                      |
+| Program yürütücüsü türü                   | **360 vermiyor** (`pizle_360_tur_v1`'de yok, `program_team_score` boş): her yerde "veri yok"         |
 
 ## Kurallar
 
@@ -32,9 +32,16 @@ Seçilen dönemde her yetkinlik için bir satır, yanında **Program** ve seçil
 - **Katılımcılar:** ortak kişi listesinde eşleşen katılımcılar (ekranda gösterilenlerle aynı); eşleşmeyen ya da pasif kişi ortalamaya girmez.
 - **Gizlilik:** sunucuda dönem × ekip başına yalnızca toplam ve sayı tutulur; istemciye katılımcı kimliği, tek tek puan ya da değerlendirici kimliği gitmez. Toplu değer olduğu için kişi düzeyi izninden bağımsız gösterilir.
 
+## Karar (Selçuk, 12 Aralık)
+
+PO kararına göre (Sıla Ergezen, 10 Aralık, K11) Program İzleme'nin hesapladığı tek değer **program ortalamasıdır**; ekip değeri 360'tan hazır gelir. Bu yüzden:
+
+- Yetkinlik bazlı ekip ortalaması `pizle_360_v1.team_competency_score`, genel dönem puanına dayalı ekip ortalaması `pizle_360_donem_v1.sprint_average_score`'tan okunur; Program İzleme yeniden hesaplamaz.
+- Türe göre ekip sonucu ve program yürütücüsü türü 360 verene kadar "veri yok". Program düzeyindeki tür kırılımı program ortalaması kuralıyla hesaplanır.
+- Ekip × tür kırılımını ve program yürütücüsü türünü 360'tan Selçuk isteyecek; ekipte hesaplanması gerekirse PO'ya o soracak.
+
 ## Açık sorular
 
-1. **Ekip değerleri (Selçuk'a soruldu, 12 Aralık):** Genel dönem puanına dayalı ekip ortalaması ve türe göre ekip sonucu 360'tan gelmiyor. Seçenekler: (a) program ortalamasıyla aynı kuralla katılımcılardan Program İzleme'de hesaplamak, (b) 360 verene kadar "veri yok". Kod (a) için hazır: `EKIP_HESABI_ACIK = true` yapılınca hesaplanır.
-2. **Program yürütücüsü türü:** 360 görünümlerine eklenmesi gerekiyor (360 squad'ı).
-3. **Ölçek:** görünümlere ölçek (en az / en çok puan) kolonu eklenmeli mi?
-4. **Eşleşmeyen katılımcı:** ortak listede olmayan katılımcı program ortalamasına girmiyor. Girmeli mi?
+1. **Ölçek:** görünümlere ölçek (en az / en çok puan) kolonu eklenmeli mi? Şimdilik 360 dokümanındaki 1–5.
+2. **Eşleşmeyen katılımcı:** ortak listede olmayan katılımcı program ortalamasına girmiyor. Girmeli mi?
+3. **Yetkinlik toplamı ve akran eşiği:** eşik altı katılımcının birleşik yetkinlik puanı (`competency_score`) program ortalamasına giriyor; task yalnızca akran ve genel puanı dışarıda bırakıyor. Doğru mu?

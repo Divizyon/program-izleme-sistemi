@@ -194,6 +194,10 @@ const donemBilgisiSemasi = z.object({
   published_at: secimli(zorunluMetin()),
   sprint_starts_on: secimli(zorunluMetin()),
   sprint_ends_on: secimli(zorunluMetin()),
+  // E5-T02: genel dönem puanına dayalı ekip ortalaması (period_results).
+  team_name: secimli(z.string()),
+  sprint_average_score: puan(),
+  scored_count: secimli(sayi()),
 });
 
 type SonucSatiri = z.infer<typeof sonucSemasi>;
@@ -843,6 +847,7 @@ export async function degerlendirmeyiOku(
     turler
       .filter(({ veri }) => !kisiSorunu(kisiler.get(veri.participant_id)))
       .map(({ veri }) => veri),
+    dogrulanmis.donemBilgileri.map(({ veri }) => veri),
     akranSayimi,
   );
 

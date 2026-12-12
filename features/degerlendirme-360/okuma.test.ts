@@ -1010,6 +1010,14 @@ describe("program ve ekip sonuç blokları (E5-T02)", () => {
         score: 5,
       },
     ],
+    donemler: [
+      {
+        period_id: D1,
+        team_name: "Kuzey",
+        sprint_average_score: 3.9,
+        scored_count: 2,
+      },
+    ],
   };
 
   it("dönemin ekip bloğu kurulur; eşleşmeyen kişi girmez; kişi kimliği yok", async () => {
@@ -1024,6 +1032,8 @@ describe("program ve ekip sonuç blokları (E5-T02)", () => {
     // öz puanı girer.
     expect(kuzey.genel.toplam).toEqual({ toplam: 0, sayi: 0 });
     expect(kuzey.genel.self).toEqual({ toplam: 5, sayi: 1 });
+    // Genel dönem puanına dayalı ekip ortalaması 360'tan (pizle_360_donem_v1).
+    expect(kuzey.ekipGenelOrtalamasi).toEqual({ deger: 3.9, sayi: 2 });
     expect(JSON.stringify(d1.sonucBloklari)).not.toMatch(/a0000000-/);
   });
 

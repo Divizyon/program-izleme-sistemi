@@ -9,10 +9,12 @@ import { AKRAN_TURU, akranEsigiAltinda, type AkranSayimi } from "./akran-esigi";
 //   - Program sonucu: geçerli katılımcıların sonuçlarının ortalaması, Program
 //     İzleme'de hesaplanır (task kararı: 360 puanları yeniden hesaplanmaz,
 //     yalnızca program ortalaması alınır). Genel dönem puanı ayrı değerdir.
-//   - Ekip sonucu: yetkinlik bazlı ekip ortalaması 360'tan hazır gelir
-//     (team_competency_score). Genel dönem puanına dayalı ekip ortalaması ve
-//     türe göre ekip sonucu 360'tan gelmiyor; karar bekleniyor (Selçuk'a
-//     soruldu, 12 Aralık). O zamana kadar "veri yok" (EKIP_HESABI_ACIK).
+//   - Ekip sonucu 360'tan hazır gelir, Program İzleme hesaplamaz (PO K11;
+//     Selçuk, 12 Aralık): yetkinlik bazlı ekip ortalaması
+//     pizle_360_v1.team_competency_score, genel dönem puanına dayalı ekip
+//     ortalaması pizle_360_donem_v1.sprint_average_score (sayı: scored_count).
+//     Türe göre ekip sonucu 360'tan gelmiyor: "veri yok" (360'tan istenecek).
+//   - Program yürütücüsü türü 360'tan gelmiyor: her düzeyde "veri yok".
 //   - Geçerli puan: alanında boş olmayan puan. Akranı 3'ten az katılımcının
 //     akran puanı ve genel dönem puanı boştur (akran-esigi.ts); katılımcı
 //     yalnızca o alanın ortalamasına ve sayısına girmez.
@@ -47,12 +49,6 @@ export const PUAN_OLCEGI = { enAz: 1, enCok: 5 } as const;
 export const VERI_YOK = "veri yok";
 export const SONUC_YOK = "sonuç yok";
 
-/**
- * Genel dönem puanına dayalı ekip ortalaması ve türe göre ekip sonucu
- * Program İzleme'de hesaplansın mı? Karar bekleniyor; false iken "veri yok".
- */
-export const EKIP_HESABI_ACIK = false;
-
 /** Ortalama için birikim: geçerli puanların toplamı ve sayısı. */
 export interface Birikim {
   toplam: number;
@@ -70,6 +66,8 @@ export interface EkipBlogu {
   ekipOrtalamalari: Record<string, number>;
   /** Genel dönem puanı, türe göre katılımcı birikimleri. */
   genel: TurBirikimleri;
+  /** 360'ın genel dönem puanına dayalı ekip ortalaması ve puanlı üye sayısı. */
+  ekipGenelOrtalamasi: { deger: number; sayi: number } | null;
 }
 
 export interface DonemSonucBloklari {
@@ -121,6 +119,14 @@ export interface TurGirdisi {
   score?: number;
 }
 
+/** pizle_360_donem_v1 satırının kullanılan alanları (dönem × ekip). */
+export interface DonemGirdisi {
+  period_id: string;
+  team_name?: string;
+  sprint_average_score?: number;
+  scored_count?: number;
+}
+
 /**
  * Dönem başına ekip blokları. Ekipler dönemin bütün sonuç satırlarından
  * (tamamlanma oranı dahil) gelir: değerlendirmeye katılıp sonucu olmayan ekip
@@ -129,6 +135,7 @@ export interface TurGirdisi {
 export function sonucBloklariniKur(
   sonuclar: readonly SonucGirdisi[],
   turler: readonly TurGirdisi[],
+  donemBilgileri: readonly DonemGirdisi[],
   akranSayimi: AkranSayimi,
 ): Map<string, DonemSonucBloklari> {
   const donemler = new Map<string, DonemSonucBloklari>();
@@ -143,6 +150,7 @@ export function sonucBloklariniKur(
         yetkinlikler: {},
         ekipOrtalamalari: {},
         genel: bosBirikimler(),
+        ekipGenelOrtalamasi: null,
       };
       d.ekipler.push(e);
     }
@@ -199,6 +207,19 @@ export function sonucBloklariniKur(
     if (altinda) continue;
     const e = blok(t.period_id, ekip);
     ekle(yetkinlik(e, String(t.competency_id))[t.rater_type], t.score);
+  }
+
+  // Genel dönem puanına dayalı ekip ortalaması (360, dönem × ekip). Ekip bu
+  // görünümden de listeye girer.
+  for (const d of donemBilgileri) {
+    if (!d.team_name) continue;
+    const e = blok(d.period_id, d.team_name);
+    if (d.sprint_average_score !== undefined) {
+      e.ekipGenelOrtalamasi = {
+        deger: d.sprint_average_score,
+        sayi: d.scored_count ?? 0,
+      };
+    }
   }
   return donemler;
 }
@@ -307,9 +328,8 @@ export function donemSonuclari(
         const hazir = liste
           .map((e) => e.ekipOrtalamalari[id])
           .find((v) => v !== undefined);
-        const turler = EKIP_HESABI_ACIK
-          ? turOrtalamalari(katilimci)
-          : bosOrtalamalar();
+        // Türe göre ekip sonucu 360'tan gelmiyor: "veri yok".
+        const turler = bosOrtalamalar();
         turler.toplam = {
           deger: hazir ?? null,
           sayi: hazir === undefined ? 0 : katilimci.toplam.sayi,
@@ -317,8 +337,13 @@ export function donemSonuclari(
         return { id, ad: ad(id), turler };
       });
       const genelBirikim = topla(liste.map((e) => e.genel));
+      const hazirGenel =
+        liste.map((e) => e.ekipGenelOrtalamasi).find((v) => v !== null) ?? null;
+      const genel = bosOrtalamalar();
+      genel.toplam = hazirGenel ?? { deger: null, sayi: 0 };
       const sonucVar =
         yetkinlikler.some((y) => y.turler.toplam.deger !== null) ||
+        hazirGenel !== null ||
         SONUC_TURLERI.some((t) => genelBirikim[t].sayi > 0) ||
         liste.some((e) =>
           Object.values(e.yetkinlikler).some((b) =>
@@ -329,9 +354,7 @@ export function donemSonuclari(
         ekip,
         sonucVar,
         yetkinlikler,
-        genel: EKIP_HESABI_ACIK
-          ? turOrtalamalari(genelBirikim)
-          : bosOrtalamalar(),
+        genel,
       };
     })
     .sort((a, b) => tr(a.ekip, b.ekip));

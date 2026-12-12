@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import {
-  EKIP_HESABI_ACIK,
   SONUC_TURLERI,
   SONUC_TURU_ADLARI,
   SONUC_YOK,
@@ -39,7 +38,7 @@ export function ProgramEkipSonuclari({
     sonuc.ekipler.find((e) => e.sonucVar) ??
     sonuc.ekipler[0] ??
     null;
-  const ekipTuruGelmiyor = !EKIP_HESABI_ACIK && tur !== "toplam";
+  const ekipTuruGelmiyor = tur !== "toplam";
 
   if (sonuc.ekipler.length === 0) {
     return (
@@ -57,9 +56,10 @@ export function ProgramEkipSonuclari({
       <header className="flex flex-col gap-1">
         <h2 className="text-heading-md">Program ve ekip sonuçları</h2>
         <p className="text-body-md text-muted-foreground">
-          Program sonucu, geçerli puanı olan katılımcıların ortalamasıdır.
-          Yetkinlik bazlı ekip ortalaması 360°&apos;tan gelir. Akranı 3&apos;ten
-          az olan katılımcı akran ve genel dönem puanında sayılmaz.
+          Program sonucu, geçerli puanı olan katılımcıların ortalamasıdır. Ekip
+          sonucu (yetkinlik bazlı ve genel dönem puanına dayalı ekip ortalaması)
+          360°&apos;tan hazır gelir. Akranı 3&apos;ten az olan katılımcı akran
+          ve genel dönem puanında sayılmaz.
         </p>
       </header>
 
@@ -159,11 +159,6 @@ export function ProgramEkipSonuclari({
           </tr>
         </tbody>
       </table>
-      {!EKIP_HESABI_ACIK && (
-        <p className="text-body-sm text-muted-foreground">
-          Genel dönem puanına dayalı ekip ortalaması 360°&apos;tan gelmiyor.
-        </p>
-      )}
     </section>
   );
 }

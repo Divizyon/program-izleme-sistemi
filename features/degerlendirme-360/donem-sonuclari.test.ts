@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { akranlariSay, type IliskiOzeti } from "./akran-esigi";
 import {
-  EKIP_HESABI_ACIK,
   SONUC_YOK,
   VERI_YOK,
   donemSonuclari,
@@ -148,7 +147,17 @@ const TURLER: TurGirdisi[] = [
   },
 ];
 
-const bloklar = sonucBloklariniKur(SONUCLAR, TURLER, AKRAN_SAYIMI);
+const DONEMLER = [
+  {
+    period_id: "d1",
+    team_name: "Kuzey",
+    sprint_average_score: 3.8,
+    scored_count: 2,
+  },
+  { period_id: "d2", team_name: "Güney" },
+];
+
+const bloklar = sonucBloklariniKur(SONUCLAR, TURLER, DONEMLER, AKRAN_SAYIMI);
 const sonuc = donemSonuclari([...bloklar.values()]);
 const yetkinlik = (ad: string) =>
   sonuc.program.yetkinlikler.find((y) => y.ad === ad)!;
@@ -220,12 +229,39 @@ describe("ekip sonucu (US-5.1.3)", () => {
     ).toEqual({ deger: null, sayi: 0 });
   });
 
-  it("360'tan gelmeyen ekip değerleri karar gelene kadar 'veri yok'", () => {
-    expect(EKIP_HESABI_ACIK).toBe(false);
-    expect(ekip("Kuzey").genel.toplam).toEqual({ deger: null, sayi: 0 });
+  it("genel dönem puanına dayalı ekip ortalaması 360'tan (pizle_360_donem_v1)", () => {
+    // 360'ın değeri katılımcılardan hesaplanan (4) değil: 3,8 ve 2 puanlı üye.
+    expect(ekip("Kuzey").genel.toplam).toEqual({ deger: 3.8, sayi: 2 });
+    // Güney'de 360 ortalama vermedi: hesaplanmaz, "veri yok".
+    expect(ekip("Güney").genel.toplam).toEqual({ deger: null, sayi: 0 });
+  });
+
+  it("türe göre ekip sonucu 360'tan gelmiyor: 'veri yok' (hesaplanmaz)", () => {
+    expect(ekip("Kuzey").genel.self).toEqual({ deger: null, sayi: 0 });
     expect(
       ekip("Kuzey").yetkinlikler.find((y) => y.ad === "İletişim")!.turler.self,
     ).toEqual({ deger: null, sayi: 0 });
+  });
+
+  it("yalnızca 360'ın dönem görünümünde olan ekip de listelenir", () => {
+    const b = sonucBloklariniKur(
+      [],
+      [],
+      [
+        {
+          period_id: "d9",
+          team_name: "Batı",
+          sprint_average_score: 4,
+          scored_count: 5,
+        },
+      ],
+      AKRAN_SAYIMI,
+    );
+    const s = donemSonuclari([...b.values()]);
+    expect(s.ekipler).toEqual([
+      expect.objectContaining({ ekip: "Batı", sonucVar: true }),
+    ]);
+    expect(s.ekipler[0].genel.toplam).toEqual({ deger: 4, sayi: 5 });
   });
 });
 
