@@ -28,7 +28,11 @@ export function EtkinlikListesi({
   bugun: string;
   seciliId: string | null;
   sec: (id: string) => void;
-  /** Satırın sonuna eklenen sütun (T10.3: kayıt ve katılım). Verilmezse sütun yok. */
+  /**
+   * Etkinlik adının altına eklenen satır (T10.3: kayıt ve katılım). Ayrı
+   * sütun açılmaz: sabit genişlikli sütunlar ad sütununu daraltıyordu.
+   * Verilmezse liste bugünkü gibi kalır.
+   */
   satirEki?: (e: EkranEtkinligi) => ReactNode;
 }) {
   const gruplar = haftalaraGrupla(etkinlikler);
@@ -71,7 +75,6 @@ export function EtkinlikListesi({
               <col className="w-40" />
               <col className="w-40" />
               <col className="w-36" />
-              {satirEki && <col className="w-72" />}
             </colgroup>
             <thead className="sr-only">
               <tr>
@@ -80,7 +83,6 @@ export function EtkinlikListesi({
                 <th scope="col">Planlanan başlangıç</th>
                 <th scope="col">Planlanan bitiş</th>
                 <th scope="col">Durum</th>
-                {satirEki && <th scope="col">Kayıt ve katılım</th>}
               </tr>
             </thead>
             <tbody>
@@ -93,7 +95,10 @@ export function EtkinlikListesi({
                       secili ? "bg-nav-active" : "hover:bg-muted"
                     }`}
                   >
-                    <th scope="row" className="px-2 text-left font-normal">
+                    <th
+                      scope="row"
+                      className="px-2 py-1 text-left align-top font-normal"
+                    >
                       <button
                         type="button"
                         onClick={() => sec(e.id)}
@@ -102,6 +107,11 @@ export function EtkinlikListesi({
                       >
                         {e.ad}
                       </button>
+                      {satirEki && (
+                        <div className="text-muted-foreground">
+                          {satirEki(e)}
+                        </div>
+                      )}
                     </th>
                     <td className="px-2 text-muted-foreground">{e.turAdi}</td>
                     <td className="px-2 whitespace-nowrap tabular-nums">
@@ -113,7 +123,6 @@ export function EtkinlikListesi({
                     <td className="px-2 text-right">
                       <DurumRozeti durum={etkinlikDurumu(e, simdi)} />
                     </td>
-                    {satirEki && <td className="px-2 py-1">{satirEki(e)}</td>}
                   </tr>
                 );
               })}
