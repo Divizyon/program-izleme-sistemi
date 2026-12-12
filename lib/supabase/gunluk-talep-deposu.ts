@@ -5,6 +5,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
 import {
   gunlukTalepleriniOku,
+  TALEP_DURUM_GORUNUMU,
+  TALEP_DURUM_SUTUNLARI,
   TALEP_GORUNUMU,
   TALEP_IZIN_KAYNAGI,
   TALEP_SUTUNLARI,
@@ -19,29 +21,35 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // Dijital Günlük talep okumasının veritabanı işleri (T-18.6, K4).
 //
 // Talepleri okuyan her ekran buradaki gunlukTalepleriniGetir()'i kullanır;
-// görünümü kendisi okumaz. Doğrulama ve süzme lib/gunluk-talep.ts'te.
+// görünümleri kendisi okumaz. Doğrulama ve süzme lib/gunluk-talep.ts'te.
 //
 // - İzin kullanıcının oturumuyla: getUser() (oturumuOku) ve
-//   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
-// - Görünüm service_role ile; yalnızca üç talep sütunu seçilir.
+//   ortak.has_permission. İzin yoksa görünümlere hiç gidilmez.
+// - Talep ve durum geçmişi görünümleri (dv#214) service_role ile; yalnızca
+//   gereken sütunlar seçilir (sahip ve değiştirenin kimliği seçilmez).
 // - Dönemler (ortak.iterations) kullanıcının oturumuyla (RLS) okunur.
 
-/**
- * Görünüm, şema ya da talep sütunları henüz yoksa PostgREST'in döndüğü
- * kodlar. 42703: sütun yok (Günlük ekibi alanları eklemeden önce).
- */
-const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01", "42703"]);
+/** Görünüm ya da şema henüz yoksa PostgREST'in döndüğü kodlar. */
+const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
 
 /** gunluk şeması database.types.ts'te yok; satırlar Zod ile doğrulanır. */
 function gunluk(): ReturnType<SupabaseClient["schema"]> {
   return (servisIstemcisi() as unknown as SupabaseClient).schema(GUNLUK_SEMASI);
 }
 
-const SECILEN_SUTUNLAR = [
-  TALEP_SUTUNLARI.kimlik,
-  TALEP_SUTUNLARI.acilma,
-  TALEP_SUTUNLARI.donem,
-].join(", ");
+/** Hata kodunu "görünüm yok"a çevirir; başka hatayı fırlatır. */
+function gorunumSonucu(
+  gorunum: string,
+  sonuc:
+    | { satirlar: unknown[]; hata: null }
+    | { satirlar: null; hata: { code: string; message: string } },
+): unknown[] | null {
+  if (sonuc.hata) {
+    if (GORUNUM_YOK_KODLARI.has(sonuc.hata.code)) return null;
+    throw new Error(`${gorunum} okunamadı: ${sonuc.hata.message}`);
+  }
+  return sonuc.satirlar;
+}
 
 export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
   async izinVar() {
@@ -59,25 +67,30 @@ export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
     return data === true;
   },
 
-  async oku() {
+  async talepleriOku() {
     // PostgREST 1000 satırda keser; sayfa sayfa okunur. Sıra kesin
-    // (açılma zamanı, talep kimliği) olsun ki sayfalar arasında satır
-    // atlanmasın. Yalnızca üç sütun seçilir; talep kimliği olmayan satırlar
-    // (talep değil, günlük kaydı) alınmaz.
-    const { satirlar, hata } = await sayfaliOku((bas, son) =>
+    // (açılış, talep kimliği) olsun ki sayfalar arasında satır atlanmasın.
+    const sonuc = await sayfaliOku((bas, son) =>
       gunluk()
         .from(TALEP_GORUNUMU)
-        .select(SECILEN_SUTUNLAR)
-        .not(TALEP_SUTUNLARI.kimlik, "is", null)
-        .order(TALEP_SUTUNLARI.acilma, { ascending: true })
-        .order(TALEP_SUTUNLARI.kimlik, { ascending: true })
+        .select(TALEP_SUTUNLARI)
+        .order("created_at", { ascending: true })
+        .order("request_id", { ascending: true })
         .range(bas, son),
     );
-    if (hata) {
-      if (GORUNUM_YOK_KODLARI.has(hata.code)) return null;
-      throw new Error(`${TALEP_GORUNUMU} okunamadı: ${hata.message}`);
-    }
-    return satirlar;
+    return gorunumSonucu(TALEP_GORUNUMU, sonuc);
+  },
+
+  async durumlariOku() {
+    // Doğru sıra event_id artan sırasıdır (sözleşme, bölüm 4).
+    const sonuc = await sayfaliOku((bas, son) =>
+      gunluk()
+        .from(TALEP_DURUM_GORUNUMU)
+        .select(TALEP_DURUM_SUTUNLARI)
+        .order("event_id", { ascending: true })
+        .range(bas, son),
+    );
+    return gorunumSonucu(TALEP_DURUM_GORUNUMU, sonuc);
   },
 
   async iterasyonlar() {
