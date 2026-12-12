@@ -58,6 +58,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Sprint başlangıç planı ve teslimler      | US-41 | Toplu    |      ✓      |    ✗     |
 | İlk ve güncel plan                       | US-44 | Toplu    |      ✓      |    ✗     |
 | Kapanmış sprint sonucu                   | US-45 | Toplu    |      ✓      |    ✗     |
+| Ürün hedefi                              | F6.4  | Toplu    |      ✓      |    ✗     |
 | Eşleşmeyen kayıtlar                      | US-17 | Toplu    |      ✓      |    ✗     |
 | Kaynak durumu                            | US-12 | Toplu    |      ✓      |    ✗     |
 | 360° değerlendirme sonuçları             | US-3  | Bireysel |      ✓      |    ✗     |

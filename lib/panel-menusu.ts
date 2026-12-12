@@ -67,6 +67,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["plan_ozeti", "Plan ve gerçekleşme"],
       ["baslangic_plani", "Başlangıç planı"],
       ["kapanis_sonucu", "Sprint sonucu"],
+      ["urun_hedefi", "Ürün hedefi"],
     ],
   },
   {

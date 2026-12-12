@@ -149,6 +149,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/kapanis",
   },
+  // Ürün hedefi (E6-T09): dönemin hedef ürün adedi ve değişiklik geçmişi
+  // (değiştiren Direktörlük üyesinin adı); katılımcı verisi yok.
+  urun_hedefi: {
+    story: "F6.4",
+    ad: "Ürün hedefi",
+    veri: "toplu",
+    adres: "/program/urun-hedefi",
+  },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).

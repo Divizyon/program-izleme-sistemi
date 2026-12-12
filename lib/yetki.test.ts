@@ -32,6 +32,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   ilk_guncel_plan: { direktor: true },
   baslangic_plani: { direktor: true },
   kapanis_sonucu: { direktor: true },
+  urun_hedefi: { direktor: true },
   eslesmeyen_kayitlar: { direktor: true },
   kaynak_durumu: { direktor: true },
   degerlendirme_360: { direktor: true },
@@ -123,6 +124,8 @@ describe("ekranBul", () => {
     ["/kaynak-durumu", "kaynak_durumu"],
     ["/degerlendirme", "degerlendirme_360"],
     ["/program/tamamlanan", "tamamlanan_isler"],
+    ["/program/urun-hedefi", "urun_hedefi"],
+    ["/program/urun-hedefi?donem=3", "urun_hedefi"],
   ] as const)("%s → %s", (adres, ekran) => {
     expect(ekranBul(adres)).toBe(ekran);
   });
