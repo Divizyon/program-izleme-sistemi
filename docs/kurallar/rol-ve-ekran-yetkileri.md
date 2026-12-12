@@ -54,6 +54,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Ekiplerin haftalık devam karşılaştırması | US-32   | Toplu    |      ✓      |    ✗     |
 | Ekiplerin haftalık değişimi              | US-31   | Toplu    |      ✓      |    ✗     |
 | Etkinlikler                              | US-10.1 | Toplu    |      ✓      |    ✗     |
+| Ürün listesi ve olgunluk dağılımı        | US-6    | Bireysel |      ✓      |    ✗     |
 | Katılımcıların haftalık değişimi         | US-31   | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46   | Toplu    |      ✓      |    ✗     |
 | Sprint başlangıç planı ve teslimler      | US-41   | Toplu    |      ✓      |    ✗     |
@@ -95,6 +96,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Ekip haftalık karşılaştırması   | `/katilim/haftalik/ekipler`     |
 | Ekip haftalık değişimi          | `/katilim/degisim`              |
 | Etkinlikler                     | `/etkinlikler`                  |
+| Ürün listesi                    | `/uretim`                       |
 | Katılımcı haftalık değişimi     | `/katilim/degisim/katilimcilar` |
 | Ekip listesi                    | `/program`                      |
 | Sprint plan / gerçekleşme özeti | `/program/ozet`                 |
