@@ -140,7 +140,7 @@ function GunlukAktifligi({
                 </th>
                 <td className="px-3 py-2">
                   {!s.programGunu
-                    ? "Program dışı"
+                    ? `Program dışı · ${s.girdiSayisi} girdi`
                     : s.girdiSayisi > 0
                       ? "Kayıt var"
                       : "Kayıt yok"}
