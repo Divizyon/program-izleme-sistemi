@@ -3,80 +3,81 @@
 //
 // İşareti E5-T06 üretir (eşik ve otomatik işaretleme), E5-T07 gösterir
 // (listeler, özet, ardışık dönem sayısı ve değerlendirici kırılımı). İki
-// ekran da bu tipi kullanır; özellikler birbirini içe aktarmadığı için tip
-// burada durur. Bölüşüm: Esmanur (E5-T06) ve Niyazi (E5-T07), 12 Aralık.
+// task da bu tipi kullanır; özellikler birbirini içe aktarmadığı için tip
+// burada durur. Adlar E5-T07'nin (#195) dev'deki adlarıdır.
+//
+// Değerlendirici kodları 360'ın `rater_type` değerleriyle aynıdır (self,
+// teammate, mentor, program_team); eşleme gerekmez.
 //
 // Bu dosya yalnızca tipleri ve eşiğin okunma kuralını verir. İşaretleme
-// hesabı E5-T06'da, E5-T04 ve E5-T05 geldikten sonra yazılacak.
+// hesabı E5-T06'da yazılacak.
 
-/** "ilerleme_yok": ilerleme eşiğin altında · "geriledi": puan düştü. */
-export const ISARET_TURLERI = {
+export type Duzey = "program" | "ekip" | "katilimci";
+export type IsaretTuru = "ilerleme_yok" | "geriledi";
+export type KarsilastirmaKaynagi =
+  "iki_donem" | "donem_ici_envanter" | "baslangictan_envanter";
+
+/** Kırılımda gösterilen değerlendirici türleri, 360 `rater_type` ile aynı. */
+export const DEGERLENDIRICI_SIRASI = [
+  "self",
+  "teammate",
+  "mentor",
+  "program_team",
+] as const;
+export type DegerlendiriciTuru = (typeof DEGERLENDIRICI_SIRASI)[number];
+
+export const DEGERLENDIRICI_ADLARI: Record<DegerlendiriciTuru, string> = {
+  self: "Kendisi",
+  teammate: "Akran (ekip arkadaşı)",
+  mentor: "Mentor",
+  program_team: "Program yürütücüsü",
+};
+
+export const ISARET_ADLARI: Record<IsaretTuru, string> = {
   ilerleme_yok: "İlerleme yok",
   geriledi: "Geriledi",
-} as const;
+};
 
-export type IsaretTuru = keyof typeof ISARET_TURLERI;
-
-/** İşaretin dayandığı karşılaştırma. */
-export const KARSILASTIRMA_KAYNAKLARI = {
-  donemler_arasi: "İki dönem arası",
+export const KAYNAK_ADLARI: Record<KarsilastirmaKaynagi, string> = {
+  iki_donem: "İki dönem arası",
   donem_ici_envanter: "Dönem içi envanter",
-  program_basindan_envanter: "Programın başından bu yana envanter",
-} as const;
+  baslangictan_envanter: "Programın başından bu yana envanter",
+};
 
-export type KarsilastirmaKaynagi = keyof typeof KARSILASTIRMA_KAYNAKLARI;
-
-/** İşaretin düzeyi. */
-export const DUZEYLER = {
-  program: "Program",
-  ekip: "Ekip",
-  katilimci: "Katılımcı",
-} as const;
-
-export type Duzey = keyof typeof DUZEYLER;
-
-/** Değerlendirici türü (360: self, peer, mentor, facilitator). */
-export const DEGERLENDIRICI_TURLERI = {
-  oz: "Kendisi",
-  akran: "Akran (ekip arkadaşı)",
-  mentor: "Mentor",
-  program_yurutucusu: "Program yürütücüsü",
-} as const;
-
-export type DegerlendiriciTuru = keyof typeof DEGERLENDIRICI_TURLERI;
-
-/** Bir değerlendirici türünün o yetkinlikteki değişimi. */
-export interface DegerlendiriciDegisimi {
-  tur: DegerlendiriciTuru;
-  /** O türde puan yoksa (ör. akran eşiği altında) null. */
-  degisim: number | null;
-}
-
-/**
- * Bir dönemde bir yetkinliğin bir düzeydeki işareti. Dönem bazında
- * `IlerlemeIsareti[]` olarak verilir; ardışık dönem sayısı ve değerlendirici
- * kırılımı E5-T07'de bu listeden hesaplanır.
- */
-export interface IlerlemeIsareti {
-  /** İşaretin ait olduğu 360 dönemi. */
-  donemId: string;
+/** Bir dönemdeki bir işaret (E5-T06 üretir). */
+export interface YetkinlikIsareti {
+  /** İşaretin ait olduğu dönem. */
+  donem: string;
   yetkinlikId: string;
   yetkinlikAdi: string;
   duzey: Duzey;
-  /** Ekip ya da katılımcı kimliği; program düzeyinde null. */
-  hedefId: string | null;
-  /** Katılımcı düzeyinde katılımcının ekibi; diğer düzeylerde null. */
+  /** Ekip ve katılımcı düzeyinde dolu. */
   ekipId: string | null;
+  ekipAdi: string | null;
+  /** Yalnızca katılımcı düzeyinde dolu. */
+  katilimciId: string | null;
+  katilimciAdi: string | null;
   tur: IsaretTuru;
   kaynak: KarsilastirmaKaynagi;
   /** İşaretin konduğu eşik. */
   esik: number;
   /** Yetkinliğe eşik belirlenmemiş, varsayılan eşik kullanıldı. */
-  esikVarsayilan: boolean;
+  varsayilanEsik: boolean;
   /** Eşikle karşılaştırılan ilerleme (geriledi işaretinde negatif). */
   degisim: number;
-  /** Her değerlendirici türünün değişimi; eşiğin altında kalanı E5-T07 ayırt eder. */
-  degerlendiriciDegisimleri: DegerlendiriciDegisimi[];
+}
+
+/** Değerlendirici türüne göre değişim (kırılım için, E5-T06 üretir). */
+export interface DegerlendiriciDegisimi {
+  donem: string;
+  yetkinlikId: string;
+  duzey: Duzey;
+  ekipId: string | null;
+  katilimciId: string | null;
+  degerlendirici: DegerlendiriciTuru;
+  /** null: o türde puan yok (ör. 3'ten az akran). */
+  degisim: number | null;
+  esik: number;
 }
 
 /** Direktörlüğün bir yetkinlik için belirlediği eşik. */

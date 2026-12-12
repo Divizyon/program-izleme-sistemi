@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  DEGERLENDIRICI_TURLERI,
+  DEGERLENDIRICI_ADLARI,
+  DEGERLENDIRICI_SIRASI,
   esigiBul,
-  ISARET_TURLERI,
-  KARSILASTIRMA_KAYNAKLARI,
-  type IlerlemeIsareti,
+  ISARET_ADLARI,
+  KAYNAK_ADLARI,
+  type YetkinlikIsareti,
 } from "./ilerleme-isareti";
 
 const ESIKLER = [
@@ -31,35 +32,43 @@ describe("esigiBul", () => {
 });
 
 describe("sözlükler", () => {
-  it("iki işaret türü, üç karşılaştırma kaynağı, dört değerlendirici türü", () => {
-    expect(Object.keys(ISARET_TURLERI)).toEqual(["ilerleme_yok", "geriledi"]);
-    expect(Object.keys(KARSILASTIRMA_KAYNAKLARI)).toHaveLength(3);
-    expect(Object.keys(DEGERLENDIRICI_TURLERI)).toEqual([
-      "oz",
-      "akran",
+  it("değerlendirici kodları 360 rater_type değerleriyle aynı", () => {
+    expect(DEGERLENDIRICI_SIRASI).toEqual([
+      "self",
+      "teammate",
       "mentor",
-      "program_yurutucusu",
+      "program_team",
+    ]);
+    expect(Object.keys(DEGERLENDIRICI_ADLARI)).toEqual([
+      ...DEGERLENDIRICI_SIRASI,
+    ]);
+  });
+
+  it("iki işaret türü, üç karşılaştırma kaynağı", () => {
+    expect(Object.keys(ISARET_ADLARI)).toEqual(["ilerleme_yok", "geriledi"]);
+    expect(Object.keys(KAYNAK_ADLARI)).toEqual([
+      "iki_donem",
+      "donem_ici_envanter",
+      "baslangictan_envanter",
     ]);
   });
 
   it("örnek işaret tipe uyar", () => {
-    const isaret: IlerlemeIsareti = {
-      donemId: "d2",
+    const isaret: YetkinlikIsareti = {
+      donem: "d2",
       yetkinlikId: "iletisim",
       yetkinlikAdi: "İletişim",
       duzey: "katilimci",
-      hedefId: "k1",
       ekipId: "e1",
+      ekipAdi: "Ekip 1",
+      katilimciId: "k1",
+      katilimciAdi: "Katılımcı 1",
       tur: "ilerleme_yok",
-      kaynak: "donemler_arasi",
+      kaynak: "iki_donem",
       esik: 0.5,
-      esikVarsayilan: false,
+      varsayilanEsik: false,
       degisim: 0.2,
-      degerlendiriciDegisimleri: [
-        { tur: "oz", degisim: 0.4 },
-        { tur: "akran", degisim: null },
-      ],
     };
-    expect(isaret.degerlendiriciDegisimleri).toHaveLength(2);
+    expect(isaret.kaynak).toBe("iki_donem");
   });
 });
