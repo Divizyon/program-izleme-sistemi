@@ -70,8 +70,10 @@ export function EtkinlikListesi({
               {g.baslik} haftasının etkinlikleri
             </caption>
             <colgroup>
+              {/* Tür 16rem'den 10rem'e indi: dar ekranda ad sütunu daralıp
+                  adlar tür sütununun üstüne taşıyordu (#188, Selçuk). */}
               <col />
-              <col className="w-64" />
+              <col className="w-40" />
               <col className="w-40" />
               <col className="w-40" />
               <col className="w-36" />
@@ -97,7 +99,7 @@ export function EtkinlikListesi({
                   >
                     <th
                       scope="row"
-                      className="px-2 py-1 text-left align-top font-normal"
+                      className="px-2 py-1 text-left align-top font-normal break-words"
                     >
                       <button
                         type="button"
@@ -113,7 +115,9 @@ export function EtkinlikListesi({
                         </div>
                       )}
                     </th>
-                    <td className="px-2 text-muted-foreground">{e.turAdi}</td>
+                    <td className="px-2 break-words text-muted-foreground">
+                      {e.turAdi}
+                    </td>
                     <td className="px-2 whitespace-nowrap tabular-nums">
                       {e.tarihMetni} {e.baslangicSaati}
                     </td>
