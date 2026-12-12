@@ -55,6 +55,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["katilimci_listesi", "Katılımcılar"],
       ["direktorluk_ozeti", "Program geneli"],
       ["haftalik_grafik", "Haftalık devam"],
+      ["gunluk_aktiflik", "Günlük aktifliği"],
       ["ekip_haftalik_karsilastirma", "Ekip karşılaştırması"],
       ["kritik_esik", "Kritik eşik"],
     ],
