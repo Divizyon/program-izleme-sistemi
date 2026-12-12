@@ -67,14 +67,16 @@ export const TALEP_DURUM_SUTUNLARI =
 export const TALEP_IZIN_KAYNAGI = KATILIM_IZIN_KAYNAGI;
 
 /**
- * Durum kodlarının ekrandaki adı (PO, Sıla Ergezen, 12 Aralık). Bilinmeyen
- * kod olduğu gibi gösterilir.
+ * Durum kodlarının ekrandaki adı (PO, Sıla Ergezen, 12 Aralık). Geri alınan
+ * talep listeye girmez; adı durum geçmişinde görünür. Bilinmeyen kod olduğu
+ * gibi gösterilir.
  */
 export const DURUM_ADLARI: Readonly<Record<string, string>> = {
   open: "Açıldı",
   claimed: "Üstlendi",
   answered: "Çözüldü",
   closed: "Kapatıldı",
+  cancelled: "Geri alındı",
 };
 
 /**

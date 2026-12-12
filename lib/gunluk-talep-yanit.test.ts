@@ -370,13 +370,10 @@ describe("talepYanitlariniOku", () => {
 });
 
 describe("durumAdi", () => {
-  it("kartın durum adlarını verir; bilinmeyen kod olduğu gibi", () => {
-    expect(["open", "claimed", "answered", "closed"].map(durumAdi)).toEqual([
-      "Açıldı",
-      "Üstlendi",
-      "Çözüldü",
-      "Kapatıldı",
-    ]);
+  it("beş durum kodu kartın karşılığına çevrilir; bilinmeyen kod olduğu gibi", () => {
+    expect(
+      ["open", "claimed", "answered", "closed", "cancelled"].map(durumAdi),
+    ).toEqual(["Açıldı", "Üstlendi", "Çözüldü", "Kapatıldı", "Geri alındı"]);
     expect(durumAdi("yeni_durum")).toBe("yeni_durum");
   });
 });
