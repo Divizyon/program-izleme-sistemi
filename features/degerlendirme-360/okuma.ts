@@ -39,6 +39,13 @@ import {
   type YetkinlikPuani,
 } from "./ek-gorunumler";
 import {
+  envanterFarkiSemasi,
+  type EnvanterFarkiSatiri,
+  type EnvanterVerisi,
+  envanterVerisiniKur,
+  type HamEnvanter,
+} from "./envanter-ilerlemesi";
+import {
   seviyeSonuclarinaCevir,
   sonucSatirindan,
   type AdaptorSatiri,
@@ -343,6 +350,11 @@ export interface Degerlendirme360Verisi {
    * yetkisi yoksa null. Rol ya da tanım 360'tan gelmezse "bekleniyor".
    */
   seviyeKarsilastirmasi: AdaptorSonucu | null;
+  /**
+   * E5-T05: envanter ilerlemesi; kişi düzeyi yetkisi yoksa ya da bağımlılık
+   * verilmemişse null, okunamadıysa "hata" (yalnız o bölüm hata gösterir).
+   */
+  envanter: EnvanterVerisi | "hata" | null;
   hatalar: OkumaHatasi[];
   eslesmeyenSayisi: number;
   /** ISO zaman damgası. */
@@ -377,6 +389,11 @@ export interface OkumaBagimliliklari {
   sprintAdlari?(
     kimlikler: readonly string[],
   ): Promise<ReadonlyMap<string, string>>;
+  /**
+   * E5-T05: envanter farkı görünümü (service_role) ve iterasyonlar (oturumla).
+   * Verilmezse envanter bölümü gösterilmez.
+   */
+  envanter?(): Promise<HamEnvanter>;
   /** Kişilerin ortak.users'taki adı ve aktifliği. Listede olmayan dönmez. */
   kisiler(kimlikler: readonly string[]): Promise<ReadonlyMap<string, Kisi>>;
   izinler(): Promise<Izinler>;
@@ -595,7 +612,25 @@ export async function degerlendirmeyiOku(
   // Açık uçlu metinler yalnızca Direktörlüğe (T-3.3).
   const metinDuzeyi = kisiDuzeyi && oturum.rol === "direktor";
 
+  // E5-T05: envanter okuması ayrı; hatası yalnız envanter bölümünü etkiler.
+  let hamEnvanter: HamEnvanter | "hata" | null = null;
+  if (kisiDuzeyi && girdi.envanter) {
+    try {
+      hamEnvanter = await girdi.envanter();
+    } catch {
+      hamEnvanter = "hata";
+    }
+  }
+  const envanterSatirlari: EnvanterFarkiSatiri[] = [];
+  if (hamEnvanter !== null && hamEnvanter !== "hata") {
+    for (const ham of hamEnvanter.satirlar ?? []) {
+      const dogru = envanterFarkiSemasi.safeParse(ham);
+      if (dogru.success) envanterSatirlari.push(dogru.data);
+    }
+  }
+
   const kimlikler = new Set<string>();
+  for (const s of envanterSatirlari) kimlikler.add(s.participant_id);
   for (const { veri } of sonuclar) {
     if (veri.participant_id) kimlikler.add(veri.participant_id);
   }
@@ -951,6 +986,11 @@ export async function degerlendirmeyiOku(
       seviyeKarsilastirmasi: kisiDuzeyi
         ? seviyeSonuclarinaCevir(adaptorSatirlari)
         : null,
+      envanter: envanteriKur(hamEnvanter, envanterSatirlari, {
+        sonuclar: sonuclar.map(({ veri }) => veri),
+        kisiler,
+        yetkinlikAdlari,
+      }),
       hatalar: dogrulanmis.hatalar,
       eslesmeyenSayisi: eslesmeyen.size,
       okunduguAn: baslangic.toISOString(),
@@ -979,4 +1019,47 @@ function logHatalari(hatalar: readonly OkumaHatasi[]): AktarimLogu["hatalar"] {
     alan,
     kod,
   }));
+}
+
+/**
+ * E5-T05: envanter ilerlemesinin girdisini kurar. Katılımcının iterasyondaki
+ * ekibi, o iterasyonun sprintlerindeki 360 sonuç satırından gelir; ortak
+ * listede olmayan ya da pasif kişi gösterilmez (kisiSorunu).
+ */
+function envanteriKur(
+  ham: HamEnvanter | "hata" | null,
+  satirlar: readonly EnvanterFarkiSatiri[],
+  kaynak: {
+    sonuclar: readonly {
+      participant_id?: string;
+      team_name: string;
+      sprint_id?: number | string;
+    }[];
+    kisiler: ReadonlyMap<string, Kisi>;
+    yetkinlikAdlari: ReadonlyMap<string, string>;
+  },
+): EnvanterVerisi | "hata" | null {
+  if (ham === null || ham === "hata") return ham;
+  const sprintIterasyonu = new Map(
+    ham.sprintIterasyonlari.map((s) => [s.sprintId, s.iterasyonId]),
+  );
+  const ekipler = new Map<string, string>();
+  for (const s of kaynak.sonuclar) {
+    if (!s.participant_id || s.sprint_id === undefined) continue;
+    const iterasyon = sprintIterasyonu.get(String(s.sprint_id));
+    if (iterasyon === undefined) continue;
+    ekipler.set(`${s.participant_id}|${iterasyon}`, s.team_name);
+  }
+  return envanterVerisiniKur({
+    satirlar: ham.satirlar === null ? null : satirlar,
+    iterasyonlar: ham.iterasyonlar,
+    sprintIterasyonlari: ham.sprintIterasyonlari,
+    kisiAdi: (id) => {
+      const kisi = kaynak.kisiler.get(id);
+      if (kisi === undefined || kisiSorunu(kisi)) return null;
+      return kisi.ad || ADI_GIRILMEMIS;
+    },
+    ekipAdi: (id, iterasyon) => ekipler.get(`${id}|${iterasyon}`) ?? null,
+    yetkinlikAdi: (id) => kaynak.yetkinlikAdlari.get(id) ?? id,
+  });
 }

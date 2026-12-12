@@ -982,3 +982,103 @@ describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
     expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);
   });
 });
+
+describe("envanter ilerlemesi (E5-T05)", () => {
+  const HAM_ENVANTER = {
+    satirlar: [
+      {
+        participant_id: ALI,
+        competency_id: "c1",
+        iteration_id: 7,
+        baseline_score: 2,
+        end_score: 3,
+        inventory_gap: 1,
+        baseline_result_status: "published",
+        end_result_status: "published",
+      },
+      // Pasif kişi gösterilmez.
+      {
+        participant_id: PASIF,
+        competency_id: "c1",
+        iteration_id: 7,
+        baseline_score: 2,
+        end_score: 4,
+        inventory_gap: 2,
+        baseline_result_status: "published",
+        end_result_status: "published",
+      },
+      // Hatalı satır (kimlik yok) atlanır.
+      { participant_id: null, competency_id: "c1", iteration_id: 7 },
+    ],
+    iterasyonlar: [{ id: 7, ad: "Proje 1", baslangic: "2026-11-01" }],
+    sprintIterasyonlari: [{ sprintId: "5", iterasyonId: 7 }],
+  };
+  const HAM_SPRINTLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({
+        participant_id: ALI,
+        sprint_id: 5,
+        competency_id: "c1",
+        team_name: "Kuzey",
+      }),
+    ],
+  };
+
+  async function envanterOku(
+    envanter: () => Promise<typeof HAM_ENVANTER>,
+    izinler: Izinler = TUM_IZINLER,
+  ) {
+    const b = bagimliliklar({ ham: HAM_SPRINTLI, izinler });
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      envanter,
+      oturum: DIREKTOR,
+    });
+    if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+    return sonuc.veri.envanter;
+  }
+
+  it("katılımcı adı, iterasyondaki ekibi ve yetkinlik adıyla gelir", async () => {
+    const envanter = await envanterOku(async () => HAM_ENVANTER);
+    expect(envanter).not.toBe("hata");
+    if (envanter === null || envanter === "hata") return;
+    expect(envanter.iterasyonlar[0].katilimcilar).toEqual([
+      {
+        kisiId: ALI,
+        ad: "Ali Kaya",
+        ekip: "Kuzey",
+        yetkinlik: "İletişim",
+        baslangic: 2,
+        bitis: 3,
+        fark: 1,
+        beklenen: null,
+      },
+    ]);
+    expect(envanter.iterasyonlar[0].program[0]).toMatchObject({
+      ortalama: 1,
+      katilimciSayisi: 1,
+      yon: "artis",
+    });
+  });
+
+  it("okunamazsa yalnız envanter bölümü hata; ekran açılır", async () => {
+    const envanter = await envanterOku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(envanter).toBe("hata");
+  });
+
+  it("kişi düzeyi izni yoksa envanter okunmaz", async () => {
+    let okundu = false;
+    const envanter = await envanterOku(
+      async () => {
+        okundu = true;
+        return HAM_ENVANTER;
+      },
+      { ...TUM_IZINLER, kisiOkur: false },
+    );
+    expect(envanter).toBeNull();
+    expect(okundu).toBe(false);
+  });
+});

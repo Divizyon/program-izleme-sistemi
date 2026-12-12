@@ -1,5 +1,17 @@
+import Link from "next/link";
+
+import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import type { AdresParametreleri } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
+import {
+  ekipSutunlari,
+  katilimBaglantisi,
+  uretimBaglantisi,
+  type EkipSutunlari,
+  type IlerlemeEkibi,
+} from "@/lib/program-ilerlemesi";
+import { ilerlemeKaynaklariniOku } from "@/lib/program-ilerlemesi-oku";
+import type { Sprint } from "@/lib/program-secimi";
 import { SAYI_YOK } from "@/lib/yenileme";
 
 import { programIlerlemesiErisimi } from "./erisim";
@@ -15,8 +27,68 @@ import {
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "./veri";
 
-/** Ekip satırındaki sütunlar; veri E6-T02 (Katılım, Üretim) ve E6-T03 (Gelişim) ile bağlanır. */
+/** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de bağlı, Gelişim E6-T03 ile bağlanır. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
+
+const BAGLANTI =
+  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+
+/**
+ * Katılım ve Üretim hücreleri (E6-T02). Kaynak yoksa yalnızca o hücrede
+ * "Veri yok" (AC-04); değer varsa hücre ilgili epicin görünümünü aynı ekip ve
+ * sprint seçili açar.
+ */
+function KatilimHucresi({
+  ekip,
+  sprint,
+  hucre,
+}: {
+  ekip: IlerlemeEkibi;
+  sprint: Sprint;
+  hucre: EkipSutunlari["katilim"];
+}) {
+  if (hucre.durum === "veri_yok") {
+    return <span className="text-muted-foreground">{hucre.metin}</span>;
+  }
+  return (
+    <Link
+      href={katilimBaglantisi(ekip, sprint)}
+      className={BAGLANTI}
+      aria-label={`${ekip.ad} katılım ${hucre.oranMetni}: katılımcı listesini aç`}
+    >
+      {hucre.oranMetni}
+    </Link>
+  );
+}
+
+function UretimHucresi({
+  ekip,
+  sprint,
+  hucre,
+}: {
+  ekip: IlerlemeEkibi;
+  sprint: Sprint;
+  hucre: EkipSutunlari["uretim"];
+}) {
+  if (hucre.durum === "veri_yok") {
+    return <span className="text-muted-foreground">{hucre.metin}</span>;
+  }
+  const { tamamlanan, toplam } = hucre.isSayisi;
+  return (
+    <Link
+      href={uretimBaglantisi(ekip, sprint)}
+      className={`${BAGLANTI} flex flex-col`}
+      aria-label={`${ekip.ad} üretim: planlanan ${toplam}, tamamlanan ${tamamlanan}, durum ${hucre.durumMetni}. Ekip listesini aç`}
+    >
+      <span>
+        {tamamlanan} / {toplam} iş tamamlandı
+      </span>
+      <span className="text-body-sm text-muted-foreground">
+        {hucre.durumMetni}
+      </span>
+    </Link>
+  );
+}
 
 /**
  * Program İlerlemesi ekranı (E6-T01 · F6.1 AC-01, AC-05). Rol sunucuda
@@ -46,7 +118,10 @@ export async function ProgramIlerlemesiEkrani({
     );
   }
 
-  const veri = await programIlerlemesiVerisiniOku();
+  const [veri, { kaynaklar, sonGuncelleme }] = await Promise.all([
+    programIlerlemesiVerisiniOku(),
+    ilerlemeKaynaklariniOku(),
+  ]);
   const ilerleme = veri
     ? programIlerlemesi(veri, parametreler[SPRINT_PARAMETRESI])
     : null;
@@ -125,32 +200,67 @@ export async function ProgramIlerlemesiEkrani({
                       Ekip
                     </th>
                     {SUTUNLAR.map((s) => (
-                      <th key={s} scope="col" className="px-3 py-2">
+                      <th
+                        key={s}
+                        scope="col"
+                        className="px-3 py-2 align-bottom"
+                      >
                         {s}
+                        {s === "Katılım" && (
+                          <SonGuncellemeBilgisi bilgi={sonGuncelleme.katilim} />
+                        )}
+                        {s === "Üretim" && (
+                          <SonGuncellemeBilgisi
+                            bilgi={sonGuncelleme.uretim}
+                            etiket="Son başarılı güncelleme"
+                          />
+                        )}
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {ilerleme.satirlar.map((e) => (
-                    <tr
-                      key={e.id}
-                      className="border-b border-border hover:bg-muted"
-                    >
-                      <th scope="row" className="px-3 py-2 font-normal">
-                        {e.ad}
-                      </th>
-                      {SUTUNLAR.map((s) => (
-                        <td
-                          key={s}
-                          className="px-3 py-2 tabular-nums text-muted-foreground"
-                        >
-                          <span aria-hidden="true">{SAYI_YOK}</span>
-                          <span className="sr-only">Veri henüz yok</span>
+                  {ilerleme.satirlar.map((e) => {
+                    const sprint = ilerleme.sprint;
+                    const sutunlar = sprint
+                      ? ekipSutunlari(kaynaklar, e, sprint)
+                      : null;
+                    return (
+                      <tr
+                        key={e.id}
+                        className="border-b border-border hover:bg-muted"
+                      >
+                        <th scope="row" className="px-3 py-2 font-normal">
+                          {e.ad}
+                        </th>
+                        <td className="px-3 py-2 tabular-nums">
+                          {sprint && sutunlar ? (
+                            <KatilimHucresi
+                              ekip={e}
+                              sprint={sprint}
+                              hucre={sutunlar.katilim}
+                            />
+                          ) : (
+                            <BosHucre />
+                          )}
                         </td>
-                      ))}
-                    </tr>
-                  ))}
+                        <td className="px-3 py-2 tabular-nums">
+                          {sprint && sutunlar ? (
+                            <UretimHucresi
+                              ekip={e}
+                              sprint={sprint}
+                              hucre={sutunlar.uretim}
+                            />
+                          ) : (
+                            <BosHucre />
+                          )}
+                        </td>
+                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                          <BosHucre />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             )}
@@ -163,5 +273,17 @@ export async function ProgramIlerlemesiEkrani({
         <TalepOzeti ekipler={ilerleme.satirlar} sprint={ilerleme.sprint} />
       )}
     </main>
+  );
+}
+
+/** Değeri olmayan hücre: sprint seçili değil ya da sütun henüz bağlı değil (Gelişim, E6-T03). */
+function BosHucre() {
+  return (
+    <>
+      <span aria-hidden="true" className="text-muted-foreground">
+        {SAYI_YOK}
+      </span>
+      <span className="sr-only">Veri henüz yok</span>
+    </>
   );
 }
