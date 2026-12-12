@@ -114,14 +114,16 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
   return (
     <form method="get" className="flex flex-wrap items-end gap-3">
       <EkipCokluSecim
-        key={filtre.ekipler.join("|")}
+        // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
+        // anahtarı boşken çakışmasını önler.
+        key={`ekip:${filtre.ekipler.join("|")}`}
         secenekler={gorunum.ekipAdlari}
         secili={filtre.ekipler}
       />
       <TarihAraligiSecici
-        key={ortakFiltreSorgusu(
+        key={`tarih:${ortakFiltreSorgusu(
           filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, { tarih: filtre.tarih }),
-        )}
+        )}`}
         tarih={filtre.tarih}
         sinir={sinir}
       />

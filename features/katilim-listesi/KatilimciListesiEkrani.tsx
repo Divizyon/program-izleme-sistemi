@@ -180,16 +180,18 @@ export async function KatilimciListesiEkrani({
           <form method="get" className="flex flex-col gap-5">
             <div className="flex flex-wrap gap-x-8 gap-y-5">
               <EkipCokluSecim
-                key={filtre.ekipler.join("|")}
+                // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
+                // anahtarı boşken çakışmasını önler.
+                key={`ekip:${filtre.ekipler.join("|")}`}
                 secenekler={secenekler}
                 secili={filtre.ekipler}
               />
               <TarihAraligiSecici
-                key={ortakFiltreSorgusu(
+                key={`tarih:${ortakFiltreSorgusu(
                   filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, {
                     tarih: filtre.tarih,
                   }),
-                )}
+                )}`}
                 tarih={filtre.tarih}
                 sinir={sinir}
               />
