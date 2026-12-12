@@ -4,6 +4,7 @@ import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
+import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
 import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 import { SAYI_YOK } from "@/lib/yenileme";
 
@@ -79,9 +80,10 @@ export async function EkipListesiEkrani({
   }
 
   // Veri ve son başarılı ClickUp güncellemesi birlikte okunur (T-52.2).
-  const [veri, sonGuncelleme] = await Promise.all([
+  const [veri, sonGuncelleme, kaynakUyarisi] = await Promise.all([
     ekipListesiVerisiniOku(),
     sonBasariliGuncellemeyiOku("clickup"),
+    clickupUyarisiniOku(),
   ]);
   const secenekler = veri ? programSecenekleri(veri.programlar) : [];
   const secili = veri
@@ -209,6 +211,7 @@ export async function EkipListesiEkrani({
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
+          kaynakUyarisi={kaynakUyarisi}
           bos={<IlkYuklemeHatasi />}
         >
           {veri === null ? null : secili === null ? (

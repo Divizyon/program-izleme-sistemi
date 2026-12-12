@@ -9,6 +9,7 @@ import {
   kartAra,
 } from "@/lib/kart-arama";
 import { oturumuOku } from "@/lib/oturum";
+import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
 import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { bekleyenIsler, GECIKMIS } from "./bekleyen";
@@ -65,9 +66,10 @@ export async function BekleyenIslerEkrani({
   }
 
   // Veri ve son başarılı ClickUp güncellemesi birlikte okunur (T-58.1).
-  const [veri, sonGuncelleme] = await Promise.all([
+  const [veri, sonGuncelleme, kaynakUyarisi] = await Promise.all([
     ekipListesiVerisiniOku(),
     sonBasariliGuncellemeyiOku("clickup"),
+    clickupUyarisiniOku(),
   ]);
   const secili = veri
     ? seciliProgram(program, veri.programlar, veri.bugun)
@@ -119,6 +121,7 @@ export async function BekleyenIslerEkrani({
       <OrtakYenileme
         hata={veri === null}
         sonGuncelleme={sonGuncelleme}
+        kaynakUyarisi={kaynakUyarisi}
         bos={
           <ListeIlkYuklemeHatasi
             sutunlar={["Kimlik", "Başlık", "Hedef tarih"]}
