@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { istanbulGunu } from "@/lib/devam";
 
+import { AdListeleriPaneli } from "./AdListeleriPaneli";
 import { EtkinlikDetayi } from "./EtkinlikDetayi";
 import { EtkinlikFiltreleri, SeciliFiltreler } from "./EtkinlikFiltreleri";
 import { EtkinlikListesi } from "./EtkinlikListesi";
@@ -168,6 +169,9 @@ export function EtkinlikGorunumu({
             etkinlik={secili}
             simdi={simdi}
             kapat={() => setSeciliId(null)}
+            adListeleri={
+              <AdListeleriPaneli key={secili.id} etkinlikId={secili.id} />
+            }
           />
         )}
       </div>
