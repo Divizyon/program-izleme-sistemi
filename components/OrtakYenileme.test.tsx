@@ -84,7 +84,6 @@ describe("OrtakYenileme (T-52.2)", () => {
   });
 });
 
-
 describe("OrtakYenileme · ClickUp güncelleme uyarısı (E4-T08)", () => {
   function cizUyari(
     kaynakUyarisi: Parameters<typeof OrtakYenileme>[0]["kaynakUyarisi"],
