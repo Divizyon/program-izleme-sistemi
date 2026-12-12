@@ -1,0 +1,25 @@
+# İlerlemeyen yetkinlik listeleri ve özeti (E5-T07)
+
+- **Task:** [CU-z8r3feb6np · 139 · E5-T07 · İlerlemeyen yetkinlik listelerini ve özetini göster](https://app.clickup.com/t/z8r3feb6np)
+- **AC:** US-5.4.1–5.4.7 (tümü)
+- **Kod:** [`ilerlemeyen-yetkinlikler.ts`](../../features/degerlendirme-360/ilerlemeyen-yetkinlikler.ts) (kurallar, saf) · [`IlerlemeyenYetkinlikler.tsx`](../../features/degerlendirme-360/IlerlemeyenYetkinlikler.tsx) (görünüm)
+- **Veri:** E5-T06'nın işaretleri (Esmanur, 12 Aralık): yetkinlik, düzey, tür, karşılaştırma kaynağı, eşik (varsayılan mı), değişim; dönem bazında işaretler ve değerlendirici türüne göre değişim. Eşik burada hesaplanmaz.
+
+## Bu task'ta hesaplananlar
+
+| Konu                    | Kural                                                                                                                                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seçili dönem            | Dönem listesinin sonuncusu (seçili karşılaştırma).                                                                                                                                                                           |
+| Ardışık dönem           | Aynı konu (düzey + ekip/katılımcı + yetkinlik) için, seçili dönemden geriye aynı türde kesintisiz işaretli dönem sayısı. İşaretsiz ya da farklı türde dönem sayımı keser. 1 ise "Yalnızca son dönem", fazlaysa "N dönemdir". |
+| Program listesi         | İlerleme yok ve geriledi birlikte; "Hepsi / İlerleme yok / Geriledi" ile daraltılır. Geriledi üstte.                                                                                                                         |
+| Ekip                    | Her ekibin ilerleme yok ve geriledi sayısı; ekip seçilince işaretli yetkinlikleri; yetkinlik seçilince o yetkinlikte ilerlemeyen bütün ekipler.                                                                              |
+| Katılımcı               | Katılımcı seçilince işaretli yetkinlikleri; yetkinlik seçilince ilerlemeyenler ekiplerine göre gruplu; liste ada ya da işaretli yetkinlik sayısına göre sıralanır.                                                           |
+| Değerlendirici kırılımı | Kendisi, akran, mentor, program yürütücüsü; sabit sırada. Değişim eşiğin altındaysa "Eşiğin altında". Puan yoksa (ör. 3'ten az akran) "Puan yok".                                                                            |
+| Özet                    | İlerleme yok ve geriledi için farklı yetkinlik, ekip ve katılımcı sayısı; sayıya tıklayınca ilgili liste açılır. Düzey düğmelerinde düzey başına ayrı sayılar.                                                               |
+| Boş                     | "İşaretlenen yetkinlik yok. Seçili karşılaştırmada her yetkinlik eşiğin üstünde."                                                                                                                                            |
+
+## Açık
+
+- **Panel bağlantısı:** E5-T01 (dönem seçimi) ve E5-T02 aynı paneli değiştiriyor, henüz dev'de değil; görünüm onlar ve E5-T06 girince `/degerlendirme` paneline bağlanacak. Seçili karşılaştırma oradaki dönem seçiminden gelecek.
+- **Tip adları:** `YetkinlikIsareti` ve `DegerlendiriciDegisimi` E5-T06 netleşince onun alan adlarına uydurulacak.
+- **Kişi düzeyi erişim kaydı:** Katılımcı adları görünür; erişim kaydı E5-T09'un kuralıyla yazılacak.
