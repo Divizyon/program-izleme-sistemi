@@ -69,6 +69,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/toplu",
   },
+  // Günlük aktifliği (E4-T01): gün ve ekip başına kayıt bırakan sayısı ve
+  // oran; kişi ve kayıt içeriği yok.
+  gunluk_aktiflik: {
+    story: "US-1",
+    ad: "Günlük aktifliği",
+    veri: "toplu",
+    adres: "/katilim/gunluk",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",
@@ -98,6 +106,22 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/etkinlikler",
   },
+  // Üretim görünümü ürün listesi ve olgunluk dağılımı (E4-T04): ürünün ekip
+  // üyelerinin adları görünür, bu yüzden bireysel.
+  uretim_urunleri: {
+    story: "US-6",
+    ad: "Ürün listesi ve olgunluk dağılımı",
+    veri: "bireysel",
+    adres: "/uretim",
+  },
+  // Ürün detayı ve olgunluk geçmişi (E4-T06): ürün adı, güncel seviye ve
+  // seviye geçişleri; kişi (ekip üyesi, değişikliği yapan) gösterilmez.
+  urun_detayi: {
+    story: "US-9",
+    ad: "Ürün detayı ve olgunluk geçmişi",
+    veri: "toplu",
+    adres: "/uretim/[id]",
+  },
   ekip_haftalik_degisim: {
     story: "US-31",
     ad: "Ekiplerin haftalık değişimi",
@@ -116,6 +140,14 @@ export const EKRANLAR = {
     ad: "Ekip listesi ve aktif sprintleri",
     veri: "toplu",
     adres: "/program",
+  },
+  // Program İlerlemesi (E6-T01, F6.1): aktif ekipler ve ekip başına katılım,
+  // üretim, gelişim değerleri; kişi yok.
+  program_ilerlemesi: {
+    story: "F6.1",
+    ad: "Program İlerlemesi",
+    veri: "toplu",
+    adres: "/program/ilerleme",
   },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.

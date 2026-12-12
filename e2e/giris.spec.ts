@@ -91,10 +91,12 @@ test.describe("dev hesaplarıyla", () => {
     );
 
     for (const [ad, adres] of [
+      ["Program İlerlemesi", "/program/ilerleme"],
       ["Ekip özeti", "/katilim"],
       ["Katılımcılar", "/katilim/katilimcilar"],
       ["Program geneli", "/katilim/toplu"],
       ["Haftalık devam", "/katilim/haftalik"],
+      ["Günlük aktifliği", "/katilim/gunluk"],
       ["Başlangıç planı", "/program/plan"],
       ["Sprint sonucu", "/program/kapanis"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
