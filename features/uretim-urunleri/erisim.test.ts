@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import type { ErisimKaydi } from "@/lib/erisim-kaydi";
 
-import { erisimKaydiYaz, URETIM_EKRANI, uretimUrunleriErisimi } from "./erisim";
+import {
+  erisimKaydiYaz,
+  URETIM_EKRANI,
+  urunDetayiErisimi,
+  uretimUrunleriErisimi,
+} from "./erisim";
 
 const ZAMAN = new Date("2026-12-12T13:00:00Z");
 
@@ -26,6 +31,14 @@ describe("ürün listesi erişimi", () => {
     );
     expect(uretimUrunleriErisimi({ kullaniciId: "u", rol: null })).toBe(403);
     expect(uretimUrunleriErisimi(null)).toBe(401);
+  });
+});
+
+describe("ürün detayı erişimi (E4-T06)", () => {
+  it("yalnızca Direktörlük açar", () => {
+    expect(urunDetayiErisimi({ kullaniciId: "u", rol: "direktor" })).toBe(200);
+    expect(urunDetayiErisimi({ kullaniciId: "u", rol: null })).toBe(403);
+    expect(urunDetayiErisimi(null)).toBe(401);
   });
 });
 

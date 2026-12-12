@@ -1,10 +1,20 @@
 import "server-only";
 
+import type {
+  OlgunlukGecisi,
+  OlgunlukOkumaSonucu,
+} from "@/lib/marketplace-olgunluk-gecmisi";
 import type { MarketplaceOkumaSonucu } from "@/lib/marketplace-urunleri";
 import { marketplaceUrunleriniGetir } from "@/lib/supabase/marketplace-deposu";
+import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { urunSatiri, type SprintBilgisi, type UrunSatiri } from "./urunler";
+import {
+  olgunlukAdi,
+  urunSatiri,
+  type SprintBilgisi,
+  type UrunSatiri,
+} from "./urunler";
 
 // Üretim görünümü ürün listesinin verisi (E4-T04).
 //
@@ -95,5 +105,76 @@ export async function uretimUrunleriniOku(): Promise<UretimUrunleriVerisi> {
     urunler: sonuc.urunler.map((u) => urunSatiri(u, harita, adlar)),
     sprintler,
     gosterilenUyeler: kimlikler,
+  };
+}
+
+/* ------------------------------------------------------ Ürün detayı (E4-T06) */
+
+export interface UrunDetayi {
+  id: string;
+  ad: string;
+  baglanti: string | null;
+  olgunlukAdi: string;
+}
+
+export type UrunDetayiVerisi =
+  | { durum: "yetkisiz" }
+  | { durum: "gorunum_yok" }
+  | { durum: "hata" }
+  | { durum: "bulunamadi" }
+  | {
+      durum: "tamam";
+      urun: UrunDetayi;
+      /** Ürünün geçişleri (T-4.5 okuması); geçmiş okunamadıysa null. */
+      gecmis:
+        | { durum: "tamam"; gecisler: OlgunlukGecisi[] }
+        | { durum: "gorunum_yok" }
+        | { durum: "hata" };
+    };
+
+/**
+ * Ürün detayının verisi: ürün T-4.3 okumasından, olgunluk geçmişi T-4.5
+ * okumasından (ikisi de izin kontrolü ve service_role ile, K4). Detayda kişi
+ * gösterilmez: ekip üyeleri ve değişikliği yapan kişi okunmaz.
+ */
+export async function urunDetayiniOku(
+  urunId: string,
+): Promise<UrunDetayiVerisi> {
+  let urunler: MarketplaceOkumaSonucu;
+  let gecmis: OlgunlukOkumaSonucu;
+  try {
+    [urunler, gecmis] = await Promise.all([
+      marketplaceUrunleriniGetir(),
+      marketplaceOlgunlukGecmisiniGetir(),
+    ]);
+  } catch (hata) {
+    console.error(hata);
+    return { durum: "hata" };
+  }
+  if (urunler.durum === "yetkisiz" || gecmis.durum === "yetkisiz") {
+    return { durum: "yetkisiz" };
+  }
+  if (urunler.durum === "gorunum_yok") return { durum: "gorunum_yok" };
+  if (urunler.durum === "hata") return { durum: "hata" };
+
+  const u = urunler.urunler.find((x) => x.id === urunId);
+  if (!u) return { durum: "bulunamadi" };
+
+  return {
+    durum: "tamam",
+    urun: {
+      id: u.id,
+      ad: u.ad,
+      baglanti: u.baglanti,
+      olgunlukAdi: olgunlukAdi(u.olgunluk),
+    },
+    gecmis:
+      gecmis.durum === "tamam"
+        ? {
+            durum: "tamam",
+            gecisler:
+              gecmis.gecmisler.find((g) => g.urunId === urunId)?.gecisler ?? [],
+          }
+        : { durum: gecmis.durum },
   };
 }

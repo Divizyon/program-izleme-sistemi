@@ -114,6 +114,14 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/uretim",
   },
+  // Ürün detayı ve olgunluk geçmişi (E4-T06): ürün adı, güncel seviye ve
+  // seviye geçişleri; kişi (ekip üyesi, değişikliği yapan) gösterilmez.
+  urun_detayi: {
+    story: "US-9",
+    ad: "Ürün detayı ve olgunluk geçmişi",
+    veri: "toplu",
+    adres: "/uretim/[id]",
+  },
   ekip_haftalik_degisim: {
     story: "US-31",
     ad: "Ekiplerin haftalık değişimi",
