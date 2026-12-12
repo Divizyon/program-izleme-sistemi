@@ -252,6 +252,7 @@ export type Database = {
       participant_access_log: {
         Row: {
           accessed_at: string;
+          event_id: number | null;
           id: number;
           participant_id: string | null;
           screen: string;
@@ -261,6 +262,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accessed_at?: string;
+          event_id?: number | null;
           id?: never;
           participant_id?: string | null;
           screen: string;
@@ -269,6 +271,7 @@ export type Database = {
         };
         Update: {
           accessed_at?: string;
+          event_id?: number | null;
           id?: never;
           participant_id?: string | null;
           screen?: string;

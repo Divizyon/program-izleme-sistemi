@@ -46,3 +46,22 @@ export interface EslesmeyenErisimKaydi {
 export interface EslesmeyenErisimKaydiDeposu {
   ekleEslesmeyenler(kayitlar: readonly EslesmeyenErisimKaydi[]): Promise<void>;
 }
+
+/**
+ * Etkinlik detayındaki ad listelerinin açılışı (E10-T04). Açılış başına tek
+ * satır yazılır; kişi kolonları (participant_id, unmatched_record_id) boş
+ * kalır, çünkü Luma'daki adların kişi kimliği yoktur ve boş listenin açılışı
+ * da kayda geçer (Teknik Liderlik, 12 Aralık; divizyon-veri#235).
+ */
+export interface EtkinlikErisimKaydi {
+  /** Listeyi açan kullanıcı. */
+  kullaniciId: string;
+  /** Listesi açılan etkinlik (ortak.events.id). */
+  etkinlikId: string;
+  ekran: "etkinlik_detayi";
+  zaman: Date;
+}
+
+export interface EtkinlikErisimKaydiDeposu {
+  ekleEtkinlik(kayit: EtkinlikErisimKaydi): Promise<void>;
+}

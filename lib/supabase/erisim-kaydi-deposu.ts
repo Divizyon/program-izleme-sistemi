@@ -5,6 +5,8 @@ import type {
   ErisimKaydiDeposu,
   EslesmeyenErisimKaydi,
   EslesmeyenErisimKaydiDeposu,
+  EtkinlikErisimKaydi,
+  EtkinlikErisimKaydiDeposu,
   TopluErisimKaydiDeposu,
 } from "@/lib/erisim-kaydi";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -40,7 +42,32 @@ function eslesmeyenSatiri({
   };
 }
 
-type Satir = ReturnType<typeof satir> | ReturnType<typeof eslesmeyenSatiri>;
+/**
+ * Etkinlik ad listesi açılışı (E10-T04): kişi kolonları boş, event_id dolu.
+ * Etkinlik kimliği ortak.events.id (bigint); sayıya çevrilemezse yazılmaz.
+ */
+function etkinlikSatiri({
+  kullaniciId,
+  etkinlikId,
+  ekran,
+  zaman,
+}: EtkinlikErisimKaydi) {
+  const eventId = Number(etkinlikId);
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+    throw new Error(`Etkinlik kimliği geçersiz: ${etkinlikId}`);
+  }
+  return {
+    user_id: kullaniciId,
+    event_id: eventId,
+    screen: ekran,
+    accessed_at: zaman.toISOString(),
+  };
+}
+
+type Satir =
+  | ReturnType<typeof satir>
+  | ReturnType<typeof eslesmeyenSatiri>
+  | ReturnType<typeof etkinlikSatiri>;
 
 async function satirlariYaz(satirlar: readonly Satir[]): Promise<void> {
   if (satirlar.length === 0) return;
@@ -59,8 +86,10 @@ const yaz = (kayitlar: readonly ErisimKaydi[]) =>
 
 export const erisimKaydiDeposu: ErisimKaydiDeposu &
   TopluErisimKaydiDeposu &
-  EslesmeyenErisimKaydiDeposu = {
+  EslesmeyenErisimKaydiDeposu &
+  EtkinlikErisimKaydiDeposu = {
   ekle: (kayit) => yaz([kayit]),
   ekleHepsi: yaz,
   ekleEslesmeyenler: (kayitlar) => satirlariYaz(kayitlar.map(eslesmeyenSatiri)),
+  ekleEtkinlik: (kayit) => satirlariYaz([etkinlikSatiri(kayit)]),
 };
