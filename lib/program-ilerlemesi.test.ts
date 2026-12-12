@@ -10,11 +10,13 @@ import {
 import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
 
 import {
+  ekipSutunlari,
+  katilimBaglantisi,
   katilimKaynaginiKur,
-  programIlerlemesi,
-  programSprintleri,
+  uretimBaglantisi,
   VERI_YOK,
-  type ProgramIlerlemesiGirdisi,
+  type IlerlemeEkibi,
+  type IlerlemeKaynaklari,
 } from "./program-ilerlemesi";
 
 // Bugün 10 Aralık 2026. Program (iterasyon 1) 19 Kasım–18 Aralık; sprint 1
@@ -42,10 +44,10 @@ const S2: Sprint = {
   bitis: "2026-12-16",
 };
 
-const EKIPLER = [
-  { id: 2, appId: "beta", ad: "Beta" },
-  { id: 1, appId: "alfa", ad: "Alfa" },
-  { id: 3, appId: null, ad: "Gama" },
+const EKIPLER: IlerlemeEkibi[] = [
+  { id: 1, uygulama: "alfa", ad: "Alfa" },
+  { id: 2, uygulama: "beta", ad: "Beta" },
+  { id: 3, uygulama: null, ad: "Gama" },
 ];
 
 function uyelik(
@@ -145,11 +147,8 @@ const URETIM: EkipListesiGirdisi = {
   simdi: SIMDI,
 };
 
-function girdi(
-  ek: Partial<ProgramIlerlemesiGirdisi> = {},
-): ProgramIlerlemesiGirdisi {
+function kaynaklar(ek: Partial<IlerlemeKaynaklari> = {}): IlerlemeKaynaklari {
   return {
-    ekipler: EKIPLER,
     katilim: katilimKaynaginiKur(
       KATILIM,
       UYELIKLER,
@@ -162,38 +161,38 @@ function girdi(
   };
 }
 
-function satiri(satirlar: ReturnType<typeof programIlerlemesi>, ad: string) {
-  const satir = satirlar.find((s) => s.ad === ad);
-  if (!satir) throw new Error(`${ad} yok`);
-  return satir;
+/** Ekibin hücreleri (ada göre). */
+function sutunlar(
+  ad: string,
+  sprint: Sprint,
+  k: IlerlemeKaynaklari = kaynaklar(),
+) {
+  const ekip = EKIPLER.find((e) => e.ad === ad);
+  if (!ekip) throw new Error(`${ad} yok`);
+  return ekipSutunlari(k, ekip, sprint);
 }
 
-describe("programIlerlemesi · katılım (Epic 2'nin ekip kuralı)", () => {
+describe("ekipSutunlari · katılım (Epic 2'nin ekip kuralı)", () => {
   it("seçili sprintin etkinlikleriyle ekibin oranını verir", () => {
-    const satirlar = programIlerlemesi(girdi(), S2);
     // Alfa, sprint 2: a1 2/2, a2 1/2 (online katıldı sayılır) → 3/4.
-    expect(satiri(satirlar, "Alfa").katilim).toEqual({
+    expect(sutunlar("Alfa", S2).katilim).toEqual({
       durum: "var",
       oran: 75,
       oranMetni: "%75,0",
     });
     // Beta: b1 1/2; ayrılmış b2 sayılmaz.
-    expect(satiri(satirlar, "Beta").katilim).toMatchObject({ oran: 50 });
+    expect(sutunlar("Beta", S2).katilim).toMatchObject({ oran: 50 });
   });
 
   it("başka sprintin etkinliği sayılmaz", () => {
     // Alfa, sprint 1: yalnızca e1 → a1 katıldı, a2 katılmadı.
-    expect(
-      satiri(programIlerlemesi(girdi(), S1), "Alfa").katilim,
-    ).toMatchObject({ oran: 50 });
+    expect(sutunlar("Alfa", S1).katilim).toMatchObject({ oran: 50 });
   });
 
   it("programın dışındaki (seed) etkinlik ve mentor sayılmaz", () => {
     // e9 sprint 2'nin günlerinde ama seed iterasyonunda; a2'nin e9 devamsızlığı
     // girerse oran düşerdi. Mentor m1'in kaydı yok; girseydi payda büyürdü.
-    expect(
-      satiri(programIlerlemesi(girdi(), S2), "Alfa").katilim,
-    ).toMatchObject({ oran: 75 });
+    expect(sutunlar("Alfa", S2).katilim).toMatchObject({ oran: 75 });
   });
 
   it("sprintte etkinliği olmayan ekibin oranı yok (—), Veri yok değil", () => {
@@ -204,7 +203,7 @@ describe("programIlerlemesi · katılım (Epic 2'nin ekip kuralı)", () => {
       baslangic: "2026-12-17",
       bitis: "2026-12-30",
     };
-    expect(satiri(programIlerlemesi(girdi(), s3), "Alfa").katilim).toEqual({
+    expect(sutunlar("Alfa", s3).katilim).toEqual({
       durum: "var",
       oran: null,
       oranMetni: "—",
@@ -213,37 +212,34 @@ describe("programIlerlemesi · katılım (Epic 2'nin ekip kuralı)", () => {
 
   it("etkinliğe kaydı olmayan katılımcı Epic 2'deki gibi sayılır", () => {
     // Beta, sprint 1: b1'in e1 kaydı yok (senkron başarılı) → katılmadı.
-    expect(
-      satiri(programIlerlemesi(girdi(), S1), "Beta").katilim,
-    ).toMatchObject({ oran: 0 });
+    expect(sutunlar("Beta", S1).katilim).toMatchObject({ oran: 0 });
   });
 });
 
-describe("programIlerlemesi · üretim (Epic 3'ün ekip satırı)", () => {
+describe("ekipSutunlari · üretim (Epic 3'ün ekip satırı)", () => {
   it("aktif sprintte iş sayıları ve durum ekip listesiyle aynı", () => {
     const epic3 = ekipListesi(URETIM, 1);
-    const satirlar = programIlerlemesi(girdi(), S2);
     for (const ad of ["Alfa", "Beta"]) {
       const beklenen = epic3.find((s) => s.ad === ad)!;
-      expect(satiri(satirlar, ad).uretim).toEqual({
+      expect(sutunlar(ad, S2).uretim).toEqual({
         durum: "var",
         isSayisi: beklenen.isSayisi,
         ekipDurumu: beklenen.durum,
         durumMetni: beklenen.durumMetni,
       });
     }
-    expect(satiri(satirlar, "Alfa").uretim).toMatchObject({
+    expect(sutunlar("Alfa", S2).uretim).toMatchObject({
       isSayisi: { tamamlanan: 1, bekleyen: 1, toplam: 2 },
       durumMetni: "Geride",
     });
-    expect(satiri(satirlar, "Beta").uretim).toMatchObject({
+    expect(sutunlar("Beta", S2).uretim).toMatchObject({
       durumMetni: "Planında",
     });
   });
 
   it("aktif olmayan sprintte iş sayıları ekip listesiyle aynı, durum —", () => {
     const epic3 = ekipListesi(URETIM, 1, { tur: "sprint", sprint: S1 });
-    const alfa = satiri(programIlerlemesi(girdi(), S1), "Alfa");
+    const alfa = sutunlar("Alfa", S1);
     expect(alfa.uretim).toEqual({
       durum: "var",
       isSayisi: epic3.find((s) => s.ad === "Alfa")!.isSayisi,
@@ -256,48 +252,43 @@ describe("programIlerlemesi · üretim (Epic 3'ün ekip satırı)", () => {
   });
 
   it("sprintte kartı olmayan ekip 0 / 0 / 0", () => {
-    expect(satiri(programIlerlemesi(girdi(), S1), "Beta").uretim).toMatchObject(
-      { isSayisi: { tamamlanan: 0, bekleyen: 0, toplam: 0 } },
-    );
+    expect(sutunlar("Beta", S1).uretim).toMatchObject({
+      isSayisi: { tamamlanan: 0, bekleyen: 0, toplam: 0 },
+    });
   });
 
   it("uygulaması (app_id) olmayan ekipte üretim Veri yok, katılım çalışır", () => {
-    const gama = satiri(programIlerlemesi(girdi(), S2), "Gama");
+    const gama = sutunlar("Gama", S2);
     expect(gama.uretim).toEqual({ durum: "veri_yok", metin: VERI_YOK });
     expect(gama.katilim.durum).toBe("var");
   });
 });
 
-describe("programIlerlemesi · kaynak yoksa yalnızca o sütun Veri yok", () => {
+describe("ekipSutunlari · kaynak yoksa yalnızca o sütun Veri yok", () => {
   it("katılım kaynağı yoksa üretim çalışır", () => {
-    const alfa = satiri(
-      programIlerlemesi(girdi({ katilim: null }), S2),
-      "Alfa",
-    );
+    const alfa = sutunlar("Alfa", S2, kaynaklar({ katilim: null }));
     expect(alfa.katilim).toEqual({ durum: "veri_yok", metin: "Veri yok" });
     expect(alfa.uretim.durum).toBe("var");
   });
 
   it("üretim kaynağı yoksa katılım çalışır", () => {
-    const alfa = satiri(programIlerlemesi(girdi({ uretim: null }), S2), "Alfa");
+    const alfa = sutunlar("Alfa", S2, kaynaklar({ uretim: null }));
     expect(alfa.uretim).toEqual({ durum: "veri_yok", metin: "Veri yok" });
     expect(alfa.katilim).toMatchObject({ durum: "var", oran: 75 });
   });
 });
 
-describe("programIlerlemesi · satırlar", () => {
-  it("ekip adına göre sıralı, her ekip bir kez, kişi verisi yok", () => {
-    const satirlar = programIlerlemesi(
-      girdi({ ekipler: [...EKIPLER, { id: 1, appId: "alfa", ad: "Alfa" }] }),
-      S2,
+describe("hücre bağlantıları", () => {
+  it("katılım: katılımcı listesi, aynı ekip ve sprintin tarih aralığı", () => {
+    expect(katilimBaglantisi({ ad: "Ekip Ç" }, S2)).toBe(
+      "/katilim/katilimcilar?ekip=Ekip+%C3%87&baslangic=2026-12-03&bitis=2026-12-16",
     );
-    expect(satirlar.map((s) => s.ad)).toEqual(["Alfa", "Beta", "Gama"]);
-    expect(Object.keys(satirlar[0]).sort()).toEqual([
-      "ad",
-      "ekipId",
-      "katilim",
-      "uretim",
-    ]);
+  });
+
+  it("üretim: ekip listesi, aynı program, sprint ve ekip", () => {
+    expect(uretimBaglantisi({ ad: "Alfa" }, S2)).toBe(
+      "/program?program=1&sprint=12&ekip=Alfa",
+    );
   });
 });
 
@@ -338,42 +329,5 @@ describe("katilimKaynaginiKur", () => {
     ]);
     expect(kaynak.katilimcilar.get(1)?.map((k) => k.id)).toEqual(["a1", "a2"]);
     expect(kaynak.katilimcilar.get(2)?.map((k) => k.id)).toEqual(["b1"]);
-  });
-});
-
-describe("programSprintleri", () => {
-  it("bugünkü programın sprintleri, başlangıca göre; seed iterasyonunun sprinti yok", () => {
-    const sprintler = programSprintleri(
-      ITERASYONLAR,
-      [
-        {
-          id: 12,
-          iteration_id: 1,
-          name: "Sprint 2",
-          starts_on: "2026-12-03",
-          ends_on: "2026-12-16",
-        },
-        {
-          id: 11,
-          iteration_id: 1,
-          name: "Sprint 1",
-          starts_on: "2026-11-19",
-          ends_on: "2026-12-02",
-        },
-        {
-          id: 91,
-          iteration_id: 9,
-          name: "Seed",
-          starts_on: "2026-11-19",
-          ends_on: "2026-11-25",
-        },
-      ],
-      BUGUN,
-    );
-    expect(sprintler).toEqual([S1, S2]);
-  });
-
-  it("program yoksa boş", () => {
-    expect(programSprintleri([], [], BUGUN)).toEqual([]);
   });
 });

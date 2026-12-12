@@ -19,18 +19,23 @@ import {
 } from "@/lib/ekip-listesi";
 import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
 import type { IsSayisi } from "@/lib/is-sayim";
+import { FILTRE_PARAMETRELERI } from "@/lib/ortak-filtre";
 import {
   iterasyondanProgram,
   programEtkinlikleri,
   programKapsami,
 } from "@/lib/program-secimi";
+import { EKRANLAR } from "@/lib/yetki";
 
 // Program İlerlemesi: ekip satırının katılım ve üretim sütunları · E6-T02
 // (F6.1 AC-02, AC-03, AC-04).
 //
-// Her ekip için seçili sprintin katılım oranı (Epic 2) ve üretim durumu
-// (Epic 3). Epic 6 yeni hesap yapmaz; Epic 2 ve 3'ün ortak kurallarını ve
-// satırlarını kullanır:
+// Ekran (E6-T01, features/program-ilerlemesi) sprinti seçer ve aktif ekipleri
+// satır yapar; bu dosya her satırın Katılım ve Üretim hücresini ve hücrenin
+// açtığı Epic 2 / Epic 3 görünümünün adresini verir.
+//
+// Epic 6 yeni hesap yapmaz; Epic 2 ve 3'ün ortak kurallarını ve satırlarını
+// kullanır:
 //   - Katılım: ekip özetinin (T-29.1) kuralı, lib/devam.ts ·
 //     ekipEtkinlikDevami (T-20.0). Ekibin katılımcıları ekip özetiyle aynı
 //     (lib/ekip-devam-girdisi.ts · ekipKatilimcilari); etkinlikler seçili
@@ -43,10 +48,9 @@ import {
 //     ekip listesi gibi "—" olur (Geride / Planında bugüne göre hesaplanır).
 //
 // Kaynak yoksa yalnızca o sütun "Veri yok" olur, diğeri çalışır (AC-04).
-// Son güncelleme ve hücre bağlantıları okuma ve ekran işidir
-// (lib/program-ilerlemesi-oku.ts; bağlama E6-T01'in ekranı gelince).
+// Son güncelleme okumada (lib/program-ilerlemesi-oku.ts), sütun başına.
 //
-// Ekran toplu veridir: satırlarda katılımcı adı, kimliği ya da kişi bazlı
+// Ekran toplu veridir: hücrelerde katılımcı adı, kimliği ya da kişi bazlı
 // sayı yoktur.
 
 export const VERI_YOK = "Veri yok";
@@ -62,7 +66,7 @@ export interface IlerlemeEkibi {
   /** ortak.squads.id; katılım bu anahtarla eşlenir. */
   id: number;
   /** ortak.squads.app_id; üretim (izleme.tasks.team) bu anahtarla eşlenir. */
-  appId: string | null;
+  uygulama: string | null;
   ad: string;
 }
 
@@ -82,23 +86,21 @@ export interface UretimHucresi {
   durumMetni: string;
 }
 
-export interface ProgramIlerlemesiGirdisi {
-  ekipler: readonly IlerlemeEkibi[];
+/** Sütunların kaynakları; okunamayan kaynak null ("Veri yok"). */
+export interface IlerlemeKaynaklari {
   /**
-   * Katılım kaynağı: devam girdisi ve ekiplerin katılımcıları (anahtar
+   * Katılım: devam girdisi ve ekiplerin katılımcıları (anahtar
    * ortak.squads.id). Dijital Günlük okunamadıysa null.
    */
   katilim: {
     devam: EtkinlikDevamGirdisi;
     katilimcilar: ReadonlyMap<number, readonly EkipKatilimcisi[]>;
   } | null;
-  /** Üretim kaynağı: ekip listesinin girdisi. ClickUp verisi okunamadıysa null. */
+  /** Üretim: ekip listesinin girdisi. ClickUp verisi okunamadıysa null. */
   uretim: EkipListesiGirdisi | null;
 }
 
-export interface ProgramIlerlemesiSatiri {
-  ekipId: number;
-  ad: string;
+export interface EkipSutunlari {
   katilim: Hucre<KatilimHucresi>;
   uretim: Hucre<UretimHucresi>;
 }
@@ -129,11 +131,11 @@ export function sprintUretimi(
   ekip: IlerlemeEkibi,
   sprint: Sprint,
 ): Hucre<UretimHucresi> {
-  if (ekip.appId === null) return veriYok;
+  if (ekip.uygulama === null) return veriYok;
   const aktif = aktifSprint(uretim, sprint.programId);
   const satir = ekipSatiri(
     uretim,
-    { anahtar: ekip.appId, ad: ekip.ad },
+    { anahtar: ekip.uygulama, ad: ekip.ad },
     sprint,
     aktif?.id !== sprint.id,
   );
@@ -146,34 +148,62 @@ export function sprintUretimi(
   };
 }
 
-const siralama = new Intl.Collator("tr", { sensitivity: "base" });
-
-/** Ekip satırları; ekip adına göre (Türkçe alfabe) sıralı, her ekip bir kez. */
-export function programIlerlemesi(
-  girdi: ProgramIlerlemesiGirdisi,
+/** Ekip satırının Katılım ve Üretim hücreleri, seçili sprint için. */
+export function ekipSutunlari(
+  kaynaklar: IlerlemeKaynaklari,
+  ekip: IlerlemeEkibi,
   sprint: Sprint,
-): ProgramIlerlemesiSatiri[] {
-  const tekil = new Map<number, IlerlemeEkibi>();
-  for (const e of girdi.ekipler) tekil.set(e.id, e);
-  return [...tekil.values()]
-    .map((ekip): ProgramIlerlemesiSatiri => ({
-      ekipId: ekip.id,
-      ad: ekip.ad,
-      katilim: girdi.katilim
-        ? {
-            durum: "var",
-            ...sprintKatilimi(
-              girdi.katilim.katilimcilar.get(ekip.id) ?? [],
-              girdi.katilim.devam,
-              sprint,
-            ),
-          }
-        : veriYok,
-      uretim: girdi.uretim
-        ? sprintUretimi(girdi.uretim, ekip, sprint)
-        : veriYok,
-    }))
-    .sort((a, b) => siralama.compare(a.ad, b.ad));
+): EkipSutunlari {
+  return {
+    katilim: kaynaklar.katilim
+      ? {
+          durum: "var",
+          ...sprintKatilimi(
+            kaynaklar.katilim.katilimcilar.get(ekip.id) ?? [],
+            kaynaklar.katilim.devam,
+            sprint,
+          ),
+        }
+      : veriYok,
+    uretim: kaynaklar.uretim
+      ? sprintUretimi(kaynaklar.uretim, ekip, sprint)
+      : veriYok,
+  };
+}
+
+/**
+ * Katılım hücresinin açtığı Epic 2 görünümü: katılımcı devam listesi, aynı
+ * ekip seçili ve tarih aralığı sprintin günleri. Katılım ekranlarında sprint
+ * parametresi yok; sprint tarih aralığıyla verilir. Ekip ortak filtrede adıyla
+ * seçilir (lib/ortak-filtre.ts).
+ */
+export function katilimBaglantisi(
+  ekip: Pick<IlerlemeEkibi, "ad">,
+  sprint: Pick<Sprint, "baslangic" | "bitis">,
+): string {
+  const P = FILTRE_PARAMETRELERI;
+  const sorgu = new URLSearchParams({
+    [P.ekip]: ekip.ad,
+    [P.baslangic]: sprint.baslangic,
+    [P.bitis]: sprint.bitis,
+  });
+  return `${EKRANLAR.katilimci_listesi.adres}?${sorgu}`;
+}
+
+/**
+ * Üretim hücresinin açtığı Epic 3 görünümü: ekip listesi, aynı program,
+ * sprint ve ekip seçili (?program=, ?sprint=, ortak filtrenin ?ekip=).
+ */
+export function uretimBaglantisi(
+  ekip: Pick<IlerlemeEkibi, "ad">,
+  sprint: Pick<Sprint, "id" | "programId">,
+): string {
+  const sorgu = new URLSearchParams({
+    program: String(sprint.programId),
+    sprint: String(sprint.id),
+    [FILTRE_PARAMETRELERI.ekip]: ekip.ad,
+  });
+  return `${EKRANLAR.ekip_listesi.adres}?${sorgu}`;
 }
 
 /** ortak.iterations satırı. */
@@ -198,7 +228,7 @@ export function katilimKaynaginiKur(
   iterasyonlar: readonly IterasyonSatiri[],
   olaylar: readonly { id: number | string; iteration_id: number | null }[],
   bugun: Gun,
-): ProgramIlerlemesiGirdisi["katilim"] {
+): IlerlemeKaynaklari["katilim"] {
   if (katilim.durum !== "tamam") return null;
   const kapsam = programKapsami(iterasyonlar.map(iterasyondanProgram), bugun);
   const devam = devamGirdisiniKur(
@@ -208,35 +238,4 @@ export function katilimKaynaginiKur(
   );
   if (devam === null) return null;
   return { devam, katilimcilar: ekipKatilimcilari(uyelikler, bugun) };
-}
-
-/**
- * Seçilebilecek sprintler: bugünkü programın (bitişik iterasyon zinciri,
- * programKapsami) sprintleri, başlangıca göre sıralı. Program yoksa boş.
- * Varsayılan seçim lib/program-secimi.ts · sprintSec ile (?sprint=, yoksa
- * bugünü kapsayan sprint).
- */
-export function programSprintleri(
-  iterasyonlar: readonly IterasyonSatiri[],
-  sprintler: readonly {
-    id: number;
-    iteration_id: number;
-    name: string;
-    starts_on: string;
-    ends_on: string;
-  }[],
-  bugun: Gun,
-): Sprint[] {
-  const kapsam = programKapsami(iterasyonlar.map(iterasyondanProgram), bugun);
-  if (kapsam === null) return [];
-  return sprintler
-    .filter((s) => kapsam.kimlikler.has(s.iteration_id))
-    .map((s) => ({
-      id: s.id,
-      programId: s.iteration_id,
-      ad: s.name,
-      baslangic: s.starts_on,
-      bitis: s.ends_on,
-    }))
-    .sort((a, b) => a.baslangic.localeCompare(b.baslangic) || a.id - b.id);
 }
