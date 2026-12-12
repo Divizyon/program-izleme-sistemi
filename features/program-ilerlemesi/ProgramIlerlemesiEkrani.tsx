@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
+import { gelisimHucresi, VERI_YOK } from "@/lib/gelisim-sutunu";
 import type { AdresParametreleri } from "@/lib/ortak-filtre";
+import { gelisimOrtalamalariniGetir } from "@/lib/supabase/gelisim-deposu";
 import { oturumuOku } from "@/lib/oturum";
 import {
   ekipSutunlari,
@@ -27,7 +29,7 @@ import {
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "./veri";
 
-/** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de bağlı, Gelişim E6-T03 ile bağlanır. */
+/** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
 
 const BAGLANTI =
@@ -125,6 +127,18 @@ export async function ProgramIlerlemesiEkrani({
   const ilerleme = veri
     ? programIlerlemesi(veri, parametreler[SPRINT_PARAMETRESI])
     : null;
+  // Gelişim sütunu (E6-T03): seçili sprintte 360'ın ekip ortalaması.
+  const gelisim =
+    ilerleme && ilerleme.satirlar.length > 0
+      ? await gelisimOrtalamalariniGetir(ilerleme.sprint?.id ?? null)
+      : null;
+  /** Gelişim hücresinin metni; okunamadıysa null ("—"). */
+  const gelisimMetni = (ekipId: number): string | null => {
+    if (gelisim?.durum === "tamam") {
+      return gelisimHucresi(gelisim.ortalamalar, ekipId);
+    }
+    return gelisim?.durum === "gorunum_yok" ? VERI_YOK : null;
+  };
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -225,6 +239,7 @@ export async function ProgramIlerlemesiEkrani({
                     const sutunlar = sprint
                       ? ekipSutunlari(kaynaklar, e, sprint)
                       : null;
+                    const gelisimDegeri = gelisimMetni(e.id);
                     return (
                       <tr
                         key={e.id}
@@ -255,14 +270,31 @@ export async function ProgramIlerlemesiEkrani({
                             <BosHucre />
                           )}
                         </td>
-                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
-                          <BosHucre />
+                        <td
+                          className={`px-3 py-2 tabular-nums ${gelisimDegeri === null || gelisimDegeri === VERI_YOK ? "text-muted-foreground" : "text-foreground"}`}
+                        >
+                          {gelisimDegeri ?? <BosHucre />}
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+            )}
+
+            {gelisim?.durum === "hata" && (
+              <p
+                role="alert"
+                className="text-body-sm text-foreground nokta-destructive"
+              >
+                {gelisim.mesaj}
+              </p>
+            )}
+            {ilerleme.satirlar.length > 0 && (
+              <p className="text-body-sm text-muted-foreground">
+                Gelişim: 360°&apos;ın genel dönem puanına göre ekip ortalaması
+                (1–5). Sonuç yayımlanana kadar “{VERI_YOK}” yazar.
+              </p>
             )}
           </>
         )}
@@ -276,7 +308,7 @@ export async function ProgramIlerlemesiEkrani({
   );
 }
 
-/** Değeri olmayan hücre: sprint seçili değil ya da sütun henüz bağlı değil (Gelişim, E6-T03). */
+/** Değeri olmayan hücre: sprint seçili değil ya da kaynak okunamadı. */
 function BosHucre() {
   return (
     <>
