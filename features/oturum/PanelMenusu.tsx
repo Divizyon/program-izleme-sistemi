@@ -1,13 +1,38 @@
+"use client";
+
 import Link from "next/link";
+import { useId, useState } from "react";
 
 import type { MenuGrubu } from "@/lib/panel-menusu";
 import type { Ekran } from "@/lib/yetki";
 
+import { useKenarMenu } from "./KenarMenuKabugu";
+import { Ikon, MenuIkonu } from "./MenuIkonu";
+
+// Alt öğe satır yüksekliği (h-9 = 2.25rem). İz çizgisi bu yüksekliğe göre
+// kayar; satır yüksekliği değişirse ikisi birlikte değişir.
+const SATIR_REM = 2.25;
+
+// Kapalı başlıkların hover'ı: metalik turuncu katman (globals.css
+// `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
+// birincil buton yazısı rengine döner.
+const METALIK_HOVER =
+  "relative isolate before:absolute before:inset-0 before:-z-10 before:rounded-xl before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
+
 /**
- * Panel menüsünün görünümü (T-0.7). Hook kullanmaz; aktif öğe dışarıdan
- * verilir. Böylece sunucuda da, testte de aynı çıktıyı verir. Gruplar
- * dikey dizilir; seçili öğe marka %16 zemin ve kalın yazıyla
- * işaretlenir (DESIGN_RULES §8).
+ * Panel menüsünün görünümü (T-0.7). Aktif öğe dışarıdan verilir; açık grup
+ * ve fare altındaki öğe yalnızca görünüm durumudur.
+ *
+ * - Geniş menü: grup başlıkları yuvarlak köşeli düğmelerdir. Aynı anda tek
+ *   grup açıktır; açık grubun başlığı koyu (ters renk) olur. Aktif sayfanın
+ *   grubu kendiliğinden açıktır; kapalıysa başlıkta marka noktası durur.
+ * - Alt öğelerin solunda kılavuz çizgi vardır; marka renkli iz çizgisi fareyi
+ *   (ya da klavye odağını) takip eder, fare yokken aktif öğede durur.
+ * - Dar menü: yalnızca grup ikonları. İkona basınca menü genişler ve o grup
+ *   açılır.
+ *
+ * Kapalı grupların bağlantıları sayfada kalır ama `inert` olduğu için
+ * odaklanamaz ve tıklanamaz.
  */
 export function PanelMenusu({
   gruplar,
@@ -16,38 +41,190 @@ export function PanelMenusu({
   gruplar: readonly MenuGrubu[];
   aktif: Ekran | null;
 }) {
+  const { dar, genislet } = useKenarMenu();
+  // undefined: kullanıcı henüz seçmedi, aktif sayfanın grubu açık.
+  const [secilenGrup, setSecilenGrup] = useState<string | null | undefined>(
+    undefined,
+  );
+
   if (gruplar.length === 0) return null;
+
+  const aktifGrup =
+    gruplar.find((g) => g.ogeler.some((o) => o.ekran === aktif))?.baslik ??
+    null;
+  const acikGrup = secilenGrup === undefined ? aktifGrup : secilenGrup;
+
+  if (dar) {
+    return (
+      <nav aria-label="Panel menüsü">
+        <ul className="flex flex-col items-center gap-1.5">
+          {gruplar.map((grup) => {
+            const aktifiIcerir = grup.baslik === aktifGrup;
+            return (
+              <li key={grup.baslik}>
+                <button
+                  type="button"
+                  aria-label={grup.baslik}
+                  title={grup.baslik}
+                  onClick={() => {
+                    setSecilenGrup(grup.baslik);
+                    genislet();
+                  }}
+                  className={`flex size-10 items-center justify-center rounded-xl transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                    aktifiIcerir
+                      ? "bg-foreground text-background"
+                      : `text-muted-foreground ${METALIK_HOVER}`
+                  }`}
+                >
+                  <MenuIkonu baslik={grup.baslik} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
   return (
     <nav aria-label="Panel menüsü">
-      <ul className="flex flex-col gap-5">
-        {gruplar.map((grup) => (
-          <li key={grup.baslik} className="flex flex-col gap-1">
-            <span className="px-2 text-label tracking-wide text-muted-foreground uppercase">
-              {grup.baslik}
-            </span>
-            <ul className="flex flex-col gap-0.5">
-              {grup.ogeler.map((oge) => {
-                const secili = oge.ekran === aktif;
-                return (
-                  <li key={oge.ekran}>
-                    <Link
-                      href={oge.adres}
-                      aria-current={secili ? "page" : undefined}
-                      className={`block rounded-sm px-2 py-1.5 text-body-md ${
-                        secili
-                          ? "bg-nav-active font-semibold text-foreground"
-                          : "text-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {oge.ad}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
+      <ul className="flex flex-col gap-1">
+        {gruplar.map((grup) => {
+          const acik = acikGrup === grup.baslik;
+          return (
+            <GrupBolumu
+              key={grup.baslik}
+              grup={grup}
+              aktif={aktif}
+              aktifiIcerir={grup.baslik === aktifGrup}
+              acik={acik}
+              degistir={() => setSecilenGrup(acik ? null : grup.baslik)}
+            />
+          );
+        })}
       </ul>
     </nav>
+  );
+}
+
+function GrupBolumu({
+  grup,
+  aktif,
+  aktifiIcerir,
+  acik,
+  degistir,
+}: {
+  grup: MenuGrubu;
+  aktif: Ekran | null;
+  aktifiIcerir: boolean;
+  acik: boolean;
+  degistir: () => void;
+}) {
+  const listeKimligi = useId();
+  const { mobilKapat } = useKenarMenu();
+  const [fare, setFare] = useState<Ekran | null>(null);
+
+  // Odak: fare ya da klavye altındaki öğe; yoksa bu gruptaki aktif öğe.
+  const odak = fare ?? (aktifiIcerir ? aktif : null);
+  const odakSirasi = grup.ogeler.findIndex((o) => o.ekran === odak);
+
+  return (
+    <li className="flex flex-col">
+      <button
+        type="button"
+        aria-expanded={acik}
+        aria-controls={listeKimligi}
+        onClick={degistir}
+        className={`group/baslik flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left font-heading text-heading-sm transition-colors duration-200 ease-out motion-reduce:transition-none ${
+          acik
+            ? "bg-foreground text-background"
+            : `text-foreground ${METALIK_HOVER}`
+        }`}
+      >
+        {/* Fare üstündeyken ikon hafifçe sağa kayar. */}
+        <span
+          className={`transition-[color,translate] duration-200 ease-out motion-reduce:transition-none ${
+            acik
+              ? "text-background"
+              : "text-muted-foreground group-hover/baslik:translate-x-0.5 group-hover/baslik:text-primary-foreground"
+          }`}
+        >
+          <MenuIkonu baslik={grup.baslik} />
+        </span>
+        <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
+        {aktifiIcerir && !acik ? (
+          <span
+            aria-hidden="true"
+            className="size-1.5 shrink-0 rounded-full bg-primary transition-colors duration-200 group-hover/baslik:bg-primary-foreground"
+          />
+        ) : null}
+        <Ikon
+          className={`size-4 transition-[color,rotate] duration-200 ease-out motion-reduce:transition-none ${
+            acik
+              ? "rotate-90 text-background"
+              : "text-muted-foreground group-hover/baslik:text-primary-foreground"
+          }`}
+        >
+          <path d="m9 6 6 6-6 6" />
+        </Ikon>
+      </button>
+
+      {/* grid-rows 0fr → 1fr: yüksekliği ölçmeden yumuşak açılır/kapanır. */}
+      <div
+        id={listeKimligi}
+        inert={!acik}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+          acik ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <ul
+            className="relative ms-5 mt-1 mb-2 flex flex-col ps-3"
+            onMouseLeave={() => setFare(null)}
+          >
+            {/* Kılavuz çizgi */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 start-0 w-px bg-border"
+            />
+            {/* İz çizgisi: odaktaki öğenin hizasına kayar */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute start-0 top-0 h-9 w-0.5 rounded-full bg-primary transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none ${
+                odakSirasi >= 0 ? "opacity-100" : "opacity-0"
+              }`}
+              style={{
+                transform: `translateY(${Math.max(odakSirasi, 0) * SATIR_REM}rem)`,
+              }}
+            />
+            {grup.ogeler.map((oge) => {
+              const secili = oge.ekran === aktif;
+              const odakta = oge.ekran === odak;
+              return (
+                <li key={oge.ekran}>
+                  <Link
+                    href={oge.adres}
+                    aria-current={secili ? "page" : undefined}
+                    onMouseEnter={() => setFare(oge.ekran)}
+                    onFocus={() => setFare(oge.ekran)}
+                    onBlur={() => setFare(null)}
+                    onClick={mobilKapat}
+                    className={`flex h-9 items-center truncate rounded-xl px-3 text-body-md transition-colors duration-150 motion-reduce:transition-none ${
+                      secili
+                        ? "bg-nav-active font-semibold text-foreground"
+                        : odakta
+                          ? "bg-muted text-foreground"
+                          : "text-muted-foreground"
+                    }`}
+                  >
+                    {oge.ad}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </li>
   );
 }
