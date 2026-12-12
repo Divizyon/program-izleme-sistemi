@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { AdListeleriBolumu } from "./AdListeleri";
-import type { AdListeleri } from "./liste";
+import type { AdListeleri } from "./ad-listeleri";
 
 const render = (listeler: AdListeleri) =>
   renderToStaticMarkup(<AdListeleriBolumu listeler={listeler} />);
@@ -11,10 +11,13 @@ describe("AdListeleriBolumu", () => {
   it("iki ayrı liste ve Online yazısı", () => {
     const html = render({
       kayitOlanlar: { durum: "adlar", adlar: ["Veli Aydın"] },
-      katilanlar: [
-        { kullaniciId: "u1", ad: "Ali Demir", online: false },
-        { kullaniciId: "u2", ad: "Zeynep Kaya", online: true },
-      ],
+      katilanlar: {
+        durum: "adlar",
+        satirlar: [
+          { kullaniciId: "u1", ad: "Ali Demir", online: false },
+          { kullaniciId: "u2", ad: "Zeynep Kaya", online: true },
+        ],
+      },
     });
     expect(html).toContain("Kayıt olanlar (Luma)");
     expect(html).toContain("Katılanlar (Dijital Günlük)");
@@ -28,7 +31,10 @@ describe("AdListeleriBolumu", () => {
   it("sprint etkinliğinde yalnızca katılanlar bölümü çizilir", () => {
     const html = render({
       kayitOlanlar: null,
-      katilanlar: [{ kullaniciId: "u1", ad: "Ali Demir", online: false }],
+      katilanlar: {
+        durum: "adlar",
+        satirlar: [{ kullaniciId: "u1", ad: "Ali Demir", online: false }],
+      },
     });
     expect(html).toContain("Katılanlar (Dijital Günlük)");
     expect(html).not.toContain("Kayıt olanlar");
@@ -40,9 +46,21 @@ describe("AdListeleriBolumu", () => {
         durum: "henuz_alinmadi",
         metin: "Etkinlik verisi henüz alınmadı: Luma kayıtları",
       },
-      katilanlar: [],
+      katilanlar: { durum: "adlar", satirlar: [] },
     });
     expect(html).toContain("Etkinlik verisi henüz alınmadı: Luma kayıtları");
     expect(html).toContain("Bu etkinlikte katılan yok.");
+  });
+
+  it("Günlük okunamadıysa katılanlar yerine uyarı yazar", () => {
+    const html = render({
+      kayitOlanlar: null,
+      katilanlar: {
+        durum: "henuz_alinmadi",
+        metin: "Etkinlik verisi henüz alınmadı: Dijital Günlük",
+      },
+    });
+    expect(html).toContain("Etkinlik verisi henüz alınmadı: Dijital Günlük");
+    expect(html).not.toContain("Bu etkinlikte katılan yok.");
   });
 });

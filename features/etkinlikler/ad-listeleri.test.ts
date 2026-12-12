@@ -4,10 +4,11 @@ import type { KayitBilgisi } from "@/lib/etkinlik-verisi";
 
 import {
   adListeleriniKur,
+  type AdListeleri,
   sprintEtkinligiMi,
   type AdListesiGirdisi,
   type KatilimKaydi,
-} from "./liste";
+} from "./ad-listeleri";
 
 const ADLAR = new Map([
   ["u1", "Zeynep Kaya"],
@@ -32,6 +33,9 @@ function girdi(parca: Partial<AdListesiGirdisi> = {}): AdListesiGirdisi {
   };
 }
 
+const katilanlar = (l: AdListeleri) =>
+  l.katilanlar.durum === "adlar" ? l.katilanlar.satirlar : [];
+
 const kayit = (kullaniciId: string, durum: KatilimKaydi["durum"]) => ({
   kullaniciId,
   durum,
@@ -55,7 +59,7 @@ describe("adListeleriniKur", () => {
       durum: "adlar",
       adlar: ["Veli Aydın", "Ayşe Can"],
     });
-    expect(l.katilanlar.map((s) => s.ad)).toEqual(["Zeynep Kaya"]);
+    expect(katilanlar(l).map((s) => s.ad)).toEqual(["Zeynep Kaya"]);
   });
 
   it("iki liste birleştirilmez: yalnız kayıt olan ya da yalnız katılan kendi listesinde kalır", () => {
@@ -66,8 +70,8 @@ describe("adListeleriniKur", () => {
       }),
     );
     expect(l.kayitOlanlar).toMatchObject({ adlar: ["Zeynep Kaya"] });
-    expect(l.katilanlar).toHaveLength(1);
-    expect(l.katilanlar[0]?.ad).toBe("Ali Demir");
+    expect(katilanlar(l)).toHaveLength(1);
+    expect(katilanlar(l)[0]?.ad).toBe("Ali Demir");
   });
 
   it("katılan yalnızca Katıldı ve Online; Mazeretli ve Katılmadı girmez", () => {
@@ -81,7 +85,7 @@ describe("adListeleriniKur", () => {
         ],
       }),
     );
-    expect(l.katilanlar.map((s) => s.kullaniciId)).toEqual(["u2", "u1"]);
+    expect(katilanlar(l).map((s) => s.kullaniciId)).toEqual(["u2", "u1"]);
   });
 
   it("Online katılan işaretlenir, Katıldı işaretlenmez", () => {
@@ -90,10 +94,12 @@ describe("adListeleriniKur", () => {
         katilimlar: [kayit("u1", "attended"), kayit("u2", "online")],
       }),
     );
-    expect(l.katilanlar.find((s) => s.kullaniciId === "u1")?.online).toBe(
+    expect(katilanlar(l).find((s) => s.kullaniciId === "u1")?.online).toBe(
       false,
     );
-    expect(l.katilanlar.find((s) => s.kullaniciId === "u2")?.online).toBe(true);
+    expect(katilanlar(l).find((s) => s.kullaniciId === "u2")?.online).toBe(
+      true,
+    );
   });
 
   it("bir kişi bir kez sayılır; Katıldı ve Online birlikteyse Online yazılmaz", () => {
@@ -106,8 +112,8 @@ describe("adListeleriniKur", () => {
         ],
       }),
     );
-    expect(l.katilanlar).toHaveLength(1);
-    expect(l.katilanlar[0]?.online).toBe(false);
+    expect(katilanlar(l)).toHaveLength(1);
+    expect(katilanlar(l)[0]?.online).toBe(false);
   });
 
   it("katılanlar tr-TR sırasıyla ada göre sıralanır", () => {
@@ -121,7 +127,7 @@ describe("adListeleriniKur", () => {
         ],
       }),
     );
-    expect(l.katilanlar.map((s) => s.ad)).toEqual([
+    expect(katilanlar(l).map((s) => s.ad)).toEqual([
       "Ali Demir",
       "Burak Şen",
       "Çağla Yılmaz",
@@ -135,7 +141,7 @@ describe("adListeleriniKur", () => {
         katilimlar: [kayit("u1", "attended"), kayit("bilinmeyen", "attended")],
       }),
     );
-    expect(l.katilanlar.map((s) => s.kullaniciId)).toEqual(["u1"]);
+    expect(katilanlar(l).map((s) => s.kullaniciId)).toEqual(["u1"]);
   });
 
   it("sprint etkinliğinde kayıt olanlar listesi yoktur, katılanlar vardır", () => {
@@ -146,7 +152,7 @@ describe("adListeleriniKur", () => {
       }),
     );
     expect(l.kayitOlanlar).toBeNull();
-    expect(l.katilanlar).toHaveLength(1);
+    expect(katilanlar(l)).toHaveLength(1);
   });
 
   it("Luma'da karşılığı olmayan etkinlikte 'Kayıt yok' yazar", () => {
@@ -161,6 +167,14 @@ describe("adListeleriniKur", () => {
     expect(l.kayitOlanlar).toEqual({
       durum: "henuz_alinmadi",
       metin: "Etkinlik verisi henüz alınmadı: Luma kayıtları",
+    });
+  });
+
+  it("Günlük okunamadıysa 'henüz alınmadı' yazar, boş liste göstermez", () => {
+    const l = adListeleriniKur(girdi({ katilimlar: null }));
+    expect(l.katilanlar).toEqual({
+      durum: "henuz_alinmadi",
+      metin: "Etkinlik verisi henüz alınmadı: Dijital Günlük",
     });
   });
 

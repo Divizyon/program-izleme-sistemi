@@ -1,39 +1,38 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  AD_LISTESI_EKRANI,
-  adListesiniAc,
-  type EtkinlikAdListesiErisimKaydi,
-  type EtkinlikAdListesiErisimKaydiDeposu,
-} from "./erisim";
+import type {
+  EtkinlikErisimKaydi,
+  EtkinlikErisimKaydiDeposu,
+} from "@/lib/erisim-kaydi";
+
+import { AD_LISTESI_EKRANI, adListesiniAc } from "./ad-listeleri-erisim";
 
 const ZAMAN = new Date("2026-12-12T12:00:00Z");
 const DIREKTOR = { kullaniciId: "kullanici-1", rol: "direktor" as const };
 
 function sahteDepo() {
-  const kayitlar: EtkinlikAdListesiErisimKaydi[] = [];
-  const depo: EtkinlikAdListesiErisimKaydiDeposu = {
-    async ekle(k) {
+  const kayitlar: EtkinlikErisimKaydi[] = [];
+  const depo: EtkinlikErisimKaydiDeposu = {
+    async ekleEtkinlik(k) {
       kayitlar.push(k);
     },
   };
   return { depo, kayitlar };
 }
 
-const bozukDepo: EtkinlikAdListesiErisimKaydiDeposu = {
-  async ekle() {
+const bozukDepo: EtkinlikErisimKaydiDeposu = {
+  async ekleEtkinlik() {
     throw new Error("yazılamadı");
   },
 };
 
 describe("adListesiniAc", () => {
-  it("rolü olan Direktörlük listeyi açar; kim, ne zaman, hangi etkinlik yazılır", async () => {
+  it("Direktörlük listeyi açar; kim, ne zaman, hangi etkinlik tek satır yazılır", async () => {
     const { depo, kayitlar } = sahteDepo();
-    const veriOku = vi.fn(async () => ["liste"]);
     const sonuc = await adListesiniAc({
       oturum: DIREKTOR,
       etkinlikId: "42",
-      veriOku,
+      veriOku: async () => ["liste"],
       depo,
       simdi: () => ZAMAN,
     });
@@ -46,6 +45,30 @@ describe("adListesiniAc", () => {
         zaman: ZAMAN,
       },
     ]);
+    expect(AD_LISTESI_EKRANI).toBe("etkinlik_detayi");
+  });
+
+  it("satır kişiden bağımsızdır: listede kaç kişi olursa olsun açılış başına tek satır", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    await adListesiniAc({
+      oturum: DIREKTOR,
+      etkinlikId: "42",
+      veriOku: async () => Array.from({ length: 200 }, (_, i) => `kisi-${i}`),
+      depo,
+    });
+    expect(kayitlar).toHaveLength(1);
+  });
+
+  it("boş listenin açılışı da kayda geçer", async () => {
+    const { depo, kayitlar } = sahteDepo();
+    const sonuc = await adListesiniAc({
+      oturum: DIREKTOR,
+      etkinlikId: "42",
+      veriOku: async () => [],
+      depo,
+    });
+    expect(sonuc).toEqual({ durum: 200, veri: [] });
+    expect(kayitlar).toHaveLength(1);
   });
 
   it("her açılış ayrı bir kayıt yazar", async () => {
