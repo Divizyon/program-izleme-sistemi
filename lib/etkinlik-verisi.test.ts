@@ -67,6 +67,8 @@ describe("etkinlikVerisi", () => {
         tarihMetni: "07.12.2026",
         baslangicSaati: "09:00",
         bitisSaati: "17:00",
+        baslangicAni: "2026-12-07T06:00:00Z",
+        bitisAni: "2026-12-07T14:00:00Z",
         kayit: { durum: "var", sayi: 3, adlar: ["Ali", "Can", "Ece"] },
       },
       expect.objectContaining({
