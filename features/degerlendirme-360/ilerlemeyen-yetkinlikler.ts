@@ -378,11 +378,33 @@ export function genelOzet(isaretler: readonly Isaret[]): GenelOzet {
   };
 }
 
+/**
+ * Panelin dönem seçimine (E5-T01) göre dönem sırası: seçili seçenek ve ondan
+ * eski seçenekler, eskiden yeniye. Seçenekler en yeni üstte gelir
+ * (donemSecenekleri); işaretlerin `donem` alanı seçeneğin anahtarıdır.
+ * Seçili seçenek listede yoksa boş.
+ */
+export function karsilastirmaDonemleri(
+  secenekler: readonly { anahtar: string }[],
+  seciliAnahtar: string,
+): string[] {
+  const i = secenekler.findIndex((s) => s.anahtar === seciliAnahtar);
+  if (i < 0) return [];
+  return secenekler
+    .slice(i)
+    .map((s) => s.anahtar)
+    .reverse();
+}
+
+/** İşaret ve kırılım verisi (E5-T06); gelene kadar null. */
+export type IlerlemeVerisi = Pick<IlerlemeGirdisi, "isaretler" | "kirilim">;
+
 export const ILERLEMEYEN_METINLERI = {
   baslik: "İlerlemeyen yetkinlikler",
   hicYok:
     "İşaretlenen yetkinlik yok. Seçili karşılaştırmada her yetkinlik eşiğin üstünde.",
   ardisik: (n: number) => (n > 1 ? `${n} dönemdir` : "Yalnızca son dönem"),
+  veriYok: "İlerleme işaretleri henüz alınmadı.",
   puanYok: "Puan yok",
   esikAltinda: "Eşiğin altında",
   varsayilanEsik: "varsayılan eşik",

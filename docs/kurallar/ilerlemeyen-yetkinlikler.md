@@ -18,8 +18,12 @@
 | Özet                    | İlerleme yok ve geriledi için farklı yetkinlik, ekip ve katılımcı sayısı; sayıya tıklayınca ilgili liste açılır. Düzey düğmelerinde düzey başına ayrı sayılar.                                                               |
 | Boş                     | "İşaretlenen yetkinlik yok. Seçili karşılaştırmada her yetkinlik eşiğin üstünde."                                                                                                                                            |
 
+## Panel
+
+- `/degerlendirme` panelinin altında (`Degerlendirme360Paneli` · `ilerleme`). Seçili karşılaştırma panelin dönem seçimidir (E5-T01); dönem sırası seçili seçenek ve ondan eski seçenekler, eskiden yeniye (`karsilastirmaDonemleri`). Dönem değişince görünüm sıfırlanır.
+- İşaret verisi (E5-T06) gelene kadar `ilerleme` null'dır ve bölümde "İlerleme işaretleri henüz alınmadı." yazar.
+
 ## Açık
 
-- **Panel bağlantısı:** E5-T01 (dönem seçimi) ve E5-T02 aynı paneli değiştiriyor, henüz dev'de değil; görünüm onlar ve E5-T06 girince `/degerlendirme` paneline bağlanacak. Seçili karşılaştırma oradaki dönem seçiminden gelecek.
-- **Tip adları:** `YetkinlikIsareti` ve `DegerlendiriciDegisimi` E5-T06 netleşince onun alan adlarına uydurulacak.
+- **E5-T06 bağlantısı:** İşaretler ve kırılım geldiğinde `Degerlendirme360Ekrani` panele `ilerleme`yi verir; tipler (`YetkinlikIsareti`, `DegerlendiriciDegisimi`) E5-T06'nın alan adlarına uydurulur. E5-T02 ile birlikte ayrı takip PR'ı (Selçuk, 13 Aralık).
 - **Kişi düzeyi erişim kaydı:** Katılımcı adları görünür; erişim kaydı E5-T09'un kuralıyla yazılacak.

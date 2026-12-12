@@ -5,6 +5,7 @@ import {
   ekipListesi,
   genelOzet,
   guncelIsaretler,
+  karsilastirmaDonemleri,
   katilimciListesi,
   kisininYaDaEkibinIsaretleri,
   programListesi,
@@ -279,5 +280,23 @@ describe("genelOzet", () => {
 
   it("işaret yoksa her sayı 0", () => {
     expect(genelOzet([]).yetkinlik).toEqual({ ilerlemeYok: 0, geriledi: 0 });
+  });
+});
+
+describe("karsilastirmaDonemleri", () => {
+  // Panelde seçenekler en yeni üstte gelir.
+  const SECENEKLER = [{ anahtar: "s3" }, { anahtar: "s2" }, { anahtar: "s1" }];
+
+  it("seçili dönem ve öncekiler, eskiden yeniye", () => {
+    expect(karsilastirmaDonemleri(SECENEKLER, "s3")).toEqual([
+      "s1",
+      "s2",
+      "s3",
+    ]);
+    expect(karsilastirmaDonemleri(SECENEKLER, "s2")).toEqual(["s1", "s2"]);
+  });
+
+  it("seçili dönem listede yoksa boş", () => {
+    expect(karsilastirmaDonemleri(SECENEKLER, "yok")).toEqual([]);
   });
 });
