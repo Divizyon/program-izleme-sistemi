@@ -5,8 +5,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
 import {
   gunlukTalepleriniOku,
-  TALEP_DURUM_GORUNUMU,
-  TALEP_DURUM_SUTUNLARI,
   TALEP_GORUNUMU,
   TALEP_IZIN_KAYNAGI,
   TALEP_SUTUNLARI,
@@ -15,6 +13,7 @@ import {
 } from "@/lib/gunluk-talep";
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { gunlukKatilimBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -25,9 +24,11 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 //
 // - İzin kullanıcının oturumuyla: getUser() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünümlere hiç gidilmez.
-// - Talep ve durum geçmişi görünümleri (dv#214) service_role ile; yalnızca
-//   gereken sütunlar seçilir (sahip ve değiştirenin kimliği seçilmez).
+// - Talep görünümü (dv#214) service_role ile; yalnızca gereken sütunlar
+//   seçilir (talep sahibi, içerik ve yanıt bilgisi seçilmez).
 // - Dönemler (ortak.iterations) kullanıcının oturumuyla (RLS) okunur.
+// - Her okuma izleme.import_log'a bir satır yazar; katılım okumasıyla aynı
+//   yol (source gunluk, mode screen; gunluk-katilim-deposu).
 
 /** Görünüm ya da şema henüz yoksa PostgREST'in döndüğü kodlar. */
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
@@ -52,6 +53,8 @@ function gorunumSonucu(
 }
 
 export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
+  logYaz: gunlukKatilimBagimliliklari.logYaz,
+
   async izinVar() {
     const oturum = await oturumuOku();
     if (!oturum?.rol) return false;
@@ -79,18 +82,6 @@ export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
         .range(bas, son),
     );
     return gorunumSonucu(TALEP_GORUNUMU, sonuc);
-  },
-
-  async durumlariOku() {
-    // Doğru sıra event_id artan sırasıdır (sözleşme, bölüm 4).
-    const sonuc = await sayfaliOku((bas, son) =>
-      gunluk()
-        .from(TALEP_DURUM_GORUNUMU)
-        .select(TALEP_DURUM_SUTUNLARI)
-        .order("event_id", { ascending: true })
-        .range(bas, son),
-    );
-    return gorunumSonucu(TALEP_DURUM_GORUNUMU, sonuc);
   },
 
   async iterasyonlar() {

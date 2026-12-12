@@ -11,6 +11,7 @@ import type { IterasyonSatiri } from "@/lib/gunluk-aktiflik";
 import {
   KATILIM_IZIN_KAYNAGI,
   okumaHatasiniKaydet,
+  type KatilimAktarimLogu,
 } from "@/lib/gunluk-katilim";
 import {
   iterasyondanProgram,
@@ -18,20 +19,26 @@ import {
   type ProgramKapsami,
 } from "@/lib/program-secimi";
 
-// Dijital Günlük'ten talep okuma (T-18.6, AC-18.1–18.5). Talepler Program
-// İzleme'ye kopyalanmaz (K4, AC-00.6): ekran açılınca ve "Yenile"de Günlük'ün
-// talep görünümleri okunur (dv#214):
-//   - gunluk.pizle_gunluk_talep_v1: bir satır = bir talep
-//   - gunluk.pizle_gunluk_talep_durum_v1: bir satır = bir durum değişikliği
+// Dijital Günlük'ten talep okuma (T-18.6, AC-18.1, 18.2, 18.7–18.9). Talepler
+// Program İzleme'ye kopyalanmaz (K4, AC-00.6): ekran açılınca ve "Yenile"de
+// Günlük'ün talep görünümü okunur (dv#214, gunluk.pizle_gunluk_talep_v1).
 // Sözleşme: divizyon-veri docs/izleme/pizle_gunluk_talep_v1-sozlesme.md.
 //
-// PO'nun istediği alanlar okunur: açılış, ilk yanıt, durum ve durum geçmişi.
-// Talep sahibinin ve durumu değiştirenin kimliği, tür, başlık, açıklama ve
-// mesajlar okunmaz.
+// Okunan alanlar (talep başına bir satır): talep kimliği, tür, açılma zamanı
+// ve dönem kimliği. İlk yanıt zamanı, durum geçmişi ve yanıt süresi T-18.7'de
+// (lib/gunluk-talep-yanit.ts). Talep içeriği, mesajlar ve talep sahibi
+// okunmaz. Durum yalnızca geri alınan talebi ayırmak için okunur, taşınmaz.
 //
-// Program, katılım ekranlarıyla aynı kuralla seçilir (programKapsami, T-1.1);
-// programın başı ilk dönemin başlangıcıdır (ortak.iterations.starts_on).
-// Talep, açılış günü (Türkiye günü) programın içindeyse alınır.
+// Kurallar (PO, Sıla Ergezen, 12 Aralık):
+// - Tür üç gruptur: Öneri, Destek, Diğer. Üçü de toplama girer; ekranda ayrı
+//   ayrı seçilebilir, varsayılan görünümde hepsi birlikte.
+// - Geri alınan (cancelled) talep toplamdan düşer, hiçbir sayıya girmez.
+//   Silinen talep görünüme hiç gelmez.
+// - Açılma zamanı Türkiye saatiyle kullanılır; gece 23:30'da açılan talep
+//   Türkiye gününe düşer.
+// - Dönem, açılma gününü ortak.iterations ile eşleştirerek Program İzleme'de
+//   bulunur; Günlük'ten alan istenmez. Programın başı da aynı yerden gelir
+//   (ilk dönemin starts_on'u; programKapsami, T-1.1).
 //
 // Bu dosya saf mantıktır. Veritabanı işleri
 // lib/supabase/gunluk-talep-deposu.ts'te (server-only, service_role; K4).
@@ -39,21 +46,43 @@ import {
 /** Talep görünümü (dv#214). Şema katılım okumasıyla aynıdır (gunluk). */
 export const TALEP_GORUNUMU = "pizle_gunluk_talep_v1";
 
-/** Talep durum geçmişi görünümü (dv#214). */
-export const TALEP_DURUM_GORUNUMU = "pizle_gunluk_talep_durum_v1";
-
-/** Talep görünümünden seçilen sütunlar; sahip ve tür seçilmez. */
-export const TALEP_SUTUNLARI = "request_id, status, created_at, first_reply_at";
-
-/** Durum geçmişinden seçilen sütunlar; değiştirenin kimliği seçilmez. */
-export const TALEP_DURUM_SUTUNLARI =
-  "event_id, request_id, from_status, to_status, changed_at";
+/** Talep görünümünden seçilen sütunlar; sahip ve yanıt bilgisi seçilmez. */
+export const TALEP_SUTUNLARI = "request_id, type_code, created_at, status";
 
 /**
- * Okuma izninin kaynağı. Aktiflikte olduğu gibi katalogda ayrı bir kaynak
- * yok; katılım izni kullanılır (PR açıklamasında açık soru).
+ * Okuma izninin kaynağı. Katalogda talep için ayrı bir kaynak yok; katılım
+ * izni kullanılır (PR açıklamasında açık soru).
  */
 export const TALEP_IZIN_KAYNAGI = KATILIM_IZIN_KAYNAGI;
+
+/** Geri alınan talebin durumu; bu talep hiçbir sayıya girmez. */
+export const GERI_ALINAN_DURUM = "cancelled";
+
+/** Tür grubu (ekranda ayrı ayrı seçilebilir). */
+export type TurGrubu = "oneri" | "destek" | "diger";
+
+export const TUR_GRUBU_ADLARI: Readonly<Record<TurGrubu, string>> = {
+  oneri: "Öneri",
+  destek: "Destek",
+  diger: "Diğer",
+};
+
+/** Tür kodlarının grubu (PO, 12 Aralık). */
+export const TUR_GRUPLARI: Readonly<Record<string, TurGrubu>> = {
+  project_proposal: "oneri",
+  tech_support: "destek",
+  program_mentoring: "destek",
+  venue_operations: "destek",
+  other: "diger",
+};
+
+/**
+ * Türün grubu. Günlük'te admin yeni tür ekleyebilir; listede olmayan kod
+ * PO kararı gelene kadar "Diğer"e girer (PR açıklamasında açık soru).
+ */
+export function turGrubu(turKodu: string): TurGrubu {
+  return TUR_GRUPLARI[turKodu] ?? "diger";
+}
 
 // Görünüm eksik değeri null döner; null'ı "eksik" say ki E01 dönsün.
 const zorunlu = <T extends z.ZodType>(sema: T) =>
@@ -61,105 +90,81 @@ const zorunlu = <T extends z.ZodType>(sema: T) =>
 
 const zamanDamgasi = zorunluMetin().refine(
   (v) => !Number.isNaN(Date.parse(v)),
-  "Geçersiz zaman damgası",
-);
-
-/** Boş olabilen zaman damgası (ilk yanıt yoksa boş). */
-const bosOlabilirZaman = z.preprocess(
-  (d) => d ?? null,
-  z.union([z.null(), zamanDamgasi]),
-);
-
-/** Boş olabilen durum kodu (açılış satırında eski durum boş). */
-const bosOlabilirMetin = z.preprocess(
-  (d) => d ?? null,
-  z.union([z.null(), z.string()]),
+  "E02",
 );
 
 /** pizle_gunluk_talep_v1'in bir satırı (yalnız seçilen sütunlar). */
 export const talepSatiriSemasi = z.object({
   request_id: zorunlu(kimlik()),
-  /** Durum kodu olduğu gibi (open, claimed, answered, closed, cancelled…). */
-  status: zorunlu(zorunluMetin()),
+  /** Tür kodu olduğu gibi (tech_support, project_proposal, …). */
+  type_code: zorunlu(zorunluMetin()),
   /** Talebin açıldığı zaman. */
   created_at: zorunlu(zamanDamgasi),
-  /** Sahip dışında birinin ilk mesajı; yanıt yoksa boş. */
-  first_reply_at: bosOlabilirZaman,
+  /** Yalnızca geri alınanı ayırmak için; taşınmaz. */
+  status: zorunlu(zorunluMetin()),
 });
-
-/** pizle_gunluk_talep_durum_v1'in bir satırı (yalnız seçilen sütunlar). */
-export const talepDurumSatiriSemasi = z.object({
-  /** Sıra numarası (bigint); doğru sıra event_id artan sırasıdır. */
-  event_id: zorunlu(
-    z.union([z.number().int(), z.string().regex(/^\d+$/)]).transform(Number),
-  ),
-  request_id: zorunlu(kimlik()),
-  from_status: bosOlabilirMetin,
-  to_status: zorunlu(zorunluMetin()),
-  changed_at: zorunlu(zamanDamgasi),
-});
-
-/** Talebin bir durum değişikliği. */
-export interface TalepDurumDegisikligi {
-  /** Eski durum; açılış satırında null. */
-  eski: string | null;
-  yeni: string;
-  /** Değişiklik zamanı (ISO metin, görünümden geldiği gibi). */
-  zaman: string;
-}
 
 /** Ekrana giden talep: PO'nun istediği alanlar, kişi bilgisi yok. */
 export interface GunlukTalep {
   talepId: string;
-  /** Açılış zamanı (ISO metin). */
+  /** Tür kodu (Günlük'teki gibi). */
+  tur: string;
+  /** Türün grubu: Öneri, Destek ya da Diğer. */
+  turGrubu: TurGrubu;
+  /** Açılma zamanı (ISO metin, görünümden geldiği gibi). */
   acilisZamani: string;
-  /** İlk yanıt zamanı (ISO metin); yanıt yoksa null. */
-  ilkYanitZamani: string | null;
-  /** Güncel durum kodu. */
-  durum: string;
-  /** Durum geçmişi, event_id sırasıyla (eskiden yeniye). */
-  durumGecmisi: TalepDurumDegisikligi[];
+  /** Açılma günü, Türkiye saatiyle ("YYYY-AA-GG"). */
+  acilisGunu: Gun;
+  /** Açılma gününün dönemi (ortak.iterations.id). */
+  donemId: number;
 }
 
-/** Hata raporunda bir satır: hangi görünümün kaçıncı kaydı, hangi alan. */
+/** Hata raporunda bir satır: görünümün kaçıncı kaydı, hangi alan. */
 export interface TalepOkumaHatasi extends DogrulamaHatasi {
-  gorunum: typeof TALEP_GORUNUMU | typeof TALEP_DURUM_GORUNUMU;
+  gorunum: typeof TALEP_GORUNUMU;
   /** Görünümdeki sırası (1'den başlar). */
   sira: number;
 }
 
 /**
- * Talep bugünkü programın mı: açılış günü (Türkiye günü) programın başı ile
- * sonu arasında. Program yoksa hayır.
+ * Açılma gününün programdaki dönemi (ortak.iterations.id). Gün programın
+ * dışındaysa ya da program yoksa null.
  */
-export function programdaMi(
-  acilisZamani: string,
+export function talepDonemi(
+  acilisGunu: Gun,
   kapsam: ProgramKapsami | null,
-): boolean {
-  if (kapsam === null) return false;
-  const gun = istanbulGunu(new Date(acilisZamani));
-  return kapsam.baslangic <= gun && gun <= kapsam.bitis;
+): number | null {
+  if (kapsam === null) return null;
+  const donem = kapsam.donemler.find(
+    (d) => d.baslangic <= acilisGunu && acilisGunu <= d.bitis,
+  );
+  return donem?.id ?? null;
 }
 
 /**
- * Talep ve durum satırlarını doğrular, talepleri programa göre süzer ve
- * durum geçmişini taleplere bağlar.
+ * Talep satırlarını doğrular, geri alınanları ve program dışındakileri
+ * ayırır, türün grubunu ve açılma gününün dönemini bulur.
  *
  * - Zorunlu alanı eksik ya da biçimi hatalı satır T-1.2'nin kodlarıyla
  *   rapora girer, listeye girmez.
- * - Program dışındaki talep hata değildir; yalnızca listeye girmez. Onun
- *   durum satırları da alınmaz.
+ * - Geri alınan ve program dışındaki talep hata değildir; yalnızca listeye
+ *   girmez.
  * - Satırda başka alan varsa taşınmaz.
  *
- * Talepler açılış zamanına göre eskiden yeniye sıralanır.
+ * Talepler açılma zamanına göre eskiden yeniye sıralanır.
  */
 export function talepleriDerle(
   talepHam: readonly unknown[],
-  durumHam: readonly unknown[],
   kapsam: ProgramKapsami | null,
-): { talepler: GunlukTalep[]; hatalar: TalepOkumaHatasi[] } {
+): {
+  talepler: GunlukTalep[];
+  hatalar: TalepOkumaHatasi[];
+  /** Doğrulamadan geçen satır sayısı. */
+  gecerliSatir: number;
+} {
   const hatalar: TalepOkumaHatasi[] = [];
-  const talepler = new Map<string, GunlukTalep>();
+  const talepler: GunlukTalep[] = [];
+  let gecerliSatir = 0;
 
   talepHam.forEach((girdi, i) => {
     const sonuc = dogrula(talepSatiriSemasi, girdi);
@@ -169,56 +174,61 @@ export function talepleriDerle(
       }
       return;
     }
+    gecerliSatir++;
     const s = sonuc.veri;
-    if (!programdaMi(s.created_at, kapsam)) return;
-    talepler.set(s.request_id, {
+    if (s.status === GERI_ALINAN_DURUM) return;
+    const acilisGunu = istanbulGunu(new Date(s.created_at));
+    const donemId = talepDonemi(acilisGunu, kapsam);
+    if (donemId === null) return;
+    talepler.push({
       talepId: s.request_id,
+      tur: s.type_code,
+      turGrubu: turGrubu(s.type_code),
       acilisZamani: s.created_at,
-      ilkYanitZamani: s.first_reply_at,
-      durum: s.status,
-      durumGecmisi: [],
+      acilisGunu,
+      donemId,
     });
   });
-
-  const gecmis = new Map<
-    string,
-    { sira: number; degisiklik: TalepDurumDegisikligi }[]
-  >();
-  durumHam.forEach((girdi, i) => {
-    const sonuc = dogrula(talepDurumSatiriSemasi, girdi);
-    if (!sonuc.basarili) {
-      for (const h of sonuc.hatalar) {
-        hatalar.push({ ...h, gorunum: TALEP_DURUM_GORUNUMU, sira: i + 1 });
-      }
-      return;
-    }
-    const s = sonuc.veri;
-    if (!talepler.has(s.request_id)) return;
-    const liste = gecmis.get(s.request_id) ?? [];
-    liste.push({
-      sira: s.event_id,
-      degisiklik: {
-        eski: s.from_status,
-        yeni: s.to_status,
-        zaman: s.changed_at,
-      },
-    });
-    gecmis.set(s.request_id, liste);
-  });
-
-  for (const [talepId, liste] of gecmis) {
-    const talep = talepler.get(talepId);
-    if (!talep) continue;
-    talep.durumGecmisi = liste
-      .sort((a, b) => a.sira - b.sira)
-      .map((d) => d.degisiklik);
-  }
 
   return {
-    talepler: [...talepler.values()].sort(
+    talepler: talepler.sort(
       (a, b) => Date.parse(a.acilisZamani) - Date.parse(b.acilisZamani),
     ),
     hatalar,
+    gecerliSatir,
+  };
+}
+
+/** Seçili tür gruplarındaki talepler; seçim boşsa hepsi (varsayılan). */
+export function tureGoreSuz(
+  talepler: readonly GunlukTalep[],
+  gruplar: ReadonlySet<TurGrubu>,
+): GunlukTalep[] {
+  if (gruplar.size === 0) return [...talepler];
+  return talepler.filter((t) => gruplar.has(t.turGrubu));
+}
+
+/**
+ * Okumanın import_log özeti (source gunluk, mode screen; diğer Günlük
+ * okumalarıyla aynı). Reddedilen: hatalı satır sayısı. Hata yoksa success;
+ * hatalı satır varken geçerli satır da varsa partial; hiç geçerli satır
+ * yoksa failed.
+ */
+export function talepOkumaLogu(
+  baslangic: Date,
+  bitis: Date,
+  gecerliSatir: number,
+  hatalar: readonly TalepOkumaHatasi[],
+): KatilimAktarimLogu {
+  const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
+  return {
+    baslangic,
+    bitis,
+    sonuc:
+      reddedilen === 0 ? "success" : gecerliSatir > 0 ? "partial" : "failed",
+    islenen: gecerliSatir,
+    reddedilen,
+    hatalar: [...hatalar],
   };
 }
 
@@ -228,17 +238,17 @@ export interface TalepOkumaBagimliliklari {
   izinVar(): Promise<boolean>;
   /** Talep görünümünün ham satırları; görünüm henüz yoksa null. */
   talepleriOku(): Promise<readonly unknown[] | null>;
-  /** Durum geçmişi görünümünün ham satırları; görünüm henüz yoksa null. */
-  durumlariOku(): Promise<readonly unknown[] | null>;
   /** ortak.iterations satırları (programKapsami'nin girdisi). */
   iterasyonlar(): Promise<readonly IterasyonSatiri[]>;
+  /** Okumayı izleme.import_log'a yazar (source gunluk, mode screen). */
+  logYaz(log: KatilimAktarimLogu): Promise<void>;
   /** Saat; testte sabitlenir. */
   simdi?: () => Date;
 }
 
 export type TalepOkumaSonucu =
   | { durum: "yetkisiz" }
-  /** Görünümler dev'de yoksa ekran "veri yok" der, kırılmaz. */
+  /** Görünüm dev'de yoksa ekran "veri yok" der, kırılmaz. */
   | { durum: "gorunum_yok" }
   /** Okuma başarısız; ekran hata mesajı gösterir, son okunan veri kalır. */
   | { durum: "hata"; mesaj: string }
@@ -257,11 +267,12 @@ export const TALEP_OKUMA_HATASI_MESAJI =
 
 /**
  * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin; yoksa hiçbir şey okunmaz.
- *   2. Talep ve durum görünümleri okunur; biri yoksa "gorunum_yok".
+ *   1. İzin; yoksa hiçbir şey okunmaz, log yazılmaz.
+ *   2. Talep görünümü okunur; yoksa "gorunum_yok".
  *   3. Program kapsamı ortak.iterations'tan bulunur.
- *   4. Satırlar doğrulanır, talepler programa göre süzülür, durum geçmişi
- *      bağlanır.
+ *   4. Satırlar doğrulanır; geri alınan ve program dışı talepler ayrılır;
+ *      tür grubu ve dönem bulunur.
+ *   5. Okuma import_log'a bir satır yazar.
  * Bir adım hata verirse "hata" döner; önceki veriyi tutmak çağıranın işi.
  */
 export async function gunlukTalepleriniOku(
@@ -275,19 +286,19 @@ export async function gunlukTalepleriniOku(
     return { durum: "hata", mesaj: TALEP_OKUMA_HATASI_MESAJI };
   }
 
+  const baslangic = simdi();
   try {
-    const [talepHam, durumHam] = await Promise.all([
-      b.talepleriOku(),
-      b.durumlariOku(),
-    ]);
-    if (talepHam === null || durumHam === null) {
-      return { durum: "gorunum_yok" };
-    }
+    const talepHam = await b.talepleriOku();
+    if (talepHam === null) return { durum: "gorunum_yok" };
 
-    const bugun = istanbulGunu(simdi());
+    const bugun = istanbulGunu(baslangic);
     const iterasyonlar = await b.iterasyonlar();
     const kapsam = programKapsami(iterasyonlar.map(iterasyondanProgram), bugun);
-    const { talepler, hatalar } = talepleriDerle(talepHam, durumHam, kapsam);
+    const { talepler, hatalar, gecerliSatir } = talepleriDerle(
+      talepHam,
+      kapsam,
+    );
+    await b.logYaz(talepOkumaLogu(baslangic, simdi(), gecerliSatir, hatalar));
 
     return {
       durum: "tamam",
