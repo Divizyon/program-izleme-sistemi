@@ -15,7 +15,9 @@ import {
 // Sayfa adresi bir kez ortakFiltreyiOku() ile çözer ve aynı sonucu bütün
 // bileşenlere verir; filtre değişince adres değişir, sayfa yeniden render
 // edilir ve bütün bileşenler aynı anda güncellenir. Bileşenler kendi filtre
-// durumunu tutmaz.
+// durumunu tutmaz. İstisna sıralamadır (T-0.16): tarayıcıda yapılır, adres
+// replaceState ile güncellenir; istemci bileşenleri onu sorgudakiSiralama ile
+// okur (components/useGuncelFiltre.ts).
 //
 // Varsayılanlar (ilk açılış, adreste filtre yok):
 //   Ekip = Tümü · Tarih = Tüm Program · Devam filtresi = Kapalı · Sıralama = yok
@@ -125,15 +127,41 @@ export function ortakFiltreyiOku<A extends string>(
 
   const devamFiltresi = tek(parametreler[P.devam]) === DEVAM_ACIK;
 
-  const alan = tek(parametreler[P.sirala]);
-  const yonDegeri = tek(parametreler[P.yon]);
-  const siralama: Siralama<A> | null =
-    alan !== undefined &&
-    (secenekler.siralamaAlanlari ?? []).includes(alan as A)
-      ? { alan: alan as A, yon: yonDegeri === "azalan" ? "azalan" : "artan" }
-      : null;
+  const siralama = siralamayiCoz(
+    tek(parametreler[P.sirala]),
+    tek(parametreler[P.yon]),
+    secenekler.siralamaAlanlari ?? [],
+  );
 
   return { ekipler, tarih, devamFiltresi, siralama };
+}
+
+function siralamayiCoz<A extends string>(
+  alan: string | undefined,
+  yon: string | undefined,
+  alanlar: readonly A[],
+): Siralama<A> | null {
+  return alan !== undefined && alanlar.includes(alan as A)
+    ? { alan: alan as A, yon: yon === "azalan" ? "azalan" : "artan" }
+    : null;
+}
+
+/**
+ * Tarayıcıdaki adres sorgusundan yalnızca sıralamayı çözer; kural
+ * ortakFiltreyiOku ile aynıdır. Sıralama tarayıcıda değiştiğinde (T-0.16)
+ * adres window.history.replaceState ile güncellenir, sunucu yeniden render
+ * etmez; istemci bileşenleri güncel sıralamayı buradan okur.
+ */
+export function sorgudakiSiralama<A extends string>(
+  sorgu: Pick<URLSearchParams, "get">,
+  alanlar: readonly A[],
+): Siralama<A> | null {
+  const P = FILTRE_PARAMETRELERI;
+  return siralamayiCoz(
+    sorgu.get(P.sirala) ?? undefined,
+    sorgu.get(P.yon) ?? undefined,
+    alanlar,
+  );
 }
 
 /**
