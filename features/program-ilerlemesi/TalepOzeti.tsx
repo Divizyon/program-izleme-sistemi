@@ -1,13 +1,10 @@
 import type { Sprint } from "@/lib/program-secimi";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
+import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 import { SAYI_YOK } from "@/lib/yenileme";
 
 import type { EkipSatiri } from "./liste";
-import {
-  ekipTalepOzeti,
-  sureMetni,
-  TALEP_OZETI_METINLERI as M,
-} from "./talep-ozeti";
+import { ekipTalepOzeti, TALEP_OZETI_METINLERI as M } from "./talep-ozeti";
 import { talepleriOku } from "./talep-veri";
 
 /**
@@ -97,7 +94,7 @@ export async function TalepOzeti({
                 <td className="px-3 py-2 text-right tabular-nums">
                   {e.ortalamaYanitMs === null
                     ? SAYI_YOK
-                    : sureMetni(e.ortalamaYanitMs)}
+                    : yanitSuresiMetni(e.ortalamaYanitMs)}
                 </td>
               </tr>
             ))}
