@@ -68,20 +68,24 @@ export function ilkKurulumAcikTurler(): Set<UyariTuru> {
 }
 
 /**
- * Epic 7'nin kendi eşikleri (Sıla Ergezen, 14 Aralık). Bunlar ve türlerin
- * aç/kapat durumu Epic 7'nin ayar tablosunda tutulur. Devam eşiği
- * (izleme.critical_thresholds) ve yetkinlik başına "İlerleme yok" eşiği
- * (competency_thresholds) yerinde kalır; Uyarılar sayfası onları kendi
- * tablolarından okur ve oraya yazar.
+ * Epic 7'nin kendi eşikleri ve ilk kurulum değerleri (AC-07.2; Sıla Ergezen,
+ * 14 Aralık). Bunlar ve türlerin aç/kapat durumu Epic 7'nin ayar tablosunda
+ * tutulur; Direktörlük Uyarılar sayfasından değiştirir, "Varsayılana dön" bu
+ * değerlere döndürür (E7-T06). Devam eşiği (izleme.critical_thresholds) ve
+ * yetkinlik başına "İlerleme yok" eşiği (competency_thresholds) yerinde kalır;
+ * Uyarılar sayfası onları kendi tablolarından okur ve oraya yazar.
  */
 export const EPIC7_ESIKLERI = {
-  /** Ürün hedefinin gerisinde: hedefin yüzdesi. Varsayılan PO'dan. */
-  urun_hedefi_yuzde: { ad: "Ürün hedefi (%)", varsayilan: null },
-  /** Birden fazla dönem ilerleme yok: ardışık dönem sayısı. Varsayılan PO'dan. */
-  donem_sayisi: { ad: "Dönem sayısı", varsayilan: null },
+  /**
+   * Ürün hedefinin gerisinde: programın yarısı geçtiği halde gerçekleşen ürün
+   * sayısı hedefin bu yüzdesinin altındaysa uyarı açılır.
+   */
+  urun_hedefi_yuzde: { ad: "Ürün hedefi (%)", varsayilan: 50 },
+  /** Birden fazla dönem ilerleme yok: ardışık dönem sayısı. */
+  donem_sayisi: { ad: "Dönem sayısı", varsayilan: 2 },
   /** Talep yanıt bekliyor: ilk yanıtı olmayan talebin gün sınırı (E7-T02). */
   talep_suresi_gun: { ad: "Talep süresi (gün)", varsayilan: 10 },
-} as const satisfies Record<string, { ad: string; varsayilan: number | null }>;
+} as const satisfies Record<string, { ad: string; varsayilan: number }>;
 
 export type Epic7Esigi = keyof typeof EPIC7_ESIKLERI;
 

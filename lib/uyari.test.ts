@@ -228,7 +228,9 @@ describe("uyarı türleri ve Epic 7 eşikleri (AC-06.1)", () => {
     ]);
   });
 
-  it("talep süresinin varsayılanı 10 gün", () => {
+  it("Epic 7 eşiklerinin ilk kurulum değerleri (AC-07.2)", () => {
+    expect(EPIC7_ESIKLERI.urun_hedefi_yuzde.varsayilan).toBe(50);
+    expect(EPIC7_ESIKLERI.donem_sayisi.varsayilan).toBe(2);
     expect(EPIC7_ESIKLERI.talep_suresi_gun.varsayilan).toBe(10);
   });
 });

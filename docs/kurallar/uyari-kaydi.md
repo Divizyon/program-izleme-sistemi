@@ -36,10 +36,9 @@ Kapalı gelen: Üretim verisi eksik, Birden fazla dönem ilerleme yok, Ekip dikk
 ## Eşikler (Sıla Ergezen 14 Aralık)
 
 - Devam eşiği (`izleme.critical_thresholds`) ve yetkinlik başına "İlerleme yok" eşiği (`competency_thresholds`) yerinde kalır; Uyarılar sayfası onları kendi tablolarından okur ve oraya yazar.
-- Epic 7'nin kendi eşikleri ve türlerin aç/kapat durumu Epic 7'nin ayar tablosunda: ürün hedefi (%), dönem sayısı, talep süresi (varsayılan 10 gün).
+- Epic 7'nin kendi eşikleri ve türlerin aç/kapat durumu Epic 7'nin ayar tablosunda. İlk kurulum değerleri (AC-07.2): ürün hedefi %50 (programın yarısı geçtiği halde gerçekleşen ürün hedefin %50'sinin altındaysa), dönem sayısı 2, talep süresi 10 gün. Direktörlük Uyarılar sayfasından değiştirir; "Varsayılana dön" bu değerlere döndürür (E7-T06).
 
 ## Açık
 
 - **Veritabanı:** uyarı kaydı ve ayar tablosu `divizyon-veri`'de migration gerektiriyor; şema PR'ının kimde olacağı TL'ye soruldu.
-- **Varsayılanlar:** ürün hedefi (%) ve dönem sayısının varsayılan değerleri PO'dan bekleniyor.
 - **Kapalı türün açık uyarıları:** tür kapatıldığında açık uyarılarına dokunulmuyor; kapanmaları istenirse tek satırlık değişiklik.
