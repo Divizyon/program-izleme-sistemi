@@ -39,6 +39,7 @@ export function TamamlananIslerTablosu({
             <td className="px-3 py-2">
               {detayAdresi ? (
                 <Link
+                  prefetch={false}
                   href={detayAdresi(is.id)}
                   className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                 >

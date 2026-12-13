@@ -55,6 +55,7 @@ function KatilimHucresi({
   }
   return (
     <Link
+      prefetch={false}
       href={katilimBaglantisi(ekip, sprint)}
       className={BAGLANTI}
       aria-label={`${ekip.ad} katılım ${hucre.oranMetni}: katılımcı listesini aç`}
@@ -79,6 +80,7 @@ function UretimHucresi({
   const { tamamlanan, toplam } = hucre.isSayisi;
   return (
     <Link
+      prefetch={false}
       href={uretimBaglantisi(ekip, sprint)}
       className={`${BAGLANTI} flex flex-col`}
       aria-label={`${ekip.ad} üretim: planlanan ${toplam}, tamamlanan ${tamamlanan}, durum ${hucre.durumMetni}. Ekip listesini aç`}

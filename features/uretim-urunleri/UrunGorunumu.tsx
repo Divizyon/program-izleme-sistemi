@@ -261,6 +261,7 @@ function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
                     <span className="font-medium text-foreground">{u.ad}</span>
                   )}
                   <Link
+                    prefetch={false}
                     href={urunDetayiAdresi(u.id)}
                     className="text-body-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
                   >
