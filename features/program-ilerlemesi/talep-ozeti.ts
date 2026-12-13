@@ -1,4 +1,5 @@
 import { istanbulGunu, type Gun } from "@/lib/devam";
+import { yanitDurumu, yanitSuresiMs } from "@/lib/yanit-suresi";
 
 import type { EkipSatiri } from "./liste";
 
@@ -13,7 +14,8 @@ import type { EkipSatiri } from "./liste";
 //     kullanılmaz (Üstlendi ama yanıtsız talep bekliyor sayılır; çözülmüş ya
 //     da kapatılmış olması gerekmez).
 //   - Ortalama ilk yanıt süresi = açılış → ilk yanıt; bekleyen talep girmez.
-//     Medyan kaldırıldı, 127 ile aynı yöntem.
+//     Medyan kaldırıldı. Süre ve yanıt durumu T-18.7'nin ortak hesabından
+//     (lib/yanit-suresi.ts), 127 ile aynı.
 //   - Yeniden açılan talepte ilk yanıt esas alınır; süre değişmez.
 //   - Mentorların açtığı talepte ekip boş gelir; ekip tablosuna girmez.
 //   - Sprint: açılma gününün (Türkiye saati) düştüğü sprint.
@@ -42,15 +44,6 @@ export interface EkipTalepOzeti {
   bekleyen: number;
   /** Ortalama ilk yanıt süresi (ms); yanıtlanan yoksa null. */
   ortalamaYanitMs: number | null;
-}
-
-/** Açılış → ilk yanıt (ms); yanıt yoksa ya da zaman okunamazsa null. */
-export function ilkYanitSuresi(
-  t: Pick<Talep, "acilma" | "ilkYanit">,
-): number | null {
-  if (t.ilkYanit === null) return null;
-  const sure = Date.parse(t.ilkYanit) - Date.parse(t.acilma);
-  return Number.isNaN(sure) || sure < 0 ? null : sure;
 }
 
 /** Açılma günü (Türkiye saati) [baslangic, bitis] aralığında mı. */
@@ -82,9 +75,12 @@ export function ekipTalepOzeti(
   return ekipler.map((e) => {
     const g = gruplar.get(e.id) ?? [];
     const sureler = g
-      .map(ilkYanitSuresi)
+      // Ortak hesap (T-18.7, lib/yanit-suresi.ts); 127 ile aynı.
+      .map((t) => yanitSuresiMs(t.acilma, t.ilkYanit))
       .filter((s): s is number => s !== null);
-    const yanitlanan = g.filter((t) => t.ilkYanit !== null).length;
+    const yanitlanan = g.filter(
+      (t) => yanitDurumu(t.ilkYanit) === "yanitlandi",
+    ).length;
     return {
       ekipId: e.id,
       ekipAdi: e.ad,
@@ -97,25 +93,6 @@ export function ekipTalepOzeti(
           : sureler.reduce((a, b) => a + b, 0) / sureler.length,
     };
   });
-}
-
-const DAKIKA = 60_000;
-const SAAT = 60 * DAKIKA;
-const GUN = 24 * SAAT;
-
-/** Süre metni: "2 g 3 sa", "3 sa 20 dk", "45 dk", "1 dk'dan az". */
-export function sureMetni(ms: number): string {
-  if (ms < DAKIKA) return "1 dk'dan az";
-  const dk = Math.round(ms / DAKIKA);
-  if (dk < 60) return `${dk} dk`;
-  if (ms < GUN) {
-    const sa = Math.floor(dk / 60);
-    const kalan = dk % 60;
-    return kalan === 0 ? `${sa} sa` : `${sa} sa ${kalan} dk`;
-  }
-  const g = Math.floor(ms / GUN);
-  const sa = Math.round((ms - g * GUN) / SAAT);
-  return sa === 0 ? `${g} g` : `${g} g ${sa} sa`;
 }
 
 export const TALEP_OZETI_METINLERI = {
