@@ -40,6 +40,11 @@ export type UretimUrunleriVerisi =
        * gitmez). Erişim kaydı bunlar için yazılır.
        */
       gosterilenUyeler: string[];
+      /**
+       * Erişim kaydı yazıldı mı (Performans 7). Kayıt adlarla aynı anda
+       * yazılır; false ise ekran ürünleri göstermez (503).
+       */
+      erisimKaydiYazildi: boolean;
     };
 
 async function sprintleriOku(): Promise<SprintBilgisi[] | null> {
@@ -85,7 +90,15 @@ async function adlariOku(
   return adlar;
 }
 
-export async function uretimUrunleriniOku(): Promise<UretimUrunleriVerisi> {
+/**
+ * Ürünler. Erişim kaydı (Kural 5) üye kimlikleri belli olunca, sprint ve ad
+ * okumalarıyla aynı anda yazılır (Performans 7); sonuç `erisimKaydiYazildi`.
+ * Kimlikler Marketplace okumasından önce belli olmadığı için kayıt o okumayı
+ * bekler.
+ */
+export async function uretimUrunleriniOku(
+  erisimKaydiYaz: (kimlikler: readonly string[]) => Promise<boolean>,
+): Promise<UretimUrunleriVerisi> {
   let sonuc: MarketplaceOkumaSonucu;
   try {
     sonuc = await marketplaceUrunleriniGetir();
@@ -98,9 +111,10 @@ export async function uretimUrunleriniOku(): Promise<UretimUrunleriVerisi> {
   if (sonuc.durum === "hata") return { durum: "hata" };
 
   const kimlikler = [...new Set(sonuc.urunler.flatMap((u) => u.uyeKimlikleri))];
-  const [sprintler, adlar] = await Promise.all([
+  const [sprintler, adlar, erisimKaydiYazildi] = await Promise.all([
     sprintleriOku(),
     adlariOku(kimlikler),
+    erisimKaydiYaz(kimlikler),
   ]);
   if (sprintler === null || adlar === null) return { durum: "hata" };
 
@@ -110,6 +124,7 @@ export async function uretimUrunleriniOku(): Promise<UretimUrunleriVerisi> {
     urunler: sonuc.urunler.map((u) => urunSatiri(u, harita, adlar)),
     sprintler,
     gosterilenUyeler: kimlikler,
+    erisimKaydiYazildi,
   };
 }
 

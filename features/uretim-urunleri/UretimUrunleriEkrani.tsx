@@ -42,22 +42,22 @@ export async function UretimUrunleriEkrani() {
     return <Yetkisiz kod={erisim === 200 ? 401 : erisim} />;
   }
 
-  const veri = await uretimUrunleriniOku();
+  // Kural 5: ekip üyelerinin adları gösterilmeden önce erişim kaydı yazılır;
+  // kayıt adlarla aynı anda yürür (Performans 7), yazılamazsa ürünler
+  // gösterilmez.
+  const veri = await uretimUrunleriniOku((katilimcilar) =>
+    erisimKaydiYaz({
+      kullaniciId: oturum.kullaniciId,
+      katilimcilar,
+      depo: erisimKaydiDeposu,
+      zaman: new Date(),
+    }),
+  );
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("marketplace");
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
 
-  // Kural 5: ekip üyelerinin adları gösterilmeden önce erişim kaydı yazılır;
-  // yazılamazsa ürünler gösterilmez.
-  if (
-    veri.durum === "tamam" &&
-    !(await erisimKaydiYaz({
-      kullaniciId: oturum.kullaniciId,
-      katilimcilar: veri.gosterilenUyeler,
-      depo: erisimKaydiDeposu,
-      zaman: new Date(),
-    }))
-  ) {
+  if (veri.durum === "tamam" && !veri.erisimKaydiYazildi) {
     return <Yetkisiz kod={503} />;
   }
 

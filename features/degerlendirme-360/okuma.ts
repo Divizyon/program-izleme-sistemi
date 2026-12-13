@@ -769,26 +769,31 @@ export async function degerlendirmeyiOku(
       )
     : [];
 
-  let eslesmeyenYazildi = true;
-  if (eslesmeyen.size > 0) {
-    try {
-      await girdi.eslesmeyenleriYaz([...eslesmeyen.values()]);
-    } catch {
-      eslesmeyenYazildi = false;
+  // Eşleşmeyen kayıt yazımları beklenmeden başlar; erişim kaydıyla aynı
+  // anda yürür ve log sonucundan önce beklenir (Performans 7).
+  const eslesmeyenSozu = (async () => {
+    let yazildi = true;
+    if (eslesmeyen.size > 0) {
+      try {
+        await girdi.eslesmeyenleriYaz([...eslesmeyen.values()]);
+      } catch {
+        yazildi = false;
+      }
     }
-  }
-  // Açık eşleşmeyen kayıtlar her okumada bir kez okunur; kişisi artık
-  // bulunanlar matched olur ve listeden çıkar. Hata ekranı durdurmaz.
-  if (bulunan.size > 0) {
-    try {
-      const kapanacak = (await girdi.acikEslesmeyenler()).filter((k) =>
-        bulunan.has(anahtar(k)),
-      );
-      if (kapanacak.length > 0) await girdi.eslesenleriIsaretle(kapanacak);
-    } catch {
-      eslesmeyenYazildi = false;
+    // Açık eşleşmeyen kayıtlar her okumada bir kez okunur; kişisi artık
+    // bulunanlar matched olur ve listeden çıkar. Hata ekranı durdurmaz.
+    if (bulunan.size > 0) {
+      try {
+        const kapanacak = (await girdi.acikEslesmeyenler()).filter((k) =>
+          bulunan.has(anahtar(k)),
+        );
+        if (kapanacak.length > 0) await girdi.eslesenleriIsaretle(kapanacak);
+      } catch {
+        yazildi = false;
+      }
     }
-  }
+    return yazildi;
+  })();
 
   // Ortak listede adı ve soyadı boş kişi (dev'de var): hücre boş kalmasın.
   const adi = (id: string) => {
@@ -975,8 +980,6 @@ export async function degerlendirmeyiOku(
     : null;
 
   const reddedilenSayisi = reddedilen.size;
-  const logSonucu =
-    reddedilenSayisi === 0 && eslesmeyenYazildi ? "success" : "partial";
 
   const gosterilenKisiler = new Set<string>();
   if (kisiDuzeyi) {
@@ -999,27 +1002,35 @@ export async function degerlendirmeyiOku(
       gosterilenKisiler.add(veri.ratee_id);
     }
   }
-  if (gosterilenKisiler.size > 0) {
-    const zaman = simdi();
-    const kayitlar: ErisimKaydi[] = [...gosterilenKisiler].map(
-      (katilimciId) => ({
-        kullaniciId: oturum.kullaniciId,
-        katilimciId,
-        ekran: "degerlendirme_360",
-        zaman,
-      }),
-    );
-    try {
-      await girdi.erisimDeposu.ekleHepsi(kayitlar);
-    } catch {
-      await logYaz({
-        sonuc: logSonucu,
-        islenen,
-        reddedilen: reddedilenSayisi,
-        hatalar: logHatalari(dogrulanmis.hatalar),
-      });
-      return { durum: 503 };
-    }
+  // Kişi listesi ancak okuma ve eşleşme bitince belli olur; erişim kaydı bu
+  // yüzden okumalardan önce yazılamaz. Eşleşmeyen kayıt yazımlarıyla aynı
+  // anda yürür; yazılamazsa veri gösterilmez (503, Performans 7).
+  const zaman = simdi();
+  const kayitlar: ErisimKaydi[] = [...gosterilenKisiler].map((katilimciId) => ({
+    kullaniciId: oturum.kullaniciId,
+    katilimciId,
+    ekran: "degerlendirme_360",
+    zaman,
+  }));
+  const [eslesmeyenYazildi, kayitYazildi] = await Promise.all([
+    eslesmeyenSozu,
+    kayitlar.length === 0
+      ? Promise.resolve(true)
+      : girdi.erisimDeposu.ekleHepsi(kayitlar).then(
+          () => true,
+          () => false,
+        ),
+  ]);
+  const logSonucu =
+    reddedilenSayisi === 0 && eslesmeyenYazildi ? "success" : "partial";
+  if (!kayitYazildi) {
+    await logYaz({
+      sonuc: logSonucu,
+      islenen,
+      reddedilen: reddedilenSayisi,
+      hatalar: logHatalari(dogrulanmis.hatalar),
+    });
+    return { durum: 503 };
   }
 
   await logYaz({
