@@ -11,7 +11,7 @@ import type { DurumluEkipOzetiSatiri } from "./ozet";
 
 export const BOS_MESAJI = "Henüz ekip yok.";
 
-// Başlık hücresi: büyük, koyu, Montserrat. Satır başlığı muted zeminli bir
+// Başlık hücresi: büyük, koyu, Montserrat. Satır başlığı krem zeminli bir
 // bant; ilk ve son hücre yuvarlak köşeli. globals.css'teki thead taban
 // stilinin (12px, gri, alt çizgi) yerine geçer.
 const BASLIK =
@@ -44,7 +44,7 @@ export function OzetTablosu({
     <div className="-mx-1 overflow-x-auto px-1">
       <table className="w-full border-separate border-spacing-0 text-left text-body-md">
         <thead>
-          <tr className="bg-muted">
+          <tr className="bg-krem">
             <th scope="col" className={BASLIK}>
               Ekip
             </th>

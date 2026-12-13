@@ -21,6 +21,9 @@
   --color-panel: #f4f0e9;
   --color-card: #ffffff;
   --color-muted: #eeeae0;
+  /* deneme/ui-ux: tablo başlık şeridi (Milky Cream). Tasarım kesinleşince
+     DESIGN.md ve DESIGN_RULES.md'ye işlenecek. */
+  --color-krem: #f5ebd7;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -47,7 +50,8 @@
 
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
-  --color-sidebar: var(--color-panel);
+  /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
+  --color-sidebar: var(--color-krem);
   --color-foreground: var(--color-text);
   --color-muted-foreground: var(--color-text-2);
   /* Sayfa bandı, kart zemini gibi geniş alanlarda kullanılmaz (§4). */
@@ -168,6 +172,10 @@
   --color-panel: #1a1917;
   --color-card: #201f1c;
   --color-muted: #2a2925;
+  /* Gece karşılığı henüz seçilmedi; şimdilik muted ile aynı. */
+  --color-krem: #2a2925;
+  /* Gece kenar menüsü eskisi gibi panel renginde. */
+  --color-sidebar: var(--color-panel);
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;
@@ -246,12 +254,69 @@
 }
 
 @layer base {
+  /* deneme/ui-ux: gündüz zemini beyaz; üstünde yavaş kayan, çok hafif
+     turuncu ve krem lekeler (body::before). Gecede zemin eskisi gibi. */
   body {
-    background-color: var(--color-background);
+    --zemin-ton: 14%;
+    background-color: var(--color-card);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body-md);
     line-height: var(--text-body-md--line-height);
+  }
+  [data-mode="gece"] body {
+    --zemin-ton: 6%;
+    background-color: var(--color-background);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        circle at 22% 18%,
+        color-mix(in srgb, var(--color-brand) var(--zemin-ton), transparent) 0%,
+        transparent 32%
+      ),
+      radial-gradient(
+        circle at 78% 30%,
+        color-mix(in srgb, var(--color-krem) 70%, transparent) 0%,
+        transparent 36%
+      ),
+      radial-gradient(
+        circle at 60% 82%,
+        color-mix(in srgb, var(--color-brand) var(--zemin-ton), transparent) 0%,
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 15% 75%,
+        color-mix(in srgb, var(--color-krem) 60%, transparent) 0%,
+        transparent 34%
+      );
+    animation: zemin-kayma 40s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  /* Sayfa zeminindeki renk lekelerinin yavaş kayması (deneme/ui-ux). */
+  @keyframes zemin-kayma {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+      transform: translate3d(-4%, 3%, 0) rotate(8deg) scale(1.05);
+    }
+    100% {
+      transform: translate3d(3%, -2%, 0) rotate(-6deg) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+    }
   }
 
   /* Başlıklar Montserrat (§6) */

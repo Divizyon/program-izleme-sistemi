@@ -2,33 +2,43 @@ import { useId } from "react";
 
 import { Ikon } from "./Ikon";
 
+// Bölüm başlığı (h2): solda marka renkli kısa bir çubukla öne çıkar.
+const BASLIK_SINIFI = {
+  1: "font-heading text-heading-lg",
+  2: "font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-primary",
+} as const;
+
 /**
- * Sayfa başlığı (h1) ve açıklama ipucu. Açıklama sayfada yer kaplamaz; fare
- * başlığın üzerine gelince ya da klavyeyle başlığa gelinince (Tab) küçük bir
- * kutuda görünür. Ekran okuyucu açıklamayı başlığın tanımı olarak okur.
- * Yalnızca CSS ile açılır; JavaScript gerektirmez.
+ * Sayfa (h1) ya da bölüm (h2) başlığı ve açıklama ipucu. Açıklama sayfada yer
+ * kaplamaz; fare başlığın üzerine gelince ya da klavyeyle başlığa gelinince
+ * (Tab) küçük bir kutuda görünür. Ekran okuyucu açıklamayı başlığın tanımı
+ * olarak okur. Yalnızca CSS ile açılır; JavaScript gerektirmez.
  */
 export function BaslikIpucu({
   baslik,
   aciklama,
+  duzey = 1,
 }: {
   baslik: string;
   /** Her öğe ayrı bir paragraf. */
   aciklama: readonly string[];
+  /** 1: sayfa başlığı (varsayılan), 2: bölüm başlığı. */
+  duzey?: 1 | 2;
 }) {
   const kimlik = useId();
+  const Baslik = duzey === 1 ? "h1" : "h2";
   return (
     <div className="group/ipucu relative">
-      <h1
+      <Baslik
         tabIndex={0}
         aria-describedby={kimlik}
-        className="inline-flex cursor-help items-center gap-2 rounded-lg font-heading text-heading-lg text-foreground"
+        className={`inline-flex cursor-help items-center gap-2 rounded-lg text-foreground ${BASLIK_SINIFI[duzey]}`}
       >
         {baslik}
         <span className="text-muted-foreground transition-colors duration-200 group-hover/ipucu:text-foreground group-focus-within/ipucu:text-foreground">
-          <Ikon ad="bilgi" className="size-5" />
+          <Ikon ad="bilgi" className={duzey === 1 ? "size-5" : "size-4"} />
         </span>
-      </h1>
+      </Baslik>
       <div
         id={kimlik}
         role="tooltip"

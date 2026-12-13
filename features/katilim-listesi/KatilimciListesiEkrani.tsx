@@ -66,7 +66,7 @@ const UYARI_GORUNUMU: Record<
   },
 };
 
-// Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (muted bant, büyük ve
+// Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (krem bant, büyük ve
 // koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
 // yerine geçer.
 const BASLIK =
@@ -251,7 +251,7 @@ export async function KatilimciListesiEkrani({
             <div className="-mx-1 overflow-x-auto px-1">
               <table className="w-full border-separate border-spacing-0 text-left text-body-md">
                 <thead>
-                  <tr className="bg-muted">
+                  <tr className="bg-krem">
                     <th scope="col" className={`${BASLIK}`}>
                       Ad Soyad
                     </th>
