@@ -68,6 +68,15 @@ export interface YetkinlikIsareti {
 }
 
 /** Değerlendirici türüne göre değişim (kırılım için, E5-T06 üretir). */
+/**
+ * İşaret ve kırılım verisi (E5-T06): E5-T07'nin listeleri ve E6-T05'in dikkat
+ * işaretleri bunu okur. Veri gelene kadar okuma null döner.
+ */
+export interface IlerlemeVerisi {
+  isaretler: readonly YetkinlikIsareti[];
+  kirilim: readonly DegerlendiriciDegisimi[];
+}
+
 export interface DegerlendiriciDegisimi {
   donem: string;
   yetkinlikId: string;

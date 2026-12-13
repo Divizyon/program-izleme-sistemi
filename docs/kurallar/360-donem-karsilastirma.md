@@ -2,7 +2,7 @@
 
 - **Task:** [CU-z8r3feb6nk · 136 · E5-T04 · İki dönem seçimini ve program, ekip, katılımcı düzeyinde değişim görünümünü yap](https://app.clickup.com/t/z8r3feb6nk)
 - **AC:** US-5.2.1, US-5.2.2, US-5.2.3, US-5.2.4 (tümü)
-- **Kod:** [`features/degerlendirme-360/donem-karsilastirma.ts`](../../features/degerlendirme-360/donem-karsilastirma.ts) (kurallar, saf) · testler: `donem-karsilastirma.test.ts`
+- **Kod:** [`lib/donem-karsilastirma.ts`](../../lib/donem-karsilastirma.ts) (kurallar, saf) · testler: `donem-karsilastirma.test.ts`
 - **Durum:** Hesap katmanı. Ekrana bağlama E5-T01 (#176, "dönem" sorusu), E5-T02 ve E5-T03'ten sonra yapılacak.
 
 ## Girdi

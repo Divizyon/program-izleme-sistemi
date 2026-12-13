@@ -4,7 +4,9 @@
 - **AC:** US-5.4.8 (tümü); US-5.4.1–5.4.4 (işaretleme kuralları)
 - **Kod:**
   - Ortak tipler, işaret kuralı ve eşik okuma: [`lib/ilerleme-isareti.ts`](../../lib/ilerleme-isareti.ts). E5-T07 de bu tipleri kullanır.
-  - Hesap: [`features/degerlendirme-360/ilerleme-isaretleme.ts`](../../features/degerlendirme-360/ilerleme-isaretleme.ts) (`ilerlemeIsaretle`, saf). Testler dosyaların yanında.
+  - Hesap: [`lib/ilerleme-isaretleme.ts`](../../lib/ilerleme-isaretleme.ts) (`ilerlemeIsaretle`, saf). Testler dosyaların yanında.
+  - Okuma ucu: [`lib/ilerleme-isareti-oku.ts`](../../lib/ilerleme-isareti-oku.ts) (`ilerlemeIsaretleriniOku`; veri bağlanana kadar null).
+  - Hesap, girdisi (`lib/donem-karsilastirma.ts`, `lib/envanter-ilerlemesi.ts`) ve okuma ucu 13 Aralık'ta `features/degerlendirme-360/`'dan `lib/`'e taşındı (E6-T05, Selçuk): Program İlerlemesi'nin dikkat işaretleri de aynı işaretleri kullanır ve bir özellik başka bir özelliği içe aktarmaz. Davranış değişmedi.
 - **Durum:** Hesap katmanı ve eşik ekranı hazır. Eşik tablosu divizyon-veri#239'da; ekrana bağlama açık (aşağıda).
 
 ## Bölüşüm (Esmanur ve Niyazi, 12 Aralık)

@@ -58,7 +58,7 @@ import {
   type EnvanterVerisi,
   envanterVerisiniKur,
   type HamEnvanter,
-} from "./envanter-ilerlemesi";
+} from "@/lib/envanter-ilerlemesi";
 import {
   seviyeSonuclarinaCevir,
   sonucSatirindan,

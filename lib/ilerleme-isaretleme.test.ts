@@ -8,7 +8,6 @@ import {
   ilerlemeIsaretle,
   type IsaretlemeGirdisi,
 } from "./ilerleme-isaretleme";
-import { guncelIsaretler } from "./ilerlemeyen-yetkinlikler";
 
 const D1 = { anahtar: "d1", ad: "Sprint 1" };
 const D2 = { anahtar: "d2", ad: "Sprint 2" };
@@ -189,7 +188,7 @@ describe("ilerlemeIsaretle · iki dönem arası", () => {
     expect(isaretler).toEqual([]);
   });
 
-  it("her dönem bir öncekiyle karşılaştırılır; E5-T07 ardışık dönemi sayar", () => {
+  it("her dönem bir öncekiyle karşılaştırılır", () => {
     const veri = ilerlemeIsaretle(
       girdi({
         donemler: [D1, D2, D3],
@@ -204,8 +203,6 @@ describe("ilerlemeIsaretle · iki dönem arası", () => {
       "d2",
       "d3",
     ]);
-    const guncel = guncelIsaretler({ donemler: ["d1", "d2", "d3"], ...veri });
-    expect(guncel.every((i) => i.ardisikDonem === 2)).toBe(true);
   });
 
   it("kırılım işaretli konular için, 360 rater_type kodlarıyla", () => {

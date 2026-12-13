@@ -2,7 +2,7 @@
 
 - **Task:** [CU-z8r3feb6nm · 137 · E5-T05 · Envanter ilerlemesini katılımcı, ekip ve program düzeyinde göster](https://app.clickup.com/t/z8r3feb6nm)
 - **Story:** US-5.3.1, 5.3.2, 5.3.3 (F5.3) · **Bağımlılık:** E5-T01 (dönem seçimi), divizyon-veri#215 (`deg360.pizle_360_envanter_farki_v1`)
-- **Kod:** hesap [`features/degerlendirme-360/envanter-ilerlemesi.ts`](../../features/degerlendirme-360/envanter-ilerlemesi.ts) · okuma `depo.ts` / `okuma.ts` · ekran [`EnvanterIlerlemesi.tsx`](../../features/degerlendirme-360/EnvanterIlerlemesi.tsx)
+- **Kod:** hesap [`lib/envanter-ilerlemesi.ts`](../../lib/envanter-ilerlemesi.ts) · okuma `depo.ts` / `okuma.ts` · ekran [`EnvanterIlerlemesi.tsx`](../../features/degerlendirme-360/EnvanterIlerlemesi.tsx)
 - **Testler:** `envanter-ilerlemesi.test.ts`, `okuma.test.ts` ("envanter ilerlemesi")
 
 ## Kaynak
