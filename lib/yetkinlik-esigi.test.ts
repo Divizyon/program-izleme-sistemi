@@ -20,11 +20,12 @@ describe("esikDogrula", () => {
     [" 0,25 ", 0.25],
     ["0.5", 0.5],
     ["12,3", 12.3],
+    ["999,99", 999.99],
   ])("%s kabul edilir", (g, d) => {
     expect(esikDogrula(g)).toEqual({ basarili: true, deger: d });
   });
 
-  it.each(["-1", "", "abc", "0,255", "1e2", "1.000,5", null])(
+  it.each(["-1", "", "abc", "0,255", "1e2", "1.000,5", "1000", "1000,5", null])(
     "%s reddedilir",
     (g) => {
       expect(esikDogrula(g)).toEqual({ basarili: false, uyari: ESIK_UYARISI });
