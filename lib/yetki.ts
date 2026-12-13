@@ -215,6 +215,13 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/degerlendirme",
   },
+  // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
+  ilerleme_esikleri: {
+    story: "US-5.4.8",
+    ad: "İlerleme yok eşikleri",
+    veri: "toplu",
+    adres: "/degerlendirme/esikler",
+  },
 } as const satisfies Record<string, EkranTanimi>;
 
 export type Ekran = keyof typeof EKRANLAR;

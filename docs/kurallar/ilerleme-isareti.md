@@ -5,7 +5,7 @@
 - **Kod:**
   - Ortak tipler, işaret kuralı ve eşik okuma: [`lib/ilerleme-isareti.ts`](../../lib/ilerleme-isareti.ts). E5-T07 de bu tipleri kullanır.
   - Hesap: [`features/degerlendirme-360/ilerleme-isaretleme.ts`](../../features/degerlendirme-360/ilerleme-isaretleme.ts) (`ilerlemeIsaretle`, saf). Testler dosyaların yanında.
-- **Durum:** Hesap katmanı hazır. Eşiklerin saklanması, eşik ekranı ve ekrana bağlama açık (aşağıda).
+- **Durum:** Hesap katmanı ve eşik ekranı hazır. Eşik tablosu divizyon-veri#239'da; ekrana bağlama açık (aşağıda).
 
 ## Bölüşüm (Esmanur ve Niyazi, 12 Aralık)
 
@@ -32,7 +32,15 @@
 
 ## Açık
 
-- **Varsayılan eşik değeri:** Kartta yok. `ilerlemeIsaretle` değeri girdi olarak alıyor. PO ya da TL'den bekleniyor.
+- **Varsayılan eşik değeri:** Kartta yok; PO ya da TL'den bekleniyor. Karar gelene kadar `VARSAYILAN_ILERLEME_ESIGI = 0` (`lib/yetkinlik-esigi.ts`): yalnızca gerileme işaretlenir, "ilerleme yok" için beklenti uydurulmaz.
 - **Eşik ölçeği:** Tek eşik hem iki dönem arası puan değişimine hem envanter farkına uygulanıyor. Kaynak başına ayrı eşik gerekiyorsa söylenmeli.
-- **Eşiklerin saklanması:** Kritik eşikteki gibi `izleme` şemasında yeni bir tablo gerekiyor (yetkinlik, eşik, değiştiren, zaman). Tablo `divizyon-veri`'de PR ile açılır. Ardından eşik listesi ve düzenleme ekranı (Direktörlük) yazılır.
+- **Eşiklerin saklanması:** `izleme.competency_thresholds` (divizyon-veri#239): yetkinlik (`deg360.competencies.id`), eşik, değiştiren, zaman; yalnızca ekleme. Tablo dev'e uygulanınca `database.types.ts` yeniden üretilir.
 - **Ekrana bağlama:** E5-T04'ün puanları henüz ekrana bağlı değil. `Degerlendirme360Ekrani` panele `ilerleme`yi E5-T02 ile birlikte ayrı PR'da verecek (Selçuk, 13 Aralık).
+
+## Eşik ekranı
+
+- **Adres:** `/degerlendirme/esikler` (Direktörlük; menüde 360° → İlerleme yok eşikleri). Kişisel veri yok; rol matrisinde "toplu", erişim kaydı yazılmaz.
+- **Liste:** 360 sonuçlarında geçen bütün yetkinlikler (`pizle_360_v1`: `competency_id`, `competency_name`) ada göre, tek tabloda. Görünüm `service_role` ile okunur; önce kişinin 360 sonuç okuma izni (`degerlendirme_sonuc`) oturumla kontrol edilir.
+- **Sütunlar:** yetkinlik, güncel eşik (belirlenmemişse varsayılan değer ve "Varsayılan"), son değişiklik (`set_at`, tr-TR), yeni eşik formu.
+- **Kaydetme:** Server Action, Zod ile: 0 ya da daha büyük, en çok iki ondalık ("0,25" ve "0.25" kabul). Geçersiz değerde uyarı alanın yanında görünür, önceki eşik korunur. Değer yeni satır olarak eklenir (`set_by` = oturumdaki kişi); RLS ikinci kez kontrol eder.
+- **Eşik değişince:** İşaret saklanmadığı için bir sonraki çizimde yeni eşikle hesaplanır (`yetkinlikEsikleriniOku`, önbellek yok).
