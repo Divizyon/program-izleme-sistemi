@@ -378,9 +378,22 @@ export function ustBilgi(g: DisaAktarmaGirdisi): [string, string][] {
 /** Excel'in tr-TR ayarı ondalık ayırıcı olarak virgül kullandığı için ";". */
 export const AYIRICI = ";";
 
-/** Ayırıcı, tırnak ya da satır sonu içeren hücre tırnağa alınır. */
+/** Excel'in formül sandığı ilk karakterler (=, +, -, @, sekme, CR). */
+const FORMUL_BASI = /^[=+\-@\t\r]/;
+/** İşaretli sayı metni ("+0,04", "-0,4"): formül değil, olduğu gibi kalır. */
+const SAYI_METNI = /^[+-]?\d+(,\d+)?$/;
+
+/**
+ * Yetkinlik ve ekip adları 360'ta serbest metin: formül karakteriyle başlayan
+ * metin hücresinin başına `'` eklenir, Excel onu formül olarak çalıştırmaz.
+ * Sayılar ve işaretli sayı metinleri hariç. Ayırıcı, tırnak ya da satır sonu
+ * içeren hücre tırnağa alınır.
+ */
 export function csvHucresi(h: Hucre): string {
-  const s = h === null ? "" : typeof h === "number" ? sayiBicimi.format(h) : h;
+  let s = h === null ? "" : typeof h === "number" ? sayiBicimi.format(h) : h;
+  if (typeof h === "string" && FORMUL_BASI.test(s) && !SAYI_METNI.test(s)) {
+    s = `'${s}`;
+  }
   return /[";\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 }
 

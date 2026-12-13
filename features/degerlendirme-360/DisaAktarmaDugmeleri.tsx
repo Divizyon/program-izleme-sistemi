@@ -42,7 +42,8 @@ export function DisaAktarmaDugmeleri({ girdi }: { girdi: Girdi }) {
     a.href = adres;
     a.download = dosyaAdi(girdi.donemAdi, simdi);
     a.click();
-    URL.revokeObjectURL(adres);
+    // Safari ve Firefox indirmeyi başlatmadan adres iptal olmasın.
+    setTimeout(() => URL.revokeObjectURL(adres), 0);
   }
 
   function pdfIndir() {

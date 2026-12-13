@@ -304,6 +304,24 @@ describe("csvHucresi ve dosyaAdi", () => {
     expect(csvHucresi(1.5)).toBe("1,5");
   });
 
+  it("formül karakteriyle başlayan metnin başına ' eklenir; sayılar olduğu gibi", () => {
+    expect(csvHucresi('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
+    expect(csvHucresi("+Ekip")).toBe("'+Ekip");
+    expect(csvHucresi("-İletişim")).toBe("'-İletişim");
+    expect(csvHucresi("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(csvHucresi("\tAd")).toBe("'\tAd");
+    expect(csvHucresi("\rAd")).toBe('"\'\rAd"');
+    expect(csvHucresi("+0,04")).toBe("+0,04");
+    expect(csvHucresi("-0,4")).toBe("-0,4");
+    expect(csvHucresi(-0.4)).toBe("-0,4");
+    expect(csvHucresi("İletişim - yazılı")).toBe("İletişim - yazılı");
+  });
+
+  it("csv metninde formül adı korunur", () => {
+    const csv = csvMetni(girdi({ donemAdi: "=1+1" }));
+    expect(csv).toContain("Dönem;'=1+1");
+  });
+
   it("dosya adı ASCII, Türkiye günüyle", () => {
     expect(dosyaAdi("Sprint 3 · Iğdır Şubesi", AN)).toBe(
       "360-sonuclari-sprint-3-igdir-subesi-2026-12-13.csv",

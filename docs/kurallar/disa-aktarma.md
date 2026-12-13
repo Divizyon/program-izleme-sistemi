@@ -19,6 +19,7 @@
 
 - **Seçim:** dosya 360° ekranında o an seçili dönemi izler (AC-2). Envanter için seçili dönemin iterasyonu ve öncesi; işaretler için seçili dönem ve kaç ardışık dönemdir sürdüğü. Değerler ekrandaki hesaplardan gelir, yeniden hesaplanmaz.
 - **Biçim (AC-3):** CSV ve PDF. CSV: Ayırıcı `;` (Excel'in Türkçe ayarında ondalık ayırıcı virgül), UTF-8 BOM, CRLF. Sayılar tr-TR: ortalamalar iki ondalık ve işaretli (`+0,04`), 360'ın verdiği değerler olduğu gibi.
+  Formül koruması: `=`, `+`, `-`, `@`, sekme ya da CR ile başlayan metin hücresinin başına `'` eklenir (yetkinlik ve ekip adları 360'ta serbest metin); sayılar ve işaretli sayı metinleri (`+0,04`) hariç.
 - **PDF:** tarayıcının yazdırma penceresiyle alınır (Selçuk, 13 Aralık); "PDF indir" yazdırma penceresini açar, hedef "PDF olarak kaydet". Basılan şey sayfa değil, CSV ile aynı bölümlerden kurulan yazdırma raporudur. Rapor body'nin doğrudan çocuğudur ve `app/globals.css` yazdırırken body'deki geri kalan her şeyi gizler; Ctrl+P ile yazdırmada da ekrandaki kişi düzeyi tablolar kâğıda çıkmaz. Yazdırırken sayfa gündüz moduna alınır, bitince geri döner.
 - **Dönem sonuçları:** ekranla aynı değerler ve aynı yazım ("3,8 / 5", puan yoksa "veri yok"). Ekipte yalnız toplam: türe göre ekip sonucu 360'tan gelmiyor (E5-T02 kararı). Sonucu olmayan ekip "sonuç yok".
 - **Başlık (AC-4):** dönem adı, tarih aralığı, dışa aktarma tarihi (Türkiye saati), ölçek.
