@@ -7,7 +7,8 @@ import {
   dosyaAdi,
   type DisaAktarmaGirdisi,
 } from "./disa-aktarma";
-import type { EnvanterVerisi } from "./envanter-ilerlemesi";
+import type { DonemSonuclari, Ortalama, SonucTuru } from "./donem-sonuclari";
+import type { EnvanterVerisi } from "@/lib/envanter-ilerlemesi";
 import type { YetkinlikIsareti } from "./ilerlemeyen-yetkinlikler";
 
 const AN = new Date("2026-12-13T10:30:00Z"); // 13.12.2026 13:30 Türkiye
@@ -87,6 +88,49 @@ const ENVANTER: EnvanterVerisi = {
   ],
 };
 
+const bos: Ortalama = { deger: null, sayi: 0 };
+const turler = (
+  ek: Partial<Record<SonucTuru, Ortalama>>,
+): Record<SonucTuru, Ortalama> => ({
+  toplam: bos,
+  self: bos,
+  teammate: bos,
+  mentor: bos,
+  program_team: bos,
+  ...ek,
+});
+
+const SONUCLAR: DonemSonuclari = {
+  program: {
+    yetkinlikler: [
+      {
+        id: "y1",
+        ad: "İletişim",
+        turler: turler({
+          toplam: { deger: 3.75, sayi: 4 },
+          self: { deger: 4, sayi: 4 },
+        }),
+      },
+    ],
+    genel: turler({ toplam: { deger: 3.5, sayi: 3 } }),
+  },
+  ekipler: [
+    {
+      ekip: "Arı",
+      sonucVar: true,
+      yetkinlikler: [
+        {
+          id: "y1",
+          ad: "İletişim",
+          turler: turler({ toplam: { deger: 4, sayi: 2 } }),
+        },
+      ],
+      genel: turler({ toplam: { deger: 3.8, sayi: 2 } }),
+    },
+    { ekip: "Zeytin", sonucVar: false, yetkinlikler: [], genel: turler({}) },
+  ],
+};
+
 const isaret = (ek: Partial<YetkinlikIsareti>): YetkinlikIsareti => ({
   donem: "d2",
   yetkinlikId: "y1",
@@ -108,6 +152,7 @@ const girdi = (ek: Partial<DisaAktarmaGirdisi> = {}): DisaAktarmaGirdisi => ({
   donemAdi: "Sprint 2",
   tarihAraligi: "08.12.2026 – 21.12.2026",
   disaAktarmaAni: AN,
+  donemSonuclari: SONUCLAR,
   envanter: ENVANTER,
   sprintId: "s2",
   ilerleme: {
@@ -157,6 +202,27 @@ describe("csvMetni (E5-T08 · US-5.1.6)", () => {
     expect(csv).not.toMatch(/Düzey;.*\r\nKatılımcı/);
   });
 
+  it("program dönem sonuçları: her yetkinlik ve tür, ölçekle; puanı yoksa 'veri yok' (E5-T02)", () => {
+    expect(satirlar).toContain("İletişim;Toplam;3,8 / 5;4");
+    expect(satirlar).toContain("İletişim;Kendini;4 / 5;4");
+    expect(satirlar).toContain("İletişim;Mentor;veri yok;");
+    expect(satirlar).toContain("Genel dönem puanı;Toplam;3,5 / 5;3");
+  });
+
+  it("ekip dönem sonuçları: yalnız toplam, yanında program puanı; sonucu olmayan ekip 'sonuç yok'", () => {
+    expect(satirlar).toContain("Arı;İletişim;4 / 5;2;3,8 / 5");
+    expect(satirlar).toContain("Arı;Genel dönem puanı;3,8 / 5;2;3,5 / 5");
+    expect(satirlar).toContain("Zeytin;sonuç yok;;;");
+  });
+
+  it("bölümler ekrandaki sırayla: dönem sonuçları, envanter, işaretler", () => {
+    const b = disaAktarmaBolumleri(girdi()).map((x) => x.baslik);
+    expect(b[0]).toBe("Program dönem sonuçları");
+    expect(b[1]).toBe("Ekip dönem sonuçları");
+    expect(b[2]).toContain("Envanter ilerlemesi");
+    expect(b.at(-1)).toContain("İlerlemeyen yetkinlikler");
+  });
+
   it("envanter: seçili iterasyonun program ve ekip ortalamaları", () => {
     expect(satirlar).toContain("Envanter ilerlemesi · program · İterasyon 2");
     expect(satirlar).toContain("İletişim;+0,04;4;Artış");
@@ -190,22 +256,29 @@ describe("csvMetni (E5-T08 · US-5.1.6)", () => {
 describe("boş durumlar", () => {
   it("envanter görünümü yoksa ve işaret verisi yoksa not yazar", () => {
     const b = disaAktarmaBolumleri(
-      girdi({ envanter: { ...ENVANTER, gorunumVar: false }, ilerleme: null }),
+      girdi({
+        donemSonuclari: null,
+        envanter: { ...ENVANTER, gorunumVar: false },
+        ilerleme: null,
+      }),
     );
     expect(b.map((x) => x.notlar[0])).toEqual([
+      "Veri yok",
       "Envanter verisi yok.",
       "İlerleme işaretleri henüz alınmadı.",
     ]);
   });
 
   it("envanter okunamadıysa 'okunamadı' yazar", () => {
-    const b = disaAktarmaBolumleri(girdi({ envanter: "hata" }));
-    expect(b[0].notlar[0]).toBe("Envanter verisi okunamadı.");
+    const b = disaAktarmaBolumleri(
+      girdi({ donemSonuclari: null, envanter: "hata" }),
+    );
+    expect(b[1].notlar[0]).toBe("Envanter verisi okunamadı.");
   });
 
   it("sprintin iterasyonu bilinmiyorsa envanter yok yazar", () => {
     const b = disaAktarmaBolumleri(girdi({ sprintId: "yok" }));
-    expect(b[0].notlar[0]).toContain("iterasyonu bilinmiyor");
+    expect(b[2].notlar[0]).toContain("iterasyonu bilinmiyor");
   });
 
   it("işaret yoksa 'İşaretlenen yetkinlik yok'", () => {

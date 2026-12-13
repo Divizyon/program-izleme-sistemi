@@ -1,12 +1,21 @@
 import { formatTarihSaat } from "@/lib/tarih";
 
 import {
+  genelSatirAdi,
+  puanMetni,
+  SONUC_TURLERI,
+  SONUC_TURU_ADLARI,
+  SONUC_YOK,
+  type DonemSonuclari,
+  type Ortalama,
+} from "./donem-sonuclari";
+import {
   PROGRAM_BASI_VERI_YOK,
   seciliIterasyonlar,
   YON_METINLERI,
   type EnvanterIterasyonu,
   type EnvanterVerisi,
-} from "./envanter-ilerlemesi";
+} from "@/lib/envanter-ilerlemesi";
 import {
   guncelIsaretler,
   ISARET_ADLARI,
@@ -25,15 +34,19 @@ import {
 // sonuç (katılımcı tabloları ve katılımcı düzeyindeki işaretler), öz algı
 // etiketi, seviye, değerlendirici kimliği ve açık uçlu cevaplar.
 //
-// Bu ilk parçada dosyaya giren bölümler: envanter ilerlemesi (E5-T05) ve
-// "İlerleme yok" / "Geriledi" işaretleri (E5-T06, E5-T07). Dönem sonuçları
-// (E5-T02) ve dönemler arası değişim (E5-T04) ekrana gelince eklenecek.
+// Dosyaya giren bölümler, ekrandaki sırayla: program ve ekip dönem sonuçları
+// (E5-T02), envanter ilerlemesi (E5-T05), "İlerleme yok" / "Geriledi"
+// işaretleri (E5-T06, E5-T07). Dönemler arası değişim (E5-T04) ekrana gelince
+// eklenecek. Aynı bölümler CSV'ye ve yazdırma raporuna (PDF) girer.
 
 /** Bütün puan ve farkların ölçeği (pizle_360_agirlik_v1: 1–5, sabit). */
 export const OLCEK = { min: 1, max: 5 } as const;
 
 export const DISA_AKTARMA_METINLERI = {
   dugme: "CSV indir",
+  pdfDugmesi: "PDF indir",
+  pdfIpucu:
+    "Yazdırma penceresinde hedef olarak “PDF olarak kaydet”i seçin. PDF'e kişi düzeyindeki tablolar girmez.",
   baslik: "360° değerlendirme sonuçları · ekip ve program düzeyi",
   olcek: `Ölçek: bütün puanlar ve farklar ${OLCEK.min}–${OLCEK.max} ölçeğinde.`,
   kisiYok:
@@ -54,6 +67,8 @@ export interface DisaAktarmaGirdisi {
   /** "08.12.2026 – 21.12.2026"; bilinmiyorsa null. */
   tarihAraligi: string | null;
   disaAktarmaAni: Date;
+  /** Program ve ekip dönem sonuçları (E5-T02, sunucuda hesaplanmış); yoksa null. */
+  donemSonuclari: DonemSonuclari | null;
   /** Envanter ilerlemesi (E5-T05); bölüm ekranda yoksa null, okunamadıysa "hata". */
   envanter: EnvanterVerisi | "hata" | null;
   /** Seçili dönemin sprinti; envanter iterasyonunu bulmak için. */
@@ -94,6 +109,87 @@ const ortalamaYaz = (o: number | null) =>
   o === null ? "—" : ortalamaBicimi.format(o);
 
 const tr = new Intl.Collator("tr", { sensitivity: "base" });
+
+/* ------------------------------------------------------ Dönem sonuçları */
+
+const katilimci = (o: Ortalama) => (o.sayi > 0 ? o.sayi : null);
+
+function donemSonucBolumleri(s: DonemSonuclari | null): DisaAktarmaBolumu[] {
+  if (s === null)
+    return [
+      {
+        baslik: "Program ve ekip dönem sonuçları",
+        notlar: [DISA_AKTARMA_METINLERI.veriYok],
+        sutunlar: [],
+        satirlar: [],
+      },
+    ];
+
+  // Program: her yetkinlik ve genel dönem puanı, toplam ve her tür ayrı satır.
+  const program: DisaAktarmaBolumu = {
+    baslik: "Program dönem sonuçları",
+    notlar: [
+      "Program sonucu, geçerli katılımcıların ortalamasıdır. Genel dönem puanı yetkinlik sonuçlarından türetilmez.",
+    ],
+    sutunlar: ["Yetkinlik", "Değerlendirici türü", "Puan", "Katılımcı sayısı"],
+    satirlar: [
+      ...s.program.yetkinlikler.flatMap((y) =>
+        SONUC_TURLERI.map((t) => [
+          y.ad,
+          SONUC_TURU_ADLARI[t],
+          puanMetni(y.turler[t].deger),
+          katilimci(y.turler[t]),
+        ]),
+      ),
+      ...SONUC_TURLERI.map((t) => [
+        genelSatirAdi("toplam"),
+        SONUC_TURU_ADLARI[t],
+        puanMetni(s.program.genel[t].deger),
+        katilimci(s.program.genel[t]),
+      ]),
+    ],
+  };
+
+  // Ekip: 360'ın hazır değerleri yalnız toplamda var; türe göre ekip sonucu
+  // 360'tan gelmiyor (E5-T02 kararı), bu yüzden dosyada yalnız toplam.
+  const programToplami = new Map(
+    s.program.yetkinlikler.map((y) => [y.id, y.turler.toplam.deger]),
+  );
+  const ekip: DisaAktarmaBolumu = {
+    baslik: "Ekip dönem sonuçları",
+    notlar: [
+      "Ekip değerleri 360°'tan hazır gelir. Değerlendirici türüne göre ekip sonucu 360°'tan gelmediği için yalnız toplam yazar.",
+    ],
+    sutunlar: [
+      "Ekip",
+      "Yetkinlik",
+      "Ekip puanı",
+      "Katılımcı sayısı",
+      "Program puanı",
+    ],
+    satirlar: s.ekipler.flatMap((e) =>
+      !e.sonucVar
+        ? [[e.ekip, SONUC_YOK, null, null, null]]
+        : [
+            ...e.yetkinlikler.map((y) => [
+              e.ekip,
+              y.ad,
+              puanMetni(y.turler.toplam.deger),
+              katilimci(y.turler.toplam),
+              puanMetni(programToplami.get(y.id) ?? null),
+            ]),
+            [
+              e.ekip,
+              genelSatirAdi("toplam"),
+              puanMetni(e.genel.toplam.deger),
+              katilimci(e.genel.toplam),
+              puanMetni(s.program.genel.toplam.deger),
+            ],
+          ],
+    ),
+  };
+  return [program, ekip];
+}
 
 /* ------------------------------------------------------------ Envanter */
 
@@ -264,8 +360,18 @@ export function disaAktarmaBolumleri(
   g: DisaAktarmaGirdisi,
 ): DisaAktarmaBolumu[] {
   return [
+    ...donemSonucBolumleri(g.donemSonuclari),
     ...envanterBolumleri(g.envanter, g.sprintId),
     isaretBolumu(g.ilerleme),
+  ];
+}
+
+/** Dosyanın başındaki bilgiler (AC-4); CSV ve yazdırma raporu aynısını yazar. */
+export function ustBilgi(g: DisaAktarmaGirdisi): [string, string][] {
+  return [
+    ["Dönem", g.donemAdi],
+    ["Tarih aralığı", g.tarihAraligi ?? "Bilinmiyor"],
+    ["Dışa aktarma tarihi", formatTarihSaat(g.disaAktarmaAni)],
   ];
 }
 
@@ -290,9 +396,7 @@ export function csvMetni(g: DisaAktarmaGirdisi): string {
   const M = DISA_AKTARMA_METINLERI;
   const satirlar: string[] = [
     satir([M.baslik]),
-    satir(["Dönem", g.donemAdi]),
-    satir(["Tarih aralığı", g.tarihAraligi ?? "Bilinmiyor"]),
-    satir(["Dışa aktarma tarihi", formatTarihSaat(g.disaAktarmaAni)]),
+    ...ustBilgi(g).map(([etiket, deger]) => satir([etiket, deger])),
     satir([M.olcek]),
     satir([M.kisiYok]),
   ];

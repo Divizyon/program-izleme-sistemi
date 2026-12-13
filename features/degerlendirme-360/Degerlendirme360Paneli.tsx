@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
-import { DisaAktarmaDugmesi } from "./DisaAktarmaDugmesi";
+import { DisaAktarmaDugmeleri } from "./DisaAktarmaDugmeleri";
 import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
 import {
@@ -165,10 +165,11 @@ export function Degerlendirme360Paneli({
           </p>
           {/* E5-T08: seçili dönemin ekip ve program sonuçları; kişi düzeyi girmez. */}
           <div className="ml-auto pb-1">
-            <DisaAktarmaDugmesi
+            <DisaAktarmaDugmeleri
               girdi={{
                 donemAdi: secenek.ad,
                 tarihAraligi: tarihAraligiMetni(secenek),
+                donemSonuclari: programEkip,
                 envanter: veri.envanter,
                 sprintId:
                   seciliVeri?.donemler.find((d) => d.sprintId !== null)

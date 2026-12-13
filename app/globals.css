@@ -252,3 +252,11 @@
     white-space: nowrap;
   }
 }
+
+/* Yazdırma (E5-T08): 360° ekranında yazdırma raporu varken yalnız o basılır;
+   sayfanın geri kalanı (kişi düzeyi tablolar dahil) kâğıda çıkmaz. */
+@media print {
+  body:has(> [data-yazdirma-raporu]) > :not([data-yazdirma-raporu]) {
+    display: none;
+  }
+}
