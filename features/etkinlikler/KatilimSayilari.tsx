@@ -6,6 +6,7 @@ import {
   ESLESMEYEN_KAYITLAR_ADRESI,
   KATILIM_METINLERI as M,
   katilimGorunumu,
+  yuzdeMetni,
   type KatilimGorunumu,
 } from "@/lib/etkinlik-katilimi";
 import {
@@ -56,7 +57,7 @@ function katilanMetni(k: KatilimGorunumu["katilan"]): string {
 function oranMetni(o: NonNullable<KatilimGorunumu["oran"]>): string {
   switch (o.durum) {
     case "yuzde":
-      return `%${o.yuzde}`;
+      return yuzdeMetni(o.yuzde);
     case "kesinlesmedi":
       return M.kesinlesmedi;
     case "kayit_yok":
@@ -138,7 +139,7 @@ export function KatilimHucresi({
       ? `${M.etkinlikKatilimi}: ${g.katilan.sayi}`
       : M.gerceklesmedi,
   );
-  if (g.oran?.durum === "yuzde") parcalar.push(`%${g.oran.yuzde}`);
+  if (g.oran?.durum === "yuzde") parcalar.push(yuzdeMetni(g.oran.yuzde));
   return (
     <span className="flex flex-col gap-1 text-body-sm tabular-nums">
       <span>{parcalar.join(" · ")}</span>

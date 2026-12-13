@@ -4,6 +4,7 @@ import {
   OZET_METINLERI as M,
   type OzetEtkinligi,
 } from "@/lib/etkinlik-katilim-ozeti";
+import { yuzdeMetni } from "@/lib/etkinlik-katilimi";
 
 // Etkinlik katılım özeti (E10-T05 · US-10.2.2, US-10.2.4). Kurallar
 // lib/etkinlik-katilim-ozeti.ts'te; burada yalnızca çizilir. Değerler seçili
@@ -65,7 +66,7 @@ export function KatilimOzeti({
           />
           <Sayi
             etiket={M.genelOran}
-            deger={t.genelOran === null ? "—" : `%${t.genelOran}`}
+            deger={t.genelOran === null ? "—" : yuzdeMetni(t.genelOran)}
           />
         </dl>
       )}

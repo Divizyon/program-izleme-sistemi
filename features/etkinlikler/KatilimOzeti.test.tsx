@@ -37,7 +37,7 @@ describe("KatilimOzeti (E10-T05)", () => {
     );
     expect(html).toContain("Toplam katılan");
     expect(html).toMatch(/Toplam katılan\s+8/);
-    expect(html).toMatch(/Genel katılım oranı\s+%25/);
+    expect(html).toMatch(/Genel katılım oranı\s+%25,0/);
     expect(html.indexOf("Arı")).toBeLessThan(html.indexOf("Zeytin"));
     expect(html.indexOf("Zeytin")).toBeLessThan(
       html.indexOf("Ekip bilgisi yok"),

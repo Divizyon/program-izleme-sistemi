@@ -9,12 +9,12 @@ Bütün değerler Etkinlikler ekranındaki **seçili filtrenin** etkinliklerinde
 
 ## Toplamlar
 
-| Değer                    | Kural                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Toplam katılan           | Gerçekleşmiş etkinliklerin katılanları. Sprint etkinlikleri ve sprint dışı etkinlikler ayrıca yazılır.                          |
-| Toplam kayıt             | Sprint dışı, gerçekleşmiş, verisi kesinleşmiş ve kaydı olan etkinliklerin kayıt toplamı.                                        |
-| Genel katılım oranı      | Aynı etkinliklerde toplam katılan ÷ toplam kayıt, tam yüzde. Etkinlik oranlarının ortalaması değildir. Etkinlik yoksa yazılmaz. |
-| Gerçekleşen etkinlik yok | "Bu dönemde gerçekleşen etkinlik yok"                                                                                           |
+| Değer                    | Kural                                                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Toplam katılan           | Gerçekleşmiş etkinliklerin katılanları. Sprint etkinlikleri ve sprint dışı etkinlikler ayrıca yazılır.                              |
+| Toplam kayıt             | Sprint dışı, gerçekleşmiş, verisi kesinleşmiş ve kaydı olan etkinliklerin kayıt toplamı.                                            |
+| Genel katılım oranı      | Aynı etkinliklerde toplam katılan ÷ toplam kayıt, bir ondalıkla. Etkinlik oranlarının ortalaması değildir. Etkinlik yoksa yazılmaz. |
+| Gerçekleşen etkinlik yok | "Bu dönemde gerçekleşen etkinlik yok"                                                                                               |
 
 ## Ekip kırılımı (yalnızca sprint etkinlikleri, Teknik Atölye)
 
@@ -30,7 +30,7 @@ Bütün değerler Etkinlikler ekranındaki **seçili filtrenin** etkinliklerinde
 
 - Eşik **%20**, tek yerde tutulur (`DUSUK_KATILIM_ESIGI`); ekrandan değiştirilmez. Ekranda "Düşük katılım eşiği: %20" yazar ve değer değişince yazı da değişir.
 - Gerçekleşmiş, verisi kesinleşmiş (ertesi gün 23:59 geçmiş), kaydı olan sprint dışı etkinlikte oran %20'nin **altındaysa** "Düşük katılım" etiketi; tam %20'de yok.
-- Karşılaştırma yuvarlanmamış oranla yapılır: %19,6 düşük katılımdır (ekranda %20 yazsa da).
+- Oran ekranda bir ondalıkla yazar (liste, detay, genel oran); karşılaştırma yuvarlanmamış oranla yapılır (`oran < eşik`). %19,6 "Düşük katılım" etiketi alır ve ekranda da "%19,6" yazar (#205, PO kararı 13 Aralık 2026).
 - Oranı hesaplanamayan (kayıt yok, sprint etkinliği, kesinleşmemiş) ve gerçekleşmemiş etkinlikte vurgu yok.
 - Plan özetinde seçili filtredeki "Düşük katılımlı etkinlik" sayısı; tıklanınca liste yalnızca bu etkinliklere daralır. Yoksa sayı 0.
 - Etiketli etkinliğin detayında oran ve eşik yan yana yazar.

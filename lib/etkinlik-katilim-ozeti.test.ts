@@ -174,6 +174,12 @@ describe("düşük katılım", () => {
     expect(dusukKatilimli(etkinlik({ katilan: 2, kayit: 10 }))).toBe(false);
   });
 
+  it("genel oran bir ondalıkla: 1 ÷ 3 = %33,3", () => {
+    expect(
+      katilimToplamlari([etkinlik({ katilan: 1, kayit: 3 })]).genelOran,
+    ).toBe(33.3);
+  });
+
   it("yuvarlanmış oran kullanılmaz: %19,6 düşük katılımdır", () => {
     const e = etkinlik({ katilan: 49, kayit: 250 });
     expect(katilimOrani(e)).toBeCloseTo(19.6);

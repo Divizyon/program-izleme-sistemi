@@ -113,7 +113,7 @@ export function katilimKesinlesti(gun: Gun, simdi: Date): boolean {
 export interface KatilimSayilari {
   katilan: number | null;
   kayit: number | null;
-  /** Tam yüzde; yalnızca kesinleşmiş, kaydı olan, sprint dışı etkinlikte. */
+  /** Bir ondalıklı yüzde; yalnızca kesinleşmiş, kaydı olan, sprint dışı etkinlikte. */
   oran: number | null;
   kesinlesti: boolean;
 }
@@ -151,6 +151,24 @@ export interface KatilimGorunumu {
   eslesmeyen: number;
 }
 
+/**
+ * Oranın ekrandaki değeri: bir ondalık (#205, PO kararı 13 Aralık 2026).
+ * Düşük katılım karşılaştırması bu değerle değil, yuvarlanmamış oranla yapılır.
+ */
+export function birOndalik(yuzde: number): number {
+  return Math.round(yuzde * 10) / 10;
+}
+
+const YUZDE_BICIMI = new Intl.NumberFormat("tr-TR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/** "%19,6"; tam sayı da bir ondalıkla yazılır: "%20,0". */
+export function yuzdeMetni(yuzde: number): string {
+  return `%${YUZDE_BICIMI.format(yuzde)}`;
+}
+
 /** Kayıt sayısı 0 olan Luma etkinliği de "Kayıt yok" sayılır. */
 function kayitSayisi(k: KayitSayisi): number | null {
   return k.durum === "var" && k.sayi > 0 ? k.sayi : null;
@@ -186,7 +204,7 @@ export function katilimGorunumu(
     else if (kayitSayi === null) oran = { durum: "kayit_yok" };
     else if (!kesinlesti) oran = { durum: "kesinlesmedi" };
     else {
-      oranSayi = Math.round((katilan / kayitSayi) * 100);
+      oranSayi = birOndalik((katilan / kayitSayi) * 100);
       oran = { durum: "yuzde", yuzde: oranSayi };
     }
   }

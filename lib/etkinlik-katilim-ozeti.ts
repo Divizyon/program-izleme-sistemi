@@ -1,3 +1,5 @@
+import { birOndalik } from "@/lib/etkinlik-katilimi";
+
 // Etkinlik katılım özeti · E10-T05 (US-10.2.2: AC-1–8 · US-10.2.4: AC-1–6)
 //
 // Seçili filtredeki etkinlikler için toplamlar, sprint etkinliklerinde ekip
@@ -98,7 +100,7 @@ export interface KatilimToplamlari {
    * kayıt ve katılan toplamı; genel oran bunlardan.
    */
   sprintDisiKayit: number;
-  /** Tam yüzde (gösterim); hesaplanacak etkinlik yoksa null. */
+  /** Bir ondalıklı yüzde (gösterim); hesaplanacak etkinlik yoksa null. */
   genelOran: number | null;
 }
 
@@ -133,7 +135,7 @@ export function katilimToplamlari(
     sprintDisiKatilan,
     sprintDisiKayit: oranKayit,
     genelOran:
-      oranKayit > 0 ? Math.round((oranKatilan / oranKayit) * 100) : null,
+      oranKayit > 0 ? birOndalik((oranKatilan / oranKayit) * 100) : null,
   };
 }
 

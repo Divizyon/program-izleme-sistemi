@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  birOndalik,
   BOS_KATILIM,
   etkinlikKatilimlari,
   katilimGorunumu,
   katilimKesinlesti,
   type KatilimGirdisi,
   type KatilimKaydi,
+  yuzdeMetni,
 } from "./etkinlik-katilimi";
 
 const kayit = (
@@ -127,6 +129,18 @@ describe("katilimGorunumu", () => {
     });
   });
 
+  it("oran bir ondalıkla tutulur: 49 ÷ 250 = %19,6 (PO kararı, #205)", () => {
+    const g = katilimGorunumu(
+      girdi({
+        kayit: { durum: "var", sayi: 250 },
+        katilim: { katilan: 49, eslesmeyen: 0, katilanEkipleri: [] },
+      }),
+      kesin,
+    );
+    expect(g.oran).toEqual({ durum: "yuzde", yuzde: 19.6 });
+    expect(g.sayilar.oran).toBe(19.6);
+  });
+
   it("oran %100'ü aşabilir", () => {
     const g = katilimGorunumu(
       girdi({ kayit: { durum: "var", sayi: 4 } }),
@@ -196,5 +210,20 @@ describe("katilimGorunumu", () => {
       ).eslesmeyen,
     ).toBe(2);
     expect(katilimGorunumu(girdi(), kesin).eslesmeyen).toBe(0);
+  });
+});
+
+describe("birOndalik ve yuzdeMetni (#205)", () => {
+  it("bir ondalığa yuvarlar", () => {
+    expect(birOndalik(19.64)).toBe(19.6);
+    expect(birOndalik(19.66)).toBe(19.7);
+    expect(birOndalik((2 / 3) * 100)).toBe(66.7);
+  });
+
+  it("tr-TR, virgülle ve her zaman bir ondalıkla yazar", () => {
+    expect(yuzdeMetni(19.6)).toBe("%19,6");
+    expect(yuzdeMetni(20)).toBe("%20,0");
+    expect(yuzdeMetni(150)).toBe("%150,0");
+    expect(yuzdeMetni(1234.5)).toBe("%1.234,5");
   });
 });
