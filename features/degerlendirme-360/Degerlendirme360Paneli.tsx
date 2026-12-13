@@ -12,6 +12,7 @@ import {
   sonYayimlananMetni,
   tarihAraligiMetni,
 } from "./donem-secimi";
+import type { DonemSonuclari } from "./donem-sonuclari";
 import { ProgramEkipSonuclari } from "./ProgramEkipSonuclari";
 import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
 import { KATILIMCI_DETAYI_METINLERI } from "./katilimci-detayi";
@@ -94,6 +95,11 @@ export function Degerlendirme360Paneli({
             : secilenDonemler(veri.iliskiler, secenek),
       }
     : null;
+  // E5-T02: sunucuda seçenek başına hesaplanmış sonuç (okuma.ts).
+  const programEkip =
+    veri && secenek
+      ? (veri.programEkipSonuclari[secenek.anahtar] ?? null)
+      : null;
 
   function yenile() {
     baslat(async () => {
@@ -170,7 +176,7 @@ export function Degerlendirme360Paneli({
 
       {seciliVeri ? (
         <>
-          <Sonuclar veri={seciliVeri} />
+          <Sonuclar veri={seciliVeri} programEkip={programEkip} />
           {/* E5-T03: yalnız kişi düzeyi yetkisinde; dönem değişince seçim sıfırlanır. */}
           {seciliVeri.kisiDuzeyiGosteriliyor && (
             <KatilimciDetayi
@@ -215,7 +221,13 @@ export function Degerlendirme360Paneli({
   );
 }
 
-function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
+function Sonuclar({
+  veri,
+  programEkip,
+}: {
+  veri: Degerlendirme360Verisi;
+  programEkip: DonemSonuclari | null;
+}) {
   return (
     <>
       {(veri.hatalar.length > 0 || veri.eslesmeyenSayisi > 0) && (
@@ -281,9 +293,7 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
           Yayımlanmış 360° dönemi yok.
         </p>
       ) : (
-        <ProgramEkipSonuclari
-          bloklar={veri.donemler.map((d) => d.sonucBloklari)}
-        />
+        <ProgramEkipSonuclari sonuc={programEkip} />
       )}
 
       {veri.donemler.length > 0 &&

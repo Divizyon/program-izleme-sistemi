@@ -39,7 +39,12 @@ import {
   type RolSeviyeSatiri,
   type YetkinlikPuani,
 } from "./ek-gorunumler";
-import { sonucBloklariniKur, type DonemSonucBloklari } from "./donem-sonuclari";
+import {
+  donemSonuclari,
+  sonucBloklariniKur,
+  type DonemSonucBloklari,
+  type DonemSonuclari,
+} from "./donem-sonuclari";
 import {
   envanterFarkiSemasi,
   type EnvanterFarkiSatiri,
@@ -336,11 +341,6 @@ export interface DonemGorunumu {
   ozFarklari: OzFarkiSatiri[];
   /** Açık uçlu metinler; yalnızca Direktörlük, diğer rollerde boş. */
   metinler: MetinSatiri[];
-  /**
-   * E5-T02: program ve ekip sonuçlarının girdisi; dönem × ekip başına
-   * yalnızca toplam ve sayı (donem-sonuclari.ts). Kişi kimliği içermez.
-   */
-  sonucBloklari: DonemSonucBloklari;
 }
 
 export interface IliskiGorunumu {
@@ -363,6 +363,13 @@ export interface Degerlendirme360Verisi {
   donemler: DonemGorunumu[];
   /** E5-T01: dönem seçicinin seçenekleri, en yeni üstte (donem-secimi.ts). */
   donemSecenekleri: DonemSecenegi[];
+  /**
+   * E5-T02: dönem seçeneğinin anahtarı → program ve ekip sonuçları. Sunucuda
+   * hesaplanır; istemciye yalnız sonuç gider: türe göre program değerleri,
+   * ekipte yalnız 360'ın hazır değerleri. Ekip × tür birikimleri ve ekip içi
+   * katılımcı toplamları gitmez (1–2 kişilik ekipte kişinin puanını açar; K11).
+   */
+  programEkipSonuclari: Record<string, DonemSonuclari>;
   /** Son yayımlanan dönem ve yayım tarihi; yayımlanmış dönem yoksa null. */
   sonYayimlanan: SonYayimlanan | null;
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
@@ -819,7 +826,6 @@ export async function degerlendirmeyiOku(
       rolSeviyeleri: [],
       ozFarklari: [],
       metinler: [],
-      sonucBloklari: { ekipler: [], yetkinlikAdlari: {} },
     };
     if (veri.source_updated_at > donem.guncellenme) {
       donem.guncellenme = veri.source_updated_at;
@@ -901,7 +907,7 @@ export async function degerlendirmeyiOku(
   // E5-T02: program ve ekip sonuçları. Toplu değer olduğu için kişi düzeyi
   // yetkisinden bağımsız kurulur; yalnızca ortak listede eşleşen katılımcılar
   // girer (ekranda gösterilenlerle aynı kişiler). Kişi kimliği istemciye
-  // gitmez.
+  // gitmez; birikimler sunucuda kalır, istemciye yalnız sonuç gider.
   const sonucBloklari = sonucBloklariniKur(
     eslesenSonuclar.map(({ veri }) => veri),
     turler
@@ -914,7 +920,6 @@ export async function degerlendirmeyiOku(
   const donemListesi = [...donemler.values()]
     .map((d) => ({
       ...d,
-      sonucBloklari: sonucBloklari.get(d.donemId) ?? d.sonucBloklari,
       ekipSeviyeleri: d.ekipSeviyeleri.sort(seviyeSirasi),
       kisiSeviyeleri: d.kisiSeviyeleri.sort(seviyeSirasi),
       kisiPuanlari: d.kisiPuanlari.sort(
@@ -1027,11 +1032,24 @@ export async function degerlendirmeyiOku(
     };
   });
 
+  const secenekler = donemSecenekleri(zenginDonemler);
+  const programEkipSonuclari = Object.fromEntries(
+    secenekler.map((s) => [
+      s.anahtar,
+      donemSonuclari(
+        s.donemIdleri
+          .map((id) => sonucBloklari.get(id))
+          .filter((b): b is DonemSonucBloklari => b !== undefined),
+      ),
+    ]),
+  );
+
   return {
     durum: 200,
     veri: {
       donemler: zenginDonemler,
-      donemSecenekleri: donemSecenekleri(zenginDonemler),
+      donemSecenekleri: secenekler,
+      programEkipSonuclari,
       sonYayimlanan: sonYayimlanan(zenginDonemler),
       iliskiler: iliskiListesi,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,

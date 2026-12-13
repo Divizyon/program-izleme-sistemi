@@ -6,10 +6,9 @@ import {
   SONUC_TURLERI,
   SONUC_TURU_ADLARI,
   SONUC_YOK,
-  donemSonuclari,
   puanMetni,
   sayiMetni,
-  type DonemSonucBloklari,
+  type DonemSonuclari,
   type Ortalama,
   type SonucTuru,
 } from "./donem-sonuclari";
@@ -20,27 +19,27 @@ const BASLIK = "whitespace-nowrap py-2 pr-4 text-label text-muted-foreground";
 const HUCRE = "py-2 pr-4";
 
 /**
- * Program ve ekip dönem sonuçları (E5-T02). Seçilen dönemin (E5-T01) ekip
- * blokları istemcide birleştirilir; değerlendirici kimliği ve tek tek puan
- * yoktur. Program ve ekip sonucu aynı yetkinlik satırında yan yana; her
+ * Program ve ekip dönem sonuçları (E5-T02). Sonuç seçilen dönem (E5-T01) için
+ * sunucuda hesaplanır (okuma.ts); buraya yalnız sonuç gelir: türe göre program
+ * değerleri, ekipte 360'ın hazır değerleri. Birikim, değerlendirici kimliği ve
+ * tek tek puan yoktur. Program ve ekip sonucu aynı yetkinlik satırında yan yana; her
  * değerin yanında ölçek ve katılımcı sayısı.
  */
 export function ProgramEkipSonuclari({
-  bloklar,
+  sonuc,
 }: {
-  bloklar: readonly DonemSonucBloklari[];
+  sonuc: DonemSonuclari | null;
 }) {
-  const sonuc = donemSonuclari(bloklar);
   const [tur, setTur] = useState<SonucTuru>("toplam");
   const [seciliEkip, setSeciliEkip] = useState<string | null>(null);
   const ekip =
-    sonuc.ekipler.find((e) => e.ekip === seciliEkip) ??
-    sonuc.ekipler.find((e) => e.sonucVar) ??
-    sonuc.ekipler[0] ??
+    sonuc?.ekipler.find((e) => e.ekip === seciliEkip) ??
+    sonuc?.ekipler.find((e) => e.sonucVar) ??
+    sonuc?.ekipler[0] ??
     null;
   const ekipTuruGelmiyor = tur !== "toplam";
 
-  if (sonuc.ekipler.length === 0) {
+  if (sonuc === null || sonuc.ekipler.length === 0) {
     return (
       <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card">
         <h2 className="text-heading-md">Program ve ekip sonuçları</h2>

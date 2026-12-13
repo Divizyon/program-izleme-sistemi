@@ -7,6 +7,7 @@ import {
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
+  type Degerlendirme360Verisi,
   type EslesmeyenAnahtari,
   type EslesmeyenKayit,
   type HamVeri,
@@ -475,7 +476,12 @@ describe("kişi puanları", () => {
       izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
     });
     expect(veri.donemler[0]?.kisiPuanlari).toEqual([]);
-    expect(JSON.stringify(veri)).not.toContain("4.25");
+    // Kişi düzeyindeki alanlarda puan yok. Program sonucu (E5-T02) toplu
+    // değerdir ve ayrıca sınanır; bu örnekte iki kişinin öz puanı aynı
+    // olduğundan ortalaması da 4.25'tir.
+    const { programEkipSonuclari, ...kisiDuzeyiOlabilen } = veri;
+    expect(JSON.stringify(kisiDuzeyiOlabilen)).not.toContain("4.25");
+    expect(JSON.stringify(programEkipSonuclari)).not.toMatch(/a0000000-/);
     expect(erisimler).toEqual([]);
   });
 
@@ -1032,21 +1038,58 @@ describe("program ve ekip sonuç blokları (E5-T02)", () => {
     ],
   };
 
-  it("dönemin ekip bloğu kurulur; eşleşmeyen kişi girmez; kişi kimliği yok", async () => {
+  const d1Sonucu = (veri: Degerlendirme360Verisi) => {
+    const secenek = veri.donemSecenekleri.find((s) =>
+      s.donemIdleri.includes(D1),
+    )!;
+    return veri.programEkipSonuclari[secenek.anahtar];
+  };
+
+  it("sonuç sunucuda seçenek başına hesaplanır; eşleşmeyen kişi girmez; kişi kimliği yok", async () => {
     const { veri } = await veriOku({ ham: HAM_PUANLI });
-    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
-    expect(d1.sonucBloklari.yetkinlikAdlari).toEqual({ "1": "İletişim" });
-    const kuzey = d1.sonucBloklari.ekipler.find((e) => e.ekip === "Kuzey")!;
-    expect(kuzey.ekipOrtalamalari).toEqual({ "1": 3.5 });
-    expect(kuzey.yetkinlikler["1"].toplam).toEqual({ toplam: 7, sayi: 2 });
-    expect(kuzey.yetkinlikler["1"].self).toEqual({ toplam: 5, sayi: 1 });
+    const sonuc = d1Sonucu(veri);
+    // Program: Ali 4 + Buse 3; YABANCI ortak listede değil.
+    const iletisim = sonuc.program.yetkinlikler.find((y) => y.id === "1")!;
+    expect(iletisim.ad).toBe("İletişim");
+    expect(iletisim.turler.toplam).toEqual({ deger: 3.5, sayi: 2 });
+    expect(iletisim.turler.self).toEqual({ deger: 5, sayi: 1 });
     // Ali'yi D1'de tek akran değerlendirdi (eşik altı): genel puan girmez,
     // öz puanı girer.
-    expect(kuzey.genel.toplam).toEqual({ toplam: 0, sayi: 0 });
-    expect(kuzey.genel.self).toEqual({ toplam: 5, sayi: 1 });
-    // Genel dönem puanına dayalı ekip ortalaması 360'tan (pizle_360_donem_v1).
-    expect(kuzey.ekipGenelOrtalamasi).toEqual({ deger: 3.9, sayi: 2 });
-    expect(JSON.stringify(d1.sonucBloklari)).not.toMatch(/a0000000-/);
+    expect(sonuc.program.genel.toplam).toEqual({ deger: null, sayi: 0 });
+    expect(sonuc.program.genel.self).toEqual({ deger: 5, sayi: 1 });
+    // Ekip: yalnız 360'ın hazır değerleri.
+    const kuzey = sonuc.ekipler.find((e) => e.ekip === "Kuzey")!;
+    expect(kuzey.yetkinlikler[0].turler.toplam).toEqual({
+      deger: 3.5,
+      sayi: 2,
+    });
+    expect(kuzey.genel.toplam).toEqual({ deger: 3.9, sayi: 2 });
+    expect(JSON.stringify(veri.programEkipSonuclari)).not.toMatch(/a0000000-/);
+  });
+
+  it("istemciye ekip × tür birikimi ve ekip içi katılımcı toplamı gitmez", async () => {
+    const { veri } = await veriOku({ ham: HAM_PUANLI });
+    const json = JSON.stringify(veri);
+    // Birikim biçimi ({ toplam, sayi }) ve ekip blokları hiçbir yerde yok.
+    expect(json).not.toMatch(/"toplam":\{"toplam"/);
+    expect(json).not.toMatch(/"sayi":\d+,"toplam"|"toplam":\d+(\.\d+)?,"sayi"/);
+    for (const anahtar of [
+      "sonucBloklari",
+      "ekipOrtalamalari",
+      "ekipGenelOrtalamasi",
+    ]) {
+      expect(json).not.toContain(`"${anahtar}"`);
+    }
+    // Ekipte türe göre değer yok: Kuzey'in öz puanı (Ali 5) ekip satırına
+    // ve genel satıra çıkmaz.
+    const kuzey = d1Sonucu(veri).ekipler.find((e) => e.ekip === "Kuzey")!;
+    for (const tur of ["self", "teammate", "mentor", "program_team"] as const) {
+      expect(kuzey.genel[tur]).toEqual({ deger: null, sayi: 0 });
+      expect(kuzey.yetkinlikler[0].turler[tur]).toEqual({
+        deger: null,
+        sayi: 0,
+      });
+    }
   });
 
   it("kişi düzeyi izni olmayan da toplu sonuçları görür", async () => {
@@ -1054,12 +1097,10 @@ describe("program ve ekip sonuç blokları (E5-T02)", () => {
       ham: HAM_PUANLI,
       izinler: { ...TUM_IZINLER, kisiOkur: false },
     });
-    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
     expect(
-      d1.sonucBloklari.ekipler.find((e) => e.ekip === "Kuzey")!.yetkinlikler[
-        "1"
-      ].toplam,
-    ).toEqual({ toplam: 7, sayi: 2 });
+      d1Sonucu(veri).program.yetkinlikler.find((y) => y.id === "1")!.turler
+        .toplam,
+    ).toEqual({ deger: 3.5, sayi: 2 });
   });
 });
 

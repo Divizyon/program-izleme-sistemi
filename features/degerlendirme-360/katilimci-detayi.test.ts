@@ -66,7 +66,6 @@ function donem(ek: Partial<DonemGorunumu>): DonemGorunumu {
     rolSeviyeleri: [],
     ozFarklari: [],
     metinler: [],
-    sonucBloklari: { ekipler: [], yetkinlikAdlari: {} },
     ...ek,
   };
 }
