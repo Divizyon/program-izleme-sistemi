@@ -61,14 +61,16 @@ export function katilimOrani(e: OzetEtkinligi): number | null {
 /**
  * Düşük katılım: oranı hesaplanabilen (gerçekleşmiş, verisi kesinleşmiş,
  * kaydı olan, sprint dışı) etkinlikte oran eşiğin altında. Tam eşikte değil.
- * Yuvarlanmış oran kullanılmaz: %19,6 düşük katılımdır.
+ * Karşılaştırma ekranda görünen oranla (T10.3 gibi tam yüzdeye yuvarlanmış)
+ * yapılır: %19,6 ekranda "%20" görünür ve düşük katılım sayılmaz; %19,4
+ * "%19" görünür ve sayılır (#205 inceleme, Selçuk).
  */
 export function dusukKatilimli(
   e: OzetEtkinligi,
   esik: number = DUSUK_KATILIM_ESIGI,
 ): boolean {
   const oran = katilimOrani(e);
-  return oran !== null && oran < esik;
+  return oran !== null && Math.round(oran) < esik;
 }
 
 /** Seçili filtredeki düşük katılımlı etkinlik sayısı (plan özeti). */

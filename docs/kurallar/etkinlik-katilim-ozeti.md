@@ -30,7 +30,7 @@ Bütün değerler Etkinlikler ekranındaki **seçili filtrenin** etkinliklerinde
 
 - Eşik **%20**, tek yerde tutulur (`DUSUK_KATILIM_ESIGI`); ekrandan değiştirilmez. Ekranda "Düşük katılım eşiği: %20" yazar ve değer değişince yazı da değişir.
 - Gerçekleşmiş, verisi kesinleşmiş (ertesi gün 23:59 geçmiş), kaydı olan sprint dışı etkinlikte oran %20'nin **altındaysa** "Düşük katılım" etiketi; tam %20'de yok.
-- Karşılaştırma yuvarlanmamış oranla yapılır: %19,6 düşük katılımdır (ekranda %20 yazsa da).
+- Karşılaştırma ekranda görünen, tam yüzdeye yuvarlanmış oranla yapılır: %19,6 ekranda "%20" görünür ve düşük katılım sayılmaz; %19,4 "%19" görünür ve sayılır. Böylece ekranda "%20" yazan etkinlik etiket almaz (#205 inceleme).
 - Oranı hesaplanamayan (kayıt yok, sprint etkinliği, kesinleşmemiş) ve gerçekleşmemiş etkinlikte vurgu yok.
 - Plan özetinde seçili filtredeki "Düşük katılımlı etkinlik" sayısı; tıklanınca liste yalnızca bu etkinliklere daralır. Yoksa sayı 0.
 - Etiketli etkinliğin detayında oran ve eşik yan yana yazar.

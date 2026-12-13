@@ -174,10 +174,17 @@ describe("düşük katılım", () => {
     expect(dusukKatilimli(etkinlik({ katilan: 2, kayit: 10 }))).toBe(false);
   });
 
-  it("yuvarlanmış oran kullanılmaz: %19,6 düşük katılımdır", () => {
+  it('ekranda görünen oranla karşılaştırılır: %19,6 ("%20") düşük değil, %19,4 ("%19") düşük', () => {
     const e = etkinlik({ katilan: 49, kayit: 250 });
     expect(katilimOrani(e)).toBeCloseTo(19.6);
-    expect(dusukKatilimli(e)).toBe(true);
+    expect(dusukKatilimli(e)).toBe(false);
+    const f = etkinlik({ katilan: 97, kayit: 500 });
+    expect(katilimOrani(f)).toBeCloseTo(19.4);
+    expect(dusukKatilimli(f)).toBe(true);
+  });
+
+  it('yarım yüzde yukarı yuvarlanır: %19,5 ("%20") düşük değil', () => {
+    expect(dusukKatilimli(etkinlik({ katilan: 39, kayit: 200 }))).toBe(false);
   });
 
   it("oranı hesaplanamayan ya da gerçekleşmemiş etkinlikte vurgu yok", () => {
