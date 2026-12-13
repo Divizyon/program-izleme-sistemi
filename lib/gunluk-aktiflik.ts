@@ -17,7 +17,11 @@ import {
   type EslesmeyenKatilimci,
   type KatilimAktarimLogu,
 } from "@/lib/gunluk-katilim";
-import { loguDene, okumaHatasiKaydi } from "@/lib/okuma-logu";
+import {
+  loguDene,
+  okumaSonucunuKaydet,
+  okumaHatasiKaydi,
+} from "@/lib/okuma-logu";
 import {
   iterasyondanProgram,
   programEtkinlikleri,
@@ -413,7 +417,7 @@ function tekilKimlikler(kayitlar: readonly AktiflikKaydi[]): string[] {
 
 /**
  * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin (getUser oturumuyla has_permission); yoksa hiçbir şey okunmaz.
+ *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   3. Satırlar doğrulanır, program takvimiyle karşılaştırılır; hatalılar
  *      hata raporuna girer.
@@ -469,16 +473,16 @@ export async function gunlukAktifliginiOku(
       if (kapanacak.length > 0) await b.eslesenleriIsaretle(kapanacak);
     }
 
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc =
+      reddedilen === 0 ? "success" : girdiler.length > 0 ? "partial" : "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
     await loguDene(GUNLUK_KAYNAGI, () =>
       b.logYaz({
         baslangic,
-        bitis: simdi(),
-        sonuc:
-          reddedilen === 0
-            ? "success"
-            : girdiler.length > 0
-              ? "partial"
-              : "failed",
+        bitis,
+        sonuc,
         islenen: girdiler.length,
         reddedilen,
         hatalar,
@@ -496,11 +500,15 @@ export async function gunlukAktifliginiOku(
     };
   } catch (hata) {
     okumaHatasiniKaydet("aktiflik-okuma", hata);
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc = "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
     await loguDene(GUNLUK_KAYNAGI, () =>
       b.logYaz({
         baslangic,
-        bitis: simdi(),
-        sonuc: "failed",
+        bitis,
+        sonuc,
         islenen: 0,
         reddedilen: 0,
         hatalar: [okumaHatasiKaydi("aktiflik-okuma", hata)],

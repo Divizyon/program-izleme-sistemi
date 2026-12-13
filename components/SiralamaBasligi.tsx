@@ -1,3 +1,7 @@
+"use client";
+
+import type { MouseEvent } from "react";
+
 import {
   filtreyiDegistir,
   ortakFiltreSorgusu,
@@ -5,9 +9,28 @@ import {
 } from "@/lib/ortak-filtre";
 import { sonrakiYon } from "@/lib/devam-siralamasi";
 
+import { useGuncelFiltre } from "./useGuncelFiltre";
+
+/** Yeni sekme, pencere ya da indirme isteyen tıklama tarayıcıya bırakılır. */
+function sadeTiklamaMi(olay: MouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    !olay.defaultPrevented &&
+    olay.button === 0 &&
+    !olay.metaKey &&
+    !olay.ctrlKey &&
+    !olay.shiftKey &&
+    !olay.altKey
+  );
+}
+
 /**
- * Sıralanabilir sütun başlığı (T-29.1). Bağlantıdır: tıklanınca adrese
+ * Sıralanabilir sütun başlığı (T-29.1). Tıklanınca adrese
  * ?sirala=<alan>&yon=… yazılır, diğer filtreler korunur (T-35.0).
+ *
+ * Sıralama tarayıcıda yapılır (T-0.16): tıklama sunucuya gitmez, adres
+ * window.history.replaceState ile güncellenir ve SiralanabilirTablo satırları
+ * yeniden dizer. Bağlantının href'i kalır: JavaScript kapalıyken ya da yeni
+ * sekmede açılınca sayfa sunucuda aynı sıralamayla gelir.
  */
 export function SiralamaBasligi({
   filtre,
@@ -20,12 +43,20 @@ export function SiralamaBasligi({
   children: React.ReactNode;
   className?: string;
 }) {
-  const mevcut = filtre.siralama?.alan === alan ? filtre.siralama.yon : null;
-  const sorgu = ortakFiltreSorgusu(
-    filtreyiDegistir(filtre, {
+  const guncel = useGuncelFiltre(filtre);
+  const mevcut = guncel.siralama?.alan === alan ? guncel.siralama.yon : null;
+  const adres = `?${ortakFiltreSorgusu(
+    filtreyiDegistir(guncel, {
       siralama: { alan, yon: sonrakiYon(mevcut) },
     }),
-  );
+  )}`;
+
+  function sirala(olay: MouseEvent<HTMLAnchorElement>) {
+    if (!sadeTiklamaMi(olay)) return;
+    olay.preventDefault();
+    window.history.replaceState(null, "", adres);
+  }
+
   return (
     <th
       scope="col"
@@ -39,7 +70,8 @@ export function SiralamaBasligi({
       }
     >
       <a
-        href={`?${sorgu}`}
+        href={adres}
+        onClick={sirala}
         className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
       >
         {children}

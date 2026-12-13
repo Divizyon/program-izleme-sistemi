@@ -1,5 +1,5 @@
 import type { Sprint } from "@/lib/program-secimi";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { SAYI_YOK } from "@/lib/yenileme";
 
 import type { EkipSatiri } from "./liste";
@@ -27,7 +27,7 @@ export async function TalepOzeti({
   // Talep okunmadıysa Günlük'ün son güncellemesi bu bölüm için yanıltıcı
   // olur (#194, Selçuk): zaman yalnızca veri varken gösterilir.
   const sonGuncelleme =
-    okuma.durum === "tamam" ? await sonGuncellemeyiOku("gunluk") : null;
+    okuma.durum === "tamam" ? await okumaGuncellemesi("gunluk") : null;
 
   return (
     <section

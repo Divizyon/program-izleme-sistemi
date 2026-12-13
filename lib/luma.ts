@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { istanbulGunu, type Gun } from "@/lib/devam";
+import { loguDene } from "@/lib/okuma-logu";
 
 // Luma kayıtları · T10.1 (US-10.1.4, US-10.2.1)
 //
@@ -312,10 +313,13 @@ export async function lumaKayitlariniOku(
   }
 
   // Log yazılamazsa okuma sonucu bozulmaz; yalnızca sunucu log'una düşer.
-  try {
-    await b.logYaz(log);
-  } catch (hata) {
-    lumaHatasiniKaydet("log", hata);
-  }
+  // Yazım yanıttan sonra (Performans 2).
+  await loguDene(LUMA_KAYNAGI, async () => {
+    try {
+      await b.logYaz(log);
+    } catch (hata) {
+      lumaHatasiniKaydet("log", hata);
+    }
+  });
   return sonuc;
 }

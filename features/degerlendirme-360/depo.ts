@@ -108,9 +108,10 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
         "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
       ),
       // E5-T01: dönem listesi için yayım tarihi ve sprint tarihleri.
+      // E5-T02: genel dönem puanına dayalı ekip ortalaması ve sayısı.
       hepsiniOku(
         "pizle_360_donem_v1",
-        "period_id, sprint_id, published_at, sprint_starts_on, sprint_ends_on",
+        "period_id, sprint_id, published_at, sprint_starts_on, sprint_ends_on, team_name, sprint_average_score, scored_count",
       ),
     ]);
     return {

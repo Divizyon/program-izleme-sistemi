@@ -44,7 +44,14 @@ export async function urunHedefiVerisiniOku(
 
   const donemler = iterasyonlar.data
     .map(iterasyondanProgram)
-    .toSorted((a, b) => b.baslangic.localeCompare(a.baslangic) || b.id - a.id);
+    // Ekip listesinin program seçicisiyle ve guncelProgram'la aynı sıra: başlangıcı
+    // aynı olan seed ve gerçek iterasyonda bitişi geç olan (gerçek) önce gelir.
+    .toSorted(
+      (a, b) =>
+        b.baslangic.localeCompare(a.baslangic) ||
+        b.bitis.localeCompare(a.bitis) ||
+        b.id - a.id,
+    );
   const donem = donemSec(donemParametresi, donemler, istanbulGunu(new Date()));
   if (donem === null) {
     return { durum: "tamam", donemler, donem, hedef: null, gecmis: [] };

@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import { oturumuOku } from "@/lib/oturum";
 import { KAPANIS_DURUM_METINLERI } from "@/lib/sprint-kapanis";
 import { devirMetni, type SonucBolumu } from "@/lib/sprint-sonucu";
@@ -87,7 +88,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
       </header>
 
       {veri.durum === "tamam" && veri.kapanmislar.length > 0 && (
-        <form method="get" className="flex flex-wrap items-end gap-3">
+        <FiltreFormu className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-label text-muted-foreground">
             Kapanmış sprint
             <select
@@ -108,7 +109,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
           >
             Göster
           </button>
-        </form>
+        </FiltreFormu>
       )}
 
       {ekran.tur === "mesaj" ? (

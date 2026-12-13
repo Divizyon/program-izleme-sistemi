@@ -20,7 +20,7 @@ import { servisIstemcisi } from "@/lib/supabase/servis";
 // fonksiyonunu kullanır; görünümü kendisi okumaz. Saf kurallar
 // lib/marketplace-olgunluk-gecmisi.ts'te.
 //
-// - İzin ürün okumasıyla aynı: getUser() ve
+// - İzin ürün okumasıyla aynı: getClaims() ve
 //   ortak.has_permission('izleme', 'marketplace', 'read'). İzin yoksa görünüme
 //   hiç gidilmez.
 // - Görünüm service_role ile okunur. Kişi kolonu sorguda seçilmez.

@@ -41,6 +41,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   eslesmeyen_kayitlar: { direktor: true },
   kaynak_durumu: { direktor: true },
   degerlendirme_360: { direktor: true },
+  ilerleme_esikleri: { direktor: true },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
@@ -131,6 +132,7 @@ describe("ekranBul", () => {
     ["/eslesmeyen-kayitlar?kaynak=gunluk", "eslesmeyen_kayitlar"],
     ["/kaynak-durumu", "kaynak_durumu"],
     ["/degerlendirme", "degerlendirme_360"],
+    ["/degerlendirme/esikler", "ilerleme_esikleri"],
     ["/program/tamamlanan", "tamamlanan_isler"],
     ["/program/urun-hedefi", "urun_hedefi"],
     ["/program/urun-hedefi?donem=3", "urun_hedefi"],

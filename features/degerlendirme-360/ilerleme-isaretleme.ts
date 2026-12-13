@@ -17,8 +17,11 @@
 // cevaplar girdiye hiç girmez. Eşik değişince bu fonksiyon yeni eşiklerle
 // yeniden çağrılır; saklanan işaret yoktur.
 //
-// Kimlik: E5-T04 ve E5-T05 yetkinlik ve ekibi adla verdiği için `yetkinlikId`
-// ve `ekipId` şimdilik addır.
+// Kimlik: E5-T04 ve E5-T05 yetkinliği adla verir; eşikler ise yetkinlik
+// kimliğiyle (deg360.competencies.id) saklanır. Ad, `yetkinlikKimlikleri` ile
+// kimliğe çevrilir; eşik kimlikle aranır ve `yetkinlikId` kimlik olur. Kimliği
+// bulunamayan yetkinlikte varsayılan eşik kullanılır, `yetkinlikId` ad kalır.
+// `ekipId` şimdilik ekip adıdır.
 
 import {
   esigiBul,
@@ -58,8 +61,11 @@ export interface IsaretlemeGirdisi {
   puanlar: readonly PuanKaydi[];
   /** Dönemin envanter iterasyonu (E5-T05); bilinmeyen dönem listede yok. */
   envanter: readonly { donem: string; iterasyon: EnvanterIterasyonu }[];
+  /** Yetkinliklerin geçerli eşikleri, kimlikle (`yetkinlikEsikleriniOku`). */
   esikler: readonly YetkinlikEsigi[];
   varsayilanEsik: number;
+  /** Yetkinlik adı → kimlik (`yetkinlikKimlikHaritasi`, 360 sonuçlarından). */
+  yetkinlikKimlikleri: ReadonlyMap<string, string>;
 }
 
 interface Konu {
@@ -142,12 +148,16 @@ export function ilerlemeIsaretle(g: IsaretlemeGirdisi): IlerlemeVerisi {
     degisim: number | null,
     kaynak: YetkinlikIsareti["kaynak"],
   ): YetkinlikIsareti | null => {
-    const e = esigiBul(g.esikler, yetkinlik, g.varsayilanEsik);
+    const kimlik = g.yetkinlikKimlikleri.get(yetkinlik) ?? null;
+    const e =
+      kimlik === null
+        ? { esik: g.varsayilanEsik, varsayilan: true }
+        : esigiBul(g.esikler, kimlik, g.varsayilanEsik);
     const tur = isaretTuru(degisim, e.esik);
     if (tur === null || degisim === null) return null;
     const isaret: YetkinlikIsareti = {
       donem,
-      yetkinlikId: yetkinlik,
+      yetkinlikId: kimlik ?? yetkinlik,
       yetkinlikAdi: yetkinlik,
       duzey: konu.duzey,
       ekipId: konu.ekip,

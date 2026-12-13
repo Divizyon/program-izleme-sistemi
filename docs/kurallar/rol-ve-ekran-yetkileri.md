@@ -23,7 +23,7 @@ Yetkisiz erişim **403** döner.
 
 ## Roller
 
-Rol, `getUser()` ile bulunan kullanıcının `ortak.user_roles` atamalarından (izleme uygulaması) kullanıcının oturumuyla okunur: [`lib/oturum.ts`](../../lib/oturum.ts). Süresi dolmuş atama sayılmaz. Rol anahtarı divizyon-veri'deki izleme rol kataloğuyla aynıdır (T-21.2). Kod yalnızca bu değeri tanır:
+Rol, `getClaims()` ile bulunan kullanıcının `ortak.user_roles` atamalarından (izleme uygulaması) kullanıcının oturumuyla okunur: [`lib/oturum.ts`](../../lib/oturum.ts). Süresi dolmuş atama sayılmaz. Rol anahtarı divizyon-veri'deki izleme rol kataloğuyla aynıdır (T-21.2). Kod yalnızca bu değeri tanır:
 
 | Değer           | Kim                                       | Program İzleme'ye girer mi? |
 | --------------- | ----------------------------------------- | --------------------------- |
@@ -43,30 +43,31 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 
 ✓ açılır · ✗ 403
 
-| Ekran                                    | Story   | Veri     | Direktörlük | Rolü yok |
-| ---------------------------------------- | ------- | -------- | :---------: | :------: |
-| Ekip özet tablosu                        | US-20   | Toplu    |      ✓      |    ✗     |
-| Katılımcı devam listesi                  | US-21   | Bireysel |      ✓      |    ✗     |
-| Katılımcının etkinlik detayı             | US-22   | Bireysel |      ✓      |    ✗     |
-| Program geneli ve squad bazlı toplu oran | US-23   | Toplu    |      ✓      |    ✗     |
-| Günlük aktifliği                         | US-1    | Toplu    |      ✓      |    ✗     |
-| Kritik eşik                              | US-25   | Toplu    |      ✓      |    ✗     |
-| Haftalık ortalama devam grafiği          | US-30   | Toplu    |      ✓      |    ✗     |
-| Ekiplerin haftalık devam karşılaştırması | US-32   | Toplu    |      ✓      |    ✗     |
-| Ekiplerin haftalık değişimi              | US-31   | Toplu    |      ✓      |    ✗     |
-| Etkinlikler                              | US-10.1 | Toplu    |      ✓      |    ✗     |
-| Ürün listesi ve olgunluk dağılımı        | US-6    | Bireysel |      ✓      |    ✗     |
-| Ürün detayı ve olgunluk geçmişi          | US-9    | Toplu    |      ✓      |    ✗     |
-| Katılımcıların haftalık değişimi         | US-31   | Bireysel |      ✓      |    ✗     |
-| Ekip listesi ve aktif sprintleri         | US-46   | Toplu    |      ✓      |    ✗     |
-| Program İlerlemesi                       | F6.1    | Toplu    |      ✓      |    ✗     |
-| Sprint başlangıç planı ve teslimler      | US-41   | Toplu    |      ✓      |    ✗     |
-| İlk ve güncel plan                       | US-44   | Toplu    |      ✓      |    ✗     |
-| Kapanmış sprint sonucu                   | US-45   | Toplu    |      ✓      |    ✗     |
-| Ürün hedefi                              | F6.4    | Toplu    |      ✓      |    ✗     |
-| Eşleşmeyen kayıtlar                      | US-17   | Toplu    |      ✓      |    ✗     |
-| Kaynak durumu                            | US-12   | Toplu    |      ✓      |    ✗     |
-| 360° değerlendirme sonuçları             | US-3    | Bireysel |      ✓      |    ✗     |
+| Ekran                                    | Story    | Veri     | Direktörlük | Rolü yok |
+| ---------------------------------------- | -------- | -------- | :---------: | :------: |
+| Ekip özet tablosu                        | US-20    | Toplu    |      ✓      |    ✗     |
+| Katılımcı devam listesi                  | US-21    | Bireysel |      ✓      |    ✗     |
+| Katılımcının etkinlik detayı             | US-22    | Bireysel |      ✓      |    ✗     |
+| Program geneli ve squad bazlı toplu oran | US-23    | Toplu    |      ✓      |    ✗     |
+| Günlük aktifliği                         | US-1     | Toplu    |      ✓      |    ✗     |
+| Kritik eşik                              | US-25    | Toplu    |      ✓      |    ✗     |
+| Haftalık ortalama devam grafiği          | US-30    | Toplu    |      ✓      |    ✗     |
+| Ekiplerin haftalık devam karşılaştırması | US-32    | Toplu    |      ✓      |    ✗     |
+| Ekiplerin haftalık değişimi              | US-31    | Toplu    |      ✓      |    ✗     |
+| Etkinlikler                              | US-10.1  | Toplu    |      ✓      |    ✗     |
+| Ürün listesi ve olgunluk dağılımı        | US-6     | Bireysel |      ✓      |    ✗     |
+| Ürün detayı ve olgunluk geçmişi          | US-9     | Toplu    |      ✓      |    ✗     |
+| Katılımcıların haftalık değişimi         | US-31    | Bireysel |      ✓      |    ✗     |
+| Ekip listesi ve aktif sprintleri         | US-46    | Toplu    |      ✓      |    ✗     |
+| Program İlerlemesi                       | F6.1     | Toplu    |      ✓      |    ✗     |
+| Sprint başlangıç planı ve teslimler      | US-41    | Toplu    |      ✓      |    ✗     |
+| İlk ve güncel plan                       | US-44    | Toplu    |      ✓      |    ✗     |
+| Kapanmış sprint sonucu                   | US-45    | Toplu    |      ✓      |    ✗     |
+| Ürün hedefi                              | F6.4     | Toplu    |      ✓      |    ✗     |
+| Eşleşmeyen kayıtlar                      | US-17    | Toplu    |      ✓      |    ✗     |
+| Kaynak durumu                            | US-12    | Toplu    |      ✓      |    ✗     |
+| 360° değerlendirme sonuçları             | US-3     | Bireysel |      ✓      |    ✗     |
+| İlerleme yok eşikleri                    | US-5.4.8 | Toplu    |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
 
@@ -83,7 +84,7 @@ US-22 ve US-23'ün katılımcı detayı aynı ekrandır (`/katilim/katilimcilar/
 
 Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
-1. **Sunucuda:** sayfa ve servis, `getUser()` ile bulunan kullanıcının rolünü `erisimDurumu()`'na verir; 403'te ekran hiç render edilmez, servis 403 döner. `proxy.ts`'te (Next 16'da middleware'in adı) yetki kontrolü yapılmaz; orada yalnızca oturum tazelenir ve oturumu olmayan sayfa isteği girişe yönlenir.
+1. **Sunucuda:** sayfa ve servis, `getClaims()` ile bulunan kullanıcının rolünü `erisimDurumu()`'na verir; 403'te ekran hiç render edilmez, servis 403 döner. `proxy.ts`'te (Next 16'da middleware'in adı) yetki kontrolü yapılmaz; orada yalnızca oturum tazelenir ve oturumu olmayan sayfa isteği girişe yönlenir.
 2. **Veritabanında:** RLS ve `has_permission`, satırları yalnızca `direktor` rolüne döndürür (divizyon-veri, T-21.2).
 
 ## Ekran adresleri (öneri)
@@ -113,6 +114,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Eşleşmeyen kayıtlar             | `/eslesmeyen-kayitlar`          |
 | Kaynak durumu                   | `/kaynak-durumu`                |
 | 360° değerlendirme sonuçları    | `/degerlendirme`                |
+| İlerleme yok eşikleri           | `/degerlendirme/esikler`        |
 
 ## Tamamlanma koşulları ve testler
 

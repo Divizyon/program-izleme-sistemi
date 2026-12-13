@@ -10,7 +10,7 @@
 | Konu             | Kural                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Katılan          | Katıldı + Online. Mazeretli ve Katılmadı sayılmaz. Kişi aynı etkinlikte bir kez sayılır. Ekranda "etkinlik katılımı".                                         |
-| Oran             | Katılan ÷ kayıt olan, tam yüzde. %100'ü aşabilir; "kayıtsız katılan" yok. Kayıt yoksa (ya da Luma'da 0 kayıt) "Kayıt yok".                                    |
+| Oran             | Katılan ÷ kayıt olan, bir ondalıkla ("%19,6"; tam sayı "%20,0"). %100'ü aşabilir; "kayıtsız katılan" yok. Kayıt yoksa (ya da Luma'da 0 kayıt) "Kayıt yok".    |
 | Gerçekleşmemiş   | T10.2 durumu Planlandı ise yalnızca kayıt; katılım alanında "Etkinlik henüz gerçekleşmedi", 0 yazılmaz.                                                       |
 | Kesinleşme       | Ertesi gün 23:59'a kadar (Türkiye saati) katılan mevcut kayıtlarla görünür; oran yerine "Katılım oranı etkinliğin ertesi günü 23:59'dan sonra hesaplanır".    |
 | Sprint etkinliği | Teknik Atölye: yalnızca katılan. Kayıt, oran ve düşük katılım etiketi yok.                                                                                    |
