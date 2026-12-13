@@ -25,7 +25,7 @@ import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 // fonksiyonunu kullanır; görünümü kendisi okumaz. Saf doğrulama ve sprint/ekip
 // eşleştirme kuralları lib/marketplace-urunleri.ts'te.
 //
-// - Rol ve izin kullanıcının oturumuyla: getUser() (oturumuOku) ve
+// - Rol ve izin kullanıcının oturumuyla: getClaims() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
 // - Görünüm, eşleşmeyen kayıt ve aktarım log'u service_role ile.
 // - Kişi düzeyi veri (member_user_ids) rol matrisine göre sunucuda süzülür.

@@ -39,11 +39,12 @@ export async function oturumuTazele(istek: NextRequest) {
     },
   );
 
-  // getUser() oturumu Supabase Auth'a sorarak doğrular ve gerekirse tazeler.
+  // getClaims() oturum jetonunun imzasını yerelde (ES256, JWKS) doğrular;
+  // Supabase Auth'a istek atmaz. Süresi dolmak üzere olan oturumu önce
+  // tazeler, yeni çerezler setAll ile cevaba yazılır.
   // createServerClient ile bu çağrı arasına kod eklenmemeli.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const user = Boolean(data?.claims.sub);
 
   const { pathname, search } = istek.nextUrl;
   const girisSayfasi = pathname === GIRIS_ADRESI;

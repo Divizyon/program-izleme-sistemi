@@ -28,7 +28,7 @@ Marketplace ürünleri Program İzleme veritabanına kopyalanmaz (K4): sunucuda 
 
 ### 3. Yetki ve kişi düzeyi veri süzme
 
-- Okumadan önce kullanıcının oturumu (`getUser()`) ve `ortak.has_permission('izleme', 'marketplace', 'read')` kontrol edilir; yetkisiz kullanıcı için görünüme gidilmez.
+- Okumadan önce kullanıcının oturumu (`getClaims()`) ve `ortak.has_permission('izleme', 'marketplace', 'read')` kontrol edilir; yetkisiz kullanıcı için görünüme gidilmez.
 - Kişi düzeyindeki veri (`uyeler` ve `uyeKimlikleri`) rol matrisine göre sunucuda süzülür (`kisiVerisiniSuz`); yetkisiz role kişi kimliği gönderilmez.
 
 ### 4. Ürün bağlantısı, ilk yayın tarihi ve geçmiş dönem ürünü (T-4.6)
