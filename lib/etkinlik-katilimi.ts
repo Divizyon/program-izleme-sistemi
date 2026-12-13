@@ -36,9 +36,19 @@ export interface EtkinlikKatilimi {
   katilan: number;
   /** Ortak katılımcı listesinde karşılığı olmayan kişi sayısı. */
   eslesmeyen: number;
+  /**
+   * Katılan başına, kişinin etkinlik günündeki ekibi (ortak.squads.id);
+   * bilinmiyorsa null. Uzunluğu `katilan`'a eşittir. Kişi kimliği yoktur;
+   * E10-T05'in ekip kırılımı için.
+   */
+  katilanEkipleri: (string | null)[];
 }
 
-export const BOS_KATILIM: EtkinlikKatilimi = { katilan: 0, eslesmeyen: 0 };
+export const BOS_KATILIM: EtkinlikKatilimi = {
+  katilan: 0,
+  eslesmeyen: 0,
+  katilanEkipleri: [],
+};
 
 /** Günlük'ün bir katılım kaydı; `kisiId` görünümdeki user_id. */
 export interface KatilimKaydi {
@@ -47,34 +57,41 @@ export interface KatilimKaydi {
   /** Ortak katılımcı listesiyle eşleşti mi (T-17.1). */
   eslesti: boolean;
   durum: KayitDurumu;
+  /** Kişinin etkinlik günündeki ekibi (Günlük squad_id); yoksa null. */
+  ekipId?: string | null;
 }
 
 /**
  * Etkinlik başına katılan ve eşleşmeyen sayısı.
  * - Katılan = Katıldı + Online; Mazeretli ve Katılmadı sayılmaz.
- * - Aynı kişinin aynı etkinlikteki birden çok kaydı bir kez sayılır.
+ * - Aynı kişinin aynı etkinlikteki birden çok kaydı bir kez sayılır; ekibi
+ *   ilk bilinen kaydından alınır.
  * - Eşleşmeyen kayıt katılana girmez, ayrıca sayılır.
  */
 export function etkinlikKatilimlari(
   kayitlar: readonly KatilimKaydi[],
 ): Map<string, EtkinlikKatilimi> {
-  const katilan = new Map<string, Set<string>>();
+  /** etkinlik → kişi → ekip */
+  const katilan = new Map<string, Map<string, string | null>>();
   const eslesmeyen = new Map<string, Set<string>>();
-  const ekle = (m: Map<string, Set<string>>, e: string, k: string) => {
-    let s = m.get(e);
-    if (!s) m.set(e, (s = new Set()));
-    s.add(k);
-  };
   for (const k of kayitlar) {
-    if (!k.eslesti) ekle(eslesmeyen, k.etkinlikId, k.kisiId);
-    else if (KATILAN_DURUMLAR.has(k.durum))
-      ekle(katilan, k.etkinlikId, k.kisiId);
+    if (!k.eslesti) {
+      let s = eslesmeyen.get(k.etkinlikId);
+      if (!s) eslesmeyen.set(k.etkinlikId, (s = new Set()));
+      s.add(k.kisiId);
+    } else if (KATILAN_DURUMLAR.has(k.durum)) {
+      let m = katilan.get(k.etkinlikId);
+      if (!m) katilan.set(k.etkinlikId, (m = new Map()));
+      if (m.get(k.kisiId) == null) m.set(k.kisiId, k.ekipId ?? null);
+    }
   }
   const sonuc = new Map<string, EtkinlikKatilimi>();
   for (const id of new Set([...katilan.keys(), ...eslesmeyen.keys()])) {
+    const kisiler = katilan.get(id);
     sonuc.set(id, {
-      katilan: katilan.get(id)?.size ?? 0,
+      katilan: kisiler?.size ?? 0,
       eslesmeyen: eslesmeyen.get(id)?.size ?? 0,
+      katilanEkipleri: kisiler ? [...kisiler.values()] : [],
     });
   }
   return sonuc;
@@ -96,7 +113,7 @@ export function katilimKesinlesti(gun: Gun, simdi: Date): boolean {
 export interface KatilimSayilari {
   katilan: number | null;
   kayit: number | null;
-  /** Tam yüzde; yalnızca kesinleşmiş, kaydı olan, sprint dışı etkinlikte. */
+  /** Bir ondalıklı yüzde; yalnızca kesinleşmiş, kaydı olan, sprint dışı etkinlikte. */
   oran: number | null;
   kesinlesti: boolean;
 }
@@ -134,6 +151,24 @@ export interface KatilimGorunumu {
   eslesmeyen: number;
 }
 
+/**
+ * Oranın ekrandaki değeri: bir ondalık (#205, PO kararı 13 Aralık 2026).
+ * Düşük katılım karşılaştırması bu değerle değil, yuvarlanmamış oranla yapılır.
+ */
+export function birOndalik(yuzde: number): number {
+  return Math.round(yuzde * 10) / 10;
+}
+
+const YUZDE_BICIMI = new Intl.NumberFormat("tr-TR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/** "%19,6"; tam sayı da bir ondalıkla yazılır: "%20,0". */
+export function yuzdeMetni(yuzde: number): string {
+  return `%${YUZDE_BICIMI.format(yuzde)}`;
+}
+
 /** Kayıt sayısı 0 olan Luma etkinliği de "Kayıt yok" sayılır. */
 function kayitSayisi(k: KayitSayisi): number | null {
   return k.durum === "var" && k.sayi > 0 ? k.sayi : null;
@@ -169,7 +204,7 @@ export function katilimGorunumu(
     else if (kayitSayi === null) oran = { durum: "kayit_yok" };
     else if (!kesinlesti) oran = { durum: "kesinlesmedi" };
     else {
-      oranSayi = Math.round((katilan / kayitSayi) * 100);
+      oranSayi = birOndalik((katilan / kayitSayi) * 100);
       oran = { durum: "yuzde", yuzde: oranSayi };
     }
   }

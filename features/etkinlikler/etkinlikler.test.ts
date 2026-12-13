@@ -13,6 +13,7 @@ import {
   filtreCipleri,
   haftalaraGrupla,
   konumlanilacakHafta,
+  ozetEtkinligi,
   planlananZamanMetni,
   planOzeti,
   sprintEtiketi,
@@ -45,7 +46,7 @@ function satir(
     baslangicAni: an(baslangic),
     bitisAni: bitis === null ? null : an(bitis),
     kayit: { durum: "kayit_yok", metin: "Kayıt yok" },
-    katilim: { katilan: 0, eslesmeyen: 0 },
+    katilim: { katilan: 0, eslesmeyen: 0, katilanEkipleri: [] },
     ...ek,
   };
 }
@@ -330,5 +331,46 @@ describe("takvim", () => {
     expect(
       filtrele(ORNEK, aySec(f, "2027-01-01"), SIMDI).map((e) => e.id),
     ).toEqual(["8"]);
+  });
+});
+
+describe("ozetEtkinligi (E10-T05)", () => {
+  const e = (ek: Partial<EtkinlikSatiri> = {}) =>
+    ekranEtkinligi(satir("9", "2026-12-07", "18:00", "20:00", ek));
+  const tr = (s: string) => new Date(`${s}+03:00`);
+
+  it("gerçekleşmemiş etkinlikte katılan yok, kesinleşmedi", () => {
+    expect(ozetEtkinligi(e(), tr("2026-12-07T19:00:00"))).toMatchObject({
+      gerceklesti: false,
+      kesinlesti: false,
+      katilan: null,
+    });
+  });
+
+  it("ertesi gün 23:59'a kadar kesinleşmez, sonra kesinleşir", () => {
+    const k = e({
+      kayit: { durum: "var", sayi: 10, adlar: [] },
+      katilim: { katilan: 1, eslesmeyen: 0, katilanEkipleri: ["4"] },
+    });
+    expect(ozetEtkinligi(k, tr("2026-12-08T23:00:00")).kesinlesti).toBe(false);
+    expect(ozetEtkinligi(k, tr("2026-12-09T00:01:00"))).toEqual({
+      id: "9",
+      gerceklesti: true,
+      kesinlesti: true,
+      sprint: false,
+      katilan: 1,
+      kayit: 10,
+      katilanEkipleri: ["4"],
+    });
+  });
+
+  it("Teknik Atölye sprint etkinliğidir; kayıt 0 ya da yoksa kayıt null", () => {
+    const simdi = tr("2026-12-10T12:00:00");
+    expect(ozetEtkinligi(e({ tur: "Teknik Atölye" }), simdi).sprint).toBe(true);
+    expect(ozetEtkinligi(e(), simdi).kayit).toBeNull();
+    expect(
+      ozetEtkinligi(e({ kayit: { durum: "var", sayi: 0, adlar: [] } }), simdi)
+        .kayit,
+    ).toBeNull();
   });
 });
