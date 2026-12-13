@@ -47,19 +47,28 @@ export async function katilimciDetayinaEris({
   if (erisim !== 200) return { durum: 403 };
   // Katılımcı kimliği UUID'dir (ortak.users.id).
   if (!kimlik().safeParse(katilimciId).success) return { durum: 404 };
-  try {
-    await depo.ekle({
+  // Erişim kaydı okumayla aynı anda yazılır (Performans 7); veri ancak
+  // ikisi de bitince ve kayıt yazıldıysa gösterilir. Kayıt yazılamadıysa
+  // okuma sonucu atılır, okuma hatası da gizlenir: 503.
+  const kayitSozu = depo
+    .ekle({
       kullaniciId: oturum.kullaniciId,
       katilimciId,
       ekran: "katilimci_detayi",
       zaman: simdi(),
-    });
-  } catch {
-    // Kayıt yazılamadıysa veri de gösterilmez.
-    return { durum: 503 };
-  }
-
-  const veri = await veriOku(katilimciId);
+    })
+    .then(
+      () => true,
+      () => false,
+    );
+  const veriSozu = veriOku(katilimciId).then(
+    (deger) => ({ tamam: true as const, deger }),
+    (hata: unknown) => ({ tamam: false as const, hata }),
+  );
+  const [kayitYazildi, okuma] = await Promise.all([kayitSozu, veriSozu]);
+  if (!kayitYazildi) return { durum: 503 };
+  if (!okuma.tamam) throw okuma.hata;
+  const veri = okuma.deger;
   // Katılımcı yoksa ya da programda üyeliği yoksa ekran ve servis 404 der.
   if (veri.durum === "bulunamadi") return { durum: 404 };
   return { durum: 200, detay: { katilimciId, veri } };
