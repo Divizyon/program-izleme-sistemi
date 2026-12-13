@@ -15,6 +15,13 @@ import type { SiralamaYonu } from "./ortak-filtre";
 export const DEVAM_SIRALAMA_ALANI = "devam";
 export type DevamSiralamaAlani = typeof DEVAM_SIRALAMA_ALANI;
 
+/**
+ * Uygulamadaki bütün sıralanabilir alanlar. Tarayıcıdaki bileşenler adresteki
+ * sıralamayı bu listeye göre çözer (sorgudakiSiralama); ekranın kabul etmediği
+ * alanı sunucu zaten yok sayar (ortakFiltreyiOku).
+ */
+export const SIRALAMA_ALANLARI: readonly string[] = [DEVAM_SIRALAMA_ALANI];
+
 export interface DevamSiralamaDegeri {
   /** 0–100; hesaplanamıyorsa null. */
   oran: number | null;

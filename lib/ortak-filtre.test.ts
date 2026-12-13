@@ -11,6 +11,7 @@ import {
   ortakFiltreyiOku,
   ortakFiltreyiUygula,
   programGunleriniSuz,
+  sorgudakiSiralama,
   tarihAraligindaMi,
   varsayilanMi,
 } from "./ortak-filtre";
@@ -134,6 +135,28 @@ describe("ortakFiltreyiOku · değerler", () => {
     });
     expect(
       ortakFiltreyiOku({ sirala: "oran" }, { ekipler: [] }).siralama,
+    ).toBeNull();
+  });
+});
+
+describe("sorgudakiSiralama (T-0.16)", () => {
+  const alanlar = ["ad", "oran"] as const;
+
+  it("ortakFiltreyiOku ile aynı kural: izinli alan, yön yoksa artan", () => {
+    expect(
+      sorgudakiSiralama(new URLSearchParams("sirala=oran&yon=azalan"), alanlar),
+    ).toEqual({ alan: "oran", yon: "azalan" });
+    expect(
+      sorgudakiSiralama(new URLSearchParams("ekip=A&sirala=ad"), alanlar),
+    ).toEqual({ alan: "ad", yon: "artan" });
+  });
+
+  it("sıralama yoksa ya da alan izinli değilse null", () => {
+    expect(
+      sorgudakiSiralama(new URLSearchParams("ekip=A"), alanlar),
+    ).toBeNull();
+    expect(
+      sorgudakiSiralama(new URLSearchParams("sirala=parola"), alanlar),
     ).toBeNull();
   });
 });
