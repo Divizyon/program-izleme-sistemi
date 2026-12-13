@@ -131,12 +131,15 @@ export interface DonemGirdisi {
  * Dönem başına ekip blokları. Ekipler dönemin bütün sonuç satırlarından
  * (tamamlanma oranı dahil) gelir: değerlendirmeye katılıp sonucu olmayan ekip
  * de listede kalır. Katılımcının ekibi, aynı dönemdeki sonuç satırından.
+ * Yetkinlik adı önce dönemin kendi satırlarından, yoksa bilinenAdlar'dan
+ * (bütün dönemlerin satırları; sayfanın öteki tabloları da onu kullanır).
  */
 export function sonucBloklariniKur(
   sonuclar: readonly SonucGirdisi[],
   turler: readonly TurGirdisi[],
   donemBilgileri: readonly DonemGirdisi[],
   akranSayimi: AkranSayimi,
+  bilinenAdlar: ReadonlyMap<string, string> = new Map(),
 ): Map<string, DonemSonucBloklari> {
   const donemler = new Map<string, DonemSonucBloklari>();
   const kisininEkibi = new Map<string, string>();
@@ -219,6 +222,22 @@ export function sonucBloklariniKur(
         deger: d.sprint_average_score,
         sayi: d.scored_count ?? 0,
       };
+    }
+  }
+
+  // Dönemin satırlarında adı olmayan yetkinlik (ör. yalnız tür puanı gelen
+  // dönem) "Adsız yetkinlik" kalmasın.
+  for (const d of donemler.values()) {
+    for (const e of d.ekipler) {
+      for (const id of [
+        ...Object.keys(e.yetkinlikler),
+        ...Object.keys(e.ekipOrtalamalari),
+      ]) {
+        const ad = bilinenAdlar.get(id);
+        if (d.yetkinlikAdlari[id] === undefined && ad) {
+          d.yetkinlikAdlari[id] = ad;
+        }
+      }
     }
   }
   return donemler;
@@ -362,11 +381,24 @@ export function donemSonuclari(
   return { program, ekipler: ekipSonuclari };
 }
 
-/** "3,8 / 5"; değer yoksa "veri yok" (0 gösterilmez). */
+/**
+ * Genel dönem puanı satırı türe göre değişir (Toplam: overall_score; tür
+ * seçiliyse o türün puanı, ör. teammate_score); ad bunu söyler.
+ */
+export function genelSatirAdi(tur: SonucTuru): string {
+  return tur === "toplam"
+    ? "Genel dönem puanı"
+    : `Genel dönem puanı · ${SONUC_TURU_ADLARI[tur]}`;
+}
+
+/**
+ * "3,8 / 5", en çok bir ondalık (Selçuk, 13 Aralık: sayfanın geri kalanıyla
+ * tutarlı); değer yoksa "veri yok" (0 gösterilmez).
+ */
 export function puanMetni(deger: number | null): string {
   if (deger === null) return VERI_YOK;
   const sayi = new Intl.NumberFormat("tr-TR", {
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 1,
   }).format(deger);
   return `${sayi} / ${PUAN_OLCEGI.enCok}`;
 }

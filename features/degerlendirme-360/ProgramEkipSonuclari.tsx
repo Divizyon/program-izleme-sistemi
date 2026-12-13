@@ -6,6 +6,7 @@ import {
   SONUC_TURLERI,
   SONUC_TURU_ADLARI,
   SONUC_YOK,
+  genelSatirAdi,
   puanMetni,
   sayiMetni,
   type DonemSonuclari,
@@ -147,7 +148,7 @@ export function ProgramEkipSonuclari({
               scope="row"
               className={`${HUCRE} whitespace-nowrap font-medium`}
             >
-              Genel dönem puanı
+              {genelSatirAdi(tur)}
             </th>
             <Deger o={sonuc.program.genel[tur]} />
             {ekip && !ekip.sonucVar ? (

@@ -915,6 +915,7 @@ export async function degerlendirmeyiOku(
       .map(({ veri }) => veri),
     dogrulanmis.donemBilgileri.map(({ veri }) => veri),
     akranSayimi,
+    yetkinlikAdlari,
   );
 
   const donemListesi = [...donemler.values()]

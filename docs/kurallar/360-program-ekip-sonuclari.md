@@ -26,7 +26,9 @@ Seçilen dönemde her yetkinlik için bir satır, yanında **Program** ve seçil
 - **Geçerli puan:** alanında boş olmayan puan. Katılımcı yalnızca puanı olan alanın ortalamasına ve sayısına girer; diğer alanlarda hesaba girer.
 - **Akran eşiği:** akranı 3'ten az olan katılımcının akran puanı ve genel dönem puanı boştur ([akran eşiği](360-akran-esigi-seviye.md)); bu iki alanın ortalamasına ve sayısına girmez, öz, mentor ve yetkinlik puanlarında girer.
 - **Katılımcı sayısı:** her değerin altında "N katılımcı". Ekip yetkinlik ortalamasında N, o yetkinlikte puanı olan üye sayısıdır.
-- **Ölçek:** her değer ölçekle yazılır: "3,5 / 5" (en çok iki ondalık, tr-TR). 360 puanları 1–5 (divizyon-veri `docs/izleme/pizle_360_v1-envanter-ekip.md`); görünümlerde ölçek kolonu yok, gelince buradan okunur. Tek ölçek olduğu için farklı ölçekli değer yan yana gelmez.
+- **Ölçek:** her değer ölçekle yazılır: "3,5 / 5" (en çok bir ondalık, tr-TR; Selçuk, 13 Aralık). 360 puanları 1–5 (divizyon-veri `docs/izleme/pizle_360_v1-envanter-ekip.md`); görünümlerde ölçek kolonu yok, gelince buradan okunur. Tek ölçek olduğu için farklı ölçekli değer yan yana gelmez.
+- **Yetkinlik adı:** önce seçilen dönemin satırlarından; dönemde yoksa (ör. yalnız tür puanı gelen dönem) bütün dönemlerin satırlarından, sayfanın öteki tablolarıyla aynı. İkisinde de yoksa "Adsız yetkinlik".
+- **Genel dönem puanı satırı:** türe göre değişir: Toplam'da `overall_score` ortalaması, tür seçiliyse o türün puanı (ör. Akran'da `teammate_score`). Satır adı türü yazar: "Genel dönem puanı · Akran (ekip arkadaşı)".
 - **Veri yok:** puanı olmayan yetkinlik ya da tür "veri yok" yazar, 0 yazmaz. Toplam yalnızca gelen puanlardan oluşur.
 - **Ekipler:** seçilen dönemin bütün sonuç satırlarındaki ekipler (tamamlanma oranı satırı dahil); ekip üyeliği 360'ın dönem–ekip ilişkisinden. Değerlendirmeye katılıp sonucu olmayan ekip listede "sonuç yok" ile kalır.
 - **Katılımcılar:** ortak kişi listesinde eşleşen katılımcılar (ekranda gösterilenlerle aynı); eşleşmeyen ya da pasif kişi ortalamaya girmez.

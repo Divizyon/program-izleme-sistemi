@@ -5,6 +5,7 @@ import {
   SONUC_YOK,
   VERI_YOK,
   donemSonuclari,
+  genelSatirAdi,
   puanMetni,
   sayiMetni,
   sonucBloklariniKur,
@@ -263,6 +264,62 @@ describe("ekip sonucu (US-5.1.3)", () => {
     ]);
     expect(s.ekipler[0].genel.toplam).toEqual({ deger: 4, sayi: 5 });
   });
+
+  // QA (Fatmagül, 13 Aralık): Seed Sprint 2 ve 3'te kartta "Adsız yetkinlik"
+  // yazıyordu; dönemin satırlarında ad yoktu, öteki tablolar adı başka
+  // dönemin satırından buluyordu.
+  describe("yetkinlik adı", () => {
+    const yalnizTurPuani = (adlar?: ReadonlyMap<string, string>) =>
+      sonucBloklariniKur(
+        [
+          {
+            period_id: "d5",
+            team_name: "Kuzey",
+            participant_id: "ali",
+            indicator: "score",
+            self_score: 4,
+          },
+        ],
+        [
+          {
+            period_id: "d5",
+            participant_id: "ali",
+            competency_id: 7,
+            rater_type: "self",
+            score: 4,
+          },
+        ],
+        [],
+        AKRAN_SAYIMI,
+        adlar,
+      );
+
+    it("dönemde yoksa bilinen adlardan gelir", () => {
+      const b = yalnizTurPuani(new Map([["7", "Seed: İletişim"]]));
+      const s = donemSonuclari([...b.values()]);
+      expect(s.program.yetkinlikler.map((y) => y.ad)).toEqual([
+        "Seed: İletişim",
+      ]);
+    });
+
+    it("dönemin kendi adı önce gelir", () => {
+      const b = sonucBloklariniKur(
+        SONUCLAR,
+        TURLER,
+        DONEMLER,
+        AKRAN_SAYIMI,
+        new Map([["1", "Başka ad"]]),
+      );
+      expect(b.get("d1")!.yetkinlikAdlari["1"]).toBe("İletişim");
+    });
+
+    it("hiçbir yerde yoksa 'Adsız yetkinlik'", () => {
+      const s = donemSonuclari([...yalnizTurPuani().values()]);
+      expect(s.program.yetkinlikler.map((y) => y.ad)).toEqual([
+        "Adsız yetkinlik",
+      ]);
+    });
+  });
 });
 
 describe("seçim ve gizlilik", () => {
@@ -297,9 +354,17 @@ describe("gösterim", () => {
   it("puan ölçekle, değer yoksa 'veri yok'", () => {
     expect(puanMetni(3.5)).toBe("3,5 / 5");
     expect(puanMetni(4)).toBe("4 / 5");
-    expect(puanMetni(10 / 3)).toBe("3,33 / 5");
+    expect(puanMetni(10 / 3)).toBe("3,3 / 5");
+    expect(puanMetni(3.39)).toBe("3,4 / 5");
     expect(puanMetni(null)).toBe(VERI_YOK);
     expect(puanMetni(0)).toBe("0 / 5");
+  });
+
+  it("genel dönem puanı satırı seçili türü yazar", () => {
+    expect(genelSatirAdi("toplam")).toBe("Genel dönem puanı");
+    expect(genelSatirAdi("teammate")).toBe(
+      "Genel dönem puanı · Akran (ekip arkadaşı)",
+    );
   });
 
   it("katılımcı sayısı; sıfırsa yazılmaz", () => {
