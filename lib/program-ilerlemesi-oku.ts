@@ -8,8 +8,8 @@ import {
 } from "@/lib/program-ilerlemesi";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
 import {
+  okumaGuncellemesi,
   sonBasariliGuncellemeyiOku,
-  sonGuncellemeyiOku,
 } from "@/lib/son-guncelleme-oku";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -52,7 +52,6 @@ export async function ilerlemeKaynaklariniOku(): Promise<IlerlemeKaynaklariVeris
     olaylar,
     katilim,
     uretim,
-    katilimGuncellemesi,
     uretimGuncellemesi,
   ] = await Promise.all([
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
@@ -62,9 +61,10 @@ export async function ilerlemeKaynaklariniOku(): Promise<IlerlemeKaynaklariVeris
     ortak.from("events").select("id, iteration_id"),
     gunlukKatiliminiOku(),
     ekipListesiVerisiniOku(),
-    sonGuncellemeyiOku("gunluk"),
     sonBasariliGuncellemeyiOku("clickup"),
   ]);
+  // Katılımın son güncellemesi okumanın kendisinden (Performans 2); okumadan sonra.
+  const katilimGuncellemesi = await okumaGuncellemesi("gunluk");
 
   return {
     kaynaklar: {

@@ -9,7 +9,14 @@ import {
   type HataKodu,
 } from "@/lib/dogrulama";
 import type { ErisimKaydi, TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
-import { okumaHatasiKaydi, type OkumaHatasiKaydi } from "@/lib/okuma-logu";
+import {
+  loguDene,
+  okumaHatasiKaydi,
+  type OkumaHatasiKaydi,
+} from "@/lib/okuma-logu";
+
+/** import_log.source; depo.ts'teki kaynakla aynı (sunucu log'unda görünür). */
+const DEGERLENDIRME_LOG_KAYNAGI = "degerlendirme";
 import {
   EKRANLAR,
   erisimDurumu,
@@ -580,12 +587,11 @@ export async function degerlendirmeyiOku(
   const iliskiDuzeyi = oturum.rol === "direktor" && izinler.iliskiOkur;
 
   const baslangic = simdi();
-  const logYaz = async (log: Omit<AktarimLogu, "baslangic" | "bitis">) => {
-    try {
-      await girdi.logYaz({ ...log, baslangic, bitis: simdi() });
-    } catch {
-      // Log yazılamaması ekranı durdurmaz.
-    }
+  // Log yazılamaması ekranı durdurmaz; yazım yanıttan sonra (Performans 2).
+  // Bitiş okuma bitince alınır.
+  const logYaz = (log: Omit<AktarimLogu, "baslangic" | "bitis">) => {
+    const satir = { ...log, baslangic, bitis: simdi() };
+    return loguDene(DEGERLENDIRME_LOG_KAYNAGI, () => girdi.logYaz(satir));
   };
 
   let ham: HamVeri;

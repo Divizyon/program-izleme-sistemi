@@ -12,6 +12,7 @@ import {
 } from "@/lib/dogrulama";
 import {
   loguDene,
+  okumaSonucunuKaydet,
   okumaHatasiKaydi,
   type OkumaHatasiKaydi,
 } from "@/lib/okuma-logu";
@@ -315,16 +316,16 @@ export async function katilimiOku(
     if (eslesmeyenler.length > 0) await b.eslesmeyenleriYaz(eslesmeyenler);
 
     const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc =
+      reddedilen === 0 ? "success" : satirlar.length > 0 ? "partial" : "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
     await loguDene(GUNLUK_KAYNAGI, () =>
       b.logYaz({
         baslangic,
-        bitis: simdi(),
-        sonuc:
-          reddedilen === 0
-            ? "success"
-            : satirlar.length > 0
-              ? "partial"
-              : "failed",
+        bitis,
+        sonuc,
         islenen: satirlar.length,
         reddedilen,
         hatalar,
@@ -341,11 +342,15 @@ export async function katilimiOku(
     };
   } catch (hata) {
     okumaHatasiniKaydet("okuma", hata);
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc = "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
     await loguDene(GUNLUK_KAYNAGI, () =>
       b.logYaz({
         baslangic,
-        bitis: simdi(),
-        sonuc: "failed",
+        bitis,
+        sonuc,
         islenen: 0,
         reddedilen: 0,
         hatalar: [okumaHatasiKaydi("okuma", hata)],

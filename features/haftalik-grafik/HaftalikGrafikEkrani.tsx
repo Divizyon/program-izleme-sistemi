@@ -4,7 +4,7 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { haftalikDevam } from "@/lib/haftalik-devam";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { sprintBazliDevam } from "@/lib/sprint-devam";
 import { EKRANLAR } from "@/lib/yetki";
 
@@ -77,10 +77,9 @@ export async function HaftalikGrafikEkrani({
     );
   }
 
-  const [veri, sonGuncelleme] = await Promise.all([
-    grafikVerisiniOku(),
-    sonGuncellemeyiOku("gunluk"),
-  ]);
+  const veri = await grafikVerisiniOku();
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
   const noktalar = veri && gorunum === "hafta" ? haftalikDevam(veri) : [];
   const sprintler = veri && gorunum === "sprint" ? sprintBazliDevam(veri) : [];
   const veriVar =

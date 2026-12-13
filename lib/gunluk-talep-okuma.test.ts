@@ -339,7 +339,7 @@ describe("gunlukTalepVerisiniOku", () => {
     }
   });
 
-  it("izin, okuma ya da log hata verirse hata mesajı döner (son veri çağıranda kalır)", async () => {
+  it("izin ya da okuma hata verirse hata mesajı döner (son veri çağıranda kalır)", async () => {
     const hata = async () => {
       throw new Error("bağlantı koptu");
     };
@@ -347,13 +347,23 @@ describe("gunlukTalepVerisiniOku", () => {
       { izinVar: hata },
       { talepleriOku: hata },
       { durumlariOku: hata },
-      { logYaz: hata },
     ] satisfies Partial<TalepVerisiBagimliliklari>[]) {
       expect(await gunlukTalepVerisiniOku(bagimliliklar(ust).b)).toEqual({
         durum: "hata",
         mesaj: TALEP_VERISI_HATASI_MESAJI,
       });
     }
+  });
+
+  it("log yazılamazsa okuma durmaz, veri döner (Performans 2)", async () => {
+    const sonuc = await gunlukTalepVerisiniOku(
+      bagimliliklar({
+        logYaz: async () => {
+          throw new Error("bağlantı koptu");
+        },
+      }).b,
+    );
+    expect(sonuc.durum).toBe("tamam");
   });
 
   it("programın başı ilk dönemin starts_on'u; program yoksa liste boş", async () => {

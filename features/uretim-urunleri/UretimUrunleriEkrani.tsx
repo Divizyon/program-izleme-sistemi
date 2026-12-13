@@ -2,7 +2,7 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
 import { UrunGorunumu } from "./UrunGorunumu";
@@ -42,10 +42,9 @@ export async function UretimUrunleriEkrani() {
     return <Yetkisiz kod={erisim === 200 ? 401 : erisim} />;
   }
 
-  const [veri, sonGuncelleme] = await Promise.all([
-    uretimUrunleriniOku(),
-    sonGuncellemeyiOku("marketplace"),
-  ]);
+  const veri = await uretimUrunleriniOku();
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("marketplace");
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
 
   // Kural 5: ekip üyelerinin adları gösterilmeden önce erişim kaydı yazılır;

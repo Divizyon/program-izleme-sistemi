@@ -63,3 +63,28 @@ export function sonGuncellemeyiBicimle(
     sonucMetni: sonuc ? GUNCELLEME_SONUC_ADLARI[sonuc] : null,
   };
 }
+
+/** Bu istekteki ekran okumasının özeti (lib/okuma-logu.ts · buIstektekiOkuma). */
+export interface OkumaOzeti {
+  sonuc: "success" | "partial" | "failed";
+  bitis: Date;
+}
+
+/**
+ * Ekranın "Son güncelleme"si okumanın kendisinden (Performans 2, Selçuk
+ * 14 Aralık): okuma başarılıysa (success ya da partial) okumanın anı ve
+ * sonucu. Okuma başarısızsa ya da bu istekte okuma yoksa null; çağıran
+ * import_log'daki son başarılı okumaya döner. import_log satırı artık yanıttan
+ * sonra yazıldığı için ekran bir önceki açılışın saatini göstermez.
+ */
+export function okumaAnindanGuncelleme(
+  okuma: OkumaOzeti | null,
+): SonGuncellemeVerisi | null {
+  if (okuma === null || okuma.sonuc === "failed") return null;
+  const an = okuma.bitis.toISOString();
+  return sonGuncellemeyiBicimle({
+    finished_at: an,
+    started_at: an,
+    result: okuma.sonuc,
+  });
+}

@@ -7,7 +7,7 @@ import {
 } from "@/lib/direktorluk-toplu";
 
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { direktorlukTopluErisimi } from "./erisim";
 import { TopluOranlar } from "./TopluOranlar";
@@ -37,14 +37,14 @@ export async function DirektorlukTopluEkrani() {
     );
   }
 
-  const sonGuncellemeSozu = sonGuncellemeyiOku("gunluk");
   let ozet: DirektorlukOzeti | null = null;
   try {
     ozet = direktorlukOzeti(topluSatirlariDogrula(await topluSatirlariOku()));
   } catch (hata) {
     console.error(hata);
   }
-  const sonGuncelleme = await sonGuncellemeSozu;
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">

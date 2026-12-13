@@ -1,6 +1,7 @@
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import type { IterasyonSatiri } from "@/lib/gunluk-aktiflik";
 import {
+  GUNLUK_KAYNAGI,
   okumaHatasiniKaydet,
   type KatilimAktarimLogu,
 } from "@/lib/gunluk-katilim";
@@ -16,6 +17,7 @@ import {
   type TalepYanitBilgisi,
   type TalepYanitOkumaHatasi,
 } from "@/lib/gunluk-talep-yanit";
+import { loguDene, okumaSonucunuKaydet } from "@/lib/okuma-logu";
 import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 
 // Dijital Günlük talep verisinin tek okuması (T-18.6 + T-18.7, K4).
@@ -185,14 +187,15 @@ export async function gunlukTalepVerisiniOku(
     }
 
     const hatalar = hatalariBirlestir(liste.hatalar, yanit.hatalar);
-    await b.logYaz(
-      talepYanitLogu(
-        baslangic,
-        simdi(),
-        gecerliSatirSayisi(talepHam.length, durumHam.length, hatalar),
-        hatalar,
-      ),
+    // Log yazılamazsa okuma durmaz; yazım yanıttan sonra (Performans 2).
+    const log = talepYanitLogu(
+      baslangic,
+      simdi(),
+      gecerliSatirSayisi(talepHam.length, durumHam.length, hatalar),
+      hatalar,
     );
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, log.sonuc, log.bitis);
+    await loguDene(GUNLUK_KAYNAGI, () => b.logYaz(log));
 
     return {
       durum: "tamam",

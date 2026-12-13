@@ -26,7 +26,7 @@ describe("okumaHatasiKaydi", () => {
   });
 });
 
-describe("loguDene", () => {
+describe("loguDene · istek dışında (after kullanılamaz, hemen yazılır)", () => {
   it("yazma başarılıysa sessizce biter", async () => {
     const yaz = vi.fn(async () => {});
     await loguDene("gunluk", yaz);

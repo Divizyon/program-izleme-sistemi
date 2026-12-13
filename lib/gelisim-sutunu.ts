@@ -9,6 +9,7 @@ import {
 } from "@/lib/dogrulama";
 import {
   loguDene,
+  okumaSonucunuKaydet,
   okumaHatasiKaydi,
   type OkumaHatasiKaydi,
 } from "@/lib/okuma-logu";
@@ -243,16 +244,16 @@ export async function gelisimOku(
     const { satirlar, hatalar } = satirlariDogrula(ham);
 
     const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc =
+      reddedilen === 0 ? "success" : satirlar.length > 0 ? "partial" : "failed";
+    okumaSonucunuKaydet(GELISIM_KAYNAGI, sonuc, bitis);
     await loguDene(GELISIM_KAYNAGI, () =>
       b.logYaz({
         baslangic,
-        bitis: simdi(),
-        sonuc:
-          reddedilen === 0
-            ? "success"
-            : satirlar.length > 0
-              ? "partial"
-              : "failed",
+        bitis,
+        sonuc,
         islenen: satirlar.length,
         reddedilen,
         hatalar,
@@ -265,11 +266,15 @@ export async function gelisimOku(
       hatalar,
     };
   } catch (hata) {
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc = "failed";
+    okumaSonucunuKaydet(GELISIM_KAYNAGI, sonuc, bitis);
     await loguDene(GELISIM_KAYNAGI, () =>
       b.logYaz({
         baslangic,
-        bitis: simdi(),
-        sonuc: "failed",
+        bitis,
+        sonuc,
         islenen: 0,
         reddedilen: 0,
         hatalar: [okumaHatasiKaydi("gelisim-okuma", hata)],

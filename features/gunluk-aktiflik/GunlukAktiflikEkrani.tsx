@@ -11,7 +11,7 @@ import {
   ortakFiltreSorgusu,
 } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { formatGun } from "@/lib/tarih";
 import { programSiniri } from "@/lib/tarih-araligi";
 
@@ -57,9 +57,9 @@ export async function GunlukAktiflikEkrani({
     );
   }
 
-  // Okuma import_log'a yazdığı için son güncelleme okumadan sonra okunur.
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const veri = await gunlukAktiflikVerisiniOku();
-  const sonGuncelleme = await sonGuncellemeyiOku("gunluk");
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
   const gorunum =
     veri.durum === "tamam" ? gorunumuKur(veri.girdi, parametreler) : null;
 
