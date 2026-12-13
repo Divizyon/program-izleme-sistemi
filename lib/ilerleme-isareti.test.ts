@@ -4,6 +4,7 @@ import {
   DEGERLENDIRICI_ADLARI,
   DEGERLENDIRICI_SIRASI,
   esigiBul,
+  yetkinlikKimlikHaritasi,
   ISARET_ADLARI,
   KAYNAK_ADLARI,
   type YetkinlikIsareti,
@@ -70,5 +71,17 @@ describe("sözlükler", () => {
       degisim: 0.2,
     };
     expect(isaret.kaynak).toBe("iki_donem");
+  });
+});
+
+describe("yetkinlikKimlikHaritasi", () => {
+  it("ad → kimlik; eksik satır atlanır", () => {
+    const h = yetkinlikKimlikHaritasi([
+      { competency_id: "c1", competency_name: "İletişim" },
+      { competency_id: "c1", competency_name: "İletişim" },
+      { competency_id: null, competency_name: "Takım" },
+      { competency_id: "c3", competency_name: null },
+    ]);
+    expect([...h]).toEqual([["İletişim", "c1"]]);
   });
 });

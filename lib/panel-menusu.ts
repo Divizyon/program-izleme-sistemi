@@ -81,7 +81,10 @@ export const MENU_TANIMI: ReadonlyArray<{
   },
   {
     baslik: "360°",
-    ogeler: [["degerlendirme_360", "Değerlendirme sonuçları"]],
+    ogeler: [
+      ["degerlendirme_360", "Değerlendirme sonuçları"],
+      ["ilerleme_esikleri", "İlerleme yok eşikleri"],
+    ],
   },
   {
     baslik: "Veri",

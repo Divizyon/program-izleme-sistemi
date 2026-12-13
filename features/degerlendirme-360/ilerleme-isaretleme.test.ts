@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isaretTuru } from "@/lib/ilerleme-isareti";
+import { isaretTuru, yetkinlikKimlikHaritasi } from "@/lib/ilerleme-isareti";
 
 import type { Degerlendirici, PuanKaydi } from "./donem-karsilastirma";
 import type { EnvanterIterasyonu } from "./envanter-ilerlemesi";
@@ -34,6 +34,17 @@ function puan(
   };
 }
 
+/** Yetkinlik kimlikleri (deg360.competencies.id). */
+const ILETISIM = "11111111-1111-4111-8111-111111111111";
+const TAKIM = "22222222-2222-4222-8222-222222222222";
+const PROBLEM = "33333333-3333-4333-8333-333333333333";
+
+const KIMLIKLER = yetkinlikKimlikHaritasi([
+  { competency_id: ILETISIM, competency_name: "İletişim" },
+  { competency_id: TAKIM, competency_name: "Takım" },
+  { competency_id: PROBLEM, competency_name: "Problem çözme" },
+]);
+
 function girdi(p: Partial<IsaretlemeGirdisi>): IsaretlemeGirdisi {
   return {
     donemler: [D1, D2],
@@ -41,6 +52,7 @@ function girdi(p: Partial<IsaretlemeGirdisi>): IsaretlemeGirdisi {
     envanter: [],
     esikler: [],
     varsayilanEsik: 0.3,
+    yetkinlikKimlikleri: KIMLIKLER,
     ...p,
   };
 }
@@ -102,9 +114,9 @@ describe("ilerlemeIsaretle · iki dönem arası", () => {
       girdi({
         puanlar,
         esikler: [
-          { yetkinlikId: "İletişim", esik: 0.05, degisti: "2026-12-12T10:00Z" },
+          { yetkinlikId: ILETISIM, esik: 0.05, degisti: "2026-12-12T10:00Z" },
           {
-            yetkinlikId: "Problem çözme",
+            yetkinlikId: PROBLEM,
             esik: 1.5,
             degisti: "2026-12-12T10:00Z",
           },
@@ -118,6 +130,45 @@ describe("ilerlemeIsaretle · iki dönem arası", () => {
       ["Problem çözme", 1.5, false],
       ["Takım", 0.3, true],
     ]);
+  });
+
+  it("eşik kimlikle aranır; işaretin yetkinlikId'si kimlik", () => {
+    const { isaretler } = ilerlemeIsaretle(
+      girdi({
+        puanlar,
+        esikler: [
+          { yetkinlikId: TAKIM, esik: 0, degisti: "2026-12-12T10:00Z" },
+        ],
+      }),
+    );
+    const takim = isaretler.find(
+      (i) => i.duzey === "program" && i.yetkinlikAdi === "Takım",
+    )!;
+    expect(takim).toMatchObject({
+      yetkinlikId: TAKIM,
+      esik: 0,
+      varsayilanEsik: false,
+    });
+  });
+
+  it("kimliği bilinmeyen yetkinlik varsayılan eşikle, ad kimlik yerine", () => {
+    const { isaretler } = ilerlemeIsaretle(
+      girdi({
+        puanlar,
+        yetkinlikKimlikleri: new Map(),
+        esikler: [
+          { yetkinlikId: TAKIM, esik: 0, degisti: "2026-12-12T10:00Z" },
+        ],
+      }),
+    );
+    const takim = isaretler.find(
+      (i) => i.duzey === "program" && i.yetkinlikAdi === "Takım",
+    )!;
+    expect(takim).toMatchObject({
+      yetkinlikId: "Takım",
+      esik: 0.3,
+      varsayilanEsik: true,
+    });
   });
 
   it("eşik değişince yeniden çağrı yeni işaretleri verir", () => {
