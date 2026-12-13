@@ -190,6 +190,31 @@ export type Database = {
           },
         ];
       };
+      competency_thresholds: {
+        Row: {
+          competency_id: string;
+          id: number;
+          set_at: string;
+          set_by: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          competency_id: string;
+          id?: never;
+          set_at?: string;
+          set_by: string;
+          value: number;
+        };
+        Update: {
+          competency_id?: string;
+          id?: never;
+          set_at?: string;
+          set_by?: string;
+          value?: number;
+        };
+        Relationships: [];
+      };
       critical_thresholds: {
         Row: {
           id: number;
