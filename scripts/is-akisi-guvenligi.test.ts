@@ -120,3 +120,56 @@ describe("CODEOWNERS", () => {
     }
   });
 });
+
+// Güvenlik 2. adımı (Selçuk, 13 Aralık): bütün iş akışları yetkisiz başlar,
+// action'lar SHA'ya, npm paketleri tam sürüme sabittir; checkout kimlik
+// bilgisini diskte bırakmaz.
+describe("bütün iş akışları", () => {
+  it("permissions: {} ile başlar ve action'ları SHA'ya sabitler", async () => {
+    for (const ad of await readdir(klasor)) {
+      const yml = await kod(ad);
+      expect(yml, ad).toMatch(/^permissions: \{\}$/m);
+      const uses = yml.split("\n").filter((s) => /^\s*(- )?uses:/.test(s));
+      for (const s of uses) expect(s, ad).toMatch(/@[0-9a-f]{40}\b/);
+    }
+  });
+
+  it("checkout adımları persist-credentials: false kullanır", async () => {
+    for (const ad of await readdir(klasor)) {
+      for (const adim of adimlar(await kod(ad))) {
+        if (!adim.includes("actions/checkout@")) continue;
+        expect(adim, ad).toMatch(/persist-credentials: false/);
+      }
+    }
+  });
+
+  it("genel npm paketlerini tam sürümle kurar", async () => {
+    for (const ad of await readdir(klasor)) {
+      const kurulumlar = (await kod(ad)).match(
+        /npm (?:install|i) (?:--global|-g) \S+/g,
+      );
+      for (const k of kurulumlar ?? [])
+        expect(k, ad).toMatch(/@\d+\.\d+\.\d+$/);
+    }
+  });
+});
+
+describe("kaynak-dal.yml", () => {
+  it("main'e açılan PR'da yalnızca bu reponun dev dalını kabul eder, etiket istisnası yok", async () => {
+    const yml = await kod("kaynak-dal.yml");
+    expect(yml).toMatch(/^ {4}branches: \[main\]$/m);
+    expect(yml).toMatch(/^ {4}name: Kaynak dal$/m);
+    expect(yml).toContain('[ "$KAYNAK" != "dev" ]');
+    expect(yml).toContain('[ "$KAYNAK_REPO" != "$REPO" ]');
+    expect(yml).not.toMatch(/label/i);
+  });
+});
+
+describe("bagimlilik-incelemesi.yml", () => {
+  it("PR'larda high ve üstü açıkta kırmızı olur", async () => {
+    const yml = await kod("bagimlilik-incelemesi.yml");
+    expect(yml).toMatch(/^ {2}pull_request:/m);
+    expect(yml).toContain("actions/dependency-review-action@");
+    expect(yml).toMatch(/fail-on-severity: high/);
+  });
+});

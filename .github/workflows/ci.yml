@@ -16,14 +16,16 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
+# En az yetki (güvenlik 2. adımı): iş akışı yetkisiz başlar, iş yalnızca okur.
+permissions: {}
 
 jobs:
   kontrol:
     name: Kontroller
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     env:
       # Build ve typecheck lib/env.ts'te bu değişkenleri doğrular. CI'da sahte
       # örnek değerler kullanılır; gerçek değer yazılmaz. Önizleme build'i
@@ -32,8 +34,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci-ornek
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -46,3 +50,9 @@ jobs:
       - run: npm test
       # build, istemci paketinde gizli anahtar taramasını da çalıştırır (check:gizli).
       - run: npm run build
+      # Bağımlılık açıkları yalnızca rapor (güvenlik 2. adımı): high ya da
+      # critical açık varsa adım uyarı verir, iş kırmızı olmaz. Düzeltme
+      # --force olmadan, ayrı PR'la yapılır.
+      - name: Bağımlılık açıkları (rapor)
+        continue-on-error: true
+        run: npm audit --audit-level=high

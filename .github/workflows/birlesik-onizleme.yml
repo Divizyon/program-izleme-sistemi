@@ -38,9 +38,8 @@ concurrency:
   group: birlesik-onizleme
   cancel-in-progress: false
 
-permissions:
-  contents: read
-  pull-requests: write
+# En az yetki (güvenlik 2. adımı): iş akışı yetkisiz başlar.
+permissions: {}
 
 jobs:
   birlesik:
@@ -48,6 +47,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: onizleme
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -123,6 +125,8 @@ jobs:
         with:
           ref: dev
           fetch-depth: 0
+          # Repo herkese açık: PR dallarını çekmek için token gerekmez.
+          persist-credentials: false
 
       - name: PR'ları dev'in üstünde birleştir
         env:
@@ -152,7 +156,7 @@ jobs:
       - name: Bağımlılıklar ve Vercel CLI
         run: |
           npm ci
-          npm install --global vercel@68
+          npm install --global vercel@68.10.0
       - name: Birleşik kodda tip ve test
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://ornek.supabase.co
