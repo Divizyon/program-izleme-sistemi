@@ -27,7 +27,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // görünümleri birer kez okunur, import_log'a tek satır yazılır. Doğrulama,
 // süzme ve birleştirme lib/gunluk-talep-okuma.ts'te.
 //
-// - İzin kullanıcının oturumuyla: getUser() (oturumuOku) ve
+// - İzin kullanıcının oturumuyla: getClaims() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünümlere hiç gidilmez.
 // - Talep ve durum geçmişi görünümleri (dv#214) service_role ile; yalnızca
 //   gereken sütunlar seçilir (talep sahibi, içerik, üstlenen, kapanış ve

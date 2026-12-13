@@ -413,7 +413,7 @@ function tekilKimlikler(kayitlar: readonly AktiflikKaydi[]): string[] {
 
 /**
  * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin (getUser oturumuyla has_permission); yoksa hiçbir şey okunmaz.
+ *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   3. Satırlar doğrulanır, program takvimiyle karşılaştırılır; hatalılar
  *      hata raporuna girer.

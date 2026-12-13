@@ -214,7 +214,7 @@ export const GELISIM_OKUMA_HATASI =
 
 /**
  * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin (getUser oturumuyla has_permission); yoksa hiçbir şey okunmaz.
+ *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Seçili sprint yoksa görünüme gidilmez; bütün ekipler "Veri yok".
  *   3. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   4. Satırlar doğrulanır, geçersizler hata raporuna girer.

@@ -31,7 +31,7 @@ Gelişim sütunu her ekip için 360'ın hazır verdiği, **genel dönem puanına
 
 ## Erişim
 
-- İzin 360 sonuç okumasıyla aynı: `getUser()` oturumuyla `ortak.has_permission('izleme', 'degerlendirme_sonuc', 'read')`. İzin yoksa görünüme gidilmez.
+- İzin 360 sonuç okumasıyla aynı: `getClaims()` oturumuyla `ortak.has_permission('izleme', 'degerlendirme_sonuc', 'read')`. İzin yoksa görünüme gidilmez.
 - Görünüm yalnızca `service_role`'e açık; `lib/supabase/gelisim-deposu.ts` (`server-only`) okur. Veri ekip düzeyindedir, kişi kolonu yoktur.
 
 ## Hata durumu

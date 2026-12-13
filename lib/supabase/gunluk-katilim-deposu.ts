@@ -23,7 +23,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // ekip özeti …) buradaki gunlukKatiliminiOku()'yu kullanır; görünümü kendisi
 // okumaz. Okuma mantığı ve doğrulama lib/gunluk-katilim.ts'te.
 //
-// - Rol ve izin kullanıcının oturumuyla: getUser() (oturumuOku) ve
+// - Rol ve izin kullanıcının oturumuyla: getClaims() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
 // - Görünüm, eşleşmeyen kayıt ve aktarım log'u service_role ile.
 // - Kişi düzeyi veri döner: ekrana gönderen taraf rol matrisine göre süzer ve
