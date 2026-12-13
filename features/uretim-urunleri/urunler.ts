@@ -6,6 +6,18 @@ import {
   type UrunDurumu,
 } from "@/lib/marketplace-urunleri";
 import { formatGun } from "@/lib/tarih";
+import {
+  BELIRTILMEMIS,
+  OLGUNLUK_SEVIYELERI,
+  olgunlukAdi,
+  olgunlukKodu,
+  urunSprinti,
+  type OlgunlukSeviyesi,
+} from "@/lib/urun-kurallari";
+
+// Olgunluk sözlüğü ve sprint kuralı lib/urun-kurallari.ts'e taşındı (Epic 6
+// aynı kuralı kullanır); buradan dışa aktarılır, içe aktaranlar değişmez.
+export { OLGUNLUK_SEVIYELERI, olgunlukAdi, type OlgunlukSeviyesi };
 
 // Üretim görünümü: ürün listesi ve olgunluk dağılımı · E4-T04
 // (US-6: AC-06.1–06.9, US-7: AC-07.1–07.4)
@@ -17,7 +29,7 @@ import { formatGun } from "@/lib/tarih";
 
 export const URETIM_METINLERI = {
   eslesmedi: "Eşleşmedi",
-  belirtilmemis: "Belirtilmemiş",
+  belirtilmemis: BELIRTILMEMIS,
   gecmisDonem: GECMIS_DONEM_ETIKETI,
   henuzYok: "Henüz ürün yok",
   filtreyeUyanYok: "Bu filtreye uyan ürün yok",
@@ -27,32 +39,12 @@ export const URETIM_METINLERI = {
 
 /* ------------------------------------------------------------- Sözlükler */
 
-/** Olgunluk seviyeleri (marketplace.maturity_levels, dv sözlük verisi). */
-export const OLGUNLUK_SEVIYELERI = [
-  { kod: "demo", ad: "Demo" },
-  { kod: "beta", ad: "Beta" },
-  { kod: "live", ad: "Yayında" },
-  { kod: "discontinued", ad: "Durduruldu" },
-] as const;
-
-export type OlgunlukSeviyesi = (typeof OLGUNLUK_SEVIYELERI)[number]["kod"];
-
 /** Ürün kaynakları (marketplace.sources, dv sözlük verisi). */
 const KAYNAK_ADLARI: Readonly<Record<string, string>> = {
   sprint_case: "Sprint case",
   team_project: "Ekip projesi",
   partner_project: "Partner projesi",
 };
-
-function olgunlukKodu(deger: string | null): OlgunlukSeviyesi | null {
-  return OLGUNLUK_SEVIYELERI.find((s) => s.kod === deger)?.kod ?? null;
-}
-
-/** Seviyenin adı; bilinmeyen değer olduğu gibi, boş değer "Belirtilmemiş". */
-export function olgunlukAdi(deger: string | null): string {
-  if (!deger) return URETIM_METINLERI.belirtilmemis;
-  return OLGUNLUK_SEVIYELERI.find((s) => s.kod === deger)?.ad ?? deger;
-}
 
 function kaynakAdi(deger: string | null): string {
   if (!deger) return URETIM_METINLERI.belirtilmemis;
@@ -109,18 +101,15 @@ export function urunSatiri(
   sprintler: ReadonlyMap<string, SprintBilgisi>,
   adlar: ReadonlyMap<string, string>,
 ): UrunSatiri {
-  let sprint: SprintHucresi = {
-    durum: u.sprintEslesme === "yok" ? "yok" : "eslesmedi",
-  };
-  if (u.sprintEslesme === "eslesti" && u.sprintId !== null) {
-    const s = sprintler.get(String(u.sprintId));
+  const hucre = urunSprinti(u);
+  let sprint: SprintHucresi;
+  if (hucre.durum === "eslesti") {
+    const s = sprintler.get(hucre.id);
     sprint = s
       ? { durum: "eslesti", id: s.id, ad: s.ad }
-      : {
-          durum: "eslesti",
-          id: String(u.sprintId),
-          ad: `Sprint ${u.sprintId}`,
-        };
+      : { durum: "eslesti", id: hucre.id, ad: `Sprint ${hucre.id}` };
+  } else {
+    sprint = { durum: hucre.durum };
   }
 
   let ilkYayinMetni: string = URETIM_METINLERI.belirtilmemis;
