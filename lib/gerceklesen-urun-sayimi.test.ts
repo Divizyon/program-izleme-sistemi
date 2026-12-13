@@ -162,30 +162,31 @@ describe("gerçekleşen ürün sayımı: yeniden yayımlama ve tekrar", () => {
       DONEM,
     );
     expect(s.toplam).toBe(1);
-    expect(s.tarihsiz).toBe(0);
+    expect(s.tarihsizUrunler).toEqual([]);
   });
 });
 
-describe("gerçekleşen ürün sayımı: ilk yayın tarihi boş ürün (varsayım)", () => {
-  it("dönem belirlenemediği için sayılmaz; tarihsiz olarak ayrıca sayılır", () => {
+describe("gerçekleşen ürün sayımı: ilk yayın tarihi boş ürün (PO, 13 Aralık)", () => {
+  it("dönem belirlenemediği için sayılmaz; 'Yayın tarihi eksik' listesi için kimliğiyle döner", () => {
     const s = gerceklesenUrunSayimi(
       [
-        urun("a", { ilkYayinTarihi: null }),
         urun("b", { ilkYayinTarihi: "tarih-degil" }),
+        urun("a", { ilkYayinTarihi: null }),
         urun("c"),
       ],
       DONEM,
     );
     expect(s.toplam).toBe(1);
-    expect(s.tarihsiz).toBe(2);
+    expect(s.urunler.map((u) => u.id)).toEqual(["c"]);
+    expect(s.tarihsizUrunler).toEqual(["a", "b"]);
   });
 
-  it("geçmiş dönem ürünü tarihsiz sayısına girmez", () => {
+  it("geçmiş dönem ürünü tarihsiz listesine girmez", () => {
     const s = gerceklesenUrunSayimi(
       [urun("a", { ilkYayinTarihi: null, gecmisDonem: true })],
       DONEM,
     );
-    expect(s.tarihsiz).toBe(0);
+    expect(s.tarihsizUrunler).toEqual([]);
   });
 });
 
@@ -257,7 +258,7 @@ describe("gerçekleşen ürün sayımı: kırılımlar", () => {
     expect(bos.sprintBazinda).toEqual([]);
     expect(bos.olgunlukBazinda.every((x) => x.sayi === 0)).toBe(true);
     expect(bos.olgunluksuz).toBe(0);
-    expect(bos.tarihsiz).toBe(0);
+    expect(bos.tarihsizUrunler).toEqual([]);
   });
 });
 
@@ -360,7 +361,7 @@ describe("ekip dağılımı (PO kararı, 13 Aralık)", () => {
   it("left_on bugün ya da önce ise üyelik güncel değildir; bugünden sonraysa güncel", () => {
     const urunler = [urun("a", { uyeKimlikleri: ["u1"] })];
     expect(
-      dagit(urunler, [uyelik("u1", 7, { left_on: BUGUN })]).guncelEkipsiz,
+      dagit(urunler, [uyelik("u1", 7, { left_on: BUGUN })]).ekibiBelirlenemeyen,
     ).toBe(1);
     expect(
       dagit(urunler, [uyelik("u1", 7, { left_on: "2026-12-14" })]).ekipBazinda,
@@ -372,10 +373,10 @@ describe("ekip dağılımı (PO kararı, 13 Aralık)", () => {
       [urun("a", { uyeKimlikleri: ["u1"] })],
       [uyelik("u1", 7, { member_role: "mentor" })],
     );
-    expect(d.guncelEkipsiz).toBe(1);
+    expect(d.ekibiBelirlenemeyen).toBe(1);
   });
 
-  it("kararın kapsamadığı durumlar ayrı gruplarda kalır, hiçbir ekibe yazılmaz", () => {
+  it("üyesiz, güncel ekipsiz Sprint case ürünü ve boş ya da bilinmeyen kaynaklı ürün sayılır, 'Ekibi belirlenemeyen'e yazılır", () => {
     const d = dagit(
       [
         urun("uyesiz", { uyeKimlikleri: [] }),
@@ -385,11 +386,19 @@ describe("ekip dağılımı (PO kararı, 13 Aralık)", () => {
       ],
       [uyelik("u1", 7)],
     );
-    expect(d.uyesiz).toBe(1);
-    expect(d.guncelEkipsiz).toBe(1);
-    expect(d.bilinmeyenKaynak).toBe(2);
+    expect(d.ekibiBelirlenemeyen).toBe(4);
     expect(d.ekipBazinda).toEqual([]);
+    expect(d.birdenFazlaEkip).toBe(0);
     expect(d.bireysel).toBe(0);
+  });
+
+  it("kaynağı boş ürünün sprinti boş kalır: Eşleşmedi değil, sprintsiz sayılır", () => {
+    const s = gerceklesenUrunSayimi(
+      [urun("a", { kaynak: null, sprintEslesme: "yok", sprintId: null })],
+      DONEM,
+    );
+    expect(s.sprintsiz).toBe(1);
+    expect(s.sprintEslesmeyen).toBe(0);
   });
 
   it("dağılımın toplamı gerçekleşen sayısına eşittir", () => {
@@ -414,9 +423,7 @@ describe("ekip dağılımı (PO kararı, 13 Aralık)", () => {
       d.ekipBazinda.reduce((t, x) => t + x.sayi, 0) +
       d.bireysel +
       d.birdenFazlaEkip +
-      d.uyesiz +
-      d.guncelEkipsiz +
-      d.bilinmeyenKaynak;
+      d.ekibiBelirlenemeyen;
     expect(sayim.toplam).toBe(8);
     expect(toplam).toBe(sayim.toplam);
     expect(d.ekipBazinda).toEqual([

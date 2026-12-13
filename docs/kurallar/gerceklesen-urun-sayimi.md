@@ -15,7 +15,7 @@ Bu iş yalnızca **saf sayım fonksiyonudur**: veritabanı, ekran ve yeni okuma 
 ## Girdi ve çıktı
 
 - **Girdi:** okuma modelinden ürünler (`id`, `durum`, `ilkYayinTarihi`, `gecmisDonem`, `olgunluk`, `sprintEslesme`, `sprintId`) ve program dönemi (`baslangic`, `bitis`; `programKapsami`'nın bitişik iterasyon zinciri, ilk ve son gün dahil).
-- **Çıktı:** `toplam` (gerçekleşen), `urunler` (sayılan ürün ve ilk yayın günü), `sprintBazinda`, `sprintEslesmeyen`, `sprintsiz`, `olgunlukBazinda`, `olgunluksuz`, `tarihsiz`; ekip dağılımı ayrı fonksiyondur (`ekipDagilimi`, aşağıda).
+- **Çıktı:** `toplam` (gerçekleşen), `urunler` (sayılan ürün ve ilk yayın günü), `sprintBazinda`, `sprintEslesmeyen`, `sprintsiz`, `olgunlukBazinda`, `olgunluksuz`, `tarihsizUrunler`; ekip dağılımı ayrı fonksiyondur (`ekipDagilimi`, aşağıda).
 
 ## Kurallar
 
@@ -38,44 +38,43 @@ Görünüm yalnızca `published` ve `archived` ürün verir; taslak ve inceleme 
 
 Epic 4'ün olgunluk sözlüğü ve sprint kuralı `features/uretim-urunleri/`'ndeydi. Bir özellik başka özelliği içe aktaramadığı için davranışı değiştirmeden [`lib/urun-kurallari.ts`](../../lib/urun-kurallari.ts)'e taşındı (E6-T02'deki `lib/ekip-listesi.ts` gibi). Epic 4 aynı adlarla yeniden dışa aktarır; mevcut testleri değişmeden geçer. `sayim-uyumu.test.ts` iki tarafın aynı ürünlerde aynı sprint ve olgunluğu verdiğini doğrular.
 
-## Varsayımlar
+## İlk yayın tarihi boş ürün
 
-- **İlk yayın tarihi boş ürün sayılmaz.** Dönem belirlenemez. Böyle ürünler `tarihsiz` olarak ayrıca döner; ekran isterse "tarihi belirtilmemiş N ürün" diye gösterebilir. Bu bir varsayımdır; PO onayı beklenir.
-- Okunamayan (geçersiz) ilk yayın tarihi de boş sayılır.
+PO kararı (Ayşegül, 13 Aralık): **sayılmaz**, çünkü dönemi belirlenemez. Ama listede **"Yayın tarihi eksik"** olarak ayrıca görünür ki Marketplace tarafında düzeltilebilsin. Fonksiyon bu ürünlerin kimliklerini `tarihsizUrunler`'de (sıralı) döner; ekran adı `GERCEKLESEN_METINLERI.yayinTarihiEksik`. Okunamayan (geçersiz) ilk yayın tarihi de boş sayılır. Geçmiş dönem ürünü bu listeye girmez.
 
 ## Ekip dağılımı
 
 PO kararı (Sıla Ergezen, 13 Aralık). `ekipDagilimi(sayilanUrunler, uyelikler, bugun)` saf fonksiyondur; üyelikler (`ortak.squad_members`: `squad_id`, `user_id`, `member_role`, `joined_on`, `left_on`) parametre olarak gelir, okuma yapmaz. Ekip adı `ortak.squads`'tan ekranda eklenir; fonksiyon ekip kimliği döner.
 
-| Kural               | Ayrıntı                                                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ekip ürünü          | Kaynağı **Sprint case** olan ürün.                                                                                                               |
-| Bireysel            | **Ekip projesi** ve **Partner projesi**. Hiçbir ekibe yazılmaz, "Bireysel" görünür.                                                              |
-| Ekip ürününün ekibi | Eşleşmiş üyelerinin (`uyeKimlikleri`) **bugün geçerli** üyeliklerindeki ekip. Tek ekip → o ekip; üyeler ekip değiştirirse ürün yeni ekibe geçer. |
-| Birden fazla ekip   | Üyeleri farklı güncel ekiplerdeyse "Birden fazla ekip".                                                                                          |
-| Toplam              | Bir ürün yalnızca bir yerde sayılır. Ekipler + Bireysel + Birden fazla ekip + aşağıdaki ayrı gruplar = gerçekleşen.                              |
+| Kural                | Ayrıntı                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ekip ürünü           | Kaynağı **Sprint case** olan ürün.                                                                                                               |
+| Bireysel             | **Ekip projesi** ve **Partner projesi**. Hiçbir ekibe yazılmaz, "Bireysel" görünür.                                                              |
+| Ekip ürününün ekibi  | Eşleşmiş üyelerinin (`uyeKimlikleri`) **bugün geçerli** üyeliklerindeki ekip. Tek ekip → o ekip; üyeler ekip değiştirirse ürün yeni ekibe geçer. |
+| Birden fazla ekip    | Üyeleri farklı güncel ekiplerdeyse "Birden fazla ekip".                                                                                          |
+| Ekibi belirlenemeyen | Sayılır, hiçbir ekibe ya da Bireysel'e yazılmaz (`ekibiBelirlenemeyen`). Aşağıdaki üç durum.                                                     |
+| Toplam               | Bir ürün yalnızca bir yerde sayılır. Ekipler + Bireysel + Birden fazla ekip + Ekibi belirlenemeyen = gerçekleşen.                                |
 
-Kararın kapsamadığı durumlar **tahminle bir ekibe ya da Bireysel'e yazılmaz**; ayrı gruplarda tutulur ve açık soru olarak PO'ya sorulur:
+**"Ekibi belirlenemeyen"** (PO kararı, Ayşegül, 13 Aralık). Bu ürünler toplam sayıma girer, ekip kırılımında bu grupta görünür:
 
-- `uyesiz`: Sprint case ürünü, ortak listede eşleşmiş üyesi yok (üyesiz ya da üyeleri eşleşmedi).
-- `guncelEkipsiz`: Sprint case ürünü, eşleşmiş üyeleri var ama hiçbirinin güncel ekibi yok.
-- `bilinmeyenKaynak`: kaynağı boş ya da `sprint_case`, `team_project`, `partner_project` dışında bir değer.
+- Sprint case ürünü, ortak listede eşleşmiş üyesi yok (üyesiz ya da üyeleri eşleşmedi).
+- Sprint case ürünü, eşleşmiş üyeleri var ama hiçbirinin güncel ekibi yok (ör. herkes ekipten ayrılmış).
+- Kaynağı boş ya da `sprint_case`, `team_project`, `partner_project` dışında bir değer: kaynağı bilinmediği için "Bireysel" denemez. Sprinti boş kalır (okuma katmanında yalnızca Sprint case ürünü sprintsizken "Eşleşmedi" olur; diğerleri `sprintsiz`).
+
+Ekrandaki grup adları `GERCEKLESEN_METINLERI`'nde: "Bireysel", "Birden fazla ekip", "Ekibi belirlenemeyen", "Yayın tarihi eksik".
 
 ### Varsayımlar (ekip)
 
 - **Güncel üyelik:** `left_on` boş ya da bugünden sonra (`uyelikGecerli`, `lib/ekip-devam-girdisi.ts`). Rol olarak mentor dışındaki üyelik sayılır (`ekipKatilimcilari` ile aynı kural; E6-T01'in aktif ekip kuralıyla tutarlı).
 - Ürünün bazı üyelerinin güncel ekibi varsa ürün onların ekibine yazılır; güncel ekibi olmayan üye ekip sayısını etkilemez.
 - Ürünün ekibi, yayın anındaki değil **bugünkü** üyeliğe göre belirlenir; `bugun` fonksiyona parametredir.
-- **Kişi düzeyi veri:** `uyeKimlikleri` yetkisiz rolde sunucuda boşaltılır (`kisiVerisiniSuz`). Ekip dağılımı bu süzmeden **önce** hesaplanmalıdır, yoksa her ekip ürünü `uyesiz` düşer. Sonuç yalnızca ekip kimliği ve sayı içerir; kişi verisi taşımaz.
+- **Kişi düzeyi veri:** `uyeKimlikleri` yetkisiz rolde sunucuda boşaltılır (`kisiVerisiniSuz`). Ekip dağılımı bu süzmeden **önce** hesaplanmalıdır, yoksa her ekip ürünü "Ekibi belirlenemeyen"e düşer. Sonuç yalnızca ekip kimliği ve sayı içerir; kişi verisi taşımaz.
 - **Görünüm değişikliği gerekmiyor:** üyeler Marketplace görünümünde (`member_user_ids`) zaten var, ekip `ortak.squad_members`'tan gelir. `divizyon-veri`'de değişiklik yok.
 
 ## Bu işte olmayanlar
 
 - Ekran, yeni okuma, veritabanı değişikliği yok (E6-T11). Üyeliklerin ve ekip adlarının okunması E6-T11'in işidir.
 
-## Açık sorular
+## Kararlar
 
-1. **İlk yayın tarihi boş ürün** (yayımlanmış ya da arşivlenmiş ama `published_at` boş): sayılmasın varsayımı doğru mu?
-2. **Sprint case ürünü, eşleşmiş üyesi yok** (`uyesiz`): hangi gruba yazılsın? Karar bu durumu kapsamıyor.
-3. **Sprint case ürünü, üyelerinin hiçbirinin güncel ekibi yok** (`guncelEkipsiz`): örneğin tüm üyeler ekipten ayrılmış. Hangi gruba yazılsın?
-4. **Kaynağı boş ya da bilinmeyen ürün** (`bilinmeyenKaynak`): hangi gruba yazılsın? Marketplace'te yeni bir kaynak değeri eklenirse karar gerekir.
+- İlk yayın tarihi boş ürün, eşleşmiş üyesi olmayan ya da üyelerinin güncel ekibi olmayan Sprint case ürünü ve kaynağı bilinmeyen ürün için PO kararı: Ayşegül, 13 Aralık 2026 (Slack). E6-T10'un ilk PR'ında (#222) bu durumlar ayrı gruplarda açık soru olarak tutulmuştu.
