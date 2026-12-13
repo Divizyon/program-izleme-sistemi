@@ -39,3 +39,4 @@ Gelişim sütunu her ekip için 360'ın hazır verdiği, **genel dönem puanına
 - Biçimi hatalı satır sabit hata koduyla (E01, E02) rapora girer ve atlanır; diğer ekipler gösterilir.
 - Görünüm henüz yoksa sütun "Veri yok" der, ekran kırılmaz.
 - Okuma başarısızsa "360° Değerlendirme'den ekip ortalamaları okunamadı." döner; ekranın son başarılı verisi kalır (ortak yenileme, `docs/kurallar/ortak-yenileme.md`).
+- **Log (T-13.1):** Her okuma `izleme.import_log`'a bir satır yazar (`source = degerlendirme`, `mode = screen`): başarılıysa `success`, geçersiz satır varsa `partial`, hepsi geçersizse ya da okuma düştüyse `failed`. Başarısız okumada neden `errors`'a `{ kod: "OKUMA", asama: "gelisim-okuma", neden }` olarak düşer. İzin yoksa, sprint seçili değilse ya da görünüm yoksa görünüme gidilmediği için satır yazılmaz. Log yazılamaması okumayı durdurmaz (`lib/okuma-logu.ts`).

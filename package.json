@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test --pass-with-no-tests",
-    "check:gizli": "node scripts/gizli-anahtar-kontrolu.mjs"
+    "check:gizli": "node scripts/gizli-anahtar-kontrolu.mjs",
+    "check:tasarim": "node scripts/claude/tasarim-kurallari.mts --hepsi"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

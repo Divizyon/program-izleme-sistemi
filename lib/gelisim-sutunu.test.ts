@@ -14,6 +14,7 @@ import {
 const DONEM_A = "11111111-1111-4111-8111-111111111111";
 const DONEM_B = "22222222-2222-4222-8222-222222222222";
 const DONEM_C = "33333333-3333-4333-8333-333333333333";
+const SIMDI = new Date("2026-12-13T00:00:00Z");
 
 function satir(ek: Partial<Record<string, unknown>> = {}) {
   return {
@@ -157,6 +158,8 @@ describe("okuma sırası", () => {
     return {
       izinVar: vi.fn().mockResolvedValue(true),
       oku: vi.fn().mockResolvedValue([satir()]),
+      logYaz: vi.fn().mockResolvedValue(undefined),
+      simdi: () => SIMDI,
       ...ek,
     };
   }
@@ -193,5 +196,106 @@ describe("okuma sırası", () => {
       durum: "hata",
       mesaj: GELISIM_OKUMA_HATASI,
     });
+  });
+});
+
+describe("aktarım log'u (T-13.1)", () => {
+  function bagimliliklar(
+    ek: Partial<GelisimOkumaBagimliliklari> = {},
+  ): GelisimOkumaBagimliliklari {
+    return {
+      izinVar: vi.fn().mockResolvedValue(true),
+      oku: vi.fn().mockResolvedValue([satir()]),
+      logYaz: vi.fn().mockResolvedValue(undefined),
+      simdi: () => SIMDI,
+      ...ek,
+    };
+  }
+
+  it("başarılı okuma success olarak bir satır yazar", async () => {
+    const b = bagimliliklar();
+    await gelisimOku(b, 4);
+    expect(b.logYaz).toHaveBeenCalledTimes(1);
+    expect(b.logYaz).toHaveBeenCalledWith({
+      baslangic: SIMDI,
+      bitis: SIMDI,
+      sonuc: "success",
+      islenen: 1,
+      reddedilen: 0,
+      hatalar: [],
+    });
+  });
+
+  it("geçersiz satır varsa partial, hepsi geçersizse failed yazar", async () => {
+    const kismi = bagimliliklar({
+      oku: vi
+        .fn()
+        .mockResolvedValue([satir(), satir({ sprint_average_score: "x" })]),
+    });
+    await gelisimOku(kismi, 4);
+    expect(kismi.logYaz).toHaveBeenCalledWith(
+      expect.objectContaining({ sonuc: "partial", islenen: 1, reddedilen: 1 }),
+    );
+
+    const hepsi = bagimliliklar({
+      oku: vi.fn().mockResolvedValue([satir({ sprint_average_score: "x" })]),
+    });
+    await gelisimOku(hepsi, 4);
+    expect(hepsi.logYaz).toHaveBeenCalledWith(
+      expect.objectContaining({ sonuc: "failed", islenen: 0, reddedilen: 1 }),
+    );
+  });
+
+  it("okuma hata verirse failed ve nedeniyle yazar", async () => {
+    const b = bagimliliklar({
+      oku: vi
+        .fn()
+        .mockRejectedValue(
+          Object.assign(new Error("bağlantı koptu"), { code: "PGRST301" }),
+        ),
+    });
+    expect((await gelisimOku(b, 4)).durum).toBe("hata");
+    expect(b.logYaz).toHaveBeenCalledWith({
+      baslangic: SIMDI,
+      bitis: SIMDI,
+      sonuc: "failed",
+      islenen: 0,
+      reddedilen: 0,
+      hatalar: [
+        {
+          kod: "OKUMA",
+          asama: "gelisim-okuma",
+          neden: "PGRST301: bağlantı koptu",
+        },
+      ],
+    });
+  });
+
+  it("izin yoksa, sprint seçili değilse ya da görünüm yoksa log yazılmaz", async () => {
+    const izinsiz = bagimliliklar({
+      izinVar: vi.fn().mockResolvedValue(false),
+    });
+    await gelisimOku(izinsiz, 4);
+    const sprintsiz = bagimliliklar();
+    await gelisimOku(sprintsiz, null);
+    const gorunumsuz = bagimliliklar({ oku: vi.fn().mockResolvedValue(null) });
+    await gelisimOku(gorunumsuz, 4);
+    for (const b of [izinsiz, sprintsiz, gorunumsuz]) {
+      expect(b.logYaz).not.toHaveBeenCalled();
+    }
+  });
+
+  it("log yazılamaması okumayı durdurmaz", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const b = bagimliliklar({
+        logYaz: vi
+          .fn()
+          .mockRejectedValue(new Error("Aktarım log'u yazılamadı")),
+      });
+      expect((await gelisimOku(b, 4)).durum).toBe("tamam");
+    } finally {
+      log.mockRestore();
+    }
   });
 });

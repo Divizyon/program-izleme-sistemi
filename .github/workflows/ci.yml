@@ -1,7 +1,7 @@
-# Kontroller: lint, format, tip, test, build (build içinde istemci paketinin
-# gizli anahtar taraması). PR'larda (taslak dahil) ve dev'e push'ta çalışır.
-# Vercel önizlemesi ayrı bir iş akışındadır (onizleme.yml): PR'a `preview`
-# etiketi eklenince, bu işin yeşil olmasını bekleyerek çalışır (T-0.6).
+# Kontroller: lint, format, tasarım kuralları, tip, test, build (build içinde
+# istemci paketinin gizli anahtar taraması). PR'larda (taslak dahil) ve dev'e
+# push'ta çalışır. Secret kullanmaz. Önizleme yalnızca elle başlatılan birleşik
+# önizlemeyle açılır (birlesik-onizleme.yml, T-0.6).
 name: CI
 
 on:
@@ -40,6 +40,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - name: Tasarım kuralları (DESIGN_RULES)
+        run: npm run check:tasarim
       - run: npm run typecheck
       - run: npm test
       # build, istemci paketinde gizli anahtar taramasını da çalıştırır (check:gizli).
