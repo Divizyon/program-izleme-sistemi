@@ -33,6 +33,7 @@ PR açmadan önce `lint`, `format:check`, `check:tasarim`, `typecheck`, `build`,
 - Panel sayfalarında sunucuda rol kontrolü yapılır. Middleware yalnızca oturumu tazeler ve yönlendirir; yetki kontrolü orada yapılmaz.
 - Yetki kontrolünde `getUser()` kullanılır, `getSession()` değil.
 - `service_role` / secret key yalnızca `server-only` dosyada; `NEXT_PUBLIC_` değişkenlerine girmez.
+- `service_role` istemcisi (`lib/supabase/servis.ts`) yalnızca `lib/supabase/*-deposu.ts` ve `features/**/depo.ts` dosyalarından kullanılır; secret key yalnızca `lib/env.ts`'te okunur. ESLint (`eslint.config.mjs`) ve `scripts/servis-anahtari.test.ts` bunu denetler. Yeni bir depo dosyası açmak, bu kuralı ya da izin listesini değiştirmek CODEOWNERS gereği Tech Lead onayıyla merge olur; kural gevşetilmez, `eslint-disable` ile atlanmaz.
 - Ortam değişkenleri `lib/env.ts` üzerinden okunur; yeni değişken hem orada hem `.env.example`'da tanımlanır.
 - Server Action girdisi Zod ile doğrulanır.
 - Kişiye özel veri paylaşılan önbelleğe girmez.

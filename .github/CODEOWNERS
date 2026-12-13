@@ -1,8 +1,22 @@
 # Kod sahipleri: açılan her PR'da buradaki kişiler otomatik olarak inceleyici atanır.
 # Sonraki eşleşen satır öncekini ezer; özel kurallar en altta durur.
+# Satırdaki kişilerden birinin onayı yeter (code owner onayı zorunlu).
 
-# Bütün repo: Tech Lead (Selçuk Dinç)
-* @selcukdinc
+# Bütün repo: Tech Lead (Selçuk Dinç); yedek onaycı DevOps (Halim Atmaca)
+* @selcukdinc @halimatmaca46-dev
 
-# .github/ klasörü (CI, şablonlar, bu dosya): Tech Lead + DevOps (Halim Atmaca)
+# .github/ klasörü (CI, şablonlar): Tech Lead + DevOps
 /.github/ @selcukdinc @halimatmaca46-dev
+
+# Yalnızca Tech Lead (güvenlik 3. ve 5. adımı, K4). Bu satırlar /.github/
+# satırının altında kalmalı: en son eşleşen satır geçerli.
+# Servis anahtarı kilidi: service_role istemcisini kullanan depo dosyaları ve
+# kilidin kendisi (kural, ortam değişkenleri, koruma testi).
+/lib/supabase/*-deposu.ts @selcukdinc
+/features/**/depo.ts @selcukdinc
+/lib/supabase/servis.ts @selcukdinc
+/lib/env.ts @selcukdinc
+/eslint.config.mjs @selcukdinc
+/scripts/servis-anahtari.test.ts @selcukdinc
+# Bu dosyanın kendisi: kod sahipliği yalnızca Tech Lead onayıyla değişir.
+/.github/CODEOWNERS @selcukdinc

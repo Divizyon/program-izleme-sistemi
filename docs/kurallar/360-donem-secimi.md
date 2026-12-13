@@ -8,7 +8,7 @@
 
 ## Dönem nedir
 
-360°'ta dönem **sprint × ekip**tir: her ekibin her sprintte ayrı bir dönem kimliği vardır. Program İzleme'de dönem seçicide **sprint başına bir seçenek** vardır; o sprintin bütün ekip dönemleri birlikte seçilir, ekip ve program sonuçları bu dönemlerden gelir (karar: Muzaffer Payas, 12 Aralık). Dönemler 360°'ın dönem kimliğiyle tanınır (PO, 10 Aralık): seçenek içindeki dönem kimliklerini taşır.
+360°'ta dönem **sprint × ekip**tir: her ekibin her sprintte ayrı bir dönem kimliği vardır. Program İzleme'de dönem seçicide **sprint başına bir seçenek** vardır; o sprintin bütün ekip dönemleri birlikte seçilir, ekip ve program sonuçları bu dönemlerden gelir (PO Sıla Aktaş, 12 Aralık). Dönemler 360°'ın dönem kimliğiyle tanınır (PO, 10 Aralık): seçenek içindeki dönem kimliklerini taşır.
 
 | Durum                                                           | Seçenek                                                    |
 | --------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -27,4 +27,5 @@
 - **Boş:** yayımlanmış dönem yoksa "Yayımlanmış 360° dönemi yok." (hata değil).
 - **Güncellik:** "Son yayımlanan dönem: <ad> · <yayım tarihi>" ve "Son başarılı okuma: <zaman>".
 - **360°'a ulaşılamazsa (F4.4):** son başarılı okumanın verisi ve zamanı ekranda kalır, hata mesajı çıkar; hiç başarılı okuma yoksa "360° verisi yok.". Son başarılı okuma yalnızca tarayıcıda, sayfa açıkken tutulur; kalıcı saklanmaz.
+- **Başlığı girilmemiş dönem:** dönem kartının başlığında ve "Kim kimi değerlendirdi" tablosunun Dönem sütununda sprint adı gösterilir; sprint adı da bilinmiyorsa "Adsız dönem" (QA, 13 Aralık).
 - Dönem satırı hatalıysa hata raporunda "Dönem bilgisi" olarak görünür; sonuçlar yine gösterilir.
