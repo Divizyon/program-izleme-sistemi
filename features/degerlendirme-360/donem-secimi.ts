@@ -7,7 +7,7 @@ import type { DonemGorunumu, DonemKaynagi } from "./okuma";
 // 360°'ta dönem sprint × ekiptir: her ekibin her sprintte ayrı bir dönem
 // kimliği vardır. Program İzleme'de seçici sprint başına bir seçenek
 // gösterir; o sprintin bütün ekip dönemleri birlikte seçilir, ekip ve program
-// sonuçları bu dönemlerden gelir (karar: Muzaffer Payas, 12 Aralık). Aynı
+// sonuçları bu dönemlerden gelir (PO Sıla Aktaş, 12 Aralık). Aynı
 // sprintte farklı kaynaktan (ör. aktarılan akran değerlendirmesi) dönem
 // varsa ayrı seçenek olur. Sprinti olmayan (aktarılan eski) dönem kendi
 // kimliğiyle tek başına bir seçenektir. Dönemler 360°'ın dönem kimliğiyle
