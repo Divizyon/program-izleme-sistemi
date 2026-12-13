@@ -327,6 +327,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      product_targets: {
+        Row: {
+          id: number;
+          iteration_id: number;
+          set_at: string;
+          set_by: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          iteration_id: number;
+          set_at?: string;
+          set_by: string;
+          value: number;
+        };
+        Update: {
+          id?: never;
+          iteration_id?: number;
+          set_at?: string;
+          set_by?: string;
+          value?: number;
+        };
+        Relationships: [];
+      };
       sprint_closure_tasks: {
         Row: {
           clickup_task_id: string;
