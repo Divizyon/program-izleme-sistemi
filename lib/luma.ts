@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { istanbulGunu, type Gun } from "@/lib/devam";
-import { loguDene } from "@/lib/okuma-logu";
+import { loguDene, okumaSonucunuKaydet } from "@/lib/okuma-logu";
 
 // Luma kayıtları · T10.1 (US-10.1.4, US-10.2.1)
 //
@@ -267,16 +267,20 @@ export async function lumaKayitlariniOku(
       lumaEtkinlikleriniDogrula(ham);
     const baglar = etkinlikleriBagla(gunlukEtkinlikleri, etkinlikler);
 
+    // Etkinliklerin kayıtları birbirini beklemez (Performans 4).
+    const lumaIdleri = [...new Set(baglar.values())].filter(
+      (id): id is string => id !== null,
+    );
+    const hamKayitlar = await Promise.all(
+      lumaIdleri.map((id) => b.kayitlariOku(id)),
+    );
     const lumaKayitlari = new Map<string, LumaKayitlari>();
     let konukRed = 0;
-    for (const lumaId of new Set(baglar.values())) {
-      if (lumaId === null) continue;
-      const { reddedilen, ...kayit } = onayliKayitlar(
-        await b.kayitlariOku(lumaId),
-      );
+    lumaIdleri.forEach((lumaId, i) => {
+      const { reddedilen, ...kayit } = onayliKayitlar(hamKayitlar[i]);
       konukRed += reddedilen;
       lumaKayitlari.set(lumaId, kayit);
-    }
+    });
 
     const kayitlar = new Map<string, LumaKayitlari | null>();
     for (const [gunlukId, lumaId] of baglar) {
@@ -314,6 +318,7 @@ export async function lumaKayitlariniOku(
 
   // Log yazılamazsa okuma sonucu bozulmaz; yalnızca sunucu log'una düşer.
   // Yazım yanıttan sonra (Performans 2).
+  okumaSonucunuKaydet(LUMA_KAYNAGI, log.sonuc, log.bitis);
   await loguDene(LUMA_KAYNAGI, async () => {
     try {
       await b.logYaz(log);

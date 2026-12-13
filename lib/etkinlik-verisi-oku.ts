@@ -5,11 +5,13 @@ import {
   etkinlikVerisi,
   type EtkinlikKaynagi,
   type EtkinlikVerisi,
+  gecmiseOkumayiEkle,
   type GunlukOkumasi,
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
 import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
 import { LUMA_KAYNAGI_YOK, lumaKayitlariniOku } from "@/lib/luma";
+import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -57,6 +59,14 @@ async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
 
 /** Ekran açılışı ve "Yenile" için iki kaynağın okuması. */
 export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
+  // Kaynak geçmişi (import_log) okumaları beklemez (Performans 4): bu
+  // açılışın satırı yanıttan sonra yazıldığı için geçmişte zaten yoktur; bu
+  // açılışın okuması aşağıda gecmiseOkumayiEkle ile eklenir.
+  const gecmisSozu = Promise.all(
+    ETKINLIK_KAYNAKLARI.map(
+      async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
+    ),
+  );
   const okuma = await gunlukKatiliminiOku();
   if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
 
@@ -89,11 +99,9 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
     LUMA_KAYNAGI_YOK,
   );
 
-  // Log'lar okumalardan sonra okunur: bu yenilemenin satırı da sayılsın.
-  const gecmisler = await Promise.all(
-    ETKINLIK_KAYNAKLARI.map(
-      async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
-    ),
+  const gecmisler = (await gecmisSozu).map(
+    ([kaynak, gecmis]) =>
+      [kaynak, gecmiseOkumayiEkle(gecmis, buIstektekiOkuma(kaynak))] as const,
   );
 
   return {

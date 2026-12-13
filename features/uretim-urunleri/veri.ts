@@ -66,11 +66,16 @@ async function adlariOku(
 ): Promise<Map<string, string> | null> {
   const ortak = (await sunucuIstemcisi()).schema("ortak");
   const adlar = new Map<string, string>();
-  for (let i = 0; i < kimlikler.length; i += PARCA) {
-    const { data, error } = await ortak
-      .from("users")
-      .select("id, name, surname")
-      .in("id", kimlikler.slice(i, i + PARCA));
+  // Parçalar birbirini beklemez (Performans 4).
+  const parcalar: string[][] = [];
+  for (let i = 0; i < kimlikler.length; i += PARCA)
+    parcalar.push(kimlikler.slice(i, i + PARCA));
+  const sonuclar = await Promise.all(
+    parcalar.map((parca) =>
+      ortak.from("users").select("id, name, surname").in("id", parca),
+    ),
+  );
+  for (const { data, error } of sonuclar) {
     if (error) {
       console.error(`ortak.users okunamadı: ${error.message}`);
       return null;

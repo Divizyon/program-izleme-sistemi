@@ -72,7 +72,7 @@ export interface OkumaOzeti {
 
 /**
  * Ekranın "Son güncelleme"si okumanın kendisinden (Performans 2, Selçuk
- * 14 Aralık): okuma başarılıysa (success ya da partial) okumanın anı ve
+ * 13 Aralık): okuma başarılıysa (success ya da partial) okumanın anı ve
  * sonucu. Okuma başarısızsa ya da bu istekte okuma yoksa null; çağıran
  * import_log'daki son başarılı okumaya döner. import_log satırı artık yanıttan
  * sonra yazıldığı için ekran bir önceki açılışın saatini göstermez.

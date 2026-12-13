@@ -72,7 +72,7 @@ export async function sonBasariliGuncellemeyiOku(
 /**
  * Ekran okumasından sonra çağrılır: bu istekteki okuma başarılıysa okumanın
  * anı, değilse import_log'daki son başarılı okuma (Performans 2, Selçuk
- * 14 Aralık). Okumayla paralel değil, okumadan sonra çağrılmalı.
+ * 13 Aralık). Okumayla paralel değil, okumadan sonra çağrılmalı.
  */
 export async function okumaGuncellemesi(
   kaynak: "gunluk" | "marketplace",
