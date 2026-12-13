@@ -27,7 +27,7 @@ import type { EkipOzetiGirdisi } from "./ozet";
 // (divizyon-veri#135). Görünüm yalnızca service_role'e açık olduğu için bu
 // dosya görünümü kendisi okumaz; tek giriş noktası
 // lib/supabase/gunluk-katilim-deposu.ts · gunlukKatiliminiOku()'dur (T-1.1,
-// K4). Rol kontrolü (getUser + ortak.has_permission) ve service_role okuması
+// K4). Rol kontrolü (getClaims + ortak.has_permission) ve service_role okuması
 // orada yapılır. Görünüm henüz yoksa ya da izin yoksa oranlar "—" görünür;
 // okuma hata verirse ekran bunu söyler (donusum.ts · devamGirdisiniKur).
 

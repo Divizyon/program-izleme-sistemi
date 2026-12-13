@@ -23,7 +23,7 @@ import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 // Aktifliği okuyan her ekran buradaki gunlukAktifliginiGetir()'i kullanır;
 // görünümü kendisi okumaz. Doğrulama ve hesap lib/gunluk-aktiflik.ts'te.
 //
-// - Rol ve izin kullanıcının oturumuyla: getUser() (oturumuOku) ve
+// - Rol ve izin kullanıcının oturumuyla: getClaims() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünüme hiç gidilmez.
 // - Görünüm, eşleşmeyen kayıt ve aktarım log'u service_role ile.
 // - Program takvimi (ortak.iterations, ortak.events) kullanıcının oturumuyla

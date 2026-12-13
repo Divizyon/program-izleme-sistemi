@@ -11,7 +11,7 @@
 //   Kural 6 (Direktörlük yalnızca toplu sonucu görür) kaldırıldı.
 //   Yetkisiz erişim 403 döner.
 //
-// Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getUser() ile
+// Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getClaims() ile
 // bulunan kullanıcı için ortak.user_roles'tan (izleme uygulaması) okunur ve
 // buraya verilir: lib/oturum.ts. Rol anahtarı divizyon-veri'deki izleme rol
 // kataloğuyla aynıdır (`direktor`, T-21.2).
@@ -23,7 +23,7 @@ export const ROLLER = ["direktor"] as const;
 export type Rol = (typeof ROLLER)[number];
 
 /**
- * Oturumdaki kullanıcı: getUser() ile bulunan kimlik ve izleme rolü.
+ * Oturumdaki kullanıcı: getClaims() ile bulunan kimlik ve izleme rolü.
  * Oturum yoksa null. Rolü olmayan kullanıcıda rol null'dır.
  */
 export type Oturum = { kullaniciId: string; rol: Rol | null } | null;

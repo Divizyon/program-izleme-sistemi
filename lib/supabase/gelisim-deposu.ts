@@ -20,7 +20,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // Gelişim sütununun veritabanı işleri (E6-T03). Saf kurallar
 // lib/gelisim-sutunu.ts'te.
 //
-// - İzin 360 sonuç okumasıyla aynı: getUser() oturumuyla
+// - İzin 360 sonuç okumasıyla aynı: getClaims() oturumuyla
 //   ortak.has_permission('izleme', 'degerlendirme_sonuc', 'read'). İzin yoksa
 //   görünüme hiç gidilmez. Veri ekip düzeyindedir; kişi kolonu yoktur.
 // - Görünüm service_role ile okunur (yalnızca service_role'e açık, AGENTS.md).
@@ -43,10 +43,8 @@ function deg360(): ReturnType<SupabaseClient["schema"]> {
 export const gelisimBagimliliklari: GelisimOkumaBagimliliklari = {
   async izinVar() {
     const supabase = await sunucuIstemcisi();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return false;
+    const { data: dogrulama } = await supabase.auth.getClaims();
+    if (!dogrulama?.claims.sub) return false;
     const { data, error } = await supabase
       .schema("ortak")
       .rpc("has_permission", {

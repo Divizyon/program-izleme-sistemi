@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
@@ -112,7 +113,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
   const { filtre } = gorunum;
   const sinir = programSiniri(gorunum.programGunleri);
   return (
-    <form method="get" className="flex flex-wrap items-end gap-3">
+    <FiltreFormu className="flex flex-wrap items-end gap-3">
       <EkipCokluSecim
         key={filtre.ekipler.join("|")}
         secenekler={gorunum.ekipAdlari}
@@ -161,7 +162,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
         Göster
       </button>
       <FiltreleriSifirla filtre={filtre} />
-    </form>
+    </FiltreFormu>
   );
 }
 

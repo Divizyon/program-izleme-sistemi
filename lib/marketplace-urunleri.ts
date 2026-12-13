@@ -439,7 +439,7 @@ export const OKUMA_HATASI_MESAJI =
 
 /**
  * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin (getUser oturumuyla has_permission); yoksa hiçbir şey okunmaz.
+ *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   3. Satırlar doğrulanır, geçersizler hata raporuna girer.
  *   4. Üyeler ve sprint'ler ortak listelerle eşleşir; eşleşmeyenler

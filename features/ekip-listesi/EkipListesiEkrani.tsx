@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
@@ -130,7 +131,7 @@ export async function EkipListesiEkrani({
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {secenekler.length > 0 && (
-          <form method="get" className="flex flex-wrap items-end gap-3">
+          <FiltreFormu className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
               Program
               <select
@@ -205,7 +206,7 @@ export async function EkipListesiEkrani({
             >
               Göster
             </button>
-          </form>
+          </FiltreFormu>
         )}
 
         <OrtakYenileme

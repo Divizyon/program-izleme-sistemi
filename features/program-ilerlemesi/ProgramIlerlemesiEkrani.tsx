@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
@@ -161,7 +162,7 @@ export async function ProgramIlerlemesiEkrani({
         ) : (
           <>
             {ilerleme.sprintler.length > 0 && (
-              <form method="get" className="flex flex-wrap items-end gap-3">
+              <FiltreFormu className="flex flex-wrap items-end gap-3">
                 <label className="flex flex-col gap-1 text-label text-muted-foreground">
                   Sprint
                   <select
@@ -187,7 +188,7 @@ export async function ProgramIlerlemesiEkrani({
                 >
                   Göster
                 </button>
-              </form>
+              </FiltreFormu>
             )}
 
             <p className="text-body-md text-muted-foreground">
