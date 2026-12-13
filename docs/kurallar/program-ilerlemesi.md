@@ -41,6 +41,10 @@ Epic 6 yeni hesap yapmaz; Epic 2 ve 3'ün ortak kurallarını ve satırlarını 
 
 Dikkat işaretleri ve önceki sprinte göre değişim E6-T05'te: [dikkat-isaretleri.md](dikkat-isaretleri.md).
 
+## Ekip detayı
+
+Ekip adına tıklanınca ekibin üyeleri ve seçili sprintin 360 puanları açılır (E6-T04): [`ekip-detayi-360.md`](ekip-detayi-360.md).
+
 ## Açık sorular
 
 - Epic 2'de ekip başına sprint oranı gösteren bir ekran yok: ekip özeti haftalık, sprint bazlı devam ise programın tamamı içindir. Burada ikisinin kuralı birleştirildi (ekip özetinin katılımcıları + sprintin günleri). Katılım hücresi katılımcı listesini sprint aralığıyla açıyor. "Epic 2 ekranındaki değerle aynı" kabulünün hangi ekranla karşılaştırılacağı netleşmeli.

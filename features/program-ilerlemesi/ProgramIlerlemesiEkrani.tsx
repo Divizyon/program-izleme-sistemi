@@ -27,6 +27,7 @@ import type { AdresParametreleri } from "@/lib/ortak-filtre";
 import { gelisimDonemleriniGetir } from "@/lib/supabase/gelisim-deposu";
 import { oturumuOku } from "@/lib/oturum";
 import {
+  ekipDetayiBaglantisi,
   ekipSutunlari,
   katilimBaglantisi,
   uretimBaglantisi,
@@ -342,7 +343,17 @@ export async function ProgramIlerlemesiEkrani({
                         className="border-b border-border hover:bg-muted"
                       >
                         <th scope="row" className="px-3 py-2 font-normal">
-                          {e.ad}
+                          {/* E6-T04: ekip açılınca üyeler ve 360 puanları. */}
+                          {sprint ? (
+                            <Link
+                              href={ekipDetayiBaglantisi(e, sprint)}
+                              className={BAGLANTI}
+                            >
+                              {e.ad}
+                            </Link>
+                          ) : (
+                            e.ad
+                          )}
                         </th>
                         <td className="px-3 py-2">
                           <DikkatHucresi nedenler={nedenler.get(e.id) ?? []} />
