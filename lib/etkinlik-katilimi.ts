@@ -36,9 +36,19 @@ export interface EtkinlikKatilimi {
   katilan: number;
   /** Ortak katılımcı listesinde karşılığı olmayan kişi sayısı. */
   eslesmeyen: number;
+  /**
+   * Katılan başına, kişinin etkinlik günündeki ekibi (ortak.squads.id);
+   * bilinmiyorsa null. Uzunluğu `katilan`'a eşittir. Kişi kimliği yoktur;
+   * E10-T05'in ekip kırılımı için.
+   */
+  katilanEkipleri: (string | null)[];
 }
 
-export const BOS_KATILIM: EtkinlikKatilimi = { katilan: 0, eslesmeyen: 0 };
+export const BOS_KATILIM: EtkinlikKatilimi = {
+  katilan: 0,
+  eslesmeyen: 0,
+  katilanEkipleri: [],
+};
 
 /** Günlük'ün bir katılım kaydı; `kisiId` görünümdeki user_id. */
 export interface KatilimKaydi {
@@ -47,34 +57,41 @@ export interface KatilimKaydi {
   /** Ortak katılımcı listesiyle eşleşti mi (T-17.1). */
   eslesti: boolean;
   durum: KayitDurumu;
+  /** Kişinin etkinlik günündeki ekibi (Günlük squad_id); yoksa null. */
+  ekipId?: string | null;
 }
 
 /**
  * Etkinlik başına katılan ve eşleşmeyen sayısı.
  * - Katılan = Katıldı + Online; Mazeretli ve Katılmadı sayılmaz.
- * - Aynı kişinin aynı etkinlikteki birden çok kaydı bir kez sayılır.
+ * - Aynı kişinin aynı etkinlikteki birden çok kaydı bir kez sayılır; ekibi
+ *   ilk bilinen kaydından alınır.
  * - Eşleşmeyen kayıt katılana girmez, ayrıca sayılır.
  */
 export function etkinlikKatilimlari(
   kayitlar: readonly KatilimKaydi[],
 ): Map<string, EtkinlikKatilimi> {
-  const katilan = new Map<string, Set<string>>();
+  /** etkinlik → kişi → ekip */
+  const katilan = new Map<string, Map<string, string | null>>();
   const eslesmeyen = new Map<string, Set<string>>();
-  const ekle = (m: Map<string, Set<string>>, e: string, k: string) => {
-    let s = m.get(e);
-    if (!s) m.set(e, (s = new Set()));
-    s.add(k);
-  };
   for (const k of kayitlar) {
-    if (!k.eslesti) ekle(eslesmeyen, k.etkinlikId, k.kisiId);
-    else if (KATILAN_DURUMLAR.has(k.durum))
-      ekle(katilan, k.etkinlikId, k.kisiId);
+    if (!k.eslesti) {
+      let s = eslesmeyen.get(k.etkinlikId);
+      if (!s) eslesmeyen.set(k.etkinlikId, (s = new Set()));
+      s.add(k.kisiId);
+    } else if (KATILAN_DURUMLAR.has(k.durum)) {
+      let m = katilan.get(k.etkinlikId);
+      if (!m) katilan.set(k.etkinlikId, (m = new Map()));
+      if (m.get(k.kisiId) == null) m.set(k.kisiId, k.ekipId ?? null);
+    }
   }
   const sonuc = new Map<string, EtkinlikKatilimi>();
   for (const id of new Set([...katilan.keys(), ...eslesmeyen.keys()])) {
+    const kisiler = katilan.get(id);
     sonuc.set(id, {
-      katilan: katilan.get(id)?.size ?? 0,
+      katilan: kisiler?.size ?? 0,
       eslesmeyen: eslesmeyen.get(id)?.size ?? 0,
+      katilanEkipleri: kisiler ? [...kisiler.values()] : [],
     });
   }
   return sonuc;

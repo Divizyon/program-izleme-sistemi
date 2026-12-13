@@ -73,6 +73,8 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
               kisiId: s.user_id,
               eslesti: okuma.kayitlar[i]?.katilimciId != null,
               durum: s.status,
+              // Ekip kırılımı (E10-T05): yalnızca ekip kimliği modele girer.
+              ekipId: s.squad_id ?? null,
             })),
           ),
         }

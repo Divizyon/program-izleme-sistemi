@@ -85,6 +85,7 @@ export async function EtkinliklerEkrani() {
           <EtkinlikGorunumu
             etkinlikler={veri.etkinlikler}
             sprintler={veri.sprintler}
+            ekipAdlari={veri.ekipAdlari}
             simdiIlk={simdi.toISOString()}
           />
         )}

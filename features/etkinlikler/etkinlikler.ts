@@ -1,5 +1,10 @@
 import { gunEkle, haftaAraligi, istanbulGunu, type Gun } from "@/lib/devam";
-import type { EtkinlikKatilimi, KayitSayisi } from "@/lib/etkinlik-katilimi";
+import {
+  katilimKesinlesti,
+  type EtkinlikKatilimi,
+  type KayitSayisi,
+} from "@/lib/etkinlik-katilimi";
+import type { OzetEtkinligi } from "@/lib/etkinlik-katilim-ozeti";
 import type { EtkinlikSatiri } from "@/lib/etkinlik-verisi";
 import { formatGun } from "@/lib/tarih";
 
@@ -330,6 +335,26 @@ export function planOzeti(
     gerceklesen,
     uyumYuzdesi:
       planlanan === 0 ? null : Math.round((gerceklesen / planlanan) * 100),
+  };
+}
+
+/* ------------------------------------------------- Katılım özeti (E10-T05) */
+
+/**
+ * Ekran etkinliğini katılım özetinin girdisine çevirir (E10-T05). Kurallar
+ * lib/etkinlik-katilim-ozeti.ts'te; sayılar T10.3'ün değerleriyle aynı:
+ * sprint etkinliği Teknik Atölye, kayıt 0 ise "Kayıt yok" sayılır.
+ */
+export function ozetEtkinligi(e: EkranEtkinligi, simdi: Date): OzetEtkinligi {
+  const gerceklesti = etkinlikDurumu(e, simdi) === "gerceklesti";
+  return {
+    id: e.id,
+    gerceklesti,
+    kesinlesti: gerceklesti && katilimKesinlesti(e.gun, simdi),
+    sprint: e.turKodu === "teknik_atolye",
+    katilan: gerceklesti ? e.katilim.katilan : null,
+    kayit: e.kayit.durum === "var" && e.kayit.sayi > 0 ? e.kayit.sayi : null,
+    katilanEkipleri: e.katilim.katilanEkipleri,
   };
 }
 

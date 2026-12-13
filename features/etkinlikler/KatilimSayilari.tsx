@@ -8,8 +8,23 @@ import {
   katilimGorunumu,
   type KatilimGorunumu,
 } from "@/lib/etkinlik-katilimi";
+import {
+  DUSUK_KATILIM_ESIGI,
+  dusukKatilimli,
+  OZET_METINLERI,
+} from "@/lib/etkinlik-katilim-ozeti";
 
-import { etkinlikDurumu, type EkranEtkinligi } from "./etkinlikler";
+import {
+  etkinlikDurumu,
+  ozetEtkinligi,
+  type EkranEtkinligi,
+} from "./etkinlikler";
+import { DusukKatilimEtiketi } from "./KatilimOzeti";
+
+/** Düşük katılım (E10-T05): oranı hesaplanabilen etkinlikte oran eşiğin altında. */
+function dusuk(e: EkranEtkinligi, simdi: Date): boolean {
+  return dusukKatilimli(ozetEtkinligi(e, simdi));
+}
 
 // Kayıt, etkinlik katılımı ve oran (T10.3 · US-10.2.1, US-10.2.3). Kurallar
 // lib/etkinlik-katilimi.ts'te; burada yalnızca metne çevrilir. Detay paneli
@@ -60,8 +75,10 @@ export function KatilimDetayi({
   simdi: Date;
 }) {
   const g = gorunum(etkinlik, simdi);
+  const dusukMu = dusuk(etkinlik, simdi);
   return (
     <div className="flex flex-col gap-2">
+      {dusukMu && <DusukKatilimEtiketi />}
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-md">
         {g.kayit && (
           <>
@@ -74,7 +91,15 @@ export function KatilimDetayi({
         {g.oran && (
           <>
             <dt className="text-muted-foreground">{M.oran}</dt>
-            <dd className="tabular-nums">{oranMetni(g.oran)}</dd>
+            <dd className="tabular-nums">
+              {oranMetni(g.oran)}
+              {dusukMu && (
+                <span className="text-muted-foreground">
+                  {" · "}
+                  {OZET_METINLERI.esik(DUSUK_KATILIM_ESIGI)}
+                </span>
+              )}
+            </dd>
           </>
         )}
       </dl>
@@ -115,8 +140,9 @@ export function KatilimHucresi({
   );
   if (g.oran?.durum === "yuzde") parcalar.push(`%${g.oran.yuzde}`);
   return (
-    <span className="flex flex-col text-body-sm tabular-nums">
+    <span className="flex flex-col gap-1 text-body-sm tabular-nums">
       <span>{parcalar.join(" · ")}</span>
+      {dusuk(etkinlik, simdi) && <DusukKatilimEtiketi />}
       {g.eslesmeyen > 0 && (
         <span className="text-foreground nokta-warning">
           {M.eslesmedi(g.eslesmeyen)}

@@ -26,7 +26,11 @@ describe("etkinlikKatilimlari", () => {
       kayit("c", "excused"),
       kayit("d", "absent"),
     ]);
-    expect(m.get("1")).toEqual({ katilan: 2, eslesmeyen: 0 });
+    expect(m.get("1")).toEqual({
+      katilan: 2,
+      eslesmeyen: 0,
+      katilanEkipleri: [null, null],
+    });
   });
 
   it("aynı kişi aynı etkinlikte birden çok kayıtla gelse de bir kez sayılır", () => {
@@ -38,6 +42,29 @@ describe("etkinlikKatilimlari", () => {
     expect(m.get("1")?.katilan).toBe(1);
   });
 
+  it("katılan başına etkinlik günündeki ekip taşınır; kişi kimliği taşınmaz (E10-T05)", () => {
+    const m = etkinlikKatilimlari([
+      kayit("a", "attended", { ekipId: "10" }),
+      kayit("a", "online", { ekipId: "10" }),
+      kayit("b", "online", { ekipId: null }),
+      kayit("c", "attended", { ekipId: "11" }),
+      kayit("d", "absent", { ekipId: "12" }),
+    ]);
+    expect(m.get("1")).toEqual({
+      katilan: 3,
+      eslesmeyen: 0,
+      katilanEkipleri: ["10", null, "11"],
+    });
+  });
+
+  it("aynı kişinin ilk kaydında ekip yoksa sonraki kayıttaki ekip alınır", () => {
+    const m = etkinlikKatilimlari([
+      kayit("a", "attended", { ekipId: null }),
+      kayit("a", "attended", { ekipId: "10" }),
+    ]);
+    expect(m.get("1")?.katilanEkipleri).toEqual(["10"]);
+  });
+
   it("eşleşmeyen kayıt katılana girmez, ayrı sayılır", () => {
     const m = etkinlikKatilimlari([
       kayit("a", "attended"),
@@ -45,7 +72,11 @@ describe("etkinlikKatilimlari", () => {
       kayit("x", "attended", { eslesti: false }),
       kayit("y", "absent", { eslesti: false }),
     ]);
-    expect(m.get("1")).toEqual({ katilan: 1, eslesmeyen: 2 });
+    expect(m.get("1")).toEqual({
+      katilan: 1,
+      eslesmeyen: 2,
+      katilanEkipleri: [null],
+    });
   });
 
   it("etkinlikler ayrı sayılır", () => {
@@ -77,7 +108,7 @@ describe("katilimGorunumu", () => {
     gerceklesti: true,
     sprint: false,
     kayit: { durum: "var", sayi: 8 },
-    katilim: { katilan: 6, eslesmeyen: 0 },
+    katilim: { katilan: 6, eslesmeyen: 0, katilanEkipleri: [] },
     ...ek,
   });
   const kesin = an("2026-12-12T10:00:00");
@@ -159,8 +190,10 @@ describe("katilimGorunumu", () => {
 
   it("eşleşmeyen sayısı uyarı için taşınır; yoksa 0", () => {
     expect(
-      katilimGorunumu(girdi({ katilim: { katilan: 6, eslesmeyen: 2 } }), kesin)
-        .eslesmeyen,
+      katilimGorunumu(
+        girdi({ katilim: { katilan: 6, eslesmeyen: 2, katilanEkipleri: [] } }),
+        kesin,
+      ).eslesmeyen,
     ).toBe(2);
     expect(katilimGorunumu(girdi(), kesin).eslesmeyen).toBe(0);
   });
