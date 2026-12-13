@@ -16,9 +16,9 @@ import type { Rol } from "@/lib/yetki";
 export const VARSAYILAN_ILERLEME_ESIGI = 0;
 
 export const ESIK_UYARISI =
-  "Eşik 0 ya da daha büyük bir sayı olmalıdır; en çok iki ondalık (ör. 0,25).";
+  "Eşik 0 ile 999,99 arasında bir sayı olmalıdır; en çok iki ondalık (ör. 0,25).";
 
-/** Formdan gelen metin: "0,25", "0.25", "1" kabul; "-1", "abc", boş red. */
+/** Formdan gelen metin: "0,25", "0.25", "1", "999,99" kabul; "-1", "1000", "abc", boş red. */
 export const esikFormSemasi = z
   .string({ error: ESIK_UYARISI })
   .trim()

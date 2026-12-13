@@ -42,5 +42,5 @@
 - **Adres:** `/degerlendirme/esikler` (Direktörlük; menüde 360° → İlerleme yok eşikleri). Kişisel veri yok; rol matrisinde "toplu", erişim kaydı yazılmaz.
 - **Liste:** 360 sonuçlarında geçen bütün yetkinlikler (`pizle_360_v1`: `competency_id`, `competency_name`) ada göre, tek tabloda. Görünüm `service_role` ile okunur; önce kişinin 360 sonuç okuma izni (`degerlendirme_sonuc`) oturumla kontrol edilir.
 - **Sütunlar:** yetkinlik, güncel eşik (belirlenmemişse varsayılan değer ve "Varsayılan"), son değişiklik (`set_at`, tr-TR), yeni eşik formu.
-- **Kaydetme:** Server Action, Zod ile: 0 ya da daha büyük, en çok iki ondalık ("0,25" ve "0.25" kabul). Geçersiz değerde uyarı alanın yanında görünür, önceki eşik korunur. Değer yeni satır olarak eklenir (`set_by` = oturumdaki kişi); RLS ikinci kez kontrol eder.
+- **Kaydetme:** Server Action, Zod ile: 0 ile 999,99 arası, en çok iki ondalık ("0,25" ve "0.25" kabul). Geçersiz değerde uyarı alanın yanında görünür, önceki eşik korunur. Değer yeni satır olarak eklenir (`set_by` = oturumdaki kişi); RLS ikinci kez kontrol eder.
 - **Eşik değişince:** İşaret saklanmadığı için bir sonraki çizimde yeni eşikle hesaplanır (`yetkinlikEsikleriniOku`, önbellek yok).
