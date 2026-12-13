@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { GunlukTalep } from "@/lib/gunluk-talep";
-import type { TalepYanitBilgisi } from "@/lib/gunluk-talep-yanit";
+import type { GunlukTalepVerisi } from "@/lib/gunluk-talep-okuma";
 
 import {
   gundekiEkip,
@@ -27,32 +26,26 @@ const SPRINTLER: TalepSprinti[] = [
   { id: 4, baslangic: "2026-12-08", bitis: "2026-12-21" },
 ];
 
-function talep(id: string, gun: string, saat = "10:00"): GunlukTalep {
+function talep(
+  id: string,
+  gun: string,
+  ilkYanit: string | null = null,
+  durum = "open",
+): GunlukTalepVerisi {
   return {
     talepId: id,
-    tur: "destek",
+    tur: "tech_support",
     turGrubu: "destek",
-    acilisZamani: `${gun}T${saat}:00+03:00`,
+    acilisZamani: `${gun}T10:00:00+03:00`,
     acilisGunu: gun,
     donemId: 1,
-  };
-}
-
-function yanit(
-  id: string,
-  ilkYanit: string | null,
-  durum = "answered",
-): TalepYanitBilgisi {
-  return {
-    talepId: id,
-    acilisZamani: "",
     ilkYanitZamani: ilkYanit,
     yanitDurumu: ilkYanit === null ? "bekliyor" : "yanitlandi",
     yanitSuresiMs: null,
     durum,
     durumGecmisi: [],
     yenidenAcildi: false,
-  } as TalepYanitBilgisi;
+  } as GunlukTalepVerisi;
 }
 
 describe("gündeki ekip", () => {
@@ -83,32 +76,23 @@ describe("gündeki sprint", () => {
 describe("talepleri eşle (F6.3 AC-01, AC-03)", () => {
   const sonuc = talepleriEsle({
     talepler: [
-      talep("t1", "2026-12-05"), // Ali, Kuzey, Sprint 3
-      talep("t2", "2026-12-10"), // Ali, ekip değiştirdiği gün: Güney, Sprint 4
+      talep("t1", "2026-12-05", "2026-12-05T11:00:00+03:00", "answered"), // Ali, Kuzey, Sprint 3
+      talep("t2", "2026-12-10", "2026-12-10T12:00:00+03:00", "closed"), // Ali, ekip değiştirdiği gün: Güney, Sprint 4
       talep("t3", "2026-12-09"), // Mentor: ekip yok
-      talep("t4", "2026-12-12"), // Ece, Güney, yanıtsız
-      talep("t5", "2026-12-12"), // Yanıt bilgisi henüz yok
+      talep("t4", "2026-12-12", null, "claimed"), // Ece, Güney, yanıtsız
       talep("t6", "2026-12-23"), // Ece, sprint dışı
-    ],
-    yanitlar: [
-      yanit("t1", "2026-12-05T11:00:00+03:00"),
-      yanit("t2", "2026-12-10T12:00:00+03:00", "closed"),
-      yanit("t3", null, "open"),
-      yanit("t4", null, "claimed"),
-      yanit("t6", null, "open"),
     ],
     sahipler: new Map([
       ["t1", "ali"],
       ["t2", "ali"],
       ["t3", "mentor"],
       ["t4", "ece"],
-      ["t5", "ece"],
       ["t6", "ece"],
     ]),
     uyelikler: UYELIKLER,
     sprintler: SPRINTLER,
   });
-  const bul = (id: string) => sonuc.talepler.find((t) => t.talepId === id)!;
+  const bul = (id: string) => sonuc.find((t) => t.talepId === id)!;
 
   it("ekip ve sprint talebin açıldığı güne göre", () => {
     expect(bul("t1")).toMatchObject({ ekipId: 10, sprintId: 3 });
@@ -119,7 +103,7 @@ describe("talepleri eşle (F6.3 AC-01, AC-03)", () => {
     expect(bul("t3")).toMatchObject({ ekipId: null, sprintId: 4 });
   });
 
-  it("ilk yanıt ve durum T-18.7'den gelir", () => {
+  it("ilk yanıt ve durum tek okumadan olduğu gibi gelir", () => {
     expect(bul("t1")).toMatchObject({
       ilkYanitZamani: "2026-12-05T11:00:00+03:00",
       durum: "answered",
@@ -131,11 +115,6 @@ describe("talepleri eşle (F6.3 AC-01, AC-03)", () => {
     expect(bul("t6")).toMatchObject({ ekipId: 20, sprintId: null });
   });
 
-  it("yanıt bilgisi olmayan talep listeye girmez, sayılır", () => {
-    expect(sonuc.talepler.map((t) => t.talepId)).not.toContain("t5");
-    expect(sonuc.yanitiOlmayan).toBe(1);
-  });
-
   it("çıktıda kişi kimliği yok", () => {
     expect(JSON.stringify(sonuc)).not.toMatch(/ali|ece|mentor/);
   });
@@ -143,12 +122,11 @@ describe("talepleri eşle (F6.3 AC-01, AC-03)", () => {
   it("sahibi bilinmeyen talepte ekip boş", () => {
     const s = talepleriEsle({
       talepler: [talep("t9", "2026-12-05")],
-      yanitlar: [yanit("t9", null, "open")],
       sahipler: new Map(),
       uyelikler: UYELIKLER,
       sprintler: SPRINTLER,
     });
-    expect(s.talepler[0].ekipId).toBeNull();
+    expect(s[0].ekipId).toBeNull();
   });
 });
 
@@ -166,37 +144,36 @@ describe("sahipleri derle", () => {
 });
 
 describe("talep eşleşmesini oku", () => {
-  const tamam =
-    <T>(talepler: T[]) =>
-    async () => ({
-      durum: "tamam" as const,
-      talepler,
-    });
   const temel = {
-    talepler: tamam([talep("t1", "2026-12-05")]),
-    yanitlar: tamam([yanit("t1", null, "open")]),
+    talepVerisi: async () => ({
+      durum: "tamam" as const,
+      talepler: [talep("t1", "2026-12-05")],
+    }),
     sahipler: async () => [],
     uyelikler: async () => UYELIKLER,
     sprintler: async () => SPRINTLER,
   };
 
-  it("iki okuma tamamsa eşler", async () => {
+  it("talep okuması tamamsa eşler", async () => {
     const s = await talepEslesmesiniOku(temel);
-    expect(s).toMatchObject({ durum: "tamam", yanitiOlmayan: 0 });
+    expect(s).toMatchObject({ durum: "tamam" });
+    expect(s.durum === "tamam" && s.talepler).toHaveLength(1);
   });
 
   it("izin yok ya da görünüm yoksa veri yok; sahip okunmaz", async () => {
-    let sahipOkundu = false;
-    const s = await talepEslesmesiniOku({
-      ...temel,
-      yanitlar: async () => ({ durum: "gorunum_yok" }),
-      sahipler: async () => {
-        sahipOkundu = true;
-        return [];
-      },
-    });
-    expect(s).toEqual({ durum: "veri_yok" });
-    expect(sahipOkundu).toBe(false);
+    for (const durum of ["yetkisiz", "gorunum_yok", "hata"]) {
+      let sahipOkundu = false;
+      const s = await talepEslesmesiniOku({
+        ...temel,
+        talepVerisi: async () => ({ durum }),
+        sahipler: async () => {
+          sahipOkundu = true;
+          return [];
+        },
+      });
+      expect(s).toEqual({ durum: "veri_yok" });
+      expect(sahipOkundu).toBe(false);
+    }
   });
 
   it("sahip görünümü yoksa ya da üyelik okunamazsa veri yok", async () => {

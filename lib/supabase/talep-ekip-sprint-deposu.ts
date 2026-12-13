@@ -5,8 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
 import { TALEP_GORUNUMU } from "@/lib/gunluk-talep";
 import { sayfaliOku } from "@/lib/sayfali-oku";
-import { gunlukTalepleriniGetir } from "@/lib/supabase/gunluk-talep-deposu";
-import { talepYanitlariniGetir } from "@/lib/supabase/gunluk-talep-yanit-deposu";
+import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import {
@@ -17,9 +16,9 @@ import {
 
 // Talebin ekip ve sprintle eşlenmesinin veritabanı işleri (E6-T07).
 //
-// - Talep listesi T-18.6, yanıt ve durum T-18.7 okumasından gelir; izin
-//   kontrolü ve import_log satırı onların içinde. İkisi de "tamam" değilse
-//   aşağıdakilerin hiçbiri okunmaz.
+// - Talep listesi, ilk yanıt ve durum talep verisinin tek okumasından gelir
+//   (gunlukTalepVerisiniGetir, T-18.6); izin kontrolü ve import_log satırı
+//   onun içinde, bir kez. "tamam" değilse aşağıdakilerin hiçbiri okunmaz.
 // - Talep sahibi (user_id) pizle_gunluk_talep_v1'den service_role ile,
 //   yalnızca request_id ve user_id seçilerek okunur. Kişi kimliği bu dosyada
 //   kalır; dışarıya yalnızca ekip ve sprint kimliği çıkar.
@@ -36,8 +35,7 @@ function gunluk(): ReturnType<SupabaseClient["schema"]> {
 /** Ekran açılışı ve "Yenile" için tek giriş noktası. */
 export function talepEslesmesiniGetir(): Promise<TalepEslesmeSonucu> {
   return talepEslesmesiniOku({
-    talepler: gunlukTalepleriniGetir,
-    yanitlar: talepYanitlariniGetir,
+    talepVerisi: gunlukTalepVerisiniGetir,
 
     async sahipler() {
       const sonuc = await sayfaliOku((bas, son) =>

@@ -12,7 +12,8 @@ import type { Talep, TalepDurumu } from "./talep-ozeti";
 //     durum geçmişi (pizle_gunluk_talep_v1, pizle_gunluk_talep_durum_v1).
 //   - T-18.7 (Fatmagül): yanıt ve durum bilgisi, yanıt süresinin hesabı.
 //   - E6-T07 (Muzaffer): talebin ekip ve sprintle eşlenmesi.
-// E6-T07 ile bağlandı: talepEslesmesiniGetir() üçünü birleştirir. İzin
+// E6-T07 ile bağlandı: talepEslesmesiniGetir() talep verisinin tek okumasına
+// (gunlukTalepVerisiniGetir) ekip ve sprinti ekler. İzin
 // yoksa, görünüm yoksa ya da okuma başarısızsa "veri_yok" döner; ekranda
 // yalnızca Talep özeti bölümünde "Veri yok" görünür, ekip tablosu etkilenmez.
 
@@ -21,12 +22,13 @@ export type TalepOkumasi =
   /** Günlük'e ulaşılamadı ya da görünüm henüz yok. */
   | { durum: "veri_yok" };
 
+// Geri alınan (cancelled) talep okumada zaten yok. Günlük'te yeni bir durum
+// kodu çıkarsa sayıma girmez; talep-ozeti.ts yalnız bu dördünü tanır.
 const DURUMLAR: ReadonlySet<string> = new Set<TalepDurumu>([
   "open",
   "claimed",
   "answered",
   "closed",
-  "cancelled",
 ]);
 
 export async function talepleriOku(): Promise<TalepOkumasi> {
@@ -35,7 +37,6 @@ export async function talepleriOku(): Promise<TalepOkumasi> {
   return {
     durum: "tamam",
     talepler: sonuc.talepler
-      // Bilinmeyen durum kodu sayılmaz (T-18.7 zaten doğrular).
       .filter((t) => DURUMLAR.has(t.durum))
       .map((t) => ({
         ekipId: t.ekipId,

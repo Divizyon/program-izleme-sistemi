@@ -3,14 +3,15 @@ import { z } from "zod";
 import type { Gun } from "@/lib/devam";
 import { kimlik } from "@/lib/dogrulama";
 import type { GunlukTalep } from "@/lib/gunluk-talep";
-import type { TalepYanitBilgisi } from "@/lib/gunluk-talep-yanit";
+import type { GunlukTalepVerisi } from "@/lib/gunluk-talep-okuma";
 
 // Talebin ekip ve sprintle eşlenmesi · E6-T07 (F6.3 AC-01, AC-03)
 //
-// Girdi üç okumadan gelir:
-//   - T-18.6 (lib/gunluk-talep.ts): talep kimliği, tür, açılma zamanı ve
-//     günü, dönem. Geri alınan ve program dışındaki talep zaten yoktur.
-//   - T-18.7 (lib/gunluk-talep-yanit.ts): ilk yanıt zamanı ve güncel durum.
+// Girdi:
+//   - Talep verisinin tek okuması (lib/gunluk-talep-okuma.ts, T-18.6 +
+//     T-18.7): talep kimliği, tür, açılma zamanı ve günü, dönem, ilk yanıt
+//     zamanı, güncel durum. Geri alınan, program dışındaki, other ve
+//     bilinmeyen türdeki talep zaten yoktur.
 //   - Talep sahibinin kimliği (pizle_gunluk_talep_v1.user_id) ve ekip
 //     üyelikleri (ortak.squad_members, "uye" rolü): yalnızca ekibi bulmak
 //     için, sunucuda.
@@ -92,30 +93,17 @@ export function gundekiSprint(
   );
 }
 
-/**
- * Talepleri yanıt bilgisi, ekip ve sprintle birleştirir. Yanıt bilgisi
- * olmayan talep (iki okuma arasında eklenen) listeye girmez ve
- * `yanitiOlmayan` ile sayılır; bir sonraki okumada gelir.
- */
+/** Talepleri ekip ve sprintle eşler. */
 export function talepleriEsle(girdi: {
-  talepler: readonly GunlukTalep[];
-  yanitlar: readonly TalepYanitBilgisi[];
+  talepler: readonly GunlukTalepVerisi[];
   /** talepId → talep sahibinin kimliği. */
   sahipler: ReadonlyMap<string, string>;
   uyelikler: readonly TalepUyeligi[];
   sprintler: readonly TalepSprinti[];
-}): { talepler: EslesmisTalep[]; yanitiOlmayan: number } {
-  const yanitlar = new Map(girdi.yanitlar.map((y) => [y.talepId, y]));
-  const sonuc: EslesmisTalep[] = [];
-  let yanitiOlmayan = 0;
-  for (const t of girdi.talepler) {
-    const y = yanitlar.get(t.talepId);
-    if (!y) {
-      yanitiOlmayan++;
-      continue;
-    }
+}): EslesmisTalep[] {
+  return girdi.talepler.map((t) => {
     const sahip = girdi.sahipler.get(t.talepId);
-    sonuc.push({
+    return {
       talepId: t.talepId,
       tur: t.tur,
       turGrubu: t.turGrubu,
@@ -127,11 +115,10 @@ export function talepleriEsle(girdi: {
           ? null
           : gundekiEkip(sahip, t.acilisGunu, girdi.uyelikler),
       sprintId: gundekiSprint(t.acilisGunu, girdi.sprintler),
-      ilkYanitZamani: y.ilkYanitZamani,
-      durum: y.durum,
-    });
-  }
-  return { talepler: sonuc, yanitiOlmayan };
+      ilkYanitZamani: t.ilkYanitZamani,
+      durum: t.durum,
+    };
+  });
 }
 
 // ── Okuma ────────────────────────────────────────────────────────────────
@@ -157,13 +144,9 @@ export function sahipleriDerle(
 }
 
 export interface TalepEslesmeBagimliliklari {
-  /** T-18.6 okuması (izin, görünüm, import_log onun içinde). */
-  talepler: () => Promise<
-    { durum: "tamam"; talepler: GunlukTalep[] } | { durum: string }
-  >;
-  /** T-18.7 okuması. */
-  yanitlar: () => Promise<
-    { durum: "tamam"; talepler: TalepYanitBilgisi[] } | { durum: string }
+  /** Talep verisinin tek okuması (izin, görünümler, import_log onun içinde). */
+  talepVerisi: () => Promise<
+    { durum: "tamam"; talepler: GunlukTalepVerisi[] } | { durum: string }
   >;
   /** Talep sahipleri; görünüm yoksa null. */
   sahipler: () => Promise<readonly unknown[] | null>;
@@ -172,19 +155,19 @@ export interface TalepEslesmeBagimliliklari {
 }
 
 export type TalepEslesmeSonucu =
-  | { durum: "tamam"; talepler: EslesmisTalep[]; yanitiOlmayan: number }
+  | { durum: "tamam"; talepler: EslesmisTalep[] }
   /** İzin yok, görünüm yok ya da okuma başarısız. */
   | { durum: "veri_yok" };
 
 /**
- * Talepleri okuyup ekip ve sprintle eşler. İki okumadan biri "tamam"
- * değilse (izin yok, görünüm yok, hata) sahip ve üyelik okunmaz.
+ * Talepleri okuyup ekip ve sprintle eşler. Talep okuması "tamam" değilse
+ * (izin yok, görünüm yok, hata) sahip ve üyelik okunmaz.
  */
 export async function talepEslesmesiniOku(
   b: TalepEslesmeBagimliliklari,
 ): Promise<TalepEslesmeSonucu> {
-  const [talepler, yanitlar] = await Promise.all([b.talepler(), b.yanitlar()]);
-  if (talepler.durum !== "tamam" || yanitlar.durum !== "tamam") {
+  const veri = await b.talepVerisi();
+  if (veri.durum !== "tamam" || !("talepler" in veri)) {
     return { durum: "veri_yok" };
   }
   try {
@@ -194,14 +177,15 @@ export async function talepEslesmesiniOku(
       b.sprintler(),
     ]);
     if (sahipHam === null) return { durum: "veri_yok" };
-    const sonuc = talepleriEsle({
-      talepler: (talepler as { talepler: GunlukTalep[] }).talepler,
-      yanitlar: (yanitlar as { talepler: TalepYanitBilgisi[] }).talepler,
-      sahipler: sahipleriDerle(sahipHam),
-      uyelikler,
-      sprintler,
-    });
-    return { durum: "tamam", ...sonuc };
+    return {
+      durum: "tamam",
+      talepler: talepleriEsle({
+        talepler: veri.talepler,
+        sahipler: sahipleriDerle(sahipHam),
+        uyelikler,
+        sprintler,
+      }),
+    };
   } catch (hata) {
     const kod =
       typeof hata === "object" && hata !== null && "code" in hata
