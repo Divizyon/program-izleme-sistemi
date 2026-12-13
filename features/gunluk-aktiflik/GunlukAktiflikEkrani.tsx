@@ -24,6 +24,7 @@ import {
   GUN_PARAMETRESI,
   KARSILASTIR_PARAMETRESI,
 } from "./gorunum";
+import { TalepBolumu } from "./TalepBolumu";
 import { gunlukAktiflikVerisiniOku } from "./veri";
 
 const ALAN =
@@ -105,6 +106,9 @@ export async function GunlukAktiflikEkrani({
           )}
         </OrtakYenileme>
       </section>
+
+      {/* E4-T03: talep sayıları ve yanıt süresi; kendi okuması ve hatası. */}
+      <TalepBolumu parametreler={parametreler} />
     </main>
   );
 }
