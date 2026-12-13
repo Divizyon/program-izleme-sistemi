@@ -191,8 +191,12 @@ export interface GelisimAktarimLogu {
 export interface GelisimOkumaBagimliliklari {
   /** Kullanıcının oturumuyla has_permission('izleme', 'degerlendirme_sonuc', 'read'). */
   izinVar(): Promise<boolean>;
-  /** Seçili sprintin satırları; görünüm henüz yoksa null. */
-  oku(sprintId: number): Promise<readonly unknown[] | null>;
+  /**
+   * Verilen sprintlerin yayımlanmış satırları; görünüm henüz yoksa null.
+   * E6-T03 yalnız seçili sprinti, E6-T05 programın seçili sprinte kadarki
+   * sprintlerini (önceki sprint ve son yayımlanmış dönem için) tek sorguda ister.
+   */
+  oku(sprintIdler: readonly number[]): Promise<readonly unknown[] | null>;
   logYaz(log: GelisimAktarimLogu): Promise<void>;
   /** Saat; testte sabitlenir. */
   simdi?: () => Date;
@@ -213,33 +217,62 @@ export type GelisimOkumaSonucu =
 export const GELISIM_OKUMA_HATASI =
   "360° Değerlendirme'den ekip ortalamaları okunamadı.";
 
+/** Birden çok sprintin doğrulanmış satırları (E6-T05). */
+export type GelisimDonemleriSonucu =
+  | Exclude<GelisimOkumaSonucu, { durum: "tamam" }>
+  | {
+      durum: "tamam";
+      satirlar: GelisimSatiri[];
+      hatalar: GelisimOkumaHatasi[];
+    };
+
 /**
- * Ekran açılışı ve "Yenile" için tek okuma:
+ * Seçili sprintin ekip ortalamaları (E6-T03). Okuma
+ * gelisimDonemleriniOku'dadır; sprint seçili değilse görünüme gidilmez.
+ */
+export async function gelisimOku(
+  b: GelisimOkumaBagimliliklari,
+  sprintId: number | null,
+): Promise<GelisimOkumaSonucu> {
+  const sonuc = await gelisimDonemleriniOku(
+    b,
+    sprintId === null ? [] : [sprintId],
+  );
+  if (sonuc.durum !== "tamam") return sonuc;
+  return {
+    durum: "tamam",
+    ortalamalar: gelisimOrtalamalari(sonuc.satirlar, sprintId),
+    hatalar: sonuc.hatalar,
+  };
+}
+
+/**
+ * Ekran açılışı ve "Yenile" için tek okuma, bir ya da birden çok sprint:
  *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
- *   2. Seçili sprint yoksa görünüme gidilmez; bütün ekipler "Veri yok".
+ *   2. Sprint verilmezse görünüme gidilmez; bütün ekipler "Veri yok".
  *   3. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   4. Satırlar doğrulanır, geçersizler hata raporuna girer.
  *   5. Okuma import_log'a yazılır (source degerlendirme, mode screen).
  *      Başarısız okuma da "failed" ve nedeniyle yazılır; log yazılamaması
  *      okumayı durdurmaz (T-13.1, divizyon-veri kaynak-okuma-zamani.md).
  */
-export async function gelisimOku(
+export async function gelisimDonemleriniOku(
   b: GelisimOkumaBagimliliklari,
-  sprintId: number | null,
-): Promise<GelisimOkumaSonucu> {
+  sprintIdler: readonly number[],
+): Promise<GelisimDonemleriSonucu> {
   const simdi = b.simdi ?? (() => new Date());
   try {
     if (!(await b.izinVar())) return { durum: "yetkisiz" };
   } catch {
     return { durum: "hata", mesaj: GELISIM_OKUMA_HATASI };
   }
-  if (sprintId === null) {
-    return { durum: "tamam", ortalamalar: new Map(), hatalar: [] };
+  if (sprintIdler.length === 0) {
+    return { durum: "tamam", satirlar: [], hatalar: [] };
   }
 
   const baslangic = simdi();
   try {
-    const ham = await b.oku(sprintId);
+    const ham = await b.oku(sprintIdler);
     if (ham === null) return { durum: "gorunum_yok" };
     const { satirlar, hatalar } = satirlariDogrula(ham);
 
@@ -260,11 +293,7 @@ export async function gelisimOku(
       }),
     );
 
-    return {
-      durum: "tamam",
-      ortalamalar: gelisimOrtalamalari(satirlar, sprintId),
-      hatalar,
-    };
+    return { durum: "tamam", satirlar, hatalar };
   } catch (hata) {
     // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
     const bitis = simdi();
