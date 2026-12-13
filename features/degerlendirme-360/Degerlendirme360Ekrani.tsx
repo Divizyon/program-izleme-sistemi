@@ -1,7 +1,10 @@
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
 import { degerlendirme360Bagimliliklari } from "./depo";
+import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
+import { ilerlemeIsaretleriniOku } from "./ilerleme-veri";
 import { degerlendirmeyiOku } from "./okuma";
 
 const UYARILAR = {
@@ -16,8 +19,9 @@ const UYARILAR = {
  * edilir; yetkisi olmayana ekran hiç render edilmez.
  */
 export async function Degerlendirme360Ekrani() {
+  const oturum = await oturumuOku();
   const sonuc = await degerlendirmeyiOku({
-    oturum: await oturumuOku(),
+    oturum,
     ...degerlendirme360Bagimliliklari,
   });
 
@@ -34,6 +38,12 @@ export async function Degerlendirme360Ekrani() {
     );
   }
 
+  // E5-T07: işaretler (E5-T06) ve katılımcı adları için erişim kaydı.
+  const ilerleme = await ilerlemeyiHazirla(await ilerlemeIsaretleriniOku(), {
+    oturum,
+    erisimDeposu: erisimKaydiDeposu,
+  });
+
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
@@ -41,10 +51,10 @@ export async function Degerlendirme360Ekrani() {
           360° değerlendirme sonuçları
         </h1>
         <p className="text-body-md text-muted-foreground">
-          Yalnızca yayımlanmış dönemler gösterilir. Her dönem ve dönem kaynağı
-          ayrı görünür. Sonuçlar 360° Değerlendirme uygulamasından okunur,
-          Program İzleme&apos;ye kopyalanmaz; son hali için Yenile düğmesine
-          basın.
+          Yalnızca yayımlanmış dönemler gösterilir. Dönem seçicide her sprint
+          bir kez görünür; o sprintin bütün ekip dönemleri birlikte gelir.
+          Sonuçlar 360° Değerlendirme uygulamasından okunur, Program
+          İzleme&apos;ye kopyalanmaz; son hali için Yenile düğmesine basın.
         </p>
       </header>
       <Degerlendirme360Paneli
@@ -54,6 +64,7 @@ export async function Degerlendirme360Ekrani() {
             ? "360° sonuçları okunamadı. Yenile'yi deneyin."
             : null
         }
+        ilerleme={ilerleme}
       />
     </main>
   );

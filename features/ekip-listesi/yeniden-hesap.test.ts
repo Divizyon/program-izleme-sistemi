@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { girdiyiKur, type HamVeri } from "./donusum";
+import {
+  ekipListesiGirdisiniKur as girdiyiKur,
+  type EkipListesiHamVerisi as HamVeri,
+} from "@/lib/ekip-listesi-girdisi";
 import { gecikmisKartlar } from "./gecikmis";
 import { gerideEkipSayisi } from "./geride-filtresi";
 import { ekipListesi } from "./liste";

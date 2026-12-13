@@ -43,3 +43,12 @@ Katılım etkinlik bazındadır (PO Sıla Ergezen, 6 Aralık 2026). Detayda prog
 1. **"Kayıt eksik" etiketi:** Görev dört durum sayıyor; kaydı olmayan ve senkronu olmayan etkinlik T-20.0'a göre "Kayıt eksik" olarak ayrı etiketlendi. Uygun mu?
 2. **Programa başlamadan önceki etkinlikler:** Oranla tutarlı olsun diye listede gösterilmiyor. "Programa başlamadan önce" etiketiyle gösterilmeleri istenir mi?
 3. **İkonlar** (◐, !, ?) öneridir; ortak tasarım kuralıyla değişebilir.
+
+## Günlük aktifliği (E4-T02)
+
+- **Task:** [CU-z8r3feb6n9 · 126 · E4-T02 · Katılımcı detayında Günlük aktifliğini göster](https://app.clickup.com/t/z8r3feb6n9) · **AC:** AC-04.1–04.5
+- **Kod:** [`features/katilimci-detayi/gunluk-aktiflik.ts`](../../features/katilimci-detayi/gunluk-aktiflik.ts) · test yanında.
+- **Sayı (ör. 7/10):** programa başladığı günden bugüne gerçekleşmiş program günlerinden kaçında en az bir silinmemiş girdisi var / o program günlerinin sayısı. Başlangıç günü yukarıdaki "programa başlama" ile aynı (ilk "uye" üyeliği).
+- **Gün listesi:** her program günü için "Kayıt var / Kayıt yok" ve girdi sayısı (T-2.4 okumasından hazır gelir). Saat ve içerik gösterilmez; girdi sayısı orana girmez.
+- **Program dışı gün:** girdisi varsa "Program dışı · N girdi" olarak listede; sayıya ve orana girmez. Girdisi olmayan program dışı gün görünmez.
+- **Devre dışı katılımcı** (`users.is_active = false`): geçmişi görünmeye devam eder, başlıkta "Devre dışı" etiketi.

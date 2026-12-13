@@ -49,6 +49,7 @@ describe("etkinlikVerisi", () => {
           etkinlik({ id: "2", gun: "2026-12-08", baslik: "Atölye" }),
           etkinlik(),
         ],
+        katilim: new Map([["1", { katilan: 2, eslesmeyen: 1 }]]),
       },
       luma: lumaTamam([
         ["1", { sayi: 3, adlar: ["Ali", "Can", "Ece"] }],
@@ -67,11 +68,16 @@ describe("etkinlikVerisi", () => {
         tarihMetni: "07.12.2026",
         baslangicSaati: "09:00",
         bitisSaati: "17:00",
+        baslangicAni: "2026-12-07T06:00:00Z",
+        bitisAni: "2026-12-07T14:00:00Z",
         kayit: { durum: "var", sayi: 3, adlar: ["Ali", "Can", "Ece"] },
+        katilim: { katilan: 2, eslesmeyen: 1 },
       },
       expect.objectContaining({
         id: "2",
         kayit: { durum: "kayit_yok", metin: "Kayıt yok" },
+        // Katılım kaydı yoksa 0 (T10.3).
+        katilim: { katilan: 0, eslesmeyen: 0 },
       }),
     ]);
   });
