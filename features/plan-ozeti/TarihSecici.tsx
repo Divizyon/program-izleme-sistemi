@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import type { Gun } from "@/lib/devam";
@@ -19,7 +20,7 @@ export function TarihSecici({
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <form method="get" className="flex flex-wrap items-end gap-3">
+      <FiltreFormu className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Değerlendirme tarihi
           <input
@@ -36,7 +37,7 @@ export function TarihSecici({
         >
           Göster
         </button>
-      </form>
+      </FiltreFormu>
 
       {gecmisMi && (
         <>

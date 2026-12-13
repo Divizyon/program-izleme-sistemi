@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { KartArama } from "@/components/KartArama";
@@ -159,7 +160,7 @@ export async function TamamlananIslerEkrani({
             <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
               {liste === null ? (
                 ekipler.length > 0 && secili && !ekipDegeri ? (
-                  <form method="get" className="flex flex-wrap items-end gap-3">
+                  <FiltreFormu className="flex flex-wrap items-end gap-3">
                     <input
                       type="hidden"
                       name="program"
@@ -196,7 +197,7 @@ export async function TamamlananIslerEkrani({
                     >
                       Göster
                     </button>
-                  </form>
+                  </FiltreFormu>
                 ) : (
                   <p className="text-body-md text-muted-foreground">
                     Ekip bulunamadı. Ekip listesinden bir ekip seçin.

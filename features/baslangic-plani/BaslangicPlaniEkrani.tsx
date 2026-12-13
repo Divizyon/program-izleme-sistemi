@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { planOzeti, type PlanBolumu } from "@/lib/baslangic-plani-ozeti";
@@ -94,7 +95,7 @@ export async function BaslangicPlaniEkrani({
       </header>
 
       {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-        <form method="get" className="flex flex-wrap items-end gap-3">
+        <FiltreFormu className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-label text-muted-foreground">
             Sprint
             <select
@@ -125,7 +126,7 @@ export async function BaslangicPlaniEkrani({
           >
             Göster
           </button>
-        </form>
+        </FiltreFormu>
       )}
 
       {gorunum.tur === "mesaj" || veri.durum === "hata" ? (

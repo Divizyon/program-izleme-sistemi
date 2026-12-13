@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { sifirlaGorunurMu, sifirlamaSorgusu } from "@/lib/filtreleri-sifirla";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
@@ -9,7 +11,8 @@ import { useGuncelFiltre } from "./useGuncelFiltre";
  * 'Filtreleri Sıfırla' · T-38.1 (AC-38.1, AC-38.2). Filtre çubuğunda yalnızca
  * bir filtre varsayılandan farklıysa görünür. Tıklanınca ekip, tarih ve devam
  * filtresi varsayılana döner; adres değiştiği için veri sunucuda yeniden
- * okunur. Bağlantı olduğu için JavaScript gerektirmez. Sıralama korunur;
+ * okunur. Bağlantı olduğu için JavaScript gerektirmez; varken tam sayfa
+ * yüklemesi yapmaz (next/link, T-0.18). Sıralama korunur;
  * tarayıcıda değiştiyse güncel hâli (T-0.16).
  */
 export function FiltreleriSifirla({
@@ -24,11 +27,13 @@ export function FiltreleriSifirla({
   if (!gorunur) return null;
   const sorgu = sifirlamaSorgusu(guncel);
   return (
-    <a
+    <Link
       href={sorgu === "" ? "?" : `?${sorgu}`}
+      scroll={false}
+      prefetch={false}
       className="inline-flex h-8 items-center justify-center rounded-sm bg-muted text-body-md text-foreground hover:bg-muted-hover px-3 font-medium"
     >
       Filtreleri Sıfırla
-    </a>
+    </Link>
   );
 }
