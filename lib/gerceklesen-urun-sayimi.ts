@@ -26,7 +26,18 @@ import {
 // Marketplace okumasından gelir (lib/marketplace-urunleri.ts); ürün, sprint ve
 // olgunluk kuralı Epic 4'le aynıdır (lib/urun-kurallari.ts). Epic 6 yeni bir
 // ürün kuralı tanımlamaz. Ekip dağılımı (PO kararı, Sıla Ergezen, 13 Aralık)
-// ekipDagilimi()'nde; üyelikler parametre olarak gelir, okuma yapılmaz.
+// ekipDagilimi()'nde; üyelikler parametre olarak gelir, okuma yapılmaz. Kenar
+// durumlar PO kararıyla (Ayşegül, 13 Aralık): tarihsiz ürün sayılmaz ama
+// "Yayın tarihi eksik" diye listelenir; ekibi bilinemeyen ürün sayılır,
+// "Ekibi belirlenemeyen" grubuna yazılır.
+
+/** Ekranda gösterilecek grup ve uyarı adları (E6-T11 kullanır). */
+export const GERCEKLESEN_METINLERI = {
+  bireysel: "Bireysel",
+  birdenFazlaEkip: "Birden fazla ekip",
+  ekibiBelirlenemeyen: "Ekibi belirlenemeyen",
+  yayinTarihiEksik: "Yayın tarihi eksik",
+} as const;
 
 /** Sayımın girdisi: okuma modelinin sayım için gereken alanları. */
 export type SayimUrunu = Pick<
@@ -76,9 +87,11 @@ export interface GerceklesenUrunSayimi {
   olgunluksuz: number;
   /**
    * Yayımlanmış ya da arşivlenmiş, geçmiş dönem olmayan ama ilk yayın tarihi
-   * boş (ya da okunamayan) ürün; dönem belirlenemediği için sayılmaz.
+   * boş (ya da okunamayan) ürünlerin kimlikleri, sıralı. Dönem belirlenemediği
+   * için sayılmaz; listede "Yayın tarihi eksik" diye ayrıca gösterilir ki
+   * Marketplace tarafında düzeltilebilsin (PO, Ayşegül, 13 Aralık).
    */
-  tarihsiz: number;
+  tarihsizUrunler: readonly string[];
 }
 
 /** Yayımlanmış sayılan durumlar: yayımlanmış ve arşivlenmiş (arşiv sayımda kalır). */
@@ -106,7 +119,8 @@ function yayinGunu(u: SayimUrunu): Gun | null {
  * 3. Aynı ürün kimliği bir kez sayılır; birden çok satır varsa en erken ilk
  *    yayın tarihi esas alınır (yeniden yayımlama tarihi değiştirmez).
  * 4. İlk yayın tarihi Türkiye gününe çevrilir ve dönemin başlangıç ve bitiş
- *    günleri dahil karşılaştırılır. Tarihi boş ürün sayılmaz (tarihsiz).
+ *    günleri dahil karşılaştırılır. Tarihi boş ürün sayılmaz; tarihsizUrunler'de
+ *    "Yayın tarihi eksik" olarak döner.
  * 5. Olgunluk sayıma girip girmemeyi etkilemez: Beta da, Durduruldu da sayılır.
  *    Ürün sahibi ve sahiplik devri kullanılmaz.
  */
@@ -132,9 +146,9 @@ export function gerceklesenUrunSayimi(
   }
 
   const sayilanlar: { urun: SayimUrunu; gun: Gun }[] = [];
-  let tarihsiz = 0;
+  const tarihsizUrunler: string[] = [];
   for (const { urun, gun } of tekil.values()) {
-    if (gun === null) tarihsiz++;
+    if (gun === null) tarihsizUrunler.push(urun.id);
     else if (gun >= donem.baslangic && gun <= donem.bitis)
       sayilanlar.push({ urun, gun });
   }
@@ -179,7 +193,7 @@ export function gerceklesenUrunSayimi(
       sayi: olgunlukSayilari.get(s.kod) ?? 0,
     })),
     olgunluksuz,
-    tarihsiz,
+    tarihsizUrunler: tarihsizUrunler.sort((a, b) => a.localeCompare(b)),
   };
 }
 
@@ -202,27 +216,27 @@ export interface EkipDagilimi {
   /** Ekip ürünü olup üyeleri farklı güncel ekiplerde olanlar: "Birden fazla ekip". */
   birdenFazlaEkip: number;
   /**
-   * Kararın kapsamadığı durumlar. Ayrı gruplarda tutulur, bir ekibe ya da
-   * Bireysel'e yazılmaz; PO'ya açık soru.
+   * "Ekibi belirlenemeyen" (PO, Ayşegül, 13 Aralık). Sayıma girer, hiçbir ekibe
+   * ya da Bireysel'e yazılmaz:
+   *  - Sprint case ürünü, ortak listede eşleşmiş üyesi yok;
+   *  - Sprint case ürünü, eşleşmiş üyelerinin hiçbirinin güncel ekibi yok;
+   *  - kaynağı boş ya da bilinmeyen ürün (kaynağı bilinmediği için bireysel denemez).
    */
-  /** Sprint case ürünü, ortak listede eşleşmiş üyesi yok (üyesiz ya da üyeleri eşleşmedi). */
-  uyesiz: number;
-  /** Sprint case ürünü, eşleşmiş üyeleri var ama hiçbirinin güncel ekibi yok. */
-  guncelEkipsiz: number;
-  /** Kaynağı boş ya da bilinmeyen ürün (sprint_case, team_project, partner_project dışında). */
-  bilinmeyenKaynak: number;
+  ekibiBelirlenemeyen: number;
 }
 
 /**
  * Sayılan ürünlerin ekip dağılımı. Bir ürün yalnızca bir yerde sayılır; gruplar
- * (ekipler + bireysel + birdenFazlaEkip + uyesiz + guncelEkipsiz +
- * bilinmeyenKaynak) toplamı sayılan ürün sayısına eşittir.
+ * (ekipler + bireysel + birdenFazlaEkip + ekibiBelirlenemeyen) toplamı sayılan
+ * ürün sayısına eşittir.
  *
  * - Kaynağı Sprint case olan ürün ekip ürünüdür. Ekip projesi ve Partner
  *   projesi bireysel sayılır ve hiçbir ekibe yazılmaz.
  * - Ekip ürünü, eşleşmiş üyelerinin bugünkü ekibine yazılır (ürünün sahibi ya
  *   da yayın anındaki ekip değil). Üyeler ekip değiştirirse ürün yeni ekibe
  *   geçer. Üyeler farklı ekiplerdeyse "birdenFazlaEkip".
+ * - Eşleşmiş üyesi olmayan ya da hiçbir üyesinin güncel ekibi olmayan Sprint
+ *   case ürünü ve kaynağı boş ya da bilinmeyen ürün "ekibiBelirlenemeyen".
  * - Güncel üyelik: left_on boş ya da bugünden sonra (uyelikGecerli); mentor
  *   rolü ekip üyesi sayılmaz (ekipKatilimcilari ile aynı kural). Üyelikler
  *   parametredir; okuma yapılmaz.
@@ -245,9 +259,7 @@ export function ekipDagilimi(
   const ekipSayilari = new Map<number, number>();
   let bireysel = 0;
   let birdenFazlaEkip = 0;
-  let uyesiz = 0;
-  let guncelEkipsiz = 0;
-  let bilinmeyenKaynak = 0;
+  let ekibiBelirlenemeyen = 0;
 
   for (const urun of sayilanlar) {
     if (urun.kaynak !== null && BIREYSEL_KAYNAKLAR.has(urun.kaynak)) {
@@ -255,18 +267,14 @@ export function ekipDagilimi(
       continue;
     }
     if (urun.kaynak !== EKIP_URUNU_KAYNAGI) {
-      bilinmeyenKaynak++;
-      continue;
-    }
-    if (urun.uyeKimlikleri.length === 0) {
-      uyesiz++;
+      ekibiBelirlenemeyen++;
       continue;
     }
     const ekipler = new Set<number>();
     for (const uye of urun.uyeKimlikleri) {
       for (const ekip of guncelEkipler.get(uye) ?? []) ekipler.add(ekip);
     }
-    if (ekipler.size === 0) guncelEkipsiz++;
+    if (ekipler.size === 0) ekibiBelirlenemeyen++;
     else if (ekipler.size > 1) birdenFazlaEkip++;
     else {
       const [ekip] = ekipler;
@@ -280,8 +288,6 @@ export function ekipDagilimi(
       .sort((a, b) => a.ekipId - b.ekipId),
     bireysel,
     birdenFazlaEkip,
-    uyesiz,
-    guncelEkipsiz,
-    bilinmeyenKaynak,
+    ekibiBelirlenemeyen,
   };
 }
