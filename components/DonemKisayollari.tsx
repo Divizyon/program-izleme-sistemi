@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { donemKisayollari, type KisayolGirdisi } from "@/lib/donem-kisayollari";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
@@ -10,7 +12,7 @@ const TEMEL = "rounded-sm border px-3 py-1 text-body-sm";
 /**
  * Hazır dönem kısayolları (T-37.1). Her kısayol tarih filtresini değiştiren
  * bir bağlantıdır: tıklanınca adres değişir ve veri sunucuda hemen yeniden
- * okunur, 'Uygula' gerekmez. Ekip, devam filtresi ve sıralama korunur;
+ * okunur (tam sayfa yüklemesi olmadan, next/link, T-0.18), 'Uygula' gerekmez. Ekip, devam filtresi ve sıralama korunur;
  * sıralama tarayıcıda değiştiyse güncel hâli (T-0.16).
  * Seçilemeyen kısayol (aktif sprint yok, aralık program dışında) pasif görünür.
  */
@@ -34,9 +36,11 @@ export function DonemKisayollari({
             {k.ad}
           </span>
         ) : (
-          <a
+          <Link
             key={k.kod}
             href={k.sorgu === "" ? "?" : `?${k.sorgu}`}
+            scroll={false}
+            prefetch={false}
             aria-current={k.secili ? "true" : undefined}
             className={
               k.secili
@@ -45,7 +49,7 @@ export function DonemKisayollari({
             }
           >
             {k.ad}
-          </a>
+          </Link>
         ),
       )}
     </nav>

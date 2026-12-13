@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { DonemKisayollari } from "@/components/DonemKisayollari";
@@ -137,7 +138,7 @@ export async function KatilimciListesiEkrani({
           <DonemKisayollari filtre={filtre} girdi={kisayol} />
           <KritikFiltresiDugmesi filtre={filtre} />
         </div>
-        <form method="get" className="flex flex-wrap items-end gap-3">
+        <FiltreFormu className="flex flex-wrap items-end gap-3">
           <EkipCokluSecim
             key={filtre.ekipler.join("|")}
             secenekler={secenekler}
@@ -163,7 +164,7 @@ export async function KatilimciListesiEkrani({
             filtre={filtre}
             gorunur={sifirlaGosterilsinMi(filtre, bosSonuc)}
           />
-        </form>
+        </FiltreFormu>
 
         {veriDurumu === "gorunum_yok" && (
           <p className="text-body-sm text-muted-foreground">

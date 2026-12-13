@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   filtreyiDegistir,
   ortakFiltreSorgusu,
@@ -12,7 +14,7 @@ import { useGuncelFiltre } from "./useGuncelFiltre";
  * "Yalnızca Kritik Durumdakileri Göster" · T-28.1 (US-28). Tek tıklık filtre;
  * açıkken Kritik ve Sınırda satırlar kalır. Durum adreste tutulur
  * (?devam=kritik, T-35.0); diğer filtreler korunur. Bağlantı olduğu için
- * JavaScript gerektirmez. Tarayıcıda değişen sıralamayı taşır (T-0.16).
+ * JavaScript gerektirmez; varken tam sayfa yüklemesi yapmaz (next/link, T-0.18). Tarayıcıda değişen sıralamayı taşır (T-0.16).
  */
 export function KritikFiltresiDugmesi({
   filtre: sunucuFiltresi,
@@ -25,8 +27,10 @@ export function KritikFiltresiDugmesi({
     filtreyiDegistir(filtre, { devamFiltresi: !acik }),
   );
   return (
-    <a
+    <Link
       href={sorgu === "" ? "?" : `?${sorgu}`}
+      scroll={false}
+      prefetch={false}
       className={
         acik
           ? "inline-flex h-8 items-center justify-center gap-1 rounded-sm bg-primary px-3 text-body-md font-medium text-primary-foreground hover:bg-primary-hover"
@@ -38,6 +42,6 @@ export function KritikFiltresiDugmesi({
       <span className="sr-only">
         {acik ? " (açık, kapatmak için seçin)" : " (kapalı)"}
       </span>
-    </a>
+    </Link>
   );
 }

@@ -1,7 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { TarihSecici } from "./TarihSecici";
+
+// Form artık FiltreFormu (next/form, T-0.18); adresi useSearchParams'tan okur.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 describe("TarihSecici (T-40.2)", () => {
   it("bugün seçiliyken tarih alanını max=bugun ile çizer ve 'Bugüne dön' göstermez", () => {

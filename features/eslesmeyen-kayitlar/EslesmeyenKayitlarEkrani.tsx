@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -62,7 +63,7 @@ export async function EslesmeyenKayitlarEkrani({
       </header>
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        <form method="get" className="flex flex-wrap items-end gap-3">
+        <FiltreFormu className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-label text-muted-foreground">
             Kaynak
             <select
@@ -99,7 +100,7 @@ export async function EslesmeyenKayitlarEkrani({
           >
             Süz
           </button>
-        </form>
+        </FiltreFormu>
 
         {!veriVar ? (
           <p className="text-body-md text-muted-foreground">
