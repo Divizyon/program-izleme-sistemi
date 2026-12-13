@@ -594,6 +594,13 @@ export async function degerlendirmeyiOku(
     return loguDene(DEGERLENDIRME_LOG_KAYNAGI, () => girdi.logYaz(satir));
   };
 
+  // E5-T05: envanter okuması görünümleri beklemez (Performans 4); hatası
+  // yalnız envanter bölümünü etkiler. Kişi düzeyi izni yoksa okunmaz.
+  const envanterSozu: Promise<HamEnvanter | "hata" | null> =
+    kisiDuzeyi && girdi.envanter
+      ? girdi.envanter().catch(() => "hata" as const)
+      : Promise.resolve(null);
+
   let ham: HamVeri;
   try {
     ham = await girdi.oku();
@@ -639,15 +646,7 @@ export async function degerlendirmeyiOku(
   // Açık uçlu metinler yalnızca Direktörlüğe (T-3.3).
   const metinDuzeyi = kisiDuzeyi && oturum.rol === "direktor";
 
-  // E5-T05: envanter okuması ayrı; hatası yalnız envanter bölümünü etkiler.
-  let hamEnvanter: HamEnvanter | "hata" | null = null;
-  if (kisiDuzeyi && girdi.envanter) {
-    try {
-      hamEnvanter = await girdi.envanter();
-    } catch {
-      hamEnvanter = "hata";
-    }
-  }
+  const hamEnvanter = await envanterSozu;
   const envanterSatirlari: EnvanterFarkiSatiri[] = [];
   if (hamEnvanter !== null && hamEnvanter !== "hata") {
     for (const ham of hamEnvanter.satirlar ?? []) {
@@ -910,6 +909,18 @@ export async function degerlendirmeyiOku(
     }))
     .sort((a, b) => tr(a.baslik, b.baslik) || tr(a.kaynak, b.kaynak));
 
+  // E5-T01: sprint adları dönem listesi kurulunca istenir; erişim kaydı ve
+  // log ile aynı anda yürür (Performans 4). Okunamazsa seçici dönem
+  // başlığıyla çalışır.
+  const sprintKimlikleri = [
+    ...new Set(donemListesi.flatMap((d) => (d.sprintId ? [d.sprintId] : []))),
+  ];
+  const sprintAdlariSozu: Promise<ReadonlyMap<string, string>> =
+    girdi.sprintAdlari && sprintKimlikleri.length > 0
+      ? girdi
+          .sprintAdlari(sprintKimlikleri)
+          .catch(() => new Map<string, string>())
+      : Promise.resolve(new Map<string, string>());
   const donemAdi = new Map(donemListesi.map((d) => [d.donemId, d.baslik]));
   const iliskiListesi = iliskiDuzeyi
     ? eslesenIliskiler
@@ -992,17 +1003,7 @@ export async function degerlendirmeyiOku(
   const bilgiler = new Map(
     dogrulanmis.donemBilgileri.map(({ veri }) => [veri.period_id, veri]),
   );
-  const sprintKimlikleri = [
-    ...new Set(donemListesi.flatMap((d) => (d.sprintId ? [d.sprintId] : []))),
-  ];
-  let sprintAdlari: ReadonlyMap<string, string> = new Map();
-  if (girdi.sprintAdlari && sprintKimlikleri.length > 0) {
-    try {
-      sprintAdlari = await girdi.sprintAdlari(sprintKimlikleri);
-    } catch {
-      // Sprint adı okunamazsa seçici dönem başlığını gösterir.
-    }
-  }
+  const sprintAdlari = await sprintAdlariSozu;
   const zenginDonemler = donemListesi
     .map((d) => {
       const b = bilgiler.get(d.donemId);

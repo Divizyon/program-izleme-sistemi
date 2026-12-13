@@ -2,7 +2,7 @@ import type { Gun } from "@/lib/devam";
 import { BOS_KATILIM, type EtkinlikKatilimi } from "@/lib/etkinlik-katilimi";
 import type { GunlukEtkinligi } from "@/lib/gunluk-katilim";
 import type { LumaKayitlari, LumaOkumaSonucu } from "@/lib/luma";
-import type { SonGuncellemeSatiri } from "@/lib/son-guncelleme";
+import type { OkumaOzeti, SonGuncellemeSatiri } from "@/lib/son-guncelleme";
 import { formatGun, formatSaat, formatTarihSaat } from "@/lib/tarih";
 
 // Etkinlik verisi · T10.1 (US-10.1.4: AC-1–4, US-10.2.1: AC-11 veri, AC-13)
@@ -41,6 +41,31 @@ export type KaynakGecmisi =
       sonBasarili: SonGuncellemeSatiri | null;
     }
   | { durum: "okunamadi" };
+
+/**
+ * Bu istekteki okuma varsa kaynağın son güncellemesi okumanın anıdır
+ * (Performans 2 ve 4): import_log satırı yanıttan sonra yazıldığı için
+ * geçmişte bu açılışın satırı henüz yoktur. Başarılı okuma son başarılı
+ * güncellemeyi de günceller. Geçmiş okunamadıysa ya da okuma yoksa geçmiş
+ * olduğu gibi kalır.
+ */
+export function gecmiseOkumayiEkle(
+  gecmis: KaynakGecmisi,
+  okuma: OkumaOzeti | null,
+): KaynakGecmisi {
+  if (okuma === null || gecmis.durum !== "tamam") return gecmis;
+  const an = okuma.bitis.toISOString();
+  const satir: SonGuncellemeSatiri = {
+    started_at: an,
+    finished_at: an,
+    result: okuma.sonuc,
+  };
+  return {
+    durum: "tamam",
+    son: satir,
+    sonBasarili: okuma.sonuc === "failed" ? gecmis.sonBasarili : satir,
+  };
+}
 
 /** Günlük okumasının bu modelde kullanılan sonucu. */
 export type GunlukOkumasi =

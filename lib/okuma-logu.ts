@@ -98,7 +98,7 @@ const SONUC_SIRASI: Record<OkumaSonucu, number> = {
 /**
  * Bu istekte yapılan okumaların kaynak başına özeti (React cache: istek
  * başına bir Map). Log satırı artık yanıttan sonra yazıldığı için ekran
- * "Son güncelleme"yi import_log'dan değil buradan alır (Selçuk, 14 Aralık):
+ * "Son güncelleme"yi import_log'dan değil buradan alır (Selçuk, 13 Aralık):
  * okuma başarılıysa okuma anı. Aynı istekte aynı kaynaktan birden çok okuma
  * olursa en kötü sonuç ve en geç bitiş tutulur. İstek dışında (test) cache
  * kayıt tutmaz; okuma yok sayılır.

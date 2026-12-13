@@ -177,12 +177,20 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   async kisiler(kimlikler) {
     const supabase = await sunucuIstemcisi();
     const kisiler = new Map<string, Kisi>();
-    for (let i = 0; i < kimlikler.length; i += PARCA) {
-      const { data, error } = await supabase
-        .schema("ortak")
-        .from("users")
-        .select("id, name, surname, is_active")
-        .in("id", kimlikler.slice(i, i + PARCA));
+    // Parçalar birbirini beklemez (Performans 4).
+    const parcalar: (typeof kimlikler)[number][][] = [];
+    for (let i = 0; i < kimlikler.length; i += PARCA)
+      parcalar.push(kimlikler.slice(i, i + PARCA));
+    const sonuclar = await Promise.all(
+      parcalar.map((parca) =>
+        supabase
+          .schema("ortak")
+          .from("users")
+          .select("id, name, surname, is_active")
+          .in("id", parca),
+      ),
+    );
+    for (const { data, error } of sonuclar) {
       if (error) throw new Error(`Kişiler okunamadı: ${error.message}`);
       for (const u of data) {
         kisiler.set(u.id, {
@@ -217,18 +225,20 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
 
   async eslesmeyenleriYaz(kayitlar) {
     const izleme = servisIstemcisi().schema("izleme");
-    // Fonksiyon kayıt başına çağrılır (tek satırlık upsert); eşleşmeyen kayıt
-    // sayısı küçük olduğu için sırayla gönderilir.
-    for (const k of kayitlar) {
-      const { error } = await izleme.rpc("record_unmatched", {
-        p_source: KAYNAK,
-        p_source_record_id: k.kaynakKayitKimligi,
-        p_field: k.alan,
-        p_reason: k.neden,
-      });
-      if (error)
-        throw new Error(`Eşleşmeyen kayıt yazılamadı: ${error.message}`);
-    }
+    // Fonksiyon kayıt başına çağrılır (tek satırlık upsert).
+    // Kayıt başına RPC; birbirini beklemez (Performans 4).
+    const sonuclar = await Promise.all(
+      kayitlar.map((k) =>
+        izleme.rpc("record_unmatched", {
+          p_source: KAYNAK,
+          p_source_record_id: k.kaynakKayitKimligi,
+          p_field: k.alan,
+          p_reason: k.neden,
+        }),
+      ),
+    );
+    const hata = sonuclar.find((s) => s.error)?.error;
+    if (hata) throw new Error(`Eşleşmeyen kayıt yazılamadı: ${hata.message}`);
   },
 
   async acikEslesmeyenler() {
@@ -254,15 +264,18 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
 
   async eslesenleriIsaretle(kayitlar) {
     const izleme = servisIstemcisi().schema("izleme");
-    for (const k of kayitlar) {
-      const { error } = await izleme.rpc("mark_unmatched_matched", {
-        p_source: KAYNAK,
-        p_source_record_id: k.kaynakKayitKimligi,
-        p_field: k.alan,
-      });
-      if (error)
-        throw new Error(`Eşleşen kayıt işaretlenemedi: ${error.message}`);
-    }
+    // Kayıt başına RPC; birbirini beklemez (Performans 4).
+    const sonuclar = await Promise.all(
+      kayitlar.map((k) =>
+        izleme.rpc("mark_unmatched_matched", {
+          p_source: KAYNAK,
+          p_source_record_id: k.kaynakKayitKimligi,
+          p_field: k.alan,
+        }),
+      ),
+    );
+    const hata = sonuclar.find((s) => s.error)?.error;
+    if (hata) throw new Error(`Eşleşen kayıt işaretlenemedi: ${hata.message}`);
   },
 
   async logYaz(log) {

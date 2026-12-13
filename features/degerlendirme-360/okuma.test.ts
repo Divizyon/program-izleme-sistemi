@@ -1130,3 +1130,38 @@ describe("envanter ilerlemesi (E5-T05)", () => {
     expect(okundu).toBe(false);
   });
 });
+
+describe("Performans 4 · 360 okumaları", () => {
+  it("envanter okuması görünümleri beklemeden başlar", async () => {
+    const b = bagimliliklar();
+    let okumaBitti = false;
+    let envanterOkumaBitmedenBasladi = false;
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      oturum: DIREKTOR,
+      async oku() {
+        await new Promise((r) => setTimeout(r, 5));
+        okumaBitti = true;
+        return b.girdi.oku();
+      },
+      async envanter() {
+        envanterOkumaBitmedenBasladi = !okumaBitti;
+        return { satirlar: null, iterasyonlar: [], sprintIterasyonlari: [] };
+      },
+    });
+    expect(sonuc.durum).toBe(200);
+    expect(envanterOkumaBitmedenBasladi).toBe(true);
+  });
+
+  it("envanter hata verirse yalnız envanter bölümü etkilenir", async () => {
+    const b = bagimliliklar();
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      oturum: DIREKTOR,
+      envanter: async () => {
+        throw new Error("envanter okunamadı");
+      },
+    });
+    expect(sonuc.durum).toBe(200);
+  });
+});
