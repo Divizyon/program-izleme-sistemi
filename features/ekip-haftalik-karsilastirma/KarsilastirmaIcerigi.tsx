@@ -1,11 +1,14 @@
+import { SayacKarti } from "@/components/SayacKarti";
+import { formatOran } from "@/lib/devam";
 import {
   ekipHaftalikDevam,
   type EkipHaftalikGirdisi,
 } from "@/lib/ekip-haftalik-devam";
 
 import { EkipKarsilastirmaGrafigi } from "./EkipKarsilastirmaGrafigi";
+import { haftaOzeti, ozetCumlesi } from "./ozet";
 
-/** Verinin durumuna göre boş durum ya da grafik (test edilebilsin diye ayrı). */
+/** Verinin durumuna göre boş durum ya da özet ve grafik (test edilebilsin diye ayrı). */
 export function KarsilastirmaIcerigi({
   veri,
 }: {
@@ -33,5 +36,32 @@ export function KarsilastirmaIcerigi({
       </p>
     );
   }
-  return <EkipKarsilastirmaGrafigi seriler={seriler} />;
+  const ozet = haftaOzeti(seriler);
+  return (
+    <>
+      {ozet && (
+        <section
+          aria-label="Son biten haftanın özeti"
+          className="flex flex-col gap-3"
+        >
+          <p className="text-body-md text-foreground">{ozetCumlesi(ozet)}</p>
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <SayacKarti
+              sira={0}
+              etiket={`En yüksek devam · ${ozet.hafta.no}. hafta`}
+              deger={formatOran(ozet.enYuksek.oran)}
+              ek={ozet.enYuksek.ekipler.join(" · ")}
+            />
+            <SayacKarti
+              sira={1}
+              etiket={`En düşük devam · ${ozet.hafta.no}. hafta`}
+              deger={formatOran(ozet.enDusuk.oran)}
+              ek={ozet.enDusuk.ekipler.join(" · ")}
+            />
+          </dl>
+        </section>
+      )}
+      <EkipKarsilastirmaGrafigi seriler={seriler} />
+    </>
+  );
 }

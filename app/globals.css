@@ -132,10 +132,14 @@
   --spacing: 0.25rem;
 
   /* ---------- Hareket (deneme/ui-ux; DESIGN.md'ye sonra işlenecek) ----------
-   * belir: aşağıdan hafifçe yükselerek görünür (satır, kart).
+   * belir: aşağıdan hafifçe yükselerek görünür (satır, kart). Dolgu
+   *   "backwards": bitince transform kalmaz; yoksa her kart ayrı bir katman
+   *   olur ve sonraki kart, öncekinden taşan ipucu kutusunu örter.
    * dolum: çubuk soldan sağa dolar (oran çubuğu). */
-  --animate-belir: belir 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-belir: belir 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* parilti: zemindeki geçiş soldan sağa yavaşça kayar (ana sayfa kartları). */
+  --animate-parilti: parilti 3s ease-in-out infinite alternate;
 
   @keyframes belir {
     from {
@@ -147,6 +151,15 @@
   @keyframes dolum {
     from {
       transform: scaleX(0);
+    }
+  }
+
+  @keyframes parilti {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
     }
   }
 }
@@ -239,6 +252,11 @@
    bir gölge ve üstte ince ışık çizgisi. Kenar menüsü başlıklarının hover'ı;
    yalnızca ::before katmanında kullanılır, opaklıkla yumuşak geçer. Tasarım
    kesinleşince DESIGN.md'ye işlenecek. */
+/* Kayan geçiş için zemin iki kat geniş (animate-parilti ile, deneme/ui-ux). */
+@utility zemin-genis {
+  background-size: 200% 100%;
+}
+
 @utility metalik-turuncu {
   background-image: linear-gradient(
     160deg,

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
+import { SayacKarti } from "@/components/SayacKarti";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import { oturumuOku } from "@/lib/oturum";
@@ -31,45 +32,6 @@ const TABLO_HUCRE = "border-b border-border px-2.5 py-2";
 // Tarih, durum ve sayı sütunları içerik kadar dar; kalan genişlik etkinlik
 // adına kalır.
 const DAR = "w-px whitespace-nowrap";
-
-/**
- * Katıldığı / Devamsız / Devam oranı sayaç kartı: beyaz kart; etiket kenar
- * menüsündeki turuncunun düz (metalik olmayan) hâliyle bir hap. Üzerine
- * gelince kart hafifçe yükselir ve zemine soldan üstten sağ alta açılan hafif
- * turuncu bir geçiş belirir (::before, opaklıkla).
- */
-function Sayac({
-  sira,
-  etiket,
-  deger,
-  ek,
-}: {
-  sira: number;
-  etiket: string;
-  deger: number | string;
-  ek: string | null;
-}) {
-  return (
-    <div
-      style={{ animationDelay: `${sira * 60}ms` }}
-      className="relative isolate flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
-    >
-      <dt className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
-        {etiket}
-      </dt>
-      <dd className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-heading text-heading-lg text-foreground tabular-nums">
-          {deger}
-        </span>
-        {ek && (
-          <span className="text-body-sm text-muted-foreground tabular-nums">
-            {ek}
-          </span>
-        )}
-      </dd>
-    </div>
-  );
-}
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -403,13 +365,13 @@ export async function KatilimciDetayiEkrani({
                 </p>
               )}
               <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <Sayac
+                <SayacKarti
                   sira={0}
                   etiket="Katıldığı"
                   deger={detay.katildi}
                   ek={detay.online > 0 ? `${detay.online} Online` : null}
                 />
-                <Sayac
+                <SayacKarti
                   sira={1}
                   etiket="Devamsız"
                   deger={detay.katilmadi}
@@ -417,7 +379,7 @@ export async function KatilimciDetayiEkrani({
                     detay.mazeretli > 0 ? `${detay.mazeretli} Mazeretli` : null
                   }
                 />
-                <Sayac
+                <SayacKarti
                   sira={2}
                   etiket="Devam oranı"
                   deger={detay.oranMetni}
