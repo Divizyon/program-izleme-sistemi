@@ -7,17 +7,8 @@ import {
   zorunluMetin,
   type DogrulamaHatasi,
 } from "@/lib/dogrulama";
-import type { IterasyonSatiri } from "@/lib/gunluk-aktiflik";
-import {
-  KATILIM_IZIN_KAYNAGI,
-  okumaHatasiniKaydet,
-  type KatilimAktarimLogu,
-} from "@/lib/gunluk-katilim";
-import {
-  iterasyondanProgram,
-  programKapsami,
-  type ProgramKapsami,
-} from "@/lib/program-secimi";
+import { KATILIM_IZIN_KAYNAGI } from "@/lib/gunluk-katilim";
+import type { ProgramKapsami } from "@/lib/program-secimi";
 
 // Dijital Günlük'ten talep okuma (T-18.6, AC-18.1, 18.2, 18.7–18.9). Talepler
 // Program İzleme'ye kopyalanmaz (K4, AC-00.6): ekran açılınca ve "Yenile"de
@@ -30,8 +21,10 @@ import {
 // okunmaz. Durum yalnızca geri alınan talebi ayırmak için okunur, taşınmaz.
 //
 // Kurallar (PO, Sıla Ergezen, 12 Aralık):
-// - Tür üç gruptur: Öneri, Destek, Diğer. Üçü de toplama girer; ekranda ayrı
-//   ayrı seçilebilir, varsayılan görünümde hepsi birlikte.
+// - Tür iki gruptur: Öneri ve Destek (PO, 12 Aralık 23:54). İkisi de toplama
+//   girer; ekranda ayrı ayrı seçilebilir, varsayılan görünümde ikisi birlikte.
+// - "Diğer" grubu yoktur: other türündeki ve listede olmayan türdeki talep
+//   hiçbir sayıya girmez (PO, 13 Aralık 00:14). Hata değildir, listeye girmez.
 // - Geri alınan (cancelled) talep toplamdan düşer, hiçbir sayıya girmez.
 //   Silinen talep görünüme hiç gelmez.
 // - Açılma zamanı Türkiye saatiyle kullanılır; gece 23:30'da açılan talep
@@ -40,14 +33,12 @@ import {
 //   bulunur; Günlük'ten alan istenmez. Programın başı da aynı yerden gelir
 //   (ilk dönemin starts_on'u; programKapsami, T-1.1).
 //
-// Bu dosya saf mantıktır. Veritabanı işleri
-// lib/supabase/gunluk-talep-deposu.ts'te (server-only, service_role; K4).
+// Bu dosya saf mantıktır. Görünüm tek okumada okunur (lib/gunluk-talep-okuma.ts,
+// lib/supabase/gunluk-talep-deposu.ts; server-only, service_role; K4); yanıt
+// ve durum bilgisi aynı satırlardan lib/gunluk-talep-yanit.ts'te çıkar.
 
 /** Talep görünümü (dv#214). Şema katılım okumasıyla aynıdır (gunluk). */
 export const TALEP_GORUNUMU = "pizle_gunluk_talep_v1";
-
-/** Talep görünümünden seçilen sütunlar; sahip ve yanıt bilgisi seçilmez. */
-export const TALEP_SUTUNLARI = "request_id, type_code, created_at, status";
 
 /**
  * Okuma izninin kaynağı. Katalogda talep için ayrı bir kaynak yok; katılım
@@ -59,29 +50,27 @@ export const TALEP_IZIN_KAYNAGI = KATILIM_IZIN_KAYNAGI;
 export const GERI_ALINAN_DURUM = "cancelled";
 
 /** Tür grubu (ekranda ayrı ayrı seçilebilir). */
-export type TurGrubu = "oneri" | "destek" | "diger";
+export type TurGrubu = "oneri" | "destek";
 
 export const TUR_GRUBU_ADLARI: Readonly<Record<TurGrubu, string>> = {
   oneri: "Öneri",
   destek: "Destek",
-  diger: "Diğer",
 };
 
-/** Tür kodlarının grubu (PO, 12 Aralık). */
+/** Tür kodlarının grubu (PO, 12 Aralık). other bilerek yok. */
 export const TUR_GRUPLARI: Readonly<Record<string, TurGrubu>> = {
   project_proposal: "oneri",
   tech_support: "destek",
   program_mentoring: "destek",
   venue_operations: "destek",
-  other: "diger",
 };
 
 /**
- * Türün grubu. Günlük'te admin yeni tür ekleyebilir; listede olmayan kod
- * PO kararı gelene kadar "Diğer"e girer (PR açıklamasında açık soru).
+ * Türün grubu. other ve listede olmayan kod (Günlük'te admin yeni tür
+ * ekleyebilir) hiçbir gruba girmez: null; bu talep sayılmaz.
  */
-export function turGrubu(turKodu: string): TurGrubu {
-  return TUR_GRUPLARI[turKodu] ?? "diger";
+export function turGrubu(turKodu: string): TurGrubu | null {
+  return TUR_GRUPLARI[turKodu] ?? null;
 }
 
 // Görünüm eksik değeri null döner; null'ı "eksik" say ki E01 dönsün.
@@ -109,7 +98,7 @@ export interface GunlukTalep {
   talepId: string;
   /** Tür kodu (Günlük'teki gibi). */
   tur: string;
-  /** Türün grubu: Öneri, Destek ya da Diğer. */
+  /** Türün grubu: Öneri ya da Destek. */
   turGrubu: TurGrubu;
   /** Açılma zamanı (ISO metin, görünümden geldiği gibi). */
   acilisZamani: string;
@@ -147,8 +136,8 @@ export function talepDonemi(
  *
  * - Zorunlu alanı eksik ya da biçimi hatalı satır T-1.2'nin kodlarıyla
  *   rapora girer, listeye girmez.
- * - Geri alınan ve program dışındaki talep hata değildir; yalnızca listeye
- *   girmez.
+ * - Geri alınan, grubu olmayan (other ya da bilinmeyen tür) ve program
+ *   dışındaki talep hata değildir; yalnızca listeye girmez.
  * - Satırda başka alan varsa taşınmaz.
  *
  * Talepler açılma zamanına göre eskiden yeniye sıralanır.
@@ -177,13 +166,15 @@ export function talepleriDerle(
     gecerliSatir++;
     const s = sonuc.veri;
     if (s.status === GERI_ALINAN_DURUM) return;
+    const grup = turGrubu(s.type_code);
+    if (grup === null) return;
     const acilisGunu = istanbulGunu(new Date(s.created_at));
     const donemId = talepDonemi(acilisGunu, kapsam);
     if (donemId === null) return;
     talepler.push({
       talepId: s.request_id,
       tur: s.type_code,
-      turGrubu: turGrubu(s.type_code),
+      turGrubu: grup,
       acilisZamani: s.created_at,
       acilisGunu,
       donemId,
@@ -206,109 +197,4 @@ export function tureGoreSuz(
 ): GunlukTalep[] {
   if (gruplar.size === 0) return [...talepler];
   return talepler.filter((t) => gruplar.has(t.turGrubu));
-}
-
-/**
- * Okumanın import_log özeti (source gunluk, mode screen; diğer Günlük
- * okumalarıyla aynı). Reddedilen: hatalı satır sayısı. Hata yoksa success;
- * hatalı satır varken geçerli satır da varsa partial; hiç geçerli satır
- * yoksa failed.
- */
-export function talepOkumaLogu(
-  baslangic: Date,
-  bitis: Date,
-  gecerliSatir: number,
-  hatalar: readonly TalepOkumaHatasi[],
-): KatilimAktarimLogu {
-  const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
-  return {
-    baslangic,
-    bitis,
-    sonuc:
-      reddedilen === 0 ? "success" : gecerliSatir > 0 ? "partial" : "failed",
-    islenen: gecerliSatir,
-    reddedilen,
-    hatalar: [...hatalar],
-  };
-}
-
-/** Okumanın veritabanı işleri; server-only depoda gerçeklenir. */
-export interface TalepOkumaBagimliliklari {
-  /** Kullanıcının oturumuyla has_permission('izleme', TALEP_IZIN_KAYNAGI, 'read'). */
-  izinVar(): Promise<boolean>;
-  /** Talep görünümünün ham satırları; görünüm henüz yoksa null. */
-  talepleriOku(): Promise<readonly unknown[] | null>;
-  /** ortak.iterations satırları (programKapsami'nin girdisi). */
-  iterasyonlar(): Promise<readonly IterasyonSatiri[]>;
-  /** Okumayı izleme.import_log'a yazar (source gunluk, mode screen). */
-  logYaz(log: KatilimAktarimLogu): Promise<void>;
-  /** Saat; testte sabitlenir. */
-  simdi?: () => Date;
-}
-
-export type TalepOkumaSonucu =
-  | { durum: "yetkisiz" }
-  /** Görünüm dev'de yoksa ekran "veri yok" der, kırılmaz. */
-  | { durum: "gorunum_yok" }
-  /** Okuma başarısız; ekran hata mesajı gösterir, son okunan veri kalır. */
-  | { durum: "hata"; mesaj: string }
-  | {
-      durum: "tamam";
-      talepler: GunlukTalep[];
-      hatalar: TalepOkumaHatasi[];
-      /** Programın başlangıç günü (ilk dönemin starts_on'u); program yoksa null. */
-      programBaslangici: Gun | null;
-      /** Okumanın Türkiye günü. */
-      bugun: Gun;
-    };
-
-export const TALEP_OKUMA_HATASI_MESAJI =
-  "Dijital Günlük'ten talepler okunamadı. Son okunan veri gösteriliyor.";
-
-/**
- * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin; yoksa hiçbir şey okunmaz, log yazılmaz.
- *   2. Talep görünümü okunur; yoksa "gorunum_yok".
- *   3. Program kapsamı ortak.iterations'tan bulunur.
- *   4. Satırlar doğrulanır; geri alınan ve program dışı talepler ayrılır;
- *      tür grubu ve dönem bulunur.
- *   5. Okuma import_log'a bir satır yazar.
- * Bir adım hata verirse "hata" döner; önceki veriyi tutmak çağıranın işi.
- */
-export async function gunlukTalepleriniOku(
-  b: TalepOkumaBagimliliklari,
-): Promise<TalepOkumaSonucu> {
-  const simdi = b.simdi ?? (() => new Date());
-  try {
-    if (!(await b.izinVar())) return { durum: "yetkisiz" };
-  } catch (hata) {
-    okumaHatasiniKaydet("talep-izin", hata);
-    return { durum: "hata", mesaj: TALEP_OKUMA_HATASI_MESAJI };
-  }
-
-  const baslangic = simdi();
-  try {
-    const talepHam = await b.talepleriOku();
-    if (talepHam === null) return { durum: "gorunum_yok" };
-
-    const bugun = istanbulGunu(baslangic);
-    const iterasyonlar = await b.iterasyonlar();
-    const kapsam = programKapsami(iterasyonlar.map(iterasyondanProgram), bugun);
-    const { talepler, hatalar, gecerliSatir } = talepleriDerle(
-      talepHam,
-      kapsam,
-    );
-    await b.logYaz(talepOkumaLogu(baslangic, simdi(), gecerliSatir, hatalar));
-
-    return {
-      durum: "tamam",
-      talepler,
-      hatalar,
-      programBaslangici: kapsam?.baslangic ?? null,
-      bugun,
-    };
-  } catch (hata) {
-    okumaHatasiniKaydet("talep-okuma", hata);
-    return { durum: "hata", mesaj: TALEP_OKUMA_HATASI_MESAJI };
-  }
 }

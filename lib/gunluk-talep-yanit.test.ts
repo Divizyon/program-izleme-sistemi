@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { istanbulGunu } from "@/lib/devam";
 import type { IterasyonSatiri } from "@/lib/gunluk-aktiflik";
-import type { KatilimAktarimLogu } from "@/lib/gunluk-katilim";
+import { TALEP_GORUNUMU } from "@/lib/gunluk-talep";
 import {
   durumAdi,
   TALEP_DURUM_GORUNUMU,
-  TALEP_GORUNUMU,
-  TALEP_YANIT_HATASI_MESAJI,
-  talepYanitlariniOku,
-  type TalepYanitBagimliliklari,
+  talepYanitlariniDerle,
 } from "@/lib/gunluk-talep-yanit";
+import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
+
+// Okumanın kendisi (izin, görünüm yok, log, hata) tek okumada test edilir:
+// lib/gunluk-talep-okuma.test.ts. Burada T-18.7'nin kuralları sınanır.
 
 // Bugün 12 Aralık 2026. Program: 10 ve 11 numaralı bitişik dönemler
 // (20 Ekim – 18 Aralık). 1 numaralı seed dönemi zincire bitişik değil.
@@ -168,31 +170,18 @@ const DURUMLAR = [
   },
 ];
 
-function bagimliliklar(
-  ust: Partial<TalepYanitBagimliliklari> = {},
-): TalepYanitBagimliliklari & { loglar: KatilimAktarimLogu[] } {
-  const loglar: KatilimAktarimLogu[] = [];
-  return {
-    loglar,
-    izinVar: async () => true,
-    talepleriOku: async () => TALEPLER,
-    durumlariOku: async () => DURUMLAR,
-    iterasyonlar: async () => DONEMLER,
-    logYaz: async (log) => {
-      loglar.push(log);
-    },
-    simdi: () => SIMDI,
-    ...ust,
-  };
+async function tamam(
+  talepHam: readonly unknown[] = TALEPLER,
+  durumHam: readonly unknown[] = DURUMLAR,
+) {
+  const kapsam = programKapsami(
+    DONEMLER.map(iterasyondanProgram),
+    istanbulGunu(SIMDI),
+  );
+  return talepYanitlariniDerle(talepHam, durumHam, kapsam);
 }
 
-async function tamam(b = bagimliliklar()) {
-  const sonuc = await talepYanitlariniOku(b);
-  if (sonuc.durum !== "tamam") throw new Error(`Beklenmeyen: ${sonuc.durum}`);
-  return sonuc;
-}
-
-describe("talepYanitlariniOku", () => {
+describe("talepYanitlariniDerle", () => {
   it("program içindeki talepleri açılışa göre sıralı verir; fazla alan taşınmaz", async () => {
     const { talepler } = await tamam();
     expect(talepler.map((t) => t.talepId)).toEqual([
@@ -292,80 +281,6 @@ describe("talepYanitlariniOku", () => {
         kod: "E01",
       }),
     ]);
-  });
-
-  it("her okuma log'a bir satır yazar (hatalı satır varken partial)", async () => {
-    const b = bagimliliklar();
-    await tamam(b);
-    expect(b.loglar).toHaveLength(1);
-    expect(b.loglar[0]).toMatchObject({
-      sonuc: "partial",
-      islenen: 6 + 9,
-      reddedilen: 3,
-    });
-  });
-
-  it("hata yoksa log success, iki okumada iki satır", async () => {
-    const b = bagimliliklar({
-      talepleriOku: async () => TALEPLER.slice(0, 6),
-      durumlariOku: async () => DURUMLAR.slice(0, 9),
-    });
-    await tamam(b);
-    await tamam(b);
-    expect(b.loglar.map((l) => l.sonuc)).toEqual(["success", "success"]);
-  });
-
-  it("hiç geçerli satır yoksa log failed", async () => {
-    const b = bagimliliklar({
-      talepleriOku: async () => [TALEPLER[6]],
-      durumlariOku: async () => [DURUMLAR[9]],
-    });
-    await tamam(b);
-    expect(b.loglar[0]).toMatchObject({
-      sonuc: "failed",
-      islenen: 0,
-      reddedilen: 2,
-    });
-  });
-
-  it("izin yoksa görünümler okunmaz, log yazılmaz", async () => {
-    let okundu = false;
-    const b = bagimliliklar({
-      izinVar: async () => false,
-      talepleriOku: async () => {
-        okundu = true;
-        return [];
-      },
-    });
-    expect(await talepYanitlariniOku(b)).toEqual({ durum: "yetkisiz" });
-    expect(okundu).toBe(false);
-    expect(b.loglar).toHaveLength(0);
-  });
-
-  it("görünüm yoksa gorunum_yok; log yazılmaz", async () => {
-    const b = bagimliliklar({ durumlariOku: async () => null });
-    expect(await talepYanitlariniOku(b)).toEqual({ durum: "gorunum_yok" });
-    expect(b.loglar).toHaveLength(0);
-  });
-
-  it("okuma ya da log hata verirse hata mesajı döner", async () => {
-    for (const ust of [
-      {
-        talepleriOku: async () => {
-          throw new Error("bağlantı koptu");
-        },
-      },
-      {
-        logYaz: async () => {
-          throw new Error("log yazılamadı");
-        },
-      },
-    ] satisfies Partial<TalepYanitBagimliliklari>[]) {
-      expect(await talepYanitlariniOku(bagimliliklar(ust))).toEqual({
-        durum: "hata",
-        mesaj: TALEP_YANIT_HATASI_MESAJI,
-      });
-    }
   });
 });
 

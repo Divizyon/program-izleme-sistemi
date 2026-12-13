@@ -989,6 +989,42 @@ describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
     expect(veri.donemSecenekleri[0].ad).toBe("Sprint 2 · 360");
   });
 
+  it("başlığı girilmemiş dönemde kartta ve ilişki tablosunda sprint adı görünür", async () => {
+    const b = bagimliliklar({
+      ham: {
+        ...HAM,
+        sonuclar: SONUCLAR.map((s) =>
+          s.period_id === D1 ? { ...s, sprint_id: 2, period_title: "" } : s,
+        ),
+        donemler: DONEM_SATIRLARI,
+      },
+    });
+    const oku = async (sprintAdlari?: OkumaGirdisi["sprintAdlari"]) => {
+      const s = await degerlendirmeyiOku({
+        ...b.girdi,
+        sprintAdlari,
+        oturum: DIREKTOR,
+      });
+      if (s.durum !== 200) throw new Error(`beklenmeyen ${s.durum}`);
+      return s.veri;
+    };
+    const veri = await oku(async () => new Map([["2", "Sprint 2"]]));
+    expect(veri.donemler.find((d) => d.donemId === D1)!.baslik).toBe(
+      "Sprint 2",
+    );
+    const d1Iliskileri = veri.iliskiler!.filter((i) => i.donemId === D1);
+    expect(d1Iliskileri.length).toBeGreaterThan(0);
+    expect(d1Iliskileri.every((i) => i.donem === "Sprint 2")).toBe(true);
+
+    // Sprint adı da okunamazsa "Adsız dönem".
+    const adsiz = await oku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(adsiz.donemler.find((d) => d.donemId === D1)!.baslik).toBe(
+      "Adsız dönem",
+    );
+  });
+
   it("ilişkiler dönem kimliğini taşır (seçili döneme göre süzülür)", async () => {
     const veri = await donemliOku();
     expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);

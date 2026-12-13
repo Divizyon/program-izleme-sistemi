@@ -119,6 +119,9 @@ export const GORUNEN_SONUC_DURUMU = "published";
 // Görünüm eksik değeri null döner; null'ı "eksik" say ki E01 dönsün.
 const zorunlu = <T extends z.ZodType>(sema: T) =>
   z.preprocess((d) => (d === null ? undefined : d), sema);
+/** 360'ta başlığı girilmemiş ve sprint adı bilinmeyen dönem. */
+const ADSIZ_DONEM = "Adsız dönem";
+
 const secimli = <T extends z.ZodType>(sema: T) =>
   z.preprocess(
     (d) => (d === null || d === "" ? undefined : d),
@@ -790,12 +793,14 @@ export async function degerlendirmeyiOku(
     rol: (tur) => DEGERLENDIRICI_TURLERI[tur] ?? tur,
   };
   const donemler = new Map<string, DonemGorunumu>();
+  // 360'ta başlığı girilmemiş dönemler; sprint adı okununca o ad kullanılır.
+  const basliksizDonemler = new Set<string>();
   for (const { veri } of eslesenSonuclar) {
     if (!gosterilir(veri)) continue;
     if (veri.participant_id && !kisiDuzeyi) continue;
     const donem = donemler.get(veri.period_id) ?? {
       donemId: veri.period_id,
-      baslik: veri.period_title ?? "Adsız dönem",
+      baslik: veri.period_title ?? ADSIZ_DONEM,
       kaynak: veri.period_source,
       sprintId: veri.sprint_id === undefined ? null : String(veri.sprint_id),
       sprintAdi: null,
@@ -810,6 +815,7 @@ export async function degerlendirmeyiOku(
       ozFarklari: [],
       metinler: [],
     };
+    if (veri.period_title === undefined) basliksizDonemler.add(veri.period_id);
     if (veri.source_updated_at > donem.guncellenme) {
       donem.guncellenme = veri.source_updated_at;
     }
@@ -903,7 +909,7 @@ export async function degerlendirmeyiOku(
     ? eslesenIliskiler
         .map(({ veri }) => ({
           donemId: veri.period_id,
-          donem: donemAdi.get(veri.period_id) ?? "Adsız dönem",
+          donem: donemAdi.get(veri.period_id) ?? ADSIZ_DONEM,
           degerlendiren: adi(veri.rater_id),
           degerlendirilenId: veri.ratee_id,
           degerlendirilen: adi(veri.ratee_id),
@@ -991,16 +997,35 @@ export async function degerlendirmeyiOku(
       // Sprint adı okunamazsa seçici dönem başlığını gösterir.
     }
   }
-  const zenginDonemler = donemListesi.map((d) => {
-    const b = bilgiler.get(d.donemId);
-    return {
-      ...d,
-      sprintAdi: d.sprintId ? (sprintAdlari.get(d.sprintId) ?? null) : null,
-      sprintBaslangic: b?.sprint_starts_on ?? null,
-      sprintBitis: b?.sprint_ends_on ?? null,
-      yayimTarihi: b?.published_at ?? null,
-    };
-  });
+  const zenginDonemler = donemListesi
+    .map((d) => {
+      const b = bilgiler.get(d.donemId);
+      const sprintAdi = d.sprintId
+        ? (sprintAdlari.get(d.sprintId) ?? null)
+        : null;
+      return {
+        ...d,
+        // Başlığı girilmemiş dönemde sprint adı gösterilir (QA, E5-T01).
+        baslik:
+          basliksizDonemler.has(d.donemId) && sprintAdi ? sprintAdi : d.baslik,
+        sprintAdi,
+        sprintBaslangic: b?.sprint_starts_on ?? null,
+        sprintBitis: b?.sprint_ends_on ?? null,
+        yayimTarihi: b?.published_at ?? null,
+      };
+    })
+    .sort((a, b) => tr(a.baslik, b.baslik) || tr(a.kaynak, b.kaynak));
+  // "Kim kimi değerlendirdi" tablosundaki dönem adı da aynı başlıktan.
+  const sonDonemAdi = new Map(zenginDonemler.map((d) => [d.donemId, d.baslik]));
+  const sonIliskiler =
+    iliskiListesi
+      ?.map((i) => ({ ...i, donem: sonDonemAdi.get(i.donemId) ?? i.donem }))
+      .sort(
+        (a, b) =>
+          tr(a.donem, b.donem) ||
+          tr(a.degerlendirilen, b.degerlendirilen) ||
+          tr(a.degerlendiren, b.degerlendiren),
+      ) ?? null;
 
   return {
     durum: 200,
@@ -1008,7 +1033,7 @@ export async function degerlendirmeyiOku(
       donemler: zenginDonemler,
       donemSecenekleri: donemSecenekleri(zenginDonemler),
       sonYayimlanan: sonYayimlanan(zenginDonemler),
-      iliskiler: iliskiListesi,
+      iliskiler: sonIliskiler,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,
       seviyeKarsilastirmasi: kisiDuzeyi
         ? seviyeSonuclarinaCevir(adaptorSatirlari)

@@ -38,9 +38,38 @@ Secret key, `service_role` anahtarı, API token'ı ya da benzeri gizli bir değe
 
 > Anahtarı commit'ten silmek ya da dosyayı geri almak **yeterli değildir**. Değer git geçmişinde kalır ve repo herkese açık olduğu için kopyalanmış olabilir. Sızan her anahtar, yenilenene kadar ele geçirilmiş sayılır.
 
+Her gizli değerin nerede durduğu, kimin yenilediği ve adım adım nasıl yenileneceği [Sızma rehberi](docs/guvenlik/sizma-rehberi.md)'ndedir.
+
+## Uyarılar kime gider, kaç günde kapanır?
+
+| Kaynak                                                  | İlk bakan | Karar                                                                                    |
+| ------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| Özel açık bildirimi (Security → Report a vulnerability) | DevOps    | Tech Lead                                                                                |
+| GitHub secret scanning uyarısı                          | DevOps    | Tech Lead; değer hemen [Sızma rehberi](docs/guvenlik/sizma-rehberi.md)'ne göre yenilenir |
+| Dependabot uyarıları ve güncelleme PR'ları              | DevOps    | Tech Lead                                                                                |
+| Code scanning (OpenSSF Scorecard)                       | DevOps    | Tech Lead                                                                                |
+| CI'daki `npm audit` raporu ve Bağımlılık incelemesi     | PR sahibi | PR'ın incelemecisi                                                                       |
+
+DevOps yeni uyarıya bir iş günü içinde bakar: doğrular, önem derecesini belirler ve Tech Lead'e iletir. Kapanma süresi uyarının görüldüğü andan sayılır:
+
+| Önem     | Kapanma süresi       |
+| -------- | -------------------- |
+| Critical | 2 gün                |
+| High     | 7 gün                |
+| Medium   | 30 gün               |
+| Low      | Bir sonraki uygun PR |
+
+Bilerek kapatılmayan bir uyarı (projeye uymayan bir Scorecard kontrolü gibi) Tech Lead kararıyla, nedeni yazılarak kapatılır. Sızan bir gizli değer önem derecesine bakılmadan hemen yenilenir.
+
+## Erişim
+
+Kimin hangi serviste (GitHub, Vercel, Supabase, ClickUp) hangi yetkiyle olduğu, yalnızca Tech Lead ve DevOps'a açık bir erişim listesinde tutulur; bu repoda yazılmaz. DevOps listeyi her ayın ilk pazartesisi servislerdeki gerçek durumla karşılaştırır ve farkları Tech Lead'e bildirir. Ekipten ayrılan kişinin erişimi aynı gün kaldırılır.
+
 ## Önleyici kurallar
 
 - Secret key geliştiricilere verilmez; yalnızca Vercel ve GitHub Secrets'ta durur.
 - Repoya yalnızca `.env.example` konur; `.env.local` ve benzeri dosyalar `.gitignore`'dadır.
 - GitHub secret scanning ve push protection bu repoda açıktır.
+- Dependency graph ve Dependabot uyarıları açıktır; PR'larda Bağımlılık incelemesi high ve üstü açıkta PR'ı kırmızı yapar.
+- OpenSSF Scorecard haftada bir ve `dev`'e her push'ta çalışır; sonuçlar Security sekmesindedir.
 - Repoda gerçek kişi verisi bulunmaz; seed ve test verileri sentetiktir.
