@@ -7,7 +7,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import type { HamEnvanter } from "./envanter-ilerlemesi";
+import type { HamEnvanter } from "@/lib/envanter-ilerlemesi";
 import type {
   EslesmeyenAnahtari,
   Izinler,

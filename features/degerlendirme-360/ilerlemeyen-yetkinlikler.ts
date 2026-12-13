@@ -356,8 +356,8 @@ export function karsilastirmaDonemleri(
     .reverse();
 }
 
-/** İşaret ve kırılım verisi (E5-T06); gelene kadar null. */
-export type IlerlemeVerisi = Pick<IlerlemeGirdisi, "isaretler" | "kirilim">;
+/** İşaret ve kırılım verisi (E5-T06); tip lib/ilerleme-isareti.ts'te. */
+export type { IlerlemeVerisi } from "@/lib/ilerleme-isareti";
 
 export const ILERLEMEYEN_METINLERI = {
   baslik: "İlerlemeyen yetkinlikler",

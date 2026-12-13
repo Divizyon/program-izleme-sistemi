@@ -4,7 +4,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
 import { degerlendirme360Bagimliliklari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
-import { ilerlemeIsaretleriniOku } from "./ilerleme-veri";
+import { ilerlemeIsaretleriniOku } from "@/lib/ilerleme-isareti-oku";
 import { degerlendirmeyiOku } from "./okuma";
 
 const UYARILAR = {

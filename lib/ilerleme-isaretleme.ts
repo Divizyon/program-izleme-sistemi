@@ -29,6 +29,7 @@ import {
   type DegerlendiriciDegisimi,
   type DegerlendiriciTuru,
   type Duzey,
+  type IlerlemeVerisi,
   type YetkinlikEsigi,
   type YetkinlikIsareti,
 } from "@/lib/ilerleme-isareti";
@@ -44,7 +45,6 @@ import {
   type PuanKaydi,
 } from "./donem-karsilastirma";
 import type { EnvanterIterasyonu } from "./envanter-ilerlemesi";
-import type { IlerlemeVerisi } from "./ilerlemeyen-yetkinlikler";
 
 /** E5-T04 değerlendirici kodu → 360 `rater_type` (kırılım). */
 const KIRILIM_TURLERI: readonly [Degerlendirici, DegerlendiriciTuru][] = [
