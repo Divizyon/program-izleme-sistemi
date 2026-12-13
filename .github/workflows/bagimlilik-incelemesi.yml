@@ -1,0 +1,23 @@
+# Bağımlılık incelemesi (güvenlik 2. adımı): PR'ın eklediği ya da yükselttiği
+# bağımlılıklarda high ya da critical bir açık varsa kırmızı. Yalnızca PR'ın
+# getirdiği değişikliğe bakar; mevcut açıklar ci.yml'deki npm audit raporunda.
+# Secret kullanmaz, kodu çalıştırmaz.
+name: Bağımlılık incelemesi
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions: {}
+
+jobs:
+  inceleme:
+    name: Bağımlılık incelemesi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
