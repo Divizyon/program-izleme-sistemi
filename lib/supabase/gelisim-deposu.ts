@@ -8,10 +8,10 @@ import {
   GELISIM_KAYNAGI,
   GELISIM_KOLONLARI,
   GELISIM_SEMASI,
-  gelisimOku,
+  gelisimDonemleriniOku,
   YAYIMLANMIS,
+  type GelisimDonemleriSonucu,
   type GelisimOkumaBagimliliklari,
-  type GelisimOkumaSonucu,
 } from "@/lib/gelisim-sutunu";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -56,13 +56,13 @@ export const gelisimBagimliliklari: GelisimOkumaBagimliliklari = {
     return data === true;
   },
 
-  async oku(sprintId) {
+  async oku(sprintIdler) {
     // Sıra kesin olsun ki sayfalar arasında satır atlanmasın.
     const { satirlar, hata } = await sayfaliOku((bas, son) =>
       deg360()
         .from(GELISIM_GORUNUMU)
         .select(GELISIM_KOLONLARI.join(", "))
-        .eq("sprint_id", sprintId)
+        .in("sprint_id", [...sprintIdler])
         .eq("result_status", YAYIMLANMIS)
         .order("period_id", { ascending: true })
         .range(bas, son),
@@ -93,9 +93,14 @@ export const gelisimBagimliliklari: GelisimOkumaBagimliliklari = {
   },
 };
 
-/** Ekran açılışı ve "Yenile" için tek giriş noktası. */
-export function gelisimOrtalamalariniGetir(
-  sprintId: number | null,
-): Promise<GelisimOkumaSonucu> {
-  return gelisimOku(gelisimBagimliliklari, sprintId);
+/**
+ * Ekran açılışı ve "Yenile" için tek giriş noktası: verilen sprintlerin
+ * yayımlanmış satırları tek okumada. Program İlerlemesi seçili sprinti ve
+ * ondan önce başlamış sprintleri ister (E6-T03 ortalaması, E6-T05 önceki
+ * sprint ve son yayımlanmış dönem).
+ */
+export function gelisimDonemleriniGetir(
+  sprintIdler: readonly number[],
+): Promise<GelisimDonemleriSonucu> {
+  return gelisimDonemleriniOku(gelisimBagimliliklari, sprintIdler);
 }

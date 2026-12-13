@@ -180,7 +180,7 @@ describe("okuma sırası", () => {
   it("seçili sprintin satırları okunur ve ortalamalar döner", async () => {
     const b = bagimliliklar();
     const sonuc = await gelisimOku(b, 4);
-    expect(b.oku).toHaveBeenCalledWith(4);
+    expect(b.oku).toHaveBeenCalledWith([4]);
     if (sonuc.durum !== "tamam") throw new Error(sonuc.durum);
     expect(sonuc.ortalamalar.get(10)).toBe(3.75);
   });
