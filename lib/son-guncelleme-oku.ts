@@ -1,7 +1,9 @@
 import "server-only";
 
 import { SAYILAN_MODLAR } from "@/lib/kaynak-durumu";
+import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import {
+  okumaAnindanGuncelleme,
   sonGuncellemeyiBicimle,
   type SonGuncellemeVerisi,
 } from "@/lib/son-guncelleme";
@@ -65,4 +67,18 @@ export async function sonBasariliGuncellemeyiOku(
   } catch {
     return sonGuncellemeyiBicimle(null);
   }
+}
+
+/**
+ * Ekran okumasından sonra çağrılır: bu istekteki okuma başarılıysa okumanın
+ * anı, değilse import_log'daki son başarılı okuma (Performans 2, Selçuk
+ * 14 Aralık). Okumayla paralel değil, okumadan sonra çağrılmalı.
+ */
+export async function okumaGuncellemesi(
+  kaynak: "gunluk" | "marketplace",
+): Promise<SonGuncellemeVerisi> {
+  return (
+    okumaAnindanGuncelleme(buIstektekiOkuma(kaynak)) ??
+    sonBasariliGuncellemeyiOku(kaynak)
+  );
 }

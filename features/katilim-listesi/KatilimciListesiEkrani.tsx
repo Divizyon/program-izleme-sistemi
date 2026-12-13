@@ -21,7 +21,7 @@ import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import {
@@ -83,15 +83,14 @@ export async function KatilimciListesiEkrani({
 }: {
   parametreler: AdresParametreleri;
 }) {
-  const [sonuc, sonGuncelleme] = await Promise.all([
-    katilimciListesineEris({
-      oturum: await oturumuOku(),
-      parametreler,
-      veriOku: listeVerisiniOku,
-      depo: erisimKaydiDeposu,
-    }),
-    sonGuncellemeyiOku("gunluk"),
-  ]);
+  const sonuc = await katilimciListesineEris({
+    oturum: await oturumuOku(),
+    parametreler,
+    veriOku: listeVerisiniOku,
+    depo: erisimKaydiDeposu,
+  });
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   if (sonuc.durum !== 200) {
     return (
