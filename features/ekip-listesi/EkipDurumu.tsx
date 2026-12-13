@@ -68,6 +68,7 @@ export function EkipDurumuHucresi({
           >
             {g.adres ? (
               <Link
+                prefetch={false}
                 href={g.adres}
                 className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
               >

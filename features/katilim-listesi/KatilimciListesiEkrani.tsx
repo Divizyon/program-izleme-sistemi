@@ -245,6 +245,7 @@ export async function KatilimciListesiEkrani({
                     <td className="px-3 py-2">
                       {/* Etkinlik bazlı katılım detayı (T-22.1). */}
                       <Link
+                        prefetch={false}
                         href={`/katilim/katilimcilar/${s.id}`}
                         className="font-medium text-foreground underline-offset-2 hover:underline"
                       >

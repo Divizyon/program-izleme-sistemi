@@ -339,6 +339,7 @@ export async function EkipListesiEkrani({
                       <td className="px-3 py-2 text-right tabular-nums">
                         {s.isSayisi ? (
                           <Link
+                            prefetch={false}
                             href={`/program/tamamlanan?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                             aria-label={`${s.ad} ekibinin tamamlanan işleri: ${s.isSayisi.tamamlanan}`}
                             className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
@@ -354,6 +355,7 @@ export async function EkipListesiEkrani({
                           sprinti gösterir (T-60.1). */}
                         {s.isSayisi ? (
                           <Link
+                            prefetch={false}
                             href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                             aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
                             className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
