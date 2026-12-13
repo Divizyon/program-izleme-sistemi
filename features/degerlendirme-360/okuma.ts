@@ -47,6 +47,12 @@ import {
   type YetkinlikPuani,
 } from "./ek-gorunumler";
 import {
+  donemSonuclari,
+  sonucBloklariniKur,
+  type DonemSonucBloklari,
+  type DonemSonuclari,
+} from "./donem-sonuclari";
+import {
   envanterFarkiSemasi,
   type EnvanterFarkiSatiri,
   type EnvanterVerisi,
@@ -201,9 +207,9 @@ const seviyeSemasi = z.object({
 });
 
 /**
- * pizle_360_donem_v1'in bir satırı (dönem × ekip; E5-T01). Dönem listesi için
- * yalnızca yayım tarihi ve sprintin tarih aralığı okunur; puan kolonları
- * bu ekranda kullanılmaz.
+ * pizle_360_donem_v1'in bir satırı (dönem × ekip). Dönem listesi için yayım
+ * tarihi ve sprintin tarih aralığı (E5-T01); genel dönem puanına dayalı ekip
+ * ortalaması ve sayısı (E5-T02).
  */
 const donemBilgisiSemasi = z.object({
   period_id: zorunlu(kimlik()),
@@ -211,6 +217,10 @@ const donemBilgisiSemasi = z.object({
   published_at: secimli(zorunluMetin()),
   sprint_starts_on: secimli(zorunluMetin()),
   sprint_ends_on: secimli(zorunluMetin()),
+  // E5-T02: genel dönem puanına dayalı ekip ortalaması (period_results).
+  team_name: secimli(z.string()),
+  sprint_average_score: puan(),
+  scored_count: secimli(sayi()),
 });
 
 type SonucSatiri = z.infer<typeof sonucSemasi>;
@@ -225,7 +235,7 @@ export interface HamVeri {
   turler?: readonly unknown[];
   metinler?: readonly unknown[];
   ozFarklari?: readonly unknown[];
-  /** E5-T01: pizle_360_donem_v1 (yayım tarihi, sprint tarihleri). */
+  /** pizle_360_donem_v1: yayım tarihi, sprint tarihleri (E5-T01), ekip genel ortalaması (E5-T02). */
   donemler?: readonly unknown[];
 }
 
@@ -363,6 +373,13 @@ export interface Degerlendirme360Verisi {
   donemler: DonemGorunumu[];
   /** E5-T01: dönem seçicinin seçenekleri, en yeni üstte (donem-secimi.ts). */
   donemSecenekleri: DonemSecenegi[];
+  /**
+   * E5-T02: dönem seçeneğinin anahtarı → program ve ekip sonuçları. Sunucuda
+   * hesaplanır; istemciye yalnız sonuç gider: türe göre program değerleri,
+   * ekipte yalnız 360'ın hazır değerleri. Ekip × tür birikimleri ve ekip içi
+   * katılımcı toplamları gitmez (1–2 kişilik ekipte kişinin puanını açar; K11).
+   */
+  programEkipSonuclari: Record<string, DonemSonuclari>;
   /** Son yayımlanan dönem ve yayım tarihi; yayımlanmış dönem yoksa null. */
   sonYayimlanan: SonYayimlanan | null;
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
@@ -899,6 +916,20 @@ export async function degerlendirmeyiOku(
     donemler.get(donemId)!.metinler = metinSatirlari(liste, adlar, akranSayimi);
   }
 
+  // E5-T02: program ve ekip sonuçları. Toplu değer olduğu için kişi düzeyi
+  // yetkisinden bağımsız kurulur; yalnızca ortak listede eşleşen katılımcılar
+  // girer (ekranda gösterilenlerle aynı kişiler). Kişi kimliği istemciye
+  // gitmez; birikimler sunucuda kalır, istemciye yalnız sonuç gider.
+  const sonucBloklari = sonucBloklariniKur(
+    eslesenSonuclar.map(({ veri }) => veri),
+    turler
+      .filter(({ veri }) => !kisiSorunu(kisiler.get(veri.participant_id)))
+      .map(({ veri }) => veri),
+    dogrulanmis.donemBilgileri.map(({ veri }) => veri),
+    akranSayimi,
+    yetkinlikAdlari,
+  );
+
   const donemListesi = [...donemler.values()]
     .map((d) => ({
       ...d,
@@ -1033,11 +1064,24 @@ export async function degerlendirmeyiOku(
           tr(a.degerlendiren, b.degerlendiren),
       ) ?? null;
 
+  const secenekler = donemSecenekleri(zenginDonemler);
+  const programEkipSonuclari = Object.fromEntries(
+    secenekler.map((s) => [
+      s.anahtar,
+      donemSonuclari(
+        s.donemIdleri
+          .map((id) => sonucBloklari.get(id))
+          .filter((b): b is DonemSonucBloklari => b !== undefined),
+      ),
+    ]),
+  );
+
   return {
     durum: 200,
     veri: {
       donemler: zenginDonemler,
-      donemSecenekleri: donemSecenekleri(zenginDonemler),
+      donemSecenekleri: secenekler,
+      programEkipSonuclari,
       sonYayimlanan: sonYayimlanan(zenginDonemler),
       iliskiler: sonIliskiler,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,

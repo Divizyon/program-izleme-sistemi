@@ -7,6 +7,7 @@ import {
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
+  type Degerlendirme360Verisi,
   type EslesmeyenAnahtari,
   type EslesmeyenKayit,
   type HamVeri,
@@ -475,7 +476,12 @@ describe("kişi puanları", () => {
       izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
     });
     expect(veri.donemler[0]?.kisiPuanlari).toEqual([]);
-    expect(JSON.stringify(veri)).not.toContain("4.25");
+    // Kişi düzeyindeki alanlarda puan yok. Program sonucu (E5-T02) toplu
+    // değerdir ve ayrıca sınanır; bu örnekte iki kişinin öz puanı aynı
+    // olduğundan ortalaması da 4.25'tir.
+    const { programEkipSonuclari, ...kisiDuzeyiOlabilen } = veri;
+    expect(JSON.stringify(kisiDuzeyiOlabilen)).not.toContain("4.25");
+    expect(JSON.stringify(programEkipSonuclari)).not.toMatch(/a0000000-/);
     expect(erisimler).toEqual([]);
   });
 
@@ -1028,6 +1034,109 @@ describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
   it("ilişkiler dönem kimliğini taşır (seçili döneme göre süzülür)", async () => {
     const veri = await donemliOku();
     expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);
+  });
+});
+
+describe("program ve ekip sonuç blokları (E5-T02)", () => {
+  const HAM_PUANLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({ competency_id: 1, team_competency_score: 3.5 }),
+      sonuc({ participant_id: ALI, competency_id: 1, competency_score: 4 }),
+      sonuc({ participant_id: BUSE, competency_id: 1, competency_score: 3 }),
+      // Ortak listede olmayan kişi program ortalamasına girmez.
+      sonuc({ participant_id: YABANCI, competency_id: 1, competency_score: 1 }),
+      sonuc({
+        participant_id: ALI,
+        indicator: "score",
+        level_label: null,
+        level_rank: null,
+        overall_score: 4,
+        self_score: 5,
+      }),
+    ],
+    turler: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: 1,
+        rater_type: "self",
+        score: 5,
+      },
+    ],
+    donemler: [
+      {
+        period_id: D1,
+        team_name: "Kuzey",
+        sprint_average_score: 3.9,
+        scored_count: 2,
+      },
+    ],
+  };
+
+  const d1Sonucu = (veri: Degerlendirme360Verisi) => {
+    const secenek = veri.donemSecenekleri.find((s) =>
+      s.donemIdleri.includes(D1),
+    )!;
+    return veri.programEkipSonuclari[secenek.anahtar];
+  };
+
+  it("sonuç sunucuda seçenek başına hesaplanır; eşleşmeyen kişi girmez; kişi kimliği yok", async () => {
+    const { veri } = await veriOku({ ham: HAM_PUANLI });
+    const sonuc = d1Sonucu(veri);
+    // Program: Ali 4 + Buse 3; YABANCI ortak listede değil.
+    const iletisim = sonuc.program.yetkinlikler.find((y) => y.id === "1")!;
+    expect(iletisim.ad).toBe("İletişim");
+    expect(iletisim.turler.toplam).toEqual({ deger: 3.5, sayi: 2 });
+    expect(iletisim.turler.self).toEqual({ deger: 5, sayi: 1 });
+    // Ali'yi D1'de tek akran değerlendirdi (eşik altı): genel puan girmez,
+    // öz puanı girer.
+    expect(sonuc.program.genel.toplam).toEqual({ deger: null, sayi: 0 });
+    expect(sonuc.program.genel.self).toEqual({ deger: 5, sayi: 1 });
+    // Ekip: yalnız 360'ın hazır değerleri.
+    const kuzey = sonuc.ekipler.find((e) => e.ekip === "Kuzey")!;
+    expect(kuzey.yetkinlikler[0].turler.toplam).toEqual({
+      deger: 3.5,
+      sayi: 2,
+    });
+    expect(kuzey.genel.toplam).toEqual({ deger: 3.9, sayi: 2 });
+    expect(JSON.stringify(veri.programEkipSonuclari)).not.toMatch(/a0000000-/);
+  });
+
+  it("istemciye ekip × tür birikimi ve ekip içi katılımcı toplamı gitmez", async () => {
+    const { veri } = await veriOku({ ham: HAM_PUANLI });
+    const json = JSON.stringify(veri);
+    // Birikim biçimi ({ toplam, sayi }) ve ekip blokları hiçbir yerde yok.
+    expect(json).not.toMatch(/"toplam":\{"toplam"/);
+    expect(json).not.toMatch(/"sayi":\d+,"toplam"|"toplam":\d+(\.\d+)?,"sayi"/);
+    for (const anahtar of [
+      "sonucBloklari",
+      "ekipOrtalamalari",
+      "ekipGenelOrtalamasi",
+    ]) {
+      expect(json).not.toContain(`"${anahtar}"`);
+    }
+    // Ekipte türe göre değer yok: Kuzey'in öz puanı (Ali 5) ekip satırına
+    // ve genel satıra çıkmaz.
+    const kuzey = d1Sonucu(veri).ekipler.find((e) => e.ekip === "Kuzey")!;
+    for (const tur of ["self", "teammate", "mentor", "program_team"] as const) {
+      expect(kuzey.genel[tur]).toEqual({ deger: null, sayi: 0 });
+      expect(kuzey.yetkinlikler[0].turler[tur]).toEqual({
+        deger: null,
+        sayi: 0,
+      });
+    }
+  });
+
+  it("kişi düzeyi izni olmayan da toplu sonuçları görür", async () => {
+    const { veri } = await veriOku({
+      ham: HAM_PUANLI,
+      izinler: { ...TUM_IZINLER, kisiOkur: false },
+    });
+    expect(
+      d1Sonucu(veri).program.yetkinlikler.find((y) => y.id === "1")!.turler
+        .toplam,
+    ).toEqual({ deger: 3.5, sayi: 2 });
   });
 });
 
