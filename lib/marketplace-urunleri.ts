@@ -8,6 +8,11 @@ import {
   type DogrulamaHatasi,
   type HataKodu,
 } from "@/lib/dogrulama";
+import {
+  loguDene,
+  okumaHatasiKaydi,
+  type OkumaHatasiKaydi,
+} from "@/lib/okuma-logu";
 
 // Marketplace'ten ürün okuma (T-4.3) ve sprint/ekip eşleştirme (T-4.4).
 // Ürünler Program İzleme'ye kopyalanmaz (K4): ekran açılınca ve "Yenile"de
@@ -390,7 +395,8 @@ export interface MarketplaceAktarimLogu {
   sonuc: "success" | "partial" | "failed";
   islenen: number;
   reddedilen: number;
-  hatalar: MarketplaceOkumaHatasi[];
+  /** Satır hataları; başarısız okumada nedeni (T-13.1). */
+  hatalar: readonly (MarketplaceOkumaHatasi | OkumaHatasiKaydi)[];
 }
 
 /** Okumanın veritabanı işleri; server-only depoda gerçeklenir. */
@@ -440,6 +446,8 @@ export const OKUMA_HATASI_MESAJI =
  *      unmatched_records'a yazılır.
  *   5. Kişi düzeyi veri rol matrisine göre sunucuda süzülür.
  *   6. Okuma import_log'a yazılır (source marketplace, mode screen).
+ *      Başarısız okuma da "failed" ve nedeniyle yazılır; log yazılamaması
+ *      okumayı durdurmaz (T-13.1).
  */
 export async function marketplaceUrunleriniOku(
   b: MarketplaceOkumaBagimliliklari,
@@ -489,19 +497,21 @@ export async function marketplaceUrunleriniOku(
     if (eslesmeyenler.length > 0) await b.eslesmeyenleriYaz(eslesmeyenler);
 
     const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
-    await b.logYaz({
-      baslangic,
-      bitis: simdi(),
-      sonuc:
-        reddedilen === 0
-          ? "success"
-          : satirlar.length > 0
-            ? "partial"
-            : "failed",
-      islenen: satirlar.length,
-      reddedilen,
-      hatalar,
-    });
+    await loguDene(MARKETPLACE_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis: simdi(),
+        sonuc:
+          reddedilen === 0
+            ? "success"
+            : satirlar.length > 0
+              ? "partial"
+              : "failed",
+        islenen: satirlar.length,
+        reddedilen,
+        hatalar,
+      }),
+    );
 
     return {
       durum: "tamam",
@@ -509,7 +519,17 @@ export async function marketplaceUrunleriniOku(
       hatalar,
       eslesmeyenSayisi: eslesmeyenler.length,
     };
-  } catch {
+  } catch (hata) {
+    await loguDene(MARKETPLACE_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis: simdi(),
+        sonuc: "failed",
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("okuma", hata)],
+      }),
+    );
     return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
   }
 }

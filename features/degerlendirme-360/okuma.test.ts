@@ -242,8 +242,10 @@ describe("yetki", () => {
       {
         donemId: expect.any(String),
         donem: "Sprint 2 · 360",
+        degerlendirilenId: ALI,
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Ali Kaya",
+        turKodu: "self",
         tur: "Kendisi",
         ortalama: null,
         yetkinlikPuanlari: [],
@@ -251,8 +253,10 @@ describe("yetki", () => {
       {
         donemId: expect.any(String),
         donem: "Sprint 2 · 360",
+        degerlendirilenId: ALI,
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Buse Öztürk",
+        turKodu: "teammate",
         tur: "Ekip arkadaşı",
         ortalama: null,
         yetkinlikPuanlari: [],
@@ -291,6 +295,7 @@ describe("dönemler ve seviyeler", () => {
     expect(sistem?.ekipSeviyeleri).toEqual([
       {
         ekip: "Kuzey",
+        katilimciId: null,
         katilimci: null,
         yetkinlik: "İletişim",
         seviye: "Yeterli",
@@ -389,6 +394,7 @@ describe("kişi puanları", () => {
     expect(veri.hatalar).toEqual([]);
     expect(veri.donemler[0]?.kisiPuanlari).toEqual([
       {
+        katilimciId: ALI,
         ekip: "Kuzey",
         katilimci: "Ali Kaya",
         teknikAlan: null,
@@ -406,6 +412,7 @@ describe("kişi puanları", () => {
         envanterFarki: null,
       },
       {
+        katilimciId: BUSE,
         ekip: "Kuzey",
         katilimci: "Buse Öztürk",
         teknikAlan: "Yazılım",
@@ -692,7 +699,12 @@ describe("erişim kaydı ve aktarım log'u", () => {
     const { sonuc, loglar } = await oku({ okumaHatasi: true });
     expect(sonuc).toEqual({ durum: 502 });
     expect(loglar).toEqual([
-      expect.objectContaining({ sonuc: "failed", islenen: 0 }),
+      expect.objectContaining({
+        sonuc: "failed",
+        islenen: 0,
+        // Neden errors'a yazılır (T-13.1).
+        hatalar: [{ kod: "OKUMA", asama: "okuma", neden: "okunamadı" }],
+      }),
     ]);
   });
 

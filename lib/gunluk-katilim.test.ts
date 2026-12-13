@@ -230,6 +230,30 @@ describe("katilimiOku", () => {
       durum: "hata",
       mesaj: OKUMA_HATASI_MESAJI,
     });
+    // Başarısız okuma da log'a nedeniyle yazılır (T-13.1).
+    expect(b.logYaz).toHaveBeenCalledTimes(1);
+    expect(b.logYaz).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sonuc: "failed",
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [{ kod: "OKUMA", asama: "okuma", neden: "bağlantı koptu" }],
+      }),
+    );
+  });
+
+  it("log yazılamaması okumayı durdurmaz (T-13.1)", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const b = bagimliliklar({
+        logYaz: vi.fn(async () => {
+          throw new Error("Aktarım log'u yazılamadı: x");
+        }),
+      });
+      expect((await katilimiOku(b)).durum).toBe("tamam");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("izin sorgusu hata verirse de hata döner", async () => {

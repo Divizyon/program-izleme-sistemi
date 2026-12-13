@@ -10,6 +10,11 @@ import {
   type DogrulamaHatasi,
   type HataKodu,
 } from "@/lib/dogrulama";
+import {
+  loguDene,
+  okumaHatasiKaydi,
+  type OkumaHatasiKaydi,
+} from "@/lib/okuma-logu";
 
 // Dijital Günlük'ten katılım okuma (T-1.1, US-1). Katılım Program İzleme'de
 // tutulmaz (PO, 6 Aralık): ekran açılınca ve "Yenile"de
@@ -223,7 +228,8 @@ export interface KatilimAktarimLogu {
   sonuc: "success" | "partial" | "failed";
   islenen: number;
   reddedilen: number;
-  hatalar: KatilimOkumaHatasi[];
+  /** Satır hataları; başarısız okumada nedeni (T-13.1). */
+  hatalar: readonly (KatilimOkumaHatasi | OkumaHatasiKaydi)[];
 }
 
 /** Okumanın veritabanı işleri; server-only depoda gerçeklenir. */
@@ -278,7 +284,9 @@ export function okumaHatasiniKaydet(asama: string, hata: unknown): void {
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   3. Satırlar doğrulanır, geçersizler hata raporuna girer.
  *   4. Kişiler ortak listeyle eşleşir; eşleşmeyenler unmatched_records'a yazılır.
- *   5. Okuma import_log'a yazılır (source gunluk, mode screen).
+ *   5. Okuma import_log'a yazılır (source gunluk, mode screen). Başarısız
+ *      okuma da "failed" ve nedeniyle yazılır; log yazılamaması okumayı
+ *      durdurmaz (T-13.1).
  * Bir adım hata verirse "hata" döner; önceki veriyi tutmak çağıranın işi.
  */
 export async function katilimiOku(
@@ -307,19 +315,21 @@ export async function katilimiOku(
     if (eslesmeyenler.length > 0) await b.eslesmeyenleriYaz(eslesmeyenler);
 
     const reddedilen = new Set(hatalar.map((h) => h.sira)).size;
-    await b.logYaz({
-      baslangic,
-      bitis: simdi(),
-      sonuc:
-        reddedilen === 0
-          ? "success"
-          : satirlar.length > 0
-            ? "partial"
-            : "failed",
-      islenen: satirlar.length,
-      reddedilen,
-      hatalar,
-    });
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis: simdi(),
+        sonuc:
+          reddedilen === 0
+            ? "success"
+            : satirlar.length > 0
+              ? "partial"
+              : "failed",
+        islenen: satirlar.length,
+        reddedilen,
+        hatalar,
+      }),
+    );
 
     return {
       durum: "tamam",
@@ -331,6 +341,16 @@ export async function katilimiOku(
     };
   } catch (hata) {
     okumaHatasiniKaydet("okuma", hata);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis: simdi(),
+        sonuc: "failed",
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("okuma", hata)],
+      }),
+    );
     return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
   }
 }

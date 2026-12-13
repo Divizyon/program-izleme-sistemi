@@ -85,6 +85,8 @@ export const FARK_ETIKETLERI: Readonly<Record<string, string>> = {
 };
 
 export interface RolSeviyeSatiri {
+  /** E5-T03: katılımcı detayında süzmek için. */
+  katilimciId: string;
   katilimci: string;
   yetkinlik: string;
   rol: string;
@@ -95,15 +97,21 @@ export interface RolSeviyeSatiri {
 }
 
 export interface MetinSatiri {
+  /** E5-T03: katılımcı detayında süzmek için. */
+  katilimciId: string;
   katilimci: string;
   rol: string;
   yetkinlik: string;
   soru: string;
   /** Akran eşiği altında boş (peer_hidden ya da akran sayısı < 3). */
   metin: string | null;
+  /** E5-T03: metin akran eşiği yüzünden boş. */
+  gizli: boolean;
 }
 
 export interface OzFarkiSatiri {
+  /** E5-T03: katılımcı detayında süzmek için. */
+  katilimciId: string;
   katilimci: string;
   yetkinlik: string;
   oz: number | null;
@@ -143,6 +151,7 @@ export function rolSeviyeleri(
         s.rater_type === AKRAN_TURU &&
         akranSayisiEsikAltinda(s.period_id, s.participant_id, sayim);
       return {
+        katilimciId: s.participant_id,
         katilimci: adlar.kisi(s.participant_id),
         yetkinlik: adlar.yetkinlik(s.competency_id),
         rol: adlar.rol(s.rater_type),
@@ -171,6 +180,7 @@ export function metinler(
         (s.peer_hidden === true ||
           akranSayisiEsikAltinda(s.period_id, s.ratee_id, sayim));
       return {
+        katilimciId: s.ratee_id,
         katilimci: adlar.kisi(s.ratee_id),
         rol: adlar.rol(s.rater_type),
         yetkinlik:
@@ -179,6 +189,7 @@ export function metinler(
             : adlar.yetkinlik(s.competency_id),
         soru: s.question_body ?? "—",
         metin: gizli ? null : (s.text_answer ?? null),
+        gizli,
       };
     })
     .sort(
@@ -200,6 +211,7 @@ export function ozFarklari(
         s.peer_hidden === true ||
         akranSayisiEsikAltinda(s.period_id, s.participant_id, sayim);
       return {
+        katilimciId: s.participant_id,
         katilimci: adlar.kisi(s.participant_id),
         yetkinlik: adlar.yetkinlik(s.competency_id),
         oz: s.self_score ?? null,

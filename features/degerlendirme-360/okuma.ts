@@ -9,6 +9,7 @@ import {
   type HataKodu,
 } from "@/lib/dogrulama";
 import type { ErisimKaydi, TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
+import { okumaHatasiKaydi, type OkumaHatasiKaydi } from "@/lib/okuma-logu";
 import {
   EKRANLAR,
   erisimDurumu,
@@ -260,16 +261,22 @@ export interface AktarimLogu {
   sonuc: "success" | "partial" | "failed";
   islenen: number;
   reddedilen: number;
-  hatalar: readonly {
-    gorunum: Gorunum;
-    sira: number;
-    alan: string;
-    kod: string;
-  }[];
+  /** Satır hataları; başarısız okumada nedeni (T-13.1). */
+  hatalar: readonly (
+    | {
+        gorunum: Gorunum;
+        sira: number;
+        alan: string;
+        kod: string;
+      }
+    | OkumaHatasiKaydi
+  )[];
 }
 
 export interface SeviyeSatiri {
   ekip: string;
+  /** E5-T03: katılımcının kimliği; ekip düzeyi satırda null. */
+  katilimciId: string | null;
   /** Ekip düzeyi satırda null. */
   katilimci: string | null;
   yetkinlik: string;
@@ -284,6 +291,8 @@ export interface SeviyeSatiri {
 
 /** Kişinin dönemdeki puanları (indicator = 'score'). */
 export interface KisiPuanSatiri {
+  /** E5-T03: katılımcı detayında süzmek için. */
+  katilimciId: string;
   ekip: string;
   katilimci: string;
   /** 360 vermezse null. */
@@ -329,7 +338,11 @@ export interface IliskiGorunumu {
   donemId: string;
   donem: string;
   degerlendiren: string;
+  /** E5-T03: katılımcı detayında süzmek için (değerlendirilenin kimliği). */
+  degerlendirilenId: string;
   degerlendirilen: string;
+  /** deg360.rater_type; sıralama için. */
+  turKodu: string;
   tur: string;
   /** Değerlendirmenin ortalaması; eşik yok (PO 20:37). */
   ortalama: number | null;
@@ -575,8 +588,13 @@ export async function degerlendirmeyiOku(
   let ham: HamVeri;
   try {
     ham = await girdi.oku();
-  } catch {
-    await logYaz({ sonuc: "failed", islenen: 0, reddedilen: 0, hatalar: [] });
+  } catch (hata) {
+    await logYaz({
+      sonuc: "failed",
+      islenen: 0,
+      reddedilen: 0,
+      hatalar: [okumaHatasiKaydi("okuma", hata)],
+    });
     return { durum: 502 };
   }
   const islenen =
@@ -649,8 +667,13 @@ export async function degerlendirmeyiOku(
   let kisiler: ReadonlyMap<string, Kisi>;
   try {
     kisiler = await girdi.kisiler([...kimlikler]);
-  } catch {
-    await logYaz({ sonuc: "failed", islenen, reddedilen: 0, hatalar: [] });
+  } catch (hata) {
+    await logYaz({
+      sonuc: "failed",
+      islenen,
+      reddedilen: 0,
+      hatalar: [okumaHatasiKaydi("kisiler", hata)],
+    });
     return { durum: 502 };
   }
 
@@ -798,6 +821,7 @@ export async function degerlendirmeyiOku(
         veri.teammate_score ?? null,
       );
       donem.kisiPuanlari.push({
+        katilimciId: veri.participant_id,
         ekip: veri.team_name,
         katilimci: adi(veri.participant_id),
         teknikAlan: veri.technical_area ?? null,
@@ -817,6 +841,7 @@ export async function degerlendirmeyiOku(
       }
       const satir: SeviyeSatiri = {
         ekip: veri.team_name,
+        katilimciId: veri.participant_id ?? null,
         katilimci: veri.participant_id ? adi(veri.participant_id) : null,
         yetkinlik: veri.competency_name ?? "Genel",
         seviye: veri.level_label,
@@ -880,7 +905,9 @@ export async function degerlendirmeyiOku(
           donemId: veri.period_id,
           donem: donemAdi.get(veri.period_id) ?? "Adsız dönem",
           degerlendiren: adi(veri.rater_id),
+          degerlendirilenId: veri.ratee_id,
           degerlendirilen: adi(veri.ratee_id),
+          turKodu: veri.rater_type,
           tur: DEGERLENDIRICI_TURLERI[veri.rater_type] ?? veri.rater_type,
           ortalama: veri.average_score ?? null,
           yetkinlikPuanlari: yetkinlikPuanlari(veri.competency_scores, adlar),
