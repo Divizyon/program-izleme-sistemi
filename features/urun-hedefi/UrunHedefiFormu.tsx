@@ -19,10 +19,11 @@ const BASLANGIC: KaydetSonucu = { durum: "bos" };
  * boşaltıp uyarıyı göstermeden gönderirdi (kritik eşik formuyla aynı).
  */
 export function UrunHedefiFormu({
-  donemId,
+  programAnahtari,
   mevcut,
 }: {
-  donemId: number;
+  /** Program döneminin anahtarı: zincirin ilk iterasyonu. */
+  programAnahtari: number;
   mevcut: UrunHedefi | null;
 }) {
   const [sonuc, eylem, bekliyor] = useActionState(
@@ -39,13 +40,13 @@ export function UrunHedefiFormu({
 
   return (
     <form action={eylem} className="flex flex-col gap-3">
-      <input type="hidden" name="donem" value={donemId} />
+      <input type="hidden" name="program" value={programAnahtari} />
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
           Ürün hedefi (adet)
           <input
             // Kayıttan sonra alan yeni değerle açılsın.
-            key={`${donemId}-${sonuc.durum}-${varsayilanDeger}`}
+            key={`${programAnahtari}-${sonuc.durum}-${varsayilanDeger}`}
             name="hedef"
             type="text"
             inputMode="numeric"

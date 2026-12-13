@@ -9,7 +9,18 @@
 
 ## Tanım
 
-Ürün hedefi, bir program döneminde yayımlanması beklenen ürün adedidir. Hedef **dönem başına** tutulur: dönem `ortak.iterations`'taki bir satırdır (Yurdalan, 12 Aralık).
+Ürün hedefi, bir program döneminde (Showcase'e kadarki dönem) yayımlanması beklenen ürün adedidir. Direktörlük hedefi bir kez girer, gerektiğinde günceller. F6.4, Showcase'e kadar kalan açığı bu hedefe göre gösterir.
+
+Hedef **program dönemi başına** tutulur, iterasyon başına değil. PO (Ayşegül Kocabaş, 13 Aralık) iterasyon başına hedef kararını geri aldı.
+
+### Program dönemi ve anahtarı
+
+- Veritabanında program tablosu yok. Program dönemi bitişik iterasyonların zinciridir; katılım ekranlarıyla aynı kural geçerlidir (`programKapsami`, [`lib/program-secimi.ts`](../../lib/program-secimi.ts) · `programDonemleri`).
+- Hedef, zincirin **ilk iterasyonunun** kimliğiyle saklanır: `product_targets.iteration_id` = `ProgramDonemi.anahtar`. Bu yüzden tabloda değişiklik gerekmedi (Yurdalan, 13 Aralık).
+- Zincire sonradan eklenen iterasyon anahtarı değiştirmez. Ama programın başına iterasyon eklenirse anahtar değişir ve eski hedef görünmez.
+- Seed iterasyonları gerçek takvime bitişik değilse ayrı bir program dönemi olur. Bir seed zinciri gerçek programla aynı ilk iterasyona düşerse yalnız gerçek program listelenir.
+- Kaydederken Server Action gelen anahtarın bir program döneminin ilk iterasyonu olduğunu doğrular. Değilse hiçbir şey yazılmaz.
+- İterasyon başına dönemde girilmiş satırlar (ilk iterasyon dışındaki `iteration_id`'ler) okunmaz.
 
 ## Geçerli değer
 
@@ -24,20 +35,20 @@ Geçersiz değer kaydedilmez; önceki hedef korunur ve uyarı alanın yanında g
 
 ## Hedef girilmemişse
 
-Dönem için hiç satır yoksa ekranda **"Hedef girilmedi"** yazar (`HEDEF_GIRILMEDI`). Varsayılan hedef yoktur. Okuma hatası "Hedef girilmedi" olarak gösterilmez; ekran hata mesajı verir.
+Program dönemi için hiç satır yoksa ekranda **"Hedef girilmedi"** yazar (`HEDEF_GIRILMEDI`). Varsayılan hedef yoktur. Okuma hatası "Hedef girilmedi" olarak gösterilmez; ekran hata mesajı verir.
 
 ## Değişiklik kaydı
 
 Tablo yalnızca **ekleme** kabul eder: hedef girilince ya da güncellenince yeni satır eklenir. Eski satırlar güncellenmez ve silinmez; tetikleyici tablo sahibi dahil herkesi durdurur.
 
-| Bilgi      | Nereden                                                       |
-| ---------- | ------------------------------------------------------------- |
-| Kim        | `set_by` (oturumdaki kullanıcı) → `ortak.users` adı ve soyadı |
-| Ne zaman   | `set_at` (sunucu zamanı; istemci gönderemez), tr-TR, İstanbul |
-| Yeni değer | `value`                                                       |
-| Eski değer | Aynı dönemin bir önceki satırının `value`'su; ilk girişte yok |
+| Bilgi      | Nereden                                                                 |
+| ---------- | ----------------------------------------------------------------------- |
+| Kim        | `set_by` (oturumdaki kullanıcı) → `ortak.users` adı ve soyadı           |
+| Ne zaman   | `set_at` (sunucu zamanı; istemci gönderemez), tr-TR, İstanbul           |
+| Yeni değer | `value`                                                                 |
+| Eski değer | Aynı program döneminin bir önceki satırının `value`'su; ilk girişte yok |
 
-- **Sıra:** `set_at`, eşitse `id` (kritik eşikle aynı kural). Dönemin geçerli hedefi en son satırdır (`gecerliUrunHedefi`).
+- **Sıra:** `set_at`, eşitse `id` (kritik eşikle aynı kural). Program döneminin geçerli hedefi en son satırdır (`gecerliUrunHedefi`).
 - Değeri bozuk satır (kısıt dışı) geçmişte ve hesapta atlanır.
 
 ## Kim görür, kim düzenler
@@ -52,12 +63,12 @@ Tablo yalnızca **ekleme** kabul eder: hedef girilince ya da güncellenince yeni
 
 ## Ekran
 
-- **Adres:** `/program/urun-hedefi` (menüde Program → Ürün hedefi). Dönem `?donem=<iterations.id>` ile seçilir; yoksa bugünkü dönem (`guncelProgram`).
+- **Adres:** `/program/urun-hedefi` (menüde Program → Ürün hedefi). Program dönemi `?program=<ilk iterasyonun id'si>` ile seçilir; yoksa bugünkü program dönemi (`guncelProgramDonemi`). Seçicide program dönemi "İlk iterasyon – Son iterasyon" adıyla ve tarih aralığıyla görünür.
 - Geçerli hedef, giriş / güncelleme formu ve değişiklik geçmişi tablosu (zaman, kim, eski değer, yeni değer; en yeni başta).
 - Form değeri Server Action'da Zod ile doğrulanır. Kayıttan sonra `refresh()` ile ekran yeni hedefle çizilir.
 
 ## Açık sorular
 
-1. **Dönem mi, program mı:** Katılım ekranları programı bitişik dönem zinciri olarak alıyor (`programKapsami`). Hedefin tek dönem yerine bütün program için olması istenirse anahtar değişir.
+1. **Showcase tarihi:** Program döneminin sonu, zincirin son iterasyonunun bitişi kabul edildi. Showcase bu tarihten farklı bir günse kural gözden geçirilmeli.
 2. **Üst sınır:** Direktörlük makul bir üst sınır istiyor mu? Formda şimdilik 6 hane.
 3. **Kişi silinince:** `set_by` → `ortak.users` bağı `on delete restrict`; hedef giren kişinin hesabı silinemez. KVKK gereği silme gerekirse kural değişmeli.

@@ -1,7 +1,8 @@
 // Hedef–gerçekleşen ve ürün dağılımları · E6-T11 (F6.4 AC-02, AC-03, AC-05)
 //
 // Saf hesap katmanı. Girdi:
-// - hedef: dönemin ürün hedefi (E6-T09, lib/urun-hedefi.ts · gecerliUrunHedefi);
+// - hedef: program döneminin (Showcase'e kadar) ürün hedefi (E6-T09,
+//   lib/urun-hedefi.ts · gecerliUrunHedefi);
 //   girilmemişse null.
 // - gerceklesen: dönemde gerçekleşen ürünler (E6-T10). Hangi ürünün
 //   gerçekleşmiş sayılacağı ve ekibin "güncel Ürün Sahibi'nin ekibi" olarak

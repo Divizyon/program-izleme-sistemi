@@ -3,15 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   HEDEF_GIRILMEDI,
   URUN_HEDEFI_UYARISI,
-  donemKimligiSemasi,
-  donemSec,
   gecerliUrunHedefi,
   hedefGecmisi,
   hedefMetni,
+  programAnahtariSemasi,
+  programDonemiAdi,
+  programSec,
   urunHedefiDogrula,
   urunHedefiniDuzenleyebilir,
   type HedefSatiri,
 } from "./urun-hedefi";
+import type { ProgramDonemi } from "./program-secimi";
 
 describe("urunHedefiDogrula", () => {
   it.each([
@@ -37,13 +39,13 @@ describe("urunHedefiDogrula", () => {
   });
 });
 
-describe("donemKimligiSemasi", () => {
+describe("programAnahtariSemasi", () => {
   it("rakamlardan oluşan kimliği kabul eder", () => {
-    expect(donemKimligiSemasi.parse("42")).toBe(42);
+    expect(programAnahtariSemasi.parse("42")).toBe(42);
   });
 
   it.each(["", "0", "-1", "x", "1.5"])("%s reddedilir", (girdi) => {
-    expect(donemKimligiSemasi.safeParse(girdi).success).toBe(false);
+    expect(programAnahtariSemasi.safeParse(girdi).success).toBe(false);
   });
 });
 
@@ -123,23 +125,61 @@ describe("gecerliUrunHedefi ve hedefMetni", () => {
   });
 });
 
-describe("donemSec", () => {
-  const donemler = [
-    { id: 1, ad: "Güz", baslangic: "2026-09-01", bitis: "2026-11-18" },
-    { id: 2, ad: "Kış", baslangic: "2026-11-19", bitis: "2026-12-18" },
-  ];
+describe("programSec", () => {
+  const guz: ProgramDonemi = {
+    anahtar: 1,
+    donemler: [
+      {
+        id: 1,
+        ad: "İterasyon 1",
+        baslangic: "2026-09-01",
+        bitis: "2026-10-18",
+      },
+      {
+        id: 2,
+        ad: "İterasyon 2",
+        baslangic: "2026-10-19",
+        bitis: "2026-11-18",
+      },
+    ],
+    baslangic: "2026-09-01",
+    bitis: "2026-11-18",
+  };
+  const kis: ProgramDonemi = {
+    anahtar: 3,
+    donemler: [
+      {
+        id: 3,
+        ad: "İterasyon 3",
+        baslangic: "2027-01-04",
+        bitis: "2027-02-03",
+      },
+    ],
+    baslangic: "2027-01-04",
+    bitis: "2027-02-03",
+  };
+  const programlar = [kis, guz];
 
-  it("adresteki dönemi seçer", () => {
-    expect(donemSec("1", donemler, "2026-12-12")?.id).toBe(1);
-    expect(donemSec(["1", "2"], donemler, "2026-12-12")?.id).toBe(1);
+  it("adresteki program dönemini anahtarıyla seçer", () => {
+    expect(programSec("1", programlar, kis)?.anahtar).toBe(1);
+    expect(programSec(["1", "3"], programlar, kis)?.anahtar).toBe(1);
   });
 
-  it("dönem yoksa ya da bilinmiyorsa bugünkü dönem", () => {
-    expect(donemSec(undefined, donemler, "2026-12-12")?.id).toBe(2);
-    expect(donemSec("99", donemler, "2026-12-12")?.id).toBe(2);
+  it("anahtar zincirin ilk iterasyonu değilse seçilmez, bugünkü dönem gelir", () => {
+    expect(programSec("2", programlar, kis)?.anahtar).toBe(3);
   });
 
-  it("hiç dönem yoksa null", () => {
-    expect(donemSec(undefined, [], "2026-12-12")).toBeNull();
+  it("adreste yoksa bugünkü program dönemi, o da yoksa en yeni", () => {
+    expect(programSec(undefined, programlar, guz)?.anahtar).toBe(1);
+    expect(programSec("99", programlar, null)?.anahtar).toBe(3);
+  });
+
+  it("hiç program dönemi yoksa null", () => {
+    expect(programSec(undefined, [], null)).toBeNull();
+  });
+
+  it("ad: ilk ve son iterasyon; tek iterasyonsa onun adı", () => {
+    expect(programDonemiAdi(guz)).toBe("İterasyon 1 – İterasyon 2");
+    expect(programDonemiAdi(kis)).toBe("İterasyon 3");
   });
 });
