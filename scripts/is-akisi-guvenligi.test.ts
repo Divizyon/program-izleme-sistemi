@@ -76,3 +76,47 @@ describe("ci.yml", () => {
     expect(yml).not.toContain("pull_request_target");
   });
 });
+
+// Güvenlik 3. adımı (Selçuk, 13 Aralık): Scorecard en az yetkiyle çalışır,
+// secret kullanmaz; CODEOWNERS'ta servis anahtarı kilidi ve dosyanın kendisi
+// yalnızca Tech Lead'e aittir.
+describe("scorecard.yml", () => {
+  it("en az yetkiyle başlar, secret kullanmaz, action'ları SHA'ya sabitler", async () => {
+    const yml = await kod("scorecard.yml");
+    expect(yml).toMatch(/^permissions: \{\}$/m);
+    expect(yml).not.toContain("secrets.");
+    expect(yml).not.toContain("pull_request");
+    expect(yml).toMatch(/publish_results: false/);
+    const uses = yml.split("\n").filter((s) => /^\s*(- )?uses:/.test(s));
+    expect(uses.length).toBeGreaterThan(0);
+    for (const s of uses) expect(s).toMatch(/@[0-9a-f]{40}\b/);
+  });
+});
+
+describe("CODEOWNERS", () => {
+  const yalnizTL = [
+    "/lib/supabase/*-deposu.ts",
+    "/features/**/depo.ts",
+    "/lib/supabase/servis.ts",
+    "/lib/env.ts",
+    "/eslint.config.mjs",
+    "/scripts/servis-anahtari.test.ts",
+    "/.github/CODEOWNERS",
+  ];
+
+  it("servis anahtarı kilidi ve dosyanın kendisi yalnızca Tech Lead'e ait, /.github/ satırının altında", async () => {
+    const satirlar = (
+      await readFile(join(process.cwd(), ".github", "CODEOWNERS"), "utf8")
+    )
+      .split("\n")
+      .map((s) => s.trim())
+      .filter((s) => s && !s.startsWith("#"));
+    const github = satirlar.findIndex((s) => s.startsWith("/.github/ "));
+    expect(github).toBeGreaterThanOrEqual(0);
+    for (const yol of yalnizTL) {
+      const i = satirlar.findIndex((s) => s.split(/\s+/)[0] === yol);
+      expect(i, yol).toBeGreaterThan(github);
+      expect(satirlar[i], yol).toBe(`${yol} @selcukdinc`);
+    }
+  });
+});
