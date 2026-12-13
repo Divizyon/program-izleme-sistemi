@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
 import {
   secilenDonemler,
@@ -12,6 +13,14 @@ import {
   tarihAraligiMetni,
 } from "./donem-secimi";
 import { ProgramEkipSonuclari } from "./ProgramEkipSonuclari";
+import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
+import { KATILIMCI_DETAYI_METINLERI } from "./katilimci-detayi";
+import { KatilimciDetayi } from "./KatilimciDetayi";
+import {
+  ILERLEMEYEN_METINLERI,
+  karsilastirmaDonemleri,
+  type IlerlemeVerisi,
+} from "./ilerlemeyen-yetkinlikler";
 import {
   DONEM_KAYNAKLARI,
   PUAN_ALANLARI,
@@ -58,9 +67,12 @@ const HUCRE = "py-2 pr-4";
 export function Degerlendirme360Paneli({
   ilkVeri,
   ilkHata,
+  ilerleme = null,
 }: {
   ilkVeri: Degerlendirme360Verisi | null;
   ilkHata: string | null;
+  /** E5-T07: "ilerleme yok" işaretleri ve kırılım (E5-T06); gelene kadar null. */
+  ilerleme?: IlerlemeVerisi | null;
 }) {
   const [veri, setVeri] = useState(ilkVeri);
   const [hata, setHata] = useState(ilkHata);
@@ -70,6 +82,17 @@ export function Degerlendirme360Paneli({
   const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
   const secenek = veri
     ? seciliSecenek(veri.donemSecenekleri, seciliAnahtar)
+    : null;
+
+  const seciliVeri: Degerlendirme360Verisi | null = veri
+    ? {
+        ...veri,
+        donemler: secilenDonemler(veri.donemler, secenek),
+        iliskiler:
+          veri.iliskiler === null
+            ? null
+            : secilenDonemler(veri.iliskiler, secenek),
+      }
     : null;
 
   function yenile() {
@@ -145,20 +168,48 @@ export function Degerlendirme360Paneli({
         </p>
       )}
 
-      {veri ? (
-        <Sonuclar
-          veri={{
-            ...veri,
-            donemler: secilenDonemler(veri.donemler, secenek),
-            iliskiler:
-              veri.iliskiler === null
-                ? null
-                : secilenDonemler(veri.iliskiler, secenek),
-          }}
-        />
+      {seciliVeri ? (
+        <>
+          <Sonuclar veri={seciliVeri} />
+          {/* E5-T03: yalnız kişi düzeyi yetkisinde; dönem değişince seçim sıfırlanır. */}
+          {seciliVeri.kisiDuzeyiGosteriliyor && (
+            <KatilimciDetayi
+              key={secenek?.anahtar ?? "tum"}
+              donemler={seciliVeri.donemler}
+              iliskiler={seciliVeri.iliskiler}
+            />
+          )}
+        </>
       ) : (
         // Hiç başarılı okuma yoksa (F4.4) "veri yok".
         <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+      )}
+
+      {/* E5-T07: seçili dönem ve öncesindeki işaretler; dönem değişince görünüm sıfırlanır. */}
+      {veri && secenek && (
+        <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+          {ilerleme === null ? (
+            <>
+              <h2 className="text-heading-md">
+                {ILERLEMEYEN_METINLERI.baslik}
+              </h2>
+              <p className="text-body-md text-muted-foreground">
+                {ILERLEMEYEN_METINLERI.veriYok}
+              </p>
+            </>
+          ) : (
+            <IlerlemeyenYetkinlikler
+              key={secenek.anahtar}
+              girdi={{
+                donemler: karsilastirmaDonemleri(
+                  veri.donemSecenekleri,
+                  secenek.anahtar,
+                ),
+                ...ilerleme,
+              }}
+            />
+          )}
+        </section>
       )}
     </div>
   );
@@ -269,6 +320,17 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
             )}
           </section>
         ))}
+
+      {veri.envanter !== null && (
+        <EnvanterIlerlemesi
+          veri={veri.envanter}
+          // Sonuclar yalnız seçili seçeneğin dönemlerini alır; hepsi aynı
+          // sprintin ekip dönemleri.
+          sprintId={
+            veri.donemler.find((d) => d.sprintId !== null)?.sprintId ?? null
+          }
+        />
+      )}
 
       {veri.iliskiler && (
         <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card">
@@ -421,7 +483,10 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                     <td className={HUCRE}>{s.teknikAlan ?? "—"}</td>
                     {PUAN_ALANLARI.map((alan) => (
                       <td key={alan} className={HUCRE}>
-                        {puanYaz(s.puanlar[alan])}
+                        {s.akranEsigiAltinda &&
+                        (alan === "teammate_score" || alan === "overall_score")
+                          ? KATILIMCI_DETAYI_METINLERI.akranYetersiz
+                          : puanYaz(s.puanlar[alan])}
                       </td>
                     ))}
                     <td className={HUCRE}>{puanYaz(s.envanterFarki)}</td>
@@ -432,9 +497,10 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
           </div>
           <p className="text-body-md text-muted-foreground">
             “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran
-            puanı, genel puan ve envanter farkı verilmez; öz, mentor ve program
-            yürütücüsü puanları görünür. Envanter farkı = genel − başlangıç
-            envanteri (360&apos;ın verdiği gibi).
+            puanı ve genel puan yerine “Akran sayısı yetersiz” yazar, envanter
+            farkı verilmez; öz, mentor ve program yürütücüsü puanları görünür.
+            Envanter farkı = genel − başlangıç envanteri (360&apos;ın verdiği
+            gibi).
           </p>
         </>
       )}

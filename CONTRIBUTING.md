@@ -90,18 +90,37 @@ Hook'u istemiyorsan token dosyasını oluşturma; hook her seferinde kartı elle
 
 **Eski kurulum:** Token'ı daha önce Claude ayarlarındaki `env` bloğuna `CLICKUP_KISISEL_TOKEN` olarak yazdıysan hook onu da okur, ama her kart geçişinde dosyaya taşımanı hatırlatır. Dosyayı oluşturduktan sonra `CLICKUP_KISISEL_TOKEN` satırını `settings.json`'dan sil (`CLAUDE_CONFIG_DIR` kullanıyorsan o klasördeki `settings.json`; boşsa `~/.claude/settings.json`) ve Claude Code'u yeniden başlat.
 
+## Tasarım kuralları denetimi
+
+Ekranlar [DESIGN_RULES.md](DESIGN_RULES.md)'ye uymalı. Kuralların koda dökülebilenleri `scripts/claude/tasarim-kurallari.mts` ile denetlenir:
+
+- **Claude Code ile:** `.claude/settings.json`'daki hook, Claude `app/`, `components/` ya da `features/` altında bir dosyayı yazınca ya da düzenleyince o dosyayı denetler. Hata varsa Claude'a ne bulduğunu ve token karşılığını söyler, Claude düzeltir. Temiz dosyada hiçbir şey göstermez. Ek kurulum gerekmez.
+- **Elle ya da başka bir araçla:** `npm run check:tasarim` bütün ekran kodunu tarar. CI'da da çalışır; hata varsa PR kırmızı olur.
+
+| Hata (düzeltilmeli)                                                              | Uyarı (bakılmalı)                                   |
+| -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Ham renk kodu (`#fab758`, `rgb(…)`)                                              | Durum rengi yazıda (`text-warning`; ikonda serbest) |
+| Köşeli parantezli keyfi değer (`bg-[…]`, `text-[13px]`; `grid-cols-[…]` serbest) | Satır içi stilde görsel değer                       |
+| Tailwind'in hazır paleti (`bg-red-500`, `text-white`)                            | `aria-label`'sız ikon buton (`size-9`)              |
+| Hap köşe (`rounded-full`, `rounded-xl`)                                          | Aynı dosyada birden fazla birincil buton            |
+| Odak halkasını silmek (`outline-none`, `ring-0`)                                 |                                                     |
+| `dark:` varyantı                                                                 |                                                     |
+| Hazır yazı boyutu (`text-sm` vb.; yerine `text-body-sm`, `text-label`…)          |                                                     |
+| Marka, accent ya da grafik serisi rengini yazı rengi yapmak (`text-primary`)     |                                                     |
+
+Bilerek yapılan bir istisnada satırın sonuna ya da bir üst satıra yorum olarak `tasarim-kurallari-yoksay: <neden>` yazılır; PR açıklamasında da belirtilir. Yeni bir renk ya da değer gerekiyorsa önce DESIGN_RULES.md'ye önerilir (Niyazi).
+
 ## CI ve Vercel önizlemesi
 
-Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squad'lar aynı hakkı kullanıyor. Bu yüzden önizleme her push'ta değil, yalnızca gerektiğinde oluşur (T-0.6):
+Takımın Vercel planında günlük deployment hakkı sınırlı ve bütün squad'lar aynı hakkı kullanıyor. Önizleme bu yüzden ve güvenlik için PR'larda kendiliğinden açılmaz; yalnızca elle başlatılan birleşik önizlemeyle açılır (T-0.6; Selçuk, 12 Aralık):
 
-- **CI** (`.github/workflows/ci.yml`) her PR'da (taslak dahil) ve `dev`'e her push'ta lint, format:check, typecheck, test ve build'i çalıştırır. Kırmızı CI'lı PR merge edilmez.
-- **Önizleme** (`.github/workflows/onizleme.yml`) yalnızca CI yeşilse, PR taslak değilse ve şu iki durumdan biri varsa oluşur:
-  - `app/`, `features/`, `components/`, `lib/`, `public/`, CSS, `next.config.*`, `proxy.ts` ya da `package*.json` değişti (test ve md dosyaları sayılmaz);
-  - PR'da `preview` etiketi var.
-- Yalnızca belge, test, betik ya da `.github/` değiştiyse önizleme oluşmaz. Yine de istiyorsan PR'a `preview` etiketini ekle; CI yeniden çalışır ve önizleme açılır.
-- Build GitHub'da alınır ve Vercel'e hazır yüklenir; build kırılırsa Vercel'de deployment açılmaz. Önizleme linki PR'a tek bir yorum olarak yazılır, her yeni push'ta güncellenir.
-- Yüklemeden önce Vercel'e gidecek istemci paketi (`.vercel/output/static`) de gizli anahtar taramasından geçer (`npm run check:gizli`); `SUPABASE_SECRET_KEY`'in adı, onu okuyan kod ya da gerçek değeri bulunursa yükleme yapılmaz. `VERCEL_TOKEN` yalnızca `vercel pull`, `build` ve `deploy` adımlarına verilir.
-- Dependabot PR'larında önizleme yoktur. Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.
+- **CI** (`.github/workflows/ci.yml`) her PR'da (taslak dahil) ve `dev`'e her push'ta lint, format:check, typecheck, test ve build'i çalıştırır. Kırmızı CI'lı PR merge edilmez. CI hiçbir secret kullanmaz.
+- **Önizleme = birleşik önizleme** (`.github/workflows/birlesik-onizleme.yml`): Actions → **Birleşik önizleme** → **Run workflow** (dal: `dev`), PR numaralarını `179,180,181` biçiminde gir; tek PR da olur. PR'lar dev'in üstünde verilen sırayla birleştirilir (hiçbir dala push edilmez), birleşik kodda tip ve test koşar, adres her PR'a ayrı bir yorum olarak yazılır. Çakışma varsa iş durur ve hangi PR'ın hangi dosyada çakıştığını yazar. Bir çalıştırma bir deployment hakkı harcar.
+- **Yalnızca teknik incelemeden geçen PR'lar alınır:** her PR'ın son commit'inde repoda yazma yetkisi olan birinin onaylı review'u olmalı ve bekleyen "değişiklik istendi" olmamalı. Onaydan sonra push geldiyse yeniden onay gerekir.
+- **Güvenlik:** Vercel secret'ları `onizleme` ortamındadır; ortam yalnızca `dev` dalından çalışan işlere açılır. `VERCEL_TOKEN` yalnızca `vercel pull` ve `vercel deploy` adımlarına verilir; PR'ların kodunun çalıştığı adımlarda (npm ci, typecheck, test, build) token yoktur. Preview ortamında önizlemeye özel ayrı bir Supabase anahtarı durur; Production ve `main` anahtarı Preview'a verilmez.
+- Build (`npm run build`) istemci paketini gizli anahtar taramasından da geçirir (`check:gizli`); bu hem CI'da hem Vercel'deki her build'de çalışır. Birleşik önizleme Vercel'e yüklenecek paketi (`.vercel/output/static`) bir kez daha tarar. `SUPABASE_SECRET_KEY`'in adı, onu okuyan kod ya da (ortamda tanımlıysa) gerçek değeri bulunursa build kırılır, yükleme yapılmaz.
+- Yapay zekâ araçları (Claude Code, Cursor vb.) birleşik önizlemeyi başlatmaz ve Vercel'e yükleme yapmaz; gerekiyorsa komutu yazar, insan çalıştırır.
+- Vercel'in kendi Git entegrasyonu (`vercel.json`) yalnızca `dev` ve `main` için açıktır; `feature/…` dalları Vercel'de kendiliğinden deployment açmaz.
 
 ## Uçtan uca testler (e2e)
 
