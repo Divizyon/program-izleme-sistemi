@@ -71,7 +71,7 @@ function Sayac({
   return (
     <li
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="one-cikan-kart flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none"
+      className="one-cikan-kart bento-kart relative flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none"
     >
       {children}
       {/* Başlık öne çıkar, sayı onun altında ikincil (deneme/ui-ux). */}

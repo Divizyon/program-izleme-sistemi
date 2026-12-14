@@ -482,39 +482,26 @@
   );
 }
 
-/* Kartlarda fareyi izleyen ışık (deneme/ui-ux; React Bits "MagicBento",
- * bağımlılıksız). Değişkenleri components/IsikIzleyici.tsx yazar:
- * --isik-x/--isik-y fare konumu (kartın sol üstünden), --isik-guc 0–1 yakınlık.
- * ::after kenar parlaması (yalnız 1.5px'lik kenar görünür); kartın içi
- * boyanmaz. */
-@media (hover: hover) and (pointer: fine) {
-  .bento-kart {
-    --isik-x: 50%;
-    --isik-y: 50%;
-    --isik-guc: 0;
-    position: relative;
-  }
+/* Kart kenarı parlaması (deneme/ui-ux; React Bits "MagicBento" uyarlaması).
+ * .bento-kart'ın üzerine gelince kartın bütün kenar çizgisi marka
+ * turuncusuyla parlar; kartın içi boyanmaz. Sözde öğe yerine kartın kendi
+ * kenarı ve gölgesi kullanılır (kenarı olmayan turuncu kartlarda da görünür).
+ * Katmansız: Tailwind'in shadow-* / border-* yardımcılarını ezer. */
+.bento-kart {
+  transition-property: border-color, box-shadow, translate, scale;
+  transition-duration: 220ms;
+  transition-timing-function: ease-out;
+}
 
-  .bento-kart::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    padding: 1.5px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      300px circle at var(--isik-x) var(--isik-y),
-      color-mix(
-        in oklab,
-        var(--color-brand) calc(var(--isik-guc) * 100%),
-        transparent
-      ),
-      transparent 70%
-    );
-    mask:
-      linear-gradient(black, black) content-box,
-      linear-gradient(black, black);
-    mask-composite: exclude;
+.bento-kart:hover {
+  border-color: var(--color-brand);
+  box-shadow:
+    0 0 0 1px var(--color-brand),
+    0 0 16px color-mix(in oklab, var(--color-brand) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-kart {
+    transition: none;
   }
 }

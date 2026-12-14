@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { KayanSecim } from "@/components/KayanSecim";
 import { Ikon } from "@/components/Ikon";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
@@ -211,7 +212,7 @@ function OzetKarti({
       type="button"
       onClick={ac}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="relative isolate flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
+      className="bento-kart relative isolate flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
     >
       <span className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
         {etiket}
@@ -311,7 +312,8 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
+        <KayanSecim
+          as="div"
           role="group"
           aria-label="Düzey"
           className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full bg-muted p-1"
@@ -324,8 +326,9 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
               </span>
             </Dugme>
           ))}
-        </div>
-        <div
+        </KayanSecim>
+        <KayanSecim
+          as="div"
           role="group"
           aria-label="Durum"
           className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full bg-muted p-1"
@@ -335,7 +338,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
               {ad}
             </Dugme>
           ))}
-        </div>
+        </KayanSecim>
       </div>
       <p className="text-body-sm text-muted-foreground">
         Düzey düğmelerindeki sayılar: ilerleme yok / geriledi.
@@ -451,7 +454,8 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                 />
               ) : (
                 <>
-                  <div
+                  <KayanSecim
+                    as="div"
                     role="group"
                     aria-label="Sıralama"
                     className="inline-flex w-fit gap-1 rounded-full bg-muted p-1"
@@ -468,7 +472,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                     >
                       Yetkinlik sayısına göre
                     </Dugme>
-                  </div>
+                  </KayanSecim>
                   <ul className="flex flex-col divide-y divide-border">
                     {katilimcilar.map((k) => (
                       <li key={k.katilimciId} className="py-2.5">

@@ -35,7 +35,8 @@ export function PanoKarti({
     <section
       aria-label={baslik}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className={`flex min-w-0 flex-col gap-4 rounded-3xl p-5 shadow-card motion-safe:animate-belir ${
+      data-vurgulu={vurgulu || undefined}
+      className={`bento-kart relative flex min-w-0 flex-col gap-4 rounded-3xl p-5 shadow-card motion-safe:animate-belir ${
         vurgulu
           ? "bg-linear-to-br from-brand via-brand to-primary-hover text-primary-foreground"
           : "border border-border bg-card text-foreground"
