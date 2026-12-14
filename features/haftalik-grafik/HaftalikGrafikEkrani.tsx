@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { haftalikDevam } from "@/lib/haftalik-devam";
@@ -27,7 +28,7 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
   return (
     <nav
       aria-label="Devam görünümü"
-      className="inline-flex w-fit items-center gap-1 rounded-md border border-border bg-card p-1"
+      className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
     >
       {GORUNUMLER.map(({ anahtar, ad, adres }) => {
         const secili = anahtar === aktif;
@@ -35,12 +36,13 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
           <Link
             key={anahtar}
             href={adres}
+            prefetch={false}
             aria-current={secili ? "page" : undefined}
-            className={
+            className={`inline-flex h-8 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
               secili
-                ? "rounded-sm bg-nav-active px-3 py-1.5 text-body-md font-semibold text-foreground"
-                : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground"
-            }
+                ? "bg-card font-semibold text-foreground shadow-card"
+                : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+            }`}
           >
             {ad}
           </Link>
@@ -88,23 +90,22 @@ export async function HaftalikGrafikEkrani({
       : sprintler.some((n) => n.oran !== null);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">
-          {gorunum === "hafta" ? "Haftalık devam" : "Sprint bazlı devam"}
-        </h1>
-        <p className="text-body-md text-muted-foreground">
-          {gorunum === "hafta"
-            ? "Program başından bugüne her hafta için ortalama devam oranı (Pazartesi–Pazar, Türkiye saati)."
-            : "Programın her sprinti için ortalama devam oranı ve önceki sprinte göre değişim; sprint tarihleri Ortak Veri'den."}{" "}
-          Oranlar etkinlik bazında ortak devam kuralıyla hesaplanır; kişi bazlı
-          veri gösterilmez.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik={gorunum === "hafta" ? "Haftalık devam" : "Sprint bazlı devam"}
+          aciklama={[
+            gorunum === "hafta"
+              ? "Program başından bugüne her hafta için ortalama devam oranı (Pazartesi–Pazar, Türkiye saati)."
+              : "Programın her sprinti için ortalama devam oranı ve önceki sprinte göre değişim; sprint tarihleri Ortak Veri'den.",
+            "Oranlar etkinlik bazında ortak devam kuralıyla hesaplanır; kişi bazlı veri gösterilmez.",
+          ]}
+        />
       </header>
 
       <GorunumSecici aktif={gorunum} />
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
