@@ -1,14 +1,16 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Ikon } from "./Ikon";
 
 /**
- * Filtre kartı: üst satır her zaman görünür (ör. dönem kısayolları ve kritik
- * filtresi); ayrıntılı filtreler (ekip, tarih) "Filtrele" düğmesiyle açılan
- * bir kutudadır. Kutu kapalıyken içindeki alanlar `inert` olur, form yine
- * sayfada kalır. Kutu her zaman kapalı başlar; etkin ayrıntılı filtre varsa
+ * Filtre çubuğu: üst satır her zaman görünür (ör. dönem kısayolları ve kritik
+ * filtresi); ayrıntılı filtreler "Filtrele" düğmesinin altında açılan küçük
+ * bir listede (açılır menü) durur (deneme/ui-ux; React Bits "GlideSelect"
+ * görünümü). Liste düğmenin köşesinden büyüyerek açılır; dışarı tıklayınca ya
+ * da Esc ile kapanır. Kapalıyken içindeki alanlar `inert` olur, form yine
+ * sayfada kalır. Her zaman kapalı başlar; etkin ayrıntılı filtre varsa
  * düğmede sayısı görünür.
  */
 export function AcilirFiltre({
@@ -28,21 +30,55 @@ export function AcilirFiltre({
 }) {
   const kimlik = useId();
   const [acik, setAcik] = useState(false);
+  const kokRef = useRef<HTMLDivElement | null>(null);
+  const dugmeRef = useRef<HTMLButtonElement | null>(null);
+
+  // Dışarı tıklayınca ya da Esc'e basınca kapanır.
+  useEffect(() => {
+    if (!acik) return;
+    const disari = (e: PointerEvent) => {
+      if (kokRef.current && !kokRef.current.contains(e.target as Node)) {
+        setAcik(false);
+      }
+    };
+    const tus = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAcik(false);
+        dugmeRef.current?.focus();
+      }
+    };
+    // Filtre gönderilince (Göster) kapanır: form listenin içinde de olabilir,
+    // listeyi sarıyor da olabilir.
+    const gonderim = (e: SubmitEvent) => {
+      const form = e.target as Node;
+      const kok = kokRef.current;
+      if (kok && (kok.contains(form) || form.contains(kok))) setAcik(false);
+    };
+    document.addEventListener("pointerdown", disari, true);
+    document.addEventListener("keydown", tus);
+    document.addEventListener("submit", gonderim, true);
+    return () => {
+      document.removeEventListener("pointerdown", disari, true);
+      document.removeEventListener("keydown", tus);
+      document.removeEventListener("submit", gonderim, true);
+    };
+  }, [acik]);
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {sol}
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      {sol}
+      <div className="flex flex-wrap items-center gap-2">
+        <div ref={kokRef} className="relative">
           <button
+            ref={dugmeRef}
             type="button"
             aria-expanded={acik}
             aria-controls={kimlik}
             onClick={() => setAcik((a) => !a)}
-            className={`group/ac inline-flex h-9 items-center gap-2 rounded-full ps-3 pe-4 text-body-md font-medium transition-[background-color,color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none ${
+            className={`inline-flex h-9 items-center gap-2 rounded-full ps-3 pe-4 text-body-md font-medium transition-colors duration-200 ease-out motion-reduce:transition-none ${
               acik
                 ? "bg-foreground text-background"
-                : "border border-border bg-card text-foreground hover:bg-muted hover:shadow-card"
+                : "border border-border bg-card text-foreground hover:bg-muted"
             }`}
           >
             <Ikon ad="ayar" />
@@ -61,21 +97,21 @@ export function AcilirFiltre({
               <Ikon ad="asagi" className="size-3.5" />
             </span>
           </button>
-          {sag}
-        </div>
-      </div>
 
-      {/* grid-rows 0fr → 1fr: yüksekliği ölçmeden yumuşak açılır/kapanır. */}
-      <div
-        id={kimlik}
-        inert={!acik}
-        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-          acik ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        }`}
-      >
-        <div className="overflow-hidden">
-          <div className="mt-5 border-t border-border pt-5">{children}</div>
+          {/* Açılır liste: düğmenin sağ alt köşesinden büyüyerek açılır. */}
+          <div
+            id={kimlik}
+            inert={!acik}
+            className={`absolute end-0 top-full z-30 mt-2 flex max-h-128 w-80 max-w-dvw origin-top-right flex-col overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-lg transition-[opacity,scale,visibility] ease-out motion-reduce:transition-none ${
+              acik
+                ? "visible scale-100 opacity-100 duration-200"
+                : "invisible scale-95 opacity-0 duration-150"
+            }`}
+          >
+            {children}
+          </div>
         </div>
+        {sag}
       </div>
     </div>
   );
