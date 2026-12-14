@@ -29,6 +29,14 @@
      yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
   --color-riviera: #183451;
   --color-riviera-metin: #fffcf8;
+  /* deneme/ui-ux: turuncunun sıcaklığına uyan metal tonlar (ana sayfa).
+     espresso: en koyu kahve; bronz: grafik çubuğu ve kart ışığı; şampanya:
+     ince çerçeve ve açık metal yüzey. İki modda aynı. */
+  --color-espresso: #15100c; /* neredeyse siyah */
+  --color-tutun: #5e4330; /* tütün kahvesi: Sprint kartının ortası */
+  --color-krem-kahve: #d8c3a2; /* Sprint kartının sağ alt köşesi */
+  --color-bronz: #a8743f;
+  --color-sampanya: #e6d5b5;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -467,8 +475,9 @@
   padding: 1px;
   background: radial-gradient(
     18rem circle at var(--mx, 50%) var(--my, 0%),
-    var(--color-brand) 0%,
-    color-mix(in srgb, var(--color-riviera) 55%, transparent) 38%,
+    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 75%, transparent) 0%,
+    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 25%, transparent)
+      40%,
     transparent 72%
   );
   mask:
@@ -533,68 +542,18 @@
   }
 }
 
-/* ---- Metalik lacivert yüzey (ana sayfa: Sprint özeti, Uyarılar) ----
- * Riviera Blue zemin: sol üstten vuran ışık, alta doğru koyulaşan derinlik,
- * üstte ince ışık çizgisi. Arada bir yüzeyden çapraz bir parıltı geçer
- * (::before). İçindeki token'lar koyu zemine göre yeniden tanımlanır; bu
- * yüzden içerideki text-foreground, bg-muted, border-border … kendiliğinden
- * açık tonlara döner. */
-.metalik-lacivert {
-  --color-foreground: var(--color-riviera-metin);
-  --color-baslik: var(--color-riviera-metin);
-  --color-muted-foreground: color-mix(
-    in srgb,
-    var(--color-riviera-metin) 72%,
-    transparent
-  );
-  --color-muted: color-mix(
-    in srgb,
-    var(--color-riviera-metin) 11%,
-    transparent
-  );
-  --color-muted-hover: color-mix(
-    in srgb,
-    var(--color-riviera-metin) 19%,
-    transparent
-  );
-  --color-card: color-mix(in srgb, var(--color-riviera-metin) 6%, transparent);
-  --color-border: color-mix(
-    in srgb,
-    var(--color-riviera-metin) 16%,
-    transparent
-  );
-
+/* ---- Metal yüzeyler (ana sayfa; bronz ve şampanya) ----
+ * İçindeki token'lar yüzeye göre yeniden tanımlanır; içerideki
+ * text-foreground, bg-muted, bg-card, border-border … kendiliğinden uyar.
+ * --kart-isik: imleci izleyen çerçeve ışığının rengi (.kart::after).
+ * Arada bir yüzeyden yumuşak, çapraz bir parıltı geçer (::before). */
+.metal-yuzey {
   position: relative;
   isolation: isolate;
   overflow: clip;
   overflow-clip-margin: 2px;
-  color: var(--color-riviera-metin);
-  background-color: var(--color-riviera);
-  background-image:
-    radial-gradient(
-      120% 90% at 0% 0%,
-      color-mix(in srgb, var(--color-riviera) 62%, white) 0%,
-      transparent 58%
-    ),
-    radial-gradient(
-      80% 60% at 100% 100%,
-      color-mix(in srgb, var(--color-brand) 14%, transparent) 0%,
-      transparent 70%
-    ),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--color-riviera) 82%, white) 0%,
-      var(--color-riviera) 45%,
-      color-mix(in srgb, var(--color-riviera) 72%, black) 100%
-    );
-  box-shadow:
-    inset 0 1px 0
-      color-mix(in srgb, var(--color-riviera-metin) 35%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, black 35%, transparent),
-    0 14px 32px -18px color-mix(in srgb, var(--color-riviera) 80%, transparent);
 }
-
-.metalik-lacivert::before {
+.metal-yuzey::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -602,32 +561,117 @@
   pointer-events: none;
   background: linear-gradient(
     105deg,
-    transparent 38%,
-    color-mix(in srgb, var(--color-riviera-metin) 16%, transparent) 50%,
-    transparent 62%
+    transparent 40%,
+    color-mix(in srgb, var(--parilti-rengi, white) 14%, transparent) 50%,
+    transparent 60%
   );
   translate: -100% 0;
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  .metalik-lacivert::before {
-    animation: metal-parilti 7s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-  }
-  .metalik-lacivert:nth-of-type(odd)::before {
-    animation-delay: 1.8s;
+  .metal-yuzey::before {
+    animation: metal-parilti 10s cubic-bezier(0.45, 0, 0.2, 1) infinite;
   }
 }
 
-/* Üzerine gelince kart gölgesi değişir; metalin iç ışık çizgileri kalır. */
+/* Sprint kartı: sol üstte neredeyse siyah espresso, ortada tütün kahvesi,
+ * sağ alt köşede krem. Köşedeki ışık turuncu değil, çok yumuşak krem. Yazı açık
+ * krem; düğme koyu espresso zeminli (şampanya köşede de okunur). */
+.yuzey-espresso {
+  --color-foreground: var(--color-riviera-metin);
+  --color-baslik: var(--color-sampanya);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-sampanya) 80%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, var(--color-espresso) 72%, transparent);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-espresso) 90%,
+    transparent
+  );
+  --color-card: color-mix(in srgb, var(--color-sampanya) 8%, transparent);
+  --color-border: color-mix(in srgb, var(--color-sampanya) 22%, transparent);
+  --kart-isik: var(--color-sampanya);
+  --parilti-rengi: var(--color-sampanya);
+
+  color: var(--color-riviera-metin);
+  background-color: var(--color-espresso);
+  background-image:
+    radial-gradient(
+      70% 60% at 100% 100%,
+      color-mix(in srgb, var(--color-krem-kahve) 18%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      140deg,
+      var(--color-espresso) 0%,
+      var(--color-tutun) 52%,
+      var(--color-krem-kahve) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-sampanya) 30%, transparent),
+    0 14px 30px -20px color-mix(in srgb, var(--color-espresso) 70%, transparent);
+}
+
+/* Dikkat gerektirenler: açık şampanya metal, ince bronz çerçeve, bronz ışık. */
+.yuzey-sampanya {
+  --color-foreground: var(--color-espresso);
+  --color-baslik: var(--color-espresso);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-espresso) 72%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 45%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 70%, transparent);
+  --color-card: color-mix(in srgb, white 40%, transparent);
+  --color-border: color-mix(in srgb, var(--color-bronz) 28%, transparent);
+  --kart-isik: var(--color-bronz);
+
+  color: var(--color-espresso);
+  border: 1px solid color-mix(in srgb, var(--color-bronz) 35%, transparent);
+  background-color: var(--color-sampanya);
+  background-image: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--color-sampanya) 35%, white) 0%,
+    color-mix(in srgb, var(--color-sampanya) 70%, white) 55%,
+    var(--color-sampanya) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+    0 14px 30px -22px color-mix(in srgb, var(--color-bronz) 70%, transparent);
+}
+
+/* Ana sayfa kartlarının ince şampanya çerçevesi ve gölgesi. */
+.cerceve-sampanya {
+  border: 1px solid var(--color-sampanya);
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, var(--color-espresso) 8%, transparent);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .metalik-lacivert.kart:hover {
-    box-shadow:
-      inset 0 1px 0
-        color-mix(in srgb, var(--color-riviera-metin) 35%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, black 35%, transparent),
-      0 22px 44px -20px
-        color-mix(in srgb, var(--color-riviera) 90%, transparent);
+  :is(.yuzey-espresso, .yuzey-sampanya, .cerceve-sampanya).kart:hover {
+    box-shadow: 0 20px 40px -24px
+      color-mix(in srgb, var(--color-espresso) 55%, transparent);
   }
+}
+
+/* Grafik çubukları: bronzdan koyu espressoya geçer. Yatay çubukta soldan
+ * sağa, dikey çubukta alttan üste. */
+@utility cubuk-bronz {
+  background-image: linear-gradient(
+    to right,
+    var(--color-bronz),
+    var(--color-espresso)
+  );
+}
+@utility cubuk-bronz-dikey {
+  background-image: linear-gradient(
+    to top,
+    var(--color-bronz),
+    var(--color-espresso)
+  );
 }
 
 @keyframes metal-parilti {

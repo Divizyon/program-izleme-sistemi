@@ -89,7 +89,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
                       className="h-2 overflow-hidden bg-muted"
                     >
                       <span
-                        className="block h-full origin-left bg-brand motion-safe:animate-dolum"
+                        className="block h-full origin-left cubuk-bronz motion-safe:animate-dolum"
                         style={{
                           width: `${Math.min(100, veri.katilim.genelOran)}%`,
                         }}

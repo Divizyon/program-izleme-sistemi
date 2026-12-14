@@ -91,7 +91,7 @@ export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
                       }}
                       className={`block w-full origin-bottom motion-safe:animate-belir ${
                         (e.ekipDurumu && SUTUN_RENGI[e.ekipDurumu.durum]) ??
-                        "bg-brand"
+                        "cubuk-bronz-dikey"
                       }`}
                     />
                   </span>

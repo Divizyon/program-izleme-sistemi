@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   createContext,
@@ -110,9 +111,17 @@ export function KenarMenuKabugu({
               etkinDar ? "hidden" : ""
             }`}
           >
-            <span className="font-heading text-heading-md text-foreground">
-              Divizyon
-            </span>
+            {/* Logo zemini açık krem; gündüz "multiply" ile menü zeminine
+                karışır. Gecede renkler ters çevrilip tonu döndürülür (turuncu
+                kalır) ve "screen" ile koyu zemine karışır. */}
+            <Image
+              src="/divizyon-logo.png"
+              alt="Divizyon"
+              width={136}
+              height={39}
+              priority
+              className="h-7 w-auto mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180"
+            />
             <span className="text-label text-muted-foreground">
               Program İzleme
             </span>

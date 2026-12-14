@@ -26,7 +26,7 @@ export async function SprintOzetiKarti({ sira = 0 }: { sira?: number }) {
   if (ilerleme.durum === "yetkisiz") return null;
 
   return (
-    <PanoKarti baslik="Sprint özeti" sira={sira} vurgulu>
+    <PanoKarti baslik="Sprint özeti" sira={sira} yuzey="espresso">
       {ilerleme.durum === "hata" ? (
         <PanoMesaji hata>Sprint verisi alınamadı.</PanoMesaji>
       ) : ilerleme.sprint === null ? (
@@ -130,7 +130,7 @@ function Ozet({
             <li
               key={e.id}
               title={e.ad}
-              className="flex size-9 items-center justify-center border-2 border-riviera bg-brand font-heading text-label text-primary-foreground"
+              className="flex size-9 items-center justify-center border-2 border-espresso bg-sampanya font-heading text-label text-espresso"
             >
               <span aria-hidden="true">{ekipKisaltmasi(e.ad)}</span>
               <span className="sr-only">{e.ad}</span>

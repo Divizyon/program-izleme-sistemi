@@ -173,7 +173,7 @@ function UretimHucresiGorunumu({ uretim }: { uretim: UretimHucresi | null }) {
       </span>
       <span aria-hidden="true" className="h-1.5 overflow-hidden bg-muted">
         <span
-          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : "bg-brand"}`}
+          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : "cubuk-bronz"}`}
           style={{
             width: `${toplam === 0 ? 0 : (tamamlanan / toplam) * 100}%`,
           }}

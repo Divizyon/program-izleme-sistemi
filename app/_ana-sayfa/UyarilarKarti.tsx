@@ -27,7 +27,7 @@ const TON: Record<Uyari["ton"], string> = {
 };
 
 /**
- * Ana sayfadaki "Uyarılar" kartı (deneme/ui-ux). Yeni kural yok; var olan
+ * Ana sayfadaki "Dikkat gerektirenler" (eski adıyla Uyarılar) kartı (deneme/ui-ux). Yeni kural yok; var olan
  * işaretler tek listede:
  * - Program İlerlemesi'nin dikkat nedenleri (E6-T05): Katılım: Kritik,
  *   Üretim: Geride, Gelişim; seçili (aktif) sprint için.
@@ -119,11 +119,11 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
 
   return (
     <PanoKarti
-      baslik="Uyarılar"
+      baslik="Dikkat gerektirenler"
       adres={EKRANLAR.program_ilerlemesi.adres}
       adresAdi="Program İlerlemesi"
       sira={sira}
-      vurgulu
+      yuzey="sampanya"
       sag={
         <span className="bg-muted px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">
           {uyarilar.length} uyarı
@@ -146,7 +146,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
             >
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center bg-brand font-heading text-label text-primary-foreground"
+                className="flex size-10 shrink-0 items-center justify-center bg-espresso font-heading text-label text-sampanya"
               >
                 {u.kisaltma}
               </span>

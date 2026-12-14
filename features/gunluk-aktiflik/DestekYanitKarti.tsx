@@ -79,7 +79,9 @@ export async function DestekYanitKarti({ sira = 0 }: { sira?: number }) {
                         animationDelay: `${i * 40}ms`,
                       }}
                       className={`block w-full motion-safe:animate-belir ${
-                        i === haftalar.length - 1 ? "bg-brand" : "bg-brand/40"
+                        i === haftalar.length - 1
+                          ? "cubuk-bronz-dikey"
+                          : "cubuk-bronz-dikey opacity-40"
                       }`}
                     />
                   </li>
