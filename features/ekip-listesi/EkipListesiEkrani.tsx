@@ -1,8 +1,12 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { Ikon } from "@/components/Ikon";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
@@ -45,6 +49,22 @@ import {
   sprintSecimiOku,
 } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
+
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+
+// Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak (Ekip özeti
+// tablosuyla aynı). globals.css'teki thead taban stilinin yerine geçer.
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+
+// Filtre alanı etiketi ve hap biçimli girdi.
+const ETIKET = "flex flex-col gap-1.5 text-label text-muted-foreground";
+const ALAN =
+  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
+
+// Tablodaki iş sayısı bağlantısı: tonlu zeminde küçük hap.
+const SAYI_BAGLANTISI =
+  "inline-flex min-w-9 items-center justify-center rounded-full px-2.5 py-0.5 font-medium text-foreground underline decoration-primary underline-offset-4 transition-transform duration-200 ease-out hover:-translate-y-px hover:decoration-2 motion-reduce:transition-none";
 
 /**
  * Ekip listesi ve aktif sprintleri ekranı (T-46.1, US-46). Rol sunucuda kontrol
@@ -119,96 +139,146 @@ export async function EkipListesiEkrani({
     sirala !== "ad";
   const temizleAdresi = secili ? `/program?program=${secili.id}` : "/program";
 
+  // "Filtrele" kutusundaki etkin filtreler (program seçimi sayılmaz).
+  const etkinFiltre =
+    (tekSprint ? 1 : 0) +
+    (filtre.ekipler.length > 0 ? 1 : 0) +
+    (ekipAramasi !== "" ? 1 : 0) +
+    (sirala !== "ad" ? 1 : 0) +
+    (yalnizcaGeride ? 1 : 0);
+  const kapsamVar =
+    veri !== null && secili !== null && programSatirlari.length > 0;
+
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Ekipler</h1>
-        <p className="text-body-md text-muted-foreground">
-          Seçilen programdaki ekipler, programın aktif sprinti, ekiplerin durumu
-          ve aktif sprintteki iş sayıları.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Ekipler"
+          aciklama={[
+            "Seçilen programdaki ekipler, programın aktif sprinti, ekiplerin durumu ve aktif sprintteki iş sayıları.",
+          ]}
+        />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        {secenekler.length > 0 && (
-          <FiltreFormu className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Program
-              <select
-                name="program"
-                defaultValue={secili ? String(secili.id) : ""}
-                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
-              >
-                {secenekler.map((p) => (
-                  <option key={p.id} value={String(p.id)}>
-                    {p.ad}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Sprint
-              <select
-                name={SPRINT_PARAMETRESI}
-                defaultValue={tekSprint ? String(sprintSecimi.sprint.id) : ""}
-                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
-              >
-                <option value="">{AKTIF_SPRINTLER}</option>
-                {sprintler.map((s) => (
-                  <option key={s.id} value={String(s.id)}>
-                    {s.ad}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <EkipCokluSecim
-              key={`${secili?.id ?? ""}|${filtre.ekipler.join("|")}`}
-              secenekler={ekipAdlari}
-              secili={filtre.ekipler}
-            />
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Ekip ara
-              <input
-                type="search"
-                name={ARA_PARAMETRESI}
-                defaultValue={ekipAramasi}
-                placeholder="Ekip adı…"
-                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground placeholder:text-muted-foreground focus-visible:border-ring"
+      {secenekler.length > 0 && (
+        <section
+          aria-label="Filtreler"
+          className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+        >
+          <AcilirFiltre
+            sol={
+              kapsamVar ? (
+                <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                  Gösterilen:{" "}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                    <Ikon
+                      ad="takvim"
+                      className="size-3.5 text-muted-foreground"
+                    />
+                    {kapsamMetni(sprintSecimi, filtre.ekipler)}
+                  </span>
+                </p>
+              ) : (
+                <span />
+              )
+            }
+            etkinSayisi={etkinFiltre}
+          >
+            <FiltreFormu className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
+                <label className={ETIKET}>
+                  Program
+                  <select
+                    name="program"
+                    defaultValue={secili ? String(secili.id) : ""}
+                    className={ALAN}
+                  >
+                    {secenekler.map((p) => (
+                      <option key={p.id} value={String(p.id)}>
+                        {p.ad}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={ETIKET}>
+                  Sprint
+                  <select
+                    name={SPRINT_PARAMETRESI}
+                    defaultValue={
+                      tekSprint ? String(sprintSecimi.sprint.id) : ""
+                    }
+                    className={ALAN}
+                  >
+                    <option value="">{AKTIF_SPRINTLER}</option>
+                    {sprintler.map((s) => (
+                      <option key={s.id} value={String(s.id)}>
+                        {s.ad}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={ETIKET}>
+                  Ekip ara
+                  <span className="relative block">
+                    <span className="pointer-events-none absolute inset-y-0 start-3.5 flex items-center text-muted-foreground">
+                      <Ikon ad="arama" className="size-4" />
+                    </span>
+                    <input
+                      type="search"
+                      name={ARA_PARAMETRESI}
+                      defaultValue={ekipAramasi}
+                      placeholder="Ekip adı…"
+                      className={`${ALAN} w-full ps-10 placeholder:text-muted-foreground`}
+                    />
+                  </span>
+                </label>
+                <label className={ETIKET}>
+                  Sırala
+                  <select
+                    name={SIRALA_PARAMETRESI}
+                    defaultValue={sirala}
+                    className={ALAN}
+                  >
+                    {SIRALAMA_SECENEKLERI.map((secenek) => (
+                      <option key={secenek} value={secenek}>
+                        {SIRALAMA_ADLARI[secenek]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <EkipCokluSecim
+                key={`${secili?.id ?? ""}|${filtre.ekipler.join("|")}`}
+                secenekler={ekipAdlari}
+                secili={filtre.ekipler}
               />
-            </label>
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Sırala
-              <select
-                name={SIRALA_PARAMETRESI}
-                defaultValue={sirala}
-                className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
-              >
-                {SIRALAMA_SECENEKLERI.map((secenek) => (
-                  <option key={secenek} value={secenek}>
-                    {SIRALAMA_ADLARI[secenek]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-body-md text-foreground">
-              <input
-                type="checkbox"
-                name={DURUM_PARAMETRESI}
-                value={GERIDE_FILTRE_DEGERI}
-                defaultChecked={yalnizcaGeride}
-                className="accent-primary"
-              />
-              <span>Yalnızca geride ekipleri göster</span>
-            </label>
-            <button
-              type="submit"
-              className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
-            >
-              Göster
-            </button>
-          </FiltreFormu>
-        )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted has-checked:border-primary has-checked:bg-nav-active motion-reduce:transition-none">
+                  <input
+                    type="checkbox"
+                    name={DURUM_PARAMETRESI}
+                    value={GERIDE_FILTRE_DEGERI}
+                    defaultChecked={yalnizcaGeride}
+                    className="accent-primary"
+                  />
+                  <span>Yalnızca geride ekipleri göster</span>
+                </label>
+                <button
+                  type="submit"
+                  className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+                >
+                  Göster
+                  <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
+                    <Ikon ad="ok" />
+                  </span>
+                </button>
+              </div>
+            </FiltreFormu>
+          </AcilirFiltre>
+        </section>
+      )}
 
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
@@ -225,14 +295,16 @@ export async function EkipListesiEkrani({
             </p>
           ) : (
             <>
-              <p className="text-body-md text-muted-foreground">
-                Gösterilen:{" "}
-                <span className="text-foreground">
-                  {kapsamMetni(sprintSecimi, filtre.ekipler)}
-                </span>
-              </p>
+              {secenekler.length === 0 && (
+                <p className="text-body-md text-muted-foreground">
+                  Gösterilen:{" "}
+                  <span className="text-foreground">
+                    {kapsamMetni(sprintSecimi, filtre.ekipler)}
+                  </span>
+                </p>
+              )}
               {!tekSprint && (
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3">
                   <GerideGostergesi
                     durumlar={satirlar.flatMap((s) =>
                       s.durum ? [s.durum] : [],
@@ -245,135 +317,153 @@ export async function EkipListesiEkrani({
                   />
                 </div>
               )}
-              <table className="w-full text-left text-body-md">
-                <thead className="text-label text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th scope="col" className="px-3 py-2">
-                      Ekip
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      {tekSprint ? "Sprint" : "Aktif Sprint"}
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Durum
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right">
-                      Tamamlanan
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right">
-                      Bekleyen
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right">
-                      Toplam
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {gorunenSatirlar.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-3 py-4 text-muted-foreground"
+              <div className="-mx-1 overflow-x-auto px-1">
+                <table className={TABLO}>
+                  <thead>
+                    <tr className="bg-krem">
+                      <th scope="col" className={BASLIK}>
+                        Ekip
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        {tekSprint ? "Sprint" : "Aktif Sprint"}
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Durum
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Tamamlanan
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Bekleyen
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Toplam
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gorunenSatirlar.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="border-b border-border px-3 py-4 text-muted-foreground"
+                        >
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span>
+                              {ekipAramasi !== "" || filtre.ekipler.length > 0
+                                ? FILTRE_ESLESME_YOK_METNI
+                                : yalnizcaGeride
+                                  ? GERIDE_EKIP_YOK_METNI
+                                  : "Bu sprintte işi olan ekip yok."}
+                            </span>
+                            {filtreAktif && (
+                              <Link
+                                href={temizleAdresi}
+                                className="group/sifirla inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+                              >
+                                <Ikon ad="kapat" className="size-3.5" />
+                                Filtreleri temizle
+                              </Link>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    {gorunenSatirlar.map((s, i) => (
+                      <tr
+                        key={s.anahtar}
+                        style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
+                        className={`${SATIR} align-top motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
                       >
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span>
-                            {ekipAramasi !== "" || filtre.ekipler.length > 0
-                              ? FILTRE_ESLESME_YOK_METNI
-                              : yalnizcaGeride
-                                ? GERIDE_EKIP_YOK_METNI
-                                : "Bu sprintte işi olan ekip yok."}
-                          </span>
-                          {filtreAktif && (
-                            <Link
-                              href={temizleAdresi}
-                              className="h-8 items-center justify-center inline-flex rounded-sm bg-muted px-3 text-body-sm text-foreground hover:bg-muted-hover font-medium"
+                        <td className={ILK_HUCRE}>
+                          <span
+                            className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                             >
-                              Filtreleri temizle
-                            </Link>
+                              {s.ad.charAt(0).toLocaleUpperCase("tr")}
+                            </span>
+                            <span className="font-medium whitespace-nowrap text-foreground">
+                              {s.ad}
+                            </span>
+                          </span>
+                        </td>
+                        <td
+                          className={
+                            s.aktifSprint
+                              ? "whitespace-nowrap text-foreground"
+                              : "whitespace-nowrap text-muted-foreground"
+                          }
+                        >
+                          {s.sprintMetni}
+                          {s.aktifSprint && (
+                            <span className="block text-body-sm text-muted-foreground tabular-nums">
+                              {s.sprintAraligiMetni}
+                            </span>
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                  {gorunenSatirlar.map((s) => (
-                    <tr
-                      key={s.anahtar}
-                      className="border-b border-border hover:bg-muted"
-                    >
-                      <td className="px-3 py-2">{s.ad}</td>
-                      <td
-                        className={
-                          s.aktifSprint
-                            ? "px-3 py-2"
-                            : "px-3 py-2 text-muted-foreground"
-                        }
-                      >
-                        {s.sprintMetni}
-                        {s.aktifSprint && (
-                          <span className="block text-body-sm text-muted-foreground tabular-nums">
-                            {s.sprintAraligiMetni}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2">
-                        {s.durum ? (
-                          <EkipDurumuHucresi
-                            durum={s.durum}
-                            metin={s.durumMetni}
-                            enUzunGecikmeGunu={s.enUzunGecikmeGunu}
-                            gecikmisAdresi={
-                              secili
-                                ? gecikmisKartlarAdresi(
-                                    secili.id,
-                                    s.anahtar,
-                                    listeSorgusu(parametreler),
-                                  )
-                                : undefined
-                            }
-                          />
-                        ) : (
-                          <span className="text-muted-foreground">
-                            {s.durumMetni}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {s.isSayisi ? (
-                          <Link
-                            prefetch={false}
-                            href={`/program/tamamlanan?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
-                            aria-label={`${s.ad} ekibinin tamamlanan işleri: ${s.isSayisi.tamamlanan}`}
-                            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                          >
-                            {s.isSayisi.tamamlanan}
-                          </Link>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {/* Bağlantı seçili sprinti de taşır; liste, sayıyla aynı
+                        </td>
+                        <td>
+                          {s.durum ? (
+                            <EkipDurumuHucresi
+                              durum={s.durum}
+                              metin={s.durumMetni}
+                              enUzunGecikmeGunu={s.enUzunGecikmeGunu}
+                              gecikmisAdresi={
+                                secili
+                                  ? gecikmisKartlarAdresi(
+                                      secili.id,
+                                      s.anahtar,
+                                      listeSorgusu(parametreler),
+                                    )
+                                  : undefined
+                              }
+                            />
+                          ) : (
+                            <span className="text-muted-foreground">
+                              {s.durumMetni}
+                            </span>
+                          )}
+                        </td>
+                        <td className="text-right tabular-nums">
+                          {s.isSayisi ? (
+                            <Link
+                              prefetch={false}
+                              href={`/program/tamamlanan?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
+                              aria-label={`${s.ad} ekibinin tamamlanan işleri: ${s.isSayisi.tamamlanan}`}
+                              className={`${SAYI_BAGLANTISI} bg-success-subtle`}
+                            >
+                              {s.isSayisi.tamamlanan}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="text-right tabular-nums">
+                          {/* Bağlantı seçili sprinti de taşır; liste, sayıyla aynı
                           sprinti gösterir (T-60.1). */}
-                        {s.isSayisi ? (
-                          <Link
-                            prefetch={false}
-                            href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
-                            aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
-                            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                          >
-                            {s.isSayisi.bekleyen}
-                          </Link>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {s.isSayisi?.toplam ?? "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          {s.isSayisi ? (
+                            <Link
+                              prefetch={false}
+                              href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
+                              aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
+                              className={`${SAYI_BAGLANTISI} bg-muted`}
+                            >
+                              {s.isSayisi.bekleyen}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="text-right font-heading text-heading-sm text-foreground tabular-nums">
+                          {s.isSayisi?.toplam ?? "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </OrtakYenileme>
@@ -390,35 +480,35 @@ function IlkYuklemeHatasi() {
   const basliklar = ["Ekip", "Aktif Sprint", "Durum"];
   const sayilar = ["Tamamlanan", "Bekleyen", "Toplam"];
   return (
-    <table className="w-full text-left text-body-md">
-      <thead className="text-label text-muted-foreground">
-        <tr className="border-b border-border">
-          {basliklar.map((b) => (
-            <th key={b} scope="col" className="px-3 py-2">
-              {b}
-            </th>
-          ))}
-          {sayilar.map((b) => (
-            <th key={b} scope="col" className="px-3 py-2 text-right">
-              {b}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        <tr className="border-b border-border text-muted-foreground">
-          {basliklar.map((b) => (
-            <td key={b} className="px-3 py-2">
-              {SAYI_YOK}
-            </td>
-          ))}
-          {sayilar.map((b) => (
-            <td key={b} className="px-3 py-2 text-right tabular-nums">
-              {SAYI_YOK}
-            </td>
-          ))}
-        </tr>
-      </tbody>
-    </table>
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className={TABLO}>
+        <thead>
+          <tr className="bg-krem">
+            {basliklar.map((b) => (
+              <th key={b} scope="col" className={BASLIK}>
+                {b}
+              </th>
+            ))}
+            {sayilar.map((b) => (
+              <th key={b} scope="col" className={`${BASLIK} text-right`}>
+                {b}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="text-muted-foreground [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3">
+            {basliklar.map((b) => (
+              <td key={b}>{SAYI_YOK}</td>
+            ))}
+            {sayilar.map((b) => (
+              <td key={b} className="text-right tabular-nums">
+                {SAYI_YOK}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
   );
 }

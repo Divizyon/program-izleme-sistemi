@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Ikon } from "@/components/Ikon";
 import {
   kartAciklamasiniAyristir,
   type KartAciklamasi,
@@ -21,6 +22,10 @@ import { seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku, kartAciklamasiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
+
+// Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
+const KART =
+  "flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 /**
  * Kart detayı (T-54.2, US-54, AC-54.3). Tamamlanan ve bekleyen işler
@@ -77,62 +82,93 @@ export async function KartDetayiEkrani({
     hamAciklama === "hata" ? "hata" : kartAciklamasiniAyristir(hamAciklama);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <Link
-          href={donusAdresi}
-          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-        >
-          ← {donus.liste === "bekleyen" ? "Bekleyen" : "Tamamlanan"} işlere dön
-        </Link>
-        <h1 className="font-heading text-heading-lg">
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <Link
+        href={donusAdresi}
+        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+      >
+        <Ikon
+          ad="ok"
+          className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
+        />
+        {donus.liste === "bekleyen" ? "Bekleyen" : "Tamamlanan"} işlere dön
+      </Link>
+
+      <header className="flex flex-col gap-2 motion-safe:animate-belir">
+        <h1 className="font-heading text-heading-lg text-foreground">
           {detay ? detay.baslik : "Kart detayı"}
         </h1>
         {detay && (
-          <p className="text-body-md text-muted-foreground">
-            <span className="font-mono text-body-sm">{detay.id}</span> ·{" "}
-            {detay.ekipAdi}
-            {detay.sprintAdi ? ` · ${detay.sprintAdi}` : ""}
+          <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
+            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 font-mono">
+              {detay.id}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+              <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
+              {detay.ekipAdi}
+            </span>
+            {detay.sprintAdi && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+                <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
+                {detay.sprintAdi}
+              </span>
+            )}
           </p>
         )}
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        {veri === null ? (
+      {veri === null ? (
+        <section className={KART}>
           <p className="text-body-md text-muted-foreground">
             Kart verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
           </p>
-        ) : detay === null ? (
+        </section>
+      ) : detay === null ? (
+        <section className={KART}>
           <p className="text-body-md text-muted-foreground">
             {KART_BULUNAMADI}
           </p>
-        ) : (
-          <>
-            <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-body-md">
-              <dt className="text-label text-muted-foreground">Durum</dt>
-              <dd>{detay.durumMetni}</dd>
-              <dt className="text-label text-muted-foreground">
+        </section>
+      ) : (
+        <>
+          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:max-w-2xl">
+            <div
+              style={{ animationDelay: "0ms" }}
+              className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
+            >
+              <dt className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+                Durum
+              </dt>
+              <dd className="font-heading text-heading-md text-foreground">
+                {detay.durumMetni}
+              </dd>
+            </div>
+            <div
+              style={{ animationDelay: "60ms" }}
+              className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
+            >
+              <dt className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
                 {detay.tarihEtiketi}
               </dt>
-              <dd className="tabular-nums">
+              <dd className="flex flex-wrap items-center gap-2 font-heading text-heading-md text-foreground tabular-nums">
                 {detay.tarihMetni}
                 {detay.gecikmis && (
-                  <span className="inline-flex items-center ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-foreground nokta-destructive">
+                  <span className="inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 font-sans text-body-sm font-medium text-foreground nokta-destructive">
                     {GECIKMIS}
                   </span>
                 )}
               </dd>
-            </dl>
-
-            <div className="flex flex-col gap-2 border-t border-border pt-4">
-              <h2 className="font-heading text-heading-md">
-                Hikâye ve kabul kriterleri
-              </h2>
-              <AciklamaBolumu aciklama={aciklama} />
             </div>
-          </>
-        )}
-      </section>
+          </dl>
+
+          <section style={{ animationDelay: "120ms" }} className={KART}>
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+              Hikâye ve kabul kriterleri
+            </h2>
+            <AciklamaBolumu aciklama={aciklama} />
+          </section>
+        </>
+      )}
     </main>
   );
 }
@@ -159,25 +195,29 @@ function AciklamaBolumu({
   return (
     <>
       {(aciklama.hikaye || aciklama.acler) && (
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-body-md">
+        <dl className="grid gap-x-6 gap-y-3 text-body-md sm:grid-cols-[max-content_1fr]">
           {aciklama.hikaye && (
             <>
-              <dt className="text-label text-muted-foreground">Hikâye</dt>
-              <dd>{aciklama.hikaye}</dd>
+              <dt className="font-heading text-heading-sm text-foreground">
+                Hikâye
+              </dt>
+              <dd className="rounded-xl bg-krem px-3.5 py-2.5 text-foreground">
+                {aciklama.hikaye}
+              </dd>
             </>
           )}
           {aciklama.acler && (
             <>
-              <dt className="text-label text-muted-foreground">
+              <dt className="font-heading text-heading-sm text-foreground">
                 Karşıladığı AC&apos;ler
               </dt>
-              <dd>{aciklama.acler}</dd>
+              <dd className="text-foreground">{aciklama.acler}</dd>
             </>
           )}
         </dl>
       )}
 
-      <h3 className="text-label text-muted-foreground">
+      <h3 className="border-t border-border pt-4 font-heading text-heading-sm text-foreground">
         Tamamlanma koşulları
         {aciklama.ozet &&
           ` · ${aciklama.ozet.karsilanan}/${aciklama.ozet.toplam} karşılandı`}
@@ -185,29 +225,35 @@ function AciklamaBolumu({
       {aciklama.kosullar.length === 0 ? (
         <p className="text-body-md text-muted-foreground">{KOSUL_YOK}</p>
       ) : (
-        <ul className="flex flex-col gap-1 text-body-md">
+        <ul className="flex flex-col gap-2 text-body-md">
           {aciklama.kosullar.map((k, i) => (
-            <li key={i} className="flex items-start gap-2">
+            <li
+              key={i}
+              className="flex items-start gap-3 rounded-xl border border-border px-3.5 py-2.5"
+            >
               <span
                 className={
                   k.karsilandi
-                    ? "inline-flex shrink-0 items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-foreground nokta-success"
-                    : "inline-flex shrink-0 items-center rounded-sm bg-muted px-2 py-0.5 text-label text-foreground"
+                    ? "inline-flex shrink-0 items-center rounded-full bg-success-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground nokta-success"
+                    : "inline-flex shrink-0 items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium text-foreground"
                 }
               >
                 {k.karsilandi ? "Karşılandı" : "Bekliyor"}
               </span>
-              <span>{k.metin}</span>
+              <span className="text-foreground">{k.metin}</span>
             </li>
           ))}
         </ul>
       )}
 
-      <details className="text-body-md">
-        <summary className="cursor-pointer text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
+      <details className="group/detay text-body-md">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
           Açıklamanın tamamı
+          <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
+            <Ikon ad="asagi" className="size-3.5" />
+          </span>
         </summary>
-        <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
+        <p className="mt-3 rounded-xl bg-muted p-4 whitespace-pre-wrap text-muted-foreground">
           {aciklama.metin}
         </p>
       </details>

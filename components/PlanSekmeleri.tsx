@@ -20,7 +20,7 @@ export function PlanSekmeleri({ aktif }: { aktif: PlanSekmesi }) {
   return (
     <nav
       aria-label="Plan ve gerçekleşme sekmeleri"
-      className="inline-flex w-fit items-center gap-1 rounded-md border border-border bg-card p-1"
+      className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
     >
       {SEKMELER.map(({ anahtar, ad, adres }) => {
         const secili = anahtar === aktif;
@@ -29,11 +29,11 @@ export function PlanSekmeleri({ aktif }: { aktif: PlanSekmesi }) {
             key={anahtar}
             href={adres}
             aria-current={secili ? "page" : undefined}
-            className={
+            className={`inline-flex h-8 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
               secili
-                ? "rounded-sm bg-nav-active px-3 py-1.5 text-body-md font-semibold text-foreground"
-                : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground"
-            }
+                ? "bg-card font-semibold text-foreground shadow-card"
+                : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+            }`}
           >
             {ad}
           </Link>

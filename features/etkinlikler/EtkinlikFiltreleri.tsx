@@ -1,5 +1,7 @@
 "use client";
 
+import { Ikon } from "@/components/Ikon";
+
 import {
   ETKINLIK_DURUMLARI,
   ETKINLIK_EKRANI_METINLERI as M,
@@ -14,7 +16,13 @@ import {
 } from "./etkinlikler";
 
 const ALAN =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground tabular-nums focus-visible:border-ring";
+  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
+
+const BASLIK = "font-heading text-heading-sm text-foreground";
+
+// Onay kutusu bir hap içinde; seçiliyken hap tonlanır.
+const SECENEK =
+  "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted has-checked:border-primary has-checked:bg-nav-active motion-reduce:transition-none";
 
 function degistir<T>(liste: readonly T[], deger: T): T[] {
   return liste.includes(deger)
@@ -39,9 +47,9 @@ export function EtkinlikFiltreleri({
   degisti: (f: EtkinlikFiltresi) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-start gap-6">
+    <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-label text-muted-foreground">Tarih</legend>
+        <legend className={`mb-2 ${BASLIK}`}>Tarih</legend>
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
             Başlangıç
@@ -76,7 +84,7 @@ export function EtkinlikFiltreleri({
         </div>
       </fieldset>
 
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label className={`flex flex-col gap-2 ${BASLIK}`}>
         Sprint
         <select
           value={filtre.sprintId ?? ""}
@@ -89,7 +97,7 @@ export function EtkinlikFiltreleri({
               ),
             )
           }
-          className={`${ALAN} min-w-64`}
+          className={`${ALAN} min-w-64 font-sans`}
         >
           <option value="">Sprint seçilmedi</option>
           {sprintler.map((s) => (
@@ -100,10 +108,10 @@ export function EtkinlikFiltreleri({
         </select>
       </label>
 
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-label text-muted-foreground">Tür</legend>
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className={`mb-2 ${BASLIK}`}>Tür</legend>
         {ETKINLIK_TURLERI.map((t) => (
-          <label key={t.kod} className="flex items-center gap-2 text-body-md">
+          <label key={t.kod} className={SECENEK}>
             <input
               type="checkbox"
               checked={filtre.turler.includes(t.kod)}
@@ -117,10 +125,10 @@ export function EtkinlikFiltreleri({
         ))}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-label text-muted-foreground">Durum</legend>
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className={`mb-2 ${BASLIK}`}>Durum</legend>
         {ETKINLIK_DURUMLARI.map((d) => (
-          <label key={d.kod} className="flex items-center gap-2 text-body-md">
+          <label key={d.kod} className={SECENEK}>
             <input
               type="checkbox"
               checked={filtre.durumlar.includes(d.kod)}
@@ -169,16 +177,16 @@ export function SeciliFiltreler({
           type="button"
           onClick={() => degisti(c.kaldir)}
           aria-label={`${c.metin} filtresini kaldır`}
-          className="inline-flex items-center gap-2 rounded-sm bg-nav-active px-2 py-1 text-body-sm text-foreground hover:bg-muted-hover"
+          className="inline-flex items-center gap-1.5 rounded-full bg-nav-active px-2.5 py-0.5 text-body-sm text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none"
         >
           {c.metin}
-          <span aria-hidden="true">✕</span>
+          <Ikon ad="kapat" className="size-3.5" />
         </button>
       ))}
       <button
         type="button"
         onClick={() => degisti(varsayilanFiltre(bugun))}
-        className="inline-flex h-8 items-center justify-center rounded-sm bg-muted px-3 text-body-sm font-medium text-foreground hover:bg-muted-hover"
+        className="inline-flex h-8 items-center justify-center rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
       >
         {M.filtreleriTemizle}
       </button>

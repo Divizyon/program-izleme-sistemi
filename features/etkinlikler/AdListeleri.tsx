@@ -9,7 +9,7 @@ import {
 // veri ve erişim kaydı ad-listeleri-veri.ts ve ad-listeleri-erisim.ts'te.
 
 const bolumSinifi =
-  "flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card";
+  "flex flex-col gap-3 rounded-xl border border-border bg-card p-4";
 
 function KayitOlanlar({ liste }: { liste: KayitOlanlarListesi }) {
   if (liste.durum !== "adlar") {
@@ -23,9 +23,11 @@ function KayitOlanlar({ liste }: { liste: KayitOlanlarListesi }) {
     );
   }
   return (
-    <ul className="flex flex-col gap-1 text-body-md text-foreground">
+    <ul className="flex flex-col divide-y divide-border text-body-md text-foreground">
       {liste.adlar.map((ad, i) => (
-        <li key={`${i}-${ad}`}>{ad}</li>
+        <li key={`${i}-${ad}`} className="py-1.5">
+          {ad}
+        </li>
       ))}
     </ul>
   );
@@ -43,12 +45,12 @@ function Katilanlar({ liste }: { liste: KatilanlarListesi }) {
     );
   }
   return (
-    <ul className="flex flex-col gap-1 text-body-md text-foreground">
+    <ul className="flex flex-col divide-y divide-border text-body-md text-foreground">
       {liste.satirlar.map((s) => (
-        <li key={s.kullaniciId} className="flex items-baseline gap-2">
+        <li key={s.kullaniciId} className="flex items-center gap-2 py-1.5">
           <span>{s.ad}</span>
           {s.online ? (
-            <span className="text-label text-muted-foreground">
+            <span className="rounded-full bg-success-subtle px-2.5 py-0.5 text-label text-foreground">
               {AD_LISTESI_METINLERI.online}
             </span>
           ) : null}
@@ -64,14 +66,20 @@ export function AdListeleriBolumu({ listeler }: { listeler: AdListeleri }) {
     <div className="flex flex-col gap-3">
       {listeler.kayitOlanlar ? (
         <section aria-labelledby="kayit-olanlar" className={bolumSinifi}>
-          <h4 id="kayit-olanlar" className="font-heading text-heading-md">
+          <h4
+            id="kayit-olanlar"
+            className="font-heading text-heading-sm text-foreground"
+          >
             {AD_LISTESI_METINLERI.kayitOlanlarBasligi}
           </h4>
           <KayitOlanlar liste={listeler.kayitOlanlar} />
         </section>
       ) : null}
       <section aria-labelledby="katilanlar" className={bolumSinifi}>
-        <h4 id="katilanlar" className="font-heading text-heading-md">
+        <h4
+          id="katilanlar"
+          className="font-heading text-heading-sm text-foreground"
+        >
           {AD_LISTESI_METINLERI.katilanlarBasligi}
         </h4>
         <Katilanlar liste={listeler.katilanlar} />

@@ -1,3 +1,4 @@
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { kaynakDurumlariniOku } from "@/lib/kaynak-durumu-oku";
 import { oturumuOku } from "@/lib/oturum";
 
@@ -29,17 +30,18 @@ export async function KaynakDurumuEkrani() {
   const durumlar = await kaynakDurumlariniOku();
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Kaynak durumu</h1>
-        <p className="text-body-md text-muted-foreground">
-          Her veri kaynağının aktarım log&apos;undaki son güncellemesi (Türkiye
-          saati) ve sonucu. Dijital Günlük ve Marketplace için son güncelleme,
-          verinin en son okunduğu andır.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Kaynak durumu"
+          aciklama={[
+            "Her veri kaynağının aktarım log'undaki son güncellemesi (Türkiye saati) ve sonucu.",
+            "Dijital Günlük ve Marketplace için son güncelleme, verinin en son okunduğu andır.",
+          ]}
+        />
       </header>
 
-      <section className="overflow-x-auto rounded-md border border-border bg-card p-4 shadow-card">
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <KaynakDurumuTablosu durumlar={durumlar} />
       </section>
     </main>

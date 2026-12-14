@@ -1,6 +1,7 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { Ikon } from "@/components/Ikon";
 import { KartArama } from "@/components/KartArama";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import {
@@ -101,20 +102,34 @@ export async function TamamlananIslerEkrani({
   const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <Link
-          href={geriAdres}
-          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-        >
-          ← Ekip listesine dön
-        </Link>
-        <h1 className="font-heading text-heading-lg">
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <Link
+        href={geriAdres}
+        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+      >
+        <Ikon
+          ad="ok"
+          className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
+        />
+        Ekip listesine dön
+      </Link>
+
+      <header className="flex flex-col gap-2 motion-safe:animate-belir">
+        <h1 className="font-heading text-heading-lg text-foreground">
           {liste ? `${liste.ekipAdi} · Tamamlanan işler` : "Tamamlanan işler"}
         </h1>
         {liste?.sprintAdi && (
-          <p className="text-body-md text-muted-foreground">
-            {liste.sprintAdi} · {liste.isler.length} tamamlanan iş
+          <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+              <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
+              {liste.sprintAdi}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-krem px-2.5 py-0.5">
+              <span className="font-heading text-heading-sm tabular-nums">
+                {liste.isler.length}
+              </span>
+              tamamlanan iş
+            </span>
           </p>
         )}
       </header>
@@ -134,30 +149,32 @@ export async function TamamlananIslerEkrani({
       >
         {veri === null ? null : (
           <>
-            <ListeGecisi
-              aktif="tamamlanan"
-              programId={secili?.id ?? null}
-              ekip={ekipDegeri}
-              sprintId={
-                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
-              }
-              sayilar={sayilar}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ListeGecisi
+                aktif="tamamlanan"
+                programId={secili?.id ?? null}
+                ekip={ekipDegeri}
+                sprintId={
+                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+                }
+                sayilar={sayilar}
+              />
 
-            <FiltreKaldir
-              sekme="tamamlanan"
-              programId={secili?.id ?? null}
-              ekip={ekipDegeri}
-              ekipAdi={liste?.ekipAdi}
-              sprintId={
-                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
-              }
-              sprintAdi={
-                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
-              }
-            />
+              <FiltreKaldir
+                sekme="tamamlanan"
+                programId={secili?.id ?? null}
+                ekip={ekipDegeri}
+                ekipAdi={liste?.ekipAdi}
+                sprintId={
+                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+                }
+                sprintAdi={
+                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
+                }
+              />
+            </div>
 
-            <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+            <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
               {liste === null ? (
                 ekipler.length > 0 && secili && !ekipDegeri ? (
                   <FiltreFormu className="flex flex-wrap items-end gap-3">
@@ -173,13 +190,13 @@ export async function TamamlananIslerEkrani({
                         value={String(sprintSecimi.sprint.id)}
                       />
                     )}
-                    <label className="flex flex-col gap-1 text-label text-muted-foreground">
+                    <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
                       Ekip
                       <select
                         name="ekip"
                         defaultValue=""
                         required
-                        className="rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+                        className="h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none"
                       >
                         <option value="" disabled>
                           Ekip seçin
@@ -193,9 +210,12 @@ export async function TamamlananIslerEkrani({
                     </label>
                     <button
                       type="submit"
-                      className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
+                      className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
                     >
                       Göster
+                      <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
+                        <Ikon ad="ok" />
+                      </span>
                     </button>
                   </FiltreFormu>
                 ) : (
