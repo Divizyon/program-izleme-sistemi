@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ekipTalepOzeti,
-  ilkYanitSuresi,
-  sureMetni,
-  type Talep,
-} from "./talep-ozeti";
+import { ekipTalepOzeti, type Talep } from "./talep-ozeti";
 
 // Test verisi: Türkiye saati (UTC+3). Sprint 1–14 Aralık 2026.
 const SPRINT = { baslangic: "2026-12-01", bitis: "2026-12-14" };
@@ -111,29 +106,5 @@ describe("ekipTalepOzeti", () => {
       SPRINT,
     );
     expect(ozet[0].toplam).toBe(1);
-  });
-});
-
-describe("ilkYanitSuresi", () => {
-  it("açılış → ilk yanıt; yanıt yoksa null", () => {
-    expect(
-      ilkYanitSuresi({
-        acilma: an("2026-12-03T10:00:00"),
-        ilkYanit: an("2026-12-03T10:45:00"),
-      }),
-    ).toBe(45 * 60_000);
-    expect(
-      ilkYanitSuresi({ acilma: an("2026-12-03T10:00:00"), ilkYanit: null }),
-    ).toBeNull();
-  });
-});
-
-describe("sureMetni", () => {
-  it("dakika, saat ve gün olarak yazar", () => {
-    expect(sureMetni(30_000)).toBe("1 dk'dan az");
-    expect(sureMetni(45 * 60_000)).toBe("45 dk");
-    expect(sureMetni(2 * 3_600_000)).toBe("2 sa");
-    expect(sureMetni(3 * 3_600_000 + 20 * 60_000)).toBe("3 sa 20 dk");
-    expect(sureMetni(2 * 86_400_000 + 3 * 3_600_000)).toBe("2 g 3 sa");
   });
 });

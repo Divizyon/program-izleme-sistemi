@@ -11,7 +11,7 @@
 //   Kural 6 (Direktörlük yalnızca toplu sonucu görür) kaldırıldı.
 //   Yetkisiz erişim 403 döner.
 //
-// Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getUser() ile
+// Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getClaims() ile
 // bulunan kullanıcı için ortak.user_roles'tan (izleme uygulaması) okunur ve
 // buraya verilir: lib/oturum.ts. Rol anahtarı divizyon-veri'deki izleme rol
 // kataloğuyla aynıdır (`direktor`, T-21.2).
@@ -23,7 +23,7 @@ export const ROLLER = ["direktor"] as const;
 export type Rol = (typeof ROLLER)[number];
 
 /**
- * Oturumdaki kullanıcı: getUser() ile bulunan kimlik ve izleme rolü.
+ * Oturumdaki kullanıcı: getClaims() ile bulunan kimlik ve izleme rolü.
  * Oturum yoksa null. Rolü olmayan kullanıcıda rol null'dır.
  */
 export type Oturum = { kullaniciId: string; rol: Rol | null } | null;
@@ -189,6 +189,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/kapanis",
   },
+  // Ürün hedefi (E6-T09): dönemin hedef ürün adedi ve değişiklik geçmişi
+  // (değiştiren Direktörlük üyesinin adı); katılımcı verisi yok.
+  urun_hedefi: {
+    story: "F6.4",
+    ad: "Ürün hedefi",
+    veri: "toplu",
+    adres: "/program/urun-hedefi",
+  },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
@@ -214,6 +222,13 @@ export const EKRANLAR = {
     ad: "360° değerlendirme sonuçları",
     veri: "bireysel",
     adres: "/degerlendirme",
+  },
+  // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
+  ilerleme_esikleri: {
+    story: "US-5.4.8",
+    ad: "İlerleme yok eşikleri",
+    veri: "toplu",
+    adres: "/degerlendirme/esikler",
   },
 } as const satisfies Record<string, EkranTanimi>;
 

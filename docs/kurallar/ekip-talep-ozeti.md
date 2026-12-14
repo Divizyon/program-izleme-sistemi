@@ -7,16 +7,16 @@
 
 ## Kurallar (Sıla Ergezen, 12 Aralık 2026 · T-18.7)
 
-| Konu           | Kural                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| Talep          | Öneri ve Destek'teki her kayıt; türler tek toplamda.                                                         |
-| Sayılmayan     | Geri alınan / silinen talep (`cancelled`); ekibi boş (mentorun açtığı) talep.                                |
-| Yanıtlandı     | İlk yanıt zamanı dolu. Boşsa yanıt bekliyor. Durum bu ayrımda kullanılmaz (Üstlendi ama yanıtsız: bekliyor). |
-| Süre           | Ortalama ilk yanıt süresi: açılış → ilk yanıt. Bekleyen girmez. Medyan kaldırıldı, 127 ile aynı yöntem.      |
-| Yeniden açılan | İlk yanıt esas alınır; süre değişmez.                                                                        |
-| Sprint         | Açılma gününün (Türkiye saati) düştüğü sprint; seçili sprint ekip tablosuyla aynı (`?sprint=`).              |
-| Sıra           | Ekip tablosuyla aynı; talebi olmayan aktif ekip 0 ile görünür.                                               |
-| Gösterilmez    | Talep içeriği, mesajlar, talep sahibi, kapanış süresi.                                                       |
+| Konu           | Kural                                                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Talep          | Öneri ve Destek'teki her kayıt; türler tek toplamda.                                                                                                                                   |
+| Sayılmayan     | Geri alınan / silinen talep (`cancelled`); ekibi boş (mentorun açtığı) talep.                                                                                                          |
+| Yanıtlandı     | İlk yanıt zamanı dolu. Boşsa yanıt bekliyor. Durum bu ayrımda kullanılmaz (Üstlendi ama yanıtsız: bekliyor).                                                                           |
+| Süre           | Ortalama ilk yanıt süresi: açılış → ilk yanıt. Bekleyen girmez. Medyan kaldırıldı. Süre, yanıt durumu ve süre metni T-18.7'nin ortak hesabından (`lib/yanit-suresi.ts`), 127 ile aynı. |
+| Yeniden açılan | İlk yanıt esas alınır; süre değişmez.                                                                                                                                                  |
+| Sprint         | Açılma gününün (Türkiye saati) düştüğü sprint; seçili sprint ekip tablosuyla aynı (`?sprint=`).                                                                                        |
+| Sıra           | Ekip tablosuyla aynı; talebi olmayan aktif ekip 0 ile görünür.                                                                                                                         |
+| Gösterilmez    | Talep içeriği, mesajlar, talep sahibi, kapanış süresi.                                                                                                                                 |
 
 ## Durumlar
 
@@ -30,5 +30,6 @@ Son güncelleme bölümün sağ üstünde (`import_log`, kaynak `gunluk`); yaln�
 
 ## Açık
 
+- **Bağlantı:** E6-T07 (#203) ile `talepleriOku()` gerçek veri döndürüyor; yanıt süresi #203 sonrası ortak hesaba (`lib/yanit-suresi.ts`) geçti.
 - **Okuma (PO ve TL kararı, 12 Aralık):** Bu task yalnızca gösterir, görünüm okumaz. Talep listesi, ilk yanıt ve durum T-18.6 (pi#175) ve T-18.7'den, ekip ve sprint eşlemesi E6-T07'den gelir. O zamana kadar `talepleriOku()` "veri_yok" döner; bağlantı gelince yalnızca bu fonksiyon değişir.
 - Kartta beş durum adı (Açık, Üstlenildi, Yanıtlandı, Kapandı, İptal edildi) geçiyor; T-18.7'deki kodlar `open`, `claimed`, `answered`, `closed`, `cancelled`. Sayım duruma değil ilk yanıt zamanına baktığı için sonuç aynı; kart metni güncellenmeli.

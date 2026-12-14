@@ -4,6 +4,7 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { DonemKisayollari } from "@/components/DonemKisayollari";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { FiltreFormu } from "@/components/FiltreFormu";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
 import { BOS_SONUC_MESAJLARI, sifirlaGosterilsinMi } from "@/lib/bos-sonuc";
@@ -19,11 +20,13 @@ import { Ikon } from "@/components/Ikon";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
+import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import {
@@ -101,15 +104,14 @@ export async function KatilimciListesiEkrani({
 }: {
   parametreler: AdresParametreleri;
 }) {
-  const [sonuc, sonGuncelleme] = await Promise.all([
-    katilimciListesineEris({
-      oturum: await oturumuOku(),
-      parametreler,
-      veriOku: listeVerisiniOku,
-      depo: erisimKaydiDeposu,
-    }),
-    sonGuncellemeyiOku("gunluk"),
-  ]);
+  const sonuc = await katilimciListesineEris({
+    oturum: await oturumuOku(),
+    parametreler,
+    veriOku: listeVerisiniOku,
+    depo: erisimKaydiDeposu,
+  });
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   if (sonuc.durum !== 200) {
     return (
@@ -134,18 +136,6 @@ export async function KatilimciListesiEkrani({
     kritikBosMetni,
     satirlar,
   } = sonuc;
-  // Formda olmayan ortak filtreler (devam, sıralama) form gönderilince
-  // kaybolmasın diye gizli alan olarak taşınır; ekip ve tarih formun içinde.
-  const digerFiltreler = [
-    ...new URLSearchParams(
-      ortakFiltreSorgusu(
-        filtreyiDegistir(filtre, {
-          ekipler: [],
-          tarih: ORTAK_FILTRE_VARSAYILAN.tarih,
-        }),
-      ),
-    ),
-  ];
   const kayitEksikVar = satirlar.some((s) => s.kayitEksikEtkinlik > 0);
   // Kutudaki etkin filtreler: ekip seçimi ve kısayola uymayan özel tarih.
   const ozelTarih =
@@ -177,7 +167,7 @@ export async function KatilimciListesiEkrani({
           sag={<KritikFiltresiDugmesi filtre={filtre} />}
           etkinSayisi={etkinFiltre}
         >
-          <form method="get" className="flex flex-col gap-5">
+          <FiltreFormu className="flex flex-col gap-5">
             <div className="flex flex-wrap gap-x-8 gap-y-5">
               <EkipCokluSecim
                 // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
@@ -196,9 +186,7 @@ export async function KatilimciListesiEkrani({
                 sinir={sinir}
               />
             </div>
-            {digerFiltreler.map(([ad, deger], i) => (
-              <input key={`${ad}-${i}`} type="hidden" name={ad} value={deger} />
-            ))}
+            <GizliFiltreAlanlari filtre={filtre} />
             <div className="flex flex-wrap items-center justify-end gap-2">
               <FiltreleriSifirla
                 filtre={filtre}
@@ -214,7 +202,7 @@ export async function KatilimciListesiEkrani({
                 </span>
               </button>
             </div>
-          </form>
+          </FiltreFormu>
         </AcilirFiltre>
       </section>
 
@@ -249,55 +237,62 @@ export async function KatilimciListesiEkrani({
             </p>
           ) : (
             <div className="-mx-1 overflow-x-auto px-1">
-              <table className="w-full border-separate border-spacing-0 text-left text-body-md">
-                <thead>
-                  <tr className="bg-krem">
-                    <th scope="col" className={`${BASLIK}`}>
-                      Ad Soyad
-                    </th>
-                    <th scope="col" className={`${BASLIK}`}>
-                      Rol
-                    </th>
-                    <th scope="col" className={`${BASLIK}`}>
-                      Ekip
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      Katıldığı Etkinlik
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      Devamsız Olduğu Etkinlik
-                    </th>
-                    <SiralamaBasligi
-                      filtre={filtre}
-                      alan={DEVAM_SIRALAMA_ALANI}
-                      className={`${BASLIK} text-right`}
-                    >
-                      Devam Oranı (%)
-                    </SiralamaBasligi>
-                    <th scope="col" className={`${BASLIK}`}>
-                      Durum
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      Haftalık Değişim
-                    </th>
-                    <th scope="col" className={`${BASLIK}`}>
-                      Uyarı
-                    </th>
-                    <th scope="col" className={`${BASLIK}`}>
-                      Mentor
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {satirlar.map((s, i) => (
+              <SiralanabilirTablo
+                filtre={filtre}
+                className="w-full border-separate border-spacing-0 text-left text-body-md"
+                baslik={
+                  <thead>
+                    <tr className="bg-krem">
+                      <th scope="col" className={BASLIK}>
+                        Ad Soyad
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Rol
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Ekip
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Katıldığı Etkinlik
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Devamsız Olduğu Etkinlik
+                      </th>
+                      <SiralamaBasligi
+                        filtre={filtre}
+                        alan={DEVAM_SIRALAMA_ALANI}
+                        className={`${BASLIK} text-right`}
+                      >
+                        Devam Oranı (%)
+                      </SiralamaBasligi>
+                      <th scope="col" className={BASLIK}>
+                        Durum
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Haftalık Değişim
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Uyarı
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Mentor
+                      </th>
+                    </tr>
+                  </thead>
+                }
+                // Sıralama tarayıcıda (T-0.16); satırlar sunucuda ilk sıralamayla.
+                satirlar={satirlar.map((s, i) => ({
+                  anahtar: s.id,
+                  devam: { oran: s.oran, devamsiz: s.devamsizEtkinlik },
+                  satir: (
                     <tr
-                      key={s.id}
                       style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
                       className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-4 [&>td]:py-3`}
                     >
                       <td className={ILK_HUCRE}>
                         {/* Etkinlik bazlı katılım detayı (T-22.1). */}
                         <Link
+                          prefetch={false}
                           href={`/katilim/katilimcilar/${s.id}`}
                           className={`group/ad flex items-center gap-3 rounded-lg font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
                         >
@@ -356,9 +351,9 @@ export async function KatilimciListesiEkrani({
                         {mentorMetni(s)}
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  ),
+                }))}
+              />
             </div>
           )}
         </OrtakYenileme>

@@ -165,6 +165,7 @@ export async function PlanOzetiEkrani({
                     </th>
                     <td className="px-3 py-2">
                       <Link
+                        prefetch={false}
                         href={
                           veri.durum === "tamam" && gecmisMi
                             ? `/program/plan?sprint=${s.sprint.id}&tarih=${veri.secilenGun}`
@@ -182,6 +183,7 @@ export async function PlanOzetiEkrani({
                         className="px-3 py-2 text-right tabular-nums"
                       >
                         <Link
+                          prefetch={false}
                           href={
                             veri.durum === "tamam"
                               ? ozetAdresi({

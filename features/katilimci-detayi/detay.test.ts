@@ -107,20 +107,59 @@ describe("katilimciDetayinaEris", () => {
     expect(sonuc).toEqual({ durum: 403 });
   });
 
-  it("kayıt yazılamazsa veri gösterilmez (503) ve okunmaz", async () => {
-    let okundu = false;
+  it("kayıt yazılamazsa veri gösterilmez (503); okuma paralel başlasa da sonucu atılır", async () => {
+    const sonuc = await katilimciDetayinaEris(
+      girdi({ depo: bozukDepo, veriOku: async () => VERI }),
+    );
+
+    expect(sonuc).toEqual({ durum: 503 });
+    expect(JSON.stringify(sonuc)).not.toContain("detay");
+  });
+
+  it("erişim kaydı ve okuma aynı anda başlar (Performans 7)", async () => {
+    let kayitBitti = false;
+    let okumaKayittanOnceBasladi = false;
     const sonuc = await katilimciDetayinaEris(
       girdi({
-        depo: bozukDepo,
+        depo: {
+          async ekle() {
+            await new Promise((r) => setTimeout(r, 5));
+            kayitBitti = true;
+          },
+        },
         veriOku: async () => {
-          okundu = true;
+          okumaKayittanOnceBasladi = !kayitBitti;
           return VERI;
         },
       }),
     );
 
+    expect(sonuc.durum).toBe(200);
+    expect(okumaKayittanOnceBasladi).toBe(true);
+  });
+
+  it("kayıt da okuma da hata verirse 503 döner; okuma hatası gizlenir", async () => {
+    const sonuc = await katilimciDetayinaEris(
+      girdi({
+        depo: bozukDepo,
+        veriOku: async () => {
+          throw new Error("okunamadı");
+        },
+      }),
+    );
     expect(sonuc).toEqual({ durum: 503 });
-    expect(okundu).toBe(false);
+  });
+
+  it("kayıt yazıldı ama okuma hata verdiyse hata yukarı çıkar (eskisi gibi)", async () => {
+    await expect(
+      katilimciDetayinaEris(
+        girdi({
+          veriOku: async () => {
+            throw new Error("okunamadı");
+          },
+        }),
+      ),
+    ).rejects.toThrow("okunamadı");
   });
 
   it("rolü olmayan hesapta veri okunmaz", async () => {

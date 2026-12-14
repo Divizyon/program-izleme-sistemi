@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 
+import { istanbulGunu } from "@/lib/devam";
 import type { IterasyonSatiri } from "@/lib/gunluk-aktiflik";
-import type { KatilimAktarimLogu } from "@/lib/gunluk-katilim";
 import {
-  gunlukTalepleriniOku,
   TALEP_GORUNUMU,
-  TALEP_OKUMA_HATASI_MESAJI,
-  TALEP_SUTUNLARI,
+  talepleriDerle,
   tureGoreSuz,
   turGrubu,
-  type TalepOkumaBagimliliklari,
   type TurGrubu,
 } from "@/lib/gunluk-talep";
+import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
+
+// Okumanın kendisi (izin, görünüm yok, log, hata) tek okumada test edilir:
+// lib/gunluk-talep-okuma.test.ts. Burada T-18.6'nın kuralları sınanır.
 
 // Bugün 12 Aralık 2026. Program: 10 ve 11 numaralı bitişik dönemler
 // (20 Ekim – 18 Aralık). 1 numaralı seed dönemi zincire bitişik değil.
@@ -30,6 +31,8 @@ const DIGER = "44444444-4444-4444-8444-444444444444";
 const GERI_ALINAN = "55555555-5555-4555-8555-555555555555";
 const ESKI = "66666666-6666-4666-8666-666666666666";
 const ERKEN = "77777777-7777-4777-8777-777777777777";
+const OTHER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const YENI_TUR = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 const TALEPLER = [
   // Destek; görünüme fazladan alan gelse bile taşınmamalı.
@@ -59,7 +62,7 @@ const TALEPLER = [
   // Türkiye saatiyle 19 Kasım 00:30 (UTC 18 Kasım 21:30): Dönem 2'ye düşer.
   {
     request_id: DIGER,
-    type_code: "other",
+    type_code: "program_mentoring",
     created_at: "2026-11-18T21:30:00Z",
     status: "claimed",
   },
@@ -80,8 +83,22 @@ const TALEPLER = [
   // Program başlamadan (Türkiye günüyle 19 Ekim) açılmış: alınmaz.
   {
     request_id: ERKEN,
-    type_code: "other",
+    type_code: "tech_support",
     created_at: "2026-10-19T20:00:00Z",
+    status: "open",
+  },
+  // other: hiçbir gruba girmez, sayılmaz (PO, 13 Aralık).
+  {
+    request_id: OTHER,
+    type_code: "other",
+    created_at: "2026-11-22T10:00:00Z",
+    status: "open",
+  },
+  // Listede olmayan yeni tür: other gibi sayılmaz.
+  {
+    request_id: YENI_TUR,
+    type_code: "yeni_tur",
+    created_at: "2026-11-23T10:00:00Z",
     status: "open",
   },
   // Talep kimliği eksik: hata raporuna girer.
@@ -100,30 +117,18 @@ const TALEPLER = [
   },
 ];
 
-function bagimliliklar(
-  ust: Partial<TalepOkumaBagimliliklari> = {},
-): TalepOkumaBagimliliklari & { loglar: KatilimAktarimLogu[] } {
-  const loglar: KatilimAktarimLogu[] = [];
-  return {
-    loglar,
-    izinVar: async () => true,
-    talepleriOku: async () => TALEPLER,
-    iterasyonlar: async () => DONEMLER,
-    logYaz: async (log) => {
-      loglar.push(log);
-    },
-    simdi: () => SIMDI,
-    ...ust,
-  };
+async function tamam(
+  talepHam: readonly unknown[] = TALEPLER,
+  iterasyonlar: readonly IterasyonSatiri[] = DONEMLER,
+) {
+  const kapsam = programKapsami(
+    iterasyonlar.map(iterasyondanProgram),
+    istanbulGunu(SIMDI),
+  );
+  return talepleriDerle(talepHam, kapsam);
 }
 
-async function tamam(b = bagimliliklar()) {
-  const sonuc = await gunlukTalepleriniOku(b);
-  if (sonuc.durum !== "tamam") throw new Error(`Beklenmeyen: ${sonuc.durum}`);
-  return sonuc;
-}
-
-describe("gunlukTalepleriniOku", () => {
+describe("talepleriDerle", () => {
   it("talep başına bir satır: kimlik, tür, açılma zamanı, dönem; başka alan yok", async () => {
     const { talepler } = await tamam();
     expect(talepler.find((t) => t.talepId === DESTEK)).toEqual({
@@ -136,8 +141,7 @@ describe("gunlukTalepleriniOku", () => {
     });
   });
 
-  it("talep sahibi, durum ve yanıt bilgisi okunmaz", async () => {
-    expect(TALEP_SUTUNLARI).not.toMatch(/user_id|first_reply_at|title|body/);
+  it("talep sahibi, durum ve yanıt bilgisi taşınmaz", async () => {
     const { talepler } = await tamam();
     for (const t of talepler) {
       expect(t).not.toHaveProperty("durum");
@@ -173,30 +177,27 @@ describe("gunlukTalepleriniOku", () => {
   it("23:30'da açılan talep o güne düşer (UTC'de önceki gün değil)", async () => {
     // Türkiye 1 Aralık 23:30 = UTC 1 Aralık 20:30; Türkiye 2 Aralık 02:00 =
     // UTC 1 Aralık 23:00 → 2 Aralık.
-    const b = bagimliliklar({
-      talepleriOku: async () => [
-        {
-          request_id: DESTEK,
-          type_code: "tech_support",
-          created_at: "2026-12-01T20:30:00Z",
-          status: "open",
-        },
-        {
-          request_id: ONERI,
-          type_code: "project_proposal",
-          created_at: "2026-12-01T23:00:00Z",
-          status: "open",
-        },
-      ],
-    });
-    const { talepler } = await tamam(b);
+    const { talepler } = await tamam([
+      {
+        request_id: DESTEK,
+        type_code: "tech_support",
+        created_at: "2026-12-01T20:30:00Z",
+        status: "open",
+      },
+      {
+        request_id: ONERI,
+        type_code: "project_proposal",
+        created_at: "2026-12-01T23:00:00Z",
+        status: "open",
+      },
+    ]);
     expect(talepler.map((t) => t.acilisGunu)).toEqual([
       "2026-12-01",
       "2026-12-02",
     ]);
   });
 
-  it("türler üç gruba ayrılır; bilinmeyen tür Diğer'e girer", () => {
+  it("türler iki gruba ayrılır; other ve bilinmeyen türün grubu yok", () => {
     expect(
       [
         "project_proposal",
@@ -206,7 +207,15 @@ describe("gunlukTalepleriniOku", () => {
         "other",
         "yeni_tur",
       ].map(turGrubu),
-    ).toEqual(["oneri", "destek", "destek", "destek", "diger", "diger"]);
+    ).toEqual(["oneri", "destek", "destek", "destek", null, null]);
+  });
+
+  it("other ve bilinmeyen türdeki talep hiçbir sayıya girmez, hata da değil", async () => {
+    const { talepler, hatalar } = await tamam();
+    const kimlikler = talepler.map((t) => t.talepId);
+    expect(kimlikler).not.toContain(OTHER);
+    expect(kimlikler).not.toContain(YENI_TUR);
+    expect(hatalar.some((h) => h.sira === 8 || h.sira === 9)).toBe(false);
   });
 
   it("tür grubu seçimi: boş seçim hepsi, seçilen gruplar ayrı ayrı", async () => {
@@ -215,9 +224,8 @@ describe("gunlukTalepleriniOku", () => {
       tureGoreSuz(talepler, new Set(gruplar)).length;
     expect(say([])).toBe(4);
     expect(say(["oneri"])).toBe(1);
-    expect(say(["destek"])).toBe(2);
-    expect(say(["diger"])).toBe(1);
-    expect(say(["oneri", "destek", "diger"])).toBe(4);
+    expect(say(["destek"])).toBe(3);
+    expect(say(["oneri", "destek"])).toBe(4);
   });
 
   it("hatalı satırlar raporlanır, diğerlerini engellemez", async () => {
@@ -225,91 +233,16 @@ describe("gunlukTalepleriniOku", () => {
     expect(hatalar).toEqual([
       expect.objectContaining({
         gorunum: TALEP_GORUNUMU,
-        sira: 8,
+        sira: 10,
         alan: "request_id",
         kod: "E01",
       }),
-      expect.objectContaining({ sira: 9, alan: "type_code", kod: "E01" }),
-      expect.objectContaining({ sira: 9, alan: "created_at", kod: "E02" }),
+      expect.objectContaining({ sira: 11, alan: "type_code", kod: "E01" }),
+      expect.objectContaining({ sira: 11, alan: "created_at", kod: "E02" }),
     ]);
   });
 
-  it("her okuma log'a bir satır yazar; hatalı satır varken partial", async () => {
-    const b = bagimliliklar();
-    await tamam(b);
-    expect(b.loglar).toHaveLength(1);
-    expect(b.loglar[0]).toMatchObject({
-      sonuc: "partial",
-      islenen: 7,
-      reddedilen: 2,
-    });
-  });
-
-  it("hata yoksa success; hiç geçerli satır yoksa failed", async () => {
-    const temiz = bagimliliklar({
-      talepleriOku: async () => TALEPLER.slice(0, 7),
-    });
-    await tamam(temiz);
-    expect(temiz.loglar[0].sonuc).toBe("success");
-
-    const bozuk = bagimliliklar({
-      talepleriOku: async () => TALEPLER.slice(7),
-    });
-    await tamam(bozuk);
-    expect(bozuk.loglar[0]).toMatchObject({
-      sonuc: "failed",
-      islenen: 0,
-      reddedilen: 2,
-    });
-  });
-
-  it("izin yoksa görünüm okunmaz, log yazılmaz", async () => {
-    let okundu = false;
-    const b = bagimliliklar({
-      izinVar: async () => false,
-      talepleriOku: async () => {
-        okundu = true;
-        return [];
-      },
-    });
-    expect(await gunlukTalepleriniOku(b)).toEqual({ durum: "yetkisiz" });
-    expect(okundu).toBe(false);
-    expect(b.loglar).toHaveLength(0);
-  });
-
-  it("görünüm yoksa gorunum_yok; log yazılmaz", async () => {
-    const b = bagimliliklar({ talepleriOku: async () => null });
-    expect(await gunlukTalepleriniOku(b)).toEqual({ durum: "gorunum_yok" });
-    expect(b.loglar).toHaveLength(0);
-  });
-
-  it("okuma ya da log hata verirse hata mesajı döner (son veri çağıranda kalır)", async () => {
-    for (const ust of [
-      {
-        talepleriOku: async () => {
-          throw new Error("bağlantı koptu");
-        },
-      },
-      {
-        logYaz: async () => {
-          throw new Error("log yazılamadı");
-        },
-      },
-    ] satisfies Partial<TalepOkumaBagimliliklari>[]) {
-      expect(await gunlukTalepleriniOku(bagimliliklar(ust))).toEqual({
-        durum: "hata",
-        mesaj: TALEP_OKUMA_HATASI_MESAJI,
-      });
-    }
-  });
-
-  it("program yoksa liste boş, programBaslangici null", async () => {
-    const sonuc = await tamam(bagimliliklar({ iterasyonlar: async () => [] }));
-    expect(sonuc.talepler).toEqual([]);
-    expect(sonuc.programBaslangici).toBeNull();
-  });
-
-  it("programın başı ilk dönemin starts_on'u", async () => {
-    expect((await tamam()).programBaslangici).toBe("2026-10-20");
+  it("program yoksa liste boş", async () => {
+    expect((await tamam(TALEPLER, [])).talepler).toEqual([]);
   });
 });

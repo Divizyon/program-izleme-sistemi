@@ -1,5 +1,11 @@
+"use client";
+
+import Link from "next/link";
+
 import { donemKisayollari, type KisayolGirdisi } from "@/lib/donem-kisayollari";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
+
+import { useGuncelFiltre } from "./useGuncelFiltre";
 
 const TEMEL =
   "inline-flex h-8 items-center rounded-full px-3.5 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none";
@@ -7,19 +13,21 @@ const TEMEL =
 /**
  * Hazır dönem kısayolları (T-37.1). Her kısayol tarih filtresini değiştiren
  * bir bağlantıdır: tıklanınca adres değişir ve veri sunucuda hemen yeniden
- * okunur, 'Uygula' gerekmez. Ekip, devam filtresi ve sıralama korunur.
+ * okunur (tam sayfa yüklemesi olmadan, next/link, T-0.18), 'Uygula' gerekmez. Ekip, devam filtresi ve sıralama korunur;
+ * sıralama tarayıcıda değiştiyse güncel hâli (T-0.16).
  * Seçilemeyen kısayol (aktif sprint yok, aralık program dışında) pasif görünür.
  *
  * Görünüm: muted zeminli tek bir hap içinde bölümlü seçim (segmented);
  * seçili kısayol beyaz, gölgeli bir "tuş" olarak öne çıkar.
  */
 export function DonemKisayollari({
-  filtre,
+  filtre: sunucuFiltresi,
   girdi,
 }: {
   filtre: OrtakFiltre;
   girdi: KisayolGirdisi;
 }) {
+  const filtre = useGuncelFiltre(sunucuFiltresi);
   return (
     <nav
       aria-label="Dönem kısayolları"
@@ -35,9 +43,11 @@ export function DonemKisayollari({
             {k.ad}
           </span>
         ) : (
-          <a
+          <Link
             key={k.kod}
             href={k.sorgu === "" ? "?" : `?${k.sorgu}`}
+            scroll={false}
+            prefetch={false}
             aria-current={k.secili ? "true" : undefined}
             className={
               k.secili
@@ -46,7 +56,7 @@ export function DonemKisayollari({
             }
           >
             {k.ad}
-          </a>
+          </Link>
         ),
       )}
     </nav>

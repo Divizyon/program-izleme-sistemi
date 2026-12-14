@@ -217,6 +217,7 @@ export async function BekleyenIslerEkrani({
                             <td className="px-3 py-2">
                               {/* Kart detayı (T-54.2): filtreler ve arama adreste taşınır. */}
                               <Link
+                                prefetch={false}
                                 href={kartDetayiAdresi(is.id, {
                                   liste: "bekleyen",
                                   programId: secili?.id ?? null,

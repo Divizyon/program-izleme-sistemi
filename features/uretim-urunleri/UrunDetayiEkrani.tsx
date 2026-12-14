@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { urunDetayiErisimi } from "./erisim";
 import {
@@ -96,10 +96,9 @@ export async function UrunDetayiEkrani({
     return <Uyari metin="Bu ekranı görmek için giriş yapın." />;
   if (erisim !== 200) return <Uyari metin="403 Yetkisiz Erişim" />;
 
-  const [veri, sonGuncelleme] = await Promise.all([
-    urunDetayiniOku(id),
-    sonGuncellemeyiOku("marketplace"),
-  ]);
+  const veri = await urunDetayiniOku(id);
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("marketplace");
   if (veri.durum === "yetkisiz") return <Uyari metin="403 Yetkisiz Erişim" />;
 
   return (

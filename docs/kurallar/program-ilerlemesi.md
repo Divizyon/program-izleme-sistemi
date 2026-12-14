@@ -39,6 +39,8 @@ Epic 6 yeni hesap yapmaz; Epic 2 ve 3'ün ortak kurallarını ve satırlarını 
    - Katılım → katılımcı devam listesi `/katilim/katilimcilar?ekip=<ad>&baslangic=<sprint başı>&bitis=<sprint sonu>`. Katılım ekranlarında sprint parametresi olmadığı için sprint tarih aralığıyla verilir.
    - Üretim → ekip listesi `/program?program=<iterasyon>&sprint=<id>&ekip=<ad>`.
 
+Dikkat işaretleri ve önceki sprinte göre değişim E6-T05'te: [dikkat-isaretleri.md](dikkat-isaretleri.md).
+
 ## Açık sorular
 
 - Epic 2'de ekip başına sprint oranı gösteren bir ekran yok: ekip özeti haftalık, sprint bazlı devam ise programın tamamı içindir. Burada ikisinin kuralı birleştirildi (ekip özetinin katılımcıları + sprintin günleri). Katılım hücresi katılımcı listesini sprint aralığıyla açıyor. "Epic 2 ekranındaki değerle aynı" kabulünün hangi ekranla karşılaştırılacağı netleşmeli.

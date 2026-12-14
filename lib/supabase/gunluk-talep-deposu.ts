@@ -3,29 +3,35 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
+import { TALEP_GORUNUMU, TALEP_IZIN_KAYNAGI } from "@/lib/gunluk-talep";
 import {
-  gunlukTalepleriniOku,
-  TALEP_GORUNUMU,
-  TALEP_IZIN_KAYNAGI,
-  TALEP_SUTUNLARI,
-  type TalepOkumaBagimliliklari,
-  type TalepOkumaSonucu,
-} from "@/lib/gunluk-talep";
+  gunlukTalepVerisiniOku,
+  TALEP_OKUMA_SUTUNLARI,
+  type TalepVerisiBagimliliklari,
+  type TalepVerisiSonucu,
+} from "@/lib/gunluk-talep-okuma";
+import {
+  TALEP_DURUM_GORUNUMU,
+  TALEP_DURUM_SUTUNLARI,
+} from "@/lib/gunluk-talep-yanit";
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { gunlukKatilimBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-// Dijital Günlük talep okumasının veritabanı işleri (T-18.6, K4).
+// Dijital Günlük talep okumasının veritabanı işleri (T-18.6 + T-18.7, K4).
 //
-// Talepleri okuyan her ekran buradaki gunlukTalepleriniGetir()'i kullanır;
-// görünümleri kendisi okumaz. Doğrulama ve süzme lib/gunluk-talep.ts'te.
+// Talepleri okuyan her ekran buradaki gunlukTalepVerisiniGetir()'i kullanır;
+// görünümleri kendisi okumaz. İki kartın okuması tek okumadır: talep ve durum
+// görünümleri birer kez okunur, import_log'a tek satır yazılır. Doğrulama,
+// süzme ve birleştirme lib/gunluk-talep-okuma.ts'te.
 //
-// - İzin kullanıcının oturumuyla: getUser() (oturumuOku) ve
+// - İzin kullanıcının oturumuyla: getClaims() (oturumuOku) ve
 //   ortak.has_permission. İzin yoksa görünümlere hiç gidilmez.
-// - Talep görünümü (dv#214) service_role ile; yalnızca gereken sütunlar
-//   seçilir (talep sahibi, içerik ve yanıt bilgisi seçilmez).
+// - Talep ve durum geçmişi görünümleri (dv#214) service_role ile; yalnızca
+//   gereken sütunlar seçilir (talep sahibi, içerik, üstlenen, kapanış ve
+//   durumu değiştirenin kimliği seçilmez).
 // - Dönemler (ortak.iterations) kullanıcının oturumuyla (RLS) okunur.
 // - Her okuma izleme.import_log'a bir satır yazar; katılım okumasıyla aynı
 //   yol (source gunluk, mode screen; gunluk-katilim-deposu).
@@ -52,7 +58,7 @@ function gorunumSonucu(
   return sonuc.satirlar;
 }
 
-export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
+export const gunlukTalepBagimliliklari: TalepVerisiBagimliliklari = {
   logYaz: gunlukKatilimBagimliliklari.logYaz,
 
   async izinVar() {
@@ -76,12 +82,24 @@ export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
     const sonuc = await sayfaliOku((bas, son) =>
       gunluk()
         .from(TALEP_GORUNUMU)
-        .select(TALEP_SUTUNLARI)
+        .select(TALEP_OKUMA_SUTUNLARI)
         .order("created_at", { ascending: true })
         .order("request_id", { ascending: true })
         .range(bas, son),
     );
     return gorunumSonucu(TALEP_GORUNUMU, sonuc);
+  },
+
+  async durumlariOku() {
+    // Doğru sıra event_id artan sırasıdır (sözleşme, bölüm 4).
+    const sonuc = await sayfaliOku((bas, son) =>
+      gunluk()
+        .from(TALEP_DURUM_GORUNUMU)
+        .select(TALEP_DURUM_SUTUNLARI)
+        .order("event_id", { ascending: true })
+        .range(bas, son),
+    );
+    return gorunumSonucu(TALEP_DURUM_GORUNUMU, sonuc);
   },
 
   async iterasyonlar() {
@@ -97,6 +115,6 @@ export const gunlukTalepBagimliliklari: TalepOkumaBagimliliklari = {
 };
 
 /** Ekran açılışı ve "Yenile" için tek giriş noktası. */
-export function gunlukTalepleriniGetir(): Promise<TalepOkumaSonucu> {
-  return gunlukTalepleriniOku(gunlukTalepBagimliliklari);
+export function gunlukTalepVerisiniGetir(): Promise<TalepVerisiSonucu> {
+  return gunlukTalepVerisiniOku(gunlukTalepBagimliliklari);
 }

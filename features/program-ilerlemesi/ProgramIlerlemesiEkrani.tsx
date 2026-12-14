@@ -1,9 +1,30 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
-import { gelisimHucresi, VERI_YOK } from "@/lib/gelisim-sutunu";
+import {
+  donemSprintHaritasi,
+  ekipGelisimIsaretleri,
+  GELISIM_ISARETI_VERI_YOK,
+  gelisimDegisimleri,
+  gelisimIsaretSprinti,
+  gelisimNedeni,
+  isaretlilerUstte,
+  katilimNedeni,
+  oncekiSprint,
+  uretimNedeni,
+  type DikkatNedeni,
+  type GelisimDegisimi,
+} from "@/lib/dikkat-isaretleri";
+import {
+  gelisimHucresi,
+  gelisimOrtalamalari,
+  VERI_YOK,
+} from "@/lib/gelisim-sutunu";
+import { ilerlemeIsaretleriniOku } from "@/lib/ilerleme-isareti-oku";
+import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import type { AdresParametreleri } from "@/lib/ortak-filtre";
-import { gelisimOrtalamalariniGetir } from "@/lib/supabase/gelisim-deposu";
+import { gelisimDonemleriniGetir } from "@/lib/supabase/gelisim-deposu";
 import { oturumuOku } from "@/lib/oturum";
 import {
   ekipSutunlari,
@@ -32,6 +53,9 @@ import { programIlerlemesiVerisiniOku } from "./veri";
 /** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
 
+/** Dikkat sütunu (E6-T05): işaret ve nedeni (hangi sütun). */
+export const DIKKAT_SUTUNU = "Dikkat";
+
 const BAGLANTI =
   "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
 
@@ -54,6 +78,7 @@ function KatilimHucresi({
   }
   return (
     <Link
+      prefetch={false}
       href={katilimBaglantisi(ekip, sprint)}
       className={BAGLANTI}
       aria-label={`${ekip.ad} katılım ${hucre.oranMetni}: katılımcı listesini aç`}
@@ -78,6 +103,7 @@ function UretimHucresi({
   const { tamamlanan, toplam } = hucre.isSayisi;
   return (
     <Link
+      prefetch={false}
       href={uretimBaglantisi(ekip, sprint)}
       className={`${BAGLANTI} flex flex-col`}
       aria-label={`${ekip.ad} üretim: planlanan ${toplam}, tamamlanan ${tamamlanan}, durum ${hucre.durumMetni}. Ekip listesini aç`}
@@ -120,25 +146,95 @@ export async function ProgramIlerlemesiEkrani({
     );
   }
 
-  const [veri, { kaynaklar, sonGuncelleme }] = await Promise.all([
-    programIlerlemesiVerisiniOku(),
-    ilerlemeKaynaklariniOku(),
-  ]);
+  const [veri, { kaynaklar, sonGuncelleme }, kritikEsik, ilerlemeVerisi] =
+    await Promise.all([
+      programIlerlemesiVerisiniOku(),
+      ilerlemeKaynaklariniOku(),
+      kritikEsigiOku(),
+      // E5-T06'nın işaretleri; veri bağlanana kadar null (E5-T04).
+      ilerlemeIsaretleriniOku(),
+    ]);
   const ilerleme = veri
     ? programIlerlemesi(veri, parametreler[SPRINT_PARAMETRESI])
     : null;
-  // Gelişim sütunu (E6-T03): seçili sprintte 360'ın ekip ortalaması.
+  const sprint = ilerleme?.sprint ?? null;
+  const onceki =
+    ilerleme && sprint ? oncekiSprint(ilerleme.sprintler, sprint) : null;
+  // Gelişim sütunu (E6-T03) ve değişimi (E6-T05): seçili sprint ve ondan önce
+  // başlamış sprintler tek okumada (önceki sprint, son yayımlanmış dönem).
   const gelisim =
     ilerleme && ilerleme.satirlar.length > 0
-      ? await gelisimOrtalamalariniGetir(ilerleme.sprint?.id ?? null)
+      ? await gelisimDonemleriniGetir(
+          sprint
+            ? ilerleme.sprintler
+                .filter((s) => s.baslangic <= sprint.baslangic)
+                .map((s) => s.id)
+            : [],
+        )
+      : null;
+  const ortalamalar =
+    gelisim?.durum === "tamam"
+      ? gelisimOrtalamalari(gelisim.satirlar, sprint?.id ?? null)
       : null;
   /** Gelişim hücresinin metni; okunamadıysa null ("—"). */
   const gelisimMetni = (ekipId: number): string | null => {
-    if (gelisim?.durum === "tamam") {
-      return gelisimHucresi(gelisim.ortalamalar, ekipId);
-    }
+    if (ortalamalar) return gelisimHucresi(ortalamalar, ekipId);
     return gelisim?.durum === "gorunum_yok" ? VERI_YOK : null;
   };
+  const degisim =
+    gelisim?.durum === "tamam" && sprint
+      ? gelisimDegisimleri(gelisim.satirlar, sprint.id, onceki?.id ?? null)
+      : null;
+
+  // Gelişim işareti (E6-T05): E5-T06'nın ekip düzeyi işaretleri, ekip adı ve
+  // 360 dönemi eşlenerek. Eşleşmeyenler işaretsiz kalır ve sayısı loglanır.
+  const gelisimIsaretleri =
+    ilerleme && sprint && ilerlemeVerisi && gelisim?.durum === "tamam"
+      ? ekipGelisimIsaretleri(
+          ilerlemeVerisi,
+          gelisimIsaretSprinti(
+            sprint,
+            ilerleme.aktifSprintMi,
+            ilerleme.sprintler,
+            gelisim.satirlar,
+          ),
+          ilerleme.satirlar,
+          donemSprintHaritasi(gelisim.satirlar),
+        )
+      : null;
+  if (
+    gelisimIsaretleri &&
+    gelisimIsaretleri.eslesmeyen.ekip + gelisimIsaretleri.eslesmeyen.donem > 0
+  ) {
+    console.warn("[dikkat-isaretleri] eşleşmeyen gelişim işaretleri", {
+      sprintId: sprint?.id,
+      ...gelisimIsaretleri.eslesmeyen,
+    });
+  }
+
+  // Satırların hücreleri ve dikkat nedenleri; işaretli ekipler üstte (AC-02).
+  const hucreler = new Map(
+    (ilerleme?.satirlar ?? []).map((e) => [
+      e.id,
+      sprint ? ekipSutunlari(kaynaklar, e, sprint) : null,
+    ]),
+  );
+  const nedenler = new Map<number, DikkatNedeni[]>();
+  for (const [ekipId, sutunlar] of hucreler) {
+    const liste = [
+      sutunlar?.katilim.durum === "var"
+        ? katilimNedeni(sutunlar.katilim.oran, kritikEsik)
+        : null,
+      sutunlar?.uretim.durum === "var"
+        ? uretimNedeni(sutunlar.uretim.ekipDurumu)
+        : null,
+      gelisimNedeni(gelisimIsaretleri?.sayimlar.get(ekipId)),
+    ].filter((n): n is DikkatNedeni => n !== null);
+    nedenler.set(ekipId, liste);
+  }
+  const satirlar = ilerleme
+    ? isaretlilerUstte(ilerleme.satirlar, nedenler)
+    : [];
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -161,7 +257,7 @@ export async function ProgramIlerlemesiEkrani({
         ) : (
           <>
             {ilerleme.sprintler.length > 0 && (
-              <form method="get" className="flex flex-wrap items-end gap-3">
+              <FiltreFormu className="flex flex-wrap items-end gap-3">
                 <label className="flex flex-col gap-1 text-label text-muted-foreground">
                   Sprint
                   <select
@@ -187,7 +283,7 @@ export async function ProgramIlerlemesiEkrani({
                 >
                   Göster
                 </button>
-              </form>
+              </FiltreFormu>
             )}
 
             <p className="text-body-md text-muted-foreground">
@@ -213,6 +309,9 @@ export async function ProgramIlerlemesiEkrani({
                     <th scope="col" className="px-3 py-2">
                       Ekip
                     </th>
+                    <th scope="col" className="px-3 py-2 align-bottom">
+                      {DIKKAT_SUTUNU}
+                    </th>
                     {SUTUNLAR.map((s) => (
                       <th
                         key={s}
@@ -234,11 +333,8 @@ export async function ProgramIlerlemesiEkrani({
                   </tr>
                 </thead>
                 <tbody>
-                  {ilerleme.satirlar.map((e) => {
-                    const sprint = ilerleme.sprint;
-                    const sutunlar = sprint
-                      ? ekipSutunlari(kaynaklar, e, sprint)
-                      : null;
+                  {satirlar.map((e) => {
+                    const sutunlar = hucreler.get(e.id) ?? null;
                     const gelisimDegeri = gelisimMetni(e.id);
                     return (
                       <tr
@@ -248,6 +344,9 @@ export async function ProgramIlerlemesiEkrani({
                         <th scope="row" className="px-3 py-2 font-normal">
                           {e.ad}
                         </th>
+                        <td className="px-3 py-2">
+                          <DikkatHucresi nedenler={nedenler.get(e.id) ?? []} />
+                        </td>
                         <td className="px-3 py-2 tabular-nums">
                           {sprint && sutunlar ? (
                             <KatilimHucresi
@@ -274,6 +373,7 @@ export async function ProgramIlerlemesiEkrani({
                           className={`px-3 py-2 tabular-nums ${gelisimDegeri === null || gelisimDegeri === VERI_YOK ? "text-muted-foreground" : "text-foreground"}`}
                         >
                           {gelisimDegeri ?? <BosHucre />}
+                          {degisim && <DegisimSatiri degisim={degisim(e.id)} />}
                         </td>
                       </tr>
                     );
@@ -293,7 +393,13 @@ export async function ProgramIlerlemesiEkrani({
             {ilerleme.satirlar.length > 0 && (
               <p className="text-body-sm text-muted-foreground">
                 Gelişim: 360°&apos;ın genel dönem puanına göre ekip ortalaması
-                (1–5). Sonuç yayımlanana kadar “{VERI_YOK}” yazar.
+                (1–5). Sonuç yayımlanana kadar “{VERI_YOK}” yazar. Altındaki
+                satır önceki sprinte göre değişimdir.
+              </p>
+            )}
+            {ilerleme.satirlar.length > 0 && ilerlemeVerisi === null && (
+              <p className="text-body-sm text-muted-foreground">
+                {GELISIM_ISARETI_VERI_YOK}
               </p>
             )}
           </>
@@ -302,9 +408,45 @@ export async function ProgramIlerlemesiEkrani({
 
       {/* E6-T08: ekip tablosunun altında, aynı sprint ve ekip sırasıyla. */}
       {ilerleme?.programVar && ilerleme.satirlar.length > 0 && (
-        <TalepOzeti ekipler={ilerleme.satirlar} sprint={ilerleme.sprint} />
+        <TalepOzeti ekipler={satirlar} sprint={ilerleme.sprint} />
       )}
     </main>
+  );
+}
+
+/**
+ * Dikkat hücresi (E6-T05): her neden ayrı satırda, sütun adıyla. Renk tek
+ * başına anlam taşımaz; nedenin metni her zaman yazılır.
+ */
+function DikkatHucresi({ nedenler }: { nedenler: readonly DikkatNedeni[] }) {
+  if (nedenler.length === 0) {
+    return (
+      <>
+        <span aria-hidden="true" className="text-muted-foreground">
+          {SAYI_YOK}
+        </span>
+        <span className="sr-only">İşaret yok</span>
+      </>
+    );
+  }
+  return (
+    <ul className="flex flex-col gap-1">
+      {nedenler.map((n) => (
+        <li key={n.sutun} className="text-body-sm nokta-destructive">
+          {n.metin}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Gelişim hücresinin altında önceki sprinte göre değişim (AC-03). */
+function DegisimSatiri({ degisim }: { degisim: GelisimDegisimi }) {
+  if (degisim.durum === "yok") return null;
+  return (
+    <span className="block text-body-sm text-muted-foreground">
+      Önceki sprint: {degisim.metin}
+    </span>
   );
 }
 

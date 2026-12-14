@@ -9,7 +9,7 @@ import {
   seciliIterasyonlar,
   type Yon,
   YON_METINLERI,
-} from "./envanter-ilerlemesi";
+} from "@/lib/envanter-ilerlemesi";
 
 const TABLO = "w-full text-left text-body-md";
 const BASLIK = "py-2 pr-4 text-label text-muted-foreground";

@@ -30,9 +30,9 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: write
-  pull-requests: read
+# En az yetki (güvenlik 2. adımı): iş akışı yetkisiz başlar; dal silme yetkisi
+# yalnızca temizlik işine verilir.
+permissions: {}
 
 concurrency:
   group: dal-temizligi
@@ -43,8 +43,11 @@ jobs:
     name: Kapalı PR dallarını temizle
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           # Zamanlanmış çalışmada input yoktur: gerçekten siler.
           KURU: ${{ github.event_name == 'workflow_dispatch' && inputs.kuru }}

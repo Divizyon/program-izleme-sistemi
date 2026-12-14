@@ -9,7 +9,14 @@ import {
   type HataKodu,
 } from "@/lib/dogrulama";
 import type { ErisimKaydi, TopluErisimKaydiDeposu } from "@/lib/erisim-kaydi";
-import { okumaHatasiKaydi, type OkumaHatasiKaydi } from "@/lib/okuma-logu";
+import {
+  loguDene,
+  okumaHatasiKaydi,
+  type OkumaHatasiKaydi,
+} from "@/lib/okuma-logu";
+
+/** import_log.source; depo.ts'teki kaynakla aynı (sunucu log'unda görünür). */
+const DEGERLENDIRME_LOG_KAYNAGI = "degerlendirme";
 import {
   EKRANLAR,
   erisimDurumu,
@@ -40,12 +47,18 @@ import {
   type YetkinlikPuani,
 } from "./ek-gorunumler";
 import {
+  donemSonuclari,
+  sonucBloklariniKur,
+  type DonemSonucBloklari,
+  type DonemSonuclari,
+} from "./donem-sonuclari";
+import {
   envanterFarkiSemasi,
   type EnvanterFarkiSatiri,
   type EnvanterVerisi,
   envanterVerisiniKur,
   type HamEnvanter,
-} from "./envanter-ilerlemesi";
+} from "@/lib/envanter-ilerlemesi";
 import {
   seviyeSonuclarinaCevir,
   sonucSatirindan,
@@ -119,6 +132,9 @@ export const GORUNEN_SONUC_DURUMU = "published";
 // Görünüm eksik değeri null döner; null'ı "eksik" say ki E01 dönsün.
 const zorunlu = <T extends z.ZodType>(sema: T) =>
   z.preprocess((d) => (d === null ? undefined : d), sema);
+/** 360'ta başlığı girilmemiş ve sprint adı bilinmeyen dönem. */
+const ADSIZ_DONEM = "Adsız dönem";
+
 const secimli = <T extends z.ZodType>(sema: T) =>
   z.preprocess(
     (d) => (d === null || d === "" ? undefined : d),
@@ -191,9 +207,9 @@ const seviyeSemasi = z.object({
 });
 
 /**
- * pizle_360_donem_v1'in bir satırı (dönem × ekip; E5-T01). Dönem listesi için
- * yalnızca yayım tarihi ve sprintin tarih aralığı okunur; puan kolonları
- * bu ekranda kullanılmaz.
+ * pizle_360_donem_v1'in bir satırı (dönem × ekip). Dönem listesi için yayım
+ * tarihi ve sprintin tarih aralığı (E5-T01); genel dönem puanına dayalı ekip
+ * ortalaması ve sayısı (E5-T02).
  */
 const donemBilgisiSemasi = z.object({
   period_id: zorunlu(kimlik()),
@@ -201,6 +217,10 @@ const donemBilgisiSemasi = z.object({
   published_at: secimli(zorunluMetin()),
   sprint_starts_on: secimli(zorunluMetin()),
   sprint_ends_on: secimli(zorunluMetin()),
+  // E5-T02: genel dönem puanına dayalı ekip ortalaması (period_results).
+  team_name: secimli(z.string()),
+  sprint_average_score: puan(),
+  scored_count: secimli(sayi()),
 });
 
 type SonucSatiri = z.infer<typeof sonucSemasi>;
@@ -215,7 +235,7 @@ export interface HamVeri {
   turler?: readonly unknown[];
   metinler?: readonly unknown[];
   ozFarklari?: readonly unknown[];
-  /** E5-T01: pizle_360_donem_v1 (yayım tarihi, sprint tarihleri). */
+  /** pizle_360_donem_v1: yayım tarihi, sprint tarihleri (E5-T01), ekip genel ortalaması (E5-T02). */
   donemler?: readonly unknown[];
 }
 
@@ -353,6 +373,13 @@ export interface Degerlendirme360Verisi {
   donemler: DonemGorunumu[];
   /** E5-T01: dönem seçicinin seçenekleri, en yeni üstte (donem-secimi.ts). */
   donemSecenekleri: DonemSecenegi[];
+  /**
+   * E5-T02: dönem seçeneğinin anahtarı → program ve ekip sonuçları. Sunucuda
+   * hesaplanır; istemciye yalnız sonuç gider: türe göre program değerleri,
+   * ekipte yalnız 360'ın hazır değerleri. Ekip × tür birikimleri ve ekip içi
+   * katılımcı toplamları gitmez (1–2 kişilik ekipte kişinin puanını açar; K11).
+   */
+  programEkipSonuclari: Record<string, DonemSonuclari>;
   /** Son yayımlanan dönem ve yayım tarihi; yayımlanmış dönem yoksa null. */
   sonYayimlanan: SonYayimlanan | null;
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
@@ -577,13 +604,19 @@ export async function degerlendirmeyiOku(
   const iliskiDuzeyi = oturum.rol === "direktor" && izinler.iliskiOkur;
 
   const baslangic = simdi();
-  const logYaz = async (log: Omit<AktarimLogu, "baslangic" | "bitis">) => {
-    try {
-      await girdi.logYaz({ ...log, baslangic, bitis: simdi() });
-    } catch {
-      // Log yazılamaması ekranı durdurmaz.
-    }
+  // Log yazılamaması ekranı durdurmaz; yazım yanıttan sonra (Performans 2).
+  // Bitiş okuma bitince alınır.
+  const logYaz = (log: Omit<AktarimLogu, "baslangic" | "bitis">) => {
+    const satir = { ...log, baslangic, bitis: simdi() };
+    return loguDene(DEGERLENDIRME_LOG_KAYNAGI, () => girdi.logYaz(satir));
   };
+
+  // E5-T05: envanter okuması görünümleri beklemez (Performans 4); hatası
+  // yalnız envanter bölümünü etkiler. Kişi düzeyi izni yoksa okunmaz.
+  const envanterSozu: Promise<HamEnvanter | "hata" | null> =
+    kisiDuzeyi && girdi.envanter
+      ? girdi.envanter().catch(() => "hata" as const)
+      : Promise.resolve(null);
 
   let ham: HamVeri;
   try {
@@ -630,15 +663,7 @@ export async function degerlendirmeyiOku(
   // Açık uçlu metinler yalnızca Direktörlüğe (T-3.3).
   const metinDuzeyi = kisiDuzeyi && oturum.rol === "direktor";
 
-  // E5-T05: envanter okuması ayrı; hatası yalnız envanter bölümünü etkiler.
-  let hamEnvanter: HamEnvanter | "hata" | null = null;
-  if (kisiDuzeyi && girdi.envanter) {
-    try {
-      hamEnvanter = await girdi.envanter();
-    } catch {
-      hamEnvanter = "hata";
-    }
-  }
+  const hamEnvanter = await envanterSozu;
   const envanterSatirlari: EnvanterFarkiSatiri[] = [];
   if (hamEnvanter !== null && hamEnvanter !== "hata") {
     for (const ham of hamEnvanter.satirlar ?? []) {
@@ -744,26 +769,31 @@ export async function degerlendirmeyiOku(
       )
     : [];
 
-  let eslesmeyenYazildi = true;
-  if (eslesmeyen.size > 0) {
-    try {
-      await girdi.eslesmeyenleriYaz([...eslesmeyen.values()]);
-    } catch {
-      eslesmeyenYazildi = false;
+  // Eşleşmeyen kayıt yazımları beklenmeden başlar; erişim kaydıyla aynı
+  // anda yürür ve log sonucundan önce beklenir (Performans 7).
+  const eslesmeyenSozu = (async () => {
+    let yazildi = true;
+    if (eslesmeyen.size > 0) {
+      try {
+        await girdi.eslesmeyenleriYaz([...eslesmeyen.values()]);
+      } catch {
+        yazildi = false;
+      }
     }
-  }
-  // Açık eşleşmeyen kayıtlar her okumada bir kez okunur; kişisi artık
-  // bulunanlar matched olur ve listeden çıkar. Hata ekranı durdurmaz.
-  if (bulunan.size > 0) {
-    try {
-      const kapanacak = (await girdi.acikEslesmeyenler()).filter((k) =>
-        bulunan.has(anahtar(k)),
-      );
-      if (kapanacak.length > 0) await girdi.eslesenleriIsaretle(kapanacak);
-    } catch {
-      eslesmeyenYazildi = false;
+    // Açık eşleşmeyen kayıtlar her okumada bir kez okunur; kişisi artık
+    // bulunanlar matched olur ve listeden çıkar. Hata ekranı durdurmaz.
+    if (bulunan.size > 0) {
+      try {
+        const kapanacak = (await girdi.acikEslesmeyenler()).filter((k) =>
+          bulunan.has(anahtar(k)),
+        );
+        if (kapanacak.length > 0) await girdi.eslesenleriIsaretle(kapanacak);
+      } catch {
+        yazildi = false;
+      }
     }
-  }
+    return yazildi;
+  })();
 
   // Ortak listede adı ve soyadı boş kişi (dev'de var): hücre boş kalmasın.
   const adi = (id: string) => {
@@ -790,12 +820,14 @@ export async function degerlendirmeyiOku(
     rol: (tur) => DEGERLENDIRICI_TURLERI[tur] ?? tur,
   };
   const donemler = new Map<string, DonemGorunumu>();
+  // 360'ta başlığı girilmemiş dönemler; sprint adı okununca o ad kullanılır.
+  const basliksizDonemler = new Set<string>();
   for (const { veri } of eslesenSonuclar) {
     if (!gosterilir(veri)) continue;
     if (veri.participant_id && !kisiDuzeyi) continue;
     const donem = donemler.get(veri.period_id) ?? {
       donemId: veri.period_id,
-      baslik: veri.period_title ?? "Adsız dönem",
+      baslik: veri.period_title ?? ADSIZ_DONEM,
       kaynak: veri.period_source,
       sprintId: veri.sprint_id === undefined ? null : String(veri.sprint_id),
       sprintAdi: null,
@@ -810,6 +842,7 @@ export async function degerlendirmeyiOku(
       ozFarklari: [],
       metinler: [],
     };
+    if (veri.period_title === undefined) basliksizDonemler.add(veri.period_id);
     if (veri.source_updated_at > donem.guncellenme) {
       donem.guncellenme = veri.source_updated_at;
     }
@@ -887,6 +920,20 @@ export async function degerlendirmeyiOku(
     donemler.get(donemId)!.metinler = metinSatirlari(liste, adlar, akranSayimi);
   }
 
+  // E5-T02: program ve ekip sonuçları. Toplu değer olduğu için kişi düzeyi
+  // yetkisinden bağımsız kurulur; yalnızca ortak listede eşleşen katılımcılar
+  // girer (ekranda gösterilenlerle aynı kişiler). Kişi kimliği istemciye
+  // gitmez; birikimler sunucuda kalır, istemciye yalnız sonuç gider.
+  const sonucBloklari = sonucBloklariniKur(
+    eslesenSonuclar.map(({ veri }) => veri),
+    turler
+      .filter(({ veri }) => !kisiSorunu(kisiler.get(veri.participant_id)))
+      .map(({ veri }) => veri),
+    dogrulanmis.donemBilgileri.map(({ veri }) => veri),
+    akranSayimi,
+    yetkinlikAdlari,
+  );
+
   const donemListesi = [...donemler.values()]
     .map((d) => ({
       ...d,
@@ -898,12 +945,24 @@ export async function degerlendirmeyiOku(
     }))
     .sort((a, b) => tr(a.baslik, b.baslik) || tr(a.kaynak, b.kaynak));
 
+  // E5-T01: sprint adları dönem listesi kurulunca istenir; erişim kaydı ve
+  // log ile aynı anda yürür (Performans 4). Okunamazsa seçici dönem
+  // başlığıyla çalışır.
+  const sprintKimlikleri = [
+    ...new Set(donemListesi.flatMap((d) => (d.sprintId ? [d.sprintId] : []))),
+  ];
+  const sprintAdlariSozu: Promise<ReadonlyMap<string, string>> =
+    girdi.sprintAdlari && sprintKimlikleri.length > 0
+      ? girdi
+          .sprintAdlari(sprintKimlikleri)
+          .catch(() => new Map<string, string>())
+      : Promise.resolve(new Map<string, string>());
   const donemAdi = new Map(donemListesi.map((d) => [d.donemId, d.baslik]));
   const iliskiListesi = iliskiDuzeyi
     ? eslesenIliskiler
         .map(({ veri }) => ({
           donemId: veri.period_id,
-          donem: donemAdi.get(veri.period_id) ?? "Adsız dönem",
+          donem: donemAdi.get(veri.period_id) ?? ADSIZ_DONEM,
           degerlendiren: adi(veri.rater_id),
           degerlendirilenId: veri.ratee_id,
           degerlendirilen: adi(veri.ratee_id),
@@ -921,8 +980,6 @@ export async function degerlendirmeyiOku(
     : null;
 
   const reddedilenSayisi = reddedilen.size;
-  const logSonucu =
-    reddedilenSayisi === 0 && eslesmeyenYazildi ? "success" : "partial";
 
   const gosterilenKisiler = new Set<string>();
   if (kisiDuzeyi) {
@@ -945,27 +1002,35 @@ export async function degerlendirmeyiOku(
       gosterilenKisiler.add(veri.ratee_id);
     }
   }
-  if (gosterilenKisiler.size > 0) {
-    const zaman = simdi();
-    const kayitlar: ErisimKaydi[] = [...gosterilenKisiler].map(
-      (katilimciId) => ({
-        kullaniciId: oturum.kullaniciId,
-        katilimciId,
-        ekran: "degerlendirme_360",
-        zaman,
-      }),
-    );
-    try {
-      await girdi.erisimDeposu.ekleHepsi(kayitlar);
-    } catch {
-      await logYaz({
-        sonuc: logSonucu,
-        islenen,
-        reddedilen: reddedilenSayisi,
-        hatalar: logHatalari(dogrulanmis.hatalar),
-      });
-      return { durum: 503 };
-    }
+  // Kişi listesi ancak okuma ve eşleşme bitince belli olur; erişim kaydı bu
+  // yüzden okumalardan önce yazılamaz. Eşleşmeyen kayıt yazımlarıyla aynı
+  // anda yürür; yazılamazsa veri gösterilmez (503, Performans 7).
+  const zaman = simdi();
+  const kayitlar: ErisimKaydi[] = [...gosterilenKisiler].map((katilimciId) => ({
+    kullaniciId: oturum.kullaniciId,
+    katilimciId,
+    ekran: "degerlendirme_360",
+    zaman,
+  }));
+  const [eslesmeyenYazildi, kayitYazildi] = await Promise.all([
+    eslesmeyenSozu,
+    kayitlar.length === 0
+      ? Promise.resolve(true)
+      : girdi.erisimDeposu.ekleHepsi(kayitlar).then(
+          () => true,
+          () => false,
+        ),
+  ]);
+  const logSonucu =
+    reddedilenSayisi === 0 && eslesmeyenYazildi ? "success" : "partial";
+  if (!kayitYazildi) {
+    await logYaz({
+      sonuc: logSonucu,
+      islenen,
+      reddedilen: reddedilenSayisi,
+      hatalar: logHatalari(dogrulanmis.hatalar),
+    });
+    return { durum: 503 };
   }
 
   await logYaz({
@@ -980,35 +1045,57 @@ export async function degerlendirmeyiOku(
   const bilgiler = new Map(
     dogrulanmis.donemBilgileri.map(({ veri }) => [veri.period_id, veri]),
   );
-  const sprintKimlikleri = [
-    ...new Set(donemListesi.flatMap((d) => (d.sprintId ? [d.sprintId] : []))),
-  ];
-  let sprintAdlari: ReadonlyMap<string, string> = new Map();
-  if (girdi.sprintAdlari && sprintKimlikleri.length > 0) {
-    try {
-      sprintAdlari = await girdi.sprintAdlari(sprintKimlikleri);
-    } catch {
-      // Sprint adı okunamazsa seçici dönem başlığını gösterir.
-    }
-  }
-  const zenginDonemler = donemListesi.map((d) => {
-    const b = bilgiler.get(d.donemId);
-    return {
-      ...d,
-      sprintAdi: d.sprintId ? (sprintAdlari.get(d.sprintId) ?? null) : null,
-      sprintBaslangic: b?.sprint_starts_on ?? null,
-      sprintBitis: b?.sprint_ends_on ?? null,
-      yayimTarihi: b?.published_at ?? null,
-    };
-  });
+  const sprintAdlari = await sprintAdlariSozu;
+  const zenginDonemler = donemListesi
+    .map((d) => {
+      const b = bilgiler.get(d.donemId);
+      const sprintAdi = d.sprintId
+        ? (sprintAdlari.get(d.sprintId) ?? null)
+        : null;
+      return {
+        ...d,
+        // Başlığı girilmemiş dönemde sprint adı gösterilir (QA, E5-T01).
+        baslik:
+          basliksizDonemler.has(d.donemId) && sprintAdi ? sprintAdi : d.baslik,
+        sprintAdi,
+        sprintBaslangic: b?.sprint_starts_on ?? null,
+        sprintBitis: b?.sprint_ends_on ?? null,
+        yayimTarihi: b?.published_at ?? null,
+      };
+    })
+    .sort((a, b) => tr(a.baslik, b.baslik) || tr(a.kaynak, b.kaynak));
+  // "Kim kimi değerlendirdi" tablosundaki dönem adı da aynı başlıktan.
+  const sonDonemAdi = new Map(zenginDonemler.map((d) => [d.donemId, d.baslik]));
+  const sonIliskiler =
+    iliskiListesi
+      ?.map((i) => ({ ...i, donem: sonDonemAdi.get(i.donemId) ?? i.donem }))
+      .sort(
+        (a, b) =>
+          tr(a.donem, b.donem) ||
+          tr(a.degerlendirilen, b.degerlendirilen) ||
+          tr(a.degerlendiren, b.degerlendiren),
+      ) ?? null;
+
+  const secenekler = donemSecenekleri(zenginDonemler);
+  const programEkipSonuclari = Object.fromEntries(
+    secenekler.map((s) => [
+      s.anahtar,
+      donemSonuclari(
+        s.donemIdleri
+          .map((id) => sonucBloklari.get(id))
+          .filter((b): b is DonemSonucBloklari => b !== undefined),
+      ),
+    ]),
+  );
 
   return {
     durum: 200,
     veri: {
       donemler: zenginDonemler,
-      donemSecenekleri: donemSecenekleri(zenginDonemler),
+      donemSecenekleri: secenekler,
+      programEkipSonuclari,
       sonYayimlanan: sonYayimlanan(zenginDonemler),
-      iliskiler: iliskiListesi,
+      iliskiler: sonIliskiler,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,
       seviyeKarsilastirmasi: kisiDuzeyi
         ? seviyeSonuclarinaCevir(adaptorSatirlari)

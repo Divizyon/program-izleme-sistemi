@@ -1,23 +1,15 @@
 import { z } from "zod";
 
-import { istanbulGunu, type Gun } from "@/lib/devam";
+import { istanbulGunu } from "@/lib/devam";
 import {
   dogrula,
   kimlik,
   zorunluMetin,
   type DogrulamaHatasi,
 } from "@/lib/dogrulama";
-import type { IterasyonSatiri } from "@/lib/gunluk-aktiflik";
-import {
-  KATILIM_IZIN_KAYNAGI,
-  okumaHatasiniKaydet,
-  type KatilimAktarimLogu,
-} from "@/lib/gunluk-katilim";
-import {
-  iterasyondanProgram,
-  programKapsami,
-  type ProgramKapsami,
-} from "@/lib/program-secimi";
+import type { KatilimAktarimLogu } from "@/lib/gunluk-katilim";
+import { GERI_ALINAN_DURUM, TALEP_GORUNUMU } from "@/lib/gunluk-talep";
+import type { ProgramKapsami } from "@/lib/program-secimi";
 import {
   yanitDurumu,
   yanitSuresiMs,
@@ -40,31 +32,16 @@ import {
 // Program, katılım ekranlarıyla aynı kuralla seçilir (programKapsami); talep,
 // açılış günü (Türkiye günü) programın içindeyse alınır.
 //
-// Bu dosya saf mantıktır. Veritabanı işleri
-// lib/supabase/gunluk-talep-yanit-deposu.ts'te (server-only, service_role).
-
-/** Talep görünümü (dv#214). Şema katılım okumasıyla aynıdır (gunluk). */
-export const TALEP_GORUNUMU = "pizle_gunluk_talep_v1";
+// Bu dosya saf mantıktır. Görünümler T-18.6'nın okumasıyla birlikte tek
+// okumada okunur (lib/gunluk-talep-okuma.ts, lib/supabase/gunluk-talep-deposu.ts;
+// server-only, service_role).
 
 /** Talep durum geçmişi görünümü (dv#214). */
 export const TALEP_DURUM_GORUNUMU = "pizle_gunluk_talep_durum_v1";
 
-/**
- * Talep görünümünden seçilen sütunlar: kimlik ve açılış (süre ve program
- * süzmesi için), ilk yanıt ve güncel durum.
- */
-export const TALEP_YANIT_SUTUNLARI =
-  "request_id, created_at, first_reply_at, status";
-
 /** Durum geçmişinden seçilen sütunlar; değiştirenin kimliği seçilmez. */
 export const TALEP_DURUM_SUTUNLARI =
   "event_id, request_id, from_status, to_status, changed_at";
-
-/**
- * Okuma izninin kaynağı. Katalogda talep için ayrı kaynak yok; katılım izni
- * kullanılır (T-18.6 ile aynı; PR açıklamasında açık soru).
- */
-export const TALEP_IZIN_KAYNAGI = KATILIM_IZIN_KAYNAGI;
 
 /**
  * Durum kodlarının ekrandaki adı (PO, Sıla Ergezen, 12 Aralık). Geri alınan
@@ -78,12 +55,6 @@ export const DURUM_ADLARI: Readonly<Record<string, string>> = {
   closed: "Kapatıldı",
   cancelled: "Geri alındı",
 };
-
-/**
- * Geri alınan talebin durumu. Bu talep hiçbir sayıya girmez (PO, 12 Aralık);
- * listeye alınmaz. Silinen talep görünüme hiç gelmez.
- */
-export const GERI_ALINAN_DURUM = "cancelled";
 
 export function durumAdi(kod: string): string {
   return DURUM_ADLARI[kod] ?? kod;
@@ -306,84 +277,4 @@ export function talepYanitLogu(
     reddedilen,
     hatalar: [...hatalar],
   };
-}
-
-/** Okumanın veritabanı işleri; server-only depoda gerçeklenir. */
-export interface TalepYanitBagimliliklari {
-  /** Kullanıcının oturumuyla has_permission('izleme', TALEP_IZIN_KAYNAGI, 'read'). */
-  izinVar(): Promise<boolean>;
-  /** Talep görünümünün ham satırları; görünüm henüz yoksa null. */
-  talepleriOku(): Promise<readonly unknown[] | null>;
-  /** Durum geçmişi görünümünün ham satırları; görünüm henüz yoksa null. */
-  durumlariOku(): Promise<readonly unknown[] | null>;
-  /** ortak.iterations satırları (programKapsami'nin girdisi). */
-  iterasyonlar(): Promise<readonly IterasyonSatiri[]>;
-  /** Okumayı izleme.import_log'a yazar (source gunluk, mode screen). */
-  logYaz(log: KatilimAktarimLogu): Promise<void>;
-  /** Saat; testte sabitlenir. */
-  simdi?: () => Date;
-}
-
-export type TalepYanitOkumaSonucu =
-  | { durum: "yetkisiz" }
-  /** Görünümler dev'de yoksa ekran "veri yok" der, kırılmaz. */
-  | { durum: "gorunum_yok" }
-  /** Okuma başarısız; ekran hata mesajı gösterir, son okunan veri kalır. */
-  | { durum: "hata"; mesaj: string }
-  | {
-      durum: "tamam";
-      talepler: TalepYanitBilgisi[];
-      hatalar: TalepYanitOkumaHatasi[];
-      /** Okumanın Türkiye günü. */
-      bugun: Gun;
-    };
-
-export const TALEP_YANIT_HATASI_MESAJI =
-  "Dijital Günlük'ten talep yanıtları okunamadı. Son okunan veri gösteriliyor.";
-
-/**
- * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin; yoksa hiçbir şey okunmaz, log yazılmaz.
- *   2. Talep ve durum görünümleri okunur; biri yoksa "gorunum_yok".
- *   3. Program kapsamı ortak.iterations'tan bulunur.
- *   4. Satırlar doğrulanır, süzülür, geçmiş bağlanır, süre hesaplanır.
- *   5. Okuma import_log'a bir satır yazar.
- * Bir adım hata verirse "hata" döner; önceki veriyi tutmak çağıranın işi.
- */
-export async function talepYanitlariniOku(
-  b: TalepYanitBagimliliklari,
-): Promise<TalepYanitOkumaSonucu> {
-  const simdi = b.simdi ?? (() => new Date());
-  try {
-    if (!(await b.izinVar())) return { durum: "yetkisiz" };
-  } catch (hata) {
-    okumaHatasiniKaydet("talep-yanit-izin", hata);
-    return { durum: "hata", mesaj: TALEP_YANIT_HATASI_MESAJI };
-  }
-
-  const baslangic = simdi();
-  try {
-    const [talepHam, durumHam] = await Promise.all([
-      b.talepleriOku(),
-      b.durumlariOku(),
-    ]);
-    if (talepHam === null || durumHam === null) {
-      return { durum: "gorunum_yok" };
-    }
-
-    const bugun = istanbulGunu(baslangic);
-    const iterasyonlar = await b.iterasyonlar();
-    const kapsam = programKapsami(iterasyonlar.map(iterasyondanProgram), bugun);
-    const { talepler, hatalar, gecerliSatir } = talepYanitlariniDerle(
-      talepHam,
-      durumHam,
-      kapsam,
-    );
-    await b.logYaz(talepYanitLogu(baslangic, simdi(), gecerliSatir, hatalar));
-
-    return { durum: "tamam", talepler, hatalar, bugun };
-  } catch (hata) {
-    okumaHatasiniKaydet("talep-yanit-okuma", hata);
-    return { durum: "hata", mesaj: TALEP_YANIT_HATASI_MESAJI };
-  }
 }

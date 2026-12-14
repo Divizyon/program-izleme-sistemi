@@ -14,7 +14,7 @@ Gelişim sütunu her ekip için 360'ın hazır verdiği, **genel dönem puanına
 - **Yalnızca yayımlanmış dönem** (`result_status = 'published'`). Onaylı ama yayımlanmamış dönem görünmez; yayından kaldırılan dönem bir sonraki okumada ekrandan kalkar.
 - **Sprint × ekip eşlemesi:** seçili sprintin (`sprint_id`) ve satırdaki ekibin (`team_id` = `ortak.squads.id`) dönemi. Aynı sprint ve ekipte birden çok yayımlanmış dönem gelirse en son yayımlanan (`published_at`) alınır. Sprinti olmayan (aktarılan eski) dönem eşlenmez.
 - **"Veri yok":** ekibin seçili sprintte yayımlanmış dönemi yoksa ya da 360 ortalamayı boş verdiyse (geçerli puan yok). 360 değerlendirmesi sprint bitişinden 3 gün sonra 23:59'da kapandığı için aktif sprintte ve biten sprintin ilk günlerinde de "Veri yok" yazar.
-- **Okuma:** ekran açılınca ve "Yenile"de, sunucuda. Veri kopyalanmaz.
+- **Okuma:** ekran açılınca ve "Yenile"de, sunucuda. Veri kopyalanmaz. E6-T05'ten beri seçili sprint ve ondan önce başlamış sprintler tek sorguda okunur (önceki sprinte göre değişim için; [dikkat-isaretleri.md](dikkat-isaretleri.md)).
 
 ### Okunan kolonlar
 
@@ -31,7 +31,7 @@ Gelişim sütunu her ekip için 360'ın hazır verdiği, **genel dönem puanına
 
 ## Erişim
 
-- İzin 360 sonuç okumasıyla aynı: `getUser()` oturumuyla `ortak.has_permission('izleme', 'degerlendirme_sonuc', 'read')`. İzin yoksa görünüme gidilmez.
+- İzin 360 sonuç okumasıyla aynı: `getClaims()` oturumuyla `ortak.has_permission('izleme', 'degerlendirme_sonuc', 'read')`. İzin yoksa görünüme gidilmez.
 - Görünüm yalnızca `service_role`'e açık; `lib/supabase/gelisim-deposu.ts` (`server-only`) okur. Veri ekip düzeyindedir, kişi kolonu yoktur.
 
 ## Hata durumu

@@ -1,3 +1,7 @@
+"use client";
+
+import type { MouseEvent } from "react";
+
 import {
   filtreyiDegistir,
   ortakFiltreSorgusu,
@@ -5,11 +9,28 @@ import {
 } from "@/lib/ortak-filtre";
 import { sonrakiYon } from "@/lib/devam-siralamasi";
 
-import { Ikon } from "./Ikon";
+import { useGuncelFiltre } from "./useGuncelFiltre";
+
+/** Yeni sekme, pencere ya da indirme isteyen tıklama tarayıcıya bırakılır. */
+function sadeTiklamaMi(olay: MouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    !olay.defaultPrevented &&
+    olay.button === 0 &&
+    !olay.metaKey &&
+    !olay.ctrlKey &&
+    !olay.shiftKey &&
+    !olay.altKey
+  );
+}
 
 /**
- * Sıralanabilir sütun başlığı (T-29.1). Bağlantıdır: tıklanınca adrese
+ * Sıralanabilir sütun başlığı (T-29.1). Tıklanınca adrese
  * ?sirala=<alan>&yon=… yazılır, diğer filtreler korunur (T-35.0).
+ *
+ * Sıralama tarayıcıda yapılır (T-0.16): tıklama sunucuya gitmez, adres
+ * window.history.replaceState ile güncellenir ve SiralanabilirTablo satırları
+ * yeniden dizer. Bağlantının href'i kalır: JavaScript kapalıyken ya da yeni
+ * sekmede açılınca sayfa sunucuda aynı sıralamayla gelir.
  */
 export function SiralamaBasligi({
   filtre,
@@ -22,12 +43,20 @@ export function SiralamaBasligi({
   children: React.ReactNode;
   className?: string;
 }) {
-  const mevcut = filtre.siralama?.alan === alan ? filtre.siralama.yon : null;
-  const sorgu = ortakFiltreSorgusu(
-    filtreyiDegistir(filtre, {
+  const guncel = useGuncelFiltre(filtre);
+  const mevcut = guncel.siralama?.alan === alan ? guncel.siralama.yon : null;
+  const adres = `?${ortakFiltreSorgusu(
+    filtreyiDegistir(guncel, {
       siralama: { alan, yon: sonrakiYon(mevcut) },
     }),
-  );
+  )}`;
+
+  function sirala(olay: MouseEvent<HTMLAnchorElement>) {
+    if (!sadeTiklamaMi(olay)) return;
+    olay.preventDefault();
+    window.history.replaceState(null, "", adres);
+  }
+
   return (
     <th
       scope="col"
@@ -40,39 +69,35 @@ export function SiralamaBasligi({
             : undefined
       }
     >
-      {/* Başlık düz metin; sıralama yanındaki yuvarlak düğmeyle yapılır. */}
-      <span className="inline-flex items-center gap-1.5">
+      {/* Başlık yazısı ve yanındaki yuvarlak düğme tek bağlantı; görünürde
+          düz metin + düğme. */}
+      <a
+        href={adres}
+        onClick={sirala}
+        title={
+          mevcut === "artan"
+            ? "Sıralamayı tersine çevir"
+            : "En düşükten en yükseğe sırala"
+        }
+        className="group/sirala inline-flex items-center gap-1.5 text-foreground"
+      >
         {children}
-        <a
-          href={`?${sorgu}`}
-          title={
-            mevcut === "artan"
-              ? "Sıralamayı tersine çevir"
-              : "En düşükten en yükseğe sırala"
-          }
-          className={`inline-flex size-7 items-center justify-center rounded-full transition-[background-color,color,translate] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none ${
+        <span
+          aria-hidden="true"
+          className={`inline-flex size-7 items-center text-body-sm leading-none justify-center rounded-full transition-[background-color,color,translate] duration-200 ease-out group-hover/sirala:-translate-y-px motion-reduce:transition-none ${
             mevcut
-              ? "bg-primary text-primary-foreground hover:bg-primary-hover"
-              : "bg-card text-muted-foreground hover:bg-muted-hover hover:text-foreground"
+              ? "bg-primary text-primary-foreground group-hover/sirala:bg-primary-hover"
+              : "bg-card text-muted-foreground group-hover/sirala:bg-muted-hover group-hover/sirala:text-foreground"
           }`}
         >
-          <Ikon
-            ad={
-              mevcut === "artan"
-                ? "yukari"
-                : mevcut === "azalan"
-                  ? "asagi"
-                  : "sirala"
-            }
-            className="size-3.5"
-          />
-          <span className="sr-only">
-            {mevcut === "artan"
-              ? "En düşükten en yükseğe sıralı; tersine çevir"
-              : "En düşükten en yükseğe sırala"}
-          </span>
-        </a>
-      </span>
+          {mevcut === "artan" ? "↑" : mevcut === "azalan" ? "↓" : "↕"}
+        </span>
+        <span className="sr-only">
+          {mevcut === "artan"
+            ? " (en düşükten en yükseğe sıralı; tersine çevir)"
+            : " (en düşükten en yükseğe sırala)"}
+        </span>
+      </a>
     </th>
   );
 }

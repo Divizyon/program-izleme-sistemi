@@ -1,38 +1,42 @@
 import "server-only";
 
+import { cache } from "react";
 import { connection } from "next/server";
 
 import { izlemeRolunuSec, type Oturum } from "@/lib/yetki";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 /**
- * Oturumdaki kullanıcı ve izleme rolü (T-0.3).
+ * Oturumdaki kullanıcı ve izleme rolü (T-0.3, T-0.14).
  *
- * Kullanıcı getUser() ile bulunur: oturum Supabase Auth'a sorularak
- * doğrulanır (getSession() kullanılmaz). Rol, kullanıcının oturumuyla
- * ortak.user_roles'tan okunur; RLS kullanıcıya yalnızca kendi rollerini
- * döndürür. Rol okunamazsa rol yok sayılır: yetki şüphede kapalı kalır.
+ * Kullanıcı getClaims() ile bulunur: oturum jetonunun imzası yerelde
+ * (ES256, JWKS) doğrulanır, Supabase Auth'a istek atılmaz (getSession()
+ * kullanılmaz). Kapatılan bir oturum jeton süresi dolana kadar (en çok
+ * 1 saat) geçerli kalır; PO kararı, 13 Aralık. Rol, kullanıcının
+ * oturumuyla ortak.user_roles'tan her istekte okunur; RLS kullanıcıya
+ * yalnızca kendi rollerini döndürür, rol kaldırılınca erişim hemen kapanır.
+ * Rol okunamazsa rol yok sayılır: yetki şüphede kapalı kalır.
  *
+ * cache(): aynı istekte birden çok bileşen çağırsa da bir kez çalışır.
  * Çerez okuduğu için sayfada <Suspense> içinde çağrılır.
  */
-export async function oturumuOku(): Promise<Oturum> {
+export const oturumuOku = cache(async (): Promise<Oturum> => {
   // Oturum her istekte yeniden okunur; Supabase istemcisinin kullandığı
   // saat (Date.now) önceden çizilen kabuğa girmesin.
   await connection();
   const supabase = await sunucuIstemcisi();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  const { data: dogrulama } = await supabase.auth.getClaims();
+  const kullaniciId = dogrulama?.claims.sub;
+  if (!kullaniciId) return null;
 
   const { data, error } = await supabase
     .schema("ortak")
     .from("user_roles")
     .select("expires_at, roles!inner(app_id, key)")
-    .eq("user_id", user.id)
+    .eq("user_id", kullaniciId)
     .eq("roles.app_id", "izleme");
 
-  if (error || !data) return { kullaniciId: user.id, rol: null };
+  if (error || !data) return { kullaniciId, rol: null };
 
   const rol = izlemeRolunuSec(
     data.map((satir) => ({
@@ -41,5 +45,5 @@ export async function oturumuOku(): Promise<Oturum> {
     })),
     new Date(),
   );
-  return { kullaniciId: user.id, rol };
-}
+  return { kullaniciId, rol };
+});

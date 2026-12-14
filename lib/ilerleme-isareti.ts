@@ -68,6 +68,15 @@ export interface YetkinlikIsareti {
 }
 
 /** Değerlendirici türüne göre değişim (kırılım için, E5-T06 üretir). */
+/**
+ * İşaret ve kırılım verisi (E5-T06): E5-T07'nin listeleri ve E6-T05'in dikkat
+ * işaretleri bunu okur. Veri gelene kadar okuma null döner.
+ */
+export interface IlerlemeVerisi {
+  isaretler: readonly YetkinlikIsareti[];
+  kirilim: readonly DegerlendiriciDegisimi[];
+}
+
 export interface DegerlendiriciDegisimi {
   donem: string;
   yetkinlikId: string;
@@ -127,4 +136,24 @@ export function esigiBul(
   return e
     ? { esik: e.esik, varsayilan: false, degisti: e.degisti }
     : { esik: varsayilanEsik, varsayilan: true, degisti: null };
+}
+
+/**
+ * Yetkinlik adı → kimlik (deg360.competencies.id). 360 sonuç satırlarından
+ * (`pizle_360_v1`: competency_id, competency_name) kurulur. İşaretleme
+ * yetkinliği adla alır, eşikler kimlikle saklanır; ikisini bu harita bağlar.
+ */
+export function yetkinlikKimlikHaritasi(
+  satirlar: readonly {
+    competency_id?: string | null;
+    competency_name?: string | null;
+  }[],
+): Map<string, string> {
+  const harita = new Map<string, string>();
+  for (const s of satirlar) {
+    if (s.competency_id && s.competency_name) {
+      harita.set(s.competency_name, s.competency_id);
+    }
+  }
+  return harita;
 }

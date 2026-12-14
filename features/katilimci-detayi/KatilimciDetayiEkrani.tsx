@@ -232,6 +232,27 @@ function EtkinlikTablosu({ detay }: { detay: EtkinlikDetayi }) {
 }
 
 /**
+ * Aktiflik okuması yetki kontrolü ve erişim kaydından sonra, katılım
+ * okumasıyla aynı anda başlar (Performans 4); ikisi birbirini beklemez.
+ * Okuma, erişim kontrolü veriOku'yu çağırınca başlar; çağrılmadıysa (401,
+ * 403, 404, 503) aktiflik "hata" döner ve gösterilmez.
+ */
+function aktiflikleBirlikteOku() {
+  let aktiflikSozu: Promise<AktiflikDetayVerisi> | null = null;
+  return {
+    veriOku(katilimciId: string) {
+      aktiflikSozu = aktiflikDetayiniOku(katilimciId).catch(
+        (): AktiflikDetayVerisi => ({ durum: "hata" }),
+      );
+      return detayVerisiniOku(katilimciId);
+    },
+    async aktiflik(): Promise<AktiflikDetayVerisi> {
+      return (await aktiflikSozu) ?? { durum: "hata" };
+    },
+  };
+}
+
+/**
  * Katılımcı detay ekranı (T-23.2) ve etkinlik bazlı katılım detayı (T-22.1).
  * Rol sunucuda kontrol edilir; yetkisi olmayan role ekran hiç render edilmez.
  * Her açılış erişim kaydına yazılır.
@@ -242,11 +263,12 @@ export async function KatilimciDetayiEkrani({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const okuma = aktiflikleBirlikteOku();
   const sonuc = await katilimciDetayinaEris({
     oturum: await oturumuOku(),
     katilimciId: id,
     depo: erisimKaydiDeposu,
-    veriOku: detayVerisiniOku,
+    veriOku: okuma.veriOku,
   });
 
   if (sonuc.durum !== 200) {
@@ -263,7 +285,7 @@ export async function KatilimciDetayiEkrani({
   }
 
   const { veri } = sonuc.detay;
-  const aktiflik = await aktiflikDetayiniOku(id);
+  const aktiflik = await okuma.aktiflik();
   const detay =
     veri.durum === "tamam" || veri.durum === "gorunum_yok" ? veri.detay : null;
 

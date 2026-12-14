@@ -1,15 +1,18 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import type { DegisimYonu } from "@/lib/degisim";
-import type { Durum } from "@/lib/durum";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
+import type { Durum } from "@/lib/durum";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 import { SUREKLI_DUSUS_ETIKETI } from "@/lib/surekli-dusus";
 
 import type { DurumluEkipOzetiSatiri } from "./ozet";
 
 export const BOS_MESAJI = "Henüz ekip yok.";
+
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Başlık hücresi: büyük, koyu, Montserrat. Satır başlığı krem zeminli bir
 // bant; ilk ve son hücre yuvarlak köşeli. globals.css'teki thead taban
@@ -40,89 +43,106 @@ export function OzetTablosu({
     return <p className="text-body-md text-muted-foreground">{BOS_MESAJI}</p>;
   }
 
+  const baslik = (
+    <thead>
+      <tr className="bg-krem">
+        <th scope="col" className={BASLIK}>
+          Ekip
+        </th>
+        <th scope="col" className={BASLIK}>
+          Mentor
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Katılımcı
+        </th>
+        {filtre ? (
+          <SiralamaBasligi
+            filtre={filtre}
+            alan={DEVAM_SIRALAMA_ALANI}
+            className={BASLIK}
+          >
+            Ortalama Devam
+          </SiralamaBasligi>
+        ) : (
+          <th scope="col" className={BASLIK}>
+            Ortalama Devam
+          </th>
+        )}
+        <th scope="col" className={BASLIK}>
+          Durum
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Haftalık Değişim
+        </th>
+      </tr>
+    </thead>
+  );
+
+  const satir = (s: DurumluEkipOzetiSatiri, i: number) => (
+    <tr
+      key={s.ekipId}
+      style={{ animationDelay: `${120 + i * 45}ms` }}
+      className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border`}
+    >
+      <td className={`px-4 py-3 ${ILK_HUCRE}`}>
+        <span className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}>
+          <span
+            aria-hidden="true"
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+          >
+            {s.ad.charAt(0).toLocaleUpperCase("tr")}
+          </span>
+          <span className="font-medium text-foreground">{s.ad}</span>
+        </span>
+      </td>
+      <td
+        className={
+          s.mentorMetni === "—"
+            ? "px-4 py-3 text-muted-foreground"
+            : "px-4 py-3 text-foreground"
+        }
+      >
+        {s.mentorMetni}
+      </td>
+      <td className="px-4 py-3 text-right tabular-nums">{s.katilimciSayisi}</td>
+      <td className="px-4 py-3">
+        <OranHucresi
+          oran={s.oran}
+          metin={s.oranMetni}
+          durum={s.durum}
+          esik={esik}
+        />
+      </td>
+      <td className="px-4 py-3">
+        <DurumEtiketiRozeti durum={s.durum} />
+      </td>
+      <td className="px-4 py-3 text-right">
+        <DegisimHucresi satir={s} />
+      </td>
+    </tr>
+  );
+
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
-        <thead>
-          <tr className="bg-krem">
-            <th scope="col" className={BASLIK}>
-              Ekip
-            </th>
-            <th scope="col" className={BASLIK}>
-              Mentor
-            </th>
-            <th scope="col" className={`${BASLIK} text-right`}>
-              Katılımcı
-            </th>
-            {filtre ? (
-              <SiralamaBasligi
-                filtre={filtre}
-                alan={DEVAM_SIRALAMA_ALANI}
-                className={BASLIK}
-              >
-                Ortalama Devam
-              </SiralamaBasligi>
-            ) : (
-              <th scope="col" className={BASLIK}>
-                Ortalama Devam
-              </th>
-            )}
-            <th scope="col" className={BASLIK}>
-              Durum
-            </th>
-            <th scope="col" className={`${BASLIK} text-right`}>
-              Haftalık Değişim
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {satirlar.map((s, i) => (
-            <tr
-              key={s.ekipId}
-              style={{ animationDelay: `${120 + i * 45}ms` }}
-              className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border`}
-            >
-              <td className={`px-4 py-3 ${ILK_HUCRE}`}>
-                <span className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}>
-                  <span
-                    aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
-                  >
-                    {s.ad.charAt(0).toLocaleUpperCase("tr")}
-                  </span>
-                  <span className="font-medium text-foreground">{s.ad}</span>
-                </span>
-              </td>
-              <td
-                className={
-                  s.mentorMetni === "—"
-                    ? "px-4 py-3 text-muted-foreground"
-                    : "px-4 py-3 text-foreground"
-                }
-              >
-                {s.mentorMetni}
-              </td>
-              <td className="px-4 py-3 text-right tabular-nums">
-                {s.katilimciSayisi}
-              </td>
-              <td className="px-4 py-3">
-                <OranHucresi
-                  oran={s.oran}
-                  metin={s.oranMetni}
-                  durum={s.durum}
-                  esik={esik}
-                />
-              </td>
-              <td className="px-4 py-3">
-                <DurumEtiketiRozeti durum={s.durum} />
-              </td>
-              <td className="px-4 py-3 text-right">
-                <DegisimHucresi satir={s} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {filtre ? (
+        // Sıralama tarayıcıda (T-0.16); satırlar sunucuda ilk sıralamayla
+        // gelir.
+        <SiralanabilirTablo
+          filtre={filtre}
+          className={TABLO}
+          baslik={baslik}
+          satirlar={satirlar.map((s, i) => ({
+            anahtar: s.ekipId,
+            devam: { oran: s.oran, devamsiz: s.devamsizEtkinlik },
+            satir: satir(s, i),
+          }))}
+        />
+      ) : (
+        <table className={TABLO}>
+          {baslik}
+          <tbody>{satirlar.map(satir)}</tbody>
+        </table>
+      )}
     </div>
   );
 }

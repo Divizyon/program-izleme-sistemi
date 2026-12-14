@@ -10,7 +10,7 @@ import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { ortakFiltreyiOku, type AdresParametreleri } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { EKRANLAR } from "@/lib/yetki";
 
 import { DurumSayaclari } from "./DurumSayaclari";
@@ -47,11 +47,12 @@ export async function EkipOzetiEkrani({
     );
   }
 
-  const [veri, esik, sonGuncelleme] = await Promise.all([
+  const [veri, esik] = await Promise.all([
     ekipOzetiVerisiniOku(),
     kritikEsigiOku(),
-    sonGuncellemeyiOku("gunluk"),
   ]);
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   const filtre = ortakFiltreyiOku(parametreler, {
     ekipler: [],

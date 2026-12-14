@@ -29,7 +29,31 @@ export type EtkinliklerVerisi =
       uyarilar: string[];
       /** Sprintler okunamazsa boş: sprint filtresi seçenek göstermez. */
       sprintler: SprintSecenegi[];
+      /**
+       * Ekip kimliği (ortak.squads.id) → ad; ekip kırılımı için (E10-T05).
+       * Okunamazsa boş: katılanlar "Ekip bilgisi yok" satırına girer.
+       */
+      ekipAdlari: Record<string, string>;
     };
+
+async function ekipAdlariniOku(): Promise<Record<string, string>> {
+  try {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("squads")
+      .select("id, name");
+    if (error) {
+      console.error(`ortak.squads okunamadı: ${error.message}`);
+      return {};
+    }
+    return Object.fromEntries(data.map((e) => [String(e.id), e.name]));
+  } catch (hata) {
+    console.error(hata);
+    return {};
+  }
+}
 
 async function sprintleriOku(): Promise<SprintSecenegi[]> {
   try {
@@ -57,9 +81,10 @@ async function sprintleriOku(): Promise<SprintSecenegi[]> {
 }
 
 export async function etkinliklerVerisiniOku(): Promise<EtkinliklerVerisi> {
-  const [sonuc, sprintler] = await Promise.all([
+  const [sonuc, sprintler, ekipAdlari] = await Promise.all([
     etkinlikVerisiniOku(),
     sprintleriOku(),
+    ekipAdlariniOku(),
   ]);
   if (sonuc.durum === "yetkisiz") return { durum: "yetkisiz" };
   const { veri } = sonuc;
@@ -70,5 +95,6 @@ export async function etkinliklerVerisiniOku(): Promise<EtkinliklerVerisi> {
     kaynaklar: veri.kaynaklar,
     uyarilar: veri.uyarilar,
     sprintler,
+    ekipAdlari,
   };
 }

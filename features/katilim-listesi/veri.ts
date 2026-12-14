@@ -50,19 +50,65 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
 
-  const [programlar, sprintler, olaylar, squadlar, uyelikler, katilim, esik] =
-    await Promise.all([
-      ortak.from("iterations").select("id, name, starts_on, ends_on"),
-      ortak.from("sprints").select("iteration_id, starts_on, ends_on"),
-      ortak.from("events").select("id, iteration_id, starts_at"),
-      ortak.from("squads").select("id, name"),
-      ortak
-        .from("squad_members")
-        .select("squad_id, user_id, member_role, joined_on, left_on")
-        .in("member_role", [UYE_ROLU, MENTOR_ROLU]),
-      gunlukKatiliminiOku(),
-      kritikEsigiOku(),
-    ]);
+  /** Kişi adları; kimlikler parça parça ve paralel sorulur, URL kısa kalsın. */
+  const kullanicilariOku = async (tumKimlikler: readonly string[]) => {
+    const kimlikler = [...new Set(tumKimlikler)];
+    const parcalar: string[][] = [];
+    for (let i = 0; i < kimlikler.length; i += PARCA)
+      parcalar.push(kimlikler.slice(i, i + PARCA));
+    const sonuclar = await Promise.all(
+      parcalar.map((parca) =>
+        ortak
+          .from("users")
+          .select("id, name, surname, is_active")
+          .in("id", parca),
+      ),
+    );
+    const kullanicilar: {
+      id: string;
+      name: string;
+      surname: string;
+      is_active: boolean;
+    }[] = [];
+    for (const { data, error } of sonuclar) {
+      if (error) return { hata: error as unknown };
+      kullanicilar.push(...data);
+    }
+    return { kullanicilar };
+  };
+
+  // Üyelikler gelince kişi adları Günlük okumasını beklemeden okunur
+  // (Performans 4): ortak.users, Günlük zincirine eklenen bir dalga olmaz.
+  // Promise.resolve sorguyu bir kez çalıştırır; iki yer aynı sonucu bekler.
+  const uyelikSozu = Promise.resolve(
+    ortak
+      .from("squad_members")
+      .select("squad_id, user_id, member_role, joined_on, left_on")
+      .in("member_role", [UYE_ROLU, MENTOR_ROLU]),
+  );
+  const kullaniciSozu = uyelikSozu.then((u) =>
+    u.error ? null : kullanicilariOku(u.data.map((x) => x.user_id)),
+  );
+
+  const [
+    programlar,
+    sprintler,
+    olaylar,
+    squadlar,
+    uyelikler,
+    katilim,
+    esik,
+    kullaniciOkumasi,
+  ] = await Promise.all([
+    ortak.from("iterations").select("id, name, starts_on, ends_on"),
+    ortak.from("sprints").select("iteration_id, starts_on, ends_on"),
+    ortak.from("events").select("id, iteration_id, starts_at"),
+    ortak.from("squads").select("id, name"),
+    uyelikSozu,
+    gunlukKatiliminiOku(),
+    kritikEsigiOku(),
+    kullaniciSozu,
+  ]);
   if (
     programlar.error ||
     sprintler.error ||
@@ -88,22 +134,12 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
       ? { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar }
       : BOS_KATILIM;
 
-  // Kimlikler parça parça sorulur; URL kısa kalsın.
-  const kimlikler = [...new Set(uyelikler.data.map((u) => u.user_id))];
-  const kullanicilar: {
-    id: string;
-    name: string;
-    surname: string;
-    is_active: boolean;
-  }[] = [];
-  for (let i = 0; i < kimlikler.length; i += PARCA) {
-    const { data, error } = await ortak
-      .from("users")
-      .select("id, name, surname, is_active")
-      .in("id", kimlikler.slice(i, i + PARCA));
-    if (error) return hata("kullanicilar", error);
-    kullanicilar.push(...data);
+  if (kullaniciOkumasi === null) {
+    return hata("kullanicilar", new Error("Kişiler okunamadı"));
   }
+  if ("hata" in kullaniciOkumasi)
+    return hata("kullanicilar", kullaniciOkumasi.hata);
+  const { kullanicilar } = kullaniciOkumasi;
 
   const girdi = listeGirdisiniKur(
     {

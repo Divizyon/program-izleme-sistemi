@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
@@ -11,7 +12,7 @@ import {
   ortakFiltreSorgusu,
 } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { formatGun } from "@/lib/tarih";
 import { programSiniri } from "@/lib/tarih-araligi";
 
@@ -23,6 +24,7 @@ import {
   GUN_PARAMETRESI,
   KARSILASTIR_PARAMETRESI,
 } from "./gorunum";
+import { TalepBolumu } from "./TalepBolumu";
 import { gunlukAktiflikVerisiniOku } from "./veri";
 
 const ALAN =
@@ -57,9 +59,9 @@ export async function GunlukAktiflikEkrani({
     );
   }
 
-  // Okuma import_log'a yazdığı için son güncelleme okumadan sonra okunur.
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const veri = await gunlukAktiflikVerisiniOku();
-  const sonGuncelleme = await sonGuncellemeyiOku("gunluk");
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
   const gorunum =
     veri.durum === "tamam" ? gorunumuKur(veri.girdi, parametreler) : null;
 
@@ -104,6 +106,9 @@ export async function GunlukAktiflikEkrani({
           )}
         </OrtakYenileme>
       </section>
+
+      {/* E4-T03: talep sayıları ve yanıt süresi; kendi okuması ve hatası. */}
+      <TalepBolumu parametreler={parametreler} />
     </main>
   );
 }
@@ -112,7 +117,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
   const { filtre } = gorunum;
   const sinir = programSiniri(gorunum.programGunleri);
   return (
-    <form method="get" className="flex flex-wrap items-end gap-3">
+    <FiltreFormu className="flex flex-wrap items-end gap-3">
       <EkipCokluSecim
         // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
         // anahtarı boşken çakışmasını önler.
@@ -163,7 +168,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
         Göster
       </button>
       <FiltreleriSifirla filtre={filtre} />
-    </form>
+    </FiltreFormu>
   );
 }
 

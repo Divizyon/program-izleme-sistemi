@@ -1,7 +1,7 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { oturumuOku } from "@/lib/oturum";
-import { sonGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
+import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { ekipKarsilastirmaErisimi } from "./erisim";
 import { KarsilastirmaIcerigi } from "./KarsilastirmaIcerigi";
@@ -31,10 +31,9 @@ export async function EkipKarsilastirmaEkrani() {
     );
   }
 
-  const [veri, sonGuncelleme] = await Promise.all([
-    karsilastirmaVerisiniOku(),
-    sonGuncellemeyiOku("gunluk"),
-  ]);
+  const veri = await karsilastirmaVerisiniOku();
+  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
+  const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
     <main className="flex flex-1 flex-col gap-5 p-6">
