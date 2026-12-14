@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
+import { Ikon } from "@/components/Ikon";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import type { ClickUpUyarisi } from "@/lib/clickup-guncelleme-uyarisi";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
@@ -13,7 +14,20 @@ import {
 } from "@/lib/yenileme";
 
 const DUGME_SINIFI =
-  "inline-flex h-8 items-center justify-center rounded-sm bg-muted px-3 text-body-sm font-medium text-foreground hover:bg-muted-hover disabled:opacity-60";
+  "group/yenile inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
+
+/** Yenile ikonu: fare üstündeyken yarım tur döner, yenilenirken sürekli. */
+function YenileIkonu({ donuyor }: { donuyor: boolean }) {
+  return (
+    <span
+      className={`text-muted-foreground transition-transform duration-500 ease-out group-hover/yenile:rotate-180 motion-reduce:transition-none ${
+        donuyor ? "motion-safe:animate-spin" : ""
+      }`}
+    >
+      <Ikon ad="yenile" />
+    </span>
+  );
+}
 
 /**
  * Ortak yenileme ve hata davranışı (T-52.2, AC-52.3, AC-58.4).
@@ -92,6 +106,7 @@ export function OrtakYenileme({
             disabled={yenileniyor}
             className={DUGME_SINIFI}
           >
+            <YenileIkonu donuyor={yenileniyor} />
             {yenileniyor
               ? YENILEME_METINLERI.yenileniyor
               : YENILEME_METINLERI.yenile}
@@ -113,6 +128,7 @@ export function OrtakYenileme({
             disabled={yenileniyor}
             className={DUGME_SINIFI}
           >
+            <YenileIkonu donuyor={yenileniyor} />
             {yenileniyor
               ? YENILEME_METINLERI.yenileniyor
               : YENILEME_METINLERI.tekrarDene}

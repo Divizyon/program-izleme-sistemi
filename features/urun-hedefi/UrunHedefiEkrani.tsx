@@ -1,3 +1,6 @@
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun } from "@/lib/tarih";
 import { hedefMetni } from "@/lib/urun-hedefi";
@@ -7,8 +10,11 @@ import { HedefGecmisiTablosu } from "./HedefGecmisiTablosu";
 import { UrunHedefiFormu } from "./UrunHedefiFormu";
 import { urunHedefiVerisiniOku } from "./veri";
 
-const SECIM =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
+const KART =
+  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+
+const BOLUM_BASLIGI =
+  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:rounded-full before:bg-primary";
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;
@@ -40,14 +46,14 @@ export async function UrunHedefiEkrani({
   const veri = await urunHedefiVerisiniOku(donemParametresi);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Ürün hedefi</h1>
-        <p className="text-body-md text-muted-foreground">
-          Program döneminde yayımlanması beklenen ürün adedi. Hedefi Direktörlük
-          girer ve günceller; her değişiklik kim, ne zaman, eski ve yeni
-          değeriyle kayda geçer.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Ürün hedefi"
+          aciklama={[
+            "Program döneminde yayımlanması beklenen ürün adedi. Hedefi Direktörlük girer ve günceller; her değişiklik kim, ne zaman, eski ve yeni değeriyle kayda geçer.",
+          ]}
+        />
       </header>
 
       {veri.durum === "hata" ? (
@@ -62,45 +68,49 @@ export async function UrunHedefiEkrani({
       ) : (
         <>
           {veri.donemler.length > 1 && (
-            <form method="get" className="flex flex-wrap items-end gap-3">
-              <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            <form
+              method="get"
+              className="flex flex-wrap items-end gap-3 motion-safe:animate-belir"
+            >
+              <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
                 Dönem
-                <select
+                <AcilirSecim
                   name="donem"
-                  defaultValue={String(veri.donem.id)}
-                  className={SECIM}
-                >
-                  {veri.donemler.map((d) => (
-                    <option key={d.id} value={String(d.id)}>
-                      {d.ad}
-                    </option>
-                  ))}
-                </select>
+                  varsayilan={String(veri.donem.id)}
+                  secenekler={veri.donemler.map((d) => ({
+                    deger: String(d.id),
+                    etiket: d.ad,
+                  }))}
+                />
               </label>
               <button
                 type="submit"
-                className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
+                className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
               >
                 Göster
+                <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
+                  <Ikon ad="ok" />
+                </span>
               </button>
             </form>
           )}
 
-          <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-            <h2 className="font-heading text-heading-md">
+          <section className={KART}>
+            <h2 className={BOLUM_BASLIGI}>
               {veri.donem.ad}{" "}
-              <span className="text-body-md font-normal text-muted-foreground tabular-nums">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-sans text-body-sm font-normal text-muted-foreground tabular-nums">
+                <Ikon ad="takvim" className="size-3.5" />
                 {formatGun(veri.donem.baslangic)} –{" "}
                 {formatGun(veri.donem.bitis)}
               </span>
             </h2>
-            <p className="text-body-md">
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-md text-muted-foreground">
               Geçerli hedef:{" "}
               <span
                 className={
                   veri.hedef === null
                     ? "text-muted-foreground"
-                    : "font-medium tabular-nums"
+                    : "font-heading text-display text-foreground tabular-nums"
                 }
               >
                 {hedefMetni(veri.hedef)}
@@ -109,8 +119,8 @@ export async function UrunHedefiEkrani({
             <UrunHedefiFormu donemId={veri.donem.id} mevcut={veri.hedef} />
           </section>
 
-          <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-            <h2 className="font-heading text-heading-md">Değişiklik geçmişi</h2>
+          <section style={{ animationDelay: "60ms" }} className={KART}>
+            <h2 className={BOLUM_BASLIGI}>Değişiklik geçmişi</h2>
             <HedefGecmisiTablosu gecmis={veri.gecmis} />
           </section>
         </>

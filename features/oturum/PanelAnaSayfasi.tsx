@@ -1,8 +1,8 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
-import { panelMenusu } from "@/lib/panel-menusu";
-import { EKRANLAR, programIzlemeyeGirebilir } from "@/lib/yetki";
+import { programIzlemeyeGirebilir } from "@/lib/yetki";
 
 import { CikisButonu } from "./CikisButonu";
 
@@ -10,8 +10,12 @@ import { CikisButonu } from "./CikisButonu";
  * Panelin giriş sayfası. Rol sunucuda kontrol edilir: rolü olmayan hesaba
  * panel gösterilmez ("403 Yetkisiz Erişim"). Oturumu olmayan istek buraya
  * gelmeden proxy.ts tarafından girişe yönlendirilir.
+ *
+ * Sayfanın içeriği (pano, deneme/ui-ux) app/'ten `children` olarak gelir ve
+ * yalnızca rol kontrolünden geçen hesaba çizilir. Özellikler birbirini içe
+ * aktaramadığı için pano burada değil, app/_ana-sayfa'da kurulur.
  */
-export async function PanelAnaSayfasi() {
+export async function PanelAnaSayfasi({ children }: { children?: ReactNode }) {
   const oturum = await oturumuOku();
 
   if (oturum === null) {
@@ -48,41 +52,15 @@ export async function PanelAnaSayfasi() {
     );
   }
 
-  // Kenar menüdeki ekranların aynısı, ekranların açıklamasıyla (T-0.7).
-  const gruplar = panelMenusu(oturum.rol);
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
+    <main className="flex flex-1 flex-col gap-6 p-6">
+      <header className="flex flex-col gap-1 motion-safe:animate-belir">
         <h1 className="font-heading text-heading-lg">Program İzleme Sistemi</h1>
         <p className="text-body-md text-muted-foreground">
           Direktörlük olarak giriş yaptınız.
         </p>
       </header>
-      <section aria-label="Ekranlar" className="grid gap-4 md:grid-cols-2">
-        {gruplar.map((grup) => (
-          <div
-            key={grup.baslik}
-            className="flex flex-col gap-3 rounded-md border border-border border-t-2 border-t-primary bg-card p-4 shadow-card"
-          >
-            <h2 className="text-heading-sm">{grup.baslik}</h2>
-            <ul className="flex flex-col gap-2">
-              {grup.ogeler.map((oge) => (
-                <li key={oge.ekran} className="flex flex-col">
-                  <Link
-                    href={oge.adres}
-                    className="text-body-md font-semibold text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                  >
-                    {oge.ad}
-                  </Link>
-                  <span className="text-body-sm text-muted-foreground">
-                    {EKRANLAR[oge.ekran].ad}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
+      {children}
     </main>
   );
 }
