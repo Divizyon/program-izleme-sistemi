@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 
 import type { MenuGrubu } from "@/lib/panel-menusu";
 import type { Ekran } from "@/lib/yetki";
@@ -201,6 +201,7 @@ function GrupBolumu({
         <div className="overflow-hidden">
           <ul
             className="relative ms-2 mt-1 mb-2 flex flex-col ps-10"
+            data-acik={acik}
             onMouseLeave={() => setFare(null)}
           >
             {/* Dallanan çizgiler: gövde + her öğeye kıvrılan dal (taban);
@@ -237,11 +238,15 @@ function GrupBolumu({
                 />
               ))}
             </svg>
-            {grup.ogeler.map((oge) => {
+            {grup.ogeler.map((oge, k) => {
               const secili = oge.ekran === aktif;
               const odakta = oge.ekran === odak;
               return (
-                <li key={oge.ekran}>
+                <li
+                  key={oge.ekran}
+                  className="liste-ogesi"
+                  style={{ "--sira": k + 1 } as CSSProperties}
+                >
                   <Link
                     href={oge.adres}
                     aria-current={secili ? "page" : undefined}

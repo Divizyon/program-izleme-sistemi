@@ -102,6 +102,7 @@ export function AcilirFiltre({
           <div
             id={kimlik}
             inert={!acik}
+            data-acik={acik}
             className={`absolute end-0 top-full z-30 mt-2 flex max-h-128 w-80 max-w-dvw origin-top-right flex-col overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-lg transition-[opacity,scale,visibility] ease-out motion-reduce:transition-none ${
               acik
                 ? "visible scale-100 opacity-100 duration-200"

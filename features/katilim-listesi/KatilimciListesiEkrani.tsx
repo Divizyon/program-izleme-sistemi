@@ -167,8 +167,8 @@ export async function KatilimciListesiEkrani({
           sag={<KritikFiltresiDugmesi filtre={filtre} />}
           etkinSayisi={etkinFiltre}
         >
-          <FiltreFormu className="flex flex-col gap-5">
-            <div className="flex flex-wrap gap-x-8 gap-y-5">
+          <FiltreFormu className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 divide-y divide-border">
               <EkipCokluSecim
                 // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
                 // anahtarı boşken çakışmasını önler.
@@ -187,14 +187,14 @@ export async function KatilimciListesiEkrani({
               />
             </div>
             <GizliFiltreAlanlari filtre={filtre} />
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-1 pt-2">
               <FiltreleriSifirla
                 filtre={filtre}
                 gorunur={sifirlaGosterilsinMi(filtre, bosSonuc)}
               />
               <button
                 type="submit"
-                className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
+                className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-primary ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
               >
                 Göster
                 <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">

@@ -203,7 +203,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
           </>
         }
       >
-        <div className="flex flex-wrap gap-x-8 gap-y-5">
+        <div className="flex flex-col gap-2 divide-y divide-border">
           <EkipCokluSecim
             // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
             // anahtarı boşken çakışmasını önler.
