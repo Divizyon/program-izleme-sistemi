@@ -1,23 +1,22 @@
-import { z } from "zod";
-
+import type { OkunanUyari, UyariOkumaSonucu } from "@/lib/uyari-kayit";
 import { formatTarihSaat } from "@/lib/tarih";
 
 // Uyarılar ekranının saf kuralları (E7-T04, AC-02.1–02.5, 04.2, 05.1, 05.2).
-// Kayıt biçimi divizyon-veri docs/izleme/uyari-bicimi.md'de (E7-T01,
-// divizyon-veri#259): izleme.alerts, alert_types, alert_runs. Veritabanı işi
-// depo.ts'te; burada okunan satırların biçimi, süzme, sıralama ve ekran
-// metinleri durur.
+// Kayıt E7-T01'de: okuma ve hesaplama lib/supabase/uyari-deposu.ts
+// (uyarilariOku, uyarilariYenile), biçim lib/uyari-kayit.ts. Burada okunan
+// verinin ekran biçimi, süzme, sıralama ve ekran metinleri durur.
 //
 // Ekranda yalnızca kayıttaki alanlar görünür: tür, konu türü, ekip,
 // açıklama (metni kuralın epici verir; kişi adı, talep içeriği, Günlük kaydı,
 // akran eşiği altındaki puan yazılmaz), değer ve eşik, zamanlar, karar
 // durumu. Konunun kimliği (katılımcı, etkinlik) ekranda yazılmaz; kaynak
-// ekrana bağlantıyla açılır.
+// ekrana bağlantıyla açılır. Ekip kayıtta kimlikle (squad_ref =
+// ortak.squads.id) tutulur; adı ortak.squads'tan okunur.
 
 export const KONU_TURLERI = {
-  team: "Ekip",
-  participant: "Katılımcı",
-  event: "Etkinlik",
+  ekip: "Ekip",
+  katilimci: "Katılımcı",
+  etkinlik: "Etkinlik",
 } as const;
 export type KonuTuru = keyof typeof KONU_TURLERI;
 
@@ -34,61 +33,12 @@ export const KAPANMA_NEDENLERI = {
 } as const;
 export type KapanmaNedeni = keyof typeof KAPANMA_NEDENLERI;
 
-const zaman = z
-  .string()
-  .transform((s) => new Date(s))
-  .refine((d) => !Number.isNaN(d.getTime()));
-
-// numeric kolonlar PostgREST'ten sayı ya da metin olarak gelebilir.
-const sayi = z
-  .union([z.number(), z.string()])
-  .nullable()
-  .transform((v) => (v === null ? null : Number(v)))
-  .refine((v) => v === null || Number.isFinite(v));
-
-/** izleme.alerts'tan okunan kolonlar. */
-export const UYARI_KOLONLARI = [
-  "id",
-  "alert_type",
-  "subject_type",
-  "subject_id",
-  "squad_ref",
-  "description",
-  "value",
-  "threshold",
-  "source_path",
-  "opened_at",
-  "last_seen_at",
-  "closed_at",
-  "close_reason",
-  "decision_status",
-] as const;
-
-const uyariSatiri = z.object({
-  id: z.number(),
-  alert_type: z.string(),
-  subject_type: z.enum(["team", "participant", "event"]),
-  subject_id: z.string(),
-  squad_ref: z.string().nullable(),
-  description: z.string(),
-  value: sayi,
-  threshold: sayi,
-  source_path: z.string(),
-  opened_at: zaman,
-  last_seen_at: zaman,
-  closed_at: zaman.nullable(),
-  close_reason: z
-    .enum(["resolved", "participant_inactive", "type_disabled"])
-    .nullable(),
-  decision_status: z.enum(["pending", "decided"]),
-});
-
 export interface Uyari {
   id: number;
   tur: string;
   konuTuru: KonuTuru;
   konuId: string;
-  /** Konunun ekibi (squad_ref); ekip uyarısında ekibin kendisi. */
+  /** Konunun ekibinin kimliği (squad_ref); ekip uyarısında ekibin kendisi. */
   ekip: string | null;
   aciklama: string;
   deger: number | null;
@@ -101,55 +51,42 @@ export interface Uyari {
   kararDurumu: KararDurumu;
 }
 
-/** Satırı doğrular; biçimi tutmayan satır null (ekranda gösterilmez). */
-export function uyariOlustur(ham: unknown): Uyari | null {
-  const s = uyariSatiri.safeParse(ham);
-  if (!s.success) return null;
-  const d = s.data;
-  return {
-    id: d.id,
-    tur: d.alert_type,
-    konuTuru: d.subject_type,
-    konuId: d.subject_id,
-    ekip: d.squad_ref?.trim() || null,
-    aciklama: d.description,
-    deger: d.value,
-    esik: d.threshold,
-    kaynak: d.source_path,
-    acilma: d.opened_at,
-    sonGorulme: d.last_seen_at,
-    kapanma: d.closed_at,
-    kapanmaNedeni: d.close_reason,
-    kararDurumu: d.decision_status,
-  };
+function tarih(iso: string): Date | null {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
-export const TUR_KOLONLARI = ["key", "name", "is_enabled"] as const;
-
-const turSatiri = z.object({
-  key: z.string(),
-  name: z.string(),
-  is_enabled: z.boolean(),
-});
+/** E7-T01'in okuduğu uyarıyı ekran biçimine çevirir; zamanı bozuksa null. */
+export function okunandanUyari(u: OkunanUyari): Uyari | null {
+  const acilma = tarih(u.ilkGorulme);
+  const sonGorulme = tarih(u.sonGorulme);
+  const kapanma = u.kapanma === null ? null : tarih(u.kapanma);
+  const id = Number(u.id);
+  if (!acilma || !sonGorulme || (u.kapanma !== null && !kapanma)) return null;
+  if (!Number.isFinite(id)) return null;
+  return {
+    id,
+    tur: u.tur,
+    konuTuru: u.konu.tur,
+    konuId: u.konu.id,
+    ekip: u.ekipRef?.trim() || null,
+    aciklama: u.aciklama,
+    deger: u.deger,
+    esik: u.esik,
+    kaynak: u.baglanti,
+    acilma,
+    sonGorulme,
+    kapanma,
+    kapanmaNedeni: u.kapanmaNedeni,
+    kararDurumu: u.kararDurumu,
+  };
+}
 
 export interface UyariTuru {
   anahtar: string;
   ad: string;
   acik: boolean;
 }
-
-export function turOlustur(ham: unknown): UyariTuru | null {
-  const s = turSatiri.safeParse(ham);
-  if (!s.success) return null;
-  return { anahtar: s.data.key, ad: s.data.name, acik: s.data.is_enabled };
-}
-
-export const CALISMA_KOLONLARI = ["ran_at", "failed_types"] as const;
-
-const calismaSatiri = z.object({
-  ran_at: zaman,
-  failed_types: z.array(z.string()),
-});
 
 /** Son hesaplama (izleme.alert_runs'ın en yeni satırı). */
 export interface Hesaplama {
@@ -158,10 +95,46 @@ export interface Hesaplama {
   hataliTurler: readonly string[];
 }
 
-export function hesaplamaOlustur(ham: unknown): Hesaplama | null {
-  const s = calismaSatiri.safeParse(ham);
-  if (!s.success) return null;
-  return { zaman: s.data.ran_at, hataliTurler: s.data.failed_types };
+/** Ekranın verisi. */
+export interface UyariVerisi {
+  uyarilar: readonly Uyari[];
+  turler: readonly UyariTuru[];
+  /** En son hesaplama; hiç hesaplama yapılmadıysa null. */
+  sonHesaplama: Hesaplama | null;
+  /** Son hesaplamada hata veren türlerin son başarılı hesaplaması. */
+  sonBasarili: ReadonlyMap<string, Date | null>;
+  /** Ekip kimliği → ad (ortak.squads); okunamazsa boş. */
+  ekipAdlari: ReadonlyMap<string, string>;
+}
+
+/** uyarilariOku'nun "tamam" sonucundan ekranın verisi. */
+export function uyariVerisiOlustur(
+  sonuc: Extract<UyariOkumaSonucu, { durum: "tamam" }>,
+  ekipAdlari: ReadonlyMap<string, string>,
+): UyariVerisi {
+  const uyarilar = [...sonuc.acik, ...sonuc.gecmis]
+    .map(okunandanUyari)
+    .filter((u): u is Uyari => u !== null);
+  const sonZaman = sonuc.sonHesaplama ? tarih(sonuc.sonHesaplama.zaman) : null;
+  return {
+    uyarilar,
+    turler: sonuc.turler.map((t) => ({
+      anahtar: t.kod,
+      ad: t.ad,
+      acik: t.acik,
+    })),
+    sonHesaplama:
+      sonuc.sonHesaplama && sonZaman
+        ? { zaman: sonZaman, hataliTurler: sonuc.sonHesaplama.hataliTurler }
+        : null,
+    sonBasarili: new Map(
+      Object.entries(sonuc.sonBasarili).map(([tur, z]) => [
+        tur,
+        z ? tarih(z) : null,
+      ]),
+    ),
+    ekipAdlari,
+  };
 }
 
 // --- Süzme ------------------------------------------------------------------
@@ -245,11 +218,24 @@ export function gecmisUyarilar(uyarilar: readonly Uyari[]): Uyari[] {
 
 const tr = new Intl.Collator("tr", { sensitivity: "base" });
 
-/** Ekip filtresinin seçenekleri: kayıtlardaki ekipler, alfabetik. */
-export function ekipSecenekleri(uyarilar: readonly Uyari[]): string[] {
+/** Ekibin adı; adı okunamayan ekip kimliğiyle yazılır. */
+export function ekipAdi(
+  ekipAdlari: ReadonlyMap<string, string>,
+  ekip: string,
+): string {
+  return ekipAdlari.get(ekip) ?? `Ekip ${ekip}`;
+}
+
+/** Ekip filtresinin seçenekleri: kayıtlardaki ekipler, ada göre alfabetik. */
+export function ekipSecenekleri(
+  uyarilar: readonly Uyari[],
+  ekipAdlari: ReadonlyMap<string, string>,
+): { id: string; ad: string }[] {
   const ekipler = new Set<string>();
   for (const u of uyarilar) if (u.ekip) ekipler.add(u.ekip);
-  return [...ekipler].sort(tr.compare);
+  return [...ekipler]
+    .map((id) => ({ id, ad: ekipAdi(ekipAdlari, id) }))
+    .sort((a, b) => tr.compare(a.ad, b.ad));
 }
 
 /** Tür adı; ayarlarda olmayan tür (beklenmez) anahtarıyla yazılır. */

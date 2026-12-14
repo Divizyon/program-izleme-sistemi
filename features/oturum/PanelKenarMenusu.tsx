@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
 import { panelMenusu, rozetEkle, uyariRozeti } from "@/lib/panel-menusu";
-import { acikUyariSayisiniOku } from "@/lib/supabase/uyari-sayisi-deposu";
+import { acikUyariSayisiniOku } from "@/lib/supabase/uyari-deposu";
 
 import { CikisButonu } from "./CikisButonu";
 import { PanelMenusu } from "./PanelMenusu";

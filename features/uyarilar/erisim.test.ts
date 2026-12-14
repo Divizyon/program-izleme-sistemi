@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { UyariYenilemeSonucu } from "@/lib/uyari-kayit";
+
 import {
   uyarilaraEris,
   uyarilarErisimi,
   type UyariBagimliliklari,
-  type UyariVerisi,
+  type UyariOkumasi,
 } from "./erisim";
+import type { UyariVerisi } from "./liste";
 
 const DIREKTOR = { kullaniciId: "kullanici-1", rol: "direktor" as const };
 const ROLSUZ = { kullaniciId: "kullanici-2", rol: null };
@@ -15,6 +18,13 @@ const VERI: UyariVerisi = {
   turler: [],
   sonHesaplama: null,
   sonBasarili: new Map(),
+  ekipAdlari: new Map(),
+};
+
+const TAMAM: UyariYenilemeSonucu = {
+  durum: "tamam",
+  hesaplamaZamani: "2026-12-14T15:00:00.000Z",
+  hataliTurler: [],
 };
 
 function bagimliliklar(
@@ -23,16 +33,13 @@ function bagimliliklar(
   const sira: string[] = [];
   return {
     sira,
-    izinVar: vi.fn(async () => {
-      sira.push("izin");
-      return true;
-    }),
     hesapla: vi.fn(async () => {
       sira.push("hesapla");
+      return TAMAM;
     }),
-    oku: vi.fn(async () => {
+    oku: vi.fn(async (): Promise<UyariOkumasi> => {
       sira.push("oku");
-      return VERI;
+      return { durum: "tamam", veri: VERI };
     }),
     ...ozellik,
   };
@@ -47,11 +54,11 @@ describe("uyarilarErisimi", () => {
 });
 
 describe("uyarilaraEris", () => {
-  it("sıra: izin, hesaplama, okuma; hesaplamayı açan kullanıcıyla", async () => {
+  it("sıra: hesaplama, sonra okuma; hesaplamayı açan kullanıcıyla", async () => {
     const b = bagimliliklar();
     const sonuc = await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b });
     expect(sonuc).toEqual({ durum: 200, veri: VERI, hesaplandi: true });
-    expect(b.sira).toEqual(["izin", "hesapla", "oku"]);
+    expect(b.sira).toEqual(["hesapla", "oku"]);
     expect(b.hesapla).toHaveBeenCalledWith("kullanici-1");
   });
 
@@ -64,39 +71,48 @@ describe("uyarilaraEris", () => {
     }
   });
 
-  it("izin yoksa 403; hesaplama ve okuma yapılmaz", async () => {
-    const b = bagimliliklar({ izinVar: async () => false });
+  it("izin yoksa (yetkisiz) 403; okuma yapılmaz", async () => {
+    const b = bagimliliklar({ hesapla: async () => ({ durum: "yetkisiz" }) });
     expect(await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b })).toEqual(
       { durum: 403 },
     );
-    expect(b.hesapla).not.toHaveBeenCalled();
     expect(b.oku).not.toHaveBeenCalled();
   });
 
-  it("izin okunamazsa 503", async () => {
-    const b = bagimliliklar({
-      izinVar: async () => {
-        throw new Error("ağ");
-      },
-    });
+  it("okuma yetkisiz derse 403", async () => {
+    const b = bagimliliklar({ oku: async () => ({ durum: "yetkisiz" }) });
     expect(
       (await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b })).durum,
-    ).toBe(503);
+    ).toBe(403);
   });
 
   it("hesaplama hata verirse kayıttaki son durum gösterilir", async () => {
-    const b = bagimliliklar({
-      hesapla: async () => {
-        throw new Error("kural");
+    for (const hesapla of [
+      async (): Promise<UyariYenilemeSonucu> => ({ durum: "hata" }),
+      async (): Promise<UyariYenilemeSonucu> => {
+        throw new Error("beklenmedik");
       },
+    ]) {
+      const b = bagimliliklar({ hesapla });
+      expect(
+        await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b }),
+      ).toEqual({ durum: 200, veri: VERI, hesaplandi: false });
+    }
+  });
+
+  it("bir türün kuralı hata verse de hesaplama tamam sayılır", async () => {
+    const b = bagimliliklar({
+      hesapla: async () => ({
+        ...TAMAM,
+        hataliTurler: ["talep_yanit_bekliyor"],
+      }),
     });
-    expect(await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b })).toEqual(
-      { durum: 200, veri: VERI, hesaplandi: false },
-    );
+    const sonuc = await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b });
+    expect(sonuc).toMatchObject({ durum: 200, hesaplandi: true });
   });
 
   it("okunamazsa veri null", async () => {
-    const b = bagimliliklar({ oku: async () => null });
+    const b = bagimliliklar({ oku: async () => ({ durum: "hata" }) });
     const sonuc = await uyarilaraEris({ oturum: DIREKTOR, bagimliliklar: b });
     expect(sonuc).toEqual({ durum: 200, veri: null, hesaplandi: true });
   });

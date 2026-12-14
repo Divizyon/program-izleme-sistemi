@@ -1,48 +1,50 @@
 import { describe, expect, it } from "vitest";
 
+import type { OkunanUyari } from "@/lib/uyari-kayit";
+
 import {
   acikUyarilar,
   degerEsikMetni,
+  ekipAdi,
   ekipSecenekleri,
   gecmisUyarilar,
-  hesaplamaOlustur,
   hesaplanamadiMetni,
   hesaplanamayanTurler,
   kaynakBaglantisi,
+  okunandanUyari,
   suz,
   suzmeCoz,
   turAdi,
-  turOlustur,
-  uyariOlustur,
+  uyariVerisiOlustur,
   type Suzme,
   type Uyari,
   type UyariTuru,
 } from "./liste";
 
-const HAM = {
-  id: 7,
-  alert_type: "talep_yanit_bekliyor",
-  subject_type: "team",
-  subject_id: "ekip-a",
-  squad_ref: "Ekip A",
-  description: "10 günü aşan 2 talep yanıt bekliyor",
-  value: "2",
-  threshold: 10,
-  source_path: "/program?ekip=ekip-a",
-  opened_at: "2026-12-14T09:00:00+00:00",
-  last_seen_at: "2026-12-14T15:00:00+00:00",
-  closed_at: null,
-  close_reason: null,
-  decision_status: "pending",
+const OKUNAN: OkunanUyari = {
+  id: "7",
+  tur: "talep_yanit_bekliyor",
+  konu: { tur: "ekip", id: "12" },
+  ekipRef: "12",
+  aciklama: "10 günü aşan 2 talep yanıt bekliyor",
+  deger: 2,
+  esik: 10,
+  baglanti: "/program?ekip=12",
+  ilkGorulme: "2026-12-14T09:00:00+00:00",
+  sonGorulme: "2026-12-14T15:00:00+00:00",
+  durum: "acik",
+  kapanma: null,
+  kapanmaNedeni: null,
+  kararDurumu: "pending",
 };
 
 function uyari(ozellik: Partial<Uyari>): Uyari {
   return {
     id: 1,
     tur: "talep_yanit_bekliyor",
-    konuTuru: "team",
-    konuId: "ekip-a",
-    ekip: "Ekip A",
+    konuTuru: "ekip",
+    konuId: "12",
+    ekip: "12",
     aciklama: "açıklama",
     deger: 2,
     esik: 10,
@@ -65,61 +67,109 @@ const TURLER: UyariTuru[] = [
   },
 ];
 
-describe("uyariOlustur", () => {
-  it("kayıt satırını ekran biçimine çevirir; numeric metin de sayı olur", () => {
-    const u = uyariOlustur(HAM);
+describe("okunandanUyari", () => {
+  it("E7-T01'in okuduğu uyarıyı ekran biçimine çevirir", () => {
+    const u = okunandanUyari(OKUNAN);
     expect(u).toMatchObject({
       id: 7,
       tur: "talep_yanit_bekliyor",
-      konuTuru: "team",
-      ekip: "Ekip A",
+      konuTuru: "ekip",
+      konuId: "12",
+      ekip: "12",
       deger: 2,
       esik: 10,
+      kaynak: "/program?ekip=12",
       kapanma: null,
       kararDurumu: "pending",
     });
     expect(u?.acilma.toISOString()).toBe("2026-12-14T09:00:00.000Z");
   });
 
-  it("biçimi tutmayan satır gösterilmez", () => {
-    expect(uyariOlustur({ ...HAM, subject_type: "program" })).toBeNull();
-    expect(uyariOlustur({ ...HAM, opened_at: "dün" })).toBeNull();
-    expect(uyariOlustur({ ...HAM, value: "çok" })).toBeNull();
-    expect(uyariOlustur(null)).toBeNull();
+  it("zamanı bozuk uyarı gösterilmez", () => {
+    expect(okunandanUyari({ ...OKUNAN, ilkGorulme: "dün" })).toBeNull();
+    expect(
+      okunandanUyari({ ...OKUNAN, durum: "kapali", kapanma: "yarın" }),
+    ).toBeNull();
   });
 
   it("boş ekip yok sayılır", () => {
-    expect(uyariOlustur({ ...HAM, squad_ref: "  " })?.ekip).toBeNull();
+    expect(okunandanUyari({ ...OKUNAN, ekipRef: "  " })?.ekip).toBeNull();
+    expect(okunandanUyari({ ...OKUNAN, ekipRef: null })?.ekip).toBeNull();
   });
 
   it("kapanan uyarının zamanı ve nedeni okunur", () => {
-    const u = uyariOlustur({
-      ...HAM,
-      closed_at: "2026-12-14T16:00:00+00:00",
-      close_reason: "type_disabled",
+    const u = okunandanUyari({
+      ...OKUNAN,
+      durum: "kapali",
+      kapanma: "2026-12-14T16:00:00+00:00",
+      kapanmaNedeni: "type_disabled",
     });
     expect(u?.kapanma?.toISOString()).toBe("2026-12-14T16:00:00.000Z");
     expect(u?.kapanmaNedeni).toBe("type_disabled");
   });
 });
 
-describe("tür ve hesaplama satırları", () => {
-  it("tür ayarı", () => {
-    expect(turOlustur({ key: "a", name: "A türü", is_enabled: true })).toEqual({
-      anahtar: "a",
-      ad: "A türü",
-      acik: true,
-    });
-    expect(turOlustur({ key: "a" })).toBeNull();
+describe("uyariVerisiOlustur", () => {
+  it("açık ve geçmişi birleştirir; türler, son hesaplama ve son başarılı", () => {
+    const veri = uyariVerisiOlustur(
+      {
+        durum: "tamam",
+        acik: [OKUNAN],
+        gecmis: [
+          {
+            ...OKUNAN,
+            id: "3",
+            durum: "kapali",
+            kapanma: "2026-12-13T10:00:00+00:00",
+            kapanmaNedeni: "resolved",
+          },
+        ],
+        turler: [
+          {
+            kod: "talep_yanit_bekliyor",
+            ad: "Talep yanıt bekliyor",
+            acik: true,
+          },
+        ],
+        sonHesaplama: {
+          zaman: "2026-12-14T15:00:00+00:00",
+          hataliTurler: ["talep_yanit_bekliyor"],
+        },
+        sonBasarili: { talep_yanit_bekliyor: "2026-12-14T12:05:00+00:00" },
+      },
+      new Map([["12", "Çınar"]]),
+    );
+    expect(veri.uyarilar.map((u) => u.id)).toEqual([7, 3]);
+    expect(veri.turler).toEqual([
+      {
+        anahtar: "talep_yanit_bekliyor",
+        ad: "Talep yanıt bekliyor",
+        acik: true,
+      },
+    ]);
+    expect(veri.sonHesaplama?.zaman.toISOString()).toBe(
+      "2026-12-14T15:00:00.000Z",
+    );
+    expect(veri.sonBasarili.get("talep_yanit_bekliyor")?.toISOString()).toBe(
+      "2026-12-14T12:05:00.000Z",
+    );
+    expect(veri.ekipAdlari.get("12")).toBe("Çınar");
   });
 
-  it("son hesaplama", () => {
-    const h = hesaplamaOlustur({
-      ran_at: "2026-12-14T15:00:00+00:00",
-      failed_types: ["a"],
-    });
-    expect(h?.zaman.toISOString()).toBe("2026-12-14T15:00:00.000Z");
-    expect(h?.hataliTurler).toEqual(["a"]);
+  it("hiç hesaplama yoksa son hesaplama boş", () => {
+    const veri = uyariVerisiOlustur(
+      {
+        durum: "tamam",
+        acik: [],
+        gecmis: [],
+        turler: [],
+        sonHesaplama: null,
+        sonBasarili: {},
+      },
+      new Map(),
+    );
+    expect(veri.sonHesaplama).toBeNull();
+    expect(veri.sonBasarili.size).toBe(0);
   });
 });
 
@@ -128,14 +178,14 @@ describe("suzmeCoz", () => {
     expect(
       suzmeCoz({
         tur: "talep_yanit_bekliyor",
-        ekip: ["Ekip A", "Ekip B"],
-        konu: "participant",
+        ekip: ["12", "13"],
+        konu: "katilimci",
         karar: "decided",
       }),
     ).toEqual({
       tur: "talep_yanit_bekliyor",
-      ekip: "Ekip A",
-      konu: "participant",
+      ekip: "12",
+      konu: "katilimci",
       karar: "decided",
     });
   });
@@ -153,9 +203,9 @@ describe("suzmeCoz", () => {
 describe("suz", () => {
   const liste = [
     uyari({ id: 1 }),
-    uyari({ id: 2, tur: "donemlik_ilerleme_yok", konuTuru: "participant" }),
-    uyari({ id: 3, ekip: "Ekip B", kararDurumu: "decided" }),
-    uyari({ id: 4, konuTuru: "event", ekip: null }),
+    uyari({ id: 2, tur: "donemlik_ilerleme_yok", konuTuru: "katilimci" }),
+    uyari({ id: 3, ekip: "13", kararDurumu: "decided" }),
+    uyari({ id: 4, konuTuru: "etkinlik", ekip: null }),
   ];
   const hepsi: Suzme = { tur: null, ekip: null, konu: null, karar: null };
 
@@ -167,10 +217,10 @@ describe("suz", () => {
     const ids = (s: Partial<Suzme>) =>
       suz(liste, { ...hepsi, ...s }).map((u) => u.id);
     expect(ids({ tur: "donemlik_ilerleme_yok" })).toEqual([2]);
-    expect(ids({ ekip: "Ekip B" })).toEqual([3]);
-    expect(ids({ konu: "event" })).toEqual([4]);
+    expect(ids({ ekip: "13" })).toEqual([3]);
+    expect(ids({ konu: "etkinlik" })).toEqual([4]);
     expect(ids({ karar: "decided" })).toEqual([3]);
-    expect(ids({ ekip: "Ekip A", konu: "team" })).toEqual([1]);
+    expect(ids({ ekip: "12", konu: "ekip" })).toEqual([1]);
   });
 });
 
@@ -204,16 +254,34 @@ describe("sıralama", () => {
 });
 
 describe("metinler", () => {
-  it("ekip seçenekleri tekil ve Türkçe alfabetik", () => {
+  it("ekip adı ortak.squads'tan; bulunamazsa kimliğiyle", () => {
+    expect(ekipAdi(new Map([["1", "Çınar"]]), "1")).toBe("Çınar");
+    expect(ekipAdi(new Map(), "7")).toBe("Ekip 7");
+  });
+
+  it("ekip seçenekleri tekil ve ada göre Türkçe alfabetik", () => {
     expect(
-      ekipSecenekleri([
-        uyari({ ekip: "Çınar" }),
-        uyari({ ekip: "Zeytin" }),
-        uyari({ ekip: "Çınar" }),
-        uyari({ ekip: "Defne" }),
-        uyari({ ekip: null }),
-      ]),
-    ).toEqual(["Çınar", "Defne", "Zeytin"]);
+      ekipSecenekleri(
+        [
+          uyari({ ekip: "1" }),
+          uyari({ ekip: "3" }),
+          uyari({ ekip: "1" }),
+          uyari({ ekip: "2" }),
+          uyari({ ekip: "9" }),
+          uyari({ ekip: null }),
+        ],
+        new Map([
+          ["1", "Çınar"],
+          ["2", "Defne"],
+          ["3", "Zeytin"],
+        ]),
+      ),
+    ).toEqual([
+      { id: "1", ad: "Çınar" },
+      { id: "2", ad: "Defne" },
+      { id: "9", ad: "Ekip 9" },
+      { id: "3", ad: "Zeytin" },
+    ]);
   });
 
   it("tür adı ayarlardan; bilinmeyen tür anahtarıyla", () => {

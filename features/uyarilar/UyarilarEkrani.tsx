@@ -2,15 +2,14 @@ import Link from "next/link";
 
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { oturumuOku } from "@/lib/oturum";
-import { uyariIzniVar } from "@/lib/supabase/uyari-sayisi-deposu";
+import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
 
-import { uyariVerisiniOku } from "./depo";
-import { uyarilaraEris, type UyariVerisi } from "./erisim";
-import { uyarilariHesapla } from "./hesaplama";
+import { uyarilaraEris } from "./erisim";
 import {
   acikUyarilar,
   degerEsikMetni,
+  ekipAdi,
   ekipSecenekleri,
   gecmisUyarilar,
   hesaplanamadiMetni,
@@ -25,13 +24,14 @@ import {
   type Suzme,
   type Uyari,
   type UyariTuru,
+  type UyariVerisi,
 } from "./liste";
+import { uyariVerisiniOku } from "./veri";
 import { YenileDugmesi } from "./YenileDugmesi";
 
 const DURUM_METINLERI = {
   401: "Bu ekranı görmek için giriş yapın.",
   403: "403 Yetkisiz Erişim",
-  503: "Uyarılar şu an açılamıyor. Biraz sonra yeniden deneyin.",
 } as const;
 
 const secimSinifi =
@@ -53,8 +53,7 @@ export async function UyarilarEkrani(
   const sonuc = await uyarilaraEris({
     oturum: await oturumuOku(),
     bagimliliklar: {
-      izinVar: uyariIzniVar,
-      hesapla: uyarilariHesapla,
+      hesapla: (kullaniciId) => uyarilariYenile({ kullaniciId }),
       oku: uyariVerisiniOku,
     },
   });
@@ -146,7 +145,7 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         <Suzgec
           turler={turler}
-          ekipler={ekipSecenekleri(uyarilar)}
+          ekipler={ekipSecenekleri(uyarilar, veri.ekipAdlari)}
           suzme={suzme}
         />
 
@@ -163,7 +162,12 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
               : "Açık uyarı yok."}
           </p>
         ) : (
-          <UyariTablosu uyarilar={acik} turler={turler} gecmis={false} />
+          <UyariTablosu
+            uyarilar={acik}
+            turler={turler}
+            ekipAdlari={veri.ekipAdlari}
+            gecmis={false}
+          />
         )}
       </section>
 
@@ -179,7 +183,12 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
             Kapanan uyarı yok.
           </p>
         ) : (
-          <UyariTablosu uyarilar={gecmis} turler={turler} gecmis />
+          <UyariTablosu
+            uyarilar={gecmis}
+            turler={turler}
+            ekipAdlari={veri.ekipAdlari}
+            gecmis
+          />
         )}
       </section>
     </>
@@ -192,7 +201,7 @@ function Suzgec({
   suzme,
 }: {
   turler: readonly UyariTuru[];
-  ekipler: readonly string[];
+  ekipler: readonly { id: string; ad: string }[];
   suzme: Suzme;
 }) {
   return (
@@ -221,8 +230,8 @@ function Suzgec({
         >
           <option value="">Hepsi</option>
           {ekipler.map((e) => (
-            <option key={e} value={e}>
-              {e}
+            <option key={e.id} value={e.id}>
+              {e.ad}
             </option>
           ))}
         </select>
@@ -270,10 +279,12 @@ function Suzgec({
 function UyariTablosu({
   uyarilar,
   turler,
+  ekipAdlari,
   gecmis,
 }: {
   uyarilar: readonly Uyari[];
   turler: readonly UyariTuru[];
+  ekipAdlari: ReadonlyMap<string, string>;
   gecmis: boolean;
 }) {
   return (
@@ -318,7 +329,9 @@ function UyariTablosu({
             <tr key={u.id} className="border-b border-border hover:bg-muted">
               <td className="px-3 py-2">{turAdi(turler, u.tur)}</td>
               <td className="px-3 py-2">{KONU_TURLERI[u.konuTuru]}</td>
-              <td className="px-3 py-2">{u.ekip ?? "—"}</td>
+              <td className="px-3 py-2">
+                {u.ekip ? ekipAdi(ekipAdlari, u.ekip) : "—"}
+              </td>
               <td className="px-3 py-2">{u.aciklama}</td>
               <td className="px-3 py-2 tabular-nums">{degerEsikMetni(u)}</td>
               <td className="px-3 py-2 tabular-nums">
