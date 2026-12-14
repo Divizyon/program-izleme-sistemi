@@ -1,8 +1,9 @@
 // Ürün hedefi · E6-T09 (F6.4 AC-01)
 //
-// Direktörlük program dönemi (Showcase'e kadarki dönem) için hedefi ürün adedi
-// olarak bir kez girer ve gerektiğinde günceller (PO, 13 Aralık: iterasyon
-// başına hedef kararı geri alındı). Program dönemi bitişik iterasyon zinciridir
+// Direktörlük program dönemi için hedefi ürün adedi olarak bir kez girer ve
+// gerektiğinde günceller (PO, 14 Aralık: hedef program dönemi başına; iterasyon
+// başına hedef kararı geçersiz). Program dönemi son iterasyonun bitişinde
+// biter; Showcase günü sayılmaz. Program dönemi bitişik iterasyon zinciridir
 // (lib/program-secimi.ts · programDonemleri); hedef zincirin ilk iterasyonunun
 // kimliğiyle (izleme.product_targets.iteration_id) saklanır. Her değişiklik
 // yeni satırdır; eski değer aynı program döneminin bir önceki satırıdır.
@@ -20,10 +21,13 @@ import type { Rol } from "./yetki";
 export const HEDEF_GIRILMEDI = "Hedef girilmedi";
 
 export const URUN_HEDEFI_EN_AZ = 1;
-/** Formda en çok 6 hane (999 999); veritabanında üst sınır yok. */
+/** Formda en çok 6 hane (999.999); veritabanında üst sınır yok. */
 export const URUN_HEDEFI_EN_COK = 999_999;
 
-export const URUN_HEDEFI_UYARISI = `Ürün hedefi ${URUN_HEDEFI_EN_AZ} veya daha büyük bir tam sayı olmalıdır.`;
+/** Kabul edilen aralık, tr-TR biçiminde: "1 ile 999.999 arasında". */
+export const URUN_HEDEFI_ARALIGI = `${URUN_HEDEFI_EN_AZ.toLocaleString("tr-TR")} ile ${URUN_HEDEFI_EN_COK.toLocaleString("tr-TR")} arasında`;
+
+export const URUN_HEDEFI_UYARISI = `Ürün hedefi ${URUN_HEDEFI_ARALIGI} bir tam sayı olmalıdır.`;
 
 /** Veritabanında ya da kodda tutulan hedef. */
 export const urunHedefiSemasi = z

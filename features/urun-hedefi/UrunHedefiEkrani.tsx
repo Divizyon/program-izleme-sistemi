@@ -12,8 +12,8 @@ const SECIM =
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;
- * yetkisi olmayan role ekran hiç render edilmez. Hedef program dönemi
- * (Showcase'e kadarki dönem) içindir; dönem adresten (?program=) seçilir,
+ * yetkisi olmayan role ekran hiç render edilmez. Hedef program dönemi içindir
+ * (son iterasyonun bitişine kadar; Showcase sayılmaz); dönem adresten (?program=) seçilir,
  * yoksa bugünkü program dönemi. Hedef girilmemişse "Hedef girilmedi" yazar.
  */
 export async function UrunHedefiEkrani({
@@ -45,9 +45,10 @@ export async function UrunHedefiEkrani({
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">Ürün hedefi</h1>
         <p className="text-body-md text-muted-foreground">
-          Program döneminde (Showcase&apos;e kadar) yayımlanması beklenen ürün
-          adedi. Hedefi Direktörlük bir kez girer ve gerektiğinde günceller; her
-          değişiklik kim, ne zaman, eski ve yeni değeriyle kayda geçer.
+          Program döneminde (son iterasyonun bitişine kadar; Showcase sayılmaz)
+          yayımlanması beklenen ürün adedi. Hedefi Direktörlük bir kez girer ve
+          gerektiğinde günceller; her değişiklik kim, ne zaman, eski ve yeni
+          değeriyle kayda geçer.
         </p>
       </header>
 

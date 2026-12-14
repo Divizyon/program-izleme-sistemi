@@ -9,9 +9,11 @@
 
 ## Tanım
 
-Ürün hedefi, bir program döneminde (Showcase'e kadarki dönem) yayımlanması beklenen ürün adedidir. Direktörlük hedefi bir kez girer, gerektiğinde günceller. F6.4, Showcase'e kadar kalan açığı bu hedefe göre gösterir.
+Ürün hedefi, bir program döneminde yayımlanması beklenen ürün adedidir. Direktörlük hedefi bir kez girer, gerektiğinde günceller. F6.4, program döneminin sonuna kadar kalan açığı bu hedefe göre gösterir.
 
-Hedef **program dönemi başına** tutulur, iterasyon başına değil. PO (Ayşegül Kocabaş, 13 Aralık) iterasyon başına hedef kararını geri aldı.
+Hedef **program dönemi başına** tutulur, iterasyon başına değil. PO kararı (Ayşegül Kocabaş, PO grubu 14 Aralık 19:01): seçenek b geçerli, hedef program dönemi için bir kez girilir; 13 Aralık 19:20'deki "her iterasyon ayrı" cevabı geçersiz.
+
+**Dönemin sonu:** Program dönemi zincirin son iterasyonunun bitişinde biter (bu program için 18 Aralık). Showcase günü (19 Aralık) program dönemine sayılmaz (PO, 14 Aralık).
 
 ### Program dönemi ve anahtarı
 
@@ -27,9 +29,9 @@ Hedef **program dönemi başına** tutulur, iterasyon başına değil. PO (Ayşe
 | Kural      | Ayrıntı                                                                             |
 | ---------- | ----------------------------------------------------------------------------------- |
 | Tür        | Tam sayı, ürün adedi                                                                |
-| Aralık     | En az 1. Formda en çok 6 hane (999 999); veritabanında üst sınır yok                |
+| Aralık     | En az 1. Formda en çok 6 hane (999.999); veritabanında üst sınır yok                |
 | Reddedilir | Boş, `0`, negatif (`-1`), ondalıklı (`2,5`, `2.5`), harf, `1e2`, 7 ve daha çok hane |
-| Uyarı      | "Ürün hedefi 1 veya daha büyük bir tam sayı olmalıdır."                             |
+| Uyarı      | "Ürün hedefi 1 ile 999.999 arasında bir tam sayı olmalıdır."                        |
 
 Geçersiz değer kaydedilmez; önceki hedef korunur ve uyarı alanın yanında gösterilir. 0'ın reddedilmesi kararı Yurdalan'ın (12 Aralık); task yalnızca negatif ve boş değeri sayıyordu.
 
@@ -69,6 +71,5 @@ Tablo yalnızca **ekleme** kabul eder: hedef girilince ya da güncellenince yeni
 
 ## Açık sorular
 
-1. **Showcase tarihi:** Program döneminin sonu, zincirin son iterasyonunun bitişi kabul edildi. Showcase bu tarihten farklı bir günse kural gözden geçirilmeli.
-2. **Üst sınır:** Direktörlük makul bir üst sınır istiyor mu? Formda şimdilik 6 hane.
-3. **Kişi silinince:** `set_by` → `ortak.users` bağı `on delete restrict`; hedef giren kişinin hesabı silinemez. KVKK gereği silme gerekirse kural değişmeli.
+1. **Üst sınır:** Direktörlük makul bir üst sınır istiyor mu? Formda şimdilik 6 hane.
+2. **Kişi silinince:** `set_by` → `ortak.users` bağı `on delete restrict`; hedef giren kişinin hesabı silinemez. KVKK gereği silme gerekirse kural değişmeli.

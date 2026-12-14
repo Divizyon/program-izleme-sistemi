@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { URUN_HEDEFI_EN_AZ, type UrunHedefi } from "@/lib/urun-hedefi";
+import { URUN_HEDEFI_ARALIGI, type UrunHedefi } from "@/lib/urun-hedefi";
 
 import { urunHedefiniKaydetEylemi } from "./actions";
 import type { KaydetSonucu } from "./kaydet";
@@ -66,7 +66,7 @@ export function UrunHedefiFormu({
         </button>
       </div>
       <p id="hedef-aciklama" className="text-body-sm text-muted-foreground">
-        {URUN_HEDEFI_EN_AZ} veya daha büyük bir tam sayı.
+        {URUN_HEDEFI_ARALIGI} bir tam sayı.
       </p>
       <div id="hedef-uyari" aria-live="polite">
         {uyari !== null && (

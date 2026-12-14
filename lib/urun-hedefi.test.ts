@@ -37,6 +37,12 @@ describe("urunHedefiDogrula", () => {
   it("alan hiç gelmezse (null) reddedilir", () => {
     expect(urunHedefiDogrula(null)).toMatchObject({ basarili: false });
   });
+
+  it("uyarı alt ve üst sınırı söyler", () => {
+    expect(URUN_HEDEFI_UYARISI).toBe(
+      "Ürün hedefi 1 ile 999.999 arasında bir tam sayı olmalıdır.",
+    );
+  });
 });
 
 describe("programAnahtariSemasi", () => {
