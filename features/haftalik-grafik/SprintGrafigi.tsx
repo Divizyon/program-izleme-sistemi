@@ -19,8 +19,8 @@ export function sprintIpucuMetni(n: SprintNoktasi): string {
  */
 export function SprintGrafigi({ noktalar }: { noktalar: SprintNoktasi[] }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="w-full max-w-5xl">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-center">
+      <div className="min-w-0 xl:col-span-8">
         <DevamCizgisi
           etiket="Program sprintlerine göre ortalama devam oranı"
           noktalar={noktalar.map((n) => ({
@@ -33,19 +33,21 @@ export function SprintGrafigi({ noktalar }: { noktalar: SprintNoktasi[] }) {
         />
       </div>
 
-      <DevamTablosu
-        baslik="Sprint bazlı ortalama devam"
-        ilkSutun="Sprint"
-        satirlar={noktalar.map((n) => ({
-          anahtar: String(n.id),
-          ad: n.ad,
-          aralik: aralikMetni(n.baslangic, n.bitis),
-          oran: n.oran,
-          oranMetni: formatOran(n.oran),
-          devamEdiyor: n.devamEdiyor,
-          degisim: n.degisim,
-        }))}
-      />
+      <div className="w-full max-w-md xl:col-span-4 xl:max-w-none">
+        <DevamTablosu
+          baslik="Sprint bazlı ortalama devam"
+          ilkSutun="Sprint"
+          satirlar={noktalar.map((n) => ({
+            anahtar: String(n.id),
+            ad: n.ad,
+            aralik: aralikMetni(n.baslangic, n.bitis),
+            oran: n.oran,
+            oranMetni: formatOran(n.oran),
+            devamEdiyor: n.devamEdiyor,
+            degisim: n.degisim,
+          }))}
+        />
+      </div>
     </div>
   );
 }

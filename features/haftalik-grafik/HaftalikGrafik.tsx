@@ -12,8 +12,8 @@ import { DevamTablosu } from "./DevamTablosu";
  */
 export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="w-full max-w-5xl">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-center">
+      <div className="min-w-0 xl:col-span-8">
         <DevamCizgisi
           etiket="Program haftalarına göre ortalama devam oranı"
           noktalar={noktalar.map((n) => ({
@@ -26,18 +26,20 @@ export function HaftalikGrafik({ noktalar }: { noktalar: HaftaNoktasi[] }) {
         />
       </div>
 
-      <DevamTablosu
-        baslik="Haftalık ortalama devam"
-        ilkSutun="Hafta"
-        satirlar={noktalar.map((n) => ({
-          anahtar: String(n.no),
-          ad: `${n.no}. hafta`,
-          aralik: aralikMetni(n.baslangic, n.bitis),
-          oran: n.oran,
-          oranMetni: n.oran === null ? "Veri yok" : formatOran(n.oran),
-          devamEdiyor: n.devamEdiyor,
-        }))}
-      />
+      <div className="w-full max-w-md xl:col-span-4 xl:max-w-none">
+        <DevamTablosu
+          baslik="Haftalık ortalama devam"
+          ilkSutun="Hafta"
+          satirlar={noktalar.map((n) => ({
+            anahtar: String(n.no),
+            ad: `${n.no}. hafta`,
+            aralik: aralikMetni(n.baslangic, n.bitis),
+            oran: n.oran,
+            oranMetni: n.oran === null ? "Veri yok" : formatOran(n.oran),
+            devamEdiyor: n.devamEdiyor,
+          }))}
+        />
+      </div>
     </div>
   );
 }
