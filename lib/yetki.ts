@@ -223,6 +223,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/degerlendirme",
   },
+  // Uyarılar (E7-T04): tür, konu türü, ekip, açıklama, değer ve eşik. Konu
+  // adı ve kimliği yazılmaz, ama katılımcı başına uyarı içerdiği için
+  // bireysel.
+  uyarilar: {
+    story: "E7 · Uyarıların listelenmesi",
+    ad: "Uyarılar",
+    veri: "bireysel",
+    adres: "/uyarilar",
+  },
   // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
   ilerleme_esikleri: {
     story: "US-5.4.8",

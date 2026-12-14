@@ -33,13 +33,18 @@ export function PanelMenusu({
                     <Link
                       href={oge.adres}
                       aria-current={secili ? "page" : undefined}
-                      className={`block rounded-sm px-2 py-1.5 text-body-md ${
+                      className={`flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-body-md ${
                         secili
                           ? "bg-nav-active font-semibold text-foreground"
                           : "text-foreground hover:bg-muted"
                       }`}
                     >
-                      {oge.ad}
+                      <span>{oge.ad}</span>
+                      {oge.rozet !== undefined && (
+                        <span className="text-label font-normal text-muted-foreground tabular-nums">
+                          {oge.rozet}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

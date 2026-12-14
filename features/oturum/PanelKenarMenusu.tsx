@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
-import { panelMenusu } from "@/lib/panel-menusu";
+import { panelMenusu, rozetEkle, uyariRozeti } from "@/lib/panel-menusu";
+import { acikUyariSayisiniOku } from "@/lib/supabase/uyari-sayisi-deposu";
 
 import { CikisButonu } from "./CikisButonu";
 import { PanelMenusu } from "./PanelMenusu";
@@ -17,8 +18,16 @@ import { PanelMenusuIstemci } from "./PanelMenusuIstemci";
  */
 export async function PanelKenarMenusu() {
   const oturum = await oturumuOku();
-  const gruplar = panelMenusu(oturum?.rol ?? null);
-  if (gruplar.length === 0) return null;
+  const yetkili = panelMenusu(oturum?.rol ?? null);
+  if (yetkili.length === 0) return null;
+  // Uyarılar öğesinin yanında açık uyarı sayısı (E7-T04). Menü hesaplamayı
+  // tetiklemez; son hesaplamanın bıraktığı kayıt okunur.
+  const uyariOgesiVar = yetkili.some((g) =>
+    g.ogeler.some((o) => o.ekran === "uyarilar"),
+  );
+  const gruplar = uyariOgesiVar
+    ? rozetEkle(yetkili, "uyarilar", uyariRozeti(await acikUyariSayisiniOku()))
+    : yetkili;
 
   return (
     <aside className="flex shrink-0 flex-col gap-6 border-b border-border bg-sidebar px-4 py-5 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-r md:border-b-0">
