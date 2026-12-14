@@ -32,6 +32,6 @@ Geçmiş ürün bazında döner. Her ürünün olayları ilk seçim dahil `chang
 
 ### Yetki ve hata
 
-- İzin ürün okumasıyla aynıdır: `getUser()` ve `ortak.has_permission('izleme', 'marketplace', 'read')`. Yetkisiz kullanıcı için görünüme gidilmez.
+- İzin ürün okumasıyla aynıdır: `getClaims()` ve `ortak.has_permission('izleme', 'marketplace', 'read')`. Yetkisiz kullanıcı için görünüme gidilmez.
 - Görünüm yoksa `gorunum_yok`, okuma başarısızsa `hata` döner; ekran kırılmaz.
 - Geçersiz satır sabit hata koduyla (`docs/kurallar/hata-kodlari.md`) rapora girer ve atlanır; diğer satırlar okunur.

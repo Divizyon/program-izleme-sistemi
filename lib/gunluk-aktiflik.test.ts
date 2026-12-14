@@ -432,7 +432,7 @@ describe("gunlukAktifliginiOku", () => {
     expect(JSON.stringify(sonuc)).not.toContain(ALI);
   });
 
-  it("okuma başarısız olursa hata mesajı döner, log yazılmaz", async () => {
+  it("okuma başarısız olursa hata mesajı döner, log'a başarısız ve nedeniyle yazılır (T-13.1)", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const b = bagimliliklar({
@@ -444,7 +444,21 @@ describe("gunlukAktifliginiOku", () => {
         durum: "hata",
         mesaj: OKUMA_HATASI_MESAJI,
       });
-      expect(b.logYaz).not.toHaveBeenCalled();
+      expect(b.logYaz).toHaveBeenCalledTimes(1);
+      expect(b.logYaz).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sonuc: "failed",
+          islenen: 0,
+          reddedilen: 0,
+          hatalar: [
+            {
+              kod: "OKUMA",
+              asama: "aktiflik-okuma",
+              neden: "X1: bağlantı koptu",
+            },
+          ],
+        }),
+      );
       // Yalnızca aşama, kod ve mesaj; kişisel veri yok.
       expect(log).toHaveBeenCalledWith("[gunluk-katilim] okuma hatası", {
         asama: "aktiflik-okuma",

@@ -7,6 +7,7 @@ import {
   degerlendirmeyiOku,
   satirlariDogrula,
   type AktarimLogu,
+  type Degerlendirme360Verisi,
   type EslesmeyenAnahtari,
   type EslesmeyenKayit,
   type HamVeri,
@@ -240,17 +241,23 @@ describe("yetki", () => {
     const { veri } = await veriOku();
     expect(veri.iliskiler).toEqual([
       {
+        donemId: expect.any(String),
         donem: "Sprint 2 · 360",
+        degerlendirilenId: ALI,
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Ali Kaya",
+        turKodu: "self",
         tur: "Kendisi",
         ortalama: null,
         yetkinlikPuanlari: [],
       },
       {
+        donemId: expect.any(String),
         donem: "Sprint 2 · 360",
+        degerlendirilenId: ALI,
         degerlendirilen: "Ali Kaya",
         degerlendiren: "Buse Öztürk",
+        turKodu: "teammate",
         tur: "Ekip arkadaşı",
         ortalama: null,
         yetkinlikPuanlari: [],
@@ -289,6 +296,7 @@ describe("dönemler ve seviyeler", () => {
     expect(sistem?.ekipSeviyeleri).toEqual([
       {
         ekip: "Kuzey",
+        katilimciId: null,
         katilimci: null,
         yetkinlik: "İletişim",
         seviye: "Yeterli",
@@ -387,6 +395,7 @@ describe("kişi puanları", () => {
     expect(veri.hatalar).toEqual([]);
     expect(veri.donemler[0]?.kisiPuanlari).toEqual([
       {
+        katilimciId: ALI,
         ekip: "Kuzey",
         katilimci: "Ali Kaya",
         teknikAlan: null,
@@ -404,6 +413,7 @@ describe("kişi puanları", () => {
         envanterFarki: null,
       },
       {
+        katilimciId: BUSE,
         ekip: "Kuzey",
         katilimci: "Buse Öztürk",
         teknikAlan: "Yazılım",
@@ -466,7 +476,12 @@ describe("kişi puanları", () => {
       izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
     });
     expect(veri.donemler[0]?.kisiPuanlari).toEqual([]);
-    expect(JSON.stringify(veri)).not.toContain("4.25");
+    // Kişi düzeyindeki alanlarda puan yok. Program sonucu (E5-T02) toplu
+    // değerdir ve ayrıca sınanır; bu örnekte iki kişinin öz puanı aynı
+    // olduğundan ortalaması da 4.25'tir.
+    const { programEkipSonuclari, ...kisiDuzeyiOlabilen } = veri;
+    expect(JSON.stringify(kisiDuzeyiOlabilen)).not.toContain("4.25");
+    expect(JSON.stringify(programEkipSonuclari)).not.toMatch(/a0000000-/);
     expect(erisimler).toEqual([]);
   });
 
@@ -690,7 +705,12 @@ describe("erişim kaydı ve aktarım log'u", () => {
     const { sonuc, loglar } = await oku({ okumaHatasi: true });
     expect(sonuc).toEqual({ durum: 502 });
     expect(loglar).toEqual([
-      expect.objectContaining({ sonuc: "failed", islenen: 0 }),
+      expect.objectContaining({
+        sonuc: "failed",
+        islenen: 0,
+        // Neden errors'a yazılır (T-13.1).
+        hatalar: [{ kod: "OKUMA", asama: "okuma", neden: "okunamadı" }],
+      }),
     ]);
   });
 
@@ -901,5 +921,356 @@ describe("dv#203 görünümleri (T-3.3)", () => {
       },
     });
     expect(d1.rolSeviyeleri.map((s) => s.katilimci)).toEqual([ADI_GIRILMEMIS]);
+  });
+});
+
+describe("dönem bilgisi ve seçenekler (E5-T01)", () => {
+  const DONEM_SATIRLARI = [
+    {
+      period_id: D1,
+      sprint_id: 2,
+      published_at: "2026-12-05T12:00:00Z",
+      sprint_starts_on: "2026-11-24",
+      sprint_ends_on: "2026-12-07",
+    },
+    // Biçimi hatalı satır: hata raporuna girer, okuma sürer.
+    { period_id: "bozuk", sprint_id: 2 },
+  ];
+
+  async function donemliOku(sprintAdlari?: OkumaGirdisi["sprintAdlari"]) {
+    const b = bagimliliklar({
+      ham: {
+        ...HAM,
+        sonuclar: SONUCLAR.map((s) =>
+          s.period_id === D1 ? { ...s, sprint_id: 2 } : s,
+        ),
+        donemler: DONEM_SATIRLARI,
+      },
+    });
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      sprintAdlari,
+      oturum: DIREKTOR,
+    });
+    if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+    return sonuc.veri;
+  }
+
+  it("dönemlere yayım tarihi, sprint tarihleri ve sprint adı eklenir", async () => {
+    const veri = await donemliOku(async () => new Map([["2", "Sprint 2"]]));
+    const d1 = veri.donemler.find((d) => d.donemId === D1)!;
+    expect(d1).toMatchObject({
+      sprintId: "2",
+      sprintAdi: "Sprint 2",
+      sprintBaslangic: "2026-11-24",
+      sprintBitis: "2026-12-07",
+      yayimTarihi: "2026-12-05T12:00:00Z",
+    });
+    expect(veri.donemSecenekleri[0]).toMatchObject({
+      ad: "Sprint 2",
+      donemIdleri: [D1],
+    });
+    expect(veri.sonYayimlanan).toEqual({
+      ad: "Sprint 2",
+      tarih: "2026-12-05T12:00:00Z",
+    });
+  });
+
+  it("yalnızca yayımlanmış dönemler seçenek olur (K1)", async () => {
+    const veri = await donemliOku();
+    const idler = veri.donemSecenekleri.flatMap((s) => s.donemIdleri);
+    expect(idler).not.toContain(D4);
+  });
+
+  it("biçimi hatalı dönem satırı hata raporuna girer, sonuçlar yine gelir", async () => {
+    const veri = await donemliOku();
+    expect(veri.hatalar.some((h) => h.gorunum === "donem")).toBe(true);
+    expect(veri.donemler.length).toBeGreaterThan(0);
+  });
+
+  it("sprint adı okunamazsa dönem başlığı kullanılır", async () => {
+    const veri = await donemliOku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(veri.donemSecenekleri[0].ad).toBe("Sprint 2 · 360");
+  });
+
+  it("başlığı girilmemiş dönemde kartta ve ilişki tablosunda sprint adı görünür", async () => {
+    const b = bagimliliklar({
+      ham: {
+        ...HAM,
+        sonuclar: SONUCLAR.map((s) =>
+          s.period_id === D1 ? { ...s, sprint_id: 2, period_title: "" } : s,
+        ),
+        donemler: DONEM_SATIRLARI,
+      },
+    });
+    const oku = async (sprintAdlari?: OkumaGirdisi["sprintAdlari"]) => {
+      const s = await degerlendirmeyiOku({
+        ...b.girdi,
+        sprintAdlari,
+        oturum: DIREKTOR,
+      });
+      if (s.durum !== 200) throw new Error(`beklenmeyen ${s.durum}`);
+      return s.veri;
+    };
+    const veri = await oku(async () => new Map([["2", "Sprint 2"]]));
+    expect(veri.donemler.find((d) => d.donemId === D1)!.baslik).toBe(
+      "Sprint 2",
+    );
+    const d1Iliskileri = veri.iliskiler!.filter((i) => i.donemId === D1);
+    expect(d1Iliskileri.length).toBeGreaterThan(0);
+    expect(d1Iliskileri.every((i) => i.donem === "Sprint 2")).toBe(true);
+
+    // Sprint adı da okunamazsa "Adsız dönem".
+    const adsiz = await oku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(adsiz.donemler.find((d) => d.donemId === D1)!.baslik).toBe(
+      "Adsız dönem",
+    );
+  });
+
+  it("ilişkiler dönem kimliğini taşır (seçili döneme göre süzülür)", async () => {
+    const veri = await donemliOku();
+    expect(veri.iliskiler?.every((i) => i.donemId === D1)).toBe(true);
+  });
+});
+
+describe("program ve ekip sonuç blokları (E5-T02)", () => {
+  const HAM_PUANLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({ competency_id: 1, team_competency_score: 3.5 }),
+      sonuc({ participant_id: ALI, competency_id: 1, competency_score: 4 }),
+      sonuc({ participant_id: BUSE, competency_id: 1, competency_score: 3 }),
+      // Ortak listede olmayan kişi program ortalamasına girmez.
+      sonuc({ participant_id: YABANCI, competency_id: 1, competency_score: 1 }),
+      sonuc({
+        participant_id: ALI,
+        indicator: "score",
+        level_label: null,
+        level_rank: null,
+        overall_score: 4,
+        self_score: 5,
+      }),
+    ],
+    turler: [
+      {
+        period_id: D1,
+        participant_id: ALI,
+        competency_id: 1,
+        rater_type: "self",
+        score: 5,
+      },
+    ],
+    donemler: [
+      {
+        period_id: D1,
+        team_name: "Kuzey",
+        sprint_average_score: 3.9,
+        scored_count: 2,
+      },
+    ],
+  };
+
+  const d1Sonucu = (veri: Degerlendirme360Verisi) => {
+    const secenek = veri.donemSecenekleri.find((s) =>
+      s.donemIdleri.includes(D1),
+    )!;
+    return veri.programEkipSonuclari[secenek.anahtar];
+  };
+
+  it("sonuç sunucuda seçenek başına hesaplanır; eşleşmeyen kişi girmez; kişi kimliği yok", async () => {
+    const { veri } = await veriOku({ ham: HAM_PUANLI });
+    const sonuc = d1Sonucu(veri);
+    // Program: Ali 4 + Buse 3; YABANCI ortak listede değil.
+    const iletisim = sonuc.program.yetkinlikler.find((y) => y.id === "1")!;
+    expect(iletisim.ad).toBe("İletişim");
+    expect(iletisim.turler.toplam).toEqual({ deger: 3.5, sayi: 2 });
+    expect(iletisim.turler.self).toEqual({ deger: 5, sayi: 1 });
+    // Ali'yi D1'de tek akran değerlendirdi (eşik altı): genel puan girmez,
+    // öz puanı girer.
+    expect(sonuc.program.genel.toplam).toEqual({ deger: null, sayi: 0 });
+    expect(sonuc.program.genel.self).toEqual({ deger: 5, sayi: 1 });
+    // Ekip: yalnız 360'ın hazır değerleri.
+    const kuzey = sonuc.ekipler.find((e) => e.ekip === "Kuzey")!;
+    expect(kuzey.yetkinlikler[0].turler.toplam).toEqual({
+      deger: 3.5,
+      sayi: 2,
+    });
+    expect(kuzey.genel.toplam).toEqual({ deger: 3.9, sayi: 2 });
+    expect(JSON.stringify(veri.programEkipSonuclari)).not.toMatch(/a0000000-/);
+  });
+
+  it("istemciye ekip × tür birikimi ve ekip içi katılımcı toplamı gitmez", async () => {
+    const { veri } = await veriOku({ ham: HAM_PUANLI });
+    const json = JSON.stringify(veri);
+    // Birikim biçimi ({ toplam, sayi }) ve ekip blokları hiçbir yerde yok.
+    expect(json).not.toMatch(/"toplam":\{"toplam"/);
+    expect(json).not.toMatch(/"sayi":\d+,"toplam"|"toplam":\d+(\.\d+)?,"sayi"/);
+    for (const anahtar of [
+      "sonucBloklari",
+      "ekipOrtalamalari",
+      "ekipGenelOrtalamasi",
+    ]) {
+      expect(json).not.toContain(`"${anahtar}"`);
+    }
+    // Ekipte türe göre değer yok: Kuzey'in öz puanı (Ali 5) ekip satırına
+    // ve genel satıra çıkmaz.
+    const kuzey = d1Sonucu(veri).ekipler.find((e) => e.ekip === "Kuzey")!;
+    for (const tur of ["self", "teammate", "mentor", "program_team"] as const) {
+      expect(kuzey.genel[tur]).toEqual({ deger: null, sayi: 0 });
+      expect(kuzey.yetkinlikler[0].turler[tur]).toEqual({
+        deger: null,
+        sayi: 0,
+      });
+    }
+  });
+
+  it("kişi düzeyi izni olmayan da toplu sonuçları görür", async () => {
+    const { veri } = await veriOku({
+      ham: HAM_PUANLI,
+      izinler: { ...TUM_IZINLER, kisiOkur: false },
+    });
+    expect(
+      d1Sonucu(veri).program.yetkinlikler.find((y) => y.id === "1")!.turler
+        .toplam,
+    ).toEqual({ deger: 3.5, sayi: 2 });
+  });
+});
+
+describe("envanter ilerlemesi (E5-T05)", () => {
+  const HAM_ENVANTER = {
+    satirlar: [
+      {
+        participant_id: ALI,
+        competency_id: "c1",
+        iteration_id: 7,
+        baseline_score: 2,
+        end_score: 3,
+        inventory_gap: 1,
+        baseline_result_status: "published",
+        end_result_status: "published",
+      },
+      // Pasif kişi gösterilmez.
+      {
+        participant_id: PASIF,
+        competency_id: "c1",
+        iteration_id: 7,
+        baseline_score: 2,
+        end_score: 4,
+        inventory_gap: 2,
+        baseline_result_status: "published",
+        end_result_status: "published",
+      },
+      // Hatalı satır (kimlik yok) atlanır.
+      { participant_id: null, competency_id: "c1", iteration_id: 7 },
+    ],
+    iterasyonlar: [{ id: 7, ad: "Proje 1", baslangic: "2026-11-01" }],
+    sprintIterasyonlari: [{ sprintId: "5", iterasyonId: 7 }],
+  };
+  const HAM_SPRINTLI: HamVeri = {
+    ...HAM,
+    sonuclar: [
+      sonuc({
+        participant_id: ALI,
+        sprint_id: 5,
+        competency_id: "c1",
+        team_name: "Kuzey",
+      }),
+    ],
+  };
+
+  async function envanterOku(
+    envanter: () => Promise<typeof HAM_ENVANTER>,
+    izinler: Izinler = TUM_IZINLER,
+  ) {
+    const b = bagimliliklar({ ham: HAM_SPRINTLI, izinler });
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      envanter,
+      oturum: DIREKTOR,
+    });
+    if (sonuc.durum !== 200) throw new Error(`beklenmeyen ${sonuc.durum}`);
+    return sonuc.veri.envanter;
+  }
+
+  it("katılımcı adı, iterasyondaki ekibi ve yetkinlik adıyla gelir", async () => {
+    const envanter = await envanterOku(async () => HAM_ENVANTER);
+    expect(envanter).not.toBe("hata");
+    if (envanter === null || envanter === "hata") return;
+    expect(envanter.iterasyonlar[0].katilimcilar).toEqual([
+      {
+        kisiId: ALI,
+        ad: "Ali Kaya",
+        ekip: "Kuzey",
+        yetkinlik: "İletişim",
+        baslangic: 2,
+        bitis: 3,
+        fark: 1,
+        beklenen: null,
+      },
+    ]);
+    expect(envanter.iterasyonlar[0].program[0]).toMatchObject({
+      ortalama: 1,
+      katilimciSayisi: 1,
+      yon: "artis",
+    });
+  });
+
+  it("okunamazsa yalnız envanter bölümü hata; ekran açılır", async () => {
+    const envanter = await envanterOku(async () => {
+      throw new Error("okunamadı");
+    });
+    expect(envanter).toBe("hata");
+  });
+
+  it("kişi düzeyi izni yoksa envanter okunmaz", async () => {
+    let okundu = false;
+    const envanter = await envanterOku(
+      async () => {
+        okundu = true;
+        return HAM_ENVANTER;
+      },
+      { ...TUM_IZINLER, kisiOkur: false },
+    );
+    expect(envanter).toBeNull();
+    expect(okundu).toBe(false);
+  });
+});
+
+describe("Performans 4 · 360 okumaları", () => {
+  it("envanter okuması görünümleri beklemeden başlar", async () => {
+    const b = bagimliliklar();
+    let okumaBitti = false;
+    let envanterOkumaBitmedenBasladi = false;
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      oturum: DIREKTOR,
+      async oku() {
+        await new Promise((r) => setTimeout(r, 5));
+        okumaBitti = true;
+        return b.girdi.oku();
+      },
+      async envanter() {
+        envanterOkumaBitmedenBasladi = !okumaBitti;
+        return { satirlar: null, iterasyonlar: [], sprintIterasyonlari: [] };
+      },
+    });
+    expect(sonuc.durum).toBe(200);
+    expect(envanterOkumaBitmedenBasladi).toBe(true);
+  });
+
+  it("envanter hata verirse yalnız envanter bölümü etkilenir", async () => {
+    const b = bagimliliklar();
+    const sonuc = await degerlendirmeyiOku({
+      ...b.girdi,
+      oturum: DIREKTOR,
+      envanter: async () => {
+        throw new Error("envanter okunamadı");
+      },
+    });
+    expect(sonuc.durum).toBe(200);
   });
 });

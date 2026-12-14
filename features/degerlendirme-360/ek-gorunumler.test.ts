@@ -71,6 +71,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
   it("eşik altında yalnız akran satırı boş; öz ve mentor görünür, satır düşmez", () => {
     expect(satirlar).toEqual([
       {
+        katilimciId: "ali",
         katilimci: "Ali",
         yetkinlik: "İletişim",
         rol: "Ekip arkadaşı",
@@ -78,6 +79,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         seviye: null,
       },
       {
+        katilimciId: "ali",
         katilimci: "Ali",
         yetkinlik: "İletişim",
         rol: "Kendisi",
@@ -85,6 +87,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         seviye: null,
       },
       {
+        katilimciId: "ali",
         katilimci: "Ali",
         yetkinlik: "İletişim",
         rol: "Mentor",
@@ -92,6 +95,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         seviye: null,
       },
       {
+        katilimciId: "buse",
         katilimci: "Buse",
         yetkinlik: "İletişim",
         rol: "Ekip arkadaşı",
@@ -150,11 +154,13 @@ describe("açık uçlu metinler (pizle_360_metin_v1)", () => {
   it("3 akranlı katılımcının akran metni görünür; değerlendiren adı yok", () => {
     const [s] = metinler([satir({ peer_hidden: false })], ADLAR, SAYIM);
     expect(s).toEqual({
+      katilimciId: "buse",
       katilimci: "Buse",
       rol: "Ekip arkadaşı",
       yetkinlik: "İletişim",
       soru: "Güçlü yönü?",
       metin: "Açık iletişim",
+      gizli: false,
     });
   });
 });

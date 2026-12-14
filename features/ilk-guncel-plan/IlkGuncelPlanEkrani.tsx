@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
@@ -120,7 +121,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
       <PlanSekmeleri aktif="ilk_guncel" />
 
       {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-        <form method="get" className="flex flex-wrap items-end gap-3">
+        <FiltreFormu className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-label text-muted-foreground">
             Sprint
             <select
@@ -142,7 +143,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
           >
             Göster
           </button>
-        </form>
+        </FiltreFormu>
       )}
 
       {gorunum.tur === "mesaj" ? (

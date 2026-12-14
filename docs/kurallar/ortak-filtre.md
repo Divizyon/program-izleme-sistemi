@@ -12,6 +12,10 @@ Ekip, tarih, devam filtresi ve sıralama tek bir filtre durumunda tutulur. Sayfa
 
 Durumun tek kaynağı sayfa adresidir. Sayfa adresi bir kez `ortakFiltreyiOku()` ile çözer ve aynı sonucu bütün bileşenlere verir. Filtre değişince adres değişir, sayfa sunucuda yeniden render edilir ve bütün bileşenler aynı anda güncellenir. Adres paylaşılınca karşı taraf aynı filtreyi görür.
 
+Filtre değişimi tam sayfa yüklemesi yapmaz (T-0.18): filtre bağlantıları `next/link`, GET filtre formları `FiltreFormu` (`next/form`) ile aynı sayfaya istemci tarafında gider. Sunucuya yalnız sunucu bileşeni (RSC) isteği gider; kabuk ve menü yeniden yüklenmez, kaydırma korunur. Adresler değişmez; JavaScript kapalıyken düz bağlantı ve GET formu olarak çalışır. Form, adres değişince (sıralama hariç) yeniden kurulur; böylece "Filtreleri Sıfırla" gibi bağlantılardan sonra alanlar eski değeri göstermez.
+
+**İstisna: sıralama tarayıcıda (T-0.16).** Sıralama yalnızca satırların sırasını değiştirdiği için sunucuya gidilmez: adres `window.history.replaceState` ile güncellenir, satırları `SiralanabilirTablo` yeniden dizer. Sıralamayı taşıyan istemci bileşenleri (sıralama başlığı, kritik filtresi, dönem kısayolları, Filtreleri Sıfırla, formun gizli alanları) güncel sıralamayı adresten okur (`useGuncelFiltre`); böylece sıralamadan sonra başka bir filtreye geçince sıralama korunur. Adres yine tek kaynaktır: açılınca ya da yenilenince sayfa sunucuda aynı sıralamayla gelir.
+
 | Filtre         | Adres                              | Varsayılan (ilk açılış)    |
 | -------------- | ---------------------------------- | -------------------------- |
 | Ekip           | `?ekip=A&ekip=B` (tekrarlanabilir) | Tümü                       |

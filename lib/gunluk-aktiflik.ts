@@ -18,6 +18,11 @@ import {
   type KatilimAktarimLogu,
 } from "@/lib/gunluk-katilim";
 import {
+  loguDene,
+  okumaSonucunuKaydet,
+  okumaHatasiKaydi,
+} from "@/lib/okuma-logu";
+import {
   iterasyondanProgram,
   programEtkinlikleri,
   programKapsami,
@@ -412,7 +417,7 @@ function tekilKimlikler(kayitlar: readonly AktiflikKaydi[]): string[] {
 
 /**
  * Ekran açılışı ve "Yenile" için tek okuma:
- *   1. İzin (getUser oturumuyla has_permission); yoksa hiçbir şey okunmaz.
+ *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
  *   3. Satırlar doğrulanır, program takvimiyle karşılaştırılır; hatalılar
  *      hata raporuna girer.
@@ -420,7 +425,9 @@ function tekilKimlikler(kayitlar: readonly AktiflikKaydi[]): string[] {
  *      yazılır. Daha önce eşleşmeyen yazılıp artık ortak listede bulunan
  *      kişilerin kayıtları matched olarak işaretlenir (T-17.1).
  *   5. Kişi düzeyi veri rol matrisine göre sunucuda süzülür.
- *   6. Okuma import_log'a yazılır (source gunluk, mode screen).
+ *   6. Okuma import_log'a yazılır (source gunluk, mode screen). Başarısız
+ *      okuma da "failed" ve nedeniyle yazılır; log yazılamaması okumayı
+ *      durdurmaz (T-13.1).
  * Bir adım hata verirse "hata" döner; önceki veriyi tutmak çağıranın işi.
  */
 export async function gunlukAktifliginiOku(
@@ -466,19 +473,21 @@ export async function gunlukAktifliginiOku(
       if (kapanacak.length > 0) await b.eslesenleriIsaretle(kapanacak);
     }
 
-    await b.logYaz({
-      baslangic,
-      bitis: simdi(),
-      sonuc:
-        reddedilen === 0
-          ? "success"
-          : girdiler.length > 0
-            ? "partial"
-            : "failed",
-      islenen: girdiler.length,
-      reddedilen,
-      hatalar,
-    });
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc =
+      reddedilen === 0 ? "success" : girdiler.length > 0 ? "partial" : "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis,
+        sonuc,
+        islenen: girdiler.length,
+        reddedilen,
+        hatalar,
+      }),
+    );
 
     return {
       durum: "tamam",
@@ -491,6 +500,20 @@ export async function gunlukAktifliginiOku(
     };
   } catch (hata) {
     okumaHatasiniKaydet("aktiflik-okuma", hata);
+    // Bitiş okuma bitince alınır; yazım yanıttan sonra olsa da süre doğru kalır.
+    const bitis = simdi();
+    const sonuc = "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis,
+        sonuc,
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("aktiflik-okuma", hata)],
+      }),
+    );
     return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
   }
 }

@@ -3,7 +3,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { istanbulGunu } from "@/lib/devam";
+import {
+  DUSUK_KATILIM_ESIGI,
+  dusukKatilimli,
+  OZET_METINLERI,
+} from "@/lib/etkinlik-katilim-ozeti";
 
+import { AdListeleriPaneli } from "./AdListeleriPaneli";
 import { EtkinlikDetayi } from "./EtkinlikDetayi";
 import { EtkinlikFiltreleri, SeciliFiltreler } from "./EtkinlikFiltreleri";
 import { EtkinlikListesi } from "./EtkinlikListesi";
@@ -12,6 +18,7 @@ import {
   aySec,
   ETKINLIK_EKRANI_METINLERI as M,
   filtrele,
+  ozetEtkinligi,
   planOzeti,
   varsayilanFiltre,
   type EkranEtkinligi,
@@ -19,6 +26,8 @@ import {
   type SprintSecenegi,
 } from "./etkinlikler";
 import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
+import { KatilimOzeti } from "./KatilimOzeti";
+import { KatilimDetayi, KatilimHucresi } from "./KatilimSayilari";
 
 type Gorunum = "liste" | "takvim";
 
@@ -34,11 +43,14 @@ const SAAT_ARALIGI_MS = 60_000;
 export function EtkinlikGorunumu({
   etkinlikler,
   sprintler,
+  ekipAdlari = {},
   simdiIlk,
   planOzetiEki,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
   sprintler: readonly SprintSecenegi[];
+  /** Ekip kimliği → ad; ekip kırılımı için (E10-T05). */
+  ekipAdlari?: Readonly<Record<string, string>>;
   /** Sunucunun okuma anı (ISO); ilk çizim sunucuyla aynı olsun. */
   simdiIlk: string;
   /** T10.4: plan özeti alanındaki "Düşük katılımlı etkinlik" sayısı. */
@@ -60,9 +72,20 @@ export function EtkinlikGorunumu({
   const [gorunum, setGorunum] = useState<Gorunum>("liste");
   const [seciliId, setSeciliId] = useState<string | null>(null);
 
+  // "Düşük katılımlı etkinlik" kartına basılınca liste yalnızca bu
+  // etkinliklere daralır (E10-T05); sayılar ve özet filtrenin tamamından.
+  const [sadeceDusuk, setSadeceDusuk] = useState(false);
+
   const suzulmus = filtrele(etkinlikler, filtre, simdi);
   const ozet = planOzeti(suzulmus, simdi);
-  const secili = suzulmus.find((e) => e.id === seciliId) ?? null;
+  const ozetler = suzulmus.map((e) => ozetEtkinligi(e, simdi));
+  const dusukIdler = new Set(
+    ozetler.filter((o) => dusukKatilimli(o)).map((o) => o.id),
+  );
+  const gosterilen = sadeceDusuk
+    ? suzulmus.filter((e) => dusukIdler.has(e.id))
+    : suzulmus;
+  const secili = gosterilen.find((e) => e.id === seciliId) ?? null;
   const ay = ayKaydir(filtre.baslangic, 0);
 
   const ayDegistir = (yon: -1 | 1 | "bugun") =>
@@ -84,8 +107,33 @@ export function EtkinlikGorunumu({
         {ozet.uyumYuzdesi !== null && (
           <OzetKarti etiket="Plan uyumu" deger={`%${ozet.uyumYuzdesi}`} />
         )}
+        <button
+          type="button"
+          aria-pressed={sadeceDusuk}
+          onClick={() => setSadeceDusuk((d) => !d)}
+          className={`flex min-w-36 flex-col gap-1 rounded-md border p-4 text-left shadow-card hover:bg-muted ${
+            sadeceDusuk
+              ? "border-primary bg-nav-active"
+              : "border-border bg-card"
+          }`}
+        >
+          <span className="text-label text-muted-foreground">
+            {OZET_METINLERI.dusukKatilimli}
+          </span>
+          <span className="font-heading text-display tabular-nums">
+            {dusukIdler.size}
+          </span>
+          <span className="text-body-sm text-muted-foreground">
+            {sadeceDusuk ? "Tümünü göster" : "Yalnızca bunları göster"}
+          </span>
+        </button>
         {planOzetiEki}
+        <p className="self-end text-body-sm text-muted-foreground">
+          {OZET_METINLERI.esik(DUSUK_KATILIM_ESIGI)}
+        </p>
       </section>
+
+      <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
 
       <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
         <h2 className="sr-only">Filtreler</h2>
@@ -132,7 +180,12 @@ export function EtkinlikGorunumu({
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+      {/* Detay sütunu yalnızca bir etkinlik seçiliyken açılır; kapalıyken
+          22rem ayrılırsa 1280 px'te liste kartı sabit sütunlardan dar kalıyor
+          (#188 QA, Selçuk). */}
+      <div
+        className={`grid items-start gap-4 ${secili ? "lg:grid-cols-[1fr_22rem]" : ""}`}
+      >
         <section
           aria-label={
             gorunum === "liste" ? "Etkinlik listesi" : "Etkinlik takvimi"
@@ -142,24 +195,25 @@ export function EtkinlikGorunumu({
           {gorunum === "takvim" ? (
             <EtkinlikTakvimi
               ay={ay}
-              etkinlikler={suzulmus}
+              etkinlikler={gosterilen}
               simdi={simdi}
               bugun={bugun}
               seciliId={secili?.id ?? null}
               sec={setSeciliId}
               ayDegistir={ayDegistir}
             />
-          ) : suzulmus.length === 0 ? (
+          ) : gosterilen.length === 0 ? (
             <p className="text-body-md text-muted-foreground">
               {M.filtreyeUyanYok}
             </p>
           ) : (
             <EtkinlikListesi
-              etkinlikler={suzulmus}
+              etkinlikler={gosterilen}
               simdi={simdi}
               bugun={bugun}
               seciliId={secili?.id ?? null}
               sec={setSeciliId}
+              satirEki={(e) => <KatilimHucresi etkinlik={e} simdi={simdi} />}
             />
           )}
         </section>
@@ -168,6 +222,10 @@ export function EtkinlikGorunumu({
             etkinlik={secili}
             simdi={simdi}
             kapat={() => setSeciliId(null)}
+            sayilar={<KatilimDetayi etkinlik={secili} simdi={simdi} />}
+            adListeleri={
+              <AdListeleriPaneli key={secili.id} etkinlikId={secili.id} />
+            }
           />
         )}
       </div>

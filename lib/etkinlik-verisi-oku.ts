@@ -5,17 +5,20 @@ import {
   etkinlikVerisi,
   type EtkinlikKaynagi,
   type EtkinlikVerisi,
+  gecmiseOkumayiEkle,
   type GunlukOkumasi,
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
+import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
 import { LUMA_KAYNAGI_YOK, lumaKayitlariniOku } from "@/lib/luma";
+import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 // Etkinlik verisinin tek giriş noktası · T10.1. Etkinlik ekranları (T10.2 –
 // T10.5) iki kaynağı kendileri okumaz, etkinlikVerisiniOku()'yu çağırır.
 //
-// - İzin: Günlük okumasıyla aynı (getUser + ortak.has_permission,
+// - İzin: Günlük okumasıyla aynı (getClaims + ortak.has_permission,
 //   attendance/read). İzin yoksa Luma'ya da gidilmez.
 // - Günlük: gunluk.pizle_gunluk_katilim_v1, service_role (K4).
 // - Luma: kaynağı henüz yok. API anahtarı verilmeyecek; verinin hangi yoldan
@@ -56,12 +59,35 @@ async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
 
 /** Ekran açılışı ve "Yenile" için iki kaynağın okuması. */
 export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
+  // Kaynak geçmişi (import_log) okumaları beklemez (Performans 4): bu
+  // açılışın satırı yanıttan sonra yazıldığı için geçmişte zaten yoktur; bu
+  // açılışın okuması aşağıda gecmiseOkumayiEkle ile eklenir.
+  const gecmisSozu = Promise.all(
+    ETKINLIK_KAYNAKLARI.map(
+      async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
+    ),
+  );
   const okuma = await gunlukKatiliminiOku();
   if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
 
   const gunluk: GunlukOkumasi =
     okuma.durum === "tamam"
-      ? { durum: "tamam", etkinlikler: okuma.etkinlikler }
+      ? {
+          durum: "tamam",
+          etkinlikler: okuma.etkinlikler,
+          // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
+          // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
+          katilim: etkinlikKatilimlari(
+            okuma.satirlar.map((s, i) => ({
+              etkinlikId: s.event_id,
+              kisiId: s.user_id,
+              eslesti: okuma.kayitlar[i]?.katilimciId != null,
+              durum: s.status,
+              // Ekip kırılımı (E10-T05): yalnızca ekip kimliği modele girer.
+              ekipId: s.squad_id ?? null,
+            })),
+          ),
+        }
       : { durum: okuma.durum };
 
   // Günlük okunamadıysa bağlanacak etkinlik yoktur; Luma yine okunur ki
@@ -73,11 +99,9 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
     LUMA_KAYNAGI_YOK,
   );
 
-  // Log'lar okumalardan sonra okunur: bu yenilemenin satırı da sayılsın.
-  const gecmisler = await Promise.all(
-    ETKINLIK_KAYNAKLARI.map(
-      async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
-    ),
+  const gecmisler = (await gecmisSozu).map(
+    ([kaynak, gecmis]) =>
+      [kaynak, gecmiseOkumayiEkle(gecmis, buIstektekiOkuma(kaynak))] as const,
   );
 
   return {

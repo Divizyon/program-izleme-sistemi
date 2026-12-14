@@ -1,3 +1,4 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { KartArama } from "@/components/KartArama";
@@ -9,6 +10,7 @@ import {
   kartAra,
 } from "@/lib/kart-arama";
 import { oturumuOku } from "@/lib/oturum";
+import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
 import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 
 import { ekipListesiErisimi } from "./erisim";
@@ -66,9 +68,10 @@ export async function TamamlananIslerEkrani({
   }
 
   // Veri ve son başarılı ClickUp güncellemesi birlikte okunur (T-58.1).
-  const [veri, sonGuncelleme] = await Promise.all([
+  const [veri, sonGuncelleme, kaynakUyarisi] = await Promise.all([
     ekipListesiVerisiniOku(),
     sonBasariliGuncellemeyiOku("clickup"),
+    clickupUyarisiniOku(),
   ]);
   const secili = veri
     ? seciliProgram(program, veri.programlar, veri.bugun)
@@ -122,6 +125,7 @@ export async function TamamlananIslerEkrani({
       <OrtakYenileme
         hata={veri === null}
         sonGuncelleme={sonGuncelleme}
+        kaynakUyarisi={kaynakUyarisi}
         bos={
           <ListeIlkYuklemeHatasi
             sutunlar={["Kimlik", "Başlık", "Kapanış tarihi"]}
@@ -156,7 +160,7 @@ export async function TamamlananIslerEkrani({
             <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
               {liste === null ? (
                 ekipler.length > 0 && secili && !ekipDegeri ? (
-                  <form method="get" className="flex flex-wrap items-end gap-3">
+                  <FiltreFormu className="flex flex-wrap items-end gap-3">
                     <input
                       type="hidden"
                       name="program"
@@ -193,7 +197,7 @@ export async function TamamlananIslerEkrani({
                     >
                       Göster
                     </button>
-                  </form>
+                  </FiltreFormu>
                 ) : (
                   <p className="text-body-md text-muted-foreground">
                     Ekip bulunamadı. Ekip listesinden bir ekip seçin.

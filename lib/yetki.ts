@@ -11,7 +11,7 @@
 //   Kural 6 (Direktörlük yalnızca toplu sonucu görür) kaldırıldı.
 //   Yetkisiz erişim 403 döner.
 //
-// Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getUser() ile
+// Bu dosya yalnızca kararı verir; rolü okumaz. Rol, sunucuda getClaims() ile
 // bulunan kullanıcı için ortak.user_roles'tan (izleme uygulaması) okunur ve
 // buraya verilir: lib/oturum.ts. Rol anahtarı divizyon-veri'deki izleme rol
 // kataloğuyla aynıdır (`direktor`, T-21.2).
@@ -23,7 +23,7 @@ export const ROLLER = ["direktor"] as const;
 export type Rol = (typeof ROLLER)[number];
 
 /**
- * Oturumdaki kullanıcı: getUser() ile bulunan kimlik ve izleme rolü.
+ * Oturumdaki kullanıcı: getClaims() ile bulunan kimlik ve izleme rolü.
  * Oturum yoksa null. Rolü olmayan kullanıcıda rol null'dır.
  */
 export type Oturum = { kullaniciId: string; rol: Rol | null } | null;
@@ -69,6 +69,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/toplu",
   },
+  // Günlük aktifliği (E4-T01): gün ve ekip başına kayıt bırakan sayısı ve
+  // oran; kişi ve kayıt içeriği yok.
+  gunluk_aktiflik: {
+    story: "US-1",
+    ad: "Günlük aktifliği",
+    veri: "toplu",
+    adres: "/katilim/gunluk",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",
@@ -98,6 +106,22 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/etkinlikler",
   },
+  // Üretim görünümü ürün listesi ve olgunluk dağılımı (E4-T04): ürünün ekip
+  // üyelerinin adları görünür, bu yüzden bireysel.
+  uretim_urunleri: {
+    story: "US-6",
+    ad: "Ürün listesi ve olgunluk dağılımı",
+    veri: "bireysel",
+    adres: "/uretim",
+  },
+  // Ürün detayı ve olgunluk geçmişi (E4-T06): ürün adı, güncel seviye ve
+  // seviye geçişleri; kişi (ekip üyesi, değişikliği yapan) gösterilmez.
+  urun_detayi: {
+    story: "US-9",
+    ad: "Ürün detayı ve olgunluk geçmişi",
+    veri: "toplu",
+    adres: "/uretim/[id]",
+  },
   ekip_haftalik_degisim: {
     story: "US-31",
     ad: "Ekiplerin haftalık değişimi",
@@ -116,6 +140,14 @@ export const EKRANLAR = {
     ad: "Ekip listesi ve aktif sprintleri",
     veri: "toplu",
     adres: "/program",
+  },
+  // Program İlerlemesi (E6-T01, F6.1): aktif ekipler ve ekip başına katılım,
+  // üretim, gelişim değerleri; kişi yok.
+  program_ilerlemesi: {
+    story: "F6.1",
+    ad: "Program İlerlemesi",
+    veri: "toplu",
+    adres: "/program/ilerleme",
   },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.
@@ -157,6 +189,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/kapanis",
   },
+  // Ürün hedefi (E6-T09): dönemin hedef ürün adedi ve değişiklik geçmişi
+  // (değiştiren Direktörlük üyesinin adı); katılımcı verisi yok.
+  urun_hedefi: {
+    story: "F6.4",
+    ad: "Ürün hedefi",
+    veri: "toplu",
+    adres: "/program/urun-hedefi",
+  },
   // Kişi adı içerebilen kayıt özeti gösterilmez (kişisel veri, PO onayı yok);
   // ekranda kaynak ve kaynak kaydının kimliği var, kişisel veri yok. Bu yüzden
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
@@ -182,6 +222,13 @@ export const EKRANLAR = {
     ad: "360° değerlendirme sonuçları",
     veri: "bireysel",
     adres: "/degerlendirme",
+  },
+  // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
+  ilerleme_esikleri: {
+    story: "US-5.4.8",
+    ad: "İlerleme yok eşikleri",
+    veri: "toplu",
+    adres: "/degerlendirme/esikler",
   },
 } as const satisfies Record<string, EkranTanimi>;
 

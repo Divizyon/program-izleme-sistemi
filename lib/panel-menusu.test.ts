@@ -20,6 +20,7 @@ describe("panelMenusu", () => {
     expect(gruplar.map((g) => g.baslik)).toEqual([
       "Katılım",
       "Etkinlik",
+      "Üretim",
       "Program",
       "360°",
       "Veri",
@@ -78,6 +79,7 @@ describe("aktifOge", () => {
     expect(aktifOge(gruplar, "/program")).toBe("ekip_listesi");
     expect(aktifOge(gruplar, "/program/bekleyen")).toBe("ekip_listesi");
     expect(aktifOge(gruplar, "/program/tamamlanan")).toBe("tamamlanan_isler");
+    expect(aktifOge(gruplar, "/program/ilerleme")).toBe("program_ilerlemesi");
     expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(
       "katilimci_listesi",
     );

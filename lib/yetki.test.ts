@@ -21,21 +21,27 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   katilimci_listesi: { direktor: true },
   katilimci_detayi: { direktor: true },
   direktorluk_ozeti: { direktor: true },
+  gunluk_aktiflik: { direktor: true },
   kritik_esik: { direktor: true },
   haftalik_grafik: { direktor: true },
   ekip_haftalik_karsilastirma: { direktor: true },
   etkinlikler: { direktor: true },
+  uretim_urunleri: { direktor: true },
+  urun_detayi: { direktor: true },
   ekip_haftalik_degisim: { direktor: true },
   katilimci_haftalik_degisim: { direktor: true },
   ekip_listesi: { direktor: true },
+  program_ilerlemesi: { direktor: true },
   tamamlanan_isler: { direktor: true },
   plan_ozeti: { direktor: true },
   ilk_guncel_plan: { direktor: true },
   baslangic_plani: { direktor: true },
   kapanis_sonucu: { direktor: true },
+  urun_hedefi: { direktor: true },
   eslesmeyen_kayitlar: { direktor: true },
   kaynak_durumu: { direktor: true },
   degerlendirme_360: { direktor: true },
+  ilerleme_esikleri: { direktor: true },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
@@ -117,6 +123,8 @@ describe("ekranBul", () => {
     ["/katilim/haftalik", "haftalik_grafik"],
     ["/katilim/haftalik/ekipler", "ekip_haftalik_karsilastirma"],
     ["/etkinlikler", "etkinlikler"],
+    ["/uretim", "uretim_urunleri"],
+    ["/uretim/7c1e-uuid", "urun_detayi"],
     ["/katilim/kritik-esik", "kritik_esik"],
     ["/katilim/degisim", "ekip_haftalik_degisim"],
     ["/katilim/degisim/katilimcilar", "katilimci_haftalik_degisim"],
@@ -124,7 +132,10 @@ describe("ekranBul", () => {
     ["/eslesmeyen-kayitlar?kaynak=gunluk", "eslesmeyen_kayitlar"],
     ["/kaynak-durumu", "kaynak_durumu"],
     ["/degerlendirme", "degerlendirme_360"],
+    ["/degerlendirme/esikler", "ilerleme_esikleri"],
     ["/program/tamamlanan", "tamamlanan_isler"],
+    ["/program/urun-hedefi", "urun_hedefi"],
+    ["/program/urun-hedefi?donem=3", "urun_hedefi"],
   ] as const)("%s → %s", (adres, ekran) => {
     expect(ekranBul(adres)).toBe(ekran);
   });

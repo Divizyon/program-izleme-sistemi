@@ -347,6 +347,15 @@ describe("marketplaceUrunleriniOku", () => {
       durum: "hata",
       mesaj: OKUMA_HATASI_MESAJI,
     });
+    // Başarısız okuma da log'a nedeniyle yazılır (T-13.1).
+    expect(okumaHatali.logYaz).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sonuc: "failed",
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [{ kod: "OKUMA", asama: "okuma", neden: "bağlantı koptu" }],
+      }),
+    );
 
     const izinHatali = bagimliliklar({
       izinVar: vi.fn(async () => {
@@ -355,6 +364,22 @@ describe("marketplaceUrunleriniOku", () => {
     });
     expect((await marketplaceUrunleriniOku(izinHatali)).durum).toBe("hata");
     expect(izinHatali.oku).not.toHaveBeenCalled();
+    // İzin sorgusu kaynağın okunması değildir; log yazılmaz (360 ile aynı).
+    expect(izinHatali.logYaz).not.toHaveBeenCalled();
+  });
+
+  it("log yazılamaması okumayı durdurmaz (T-13.1)", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const b = bagimliliklar({
+        logYaz: vi.fn(async () => {
+          throw new Error("Aktarım log'u yazılamadı: x");
+        }),
+      });
+      expect((await marketplaceUrunleriniOku(b)).durum).toBe("tamam");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("geçersiz satırı raporlar, eşleşmeyeni yazar, okumayı kısmi başarılı loglar", async () => {

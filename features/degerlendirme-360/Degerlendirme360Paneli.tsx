@@ -4,7 +4,24 @@ import { useState, useTransition } from "react";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
+import {
+  secilenDonemler,
+  seciliSecenek,
+  sonYayimlananMetni,
+  tarihAraligiMetni,
+} from "./donem-secimi";
+import type { DonemSonuclari } from "./donem-sonuclari";
+import { ProgramEkipSonuclari } from "./ProgramEkipSonuclari";
+import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
+import { KATILIMCI_DETAYI_METINLERI } from "./katilimci-detayi";
+import { KatilimciDetayi } from "./KatilimciDetayi";
+import {
+  ILERLEMEYEN_METINLERI,
+  karsilastirmaDonemleri,
+  type IlerlemeVerisi,
+} from "./ilerlemeyen-yetkinlikler";
 import {
   DONEM_KAYNAKLARI,
   PUAN_ALANLARI,
@@ -37,6 +54,7 @@ const GORUNUM_ADLARI: Record<Gorunum, string> = {
   tur: "Role göre seviyeler",
   metin: "Açık uçlu metinler",
   ozFarki: "Öz değerlendirme farkı",
+  donem: "Dönem bilgisi",
 };
 
 const TABLO = "w-full text-left text-body-md";
@@ -50,13 +68,38 @@ const HUCRE = "py-2 pr-4";
 export function Degerlendirme360Paneli({
   ilkVeri,
   ilkHata,
+  ilerleme = null,
 }: {
   ilkVeri: Degerlendirme360Verisi | null;
   ilkHata: string | null;
+  /** E5-T07: "ilerleme yok" işaretleri ve kırılım (E5-T06); gelene kadar null. */
+  ilerleme?: IlerlemeVerisi | null;
 }) {
   const [veri, setVeri] = useState(ilkVeri);
   const [hata, setHata] = useState(ilkHata);
   const [yenileniyor, baslat] = useTransition();
+  // Seçili dönem seçeneği (E5-T01). Yenile sonrası seçenek listede kaldıysa
+  // korunur; kalktıysa (yayından kaldırıldı) en son döneme dönülür.
+  const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
+  const secenek = veri
+    ? seciliSecenek(veri.donemSecenekleri, seciliAnahtar)
+    : null;
+
+  const seciliVeri: Degerlendirme360Verisi | null = veri
+    ? {
+        ...veri,
+        donemler: secilenDonemler(veri.donemler, secenek),
+        iliskiler:
+          veri.iliskiler === null
+            ? null
+            : secilenDonemler(veri.iliskiler, secenek),
+      }
+    : null;
+  // E5-T02: sunucuda seçenek başına hesaplanmış sonuç (okuma.ts).
+  const programEkip =
+    veri && secenek
+      ? (veri.programEkipSonuclari[secenek.anahtar] ?? null)
+      : null;
 
   function yenile() {
     baslat(async () => {
@@ -87,10 +130,40 @@ export function Degerlendirme360Paneli({
         </button>
         {veri && (
           <p className="text-body-md text-muted-foreground">
-            Son okuma: {formatTarihSaat(veri.okunduguAn)}
+            Son başarılı okuma: {formatTarihSaat(veri.okunduguAn)}
+          </p>
+        )}
+        {veri && (
+          <p className="text-body-md text-muted-foreground">
+            {sonYayimlananMetni(veri.sonYayimlanan)}
           </p>
         )}
       </div>
+
+      {veri && veri.donemSecenekleri.length > 0 && secenek && (
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            Dönem
+            <select
+              value={secenek.anahtar}
+              onChange={(e) => setSeciliAnahtar(e.target.value)}
+              className="min-w-72 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+            >
+              {veri.donemSecenekleri.map((s) => (
+                <option key={s.anahtar} value={s.anahtar}>
+                  {s.ad}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p
+            className="pb-2 text-body-md text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
+            {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
+          </p>
+        </div>
+      )}
 
       {hata && (
         <p
@@ -101,12 +174,60 @@ export function Degerlendirme360Paneli({
         </p>
       )}
 
-      {veri && <Sonuclar veri={veri} />}
+      {seciliVeri ? (
+        <>
+          <Sonuclar veri={seciliVeri} programEkip={programEkip} />
+          {/* E5-T03: yalnız kişi düzeyi yetkisinde; dönem değişince seçim sıfırlanır. */}
+          {seciliVeri.kisiDuzeyiGosteriliyor && (
+            <KatilimciDetayi
+              key={secenek?.anahtar ?? "tum"}
+              donemler={seciliVeri.donemler}
+              iliskiler={seciliVeri.iliskiler}
+            />
+          )}
+        </>
+      ) : (
+        // Hiç başarılı okuma yoksa (F4.4) "veri yok".
+        <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+      )}
+
+      {/* E5-T07: seçili dönem ve öncesindeki işaretler; dönem değişince görünüm sıfırlanır. */}
+      {veri && secenek && (
+        <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+          {ilerleme === null ? (
+            <>
+              <h2 className="text-heading-md">
+                {ILERLEMEYEN_METINLERI.baslik}
+              </h2>
+              <p className="text-body-md text-muted-foreground">
+                {ILERLEMEYEN_METINLERI.veriYok}
+              </p>
+            </>
+          ) : (
+            <IlerlemeyenYetkinlikler
+              key={secenek.anahtar}
+              girdi={{
+                donemler: karsilastirmaDonemleri(
+                  veri.donemSecenekleri,
+                  secenek.anahtar,
+                ),
+                ...ilerleme,
+              }}
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }
 
-function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
+function Sonuclar({
+  veri,
+  programEkip,
+}: {
+  veri: Degerlendirme360Verisi;
+  programEkip: DonemSonuclari | null;
+}) {
   return (
     <>
       {(veri.hatalar.length > 0 || veri.eslesmeyenSayisi > 0) && (
@@ -172,6 +293,10 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
           Yayımlanmış 360° dönemi yok.
         </p>
       ) : (
+        <ProgramEkipSonuclari sonuc={programEkip} />
+      )}
+
+      {veri.donemler.length > 0 &&
         veri.donemler.map((d) => (
           <section
             key={`${d.donemId}-${d.kaynak}`}
@@ -204,7 +329,17 @@ function Sonuclar({ veri }: { veri: Degerlendirme360Verisi }) {
               </>
             )}
           </section>
-        ))
+        ))}
+
+      {veri.envanter !== null && (
+        <EnvanterIlerlemesi
+          veri={veri.envanter}
+          // Sonuclar yalnız seçili seçeneğin dönemlerini alır; hepsi aynı
+          // sprintin ekip dönemleri.
+          sprintId={
+            veri.donemler.find((d) => d.sprintId !== null)?.sprintId ?? null
+          }
+        />
       )}
 
       {veri.iliskiler && (
@@ -358,7 +493,10 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
                     <td className={HUCRE}>{s.teknikAlan ?? "—"}</td>
                     {PUAN_ALANLARI.map((alan) => (
                       <td key={alan} className={HUCRE}>
-                        {puanYaz(s.puanlar[alan])}
+                        {s.akranEsigiAltinda &&
+                        (alan === "teammate_score" || alan === "overall_score")
+                          ? KATILIMCI_DETAYI_METINLERI.akranYetersiz
+                          : puanYaz(s.puanlar[alan])}
                       </td>
                     ))}
                     <td className={HUCRE}>{puanYaz(s.envanterFarki)}</td>
@@ -369,9 +507,10 @@ function PuanTablosu({ satirlar }: { satirlar: KisiPuanSatiri[] }) {
           </div>
           <p className="text-body-md text-muted-foreground">
             “—”: 360 bu puanı vermedi. Akran değerlendirmesi üçten azsa akran
-            puanı, genel puan ve envanter farkı verilmez; öz, mentor ve program
-            yürütücüsü puanları görünür. Envanter farkı = genel − başlangıç
-            envanteri (360&apos;ın verdiği gibi).
+            puanı ve genel puan yerine “Akran sayısı yetersiz” yazar, envanter
+            farkı verilmez; öz, mentor ve program yürütücüsü puanları görünür.
+            Envanter farkı = genel − başlangıç envanteri (360&apos;ın verdiği
+            gibi).
           </p>
         </>
       )}

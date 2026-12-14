@@ -1,0 +1,31 @@
+# Kaynak dal (güvenlik 2. adımı): main'e yalnızca bu reponun dev dalından PR
+# açılır; kaynağı başka bir dal ya da fork olan PR kırmızı olur. Etiketle
+# istisna yok: bilinçli dar PR'lar (ör. #210) yönetici atlamasıyla geçer
+# (Selçuk, 13 Aralık). Main kuralında zorunlu kontrol olarak "Kaynak dal" adı
+# kullanılır. Secret kullanmaz, kodu çalıştırmaz.
+name: Kaynak dal
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  kaynak-dal:
+    name: Kaynak dal
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Kaynak bu reponun dev dalı mı
+        env:
+          KAYNAK: ${{ github.head_ref }}
+          KAYNAK_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$KAYNAK" != "dev" ] || [ "$KAYNAK_REPO" != "$REPO" ]; then
+            echo "::error::main'e yalnızca $REPO reposunun dev dalından PR açılır (kaynak: $KAYNAK_REPO:$KAYNAK)."
+            exit 1
+          fi
+          echo "Kaynak: $REPO:dev"

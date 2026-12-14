@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { HENUZ_GUNCELLEME_YOK, sonGuncellemeyiBicimle } from "./son-guncelleme";
+import {
+  HENUZ_GUNCELLEME_YOK,
+  okumaAnindanGuncelleme,
+  sonGuncellemeyiBicimle,
+} from "./son-guncelleme";
 
 describe("sonGuncellemeyiBicimle (T-24.1)", () => {
   it("finished_at zamanını Europe/Istanbul GG.AA.YYYY SS:dd biçimine ve sonucu Türkçeye çevirir", () => {
@@ -77,5 +81,29 @@ describe("sonGuncellemeyiBicimle (T-24.1)", () => {
       durum: "yok",
       metin: HENUZ_GUNCELLEME_YOK,
     });
+  });
+});
+
+describe("okumaAnindanGuncelleme (Performans 2)", () => {
+  const an = new Date("2026-12-14T07:30:00Z"); // 10:30 Türkiye
+
+  it("başarılı okumada okumanın anı ve sonucu gösterilir", () => {
+    expect(okumaAnindanGuncelleme({ sonuc: "success", bitis: an })).toEqual({
+      durum: "var",
+      zamanMetni: "14.12.2026 10:30",
+      sonuc: "success",
+      sonucMetni: "Başarılı",
+    });
+  });
+
+  it("kısmi başarılı okuma da okuma anıyla gösterilir, etiket korunur", () => {
+    expect(
+      okumaAnindanGuncelleme({ sonuc: "partial", bitis: an }),
+    ).toMatchObject({ zamanMetni: "14.12.2026 10:30", sonuc: "partial" });
+  });
+
+  it("okuma başarısızsa ya da yoksa null: son başarılı okumaya dönülür", () => {
+    expect(okumaAnindanGuncelleme({ sonuc: "failed", bitis: an })).toBeNull();
+    expect(okumaAnindanGuncelleme(null)).toBeNull();
   });
 });

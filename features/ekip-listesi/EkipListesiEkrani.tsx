@@ -1,9 +1,11 @@
+import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
+import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
 import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 import { SAYI_YOK } from "@/lib/yenileme";
 
@@ -79,9 +81,10 @@ export async function EkipListesiEkrani({
   }
 
   // Veri ve son başarılı ClickUp güncellemesi birlikte okunur (T-52.2).
-  const [veri, sonGuncelleme] = await Promise.all([
+  const [veri, sonGuncelleme, kaynakUyarisi] = await Promise.all([
     ekipListesiVerisiniOku(),
     sonBasariliGuncellemeyiOku("clickup"),
+    clickupUyarisiniOku(),
   ]);
   const secenekler = veri ? programSecenekleri(veri.programlar) : [];
   const secili = veri
@@ -128,7 +131,7 @@ export async function EkipListesiEkrani({
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {secenekler.length > 0 && (
-          <form method="get" className="flex flex-wrap items-end gap-3">
+          <FiltreFormu className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
               Program
               <select
@@ -203,12 +206,13 @@ export async function EkipListesiEkrani({
             >
               Göster
             </button>
-          </form>
+          </FiltreFormu>
         )}
 
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
+          kaynakUyarisi={kaynakUyarisi}
           bos={<IlkYuklemeHatasi />}
         >
           {veri === null ? null : secili === null ? (
@@ -336,6 +340,7 @@ export async function EkipListesiEkrani({
                       <td className="px-3 py-2 text-right tabular-nums">
                         {s.isSayisi ? (
                           <Link
+                            prefetch={false}
                             href={`/program/tamamlanan?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                             aria-label={`${s.ad} ekibinin tamamlanan işleri: ${s.isSayisi.tamamlanan}`}
                             className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
@@ -351,6 +356,7 @@ export async function EkipListesiEkrani({
                           sprinti gösterir (T-60.1). */}
                         {s.isSayisi ? (
                           <Link
+                            prefetch={false}
                             href={`/program/bekleyen?program=${secili.id}&ekip=${encodeURIComponent(s.anahtar)}${tekSprint ? `&${SPRINT_PARAMETRESI}=${sprintSecimi.sprint.id}` : ""}`}
                             aria-label={`${s.ad} ekibinin bekleyen işleri: ${s.isSayisi.bekleyen}`}
                             className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"

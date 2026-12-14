@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ETKINLIK_METINLERI as M,
   etkinlikVerisi,
+  gecmiseOkumayiEkle,
   type KaynakGecmisi,
 } from "./etkinlik-verisi";
 import type { GunlukEtkinligi } from "./gunluk-katilim";
@@ -49,6 +50,9 @@ describe("etkinlikVerisi", () => {
           etkinlik({ id: "2", gun: "2026-12-08", baslik: "Atölye" }),
           etkinlik(),
         ],
+        katilim: new Map([
+          ["1", { katilan: 2, eslesmeyen: 1, katilanEkipleri: [] }],
+        ]),
       },
       luma: lumaTamam([
         ["1", { sayi: 3, adlar: ["Ali", "Can", "Ece"] }],
@@ -70,10 +74,13 @@ describe("etkinlikVerisi", () => {
         baslangicAni: "2026-12-07T06:00:00Z",
         bitisAni: "2026-12-07T14:00:00Z",
         kayit: { durum: "var", sayi: 3, adlar: ["Ali", "Can", "Ece"] },
+        katilim: { katilan: 2, eslesmeyen: 1, katilanEkipleri: [] },
       },
       expect.objectContaining({
         id: "2",
         kayit: { durum: "kayit_yok", metin: "Kayıt yok" },
+        // Katılım kaydı yoksa 0 (T10.3).
+        katilim: { katilan: 0, eslesmeyen: 0, katilanEkipleri: [] },
       }),
     ]);
   });
@@ -166,5 +173,49 @@ describe("etkinlikVerisi", () => {
     expect(veri.uyarilar).toEqual([
       "Etkinlik verisi güncellenemedi: Luma kayıtları. Son başarılı güncelleme: yok.",
     ]);
+  });
+});
+
+describe("gecmiseOkumayiEkle (Performans 2 ve 4)", () => {
+  const ESKI = {
+    started_at: "2026-12-12T07:00:00Z",
+    finished_at: "2026-12-12T07:00:01Z",
+    result: "success",
+  };
+  const GECMIS: KaynakGecmisi = {
+    durum: "tamam",
+    son: ESKI,
+    sonBasarili: ESKI,
+  };
+  const AN = new Date("2026-12-13T08:00:00Z");
+
+  it("bu istekteki başarılı okuma son ve son başarılı güncelleme olur", () => {
+    const g = gecmiseOkumayiEkle(GECMIS, { sonuc: "success", bitis: AN });
+    expect(g).toEqual({
+      durum: "tamam",
+      son: {
+        started_at: AN.toISOString(),
+        finished_at: AN.toISOString(),
+        result: "success",
+      },
+      sonBasarili: {
+        started_at: AN.toISOString(),
+        finished_at: AN.toISOString(),
+        result: "success",
+      },
+    });
+  });
+
+  it("başarısız okuma son olur, son başarılı geçmişten kalır", () => {
+    const g = gecmiseOkumayiEkle(GECMIS, { sonuc: "failed", bitis: AN });
+    expect(g).toMatchObject({ son: { result: "failed" }, sonBasarili: ESKI });
+  });
+
+  it("okuma yoksa ya da geçmiş okunamadıysa geçmiş olduğu gibi kalır", () => {
+    expect(gecmiseOkumayiEkle(GECMIS, null)).toBe(GECMIS);
+    const okunamadi: KaynakGecmisi = { durum: "okunamadi" };
+    expect(gecmiseOkumayiEkle(okunamadi, { sonuc: "success", bitis: AN })).toBe(
+      okunamadi,
+    );
   });
 });

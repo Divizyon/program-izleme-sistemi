@@ -197,6 +197,35 @@ describe("lumaKayitlariniOku", () => {
     ]);
   });
 
+  it("bağlanan etkinliklerin kayıtları birbirini beklemeden okunur (Performans 4)", async () => {
+    let bekleyen = 0;
+    let enCok = 0;
+    const kayitlariOku = vi.fn(async () => {
+      bekleyen++;
+      enCok = Math.max(enCok, bekleyen);
+      await new Promise((r) => setTimeout(r, 5));
+      bekleyen--;
+      return [konuk("approved", "Ali")];
+    });
+    const b = bagimlilik({
+      kayitlariOku,
+      etkinlikleriOku: async () => [
+        { id: "evt-a", name: "Demo Günü", start_at: "2026-12-07T09:00:00Z" },
+        { id: "evt-b", name: "Atölye", start_at: "2026-12-08T09:00:00Z" },
+      ],
+    });
+    const sonuc = await lumaKayitlariniOku(GUNLUK, b);
+    expect(kayitlariOku).toHaveBeenCalledTimes(2);
+    expect(enCok).toBe(2);
+    expect(sonuc).toEqual({
+      durum: "tamam",
+      kayitlar: new Map([
+        ["1", { sayi: 1, adlar: ["Ali"] }],
+        ["2", { sayi: 1, adlar: ["Ali"] }],
+      ]),
+    });
+  });
+
   it("okuma hatasında 'hata' döner ve başarısız log yazar", async () => {
     const b = bagimlilik({
       etkinlikleriOku: async () => {

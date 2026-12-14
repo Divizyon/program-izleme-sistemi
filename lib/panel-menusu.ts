@@ -55,6 +55,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["katilimci_listesi", "Katılımcılar"],
       ["direktorluk_ozeti", "Program geneli"],
       ["haftalik_grafik", "Haftalık devam"],
+      ["gunluk_aktiflik", "Günlük aktifliği"],
       ["ekip_haftalik_karsilastirma", "Ekip karşılaştırması"],
       ["kritik_esik", "Kritik eşik"],
     ],
@@ -64,18 +65,27 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [["etkinlikler", "Etkinlikler"]],
   },
   {
+    baslik: "Üretim",
+    ogeler: [["uretim_urunleri", "Ürünler"]],
+  },
+  {
     baslik: "Program",
     ogeler: [
+      ["program_ilerlemesi", "Program İlerlemesi"],
       ["ekip_listesi", "Ekipler"],
       ["tamamlanan_isler", "Tamamlanan işler"],
       ["plan_ozeti", "Plan ve gerçekleşme"],
       ["baslangic_plani", "Başlangıç planı"],
       ["kapanis_sonucu", "Sprint sonucu"],
+      ["urun_hedefi", "Ürün hedefi"],
     ],
   },
   {
     baslik: "360°",
-    ogeler: [["degerlendirme_360", "Değerlendirme sonuçları"]],
+    ogeler: [
+      ["degerlendirme_360", "Değerlendirme sonuçları"],
+      ["ilerleme_esikleri", "İlerleme yok eşikleri"],
+    ],
   },
   {
     baslik: "Veri",
