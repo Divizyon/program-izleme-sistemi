@@ -49,11 +49,11 @@ export function suresiAsildiMi(
 
 /**
  * Ekip başına bir durum: süreyi aşmış yanıtsız talep sayısı. Sayısı 0 olan
- * ekip için durum dönmez. Ekip adı bilinmiyorsa kimlik yazılır.
+ * ekip için durum dönmez. Konu ve konunun ekibi (squad_ref) ekiptir; ad
+ * tutulmaz, ekranda kaynaktan okunur.
  */
 export function talepYanitBekliyorDurumlari(
   talepler: readonly BekleyenTalep[],
-  ekipAdlari: ReadonlyMap<number, string>,
   s: { simdi: Date; esikGun: number },
 ): UyariDurumu[] {
   const sayilar = new Map<number, number>();
@@ -66,11 +66,8 @@ export function talepYanitBekliyorDurumlari(
     .sort(([a], [b]) => a - b)
     .map(([ekipId, sayi]) => ({
       tur: TALEP_YANIT_BEKLIYOR,
-      konu: {
-        tur: "ekip",
-        id: String(ekipId),
-        ad: ekipAdlari.get(ekipId) ?? String(ekipId),
-      },
+      konu: { tur: "ekip", id: String(ekipId) },
+      ekipRef: String(ekipId),
       aciklama: talepUyariMetni(sayi, s.esikGun),
       deger: sayi,
       esik: s.esikGun,

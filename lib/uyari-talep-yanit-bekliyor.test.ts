@@ -11,10 +11,6 @@ import {
 // Türkiye saati (UTC+3). Şimdi: 14 Aralık 2026 10:00.
 const SIMDI = new Date("2026-12-14T10:00:00+03:00");
 const ESIK = 10;
-const ADLAR = new Map([
-  [1, "Atlas"],
-  [2, "Boğaz"],
-]);
 
 const talep = (ek: Partial<BekleyenTalep> = {}): BekleyenTalep => ({
   ekipId: 1,
@@ -28,14 +24,15 @@ const yanitli = (ek: Partial<BekleyenTalep> = {}) =>
   talep({ ilkYanitZamani: "2026-12-13T09:00:00+03:00", ...ek });
 
 const durumlar = (talepler: BekleyenTalep[], simdi = SIMDI) =>
-  talepYanitBekliyorDurumlari(talepler, ADLAR, { simdi, esikGun: ESIK });
+  talepYanitBekliyorDurumlari(talepler, { simdi, esikGun: ESIK });
 
 describe("talepYanitBekliyorDurumlari · E7-T02", () => {
   it("10 günü aşmış 2 talebi olan ekipte uyarı 2 gösteriyor", () => {
     expect(durumlar([talep(), talep()])).toEqual([
       {
         tur: TALEP_YANIT_BEKLIYOR,
-        konu: { tur: "ekip", id: "1", ad: "Atlas" },
+        konu: { tur: "ekip", id: "1" },
+        ekipRef: "1",
         aciklama: "2 talep 10 günden uzun süredir yanıt bekliyor.",
         deger: 2,
         esik: 10,
@@ -57,11 +54,21 @@ describe("talepYanitBekliyorDurumlari · E7-T02", () => {
         return {
           ...u,
           ...(g && { deger: g.deger, aciklama: g.aciklama }),
-          ...(k && { durum: "kapali" as const, kapanma: k.kapanma }),
+          ...(k && {
+            durum: "kapali" as const,
+            kapanma: k.kapanma,
+            kapanmaNedeni: k.neden,
+          }),
         };
       });
       d.acilacak.forEach((a, i) =>
-        sonraki.push({ ...a, id: `u${i}`, durum: "acik", kapanma: null }),
+        sonraki.push({
+          ...a,
+          id: `u${i}`,
+          durum: "acik",
+          kapanma: null,
+          kapanmaNedeni: null,
+        }),
       );
       return sonraki;
     };
@@ -76,7 +83,9 @@ describe("talepYanitBekliyorDurumlari · E7-T02", () => {
     );
 
     kayit = hesapla(kayit, [yanitli(), yanitli()], SIMDI);
-    expect(kayit).toMatchObject([{ durum: "kapali" }]);
+    expect(kayit).toMatchObject([
+      { durum: "kapali", kapanmaNedeni: "resolved" },
+    ]);
   });
 
   it("cancelled talep sayılmıyor", () => {
@@ -112,15 +121,23 @@ describe("talepYanitBekliyorDurumlari · E7-T02", () => {
 
   it("ekipler ayrı sayılıyor; uyarıda talep sahibi ve içeriği yok, yalnızca sayı ve süre", () => {
     const sonuc = durumlar([talep(), talep({ ekipId: 2 }), talep()]);
-    expect(sonuc.map((d) => [d.konu.ad, d.deger])).toEqual([
-      ["Atlas", 2],
-      ["Boğaz", 1],
+    expect(sonuc.map((d) => [d.konu.id, d.ekipRef, d.deger])).toEqual([
+      ["1", "1", 2],
+      ["2", "2", 1],
     ]);
     for (const d of sonuc) {
       expect(Object.keys(d).sort()).toEqual(
-        ["aciklama", "baglanti", "deger", "esik", "konu", "tur"].sort(),
+        [
+          "aciklama",
+          "baglanti",
+          "deger",
+          "ekipRef",
+          "esik",
+          "konu",
+          "tur",
+        ].sort(),
       );
-      expect(Object.keys(d.konu).sort()).toEqual(["ad", "id", "tur"]);
+      expect(Object.keys(d.konu).sort()).toEqual(["id", "tur"]);
       expect(d.konu.tur).toBe("ekip");
     }
   });

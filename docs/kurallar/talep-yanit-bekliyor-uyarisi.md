@@ -14,7 +14,7 @@
 | Yanıt           | İlk yanıtı gelen talep sayıdan düşer (T-18.7 ortak hesabı); sayı 0 olunca durum dönmez ve uyarı E7-T01'in uzlaştırmasıyla kapanır                                                      |
 | Sayılmayan      | Geri alınan (`cancelled`) talep; ekibi olmayan talep                                                                                                                                   |
 | Ekip            | E6-T07'deki gibi (Sıla Ergezen, 14 Aralık): Epic 6 ve Epic 7 aynı talebi aynı ekibe yazar                                                                                              |
-| Uyarıda         | Ekip, sayı ve süre: "2 talep 10 günden uzun süredir yanıt bekliyor." Talep sahibi ve içeriği yok                                                                                       |
+| Uyarıda         | Konu ve konunun ekibi (squad_ref) ekip; sayı ve süre: "2 talep 10 günden uzun süredir yanıt bekliyor." Talep sahibi, içeriği ve ekip adı yok (ad ekranda kaynaktan okunur)             |
 | Bağlantı        | `/program/ilerleme` (Talep özeti, E6-T08)                                                                                                                                              |
 | Veri okunamazsa | Kural hata verir; tür "hesaplanmadı" sayılır, açık uyarılar kapanmaz                                                                                                                   |
 
