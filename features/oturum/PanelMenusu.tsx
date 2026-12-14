@@ -9,9 +9,29 @@ import type { Ekran } from "@/lib/yetki";
 import { useKenarMenu } from "./KenarMenuKabugu";
 import { Ikon, MenuIkonu } from "./MenuIkonu";
 
-// Alt öğe satır yüksekliği (h-9 = 2.25rem). İz çizgisi bu yüksekliğe göre
-// kayar; satır yüksekliği değişirse ikisi birlikte değişir.
-const SATIR_REM = 2.25;
+// Alt öğelerin dallanan çizgileri (deneme/ui-ux, React Bits "Branched Menu"
+// fikri; bağımlılıksız, SVG). Ölçüler piksel: satır h-9 (36 px), öğeler
+// GIRINTI'den başlar (ps-10 = 40 px), gövde çizgisi GOVDE'de (grup ikonunun
+// ortasının altında). Satır yüksekliği ya da girinti değişirse bunlar da
+// değişir.
+const SATIR = 36;
+const GIRINTI = 40;
+const GOVDE = 14;
+const KIVRIM = 10;
+const DAL_SONU = GIRINTI - 8;
+
+const satirOrtasi = (k: number) => k * SATIR + SATIR / 2;
+/** Gövdeden k. satıra kıvrılan dal. */
+const dal = (k: number) =>
+  `M ${GOVDE} ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
+/** Gövdenin tepesinden k. satıra uzanan vurgu yolu. */
+const uzanim = (k: number) =>
+  `M ${GOVDE} 0 V ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
+const uzanimBoyu = (k: number) =>
+  satirOrtasi(k) -
+  KIVRIM +
+  (Math.PI * KIVRIM) / 2 +
+  (DAL_SONU - GOVDE - KIVRIM);
 
 // Kapalı başlıkların hover'ı: metalik turuncu katman (globals.css
 // `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
@@ -26,8 +46,9 @@ const METALIK_HOVER =
  * - Geniş menü: grup başlıkları yuvarlak köşeli düğmelerdir. Aynı anda tek
  *   grup açıktır; açık grubun başlığı koyu (ters renk) olur. Aktif sayfanın
  *   grubu kendiliğinden açıktır; kapalıysa başlıkta marka noktası durur.
- * - Alt öğelerin solunda kılavuz çizgi vardır; marka renkli iz çizgisi fareyi
- *   (ya da klavye odağını) takip eder, fare yokken aktif öğede durur.
+ * - Alt öğeler gövde çizgisinden kıvrılan dallara bağlıdır; marka renkli
+ *   yol gövdenin tepesinden fare (ya da klavye odağı) altındaki öğeye
+ *   uzanır, fare yokken aktif öğede durur.
  * - Dar menü: yalnızca grup ikonları. İkona basınca menü genişler ve o grup
  *   açılır.
  *
@@ -179,24 +200,43 @@ function GrupBolumu({
       >
         <div className="overflow-hidden">
           <ul
-            className="relative ms-5 mt-1 mb-2 flex flex-col ps-3"
+            className="relative ms-2 mt-1 mb-2 flex flex-col ps-10"
             onMouseLeave={() => setFare(null)}
           >
-            {/* Kılavuz çizgi */}
-            <span
+            {/* Dallanan çizgiler: gövde + her öğeye kıvrılan dal (taban);
+                odaktaki öğeye gövdenin tepesinden uzanan marka renkli yol. */}
+            <svg
               aria-hidden="true"
-              className="absolute inset-y-0 start-0 w-px bg-border"
-            />
-            {/* İz çizgisi: odaktaki öğenin hizasına kayar */}
-            <span
-              aria-hidden="true"
-              className={`pointer-events-none absolute start-0 top-0 h-9 w-0.5 rounded-full bg-primary transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none ${
-                odakSirasi >= 0 ? "opacity-100" : "opacity-0"
+              width={GIRINTI}
+              height={grup.ogeler.length * SATIR}
+              className={`pointer-events-none absolute start-0 top-0 overflow-visible transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+                acik ? "opacity-100 delay-100" : "opacity-0"
               }`}
-              style={{
-                transform: `translateY(${Math.max(odakSirasi, 0) * SATIR_REM}rem)`,
-              }}
-            />
+              fill="none"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path
+                className="stroke-border"
+                d={`M ${GOVDE} 0 V ${satirOrtasi(grup.ogeler.length - 1) - KIVRIM}`}
+              />
+              {grup.ogeler.map((oge, k) => (
+                <path key={oge.ekran} className="stroke-border" d={dal(k)} />
+              ))}
+              {grup.ogeler.map((oge, k) => (
+                <path
+                  key={oge.ekran}
+                  className="stroke-primary transition-[stroke-dashoffset] duration-400 ease-out motion-reduce:transition-none"
+                  strokeWidth={2}
+                  d={uzanim(k)}
+                  style={{
+                    strokeDasharray: uzanimBoyu(k),
+                    strokeDashoffset: k === odakSirasi ? 0 : uzanimBoyu(k),
+                  }}
+                />
+              ))}
+            </svg>
             {grup.ogeler.map((oge) => {
               const secili = oge.ekran === aktif;
               const odakta = oge.ekran === odak;
