@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { ACILIR_SECIM_LISTESI } from "./AcilirSecim";
 import { Ikon } from "./Ikon";
 
 /**
@@ -37,7 +38,10 @@ export function AcilirFiltre({
   useEffect(() => {
     if (!acik) return;
     const disari = (e: PointerEvent) => {
-      if (kokRef.current && !kokRef.current.contains(e.target as Node)) {
+      const hedef = e.target as Element;
+      // İçindeki açılır seçimin listesi body'de durur; ona tıklamak dışarı sayılmaz.
+      if (hedef.closest?.(`[${ACILIR_SECIM_LISTESI}]`)) return;
+      if (kokRef.current && !kokRef.current.contains(hedef)) {
         setAcik(false);
       }
     };

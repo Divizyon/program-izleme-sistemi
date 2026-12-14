@@ -1,6 +1,8 @@
 "use client";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
+import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
 
 import {
   ETKINLIK_DURUMLARI,
@@ -16,13 +18,7 @@ import {
 } from "./etkinlikler";
 
 const ALAN =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
-
-const BASLIK = "font-heading text-heading-sm text-foreground";
-
-// Onay kutusu bir hap içinde; seçiliyken hap tonlanır.
-const SECENEK =
-  "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted has-checked:border-primary has-checked:bg-nav-active motion-reduce:transition-none";
+  "h-9 w-full rounded-xl border border-border bg-muted px-2 text-body-sm text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
 
 function degistir<T>(liste: readonly T[], deger: T): T[] {
   return liste.includes(deger)
@@ -46,12 +42,13 @@ export function EtkinlikFiltreleri({
   bugun: string;
   degisti: (f: EtkinlikFiltresi) => void;
 }) {
+  // Açılır filtre listesinde alt alta bölümler (deneme/ui-ux).
   return (
-    <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
-      <fieldset className="flex flex-col gap-2">
-        <legend className={`mb-2 ${BASLIK}`}>Tarih</legend>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+    <div className="flex flex-col divide-y divide-border">
+      <fieldset className="flex flex-col gap-2 pb-3">
+        <legend className={LISTE_BASLIGI}>Tarih</legend>
+        <div className="grid grid-cols-2 gap-2 px-3">
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
             Başlangıç
             <input
               type="date"
@@ -66,7 +63,7 @@ export function EtkinlikFiltreleri({
               className={ALAN}
             />
           </label>
-          <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+          <label className="flex flex-col gap-1 text-label text-muted-foreground">
             Bitiş
             <input
               type="date"
@@ -84,64 +81,64 @@ export function EtkinlikFiltreleri({
         </div>
       </fieldset>
 
-      <label className={`flex flex-col gap-2 ${BASLIK}`}>
-        Sprint
-        <select
-          value={filtre.sprintId ?? ""}
-          onChange={(e) =>
-            degisti(
-              sprintSec(
-                filtre,
-                sprintler.find((s) => s.id === e.target.value) ?? null,
-                bugun,
-              ),
-            )
-          }
-          className={`${ALAN} min-w-64 font-sans`}
-        >
-          <option value="">Sprint seçilmedi</option>
-          {sprintler.map((s) => (
-            <option key={s.id} value={s.id}>
-              {sprintEtiketi(s)}
-            </option>
-          ))}
-        </select>
+      <label className="flex flex-col gap-2 py-3">
+        <span className={LISTE_BASLIGI}>Sprint</span>
+        <span className="px-3">
+          <AcilirSecim
+            deger={filtre.sprintId ?? ""}
+            degisince={(d) =>
+              degisti(
+                sprintSec(
+                  filtre,
+                  sprintler.find((s) => s.id === d) ?? null,
+                  bugun,
+                ),
+              )
+            }
+            secenekler={[
+              { deger: "", etiket: "Sprint seçilmedi" },
+              ...sprintler.map((s) => ({
+                deger: s.id,
+                etiket: sprintEtiketi(s),
+              })),
+            ]}
+            className="w-full"
+          />
+        </span>
       </label>
 
-      <fieldset className="flex flex-wrap gap-2">
-        <legend className={`mb-2 ${BASLIK}`}>Tür</legend>
-        {ETKINLIK_TURLERI.map((t) => (
-          <label key={t.kod} className={SECENEK}>
-            <input
-              type="checkbox"
-              checked={filtre.turler.includes(t.kod)}
-              onChange={() =>
-                degisti({ ...filtre, turler: degistir(filtre.turler, t.kod) })
-              }
-              className="accent-primary"
-            />
+      <fieldset className="flex flex-col py-3">
+        <legend className={LISTE_BASLIGI}>Tür</legend>
+        {ETKINLIK_TURLERI.map((t, i) => (
+          <SecimSatiri
+            key={t.kod}
+            sira={i + 1}
+            checked={filtre.turler.includes(t.kod)}
+            onChange={() =>
+              degisti({ ...filtre, turler: degistir(filtre.turler, t.kod) })
+            }
+          >
             {t.ad}
-          </label>
+          </SecimSatiri>
         ))}
       </fieldset>
 
-      <fieldset className="flex flex-wrap gap-2">
-        <legend className={`mb-2 ${BASLIK}`}>Durum</legend>
-        {ETKINLIK_DURUMLARI.map((d) => (
-          <label key={d.kod} className={SECENEK}>
-            <input
-              type="checkbox"
-              checked={filtre.durumlar.includes(d.kod)}
-              onChange={() =>
-                degisti({
-                  ...filtre,
-                  durumlar: degistir(filtre.durumlar, d.kod),
-                })
-              }
-              className="accent-primary"
-            />
+      <fieldset className="flex flex-col pt-3">
+        <legend className={LISTE_BASLIGI}>Durum</legend>
+        {ETKINLIK_DURUMLARI.map((d, i) => (
+          <SecimSatiri
+            key={d.kod}
+            sira={i + 4}
+            checked={filtre.durumlar.includes(d.kod)}
+            onChange={() =>
+              degisti({
+                ...filtre,
+                durumlar: degistir(filtre.durumlar, d.kod),
+              })
+            }
+          >
             {d.ad}
-          </label>
+          </SecimSatiri>
         ))}
       </fieldset>
     </div>

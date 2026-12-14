@@ -1,4 +1,5 @@
 import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreFormu } from "@/components/FiltreFormu";
@@ -31,8 +32,6 @@ import {
 import { TalepBolumu } from "./TalepBolumu";
 import { gunlukAktiflikVerisiniOku } from "./veri";
 
-const ALAN =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 const ETIKET =
   "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
 
@@ -159,32 +158,29 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
           <div className="flex flex-wrap items-end gap-3">
             <label className={ETIKET}>
               Ekiplerin günü
-              <select
+              <AcilirSecim
                 name={GUN_PARAMETRESI}
-                defaultValue={gorunum.seciliGun ?? ""}
-                className={`${ALAN} tabular-nums`}
-              >
-                {gorunum.gunSecenekleri.map((gun) => (
-                  <option key={gun} value={gun}>
-                    {formatGun(gun)}
-                  </option>
-                ))}
-              </select>
+                varsayilan={gorunum.seciliGun ?? ""}
+                secenekler={gorunum.gunSecenekleri.map((gun) => ({
+                  deger: gun,
+                  etiket: formatGun(gun),
+                }))}
+              />
             </label>
             <label className={ETIKET}>
               Grafikte karşılaştır
-              <select
+              <AcilirSecim
                 name={KARSILASTIR_PARAMETRESI}
-                defaultValue={gorunum.karsilastirilan ?? ""}
-                className={ALAN}
-              >
-                <option value="">Yalnızca program geneli</option>
-                {gorunum.ekipAdlari.map((ad) => (
-                  <option key={ad} value={ad}>
-                    {ad}
-                  </option>
-                ))}
-              </select>
+                varsayilan={gorunum.karsilastirilan ?? ""}
+                secenekler={[
+                  { deger: "", etiket: "Yalnızca program geneli" },
+                  ...gorunum.ekipAdlari.map((ad) => ({
+                    deger: ad,
+                    etiket: ad,
+                  })),
+                ]}
+                className="min-w-56"
+              />
             </label>
           </div>
         }

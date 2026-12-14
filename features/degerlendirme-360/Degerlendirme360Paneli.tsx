@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
@@ -173,17 +174,15 @@ export function Degerlendirme360Paneli({
           <div className="flex flex-wrap items-end gap-4">
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
               Dönem
-              <select
-                value={secenek.anahtar}
-                onChange={(e) => setSeciliAnahtar(e.target.value)}
-                className="h-10 min-w-72 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring motion-reduce:transition-none"
-              >
-                {veri.donemSecenekleri.map((s) => (
-                  <option key={s.anahtar} value={s.anahtar}>
-                    {s.ad}
-                  </option>
-                ))}
-              </select>
+              <AcilirSecim
+                deger={secenek.anahtar}
+                degisince={(d) => setSeciliAnahtar(d)}
+                className="min-w-72"
+                secenekler={veri.donemSecenekleri.map((s) => ({
+                  deger: s.anahtar,
+                  etiket: s.ad,
+                }))}
+              />
             </label>
             <p
               className="pb-2.5 text-body-md text-muted-foreground tabular-nums"

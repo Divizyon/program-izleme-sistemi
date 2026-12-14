@@ -1,3 +1,4 @@
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { Ikon } from "@/components/Ikon";
@@ -12,9 +13,6 @@ import { kapanisEkrani, MESAJLAR } from "./gorunum";
 import { kapanisEkraniVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
-
-const SECIM_SINIFI =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground focus-visible:border-ring";
 
 const KART =
   "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
@@ -107,17 +105,14 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
         <FiltreFormu className="flex flex-wrap items-end gap-3 motion-safe:animate-belir">
           <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
             Kapanmış sprint
-            <select
+            <AcilirSecim
               name="sprint"
-              defaultValue={veri.sprint ? String(veri.sprint.id) : ""}
-              className={SECIM_SINIFI}
-            >
-              {veri.kapanmislar.map((s) => (
-                <option key={s.id} value={String(s.id)}>
-                  {s.ad}
-                </option>
-              ))}
-            </select>
+              varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
+              secenekler={veri.kapanmislar.map((s) => ({
+                deger: String(s.id),
+                etiket: s.ad,
+              }))}
+            />
           </label>
           <button
             type="submit"

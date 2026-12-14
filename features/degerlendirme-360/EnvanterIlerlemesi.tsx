@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
@@ -370,17 +371,15 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
       <h3 className={ALT_BASLIK}>İterasyonlar sırayla</h3>
       <label className="flex flex-col gap-1 text-label text-muted-foreground">
         Düzey
-        <select
-          value={duzeyAnahtari(secili)}
-          onChange={(e) => setAnahtar(e.target.value)}
-          className="h-10 w-fit rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring motion-reduce:transition-none"
-        >
-          {duzeyler.map((d) => (
-            <option key={duzeyAnahtari(d.duzey)} value={duzeyAnahtari(d.duzey)}>
-              {d.etiket}
-            </option>
-          ))}
-        </select>
+        <AcilirSecim
+          deger={duzeyAnahtari(secili)}
+          degisince={(d) => setAnahtar(d)}
+          className="w-fit"
+          secenekler={duzeyler.map((d) => ({
+            deger: duzeyAnahtari(d.duzey),
+            etiket: d.etiket,
+          }))}
+        />
       </label>
       {yetkinlikler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">

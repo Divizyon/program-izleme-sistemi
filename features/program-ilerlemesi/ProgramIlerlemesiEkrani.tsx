@@ -1,6 +1,7 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
@@ -285,22 +286,21 @@ export async function ProgramIlerlemesiEkrani({
                 <FiltreFormu className="flex flex-wrap items-end gap-2">
                   <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
                     Sprint
-                    <select
+                    <AcilirSecim
                       name={SPRINT_PARAMETRESI}
-                      defaultValue={
+                      varsayilan={
                         ilerleme.sprint ? String(ilerleme.sprint.id) : ""
                       }
-                      className="h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none"
-                    >
-                      {ilerleme.sprint === null && (
-                        <option value="">{AKTIF_SPRINT_YOK}</option>
-                      )}
-                      {ilerleme.sprintler.map((s) => (
-                        <option key={s.id} value={String(s.id)}>
-                          {sprintMetni(s)}
-                        </option>
-                      ))}
-                    </select>
+                      secenekler={[
+                        ...(ilerleme.sprint === null
+                          ? [{ deger: "", etiket: AKTIF_SPRINT_YOK }]
+                          : []),
+                        ...ilerleme.sprintler.map((s) => ({
+                          deger: String(s.id),
+                          etiket: sprintMetni(s),
+                        })),
+                      ]}
+                    />
                   </label>
                   <button
                     type="submit"

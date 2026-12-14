@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
@@ -17,8 +18,6 @@ import {
   type SonucTuru,
 } from "./donem-sonuclari";
 
-const SECIM =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 const BASLIK =
   "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 const HUCRE = "border-b border-border px-3 py-3";
@@ -74,31 +73,25 @@ export function ProgramEkipSonuclari({
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Değerlendirici türü
-          <select
-            value={tur}
-            onChange={(e) => setTur(e.target.value as SonucTuru)}
-            className={SECIM}
-          >
-            {SONUC_TURLERI.map((t) => (
-              <option key={t} value={t}>
-                {SONUC_TURU_ADLARI[t]}
-              </option>
-            ))}
-          </select>
+          <AcilirSecim
+            deger={tur}
+            degisince={(d) => setTur(d as SonucTuru)}
+            secenekler={SONUC_TURLERI.map((t) => ({
+              deger: t,
+              etiket: SONUC_TURU_ADLARI[t],
+            }))}
+          />
         </label>
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Ekip
-          <select
-            value={ekip?.ekip ?? ""}
-            onChange={(e) => setSeciliEkip(e.target.value)}
-            className={SECIM}
-          >
-            {sonuc.ekipler.map((e) => (
-              <option key={e.ekip} value={e.ekip}>
-                {e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`}
-              </option>
-            ))}
-          </select>
+          <AcilirSecim
+            deger={ekip?.ekip ?? ""}
+            degisince={(d) => setSeciliEkip(d)}
+            secenekler={sonuc.ekipler.map((e) => ({
+              deger: e.ekip,
+              etiket: e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`,
+            }))}
+          />
         </label>
       </div>
 

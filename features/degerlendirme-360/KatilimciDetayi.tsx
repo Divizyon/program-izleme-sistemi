@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { SayacKarti } from "@/components/SayacKarti";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
@@ -85,17 +86,15 @@ export function KatilimciDetayi({
         <>
           <label className="flex w-fit flex-col gap-1 text-label text-muted-foreground">
             Katılımcı
-            <select
-              value={id}
-              onChange={(e) => setSeciliId(e.target.value)}
-              className="h-10 min-w-72 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring motion-reduce:transition-none"
-            >
-              {secenekler.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.ekip ? `${s.ad} · ${s.ekip}` : s.ad}
-                </option>
-              ))}
-            </select>
+            <AcilirSecim
+              deger={id}
+              degisince={(d) => setSeciliId(d)}
+              className="min-w-72"
+              secenekler={secenekler.map((s) => ({
+                deger: s.id,
+                etiket: s.ekip ? `${s.ad} · ${s.ekip}` : s.ad,
+              }))}
+            />
           </label>
           {detay && <Detay detay={detay} />}
         </>

@@ -1,3 +1,4 @@
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { Ikon } from "@/components/Ikon";
@@ -14,9 +15,6 @@ const UYARILAR = {
   403: "403 Yetkisiz Erişim",
   503: "Erişim kaydı yazılamadığı için liste gösterilemiyor.",
 } as const;
-
-const secimSinifi =
-  "h-10 min-w-44 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 const ETIKET =
   "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
@@ -80,33 +78,33 @@ export async function EslesmeyenKayitlarEkrani({
         <FiltreFormu className="flex flex-wrap items-end gap-3">
           <label className={ETIKET}>
             Kaynak
-            <select
+            <AcilirSecim
               name="kaynak"
-              defaultValue={suzme.kaynak ?? ""}
-              className={secimSinifi}
-            >
-              <option value="">Hepsi</option>
-              {Object.entries(KAYNAKLAR).map(([anahtar, ad]) => (
-                <option key={anahtar} value={anahtar}>
-                  {ad}
-                </option>
-              ))}
-            </select>
+              varsayilan={suzme.kaynak ?? ""}
+              className="min-w-44"
+              secenekler={[
+                { deger: "", etiket: "Hepsi" },
+                ...Object.entries(KAYNAKLAR).map(([anahtar, ad]) => ({
+                  deger: anahtar,
+                  etiket: ad,
+                })),
+              ]}
+            />
           </label>
           <label className={ETIKET}>
             Alan
-            <select
+            <AcilirSecim
               name="alan"
-              defaultValue={suzme.alan ?? ""}
-              className={secimSinifi}
-            >
-              <option value="">Hepsi</option>
-              {Object.entries(ALANLAR).map(([anahtar, ad]) => (
-                <option key={anahtar} value={anahtar}>
-                  {ad}
-                </option>
-              ))}
-            </select>
+              varsayilan={suzme.alan ?? ""}
+              className="min-w-44"
+              secenekler={[
+                { deger: "", etiket: "Hepsi" },
+                ...Object.entries(ALANLAR).map(([anahtar, ad]) => ({
+                  deger: anahtar,
+                  etiket: ad,
+                })),
+              ]}
+            />
           </label>
           <button
             type="submit"

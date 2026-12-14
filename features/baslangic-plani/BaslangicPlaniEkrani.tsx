@@ -1,6 +1,7 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
@@ -127,18 +128,19 @@ export async function BaslangicPlaniEkrani({
           <FiltreFormu className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
               Sprint
-              <select
+              <AcilirSecim
                 name="sprint"
-                defaultValue={veri.sprint ? String(veri.sprint.id) : ""}
-                className={SECIM_SINIFI}
-              >
-                {!veri.sprint && <option value="">Sprint seçin</option>}
-                {veri.sprintler.map((s) => (
-                  <option key={s.id} value={String(s.id)}>
-                    {s.ad}
-                  </option>
-                ))}
-              </select>
+                varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
+                secenekler={[
+                  ...(!veri.sprint
+                    ? [{ deger: "", etiket: "Sprint seçin" }]
+                    : []),
+                  ...veri.sprintler.map((s) => ({
+                    deger: String(s.id),
+                    etiket: s.ad,
+                  })),
+                ]}
+              />
             </label>
             <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
               Tarih (hafta ve karşılama oranı)

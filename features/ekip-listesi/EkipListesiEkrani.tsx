@@ -2,6 +2,7 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { Ikon } from "@/components/Ikon";
@@ -60,7 +61,7 @@ const BASLIK =
 // Filtre alanı etiketi ve hap biçimli girdi.
 const ETIKET = "flex flex-col gap-1.5 text-label text-muted-foreground";
 const ALAN =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
+  "h-9 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 // Tablodaki iş sayısı bağlantısı: tonlu zeminde küçük hap.
 const SAYI_BAGLANTISI =
@@ -184,43 +185,52 @@ export async function EkipListesiEkrani({
             }
             etkinSayisi={etkinFiltre}
           >
-            <FiltreFormu className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
+            <FiltreFormu className="flex flex-col gap-2">
+              {/* Açılır listede alt alta: seçimler, ekipler, sonra Göster. */}
+              <div className="flex flex-col gap-3 px-2 pt-1 pb-2">
                 <label className={ETIKET}>
                   Program
-                  <select
+                  <AcilirSecim
                     name="program"
-                    defaultValue={secili ? String(secili.id) : ""}
-                    className={ALAN}
-                  >
-                    {secenekler.map((p) => (
-                      <option key={p.id} value={String(p.id)}>
-                        {p.ad}
-                      </option>
-                    ))}
-                  </select>
+                    varsayilan={secili ? String(secili.id) : ""}
+                    secenekler={secenekler.map((p) => ({
+                      deger: String(p.id),
+                      etiket: p.ad,
+                    }))}
+                    className="w-full"
+                  />
                 </label>
                 <label className={ETIKET}>
                   Sprint
-                  <select
+                  <AcilirSecim
                     name={SPRINT_PARAMETRESI}
-                    defaultValue={
-                      tekSprint ? String(sprintSecimi.sprint.id) : ""
-                    }
-                    className={ALAN}
-                  >
-                    <option value="">{AKTIF_SPRINTLER}</option>
-                    {sprintler.map((s) => (
-                      <option key={s.id} value={String(s.id)}>
-                        {s.ad}
-                      </option>
-                    ))}
-                  </select>
+                    varsayilan={tekSprint ? String(sprintSecimi.sprint.id) : ""}
+                    secenekler={[
+                      { deger: "", etiket: AKTIF_SPRINTLER },
+                      ...sprintler.map((s) => ({
+                        deger: String(s.id),
+                        etiket: s.ad,
+                      })),
+                    ]}
+                    className="w-full"
+                  />
+                </label>
+                <label className={ETIKET}>
+                  Sırala
+                  <AcilirSecim
+                    name={SIRALA_PARAMETRESI}
+                    varsayilan={sirala}
+                    secenekler={SIRALAMA_SECENEKLERI.map((secenek) => ({
+                      deger: secenek,
+                      etiket: SIRALAMA_ADLARI[secenek],
+                    }))}
+                    className="w-full"
+                  />
                 </label>
                 <label className={ETIKET}>
                   Ekip ara
                   <span className="relative block">
-                    <span className="pointer-events-none absolute inset-y-0 start-3.5 flex items-center text-muted-foreground">
+                    <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted-foreground">
                       <Ikon ad="arama" className="size-4" />
                     </span>
                     <input
@@ -228,44 +238,32 @@ export async function EkipListesiEkrani({
                       name={ARA_PARAMETRESI}
                       defaultValue={ekipAramasi}
                       placeholder="Ekip adı…"
-                      className={`${ALAN} w-full ps-10 placeholder:text-muted-foreground`}
+                      className={`${ALAN} w-full ps-9 placeholder:text-muted-foreground`}
                     />
                   </span>
                 </label>
-                <label className={ETIKET}>
-                  Sırala
-                  <select
-                    name={SIRALA_PARAMETRESI}
-                    defaultValue={sirala}
-                    className={ALAN}
-                  >
-                    {SIRALAMA_SECENEKLERI.map((secenek) => (
-                      <option key={secenek} value={secenek}>
-                        {SIRALAMA_ADLARI[secenek]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
               </div>
-              <EkipCokluSecim
-                key={`${secili?.id ?? ""}|${filtre.ekipler.join("|")}`}
-                secenekler={ekipAdlari}
-                secili={filtre.ekipler}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted has-checked:border-primary has-checked:bg-nav-active motion-reduce:transition-none">
-                  <input
-                    type="checkbox"
-                    name={DURUM_PARAMETRESI}
-                    value={GERIDE_FILTRE_DEGERI}
-                    defaultChecked={yalnizcaGeride}
-                    className="accent-primary"
-                  />
-                  <span>Yalnızca geride ekipleri göster</span>
-                </label>
+              <div className="border-t border-border pt-2">
+                <EkipCokluSecim
+                  key={`${secili?.id ?? ""}|${filtre.ekipler.join("|")}`}
+                  secenekler={ekipAdlari}
+                  secili={filtre.ekipler}
+                />
+              </div>
+              <label className="flex h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none">
+                <input
+                  type="checkbox"
+                  name={DURUM_PARAMETRESI}
+                  value={GERIDE_FILTRE_DEGERI}
+                  defaultChecked={yalnizcaGeride}
+                  className="accent-primary"
+                />
+                <span>Yalnızca geride ekipleri göster</span>
+              </label>
+              <div className="flex justify-end border-t border-border px-1 pt-2">
                 <button
                   type="submit"
-                  className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+                  className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
                 >
                   Göster
                   <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">

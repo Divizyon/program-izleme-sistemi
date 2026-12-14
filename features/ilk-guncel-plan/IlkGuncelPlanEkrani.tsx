@@ -1,6 +1,7 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
@@ -15,9 +16,6 @@ import { ekranGorunumu } from "./gorunum";
 import { ilkGuncelPlanVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
-
-const SECIM_SINIFI =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground focus-visible:border-ring";
 
 const KART =
   "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
@@ -146,18 +144,19 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
           <FiltreFormu className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
               Sprint
-              <select
+              <AcilirSecim
                 name="sprint"
-                defaultValue={veri.sprint ? String(veri.sprint.id) : ""}
-                className={SECIM_SINIFI}
-              >
-                {!veri.sprint && <option value="">Sprint seçin</option>}
-                {veri.sprintler.map((s) => (
-                  <option key={s.id} value={String(s.id)}>
-                    {s.ad}
-                  </option>
-                ))}
-              </select>
+                varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
+                secenekler={[
+                  ...(!veri.sprint
+                    ? [{ deger: "", etiket: "Sprint seçin" }]
+                    : []),
+                  ...veri.sprintler.map((s) => ({
+                    deger: String(s.id),
+                    etiket: s.ad,
+                  })),
+                ]}
+              />
             </label>
             <button
               type="submit"

@@ -1,3 +1,4 @@
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { oturumuOku } from "@/lib/oturum";
@@ -8,9 +9,6 @@ import { urunHedefiErisimi } from "./erisim";
 import { HedefGecmisiTablosu } from "./HedefGecmisiTablosu";
 import { UrunHedefiFormu } from "./UrunHedefiFormu";
 import { urunHedefiVerisiniOku } from "./veri";
-
-const SECIM =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground focus-visible:border-ring";
 
 const KART =
   "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
@@ -76,17 +74,14 @@ export async function UrunHedefiEkrani({
             >
               <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
                 Dönem
-                <select
+                <AcilirSecim
                   name="donem"
-                  defaultValue={String(veri.donem.id)}
-                  className={SECIM}
-                >
-                  {veri.donemler.map((d) => (
-                    <option key={d.id} value={String(d.id)}>
-                      {d.ad}
-                    </option>
-                  ))}
-                </select>
+                  varsayilan={String(veri.donem.id)}
+                  secenekler={veri.donemler.map((d) => ({
+                    deger: String(d.id),
+                    etiket: d.ad,
+                  }))}
+                />
               </label>
               <button
                 type="submit"

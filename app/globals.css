@@ -481,3 +481,18 @@
     transparent 100%
   );
 }
+
+/* Açılır seçim listesi (components/AcilirSecim.tsx) köşesinden büyüyerek
+ * açılır; satırları liste-ogesi ile sırayla belirir. */
+@media (prefers-reduced-motion: no-preference) {
+  .acilir-secim-liste {
+    animation: acilir-secim-ac 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes acilir-secim-ac {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}

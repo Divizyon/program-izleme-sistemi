@@ -1,3 +1,4 @@
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
@@ -16,9 +17,6 @@ import {
   talepTuruSecimi,
   type TalepSayilari,
 } from "./talep-sayilari";
-
-const ALAN =
-  "h-10 min-w-40 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 // Alt başlık (h3): küçük Montserrat.
 const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
@@ -199,17 +197,14 @@ function TurSecimi({
       ))}
       <label className="flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground">
         Talep türü
-        <select
+        <AcilirSecim
           name={TALEP_TURU_PARAMETRESI}
-          defaultValue={secili ?? ""}
-          className={ALAN}
-        >
-          {TALEP_TURU_SECENEKLERI.map((s) => (
-            <option key={s.deger} value={s.deger}>
-              {s.ad}
-            </option>
-          ))}
-        </select>
+          varsayilan={secili ?? ""}
+          secenekler={TALEP_TURU_SECENEKLERI.map((s) => ({
+            deger: s.deger,
+            etiket: s.ad,
+          }))}
+        />
       </label>
       <button
         type="submit"

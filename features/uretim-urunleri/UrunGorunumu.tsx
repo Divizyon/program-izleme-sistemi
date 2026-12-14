@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
 import { Ikon } from "@/components/Ikon";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
@@ -23,15 +25,6 @@ import {
   type UrunFiltresi,
   type UrunSatiri,
 } from "./urunler";
-
-const ALAN =
-  "h-10 rounded-full border border-border bg-card px-4 font-sans text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
-
-const ALAN_BASLIGI = "font-heading text-heading-sm text-foreground";
-
-// Onay kutusu bir hap içinde; seçiliyken hap tonlanır.
-const SECENEK =
-  "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted has-checked:border-primary has-checked:bg-nav-active motion-reduce:transition-none";
 
 const KART =
   "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
@@ -168,63 +161,65 @@ export function UrunGorunumu({
               : 1)
           }
         >
-          <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
-            <fieldset className="flex flex-wrap gap-2">
-              <legend className={`mb-2 ${ALAN_BASLIGI}`}>Yayın durumu</legend>
-              {DURUM_SECENEKLERI.map(([kod, ad]) => (
-                <label key={kod} className={SECENEK}>
-                  <input
-                    type="checkbox"
-                    checked={filtre.durumlar.includes(kod)}
-                    onChange={() =>
-                      setFiltre({
-                        ...filtre,
-                        durumlar: degistir(filtre.durumlar, kod),
-                      })
-                    }
-                    className="accent-primary"
-                  />
+          <div className="flex flex-col divide-y divide-border">
+            <fieldset className="flex flex-col pb-3">
+              <legend className={LISTE_BASLIGI}>Yayın durumu</legend>
+              {DURUM_SECENEKLERI.map(([kod, ad], i) => (
+                <SecimSatiri
+                  key={kod}
+                  sira={i + 1}
+                  checked={filtre.durumlar.includes(kod)}
+                  onChange={() =>
+                    setFiltre({
+                      ...filtre,
+                      durumlar: degistir(filtre.durumlar, kod),
+                    })
+                  }
+                >
                   {ad}
-                </label>
+                </SecimSatiri>
               ))}
             </fieldset>
-            <label className={`flex flex-col gap-2 ${ALAN_BASLIGI}`}>
-              Sprint
-              <select
-                value={filtre.sprintId ?? ""}
-                onChange={(e) =>
-                  setFiltre({ ...filtre, sprintId: e.target.value || null })
-                }
-                className={`${ALAN} min-w-64`}
-              >
-                <option value="">Tüm sprintler</option>
-                {sprintSecenek.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {sprintEtiketi(s)}
-                  </option>
-                ))}
-              </select>
+            <label className="flex flex-col gap-2 py-3">
+              <span className={LISTE_BASLIGI}>Sprint</span>
+              <span className="px-3">
+                <AcilirSecim
+                  deger={filtre.sprintId ?? ""}
+                  degisince={(d) =>
+                    setFiltre({ ...filtre, sprintId: d || null })
+                  }
+                  secenekler={[
+                    { deger: "", etiket: "Tüm sprintler" },
+                    ...sprintSecenek.map((s) => ({
+                      deger: s.id,
+                      etiket: sprintEtiketi(s),
+                    })),
+                  ]}
+                  className="w-full"
+                />
+              </span>
             </label>
-            <label className={`flex flex-col gap-2 ${ALAN_BASLIGI}`}>
-              Olgunluk seviyesi
-              <select
-                value={filtre.olgunluk ?? ""}
-                onChange={(e) =>
-                  setFiltre({
-                    ...filtre,
-                    olgunluk: (e.target.value ||
-                      null) as OlgunlukSeviyesi | null,
-                  })
-                }
-                className={`${ALAN} min-w-48`}
-              >
-                <option value="">Tüm seviyeler</option>
-                {OLGUNLUK_SEVIYELERI.map((s) => (
-                  <option key={s.kod} value={s.kod}>
-                    {s.ad}
-                  </option>
-                ))}
-              </select>
+            <label className="flex flex-col gap-2 pt-3">
+              <span className={LISTE_BASLIGI}>Olgunluk seviyesi</span>
+              <span className="px-3">
+                <AcilirSecim
+                  deger={filtre.olgunluk ?? ""}
+                  degisince={(d) =>
+                    setFiltre({
+                      ...filtre,
+                      olgunluk: (d || null) as OlgunlukSeviyesi | null,
+                    })
+                  }
+                  secenekler={[
+                    { deger: "", etiket: "Tüm seviyeler" },
+                    ...OLGUNLUK_SEVIYELERI.map((s) => ({
+                      deger: s.kod,
+                      etiket: s.ad,
+                    })),
+                  ]}
+                  className="w-full"
+                />
+              </span>
             </label>
           </div>
         </AcilirFiltre>

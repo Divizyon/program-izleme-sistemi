@@ -1,6 +1,7 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
 import { KartArama } from "@/components/KartArama";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
@@ -192,21 +193,16 @@ export async function TamamlananIslerEkrani({
                     )}
                     <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
                       Ekip
-                      <select
+                      <AcilirSecim
                         name="ekip"
-                        defaultValue=""
+                        varsayilan=""
                         required
-                        className="h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none"
-                      >
-                        <option value="" disabled>
-                          Ekip seçin
-                        </option>
-                        {ekipler.map((e) => (
-                          <option key={e.anahtar} value={e.anahtar}>
-                            {e.ad}
-                          </option>
-                        ))}
-                      </select>
+                        yerTutucu="Ekip seçin"
+                        secenekler={ekipler.map((e) => ({
+                          deger: e.anahtar,
+                          etiket: e.ad,
+                        }))}
+                      />
                     </label>
                     <button
                       type="submit"
