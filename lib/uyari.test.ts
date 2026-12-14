@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   EPIC7_ESIKLERI,
+  KONU_TURU_DB,
   ilkKurulumAcikTurler,
   UYARI_TURLERI,
   uyarilariHesapla,
@@ -20,7 +21,8 @@ const TEST_TURU = "talep_yanit_bekliyor";
 
 const durum = (ek: Partial<UyariDurumu> = {}): UyariDurumu => ({
   tur: TEST_TURU,
-  konu: { tur: "ekip", id: "e1", ad: "Atlas" },
+  konu: { tur: "ekip", id: "e1" },
+  ekipRef: "e1",
   aciklama: "Test durumu",
   deger: 5,
   esik: 3,
@@ -44,13 +46,24 @@ function uygula(
         esik: g.esik,
         aciklama: g.aciklama,
         baglanti: g.baglanti,
-        konu: { ...u.konu, ad: g.konuAdi },
+        ekipRef: g.ekipRef,
+        sonGorulme: g.sonGorulme,
       }),
-      ...(k && { durum: "kapali" as const, kapanma: k.kapanma }),
+      ...(k && {
+        durum: "kapali" as const,
+        kapanma: k.kapanma,
+        kapanmaNedeni: k.neden,
+      }),
     };
   });
   for (const a of d.acilacak) {
-    sonuc.push({ ...a, id: `u${++sira}`, durum: "acik", kapanma: null });
+    sonuc.push({
+      ...a,
+      id: `u${++sira}`,
+      durum: "acik",
+      kapanma: null,
+      kapanmaNedeni: null,
+    });
   }
   return sonuc;
 }
@@ -84,6 +97,7 @@ describe("uyarilariUzlastir · E7-T01", () => {
       durum: "acik",
       deger: 7,
       ilkGorulme: T1.toISOString(),
+      sonGorulme: T2.toISOString(),
     });
 
     kayit = hesapla(kayit, [], T3);
@@ -91,6 +105,7 @@ describe("uyarilariUzlastir · E7-T01", () => {
     expect(kayit[0]).toMatchObject({
       durum: "kapali",
       kapanma: T3.toISOString(),
+      kapanmaNedeni: "resolved",
       deger: 7,
     });
   });
@@ -102,14 +117,18 @@ describe("uyarilariUzlastir · E7-T01", () => {
     expect(kayit.filter((u) => u.durum === "acik")).toHaveLength(1);
   });
 
-  it("değer aynıysa güncelleme yazılmıyor", () => {
+  it("değer aynı olsa da süren uyarının son görülmesi yazılıyor", () => {
     const kayit = hesapla([], [durum()], T1);
     const d = uyarilariUzlastir(kayit, [durum()], {
       simdi: T2,
       hesaplananTurler: new Set([TEST_TURU]),
       devreDisiKatilimcilar: new Set(),
     });
-    expect(d).toEqual({ acilacak: [], guncellenecek: [], kapanacak: [] });
+    expect(d.acilacak).toEqual([]);
+    expect(d.kapanacak).toEqual([]);
+    expect(d.guncellenecek).toMatchObject([
+      { id: kayit[0].id, deger: 5, sonGorulme: T2.toISOString() },
+    ]);
   });
 
   it("kapanıp yeniden oluşan durum yeni uyarı açıyor; eskisi kapalı kalıyor", () => {
@@ -123,7 +142,7 @@ describe("uyarilariUzlastir · E7-T01", () => {
   });
 
   it("devre dışı bırakılan katılımcının açık uyarısı bir sonraki hesaplamada kapanıyor; yenisi açılmıyor", () => {
-    const kisi = durum({ konu: { tur: "katilimci", id: "k1", ad: "Ece" } });
+    const kisi = durum({ konu: { tur: "katilimci", id: "k1" }, ekipRef: "e1" });
     let kayit = hesapla([], [kisi], T1);
     expect(kayit[0].durum).toBe("acik");
 
@@ -132,6 +151,7 @@ describe("uyarilariUzlastir · E7-T01", () => {
     expect(kayit[0]).toMatchObject({
       durum: "kapali",
       kapanma: T2.toISOString(),
+      kapanmaNedeni: "participant_inactive",
     });
 
     expect(hesapla([], [kisi], T1, ["k1"])).toEqual([]);
@@ -226,6 +246,22 @@ describe("uyarı türleri ve Epic 7 eşikleri (AC-06.1)", () => {
       "Ekip dikkat",
       "Ürün hedefinin gerisinde",
     ]);
+  });
+
+  it("dv#259'daki tür kodlarıyla aynı; konu türleri veritabanı değerlerine eşleniyor", () => {
+    const kodlar = UYARI_TURLERI.map((t) => t.kod) as string[];
+    for (const k of [
+      "urun_hedefi_gerisinde",
+      "donemlik_ilerleme_yok",
+      "talep_yanit_bekliyor",
+    ]) {
+      expect(kodlar).toContain(k);
+    }
+    expect(KONU_TURU_DB).toEqual({
+      ekip: "team",
+      katilimci: "participant",
+      etkinlik: "event",
+    });
   });
 
   it("Epic 7 eşiklerinin ilk kurulum değerleri (AC-07.2)", () => {

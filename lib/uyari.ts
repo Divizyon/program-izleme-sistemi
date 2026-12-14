@@ -15,8 +15,10 @@
 // fonksiyonundadır; Epic 7 kuralı yeniden yazmaz. Uyarıya konu olan veri
 // (devam oranı, puan, kart durumu) burada tutulmaz.
 //
-// Açık soru (PR'da): kapalı türün ya da bu hesaplamada hata veren kuralın
-// açık uyarılarına dokunulmaz; durumu bilinmediği için "artık yok" sayılmaz.
+// Veritabanı: divizyon-veri#259 (izleme.alerts, alert_types, alert_runs;
+// docs/izleme/uyari-bicimi.md). PO kararları (14 Aralık): kuralı hata veren
+// türün açık uyarılarına dokunulmaz; tür kapatılınca açık uyarıları o an
+// kapanır (type_disabled), bunu veritabanı tetikleyicisi yapar.
 
 /**
  * Uyarı türleri ve ilk kurulumdaki aç/kapat durumu (AC-06.1, US sheet
@@ -46,7 +48,8 @@ export const UYARI_TURLERI = [
     ilkKurulumAcik: false,
   },
   {
-    kod: "birden_fazla_donem_ilerleme_yok",
+    // divizyon-veri#259 (alert_types.key) ve E7-T03 ile aynı kod.
+    kod: "donemlik_ilerleme_yok",
     ad: "Birden fazla dönem ilerleme yok",
     ilkKurulumAcik: false,
   },
@@ -92,28 +95,47 @@ export type Epic7Esigi = keyof typeof EPIC7_ESIKLERI;
 /** Uyarının konusu: ekip, katılımcı ya da etkinlik. */
 export type KonuTuru = "ekip" | "katilimci" | "etkinlik";
 
+/** Konu türünün veritabanındaki değeri (izleme.alerts.subject_type). */
+export const KONU_TURU_DB: Readonly<
+  Record<KonuTuru, "team" | "participant" | "event">
+> = {
+  ekip: "team",
+  katilimci: "participant",
+  etkinlik: "event",
+};
+
 export interface UyariKonusu {
   tur: KonuTuru;
-  /** Konunun kimliği (ekip, katılımcı ya da etkinlik kimliği). */
+  /**
+   * Konunun kimliği: katılımcıda ortak.users.id, etkinlikte ortak.events.id,
+   * ekipte ekip kimliği. Ad tutulmaz; ekranda kaynaktan okunur.
+   */
   id: string;
-  /** Ekranda görünen ad. */
-  ad: string;
 }
 
 /**
  * Kural fonksiyonunun döndürdüğü, o an dikkat gerektiren durum. Kuralı
- * tanımlayan epic doldurur.
+ * tanımlayan epic doldurur. Alanlar izleme.alerts ile aynı
+ * (divizyon-veri docs/izleme/uyari-bicimi.md).
  */
 export interface UyariDurumu {
-  /** Uyarı türünün kodu (UYARI_TURLERI). */
+  /** Uyarı türünün kodu (UYARI_TURLERI; alert_types.key). */
   tur: UyariTuru;
   konu: UyariKonusu;
-  /** Kısa açıklama; metni kuralı tanımlayan epic verir. */
+  /**
+   * Konunun ekibi (squad_ref): filtre ve ekip detayındaki sayı için. Ekip
+   * uyarısında ekibin kendisi; ekibi olmayan konuda null.
+   */
+  ekipRef: string | null;
+  /**
+   * Kısa açıklama; metni kuralı tanımlayan epic verir. Kişi adı, talep
+   * içeriği, Günlük kaydı, akran eşiği altındaki puan yazılmaz.
+   */
   aciklama: string;
   deger: number;
   /** Karşılaştırılan eşik; eşiksiz türde null. */
   esik: number | null;
-  /** Kaynak ekrana bağlantı (uygulama içi adres). */
+  /** Kaynak ekrana göreli bağlantı ("/" ile başlar). */
   baglanti: string;
 }
 
@@ -123,34 +145,52 @@ export interface UyariKurali {
   hesapla(): Promise<readonly UyariDurumu[]>;
 }
 
+/**
+ * Kapanma nedeni (izleme.alerts.close_reason). Tür kapatılınca kapanma
+ * (type_disabled) veritabanı tetikleyicisinde; sunucu yazmaz.
+ */
+export type KapanmaNedeni =
+  "resolved" | "participant_inactive" | "type_disabled";
+
 /** Kayıtlı uyarı (kapanan da kayıtta kalır). */
 export interface KayitliUyari extends UyariDurumu {
   id: string;
-  /** İlk görüldüğü an (ISO). */
+  /** İlk görüldüğü hesaplamanın zamanı (ISO; opened_at). */
   ilkGorulme: string;
+  /** Son görüldüğü hesaplamanın zamanı (ISO; last_seen_at). */
+  sonGorulme: string;
   durum: "acik" | "kapali";
-  /** Kapanma anı (ISO); açıksa null. */
+  /** Kapanma anı (ISO; closed_at); açıksa null. */
   kapanma: string | null;
+  kapanmaNedeni: KapanmaNedeni | null;
 }
 
 export interface UyariDegisiklikleri {
-  /** Açılacak uyarılar (id kayıtta atanır). */
-  acilacak: (UyariDurumu & { ilkGorulme: string })[];
-  /** Değeri, eşiği, açıklaması ya da bağlantısı değişen açık uyarılar. */
+  /** Açılacak uyarılar (opened_at = last_seen_at = hesaplama zamanı). */
+  acilacak: (UyariDurumu & { ilkGorulme: string; sonGorulme: string })[];
+  /**
+   * Süren her açık uyarı: değer, eşik, açıklama, bağlantı, ekip ve
+   * last_seen_at güncellenir (değer aynı olsa da son görülme yazılır).
+   */
   guncellenecek: (Pick<
     KayitliUyari,
-    "id" | "deger" | "esik" | "aciklama" | "baglanti"
-  > & { konuAdi: string })[];
-  /** Kapanacak uyarılar. */
-  kapanacak: { id: string; kapanma: string }[];
+    "id" | "deger" | "esik" | "aciklama" | "baglanti" | "ekipRef"
+  > & { sonGorulme: string })[];
+  /** Kapanacak uyarılar (closed_at = hesaplama zamanı). */
+  kapanacak: {
+    id: string;
+    kapanma: string;
+    neden: Exclude<KapanmaNedeni, "type_disabled">;
+  }[];
 }
 
 export interface UzlastirmaSecenekleri {
-  /** Hesaplamanın zamanı. */
+  /** Hesaplamanın zamanı (alert_runs.ran_at). */
   simdi: Date;
   /**
    * Bu hesaplamada kuralı başarıyla çağrılan türler. Yalnızca bu türlerin
-   * açık uyarıları kapanabilir.
+   * açık uyarıları "resolved" ile kapanabilir; hata veren türün açık
+   * uyarılarına dokunulmaz (PO, 14 Aralık).
    */
   hesaplananTurler: ReadonlySet<UyariTuru>;
   /** Devre dışı katılımcıların kimlikleri. */
@@ -202,33 +242,32 @@ export function uyarilariUzlastir(
   for (const [k, d] of guncel) {
     const u = acik.get(k);
     if (!u) {
-      degisiklik.acilacak.push({ ...d, ilkGorulme: an });
+      degisiklik.acilacak.push({ ...d, ilkGorulme: an, sonGorulme: an });
       continue;
     }
-    if (
-      u.deger !== d.deger ||
-      u.esik !== d.esik ||
-      u.aciklama !== d.aciklama ||
-      u.baglanti !== d.baglanti ||
-      u.konu.ad !== d.konu.ad
-    ) {
-      degisiklik.guncellenecek.push({
-        id: u.id,
-        deger: d.deger,
-        esik: d.esik,
-        aciklama: d.aciklama,
-        baglanti: d.baglanti,
-        konuAdi: d.konu.ad,
-      });
-    }
+    degisiklik.guncellenecek.push({
+      id: u.id,
+      deger: d.deger,
+      esik: d.esik,
+      aciklama: d.aciklama,
+      baglanti: d.baglanti,
+      ekipRef: d.ekipRef,
+      sonGorulme: an,
+    });
   }
 
   for (const [k, u] of acik) {
     if (guncel.has(k)) continue;
     // Devre dışı katılımcının açık uyarısı, türü hesaplanmasa da kapanır.
-    const kapanir =
-      s.hesaplananTurler.has(u.tur) || devreDisiMi(u, s.devreDisiKatilimcilar);
-    if (kapanir) degisiklik.kapanacak.push({ id: u.id, kapanma: an });
+    if (devreDisiMi(u, s.devreDisiKatilimcilar)) {
+      degisiklik.kapanacak.push({
+        id: u.id,
+        kapanma: an,
+        neden: "participant_inactive",
+      });
+    } else if (s.hesaplananTurler.has(u.tur)) {
+      degisiklik.kapanacak.push({ id: u.id, kapanma: an, neden: "resolved" });
+    }
   }
 
   return degisiklik;
