@@ -481,27 +481,3 @@
     transparent 100%
   );
 }
-
-/* Kart kenarı parlaması (deneme/ui-ux; React Bits "MagicBento" uyarlaması).
- * .bento-kart'ın üzerine gelince kartın bütün kenar çizgisi marka
- * turuncusuyla parlar; kartın içi boyanmaz. Sözde öğe yerine kartın kendi
- * kenarı ve gölgesi kullanılır (kenarı olmayan turuncu kartlarda da görünür).
- * Katmansız: Tailwind'in shadow-* / border-* yardımcılarını ezer. */
-.bento-kart {
-  transition-property: border-color, box-shadow, translate, scale;
-  transition-duration: 220ms;
-  transition-timing-function: ease-out;
-}
-
-.bento-kart:hover {
-  border-color: var(--color-brand);
-  box-shadow:
-    0 0 0 1px var(--color-brand),
-    0 0 16px color-mix(in oklab, var(--color-brand) 55%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bento-kart {
-    transition: none;
-  }
-}

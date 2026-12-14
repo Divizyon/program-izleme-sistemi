@@ -134,7 +134,7 @@ export async function KartDetayiEkrani({
           <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:max-w-2xl">
             <div
               style={{ animationDelay: "0ms" }}
-              className="bento-kart relative flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
+              className="relative flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
             >
               <dt className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
                 Durum
@@ -145,7 +145,7 @@ export async function KartDetayiEkrani({
             </div>
             <div
               style={{ animationDelay: "60ms" }}
-              className="bento-kart relative flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
+              className="relative flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
             >
               <dt className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
                 {detay.tarihEtiketi}
