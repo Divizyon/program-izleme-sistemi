@@ -257,44 +257,121 @@ export async function uyarilariYenileVeKaydet(
 
 /* ------------------------------------------------------------ Okuma */
 
+/** Okunan uyarı: kayıt ve karar durumu (E7-T07; decision_status). */
+export type OkunanUyari = KayitliUyari & {
+  kararDurumu: "pending" | "decided";
+};
+
+/** Okumadaki satır: kayıt satırı ve karar durumu. */
+export type OkunanUyariSatiri = UyariSatiri & {
+  decision_status: string | null;
+};
+
+/** E7-T05 (detaylar) için isteğe bağlı süzme. */
+export interface UyariFiltresi {
+  /** Yalnızca bu konunun uyarıları. */
+  konu?: { tur: KonuTuru; id: string };
+  /** Yalnızca bu ekibin (squad_ref) uyarıları. */
+  ekipRef?: string;
+}
+
+export interface UyariTuruBilgisi {
+  kod: UyariTuru;
+  ad: string;
+  acik: boolean;
+}
+
 export interface UyariOkumaBagimliliklari {
   izinVar(): Promise<boolean>;
-  /** Açık uyarılar, ilk görülme yeniden eskiye. */
-  acikUyarilar(): Promise<readonly UyariSatiri[]>;
-  /** Kapanan uyarılar, kapanma yeniden eskiye (sınırlı). */
-  gecmisUyarilar(): Promise<readonly UyariSatiri[]>;
-  /** Son hesaplamanın zamanı (en büyük alert_runs.ran_at); yoksa null. */
-  sonHesaplama(): Promise<string | null>;
+  /** Uyarılar (açık ve kapalı), süzmeye göre. */
+  uyarilar(filtre: UyariFiltresi): Promise<readonly OkunanUyariSatiri[]>;
+  /** alert_types: kod, ad, açık mı. */
+  turler(): Promise<
+    readonly { key: string; name: string; is_enabled: boolean }[]
+  >;
+  /** Son çalışma (en büyük ran_at); yoksa null. */
+  sonCalisma(): Promise<{ ran_at: string; failed_types: string[] } | null>;
+  /** Türün son başarılı hesaplaması (checked ve failed değil); yoksa null. */
+  sonBasarili(tur: string): Promise<string | null>;
 }
 
 export type UyariOkumaSonucu =
   | {
       durum: "tamam";
-      acik: KayitliUyari[];
-      gecmis: KayitliUyari[];
-      sonHesaplama: string | null;
+      /** Açık uyarılar, ilk görülme yeniden eskiye. */
+      acik: OkunanUyari[];
+      /** Kapanan uyarılar, kapanma yeniden eskiye. */
+      gecmis: OkunanUyari[];
+      turler: UyariTuruBilgisi[];
+      /** Son hesaplama; hiç yapılmadıysa null. */
+      sonHesaplama: { zaman: string; hataliTurler: UyariTuru[] } | null;
+      /**
+       * Son hesaplamada hata veren türlerin son başarılı hesaplaması; hiç
+       * başarılı olmadıysa null. Hata yoksa boş.
+       */
+      sonBasarili: Partial<Record<UyariTuru, string | null>>;
     }
   | { durum: "yetkisiz" }
   | { durum: "hata" };
 
-/** Uyarıları okur (E7-T04, E7-T05). Konu adı tutulmaz; ekran kaynaktan okur. */
+function okunanUyari(s: OkunanUyariSatiri): OkunanUyari | null {
+  const u = satirdanUyari(s);
+  if (!u) return null;
+  return {
+    ...u,
+    kararDurumu: s.decision_status === "decided" ? "decided" : "pending",
+  };
+}
+
+/**
+ * Uyarılar sayfası (E7-T04) ve detaylardaki uyarılar (E7-T05). İzin yoksa
+ * hiçbir şey okunmaz. Konu adı tutulmaz; ekran kaynaktan okur. Hata
+ * fırlatmaz.
+ */
 export async function uyarilariOkuVe(
   b: UyariOkumaBagimliliklari,
+  filtre: UyariFiltresi = {},
 ): Promise<UyariOkumaSonucu> {
   try {
     if (!(await b.izinVar())) return { durum: "yetkisiz" };
-    const [acik, gecmis, sonHesaplama] = await Promise.all([
-      b.acikUyarilar(),
-      b.gecmisUyarilar(),
-      b.sonHesaplama(),
+    const [satirlar, turSatirlari, calisma] = await Promise.all([
+      b.uyarilar(filtre),
+      b.turler(),
+      b.sonCalisma(),
     ]);
-    const cevir = (satirlar: readonly UyariSatiri[]) =>
-      satirlar.map(satirdanUyari).filter((u): u is KayitliUyari => u !== null);
+
+    const uyarilar = satirlar
+      .map(okunanUyari)
+      .filter((u): u is OkunanUyari => u !== null);
+    const acik = uyarilar
+      .filter((u) => u.durum === "acik")
+      .sort((a, b2) => b2.ilkGorulme.localeCompare(a.ilkGorulme));
+    const gecmis = uyarilar
+      .filter((u) => u.durum === "kapali")
+      .sort((a, b2) => (b2.kapanma ?? "").localeCompare(a.kapanma ?? ""));
+
+    const turler: UyariTuruBilgisi[] = [];
+    for (const t of turSatirlari) {
+      if (bilinenTurMu(t.key)) {
+        turler.push({ kod: t.key, ad: t.name, acik: t.is_enabled });
+      }
+    }
+
+    const hataliTurler = (calisma?.failed_types ?? []).filter(bilinenTurMu);
+    // Hata veren tür yoksa (olağan durum) ek okuma yapılmaz.
+    const zamanlar = await Promise.all(
+      hataliTurler.map((t) => b.sonBasarili(t)),
+    );
+
     return {
       durum: "tamam",
-      acik: cevir(acik),
-      gecmis: cevir(gecmis),
-      sonHesaplama,
+      acik,
+      gecmis,
+      turler,
+      sonHesaplama: calisma ? { zaman: calisma.ran_at, hataliTurler } : null,
+      sonBasarili: Object.fromEntries(
+        hataliTurler.map((t, i) => [t, zamanlar[i]]),
+      ),
     };
   } catch (hata) {
     console.error("[uyarilar] okuma yapılamadı", {

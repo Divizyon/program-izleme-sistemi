@@ -43,7 +43,9 @@ Kapalı gelen: Üretim verisi eksik, Birden fazla dönem ilerleme yok (`donemlik
 ## Ekranların kullandığı uç (E7-T04, E7-T05)
 
 - `uyarilariYenile({ kullaniciId })`: sayfa açılışı ve "Yenile". İzni kontrol eder (`izleme · alerts · read`), açık türlerin kurallarını çağırır, `alert_runs`'a çalışmayı (`ran_by` = kullanıcı) ve uyarıları yazar. Hata fırlatmaz: `{ durum: "tamam", hesaplamaZamani, hataliTurler }` · `{ durum: "yetkisiz" }` · `{ durum: "hata" }`.
-- `uyarilariOku()`: açık ve geçmiş (son 500) uyarılar ve son hesaplama zamanı. Konu adı tutulmaz; ekran kaynaktan okur.
+- `uyarilariOku(filtre?)`: açık ve geçmiş uyarılar (karar durumuyla), tür listesi (kod, ad, açık mı), son hesaplama ve son hesaplamada hata veren türlerin son başarılı hesaplaması. E7-T05 için konu ya da ekip (`squad_ref`) süzmesi. Konu adı tutulmaz; ekran kaynaktan okur.
+- `uyariIzniVar()` ve `acikUyariSayisiniOku()` (panel menüsündeki sayı): Esmanur'un E7-T04'ünden (#233) buraya taşındı; tek depo dosyası.
+- `squad_ref` ve ekip konusunun kimliği **ekip kimliğidir** (`ortak.squads.id`, metin), ad değil.
 - Yazma: düz insert / update. Aynı tür + konu için açık satır yarışta açılmışsa (`23505`) ekleme güncellemeye döner.
 - Kurallar `UYARI_KURALLARI`'na eklenir; kuralı eklenmemiş tür hesaplanmaz.
 

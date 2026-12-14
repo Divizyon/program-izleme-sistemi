@@ -3,21 +3,27 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { oturumuOku } from "@/lib/oturum";
+import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { UYARI_KURALLARI } from "@/lib/supabase/uyari-kurallari";
 import {
   uyarilariOkuVe,
   uyarilariYenileVeKaydet,
+  type OkunanUyariSatiri,
+  type UyariFiltresi,
   type UyariKayitBagimliliklari,
   type UyariOkumaBagimliliklari,
   type UyariOkumaSonucu,
   type UyariSatiri,
   type UyariYenilemeSonucu,
 } from "@/lib/uyari-kayit";
+import { KONU_TURU_DB } from "@/lib/uyari";
 
 // Uyarı kaydının veritabanı işleri · E7-T01. Ekranlar (E7-T04 Uyarılar,
-// E7-T05 detaylar) tabloları kendisi okumaz; buradaki iki fonksiyonu çağırır.
+// E7-T05 detaylar, panel menüsündeki sayı) tabloları kendisi okumaz;
+// buradaki fonksiyonları çağırır: uyarilariYenile, uyarilariOku,
+// uyariIzniVar, acikUyariSayisiniOku.
 //
 // - İzin kullanıcının oturumuyla: ortak.has_permission('izleme', 'alerts',
 //   'read'). İzin yoksa tablolara hiç gidilmez.
@@ -30,8 +36,8 @@ import {
 const ALERT_SUTUNLARI =
   "id, alert_type, subject_type, subject_id, squad_ref, description, value, threshold, source_path, opened_at, last_seen_at, closed_at, close_reason";
 
-/** Geçmiş uyarıların en çok kaç satırı okunur. */
-const GECMIS_SINIRI = 500;
+/** Tablo henüz yoksa PostgREST'in döndüğü kodlar. */
+const TABLO_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
 
 /** Aynı tür + konu için ikinci açık satır (alerts_one_open). */
 const TEKIL_IHLAL = "23505";
@@ -47,7 +53,12 @@ function hataVarsa(
   if (sonuc.error) throw new Error(`${islem}: ${sonuc.error.message}`);
 }
 
-async function izinVar(): Promise<boolean> {
+/**
+ * Uyarıları okuma izni: has_permission('izleme', 'alerts', 'read'),
+ * kullanıcının oturumuyla. İzin okunamazsa hata fırlatır. Uyarılar sayfası
+ * (E7-T04) ve panel menüsü de bunu kullanır.
+ */
+export async function uyariIzniVar(): Promise<boolean> {
   const oturum = await oturumuOku();
   if (!oturum?.rol) return false;
   const { data, error } = await (
@@ -74,7 +85,7 @@ async function acikUyarilar(): Promise<UyariSatiri[]> {
 }
 
 const kayitBagimliliklari: UyariKayitBagimliliklari = {
-  izinVar,
+  izinVar: uyariIzniVar,
   acikUyarilar,
 
   async turAyarlari() {
@@ -151,28 +162,63 @@ const kayitBagimliliklari: UyariKayitBagimliliklari = {
 };
 
 const okumaBagimliliklari: UyariOkumaBagimliliklari = {
-  izinVar,
-  acikUyarilar,
+  izinVar: uyariIzniVar,
 
-  async gecmisUyarilar() {
-    const sonuc = await izleme()
-      .from("alerts")
-      .select(ALERT_SUTUNLARI)
-      .not("closed_at", "is", null)
-      .order("closed_at", { ascending: false })
-      .limit(GECMIS_SINIRI);
-    hataVarsa("Geçmiş uyarılar okunamadı", sonuc);
-    return (sonuc.data ?? []) as UyariSatiri[];
+  async uyarilar(filtre: UyariFiltresi) {
+    const sonuc = await sayfaliOku((bas, son) => {
+      let sorgu = izleme()
+        .from("alerts")
+        .select(`${ALERT_SUTUNLARI}, decision_status`);
+      if (filtre.konu) {
+        sorgu = sorgu
+          .eq("subject_type", KONU_TURU_DB[filtre.konu.tur])
+          .eq("subject_id", filtre.konu.id);
+      }
+      if (filtre.ekipRef) sorgu = sorgu.eq("squad_ref", filtre.ekipRef);
+      return sorgu.order("id", { ascending: true }).range(bas, son);
+    });
+    if (sonuc.hata) {
+      throw new Error(`Uyarılar okunamadı: ${sonuc.hata.message}`);
+    }
+    return sonuc.satirlar as unknown as OkunanUyariSatiri[];
   },
 
-  async sonHesaplama() {
+  async turler() {
+    const sonuc = await izleme()
+      .from("alert_types")
+      .select("key, name, is_enabled")
+      .order("name", { ascending: true });
+    hataVarsa("Uyarı türleri okunamadı", sonuc);
+    return (sonuc.data ?? []) as {
+      key: string;
+      name: string;
+      is_enabled: boolean;
+    }[];
+  },
+
+  async sonCalisma() {
     const sonuc = await izleme()
       .from("alert_runs")
-      .select("ran_at")
+      .select("ran_at, failed_types")
       .order("ran_at", { ascending: false })
       .limit(1)
       .maybeSingle();
     hataVarsa("Son hesaplama okunamadı", sonuc);
+    return sonuc.data as { ran_at: string; failed_types: string[] } | null;
+  },
+
+  async sonBasarili(tur: string) {
+    // Türün kuralının çağrıldığı ve hata vermediği en yeni çalışma
+    // (uyari-bicimi.md · Hesaplama, 5. adım).
+    const sonuc = await izleme()
+      .from("alert_runs")
+      .select("ran_at")
+      .contains("checked_types", [tur])
+      .not("failed_types", "cs", `{${tur}}`)
+      .order("ran_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    hataVarsa("Son başarılı hesaplama okunamadı", sonuc);
     return (sonuc.data as { ran_at: string } | null)?.ran_at ?? null;
   },
 };
@@ -190,7 +236,37 @@ export function uyarilariYenile(girdi: {
   );
 }
 
-/** Açık ve geçmiş uyarılar, son hesaplama zamanı. Hata fırlatmaz. */
-export function uyarilariOku(): Promise<UyariOkumaSonucu> {
-  return uyarilariOkuVe(okumaBagimliliklari);
+/**
+ * Uyarılar (açık ve geçmiş), tür listesi, son hesaplama ve hata veren
+ * türlerin son başarılı hesaplaması. E7-T05 için konu ya da ekip süzmesi
+ * verilebilir. Hata fırlatmaz.
+ */
+export function uyarilariOku(
+  filtre: UyariFiltresi = {},
+): Promise<UyariOkumaSonucu> {
+  return uyarilariOkuVe(okumaBagimliliklari, filtre);
+}
+
+/**
+ * Ana menüdeki sayı: açık uyarı sayısı, yani son hesaplamanın bıraktığı
+ * durum. Menü hesaplamayı tetiklemez. İzin yoksa, tablo henüz yoksa ya da
+ * okunamazsa null; menü sayı göstermez. (Esmanur, E7-T04 #233'ten taşındı.)
+ */
+export async function acikUyariSayisiniOku(): Promise<number | null> {
+  try {
+    if (!(await uyariIzniVar())) return null;
+    const { count, error } = await izleme()
+      .from("alerts")
+      .select("id", { count: "exact", head: true })
+      .is("closed_at", null);
+    if (error) {
+      if (!TABLO_YOK_KODLARI.has(error.code)) {
+        console.error("Açık uyarı sayısı okunamadı:", error.code);
+      }
+      return null;
+    }
+    return count ?? null;
+  } catch {
+    return null;
+  }
 }

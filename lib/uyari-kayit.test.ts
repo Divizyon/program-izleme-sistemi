@@ -7,6 +7,7 @@ import {
   uyarilariOkuVe,
   uyarilariYenileVeKaydet,
   type UyariKayitBagimliliklari,
+  type UyariOkumaBagimliliklari,
   type UyariSatiri,
 } from "./uyari-kayit";
 
@@ -268,24 +269,90 @@ describe("satırlar", () => {
   });
 });
 
-describe("uyarilariOkuVe", () => {
-  it("izin yoksa okunmaz; varsa açık, geçmiş ve son hesaplama döner", async () => {
-    const acik = vi.fn(async () => [satir()]);
-    const b = {
-      izinVar: async () => false,
-      acikUyarilar: acik,
-      gecmisUyarilar: async () => [],
-      sonHesaplama: async () => AN,
+describe("uyarilariOkuVe · E7-T04, E7-T05", () => {
+  const okuma = (ek: Partial<UyariOkumaBagimliliklari> = {}) => {
+    const uyarilar = vi.fn(async () => [
+      { ...satir(), decision_status: "pending" },
+      {
+        ...satir({
+          id: 8,
+          closed_at: AN,
+          close_reason: "resolved",
+        }),
+        decision_status: "decided",
+      },
+    ]);
+    const b: UyariOkumaBagimliliklari = {
+      izinVar: async () => true,
+      uyarilar,
+      turler: async () => [
+        {
+          key: "talep_yanit_bekliyor",
+          name: "Talep yanıt bekliyor",
+          is_enabled: true,
+        },
+        { key: "eski_tur", name: "Bilinmeyen", is_enabled: true },
+      ],
+      sonCalisma: async () => ({ ran_at: AN, failed_types: [] }),
+      sonBasarili: async () => null,
+      ...ek,
     };
-    expect(await uyarilariOkuVe(b)).toEqual({ durum: "yetkisiz" });
-    expect(acik).not.toHaveBeenCalled();
+    return { b, uyarilar };
+  };
 
-    const sonuc = await uyarilariOkuVe({ ...b, izinVar: async () => true });
+  it("izin yoksa hiçbir şey okunmaz", async () => {
+    const { b, uyarilar } = okuma({ izinVar: async () => false });
+    expect(await uyarilariOkuVe(b)).toEqual({ durum: "yetkisiz" });
+    expect(uyarilar).not.toHaveBeenCalled();
+  });
+
+  it("açık ve geçmiş ayrılır; karar durumu, tür listesi ve son hesaplama gelir", async () => {
+    const { b } = okuma();
+    const sonuc = await uyarilariOkuVe(b);
     expect(sonuc).toMatchObject({
       durum: "tamam",
-      acik: [{ id: "7" }],
-      gecmis: [],
-      sonHesaplama: AN,
+      acik: [{ id: "7", kararDurumu: "pending" }],
+      gecmis: [{ id: "8", kararDurumu: "decided", kapanmaNedeni: "resolved" }],
+      turler: [
+        { kod: "talep_yanit_bekliyor", ad: "Talep yanıt bekliyor", acik: true },
+      ],
+      sonHesaplama: { zaman: AN, hataliTurler: [] },
+      sonBasarili: {},
     });
+  });
+
+  it("son hesaplamada hata veren türün son başarılı hesaplaması gelir", async () => {
+    const onceki = "2026-12-14T07:00:00.000Z";
+    const sonBasarili = vi.fn(async () => onceki);
+    const { b } = okuma({
+      sonCalisma: async () => ({
+        ran_at: AN,
+        failed_types: ["talep_yanit_bekliyor"],
+      }),
+      sonBasarili,
+    });
+    const sonuc = await uyarilariOkuVe(b);
+    expect(sonuc).toMatchObject({
+      sonHesaplama: { zaman: AN, hataliTurler: ["talep_yanit_bekliyor"] },
+      sonBasarili: { talep_yanit_bekliyor: onceki },
+    });
+    expect(sonBasarili).toHaveBeenCalledWith("talep_yanit_bekliyor");
+  });
+
+  it("konu ya da ekip süzmesi veri katmanına iletilir (E7-T05)", async () => {
+    const { b, uyarilar } = okuma();
+    await uyarilariOkuVe(b, { ekipRef: "1" });
+    expect(uyarilar).toHaveBeenCalledWith({ ekipRef: "1" });
+  });
+
+  it("okuma hatası fırlatılmaz, 'hata' döner", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { b } = okuma({
+      turler: async () => {
+        throw new Error("bağlantı koptu");
+      },
+    });
+    expect(await uyarilariOkuVe(b)).toEqual({ durum: "hata" });
+    vi.restoreAllMocks();
   });
 });
