@@ -34,7 +34,7 @@ export function DurumSayaclari({
       aria-label="Durum dağılımı"
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
-      <Sayac sira={0} etiket="Ekip" deger={satirlar.length}>
+      <Sayac sira={0} etiket="Ekipler" deger={satirlar.length}>
         <span className="flex size-9 items-center justify-center rounded-xl bg-muted text-foreground">
           <Ikon ad="ekip" />
         </span>
@@ -74,11 +74,14 @@ function Sayac({
       className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none"
     >
       {children}
-      <span className="flex flex-col">
-        <span className="font-heading text-display text-foreground tabular-nums">
-          {deger}
+      {/* Başlık öne çıkar, sayı onun altında ikincil (deneme/ui-ux). */}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-heading text-heading-md text-foreground">
+          {etiket}
         </span>
-        <span className="text-label text-muted-foreground">{etiket}</span>
+        <span className="text-body-md text-muted-foreground tabular-nums">
+          {deger} ekip
+        </span>
       </span>
     </li>
   );
