@@ -2,7 +2,7 @@
 
 - **Task:** [CU-z8r3febqq8 · 154 · E7-T01 · Uyarı kaydını ve uyarı ayarlarını kur](https://app.clickup.com/t/z8r3febqq8)
 - **AC:** AC-01.1, 01.2, 01.3–01.5, 01.8, 01.9, 04.1, 04.3, 04.4
-- **Kod:** [`lib/uyari.ts`](../../lib/uyari.ts) (saf çekirdek; veritabanı yok)
+- **Kod:** [`lib/uyari.ts`](../../lib/uyari.ts) (saf çekirdek) · [`lib/uyari-kayit.ts`](../../lib/uyari-kayit.ts) (yenileme ve okuma akışı, test edilir) · [`lib/supabase/uyari-deposu.ts`](../../lib/supabase/uyari-deposu.ts) (veritabanı, server-only) · [`lib/supabase/uyari-kurallari.ts`](../../lib/supabase/uyari-kurallari.ts) (kural listesi)
 - **Veritabanı:** divizyon-veri#259 (`izleme.alerts`, `alert_types`, `alert_type_changes`, `alert_runs`); biçim `docs/izleme/uyari-bicimi.md` (divizyon-veri). Alanlar bu çekirdekle aynı tutulur.
 - **İlgili kartlar:** Uyarılar ekranı 157 · E7-T04; ayarlar ve eşik düzenleme 159 · E7-T06; detaylardaki uyarılar 158 · E7-T05; "Talep yanıt bekliyor" 155 · E7-T02.
 
@@ -40,6 +40,14 @@ Kapalı gelen: Üretim verisi eksik, Birden fazla dönem ilerleme yok (`donemlik
 - Devam eşiği (`izleme.critical_thresholds`) ve yetkinlik başına "İlerleme yok" eşiği (`competency_thresholds`) yerinde kalır; Uyarılar sayfası onları kendi tablolarından okur ve oraya yazar.
 - Epic 7'nin kendi eşikleri ve türlerin aç/kapat durumu `alert_types`'ta. İlk kurulum değerleri (AC-07.2): ürün hedefi %50 (programın yarısı geçtiği halde gerçekleşen ürün hedefin %50'sinin altındaysa), dönem sayısı 2, talep süresi 10 gün. Direktörlük Uyarılar sayfasından değiştirir; "Varsayılana dön" bu değerlere döndürür (E7-T06).
 
+## Ekranların kullandığı uç (E7-T04, E7-T05)
+
+- `uyarilariYenile({ kullaniciId })`: sayfa açılışı ve "Yenile". İzni kontrol eder (`izleme · alerts · read`), açık türlerin kurallarını çağırır, `alert_runs`'a çalışmayı (`ran_by` = kullanıcı) ve uyarıları yazar. Hata fırlatmaz: `{ durum: "tamam", hesaplamaZamani, hataliTurler }` · `{ durum: "yetkisiz" }` · `{ durum: "hata" }`.
+- `uyarilariOku()`: açık ve geçmiş (son 500) uyarılar ve son hesaplama zamanı. Konu adı tutulmaz; ekran kaynaktan okur.
+- Yazma: düz insert / update. Aynı tür + konu için açık satır yarışta açılmışsa (`23505`) ekleme güncellemeye döner.
+- Kurallar `UYARI_KURALLARI`'na eklenir; kuralı eklenmemiş tür hesaplanmaz.
+
 ## Açık
 
-- **Veritabanına bağlama:** divizyon-veri#259 merge olunca okuma/yazma ucu (server-only, `service_role`, `alerts` izin kontrolü); eş zamanlı eklemede `23505` gelirse güncelleme.
+- `database.types.ts`: tablolar dev'e uygulanınca yeniden üretilecek; o zamana kadar satır tipleri `lib/uyari-kayit.ts`'te.
+- Merge sırası: divizyon-veri#259 dev'e uygulanmadan bu PR merge edilmez (Selçuk, 15 Aralık).
