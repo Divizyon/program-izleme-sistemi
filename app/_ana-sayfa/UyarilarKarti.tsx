@@ -122,16 +122,15 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
       baslik="Uyarılar"
       adres={EKRANLAR.program_ilerlemesi.adres}
       adresAdi="Program İlerlemesi"
-      vurgulu
       sira={sira}
       sag={
-        <span className="rounded-full bg-card/80 px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">
           {uyarilar.length} uyarı
         </span>
       }
     >
       {uyarilar.length === 0 ? (
-        <p className="rounded-2xl bg-card/80 px-4 py-3 text-body-md text-foreground">
+        <p className="rounded-2xl bg-muted px-4 py-3 text-body-md text-foreground">
           {okunamayan
             ? "Bazı veriler alınamadı; okunabilenlerde uyarı yok."
             : "Şu an dikkat gerektiren bir durum yok."}
@@ -142,7 +141,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
             <li
               key={u.anahtar}
               style={{ animationDelay: `${i * 50}ms` }}
-              className="flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-foreground shadow-card transition-transform duration-200 ease-out hover:-translate-y-px motion-safe:animate-belir motion-reduce:transition-none"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 text-foreground transition-transform duration-200 ease-out hover:-translate-y-px motion-safe:animate-belir motion-reduce:transition-none"
             >
               <span
                 aria-hidden="true"
@@ -168,7 +167,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
         </ul>
       )}
       {uyarilar.length > EN_COK && (
-        <p className="text-body-sm font-medium">
+        <p className="text-body-sm font-medium text-muted-foreground">
           +{uyarilar.length - EN_COK} uyarı daha
         </p>
       )}

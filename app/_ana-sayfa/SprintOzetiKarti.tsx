@@ -16,7 +16,7 @@ import { ekipKisaltmasi, sprintKalanMetni } from "./metinler";
  * - Geride / kritik ekip sayısı: Program İlerlemesi'nin dikkat nedenleri
  *   (E6-T05; Üretim: Geride, Katılım: Kritik, sprint içi oran).
  * - Sürekli düşüş: Ekip özetinin sürekli düşüş eğilimi (T-33.1).
- * Altta dikkat işaretli ekiplerin kısaltmaları.
+ * Maddeler halinde gösterilir; altta dikkat işaretli ekiplerin kısaltmaları.
  */
 export async function SprintOzetiKarti({ sira = 0 }: { sira?: number }) {
   const [ilerleme, ekipOzeti] = await Promise.all([
@@ -26,7 +26,7 @@ export async function SprintOzetiKarti({ sira = 0 }: { sira?: number }) {
   if (ilerleme.durum === "yetkisiz") return null;
 
   return (
-    <PanoKarti baslik="Sprint özeti" vurgulu sira={sira}>
+    <PanoKarti baslik="Sprint özeti" sira={sira}>
       {ilerleme.durum === "hata" ? (
         <PanoMesaji hata>Sprint verisi alınamadı.</PanoMesaji>
       ) : ilerleme.sprint === null ? (
@@ -73,29 +73,56 @@ function Ozet({
   ).length;
   const isaretli = ekipler.filter((e) => e.nedenler.length > 0);
 
-  const cumleler = [
-    kritik > 0
-      ? `Katılımda ${kritik} ekip %${kritikEsik} kritik eşiğinin altında.`
-      : `Katılımda kritik eşiğin (%${kritikEsik}) altında ekip yok.`,
-    surekliDusus ? `${surekliDusus} ekipte devam sürekli düşüyor.` : null,
-  ].filter(Boolean);
+  // Maddeler: her biri bir alan; sorun varsa kırmızı, yoksa yeşil nokta.
+  const maddeler: { anahtar: string; metin: string; sorun: boolean }[] = [
+    {
+      anahtar: "uretim",
+      metin:
+        geride > 0
+          ? `Üretim: ${geride} / ${ekipler.length} ekip geride`
+          : "Üretim: geride ekip yok",
+      sorun: geride > 0,
+    },
+    {
+      anahtar: "katilim",
+      metin:
+        kritik > 0
+          ? `Katılım: ${kritik} ekip kritik eşiğin (%${kritikEsik}) altında`
+          : `Katılım: kritik eşiğin (%${kritikEsik}) altında ekip yok`,
+      sorun: kritik > 0,
+    },
+  ];
+  if (surekliDusus !== null) {
+    maddeler.push({
+      anahtar: "devam",
+      metin:
+        surekliDusus > 0
+          ? `Devam: ${surekliDusus} ekipte sürekli düşüş`
+          : "Devam: sürekli düşen ekip yok",
+      sorun: surekliDusus > 0,
+    });
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <p className="font-heading text-heading-lg">
-          {sprint.ad} {sprintKalanMetni(sprint, bugun)}.
+      <div className="flex flex-col gap-0.5">
+        <p className="font-heading text-heading-md text-foreground">
+          {sprint.ad} · {sprintKalanMetni(sprint, bugun)}
         </p>
-        <p className="font-heading text-heading-md">
-          {geride > 0
-            ? `${geride} / ${ekipler.length} ekip üretimde geride.`
-            : "Üretimde geride ekip yok."}
-        </p>
-        <p className="text-body-sm">
+        <p className="text-body-sm text-muted-foreground tabular-nums">
           {formatKisaGun(sprint.baslangic)} – {formatKisaGun(sprint.bitis)}
         </p>
       </div>
-      <p className="text-body-md">{cumleler.join(" ")}</p>
+      <ul className="flex flex-col gap-2 text-body-md text-foreground">
+        {maddeler.map((m) => (
+          <li
+            key={m.anahtar}
+            className={`flex items-center ${m.sorun ? "nokta-destructive" : "nokta-success"}`}
+          >
+            {m.metin}
+          </li>
+        ))}
+      </ul>
 
       {isaretli.length > 0 && (
         <ul aria-label="Dikkat gerektiren ekipler" className="flex -space-x-2">
@@ -103,7 +130,7 @@ function Ozet({
             <li
               key={e.id}
               title={e.ad}
-              className="flex size-10 items-center justify-center rounded-full border-2 border-brand bg-foreground font-heading text-label text-background"
+              className="flex size-9 items-center justify-center rounded-full border-2 border-card bg-foreground font-heading text-label text-background"
             >
               <span aria-hidden="true">{ekipKisaltmasi(e.ad)}</span>
               <span className="sr-only">{e.ad}</span>
@@ -115,7 +142,7 @@ function Ozet({
       <Link
         href={EKRANLAR.program_ilerlemesi.adres}
         prefetch={false}
-        className="group/ac mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-full bg-card px-5 text-body-md font-semibold text-foreground shadow-card transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:shadow-md motion-reduce:transition-none"
+        className="group/ac mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-full bg-muted px-5 text-body-md font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
       >
         Program ilerlemesini aç
         <Ikon
