@@ -5,6 +5,7 @@ import Link from "next/link";
 import { donemKisayollari, type KisayolGirdisi } from "@/lib/donem-kisayollari";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
+import { KayanSecim } from "./KayanSecim";
 import { useGuncelFiltre } from "./useGuncelFiltre";
 
 const TEMEL =
@@ -29,7 +30,7 @@ export function DonemKisayollari({
 }) {
   const filtre = useGuncelFiltre(sunucuFiltresi);
   return (
-    <nav
+    <KayanSecim
       aria-label="Dönem kısayolları"
       className="inline-flex flex-wrap gap-1 rounded-full bg-muted p-1"
     >
@@ -59,6 +60,6 @@ export function DonemKisayollari({
           </Link>
         ),
       )}
-    </nav>
+    </KayanSecim>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
+import { KayanSecim } from "@/components/KayanSecim";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { haftalikDevam } from "@/lib/haftalik-devam";
 import { oturumuOku } from "@/lib/oturum";
@@ -26,7 +27,7 @@ const GORUNUMLER: { anahtar: DevamGorunumu; ad: string; adres: string }[] = [
 
 function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
   return (
-    <nav
+    <KayanSecim
       aria-label="Devam görünümü"
       className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
     >
@@ -48,7 +49,7 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
           </Link>
         );
       })}
-    </nav>
+    </KayanSecim>
   );
 }
 

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { KayanSecim } from "@/components/KayanSecim";
+
 import { SPRINT_PARAMETRESI } from "./liste";
 import type { ListeSayilari } from "./sayilar";
 
@@ -56,8 +58,9 @@ export function ListeGecisi({
   sayilar?: ListeSayilari | null;
 }) {
   return (
-    <nav
+    <KayanSecim
       aria-label="İş listesi geçişi"
+      tusSinifi="bg-nav-active shadow-card"
       className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
     >
       {SEKMELER.map(({ anahtar, ad }) => {
@@ -80,6 +83,6 @@ export function ListeGecisi({
           </Link>
         );
       })}
-    </nav>
+    </KayanSecim>
   );
 }

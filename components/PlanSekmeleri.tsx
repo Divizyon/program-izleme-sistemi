@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { EKRANLAR } from "@/lib/yetki";
 
+import { KayanSecim } from "./KayanSecim";
+
 // Plan ve gerçekleşme ekranının alt sekmeleri (T-44.1). İki ekran da bu
 // bileşeni kullanır; özellikler birbirini içe aktarmadığı için burada durur.
 
@@ -18,7 +20,7 @@ const SEKMELER: { anahtar: PlanSekmesi; ad: string; adres: string }[] = [
 
 export function PlanSekmeleri({ aktif }: { aktif: PlanSekmesi }) {
   return (
-    <nav
+    <KayanSecim
       aria-label="Plan ve gerçekleşme sekmeleri"
       className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
     >
@@ -39,6 +41,6 @@ export function PlanSekmeleri({ aktif }: { aktif: PlanSekmesi }) {
           </Link>
         );
       })}
-    </nav>
+    </KayanSecim>
   );
 }
