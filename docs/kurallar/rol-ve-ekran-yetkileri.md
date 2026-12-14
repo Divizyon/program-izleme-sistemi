@@ -43,31 +43,32 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 
 ✓ açılır · ✗ 403
 
-| Ekran                                    | Story    | Veri     | Direktörlük | Rolü yok |
-| ---------------------------------------- | -------- | -------- | :---------: | :------: |
-| Ekip özet tablosu                        | US-20    | Toplu    |      ✓      |    ✗     |
-| Katılımcı devam listesi                  | US-21    | Bireysel |      ✓      |    ✗     |
-| Katılımcının etkinlik detayı             | US-22    | Bireysel |      ✓      |    ✗     |
-| Program geneli ve squad bazlı toplu oran | US-23    | Toplu    |      ✓      |    ✗     |
-| Günlük aktifliği                         | US-1     | Toplu    |      ✓      |    ✗     |
-| Kritik eşik                              | US-25    | Toplu    |      ✓      |    ✗     |
-| Haftalık ortalama devam grafiği          | US-30    | Toplu    |      ✓      |    ✗     |
-| Ekiplerin haftalık devam karşılaştırması | US-32    | Toplu    |      ✓      |    ✗     |
-| Ekiplerin haftalık değişimi              | US-31    | Toplu    |      ✓      |    ✗     |
-| Etkinlikler                              | US-10.1  | Toplu    |      ✓      |    ✗     |
-| Ürün listesi ve olgunluk dağılımı        | US-6     | Bireysel |      ✓      |    ✗     |
-| Ürün detayı ve olgunluk geçmişi          | US-9     | Toplu    |      ✓      |    ✗     |
-| Katılımcıların haftalık değişimi         | US-31    | Bireysel |      ✓      |    ✗     |
-| Ekip listesi ve aktif sprintleri         | US-46    | Toplu    |      ✓      |    ✗     |
-| Program İlerlemesi                       | F6.1     | Toplu    |      ✓      |    ✗     |
-| Sprint başlangıç planı ve teslimler      | US-41    | Toplu    |      ✓      |    ✗     |
-| İlk ve güncel plan                       | US-44    | Toplu    |      ✓      |    ✗     |
-| Kapanmış sprint sonucu                   | US-45    | Toplu    |      ✓      |    ✗     |
-| Ürün hedefi                              | F6.4     | Toplu    |      ✓      |    ✗     |
-| Eşleşmeyen kayıtlar                      | US-17    | Toplu    |      ✓      |    ✗     |
-| Kaynak durumu                            | US-12    | Toplu    |      ✓      |    ✗     |
-| 360° değerlendirme sonuçları             | US-3     | Bireysel |      ✓      |    ✗     |
-| İlerleme yok eşikleri                    | US-5.4.8 | Toplu    |      ✓      |    ✗     |
+| Ekran                                    | Story       | Veri     | Direktörlük | Rolü yok |
+| ---------------------------------------- | ----------- | -------- | :---------: | :------: |
+| Direktörlük özeti                        | IZL-US8.1.1 | Toplu    |      ✓      |    ✗     |
+| Ekip özet tablosu                        | US-20       | Toplu    |      ✓      |    ✗     |
+| Katılımcı devam listesi                  | US-21       | Bireysel |      ✓      |    ✗     |
+| Katılımcının etkinlik detayı             | US-22       | Bireysel |      ✓      |    ✗     |
+| Program geneli ve squad bazlı toplu oran | US-23       | Toplu    |      ✓      |    ✗     |
+| Günlük aktifliği                         | US-1        | Toplu    |      ✓      |    ✗     |
+| Kritik eşik                              | US-25       | Toplu    |      ✓      |    ✗     |
+| Haftalık ortalama devam grafiği          | US-30       | Toplu    |      ✓      |    ✗     |
+| Ekiplerin haftalık devam karşılaştırması | US-32       | Toplu    |      ✓      |    ✗     |
+| Ekiplerin haftalık değişimi              | US-31       | Toplu    |      ✓      |    ✗     |
+| Etkinlikler                              | US-10.1     | Toplu    |      ✓      |    ✗     |
+| Ürün listesi ve olgunluk dağılımı        | US-6        | Bireysel |      ✓      |    ✗     |
+| Ürün detayı ve olgunluk geçmişi          | US-9        | Toplu    |      ✓      |    ✗     |
+| Katılımcıların haftalık değişimi         | US-31       | Bireysel |      ✓      |    ✗     |
+| Ekip listesi ve aktif sprintleri         | US-46       | Toplu    |      ✓      |    ✗     |
+| Program İlerlemesi                       | F6.1        | Toplu    |      ✓      |    ✗     |
+| Sprint başlangıç planı ve teslimler      | US-41       | Toplu    |      ✓      |    ✗     |
+| İlk ve güncel plan                       | US-44       | Toplu    |      ✓      |    ✗     |
+| Kapanmış sprint sonucu                   | US-45       | Toplu    |      ✓      |    ✗     |
+| Ürün hedefi                              | F6.4        | Toplu    |      ✓      |    ✗     |
+| Eşleşmeyen kayıtlar                      | US-17       | Toplu    |      ✓      |    ✗     |
+| Kaynak durumu                            | US-12       | Toplu    |      ✓      |    ✗     |
+| 360° değerlendirme sonuçları             | US-3        | Bireysel |      ✓      |    ✗     |
+| İlerleme yok eşikleri                    | US-5.4.8    | Toplu    |      ✓      |    ✗     |
 
 Veri türü yetkiyi artık değiştirmiyor, ama bireysel ekranlarda her erişim kayda geçer (Kural 5). Kişisel veri ekrandan bağımsız olarak `kisiselVeriyiGorebilir` ile sorulur: Direktörlük bütün katılımcıları görür, rolü olmayan kimseyi göremez.
 
