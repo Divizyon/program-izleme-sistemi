@@ -1,10 +1,10 @@
 import "server-only";
 
 import { talepEslesmesiniGetir } from "@/lib/supabase/talep-ekip-sprint-deposu";
-import { EPIC7_ESIKLERI, type UyariKurali } from "@/lib/uyari";
+import { uyariEsiginiOku } from "@/lib/supabase/uyari-esigi-deposu";
 import {
   TALEP_YANIT_BEKLIYOR,
-  talepYanitBekliyorDurumlari,
+  talepYanitBekliyorKurali as kuralKur,
 } from "@/lib/uyari-talep-yanit-bekliyor";
 
 // "Talep yanıt bekliyor" kuralının veri ucu · E7-T02. Epic 7 (E7-T01) bu
@@ -16,23 +16,11 @@ import {
 // - Ekip adı tutulmaz (divizyon-veri#259); ekranda kaynaktan okunur.
 // - Talep verisi okunamazsa kural hata verir: Epic 7 bu türü "hesaplanmadı"
 //   sayar ve açık uyarılarına dokunmaz (veri yokken uyarı kapanmasın).
-// - Eşik Epic 7'nin ayar tablosundan gelecek (E7-T01 şeması); o gelene kadar
-//   varsayılan 10 gün.
+// - Eşik Epic 7'nin ayar tablosundan (alert_types.threshold_value), talep
+//   okumasıyla aynı anda; tabloda değer yoksa varsayılan 10 gün.
 
-export function talepYanitBekliyorKurali(
-  esikGun: number = EPIC7_ESIKLERI.talep_suresi_gun.varsayilan,
-): UyariKurali {
-  return {
-    tur: TALEP_YANIT_BEKLIYOR,
-    async hesapla() {
-      const eslesme = await talepEslesmesiniGetir();
-      if (eslesme.durum !== "tamam") {
-        throw new Error("Talep verisi okunamadı");
-      }
-      return talepYanitBekliyorDurumlari(eslesme.talepler, {
-        simdi: new Date(),
-        esikGun,
-      });
-    },
-  };
-}
+/** Uyarılar sayfasının çağırdığı kural (lib/supabase/uyari-kurallari.ts). */
+export const talepYanitBekliyorKurali = kuralKur({
+  talepler: talepEslesmesiniGetir,
+  esik: () => uyariEsiginiOku(TALEP_YANIT_BEKLIYOR),
+});

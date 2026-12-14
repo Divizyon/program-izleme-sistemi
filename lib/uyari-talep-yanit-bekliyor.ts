@@ -1,5 +1,12 @@
-import type { EslesmisTalep } from "@/lib/talep-ekip-sprint";
-import type { UyariDurumu } from "@/lib/uyari";
+import type {
+  EslesmisTalep,
+  TalepEslesmeSonucu,
+} from "@/lib/talep-ekip-sprint";
+import {
+  EPIC7_ESIKLERI,
+  type UyariDurumu,
+  type UyariKurali,
+} from "@/lib/uyari";
 import { yanitDurumu } from "@/lib/yanit-suresi";
 
 // "Talep yanıt bekliyor" uyarısı · E7-T02 (AC-01.6, 01.7, 05.3)
@@ -73,4 +80,30 @@ export function talepYanitBekliyorDurumlari(
       esik: s.esikGun,
       baglanti: TALEP_UYARI_BAGLANTISI,
     }));
+}
+
+/**
+ * Kural (UyariKurali): talepler ve eşik aynı anda okunur. Talep verisi
+ * okunamazsa (izin yok, görünüm yok, hata) ya da eşik okunamazsa hata
+ * fırlatır; Epic 7 türü "hesaplanmadı" sayar ve açık uyarılarına dokunmaz
+ * (veri yokken uyarı kapanmasın). Tabloda eşik yoksa varsayılan 10 gün.
+ */
+export function talepYanitBekliyorKurali(b: {
+  talepler(): Promise<TalepEslesmeSonucu>;
+  esik(): Promise<number | null>;
+  simdi?: () => Date;
+}): UyariKurali {
+  return {
+    tur: TALEP_YANIT_BEKLIYOR,
+    async hesapla() {
+      const [eslesme, esik] = await Promise.all([b.talepler(), b.esik()]);
+      if (eslesme.durum !== "tamam") {
+        throw new Error("Talep verisi okunamadı");
+      }
+      return talepYanitBekliyorDurumlari(eslesme.talepler, {
+        simdi: (b.simdi ?? (() => new Date()))(),
+        esikGun: esik ?? EPIC7_ESIKLERI.talep_suresi_gun.varsayilan,
+      });
+    },
+  };
 }

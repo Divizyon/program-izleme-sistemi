@@ -5,8 +5,10 @@ import {
   suresiAsildiMi,
   TALEP_YANIT_BEKLIYOR,
   talepYanitBekliyorDurumlari,
+  talepYanitBekliyorKurali,
   type BekleyenTalep,
 } from "./uyari-talep-yanit-bekliyor";
+import type { EslesmisTalep } from "./talep-ekip-sprint";
 
 // Türkiye saati (UTC+3). Şimdi: 14 Aralık 2026 10:00.
 const SIMDI = new Date("2026-12-14T10:00:00+03:00");
@@ -140,5 +142,56 @@ describe("talepYanitBekliyorDurumlari · E7-T02", () => {
       expect(Object.keys(d.konu).sort()).toEqual(["id", "tur"]);
       expect(d.konu.tur).toBe("ekip");
     }
+  });
+});
+
+describe("talepYanitBekliyorKurali (Uyarılar sayfasının çağırdığı)", () => {
+  const eslesmis = (ek: Partial<BekleyenTalep> = {}): EslesmisTalep => ({
+    talepId: "t1",
+    tur: "support",
+    turGrubu: "destek",
+    acilisGunu: "2026-12-02",
+    donemId: 1,
+    sprintId: 1,
+    ...talep(ek),
+  });
+
+  it("eşik tablodan okunuyor; değer yoksa varsayılan 10 gün", async () => {
+    // 12 gün önce açılmış: 10 günü aşmış, 14 günü aşmamış.
+    const talepler = async () => ({
+      durum: "tamam" as const,
+      talepler: [eslesmis()],
+    });
+    const varsayilan = talepYanitBekliyorKurali({
+      talepler,
+      esik: async () => null,
+      simdi: () => SIMDI,
+    });
+    expect(await varsayilan.hesapla()).toMatchObject([{ deger: 1, esik: 10 }]);
+
+    const ondortGun = talepYanitBekliyorKurali({
+      talepler,
+      esik: async () => 14,
+      simdi: () => SIMDI,
+    });
+    expect(await ondortGun.hesapla()).toEqual([]);
+  });
+
+  it("talep verisi okunamazsa hata veriyor (tür hesaplanmadı sayılır, açık uyarılar kapanmaz)", async () => {
+    const kural = talepYanitBekliyorKurali({
+      talepler: async () => ({ durum: "veri_yok" }),
+      esik: async () => 10,
+    });
+    await expect(kural.hesapla()).rejects.toThrow("Talep verisi okunamadı");
+  });
+
+  it("eşik okunamazsa hata veriyor", async () => {
+    const kural = talepYanitBekliyorKurali({
+      talepler: async () => ({ durum: "tamam", talepler: [] }),
+      esik: async () => {
+        throw new Error("Uyarı eşiği okunamadı");
+      },
+    });
+    await expect(kural.hesapla()).rejects.toThrow("Uyarı eşiği okunamadı");
   });
 });
