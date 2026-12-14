@@ -1,6 +1,7 @@
 import {
   AD_LISTESI_METINLERI,
   type AdListeleri,
+  type Karsilastirma,
   type KatilanlarListesi,
   type KayitOlanlarListesi,
 } from "./ad-listeleri";
@@ -58,6 +59,49 @@ function Katilanlar({ liste }: { liste: KatilanlarListesi }) {
   );
 }
 
+function AdGrubu({ baslik, adlar }: { baslik: string; adlar: string[] }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h5 className="text-body-sm font-medium text-muted-foreground">
+        {baslik} <span className="tabular-nums">({adlar.length})</span>
+      </h5>
+      {adlar.length === 0 ? (
+        <p className="text-body-md text-muted-foreground">
+          {AD_LISTESI_METINLERI.bosGrup}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-body-md text-foreground">
+          {adlar.map((ad, i) => (
+            <li key={`${i}-${ad}`}>{ad}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function KarsilastirmaBolumu({ k }: { k: Karsilastirma }) {
+  return (
+    <section aria-labelledby="karsilastirma" className={bolumSinifi}>
+      <h4 id="karsilastirma" className="font-heading text-heading-md">
+        {AD_LISTESI_METINLERI.karsilastirmaBasligi}
+      </h4>
+      <AdGrubu
+        baslik={AD_LISTESI_METINLERI.kayitliGelmeyenler}
+        adlar={k.kayitliGelmeyenler}
+      />
+      <AdGrubu
+        baslik={AD_LISTESI_METINLERI.kayitsizGelenler}
+        adlar={k.kayitsizGelenler}
+      />
+      <AdGrubu
+        baslik={AD_LISTESI_METINLERI.eslesmeyenler}
+        adlar={k.eslesmeyenler}
+      />
+    </section>
+  );
+}
+
 /** Sprint etkinliğinde yalnızca Katılanlar bölümü çizilir. */
 export function AdListeleriBolumu({ listeler }: { listeler: AdListeleri }) {
   return (
@@ -76,6 +120,9 @@ export function AdListeleriBolumu({ listeler }: { listeler: AdListeleri }) {
         </h4>
         <Katilanlar liste={listeler.katilanlar} />
       </section>
+      {listeler.karsilastirma ? (
+        <KarsilastirmaBolumu k={listeler.karsilastirma} />
+      ) : null}
     </div>
   );
 }

@@ -10,9 +10,10 @@ import {
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
 import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
-import { LUMA_KAYNAGI_YOK, lumaKayitlariniOku } from "@/lib/luma";
+import { lumaKayitlariniOku } from "@/lib/luma";
 import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
+import { lumaOkumaBagimliliklari } from "@/lib/supabase/luma-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 // Etkinlik verisinin tek giriş noktası · T10.1. Etkinlik ekranları (T10.2 –
@@ -21,10 +22,9 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // - İzin: Günlük okumasıyla aynı (getClaims + ortak.has_permission,
 //   attendance/read). İzin yoksa Luma'ya da gidilmez.
 // - Günlük: gunluk.pizle_gunluk_katilim_v1, service_role (K4).
-// - Luma: kaynağı henüz yok. API anahtarı verilmeyecek; verinin hangi yoldan
-//   geleceği PR #169'da açık soru. O gelene kadar LUMA_KAYNAGI_YOK kullanılır
-//   ve ekranda Luma "henüz alınmadı" görünür. Kaynak gelince yalnızca
-//   aşağıdaki LUMA_KAYNAGI_YOK, onu gerçekleyen server-only depoyla değişir.
+// - Luma: Direktörlüğün yüklediği CSV'lerden (E10-T06) izleme.luma_*,
+//   service_role. Okuma import_log'a yazılmaz; Luma'nın son güncellemesi son
+//   CSV aktarımıdır.
 // - Son güncelleme: izleme.import_log, kullanıcının oturumuyla (RLS).
 // Kayıt olan adları kişi düzeyindedir: ekrana gönderen taraf rol matrisine
 // göre süzer ve erişim kaydını yazar (T10.4).
@@ -90,14 +90,8 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
         }
       : { durum: okuma.durum };
 
-  // Günlük okunamadıysa bağlanacak etkinlik yoktur; Luma yine okunur ki
-  // kendi güncelliği ayrı tutulsun (kayıtlar istenmez).
-  const luma = await lumaKayitlariniOku(
-    gunluk.durum === "tamam"
-      ? gunluk.etkinlikler.map(({ id, baslik, gun }) => ({ id, baslik, gun }))
-      : [],
-    LUMA_KAYNAGI_YOK,
-  );
+  // Luma (service_role) izin kontrolünden sonra okunur (AGENTS.md K4 kuralı).
+  const luma = await lumaKayitlariniOku(lumaOkumaBagimliliklari);
 
   const gecmisler = (await gecmisSozu).map(
     ([kaynak, gecmis]) =>
