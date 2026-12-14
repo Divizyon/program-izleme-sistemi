@@ -5,6 +5,7 @@
 > 1.2 değişikliği: Çok serili grafikler için sekiz renkli grafik serisi paleti eklendi (§3.2, ölçümler §5.2, kullanım §8). Kaynak: T-32.1 (ekiplerin haftalık devam karşılaştırması); TL onayı 10 Aralık 2026, belge sahibinin (Niyazi) onayı PR'da.
 > 1.1 değişikliği: Gece modu, Gündüz'ün renk kodlarından türetildi. Marka, buton ve durum renkleri iki modda birebir aynı; yazı tipleri aynı (bkz. §3.1).
 > Kaynak: Tema Seçici (v20) üzerinde ekipçe alınan son kararlar.
+> Belge sahibi: Beyza Varıcı (frontend; TL kararı 14 Aralık 2026). 1.0–1.2'nin sahibi Niyazi'ydi.
 > Bu dosya, arayüzde kullanılacak renk, yazı tipi, şekil ve bileşen kurallarının **tek doğru kaynağıdır**. Kararlar değişirse önce bu dosya güncellenir.
 
 ---

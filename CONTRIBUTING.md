@@ -109,7 +109,7 @@ Ekranlar [DESIGN_RULES.md](DESIGN_RULES.md)'ye uymalı. Kuralların koda dökül
 | Hazır yazı boyutu (`text-sm` vb.; yerine `text-body-sm`, `text-label`…)                                                        |                                                     |
 | Marka, accent ya da grafik serisi rengini yazı rengi yapmak (`text-primary`)                                                   |                                                     |
 
-Bilerek yapılan bir istisnada satırın sonuna ya da bir üst satıra yorum olarak `tasarim-kurallari-yoksay: <neden>` yazılır; PR açıklamasında da belirtilir. Yeni bir renk ya da değer gerekiyorsa önce DESIGN_RULES.md'ye önerilir (Niyazi).
+Bilerek yapılan bir istisnada satırın sonuna ya da bir üst satıra yorum olarak `tasarim-kurallari-yoksay: <neden>` yazılır; PR açıklamasında da belirtilir. Yeni bir renk ya da değer gerekiyorsa önce DESIGN_RULES.md'ye önerilir (belge sahibi Beyza).
 
 ## CI ve Vercel önizlemesi
 
