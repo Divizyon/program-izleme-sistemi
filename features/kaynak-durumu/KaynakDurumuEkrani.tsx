@@ -41,7 +41,7 @@ export async function KaynakDurumuEkrani() {
         />
       </header>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <KaynakDurumuTablosu durumlar={durumlar} />
       </section>
     </main>

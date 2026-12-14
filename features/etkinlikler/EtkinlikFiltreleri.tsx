@@ -18,7 +18,7 @@ import {
 } from "./etkinlikler";
 
 const ALAN =
-  "h-9 w-full rounded-xl border border-border bg-muted px-2 text-body-sm text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
+  "h-9 w-full border border-border bg-muted px-2 text-body-sm text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
 
 function degistir<T>(liste: readonly T[], deger: T): T[] {
   return liste.includes(deger)
@@ -174,7 +174,7 @@ export function SeciliFiltreler({
           type="button"
           onClick={() => degisti(c.kaldir)}
           aria-label={`${c.metin} filtresini kaldır`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-nav-active px-2.5 py-0.5 text-body-sm text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none"
+          className="inline-flex items-center gap-1.5 bg-nav-active px-2.5 py-0.5 text-body-sm text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none"
         >
           {c.metin}
           <Ikon ad="kapat" className="size-3.5" />
@@ -183,7 +183,7 @@ export function SeciliFiltreler({
       <button
         type="button"
         onClick={() => degisti(varsayilanFiltre(bugun))}
-        className="inline-flex h-8 items-center justify-center rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+        className="inline-flex h-8 items-center justify-center border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
       >
         {M.filtreleriTemizle}
       </button>

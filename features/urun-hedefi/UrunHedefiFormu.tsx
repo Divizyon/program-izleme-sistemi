@@ -9,7 +9,7 @@ import { urunHedefiniKaydetEylemi } from "./actions";
 import type { KaydetSonucu } from "./kaydet";
 
 const ALAN =
-  "h-10 w-32 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums focus-visible:border-ring";
+  "h-10 w-32 border border-border bg-card px-4 text-body-md text-foreground tabular-nums focus-visible:border-ring";
 
 const BASLANGIC: KaydetSonucu = { durum: "bos" };
 
@@ -60,7 +60,7 @@ export function UrunHedefiFormu({
         <button
           type="submit"
           disabled={bekliyor}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:translate-y-0 disabled:opacity-60 motion-reduce:transition-none"
+          className="inline-flex h-10 items-center justify-center gap-2 bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:translate-y-0 disabled:opacity-60 motion-reduce:transition-none"
         >
           <Ikon ad={bekliyor ? "yenile" : "tik"} className="size-4" />
           {bekliyor ? "Kaydediliyor…" : mevcut === null ? "Kaydet" : "Güncelle"}

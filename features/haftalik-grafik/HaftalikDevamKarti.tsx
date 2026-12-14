@@ -88,7 +88,7 @@ function DegisimRozeti({ degisim }: { degisim: DegisimSonucu | null }) {
         : "bg-muted";
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm text-foreground ${zemin}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm text-foreground ${zemin}`}
     >
       <span aria-hidden="true">{YON_IKONLARI[degisim.yon]}</span>
       {formatDegisim(degisim)}
@@ -202,8 +202,8 @@ function Grafik({
             <span
               key={nokta.no}
               title={`${nokta.no}. hafta · ${formatKisaGun(nokta.baslangic)}: ${formatOran(n.oran)}${n.devamEdiyor ? " (sürüyor)" : ""}`}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card ${
-                sonMu ? "size-3.5 bg-foreground" : "size-2 bg-primary-hover"
+              className={`absolute -translate-x-1/2 -translate-y-1/2 border-2 border-card ${
+                sonMu ? "size-3.5 bg-riviera" : "size-2 bg-primary-hover"
               } ${n.devamEdiyor ? "bg-card ring-2 ring-primary-hover" : ""}`}
               style={{
                 left: `${(x(n.i, adet) / G) * 100}%`,

@@ -14,7 +14,7 @@ import {
 } from "@/lib/yenileme";
 
 const DUGME_SINIFI =
-  "group/yenile inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
+  "group/yenile inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
 
 /** Yenile ikonu: fare üstündeyken yarım tur döner, yenilenirken sürekli. */
 function YenileIkonu({ donuyor }: { donuyor: boolean }) {
@@ -117,7 +117,7 @@ export function OrtakYenileme({
       {gorunum.uyari && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-sm bg-destructive-subtle px-3 py-2"
+          className="flex flex-wrap items-center justify-between gap-3 bg-destructive-subtle px-3 py-2"
         >
           <p className="text-body-md text-foreground nokta-destructive">
             {gorunum.uyari}

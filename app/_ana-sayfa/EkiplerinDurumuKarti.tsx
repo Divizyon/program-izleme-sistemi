@@ -10,7 +10,7 @@ import { EKRANLAR } from "@/lib/yetki";
 import { ekipKisaltmasi } from "./metinler";
 
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
   artis: "bg-success-subtle",
@@ -95,7 +95,7 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
                       >
                         <span
                           aria-hidden="true"
-                          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                          className="flex size-9 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                         >
                           {ekipKisaltmasi(s.ad)}
                         </span>
@@ -126,7 +126,7 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                         >
                           {s.degisimIkonu && (
                             <span aria-hidden="true">{s.degisimIkonu}</span>
@@ -171,12 +171,9 @@ function UretimHucresiGorunumu({ uretim }: { uretim: UretimHucresi | null }) {
           · {uretim.durumMetni}
         </span>
       </span>
-      <span
-        aria-hidden="true"
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
-      >
+      <span aria-hidden="true" className="h-1.5 overflow-hidden bg-muted">
         <span
-          className={`block h-full origin-left rounded-full motion-safe:animate-dolum ${geride ? "bg-destructive" : "bg-brand"}`}
+          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : "bg-brand"}`}
           style={{
             width: `${toplam === 0 ? 0 : (tamamlanan / toplam) * 100}%`,
           }}

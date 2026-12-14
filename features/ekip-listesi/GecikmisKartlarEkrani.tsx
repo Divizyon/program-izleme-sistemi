@@ -12,7 +12,7 @@ import { ekipListesiVerisiniOku } from "./veri";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /**
  * Geride ekibin gecikmiş kartları (T-51.1, US-51). Ekip listesinin verisini ve
@@ -64,7 +64,7 @@ export async function GecikmisKartlarEkrani({
     <main className="flex flex-1 flex-col gap-5 p-6">
       <Link
         href={geriAdresi}
-        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+        className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
       >
         <Ikon
           ad="ok"
@@ -82,7 +82,7 @@ export async function GecikmisKartlarEkrani({
         />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {veri === null ? (
           <p className="text-body-md text-muted-foreground">
             Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -98,12 +98,12 @@ export async function GecikmisKartlarEkrani({
         ) : (
           <>
             <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+              <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
                 <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
                 {sonuc.sprint.ad}
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 ${sonuc.kartlar.length > 0 ? "bg-destructive-subtle nokta-destructive" : "bg-muted"}`}
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 ${sonuc.kartlar.length > 0 ? "bg-destructive-subtle nokta-destructive" : "bg-muted"}`}
               >
                 <span className="font-heading text-heading-sm tabular-nums">
                   {sonuc.kartlar.length}
@@ -151,7 +151,7 @@ export async function GecikmisKartlarEkrani({
                               href={k.adres}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                              className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
                             >
                               {k.id}
                               <span className="sr-only">
@@ -167,7 +167,7 @@ export async function GecikmisKartlarEkrani({
                         </td>
                         <td className="w-px whitespace-nowrap text-right">
                           {k.gecikmeMetni && (
-                            <span className="inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground tabular-nums nokta-destructive">
+                            <span className="inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground tabular-nums nokta-destructive">
                               {k.gecikmeMetni}
                             </span>
                           )}

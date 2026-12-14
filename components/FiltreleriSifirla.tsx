@@ -32,7 +32,7 @@ export function FiltreleriSifirla({
       href={sorgu === "" ? "?" : `?${sorgu}`}
       scroll={false}
       prefetch={false}
-      className="group/sifirla inline-flex h-10 items-center justify-center gap-2 rounded-full ps-3.5 pe-4 text-body-md font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground motion-reduce:transition-none"
+      className="group/sifirla inline-flex h-10 items-center justify-center gap-2 ps-3.5 pe-4 text-body-md font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground motion-reduce:transition-none"
     >
       <span className="transition-transform duration-300 ease-out group-hover/sifirla:rotate-90 motion-reduce:transition-none">
         <Ikon ad="kapat" />

@@ -36,16 +36,16 @@ const ETIKET =
   "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
 
 const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 // Tablo: krem başlık bandı, Montserrat başlıklar, uçları yuvarlak (Ekip özeti
 // tablosu). globals.css'teki thead taban stilinin yerine geçer.
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`;
 const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary";
 
 /** Satırlar sırayla belirir; uzun tablolarda gecikme 20. satırda durur. */
 function satirGecikmesi(i: number) {
@@ -189,7 +189,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
             <FiltreleriSifirla filtre={filtre} />
             <button
               type="submit"
-              className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-3.5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+              className="group/goster inline-flex h-9 items-center justify-center gap-2 bg-brand ps-4 pe-3.5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
             >
               Göster
               <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -360,7 +360,7 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                           >
                             {e.ad.charAt(0).toLocaleUpperCase("tr")}
                           </span>

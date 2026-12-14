@@ -70,7 +70,7 @@ export function KayanSecim({
         ref={tusRef}
         data-kayan-tus=""
         aria-hidden="true"
-        className={`pointer-events-none absolute start-0 -z-10 rounded-full opacity-0 transition-[transform,width] duration-300 ease-out motion-reduce:transition-none ${tusSinifi}`}
+        className={`pointer-events-none absolute start-0 -z-10 opacity-0 transition-[transform,width] duration-300 ease-out motion-reduce:transition-none ${tusSinifi}`}
       />
       {children}
     </Etiket>

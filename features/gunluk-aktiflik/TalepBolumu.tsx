@@ -23,7 +23,7 @@ const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /**
  * Katılım görünümünde talep sayıları ve yanıt süresi (E4-T03 · US-5).
@@ -51,12 +51,12 @@ export async function TalepBolumu({
     <section
       aria-label={M.baslik}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BaslikIpucu duzey={2} baslik={M.baslik} aciklama={[M.aciklama]} />
         {gorunum && (
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm text-muted-foreground">
             {M.sonOkuma}:{" "}
             <span className="font-medium tabular-nums text-foreground">
               {formatTarihSaat(okumaAni)}
@@ -208,7 +208,7 @@ function TurSecimi({
       </label>
       <button
         type="submit"
-        className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+        className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
       >
         Göster
         <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">

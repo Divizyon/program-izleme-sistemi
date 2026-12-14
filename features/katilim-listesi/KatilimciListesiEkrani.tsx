@@ -73,7 +73,7 @@ const UYARI_GORUNUMU: Record<
 // koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
 // yerine geçer.
 const BASLIK =
-  "border-b-0 px-4 py-3 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-4 py-3 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /** Ad ve soyadın baş harfleri (ör. "Ayşe Yılmaz" → "AY"). */
 function basHarfler(ad: string): string {
@@ -89,7 +89,7 @@ function UyariRozeti({ etiket }: { etiket: KritikEtiketi }) {
   const g = UYARI_GORUNUMU[etiket];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
     >
       <span aria-hidden="true" className={g.ikonRengi}>
         {g.ikon}
@@ -160,7 +160,7 @@ export async function KatilimciListesiEkrani({
           ekip ve tarih seçimi "Filtrele" ile açılan kutuda. */}
       <section
         aria-label="Filtreler"
-        className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+        className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
       >
         <AcilirFiltre
           sol={<DonemKisayollari filtre={filtre} girdi={kisayol} />}
@@ -194,7 +194,7 @@ export async function KatilimciListesiEkrani({
               />
               <button
                 type="submit"
-                className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-primary ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
+                className="group/goster inline-flex h-9 items-center justify-center gap-2 bg-primary ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
               >
                 Göster
                 <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -206,7 +206,7 @@ export async function KatilimciListesiEkrani({
         </AcilirFiltre>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {veriDurumu === "gorunum_yok" && (
           <p className="text-body-sm text-muted-foreground">
             Dijital Günlük katılım görünümü henüz yok; oranlar &quot;—&quot;
@@ -294,11 +294,11 @@ export async function KatilimciListesiEkrani({
                         <Link
                           prefetch={false}
                           href={`/katilim/katilimcilar/${s.id}`}
-                          className={`group/ad flex items-center gap-3 rounded-lg font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
+                          className={`group/ad flex items-center gap-3 font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                           >
                             {basHarfler(s.ad)}
                           </span>

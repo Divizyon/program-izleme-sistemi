@@ -9,7 +9,7 @@ import { yetkinlikEsiginiKaydetEylemi } from "./actions";
 import type { EsikKaydetSonucu } from "./kaydet";
 
 const ALAN =
-  "h-10 w-24 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring aria-invalid:border-destructive motion-reduce:transition-none";
+  "h-10 w-24 border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring aria-invalid:border-destructive motion-reduce:transition-none";
 
 const BASLANGIC: EsikKaydetSonucu = { durum: "bos" };
 
@@ -58,7 +58,7 @@ export function EsikFormu({
         <button
           type="submit"
           disabled={bekliyor}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none"
+          className="inline-flex h-10 items-center justify-center gap-2 bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none"
         >
           {!bekliyor && <Ikon ad="tik" />}
           {bekliyor ? "Kaydediliyor…" : "Kaydet"}

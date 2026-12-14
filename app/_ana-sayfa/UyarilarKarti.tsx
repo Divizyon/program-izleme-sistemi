@@ -123,14 +123,15 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
       adres={EKRANLAR.program_ilerlemesi.adres}
       adresAdi="Program İlerlemesi"
       sira={sira}
+      vurgulu
       sag={
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">
+        <span className="bg-muted px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">
           {uyarilar.length} uyarı
         </span>
       }
     >
       {uyarilar.length === 0 ? (
-        <p className="rounded-2xl bg-muted px-4 py-3 text-body-md text-foreground">
+        <p className="bg-muted px-4 py-3 text-body-md text-foreground">
           {okunamayan
             ? "Bazı veriler alınamadı; okunabilenlerde uyarı yok."
             : "Şu an dikkat gerektiren bir durum yok."}
@@ -141,11 +142,11 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
             <li
               key={u.anahtar}
               style={{ animationDelay: `${i * 50}ms` }}
-              className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 text-foreground transition-transform duration-200 ease-out hover:-translate-y-px motion-safe:animate-belir motion-reduce:transition-none"
+              className="flex items-center gap-3 border border-border bg-card px-3.5 py-3 text-foreground transition-colors duration-200 ease-out hover:bg-muted motion-safe:animate-belir motion-reduce:transition-none"
             >
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground font-heading text-label text-background"
+                className="flex size-10 shrink-0 items-center justify-center bg-brand font-heading text-label text-primary-foreground"
               >
                 {u.kisaltma}
               </span>
@@ -158,7 +159,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
                 </span>
               </span>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-label text-foreground ${TON[u.ton]}`}
+                className={`shrink-0 px-2.5 py-0.5 text-label text-foreground ${TON[u.ton]}`}
               >
                 {u.etiket}
               </span>

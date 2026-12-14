@@ -3,7 +3,7 @@ import { formatTarihSaat } from "@/lib/tarih";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 import type { HedefDegisikligi } from "@/lib/urun-hedefi";
 
 /**
@@ -57,7 +57,7 @@ export function HedefGecmisiTablosu({
               <td className="text-foreground">{d.kisiAdi}</td>
               <td className="tabular-nums">
                 {d.eski === null ? (
-                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
+                  <span className="inline-flex items-center bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
                     İlk giriş
                   </span>
                 ) : (

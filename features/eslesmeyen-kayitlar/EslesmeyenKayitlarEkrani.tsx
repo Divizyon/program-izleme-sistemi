@@ -21,7 +21,7 @@ const ETIKET =
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /**
  * Eşleşmeyen kayıtlar ekranı (T-17.2, US-17). Yalnızca gösterir: eşleştirme,
@@ -73,7 +73,7 @@ export async function EslesmeyenKayitlarEkrani({
 
       <section
         aria-label="Filtreler"
-        className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+        className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
       >
         <FiltreFormu className="flex flex-wrap items-end gap-3">
           <label className={ETIKET}>
@@ -108,7 +108,7 @@ export async function EslesmeyenKayitlarEkrani({
           </label>
           <button
             type="submit"
-            className="group/suz inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+            className="group/suz inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
           >
             Süz
             <span className="transition-transform duration-200 ease-out group-hover/suz:translate-x-0.5 motion-reduce:transition-none">
@@ -120,7 +120,7 @@ export async function EslesmeyenKayitlarEkrani({
 
       <section
         style={{ animationDelay: "60ms" }}
-        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+        className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
       >
         {!veriVar ? (
           <p className="text-body-md text-muted-foreground">
@@ -168,7 +168,7 @@ export async function EslesmeyenKayitlarEkrani({
                       <span
                         className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
                       >
-                        <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                        <span className="inline-flex items-center bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
                           {s.kaynak}
                         </span>
                       </span>

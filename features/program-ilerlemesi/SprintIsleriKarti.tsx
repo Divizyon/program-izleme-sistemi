@@ -47,7 +47,7 @@ export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
       sira={sira}
       sag={
         gecikmis > 0 ? (
-          <span className="rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm text-foreground tabular-nums nokta-destructive">
+          <span className="bg-destructive-subtle px-2.5 py-0.5 text-body-sm text-foreground tabular-nums nokta-destructive">
             {gecikmis} gecikmiş kart
           </span>
         ) : null
@@ -83,13 +83,13 @@ export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
                   <span className="text-label text-foreground tabular-nums">
                     {e.isSayisi.tamamlanan}/{e.isSayisi.toplam}
                   </span>
-                  <span className="relative flex w-full flex-1 items-end overflow-hidden rounded-t-xl rounded-b-md bg-muted">
+                  <span className="relative flex w-full flex-1 items-end overflow-hidden bg-muted">
                     <span
                       style={{
                         height: `${Math.max(pay * 100, 2)}%`,
                         animationDelay: `${i * 60}ms`,
                       }}
-                      className={`block w-full origin-bottom rounded-t-xl motion-safe:animate-belir ${
+                      className={`block w-full origin-bottom motion-safe:animate-belir ${
                         (e.ekipDurumu && SUTUN_RENGI[e.ekipDurumu.durum]) ??
                         "bg-brand"
                       }`}

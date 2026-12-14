@@ -29,7 +29,7 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
   return (
     <KayanSecim
       aria-label="Devam görünümü"
-      className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
+      className="inline-flex w-fit items-center gap-1 bg-muted p-1 motion-safe:animate-belir"
     >
       {GORUNUMLER.map(({ anahtar, ad, adres }) => {
         const secili = anahtar === aktif;
@@ -39,7 +39,7 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
             href={adres}
             prefetch={false}
             aria-current={secili ? "page" : undefined}
-            className={`inline-flex h-8 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
+            className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
               secili
                 ? "bg-card font-semibold text-foreground shadow-card"
                 : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -106,7 +106,7 @@ export async function HaftalikGrafikEkrani({
 
       <GorunumSecici aktif={gorunum} />
 
-      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}

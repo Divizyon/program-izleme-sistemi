@@ -13,7 +13,7 @@ import { kritikEsigiKaydetEylemi } from "./actions";
 import type { KaydetSonucu } from "./kaydet";
 
 const ALAN =
-  "h-10 w-28 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
+  "h-10 w-28 border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 const BASLANGIC: KaydetSonucu = { durum: "bos" };
 
@@ -53,7 +53,7 @@ export function KritikEsikFormu({ mevcut }: { mevcut: KritikEsik }) {
         <button
           type="submit"
           disabled={bekliyor}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none"
+          className="inline-flex h-10 items-center justify-center gap-2 bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none"
         >
           <Ikon ad="tik" />
           {bekliyor ? "Kaydediliyor…" : "Kaydet"}

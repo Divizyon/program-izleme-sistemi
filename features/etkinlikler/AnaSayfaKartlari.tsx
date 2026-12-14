@@ -86,10 +86,10 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
                     </p>
                     <div
                       aria-hidden="true"
-                      className="h-2 overflow-hidden rounded-full bg-muted"
+                      className="h-2 overflow-hidden bg-muted"
                     >
                       <span
-                        className="block h-full origin-left rounded-full bg-brand motion-safe:animate-dolum"
+                        className="block h-full origin-left bg-brand motion-safe:animate-dolum"
                         style={{
                           width: `${Math.min(100, veri.katilim.genelOran)}%`,
                         }}
@@ -109,7 +109,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
                   />
                 </dl>
                 {veri.dusukKatilimli > 0 && (
-                  <p className="w-fit rounded-full bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-warning">
+                  <p className="w-fit bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-warning">
                     {veri.dusukKatilimli} düşük katılımlı etkinlik (%
                     {DUSUK_KATILIM_ESIGI} altı)
                   </p>
@@ -133,9 +133,9 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
                 {veri.yaklasanlar.map((e) => (
                   <li
                     key={e.id}
-                    className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2"
+                    className="flex items-center gap-3 bg-muted px-3 py-2"
                   >
-                    <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-card py-1 text-label text-foreground tabular-nums">
+                    <span className="flex w-12 shrink-0 flex-col items-center bg-card py-1 text-label text-foreground tabular-nums">
                       {formatKisaGun(e.gun)}
                     </span>
                     <span className="flex min-w-0 flex-col">
@@ -159,7 +159,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
 
 function Sayi({ etiket, deger }: { etiket: string; deger: number }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-2xl bg-muted px-3 py-2">
+    <div className="flex flex-col gap-0.5 bg-muted px-3 py-2">
       <dt className="text-label text-muted-foreground">{etiket}</dt>
       <dd className="font-heading text-heading-md text-foreground tabular-nums">
         {deger}

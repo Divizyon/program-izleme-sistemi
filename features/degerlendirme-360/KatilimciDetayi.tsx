@@ -40,7 +40,7 @@ function hucreYaz(h: PuanHucresi): string {
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 const HUCRE = "border-b border-border px-3 py-3";
 const ILK = `${HUCRE} ${ILK_HUCRE}`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
@@ -76,8 +76,8 @@ export function KatilimciDetayi({
   const detay = id === null ? null : katilimciDetayi(donemler, iliskiler, id);
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+    <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
         {M.baslik}
       </h2>
       {secenekler.length === 0 || id === null ? (

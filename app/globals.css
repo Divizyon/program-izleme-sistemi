@@ -24,6 +24,11 @@
   /* deneme/ui-ux: tablo başlık şeridi (Milky Cream). Tasarım kesinleşince
      DESIGN.md ve DESIGN_RULES.md'ye işlenecek. */
   --color-krem: #f5ebd7;
+  /* deneme/ui-ux: Riviera Blue. Koyu vurgu yüzeyi (açık menü başlığı, ipucu,
+     baş harf kutusu, seçili seçenek), başlık yazısı ve zemin ağı. Üstündeki
+     yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-riviera: #183451;
+  --color-riviera-metin: #fffcf8;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -53,6 +58,8 @@
   /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
   --color-sidebar: var(--color-krem);
   --color-foreground: var(--color-text);
+  /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
+  --color-baslik: var(--color-riviera);
   --color-muted-foreground: var(--color-text-2);
   /* Sayfa bandı, kart zemini gibi geniş alanlarda kullanılmaz (§4). */
   --color-primary: var(--color-btn);
@@ -192,6 +199,7 @@
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;
+  --color-baslik: var(--color-text);
 }
 
 /* Durum rozeti ve durum noktası (§8 ".state"): durum renginde nokta +
@@ -375,20 +383,22 @@
 
 /* Öne çıkma (deneme/ui-ux; React Bits "JellyRadio"daki büyüme / küçülme
  * fikri, zıplamasız): üzerine gelinen düğme hafifçe büyüyüp öne çıkar, aynı
- * gruptaki (kardeş) düğmeler hafifçe küçülür. Kartlar (.one-cikan-kart ve
- * kart biçimli düğmeler) daha az büyür. Kenar menüsü (aside) ve pasif
+ * gruptaki (kardeş) düğmeler hafifçe küçülür. Kartlar hareket etmez. Kenar menüsü (aside) ve pasif
  * düğmeler hariç; dokunmatik ekranda ve hareketi azaltma tercihinde yok.
  *
  * Katmansız (unlayered) yazıldı: Tailwind'in transition-* yardımcıları
  * katman içinde olduğu için `scale` geçişini silerdi. Burada geçiş listesi
  * yardımcıların canlandırdığı özellikleri de içerir. */
+/* Düğme gibi görünen bağlantı ve özet (summary): zemini ya da çerçevesi olan.
+ * Köşeler kare olduğundan (deneme/ui-ux) artık rounded-full ile seçilmez. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(
     button:not(:disabled),
     [role="button"],
-    a.rounded-full,
-    summary.rounded-full,
-    .one-cikan-kart
+    a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border),
+    summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border),
+    .one-cikan-kart,
+    .kart
   ):not(aside *, .kayan-secim *) {
     transition-property:
       color, background-color, border-color, box-shadow, opacity, translate,
@@ -400,42 +410,349 @@
   /* Kardeşler: grupta biri öne çıkınca ötekiler küçülür. */
   :has(
       > :is(
-          button:not(:disabled),
+          button:not(:disabled, .kart),
           [role="button"],
-          a.rounded-full,
-          summary.rounded-full
+          a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+          summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
         ):not(aside *, .kayan-secim *):hover
     )
     > :is(
-      button:not(:disabled),
+      button:not(:disabled, .kart),
       [role="button"],
-      a.rounded-full,
-      summary.rounded-full
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+      summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
     ):not(:hover) {
     scale: 0.95;
-  }
-  :has(> .one-cikan-kart:hover, > button.rounded-2xl:not(:disabled):hover)
-    > :is(.one-cikan-kart, button.rounded-2xl:not(:disabled)):not(:hover) {
-    scale: 0.98;
   }
 
   /* Öne çıkan: büyür, kardeşlerinin üstünde durur (flex / grid öğesinde
    * z-index konumlandırma gerektirmez). */
   :is(
-      button:not(:disabled),
+      button:not(:disabled, .kart),
       [role="button"],
-      a.rounded-full,
-      summary.rounded-full
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+      summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
     ):not(aside *, .kayan-secim *):hover {
     scale: 1.06;
     z-index: 1;
   }
-  :is(.one-cikan-kart, button.rounded-2xl:not(:disabled)):not(
+
+  /* Basınca: düğme hafifçe içe göçer (tıklama geri bildirimi). */
+  :is(
+      button:not(:disabled, .kart),
+      [role="button"],
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart)
+    ):not(aside *):active {
+    scale: 0.96;
+    transition-duration: 90ms;
+  }
+}
+
+/* ======================================================================
+ * Etkileşim dili (deneme/ui-ux, 14 Aralık): kare köşe, Riviera Blue derinlik,
+ * marka turuncusu ışık. JavaScript tarafı components/EtkilesimKatmani.tsx:
+ * zemin ağı (canvas) ve imlecin kart üzerindeki yeri (--mx / --my). Hepsi
+ * hareketi azaltma tercihinde kapanır.
+ * ====================================================================== */
+
+/* ---- Kart: imleci izleyen ışık çerçevesi ve derinlik gölgesi ---- */
+.kart {
+  position: relative;
+}
+.kart::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  padding: 1px;
+  background: radial-gradient(
+    18rem circle at var(--mx, 50%) var(--my, 0%),
+    var(--color-brand) 0%,
+    color-mix(in srgb, var(--color-riviera) 55%, transparent) 38%,
+    transparent 72%
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kart:hover::after {
+    opacity: 1;
+  }
+  .kart:hover {
+    box-shadow:
+      0 18px 40px -22px
+        color-mix(in srgb, var(--color-riviera) 55%, transparent),
+      0 2px 6px -2px color-mix(in srgb, var(--color-riviera) 18%, transparent);
+  }
+}
+
+/* Kutular üzerine gelince yerinden oynamaz (kullanıcı kararı): eğilme,
+ * büyüme ve yükselme yok; yalnızca ışık çerçevesi ve gölge değişir. */
+:is(.kart, .one-cikan-kart):hover {
+  translate: none;
+  scale: none;
+}
+
+/* ---- Birincil düğme: üzerine gelince ışık süzülür, alttan turuncu parlar ---- */
+:is(button, a):is(.bg-brand, .bg-primary):not(aside *) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(button, a):is(.bg-brand, .bg-primary):not(aside *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-riviera-metin) 55%, transparent) 50%,
+    transparent 70%
+  );
+  translate: -110% 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(button, a):is(.bg-brand, .bg-primary):not(aside *)::after {
+    transition: translate 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(button, a):is(.bg-brand, .bg-primary):not(aside *, :disabled):hover {
+    box-shadow: 0 10px 24px -10px
+      color-mix(in srgb, var(--color-btn-hover) 85%, transparent);
+  }
+  :is(button, a):is(.bg-brand, .bg-primary):not(
       aside *,
-      .kayan-secim *
-    ):hover {
-    scale: 1.03;
-    z-index: 1;
+      :disabled
+    ):hover::after {
+    translate: 110% 0;
+  }
+}
+
+/* ---- Metalik lacivert yüzey (ana sayfa: Sprint özeti, Uyarılar) ----
+ * Riviera Blue zemin: sol üstten vuran ışık, alta doğru koyulaşan derinlik,
+ * üstte ince ışık çizgisi. Arada bir yüzeyden çapraz bir parıltı geçer
+ * (::before). İçindeki token'lar koyu zemine göre yeniden tanımlanır; bu
+ * yüzden içerideki text-foreground, bg-muted, border-border … kendiliğinden
+ * açık tonlara döner. */
+.metalik-lacivert {
+  --color-foreground: var(--color-riviera-metin);
+  --color-baslik: var(--color-riviera-metin);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-riviera-metin) 72%,
+    transparent
+  );
+  --color-muted: color-mix(
+    in srgb,
+    var(--color-riviera-metin) 11%,
+    transparent
+  );
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-riviera-metin) 19%,
+    transparent
+  );
+  --color-card: color-mix(in srgb, var(--color-riviera-metin) 6%, transparent);
+  --color-border: color-mix(
+    in srgb,
+    var(--color-riviera-metin) 16%,
+    transparent
+  );
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+  color: var(--color-riviera-metin);
+  background-color: var(--color-riviera);
+  background-image:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--color-riviera) 62%, white) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      80% 60% at 100% 100%,
+      color-mix(in srgb, var(--color-brand) 14%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-riviera) 82%, white) 0%,
+      var(--color-riviera) 45%,
+      color-mix(in srgb, var(--color-riviera) 72%, black) 100%
+    );
+  box-shadow:
+    inset 0 1px 0
+      color-mix(in srgb, var(--color-riviera-metin) 35%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 35%, transparent),
+    0 14px 32px -18px color-mix(in srgb, var(--color-riviera) 80%, transparent);
+}
+
+.metalik-lacivert::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, var(--color-riviera-metin) 16%, transparent) 50%,
+    transparent 62%
+  );
+  translate: -100% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .metalik-lacivert::before {
+    animation: metal-parilti 7s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+  .metalik-lacivert:nth-of-type(odd)::before {
+    animation-delay: 1.8s;
+  }
+}
+
+/* Üzerine gelince kart gölgesi değişir; metalin iç ışık çizgileri kalır. */
+@media (hover: hover) and (pointer: fine) {
+  .metalik-lacivert.kart:hover {
+    box-shadow:
+      inset 0 1px 0
+        color-mix(in srgb, var(--color-riviera-metin) 35%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, black 35%, transparent),
+      0 22px 44px -20px
+        color-mix(in srgb, var(--color-riviera) 90%, transparent);
+  }
+}
+
+@keyframes metal-parilti {
+  0% {
+    translate: -100% 0;
+  }
+  32%,
+  100% {
+    translate: 100% 0;
+  }
+}
+
+/* ---- Tablo başlığı: krem şeritte Riviera Blue yazı ---- */
+.bg-krem :is(th, td) {
+  color: var(--color-baslik);
+}
+
+/* ---- Üst şerit: altında Riviera → turuncu ince ışık çizgisi ---- */
+.ust-serit {
+  position: relative;
+}
+.ust-serit::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-riviera),
+    var(--color-brand) 45%,
+    transparent 85%
+  );
+  background-size: 200% 100%;
+  animation: parilti 9s ease-in-out infinite alternate;
+}
+
+/* ---- Bölünmüş başlık (components/BolunmusMetin.tsx): kelimeler alttan,
+ * maskenin içinden sırayla yükselir. ---- */
+.kelime-kap {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+  vertical-align: bottom;
+}
+.kelime {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kelime {
+    animation: kelime-yuksel 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--k, 0) * 55ms + var(--gecikme, 0ms));
+  }
+}
+@keyframes kelime-yuksel {
+  from {
+    translate: 0 105%;
+    rotate: 4deg;
+    opacity: 0;
+  }
+}
+
+/* Sayfa başlığı kartların üstünde durur: ipucu kutusu aşağı taşarsa
+ * kartların altında kalmaz (başlık kaydırmada katman olur). */
+main > header:first-child {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---- Kaydırma: kartlar ekrana girerken alttan yükselir; sayfa başlığı
+ * çıkarken yavaşça geride kalır; zemin lekeleri sayfayla yavaş kayar
+ * (parallax). Yalnızca kaydırmaya bağlı animasyonu destekleyen
+ * tarayıcılarda; dolgu "backwards": ekrana tam girince etki kalkar, kart
+ * kalıcı katman olmaz. ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .kart {
+      animation:
+        belir 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+        kaydirma-gorun linear backwards;
+      animation-timeline: auto, view();
+      animation-range:
+        normal,
+        entry 0% entry 90%;
+    }
+
+    main > header:first-child {
+      animation: baslik-geri linear backwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    body::before {
+      animation:
+        zemin-kayma 40s ease-in-out infinite alternate,
+        zemin-paralaks linear both;
+      animation-timeline: auto, scroll(root);
+    }
+  }
+}
+
+@keyframes kaydirma-gorun {
+  from {
+    translate: 0 3rem;
+    scale: 0.96;
+    opacity: 0.2;
+  }
+}
+
+@keyframes baslik-geri {
+  to {
+    translate: 0 40%;
+    opacity: 0;
+  }
+}
+
+@keyframes zemin-paralaks {
+  to {
+    translate: 0 -10%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ust-serit::after {
+    animation: none;
   }
 }
 

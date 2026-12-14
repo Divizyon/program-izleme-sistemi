@@ -28,7 +28,7 @@ export function DurumEtiketiRozeti({ durum }: { durum: Durum | null }) {
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm font-medium text-foreground ${ZEMIN[etiket.renk]}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm font-medium text-foreground ${ZEMIN[etiket.renk]}`}
     >
       <span aria-hidden="true" className={IKON[etiket.renk]}>
         {etiket.ikon}

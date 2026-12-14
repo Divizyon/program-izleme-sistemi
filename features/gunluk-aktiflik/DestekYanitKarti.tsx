@@ -78,7 +78,7 @@ export async function DestekYanitKarti({ sira = 0 }: { sira?: number }) {
                         height: `${Math.max(((h.ortalamaYanitMs ?? 0) / enUzun) * 100, h.ortalamaYanitMs === null ? 0 : 6)}%`,
                         animationDelay: `${i * 40}ms`,
                       }}
-                      className={`block w-full rounded-t-md motion-safe:animate-belir ${
+                      className={`block w-full motion-safe:animate-belir ${
                         i === haftalar.length - 1 ? "bg-brand" : "bg-brand/40"
                       }`}
                     />
@@ -107,7 +107,7 @@ function Rozet({
 }) {
   return (
     <div
-      className={`flex items-center gap-1.5 rounded-full px-3 py-1 ${
+      className={`flex items-center gap-1.5 px-3 py-1 ${
         vurgu ? "bg-warning-subtle" : "bg-muted"
       }`}
     >

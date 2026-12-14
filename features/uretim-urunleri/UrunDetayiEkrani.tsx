@@ -55,7 +55,7 @@ function OlgunlukGecmisi({
         <li
           key={s.id}
           style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-          className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-3 ps-5 before:absolute before:start-0 before:top-1/2 before:size-2.5 before:-translate-y-1/2 before:rounded-full before:bg-primary last:border-b-0 motion-safe:animate-belir"
+          className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-3 ps-5 before:absolute before:start-0 before:top-1/2 before:size-2.5 before:-translate-y-1/2 before:bg-primary last:border-b-0 motion-safe:animate-belir"
         >
           <span className="w-24 text-body-sm text-muted-foreground tabular-nums">
             {s.tarihMetni}
@@ -69,7 +69,7 @@ function OlgunlukGecmisi({
           {s.tahmini && (
             <span
               title={M.tahminiAciklama}
-              className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-foreground"
+              className="bg-muted px-2.5 py-0.5 text-body-sm text-foreground"
             >
               {M.tahmini}
               <span className="sr-only">. {M.tahminiAciklama}</span>
@@ -107,7 +107,7 @@ export async function UrunDetayiEkrani({
     <main className="flex flex-1 flex-col gap-5 p-6">
       <Link
         href="/uretim"
-        className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-muted-foreground transition-[translate,background-color,color] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:text-foreground motion-reduce:transition-none"
+        className="inline-flex h-9 w-fit items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-muted-foreground transition-[translate,background-color,color] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:text-foreground motion-reduce:transition-none"
       >
         ← Ürünler
       </Link>
@@ -133,7 +133,7 @@ export async function UrunDetayiEkrani({
                 {veri.urun.ad}
               </h1>
               <p className="flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
-                <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm">
+                <span className="bg-muted px-2.5 py-0.5 text-body-sm">
                   Güncel seviye:{" "}
                   <span className="font-medium text-foreground">
                     {veri.urun.olgunlukAdi}
@@ -146,7 +146,7 @@ export async function UrunDetayiEkrani({
                       href={veri.urun.baglanti}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+                      className="inline-flex h-9 items-center gap-1.5 bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
                     >
                       Marketplace sayfası
                       <span className="sr-only"> (yeni sekmede)</span>
@@ -158,11 +158,11 @@ export async function UrunDetayiEkrani({
             </header>
             <section
               aria-labelledby="olgunluk-gecmisi"
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+              className="kart flex flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
             >
               <h2
                 id="olgunluk-gecmisi"
-                className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+                className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
               >
                 {M.baslik}
               </h2>

@@ -56,16 +56,16 @@ const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak (Ekip özeti
 // tablosuyla aynı). globals.css'teki thead taban stilinin yerine geçer.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 // Filtre alanı etiketi ve hap biçimli girdi.
 const ETIKET = "flex flex-col gap-1.5 text-label text-muted-foreground";
 const ALAN =
-  "h-9 rounded-full border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
+  "h-9 border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 // Tablodaki iş sayısı bağlantısı: tonlu zeminde küçük hap.
 const SAYI_BAGLANTISI =
-  "inline-flex min-w-9 items-center justify-center rounded-full px-2.5 py-0.5 font-medium text-foreground underline decoration-primary underline-offset-4 transition-transform duration-200 ease-out hover:-translate-y-px hover:decoration-2 motion-reduce:transition-none";
+  "inline-flex min-w-9 items-center justify-center px-2.5 py-0.5 font-medium text-foreground underline decoration-primary underline-offset-4 transition-transform duration-200 ease-out hover:-translate-y-px hover:decoration-2 motion-reduce:transition-none";
 
 /**
  * Ekip listesi ve aktif sprintleri ekranı (T-46.1, US-46). Rol sunucuda kontrol
@@ -164,14 +164,14 @@ export async function EkipListesiEkrani({
       {secenekler.length > 0 && (
         <section
           aria-label="Filtreler"
-          className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+          className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
         >
           <AcilirFiltre
             sol={
               kapsamVar ? (
                 <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                   Gösterilen:{" "}
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
                     <Ikon
                       ad="takvim"
                       className="size-3.5 text-muted-foreground"
@@ -250,7 +250,7 @@ export async function EkipListesiEkrani({
                   secili={filtre.ekipler}
                 />
               </div>
-              <label className="flex h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none">
+              <label className="flex h-9 cursor-pointer items-center gap-2 px-3 text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none">
                 <input
                   type="checkbox"
                   name={DURUM_PARAMETRESI}
@@ -263,7 +263,7 @@ export async function EkipListesiEkrani({
               <div className="flex justify-end border-t border-border px-1 pt-2">
                 <button
                   type="submit"
-                  className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+                  className="group/goster inline-flex h-9 items-center justify-center gap-2 bg-brand ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
                 >
                   Göster
                   <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -276,7 +276,7 @@ export async function EkipListesiEkrani({
         </section>
       )}
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
@@ -357,7 +357,7 @@ export async function EkipListesiEkrani({
                             {filtreAktif && (
                               <Link
                                 href={temizleAdresi}
-                                className="group/sifirla inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+                                className="group/sifirla inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
                               >
                                 <Ikon ad="kapat" className="size-3.5" />
                                 Filtreleri temizle
@@ -379,7 +379,7 @@ export async function EkipListesiEkrani({
                           >
                             <span
                               aria-hidden="true"
-                              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                              className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                             >
                               {s.ad.charAt(0).toLocaleUpperCase("tr")}
                             </span>

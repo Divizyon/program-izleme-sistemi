@@ -32,14 +32,14 @@ export function KritikFiltresiDugmesi({
       href={sorgu === "" ? "?" : `?${sorgu}`}
       scroll={false}
       prefetch={false}
-      className={`group/filtre inline-flex h-9 items-center justify-center gap-2 rounded-full ps-3 pe-4 text-body-md font-medium transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none ${
+      className={`group/filtre inline-flex h-9 items-center justify-center gap-2 ps-3 pe-4 text-body-md font-medium transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none ${
         acik
           ? "bg-primary text-primary-foreground shadow-card hover:bg-primary-hover"
           : "border border-border bg-card text-foreground hover:bg-muted hover:shadow-card"
       }`}
     >
       <span
-        className={`flex size-5 items-center justify-center rounded-full transition-colors duration-200 ${
+        className={`flex size-5 items-center justify-center transition-colors duration-200 ${
           acik
             ? "bg-primary-foreground text-foreground"
             : "bg-muted text-muted-foreground group-hover/filtre:bg-card group-hover/filtre:text-foreground"

@@ -6,15 +6,15 @@ export const EKIP_BASLIGI = "Squad Bazlı Toplu Oranlar";
 
 // Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
 const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 // Bölüm başlığı: solda marka renkli kısa çubuk (BaslikIpucu'nun h2'siyle aynı).
 const BOLUM_BASLIGI =
-  "inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary";
+  "inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary";
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 const TABLO_BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground";
 
 const TABLO_HUCRE = "border-b border-border px-3 py-2.5";
 

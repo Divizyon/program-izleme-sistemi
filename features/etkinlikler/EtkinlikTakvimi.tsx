@@ -17,7 +17,7 @@ import {
 } from "./etkinlikler";
 
 const DUGME =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none";
+  "inline-flex h-9 items-center justify-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none";
 
 /**
  * Takvim görünümü (US-10.1.5): ay takvimi, gün hücresinde başlangıç saati ve
@@ -52,7 +52,7 @@ export function EtkinlikTakvimi({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3
-          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
           aria-live="polite"
         >
           {ayBasligi(ay)}
@@ -70,7 +70,7 @@ export function EtkinlikTakvimi({
           </button>
           <button
             type="button"
-            className="inline-flex h-9 items-center justify-center rounded-full bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+            className="inline-flex h-9 items-center justify-center bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
             onClick={() => ayDegistir("bugun")}
           >
             Bugün
@@ -97,7 +97,7 @@ export function EtkinlikTakvimi({
                 <th
                   key={g}
                   scope="col"
-                  className="border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm text-foreground first:rounded-s-xl last:rounded-e-xl"
+                  className="border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm text-foreground"
                 >
                   {g}
                 </th>
@@ -117,7 +117,7 @@ export function EtkinlikTakvimi({
                   return (
                     <td
                       key={h.gun}
-                      className={`h-28 rounded-xl border p-1.5 align-top transition-colors duration-200 motion-reduce:transition-none ${
+                      className={`h-28 border p-1.5 align-top transition-colors duration-200 motion-reduce:transition-none ${
                         h.gun === bugun
                           ? "border-primary bg-card"
                           : h.buAy
@@ -128,7 +128,7 @@ export function EtkinlikTakvimi({
                       <div
                         className={`mb-1 text-label tabular-nums ${
                           h.gun === bugun
-                            ? "inline-flex size-6 items-center justify-center rounded-full bg-brand font-semibold text-primary-foreground"
+                            ? "inline-flex size-6 items-center justify-center bg-brand font-semibold text-primary-foreground"
                             : h.buAy
                               ? "text-muted-foreground"
                               : "text-muted-foreground opacity-60"
@@ -149,7 +149,7 @@ export function EtkinlikTakvimi({
                                 onClick={() => sec(e.id)}
                                 aria-pressed={e.id === seciliId}
                                 aria-label={`${e.baslangicSaati} ${e.ad}, ${durumAdi(durum)}`}
-                                className={`flex w-full flex-col items-start gap-0.5 rounded-lg px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                                className={`flex w-full flex-col items-start gap-0.5 px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
                                   e.id === seciliId
                                     ? "bg-nav-active"
                                     : "hover:bg-muted"
@@ -175,7 +175,7 @@ export function EtkinlikTakvimi({
                           onClick={() =>
                             setAcikGunler((s) => new Set(s).add(h.gun))
                           }
-                          className="mt-1 rounded-full px-1.5 text-body-sm font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                          className="mt-1 px-1.5 text-body-sm font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                         >
                           {M.dahaFazla(kalan)}
                         </button>

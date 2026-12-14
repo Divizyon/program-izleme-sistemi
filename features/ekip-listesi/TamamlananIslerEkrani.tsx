@@ -106,7 +106,7 @@ export async function TamamlananIslerEkrani({
     <main className="flex flex-1 flex-col gap-5 p-6">
       <Link
         href={geriAdres}
-        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+        className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
       >
         <Ikon
           ad="ok"
@@ -121,11 +121,11 @@ export async function TamamlananIslerEkrani({
         </h1>
         {liste?.sprintAdi && (
           <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
               <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
               {liste.sprintAdi}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-krem px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1 bg-krem px-2.5 py-0.5">
               <span className="font-heading text-heading-sm tabular-nums">
                 {liste.isler.length}
               </span>
@@ -175,7 +175,7 @@ export async function TamamlananIslerEkrani({
               />
             </div>
 
-            <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+            <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
               {liste === null ? (
                 ekipler.length > 0 && secili && !ekipDegeri ? (
                   <FiltreFormu className="flex flex-wrap items-end gap-3">
@@ -206,7 +206,7 @@ export async function TamamlananIslerEkrani({
                     </label>
                     <button
                       type="submit"
-                      className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+                      className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
                     >
                       Göster
                       <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">

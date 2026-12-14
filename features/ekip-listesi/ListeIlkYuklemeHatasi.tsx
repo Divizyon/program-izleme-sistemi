@@ -2,7 +2,7 @@ import { SAYI_YOK } from "@/lib/yenileme";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /**
  * Tamamlanan / Bekleyen listelerinde ilk yükleme hatası (önceki veri yok):

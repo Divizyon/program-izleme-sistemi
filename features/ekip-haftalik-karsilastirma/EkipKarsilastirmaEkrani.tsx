@@ -48,7 +48,7 @@ export async function EkipKarsilastirmaEkrani() {
         <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
-      <section className="flex w-full max-w-4xl flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex w-full max-w-4xl flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <KarsilastirmaIcerigi veri={veri} />
       </section>
     </main>

@@ -18,7 +18,7 @@ const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 // bant; ilk ve son hücre yuvarlak köşeli. globals.css'teki thead taban
 // stilinin (12px, gri, alt çizgi) yerine geçer.
 const BASLIK =
-  "border-b-0 px-4 py-3 font-heading text-heading-sm text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-4 py-3 font-heading text-heading-sm text-foreground";
 
 /**
  * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı, ekip
@@ -88,7 +88,7 @@ export function OzetTablosu({
         <span className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}>
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
           >
             {s.ad.charAt(0).toLocaleUpperCase("tr")}
           </span>
@@ -192,10 +192,10 @@ function OranHucresi({
       <span className="w-14 shrink-0 font-medium tabular-nums">{metin}</span>
       <span
         aria-hidden="true"
-        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 flex-1 overflow-hidden bg-muted"
       >
         <span
-          className={`block h-full origin-left rounded-full motion-safe:animate-dolum ${durum ? CUBUK_RENGI[durum] : "bg-primary"}`}
+          className={`block h-full origin-left motion-safe:animate-dolum ${durum ? CUBUK_RENGI[durum] : "bg-primary"}`}
           style={{
             width: `${genislik}%`,
             ...(koyuluk > 0 && {
@@ -223,7 +223,7 @@ function DegisimHucresi({ satir: s }: { satir: DurumluEkipOzetiSatiri }) {
         </span>
       ) : (
         <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+          className={`inline-flex items-center px-2.5 py-0.5 text-body-sm text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
         >
           {s.degisimIkonu && (
             <span aria-hidden="true" className="me-1">
@@ -235,7 +235,7 @@ function DegisimHucresi({ satir: s }: { satir: DurumluEkipOzetiSatiri }) {
       )}
       {s.surekliDususMetni && (
         <span className="flex flex-col items-end gap-0.5 text-body-sm">
-          <span className="inline-flex items-center rounded-full bg-warning-subtle px-2.5 py-0.5 text-label text-foreground nokta-warning">
+          <span className="inline-flex items-center bg-warning-subtle px-2.5 py-0.5 text-label text-foreground nokta-warning">
             {SUREKLI_DUSUS_ETIKETI}
           </span>
           <span className="tabular-nums text-muted-foreground">

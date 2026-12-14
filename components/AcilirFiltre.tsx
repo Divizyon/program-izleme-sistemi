@@ -79,16 +79,16 @@ export function AcilirFiltre({
             aria-expanded={acik}
             aria-controls={kimlik}
             onClick={() => setAcik((a) => !a)}
-            className={`inline-flex h-9 items-center gap-2 rounded-full ps-3 pe-4 text-body-md font-medium transition-colors duration-200 ease-out motion-reduce:transition-none ${
+            className={`inline-flex h-9 items-center gap-2 ps-3 pe-4 text-body-md font-medium transition-colors duration-200 ease-out motion-reduce:transition-none ${
               acik
-                ? "bg-foreground text-background"
+                ? "bg-riviera text-riviera-metin"
                 : "border border-border bg-card text-foreground hover:bg-muted"
             }`}
           >
             <Ikon ad="ayar" />
             Filtrele
             {etkinSayisi > 0 ? (
-              <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-label text-primary-foreground tabular-nums">
+              <span className="inline-flex size-5 items-center justify-center bg-primary text-label text-primary-foreground tabular-nums">
                 {etkinSayisi}
                 <span className="sr-only"> etkin filtre</span>
               </span>
@@ -107,7 +107,7 @@ export function AcilirFiltre({
             id={kimlik}
             inert={!acik}
             data-acik={acik}
-            className={`absolute end-0 top-full z-30 mt-2 flex max-h-128 w-80 max-w-dvw origin-top-right flex-col overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-lg transition-[opacity,scale,visibility] ease-out motion-reduce:transition-none ${
+            className={`absolute end-0 top-full z-30 mt-2 flex max-h-128 w-80 max-w-dvw origin-top-right flex-col overflow-y-auto border border-border bg-card p-2 shadow-lg transition-[opacity,scale,visibility] ease-out motion-reduce:transition-none ${
               acik
                 ? "visible scale-100 opacity-100 duration-200"
                 : "invisible scale-95 opacity-0 duration-150"

@@ -7,10 +7,10 @@ import type { TamamlananIs } from "./tamamlanan";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 const BAGLANTI =
-  "rounded-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
+  "font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
 
 /**
  * Tamamlanan işler tablosu (T-54.1, US-54).

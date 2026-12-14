@@ -26,7 +26,7 @@ export async function SprintOzetiKarti({ sira = 0 }: { sira?: number }) {
   if (ilerleme.durum === "yetkisiz") return null;
 
   return (
-    <PanoKarti baslik="Sprint özeti" sira={sira}>
+    <PanoKarti baslik="Sprint özeti" sira={sira} vurgulu>
       {ilerleme.durum === "hata" ? (
         <PanoMesaji hata>Sprint verisi alınamadı.</PanoMesaji>
       ) : ilerleme.sprint === null ? (
@@ -130,7 +130,7 @@ function Ozet({
             <li
               key={e.id}
               title={e.ad}
-              className="flex size-9 items-center justify-center rounded-full border-2 border-card bg-foreground font-heading text-label text-background"
+              className="flex size-9 items-center justify-center border-2 border-riviera bg-brand font-heading text-label text-primary-foreground"
             >
               <span aria-hidden="true">{ekipKisaltmasi(e.ad)}</span>
               <span className="sr-only">{e.ad}</span>
@@ -142,7 +142,7 @@ function Ozet({
       <Link
         href={EKRANLAR.program_ilerlemesi.adres}
         prefetch={false}
-        className="group/ac mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-full bg-muted px-5 text-body-md font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
+        className="group/ac mt-auto inline-flex h-10 items-center justify-center gap-2 bg-muted px-5 text-body-md font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
       >
         Program ilerlemesini aç
         <Ikon

@@ -11,10 +11,10 @@ import { UrunHedefiFormu } from "./UrunHedefiFormu";
 import { urunHedefiVerisiniOku } from "./veri";
 
 const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const BOLUM_BASLIGI =
-  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:rounded-full before:bg-primary";
+  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-primary";
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;
@@ -85,7 +85,7 @@ export async function UrunHedefiEkrani({
               </label>
               <button
                 type="submit"
-                className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+                className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
               >
                 Göster
                 <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -98,7 +98,7 @@ export async function UrunHedefiEkrani({
           <section className={KART}>
             <h2 className={BOLUM_BASLIGI}>
               {veri.donem.ad}{" "}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-sans text-body-sm font-normal text-muted-foreground tabular-nums">
+              <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5 font-sans text-body-sm font-normal text-muted-foreground tabular-nums">
                 <Ikon ad="takvim" className="size-3.5" />
                 {formatGun(veri.donem.baslangic)} –{" "}
                 {formatGun(veri.donem.bitis)}

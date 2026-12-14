@@ -9,7 +9,7 @@ import { KayanSecim } from "./KayanSecim";
 import { useGuncelFiltre } from "./useGuncelFiltre";
 
 const TEMEL =
-  "inline-flex h-8 items-center rounded-full px-3.5 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none";
+  "inline-flex h-8 items-center px-3.5 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none";
 
 /**
  * Hazır dönem kısayolları (T-37.1). Her kısayol tarih filtresini değiştiren
@@ -32,7 +32,7 @@ export function DonemKisayollari({
   return (
     <KayanSecim
       aria-label="Dönem kısayolları"
-      className="inline-flex flex-wrap gap-1 rounded-full bg-muted p-1"
+      className="inline-flex flex-wrap gap-1 bg-muted p-1"
     >
       {donemKisayollari(filtre, girdi).map((k) =>
         k.sorgu === null ? (

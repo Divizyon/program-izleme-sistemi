@@ -105,7 +105,7 @@ export function KatilimDetayi({
         )}
       </dl>
       {g.eslesmeyen > 0 && (
-        <p className="rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
+        <p className="bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
           {M.eslesmedi(g.eslesmeyen)} ·{" "}
           <Link
             href={ESLESMEYEN_KAYITLAR_ADRESI}

@@ -78,7 +78,7 @@ export async function EkipOzetiEkrani({
           ]}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
+          <span className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
             Kritik eşik
             <span className="font-heading text-heading-sm text-foreground tabular-nums">
               %{esik}
@@ -86,7 +86,7 @@ export async function EkipOzetiEkrani({
           </span>
           <Link
             href={EKRANLAR.kritik_esik.adres}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
+            className="inline-flex h-9 items-center gap-1.5 bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
           >
             <Ikon ad="ayar" />
             Eşiği değiştir
@@ -98,7 +98,7 @@ export async function EkipOzetiEkrani({
         <DurumSayaclari satirlar={kritik.satirlar} />
       ) : null}
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <div className="flex justify-end">
           <KritikFiltresiDugmesi filtre={filtre} />
         </div>

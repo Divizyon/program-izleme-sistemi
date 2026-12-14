@@ -43,7 +43,7 @@ const FILTRELER: [TurFiltresi, string][] = [
 ];
 
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 const sayi = (n: number) =>
   n.toLocaleString("tr-TR", {
@@ -65,7 +65,7 @@ function Dugme({
       type="button"
       aria-pressed={secili}
       onClick={onClick}
-      className={`inline-flex min-h-8 items-center rounded-full px-4 py-1 text-body-sm font-medium transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
+      className={`inline-flex min-h-8 items-center px-4 py-1 text-body-sm font-medium transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
         secili
           ? "bg-card font-semibold text-foreground shadow-card"
           : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -79,7 +79,7 @@ function Dugme({
 function TurRozeti({ i }: { i: Isaret }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${i.tur === "geriledi" ? "bg-destructive-subtle nokta-destructive" : "bg-warning-subtle nokta-warning"}`}
+      className={`inline-flex px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${i.tur === "geriledi" ? "bg-destructive-subtle nokta-destructive" : "bg-warning-subtle nokta-warning"}`}
     >
       {ISARET_ADLARI[i.tur]}
     </span>
@@ -108,7 +108,7 @@ function IsaretSatiri({
             type="button"
             onClick={sec}
             aria-pressed={secili}
-            className="rounded-sm text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
           >
             {ad}
           </button>
@@ -212,9 +212,9 @@ function OzetKarti({
       type="button"
       onClick={ac}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="relative isolate flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
+      className="kart relative isolate flex flex-col items-start gap-2 border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
     >
-      <span className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+      <span className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
         {etiket}
       </span>
       <span className="font-heading text-heading-lg text-foreground tabular-nums">
@@ -264,7 +264,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
     >
       <h2
         id="ilerlemeyen-baslik"
-        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
       >
         {M.baslik}
       </h2>
@@ -316,7 +316,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
           as="div"
           role="group"
           aria-label="Düzey"
-          className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full bg-muted p-1"
+          className="inline-flex w-fit flex-wrap items-center gap-1 bg-muted p-1"
         >
           {SEKMELER.map(([s, ad]) => (
             <Dugme key={s} secili={sekme === s} onClick={() => ac(s, filtre)}>
@@ -331,7 +331,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
           as="div"
           role="group"
           aria-label="Durum"
-          className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full bg-muted p-1"
+          className="inline-flex w-fit flex-wrap items-center gap-1 bg-muted p-1"
         >
           {FILTRELER.map(([f, ad]) => (
             <Dugme key={f} secili={filtre === f} onClick={() => setFiltre(f)}>
@@ -345,7 +345,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
       </p>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
-        <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <div className="flex min-w-0 flex-col gap-3 border border-border bg-card p-4">
           {sekme !== "program" &&
             (yetkinlikId !== null ||
               ekipId !== null ||
@@ -353,7 +353,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
               <button
                 type="button"
                 onClick={() => ac(sekme, filtre)}
-                className="inline-flex h-8 items-center gap-1 self-start rounded-full border border-border bg-card px-3 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+                className="inline-flex h-8 items-center gap-1 self-start border border-border bg-card px-3 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
               >
                 ← {sekme === "ekip" ? "Ekip listesine" : "Katılımcı listesine"}{" "}
                 dön
@@ -371,7 +371,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
 
           {sekme === "ekip" && (
             <>
-              <ul className="flex flex-wrap gap-1 rounded-2xl bg-muted p-1">
+              <ul className="flex flex-wrap gap-1 bg-muted p-1">
                 {ekipler.map((e) => (
                   <li key={e.ekipId}>
                     <Dugme
@@ -458,7 +458,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                     as="div"
                     role="group"
                     aria-label="Sıralama"
-                    className="inline-flex w-fit gap-1 rounded-full bg-muted p-1"
+                    className="inline-flex w-fit gap-1 bg-muted p-1"
                   >
                     <Dugme
                       secili={siralama === "ad"}
@@ -479,7 +479,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                         <button
                           type="button"
                           onClick={() => setKatilimciId(k.katilimciId)}
-                          className="rounded-sm text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                          className="text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
                         >
                           {k.katilimciAdi}
                         </button>{" "}
@@ -499,7 +499,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
         {secili && (
           <aside
             aria-labelledby="kirilim-baslik"
-            className="flex flex-col gap-3 rounded-2xl border border-border bg-krem p-4 motion-safe:animate-belir"
+            className="flex flex-col gap-3 border border-border bg-krem p-4 motion-safe:animate-belir"
           >
             <h3
               id="kirilim-baslik"
@@ -522,7 +522,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                       <>
                         {sayi(k.degisim)}
                         {k.esikAltinda && (
-                          <span className="ms-2 rounded-full bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-warning">
+                          <span className="ms-2 bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-warning">
                             {M.esikAltinda}
                           </span>
                         )}
@@ -537,7 +537,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
               onClick={() => {
                 setSecili(null);
               }}
-              className="inline-flex h-8 items-center gap-1.5 self-start rounded-full border border-border bg-card ps-2.5 pe-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+              className="inline-flex h-8 items-center gap-1.5 self-start border border-border bg-card ps-2.5 pe-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
             >
               <Ikon ad="kapat" />
               Kapat

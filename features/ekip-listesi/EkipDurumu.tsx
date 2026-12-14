@@ -9,11 +9,11 @@ import {
 
 const DURUM_ROZET_SINIFI: Record<EkipDurumu["durum"], string> = {
   geride:
-    "inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-destructive",
+    "inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-destructive",
   veri_eksik:
-    "inline-flex items-center rounded-full bg-warning-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning",
+    "inline-flex items-center bg-warning-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning",
   planinda:
-    "inline-flex items-center rounded-full bg-success-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-success",
+    "inline-flex items-center bg-success-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-success",
   sprintte_kart_yok: "text-muted-foreground",
   aktif_sprint_yok: "text-muted-foreground",
 };
@@ -70,7 +70,7 @@ export function EkipDurumuHucresi({
               <Link
                 prefetch={false}
                 href={g.adres}
-                className="rounded-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
               >
                 {g.baslik} ({g.kartlar.length})
               </Link>
@@ -103,8 +103,8 @@ export function GerideGostergesi({
       aria-label="Geride ekip göstergesi"
       className={
         varMi
-          ? "inline-flex w-fit items-center gap-3 rounded-2xl border border-border bg-destructive-subtle px-4 py-2.5 shadow-card motion-safe:animate-belir"
-          : "inline-flex w-fit items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-card motion-safe:animate-belir"
+          ? "kart inline-flex w-fit items-center gap-3 border border-border bg-destructive-subtle px-4 py-2.5 shadow-card motion-safe:animate-belir"
+          : "kart inline-flex w-fit items-center gap-3 border border-border bg-card px-4 py-2.5 shadow-card motion-safe:animate-belir"
       }
     >
       <span
@@ -138,7 +138,7 @@ export function EkipDurumuOzeti({
       {EKIP_DURUMU_SIRASI.map((d) => (
         <div
           key={d}
-          className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1"
+          className="inline-flex items-center gap-2 bg-muted px-3 py-1"
         >
           <dt className="text-muted-foreground">{EKIP_DURUMU_METINLERI[d]}</dt>
           <dd className="font-heading text-heading-sm text-foreground tabular-nums">
@@ -146,7 +146,7 @@ export function EkipDurumuOzeti({
           </dd>
         </div>
       ))}
-      <div className="inline-flex items-center gap-2 rounded-full bg-krem px-3 py-1">
+      <div className="inline-flex items-center gap-2 bg-krem px-3 py-1">
         <dt className="text-muted-foreground">Toplam ekip</dt>
         <dd className="font-heading text-heading-sm text-foreground tabular-nums">
           {durumlar.length}

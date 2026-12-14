@@ -37,7 +37,11 @@ const uzanimBoyu = (k: number) =>
 // `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
 // birincil buton yazısı rengine döner.
 const METALIK_HOVER =
-  "relative isolate before:absolute before:inset-0 before:-z-10 before:rounded-xl before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
+  "relative isolate before:absolute before:inset-0 before:-z-10 before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
+
+// Açık / aktif başlık: hover'daki metalik turuncu kalıcı olur.
+const METALIK_ACIK =
+  "relative isolate text-primary-foreground before:absolute before:inset-0 before:-z-10 before:metalik-turuncu";
 
 /**
  * Panel menüsünün görünümü (T-0.7). Aktif öğe dışarıdan verilir; açık grup
@@ -91,9 +95,9 @@ export function PanelMenusu({
                     setSecilenGrup(grup.baslik);
                     genislet();
                   }}
-                  className={`flex size-10 items-center justify-center rounded-xl transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                  className={`flex size-10 items-center justify-center transition-colors duration-200 ease-out motion-reduce:transition-none ${
                     aktifiIcerir
-                      ? "bg-foreground text-background"
+                      ? METALIK_ACIK
                       : `text-muted-foreground ${METALIK_HOVER}`
                   }`}
                 >
@@ -156,17 +160,15 @@ function GrupBolumu({
         aria-expanded={acik}
         aria-controls={listeKimligi}
         onClick={degistir}
-        className={`group/baslik flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left font-heading text-heading-sm transition-colors duration-200 ease-out motion-reduce:transition-none ${
-          acik
-            ? "bg-foreground text-background"
-            : `text-foreground ${METALIK_HOVER}`
+        className={`group/baslik flex h-10 w-full items-center gap-3 px-3 text-left font-heading text-heading-sm transition-colors duration-200 ease-out motion-reduce:transition-none ${
+          acik ? METALIK_ACIK : `text-foreground ${METALIK_HOVER}`
         }`}
       >
         {/* Fare üstündeyken ikon hafifçe sağa kayar. */}
         <span
           className={`transition-[color,translate] duration-200 ease-out motion-reduce:transition-none ${
             acik
-              ? "text-background"
+              ? "text-primary-foreground"
               : "text-muted-foreground group-hover/baslik:translate-x-0.5 group-hover/baslik:text-primary-foreground"
           }`}
         >
@@ -176,13 +178,13 @@ function GrupBolumu({
         {aktifiIcerir && !acik ? (
           <span
             aria-hidden="true"
-            className="size-1.5 shrink-0 rounded-full bg-primary transition-colors duration-200 group-hover/baslik:bg-primary-foreground"
+            className="size-1.5 shrink-0 bg-primary transition-colors duration-200 group-hover/baslik:bg-primary-foreground"
           />
         ) : null}
         <Ikon
           className={`size-4 transition-[color,rotate] duration-200 ease-out motion-reduce:transition-none ${
             acik
-              ? "rotate-90 text-background"
+              ? "rotate-90 text-primary-foreground"
               : "text-muted-foreground group-hover/baslik:text-primary-foreground"
           }`}
         >
@@ -254,7 +256,7 @@ function GrupBolumu({
                     onFocus={() => setFare(oge.ekran)}
                     onBlur={() => setFare(null)}
                     onClick={mobilKapat}
-                    className={`flex h-9 items-center truncate rounded-xl px-3 text-body-md transition-colors duration-150 motion-reduce:transition-none ${
+                    className={`flex h-9 items-center truncate px-3 text-body-md transition-colors duration-150 motion-reduce:transition-none ${
                       secili
                         ? "bg-nav-active font-semibold text-foreground"
                         : odakta

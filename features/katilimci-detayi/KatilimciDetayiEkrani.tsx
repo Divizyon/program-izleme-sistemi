@@ -20,12 +20,12 @@ import {
 
 // Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
 const KART =
-  "flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart flex min-w-0 flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 // globals.css'teki thead taban stilinin yerine geçer.
 const TABLO_BASLIK =
-  "border-b-0 whitespace-nowrap px-2.5 py-2 font-heading text-heading-sm text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 whitespace-nowrap px-2.5 py-2 font-heading text-heading-sm text-foreground";
 
 const TABLO_HUCRE = "border-b border-border px-2.5 py-2";
 
@@ -69,7 +69,7 @@ function SonucRozeti({ etiket }: { etiket: SonucEtiketi | null }) {
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm font-medium text-foreground ${ZEMIN[etiket.renk]}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm font-medium text-foreground ${ZEMIN[etiket.renk]}`}
     >
       <span aria-hidden="true" className={IKON[etiket.renk]}>
         {etiket.ikon}
@@ -302,7 +302,7 @@ export async function KatilimciDetayiEkrani({
     <main className="flex flex-1 flex-col gap-5 p-6">
       <Link
         href="/katilim/katilimcilar"
-        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
+        className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
       >
         <Ikon
           ad="ok"
@@ -314,7 +314,7 @@ export async function KatilimciDetayiEkrani({
       <header className="flex items-center gap-4 motion-safe:animate-belir">
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-foreground font-heading text-heading-lg text-background"
+          className="flex size-12 shrink-0 items-center justify-center bg-riviera font-heading text-heading-lg text-riviera-metin"
         >
           {ad.charAt(0).toLocaleUpperCase("tr")}
         </span>
@@ -322,11 +322,11 @@ export async function KatilimciDetayiEkrani({
           <h1 className="font-heading text-heading-lg text-foreground">{ad}</h1>
           {detay && (
             <ul className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+              <li className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
                 <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
                 {detay.ekip ?? "Ekibi yok"}
               </li>
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+              <li className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
                 <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
                 <span>
                   <span className="text-muted-foreground">
@@ -338,7 +338,7 @@ export async function KatilimciDetayiEkrani({
                 </span>
               </li>
               {durumMetni && (
-                <li className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5">
+                <li className="inline-flex items-center bg-muted px-2.5 py-0.5">
                   {durumMetni}
                 </li>
               )}

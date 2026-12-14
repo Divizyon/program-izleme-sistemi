@@ -17,7 +17,7 @@ import {
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 const HUCRE = "border-b border-border px-3 py-3";
 const SAYI = `${HUCRE} tabular-nums`;
 const ILK = `${HUCRE} ${ILK_HUCRE} font-medium text-foreground`;
@@ -68,7 +68,7 @@ function YonEtiketi({ yon }: { yon: Yon | null }) {
   if (yon === null) return <span>—</span>;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${YON_ZEMINI[yon]}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${YON_ZEMINI[yon]}`}
     >
       <span aria-hidden="true">{YON_ISARETI[yon]}</span>
       {YON_METINLERI[yon]}
@@ -90,7 +90,7 @@ export function EnvanterIlerlemesi({
   sprintId: string | null;
 }) {
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+    <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
       <BaslikIpucu
         duzey={2}
         baslik="Envanter ilerlemesi"
@@ -140,7 +140,7 @@ function Icerik({
   }
   return (
     <div className="flex flex-col gap-6">
-      <p className="w-fit rounded-full bg-krem px-3 py-1 text-body-md text-foreground">
+      <p className="w-fit bg-krem px-3 py-1 text-body-md text-foreground">
         <span className="text-muted-foreground">İterasyon:</span> {secili.ad}
       </p>
       <ProgramTablosu iterasyon={secili} />

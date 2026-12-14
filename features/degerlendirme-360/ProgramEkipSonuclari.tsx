@@ -19,10 +19,10 @@ import {
 } from "./donem-sonuclari";
 
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 const HUCRE = "border-b border-border px-3 py-3";
 const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 /**
  * Program ve ekip dönem sonuçları (E5-T02). Sonuç seçilen dönem (E5-T01) için
@@ -48,7 +48,7 @@ export function ProgramEkipSonuclari({
   if (sonuc === null || sonuc.ekipler.length === 0) {
     return (
       <section className={`flex flex-col gap-3 ${KART}`}>
-        <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+        <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
           Program ve ekip sonuçları
         </h2>
         <p className="text-body-md text-muted-foreground">

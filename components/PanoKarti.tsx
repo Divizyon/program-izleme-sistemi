@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BolunmusMetin } from "./BolunmusMetin";
 import { Ikon } from "./Ikon";
 
 /**
- * Ana sayfa (pano) kartı (deneme/ui-ux). Beyaz, yuvarlak köşeli kart; sağ
- * üstte kartın ayrıntılı sayfasına giden yuvarlak ok. `vurgulu` kart marka
- * turuncusunun geçişli zeminiyle öne çıkar (Sprint özeti, Uyarılar).
+ * Ana sayfa (pano) kartı (deneme/ui-ux). Beyaz, kare köşeli kart; sağ üstte
+ * kartın ayrıntılı sayfasına giden ok. `vurgulu` kart metalik Riviera Blue
+ * zeminle öne çıkar (Sprint özeti, Uyarılar); içindeki renkler
+ * globals.css · .metalik-lacivert ile koyu zemine uyar.
  */
 export function PanoKarti({
   baslik,
@@ -35,25 +37,23 @@ export function PanoKarti({
     <section
       aria-label={baslik}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className={`relative flex min-w-0 flex-col gap-4 rounded-3xl p-5 shadow-card motion-safe:animate-belir ${
+      className={`kart relative flex min-w-0 flex-col gap-4 p-5 motion-safe:animate-belir ${
         vurgulu
-          ? "bg-linear-to-br from-brand via-brand to-primary-hover text-primary-foreground"
-          : "border border-border bg-card text-foreground"
+          ? "metalik-lacivert"
+          : "border border-border bg-card text-foreground shadow-card"
       } ${className}`}
     >
       <header className="flex items-start justify-between gap-3">
-        <h2 className="font-heading text-heading-md">{baslik}</h2>
+        <h2 className="font-heading text-heading-md text-baslik">
+          <BolunmusMetin metin={baslik} gecikmeMs={sira * 60 + 120} />
+        </h2>
         <div className="flex shrink-0 items-center gap-2">
           {sag}
           {adres && (
             <Link
               href={adres}
               prefetch={false}
-              className={`group/git inline-flex size-8 items-center justify-center rounded-full transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none ${
-                vurgulu
-                  ? "bg-card/80 text-foreground hover:bg-card"
-                  : "bg-muted text-foreground hover:bg-muted-hover"
-              }`}
+              className="group/git inline-flex size-8 items-center justify-center bg-muted text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
             >
               <Ikon
                 ad="ok"
@@ -102,8 +102,8 @@ export function PanoIskeleti({
   return (
     <div
       aria-hidden="true"
-      className={`${yukseklik} rounded-3xl motion-safe:animate-pulse ${
-        vurgulu ? "bg-brand/40" : "border border-border bg-card"
+      className={`${yukseklik} motion-safe:animate-pulse ${
+        vurgulu ? "bg-riviera" : "border border-border bg-card"
       }`}
     />
   );

@@ -72,11 +72,11 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
         {cizimler.map(({ seri }, i) => (
           <li
             key={seri.ad}
-            className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground"
+            className="flex items-center gap-2 bg-muted px-3 py-1 text-body-sm font-medium text-foreground"
           >
             <span
               aria-hidden="true"
-              className={`inline-block h-1 w-5 rounded-full ${STILLER[i].zemin}`}
+              className={`inline-block h-1 w-5 ${STILLER[i].zemin}`}
             />
             {seri.ad}
             {i === 1 && (

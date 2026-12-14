@@ -98,7 +98,7 @@ export function KenarMenuKabugu({
             onClick={() =>
               masaustu ? darligiYaz(!dar) : setMobilAcik((a) => !a)
             }
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl text-foreground transition-colors duration-150 hover:bg-muted active:bg-muted-hover motion-reduce:transition-none"
+            className="flex size-9 shrink-0 items-center justify-center text-foreground transition-colors duration-150 hover:bg-muted active:bg-muted-hover motion-reduce:transition-none"
           >
             <Ikon>
               <path d="M4 6h16M4 12h16M4 18h16" />
@@ -106,7 +106,7 @@ export function KenarMenuKabugu({
           </button>
           <Link
             href="/"
-            className={`flex min-w-0 flex-col rounded-lg whitespace-nowrap ${
+            className={`flex min-w-0 flex-col whitespace-nowrap ${
               etkinDar ? "hidden" : ""
             }`}
           >

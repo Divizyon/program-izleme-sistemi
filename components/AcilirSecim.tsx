@@ -232,7 +232,7 @@ export function AcilirSecim({
         disabled={disabled}
         onClick={() => (acik ? kapat() : ac(false))}
         onKeyDown={tus}
-        className={`inline-flex h-10 min-w-40 items-center justify-between gap-2 rounded-full border border-border bg-card ps-4 pe-3 text-left text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-muted motion-reduce:transition-none ${className}`}
+        className={`inline-flex h-10 min-w-40 items-center justify-between gap-2 border border-border bg-card ps-4 pe-3 text-left text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-muted motion-reduce:transition-none ${className}`}
       >
         <span
           className={`truncate ${secili < 0 ? "text-muted-foreground" : ""}`}
@@ -269,7 +269,7 @@ export function AcilirSecim({
             {...{ [ACILIR_SECIM_LISTESI]: "" }}
             data-acik="true"
             style={konum}
-            className="acilir-secim-liste z-50 rounded-2xl border border-border bg-card p-1 shadow-lg"
+            className="acilir-secim-liste z-50 border border-border bg-card p-1 shadow-lg"
           >
             <div
               id={`${kimlik}-liste`}
@@ -281,7 +281,7 @@ export function AcilirSecim({
               {/* Kayan vurgu */}
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 h-9 rounded-xl bg-muted transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${
+                className={`pointer-events-none absolute inset-x-0 top-0 h-9 bg-muted transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${
                   etkin === null ? "opacity-0" : "opacity-100"
                 }`}
                 style={{ translate: `0 ${(etkin ?? 0) * SATIR_PX}px` }}
@@ -297,13 +297,13 @@ export function AcilirSecim({
                   onPointerDown={(e) => e.preventDefault()}
                   onClick={() => sec(i)}
                   style={{ "--sira": Math.min(i, 12) } as CSSProperties}
-                  className={`liste-ogesi relative flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3 text-body-md text-foreground select-none aria-disabled:cursor-default aria-disabled:text-muted-foreground ${
+                  className={`liste-ogesi relative flex h-9 shrink-0 cursor-pointer items-center gap-2 px-3 text-body-md text-foreground select-none aria-disabled:cursor-default aria-disabled:text-muted-foreground ${
                     i === secili ? "font-semibold" : ""
                   }`}
                 >
                   <span className="min-w-0 flex-1 truncate">{s.etiket}</span>
                   {i === secili && (
-                    <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <span className="inline-flex size-5 shrink-0 items-center justify-center bg-primary text-primary-foreground">
                       <Ikon ad="tik" className="size-3.5" />
                     </span>
                   )}

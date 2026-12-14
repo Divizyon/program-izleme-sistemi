@@ -44,11 +44,11 @@ export function DevamTablosu({
         <li
           key={s.anahtar}
           style={{ animationDelay: `${Math.min(i, 20) * 40}ms` }}
-          className="group/satir flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors duration-200 ease-out hover:bg-muted motion-safe:animate-belir motion-reduce:transition-none"
+          className="group/satir flex items-center gap-3 px-2 py-2 transition-colors duration-200 ease-out hover:bg-muted motion-safe:animate-belir motion-reduce:transition-none"
         >
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-krem font-heading text-label text-foreground tabular-nums transition-colors duration-200 group-hover/satir:bg-card"
+            className="flex size-8 shrink-0 items-center justify-center bg-krem font-heading text-label text-foreground tabular-nums transition-colors duration-200 group-hover/satir:bg-card"
           >
             {i + 1}
           </span>
@@ -60,7 +60,7 @@ export function DevamTablosu({
                   {s.ad}
                 </span>
                 {s.devamEdiyor && (
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-label text-muted-foreground group-hover/satir:bg-card">
+                  <span className="bg-muted px-2 py-0.5 text-label text-muted-foreground group-hover/satir:bg-card">
                     (devam ediyor)
                   </span>
                 )}
@@ -73,7 +73,7 @@ export function DevamTablosu({
                 {s.degisim !== undefined &&
                   (s.degisim ? (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-label text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                     >
                       <span aria-hidden="true">
                         {YON_IKONLARI[s.degisim.yon]}
@@ -101,11 +101,11 @@ export function DevamTablosu({
 
             <span
               aria-hidden="true"
-              className="h-1.5 overflow-hidden rounded-full bg-muted group-hover/satir:bg-card"
+              className="h-1.5 overflow-hidden bg-muted group-hover/satir:bg-card"
             >
               {s.oran !== null && (
                 <span
-                  className="block h-full origin-left rounded-full bg-brand motion-safe:animate-dolum"
+                  className="block h-full origin-left bg-brand motion-safe:animate-dolum"
                   style={{
                     width: `${Math.max(0, Math.min(100, s.oran))}%`,
                   }}

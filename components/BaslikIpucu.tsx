@@ -1,11 +1,12 @@
 import { useId } from "react";
 
+import { BolunmusMetin } from "./BolunmusMetin";
 import { Ikon } from "./Ikon";
 
 // Bölüm başlığı (h2): solda marka renkli kısa bir çubukla öne çıkar.
 const BASLIK_SINIFI = {
   1: "font-heading text-heading-lg",
-  2: "font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-primary",
+  2: "font-heading text-heading-md before:h-5 before:w-1 before:bg-primary",
 } as const;
 
 // Kutunun yeri. Sayfa başlığında başlığın sağında, aynı satırda açılır; bölüm
@@ -46,9 +47,11 @@ export function BaslikIpucu({
       <Baslik
         tabIndex={0}
         aria-describedby={kimlik}
-        className={`inline-flex cursor-help items-center gap-2 rounded-lg text-foreground ${BASLIK_SINIFI[duzey]}`}
+        className={`inline-flex cursor-help items-center gap-2 text-baslik ${BASLIK_SINIFI[duzey]}`}
       >
-        {baslik}
+        <span>
+          <BolunmusMetin metin={baslik} />
+        </span>
         <span className="text-muted-foreground transition-colors duration-200 group-hover/ipucu:text-foreground group-focus-within/ipucu:text-foreground">
           <Ikon ad="bilgi" className={duzey === 1 ? "size-5" : "size-4"} />
         </span>
@@ -56,12 +59,12 @@ export function BaslikIpucu({
       <div
         id={kimlik}
         role="tooltip"
-        className={`invisible absolute z-30 w-80 rounded-xl bg-foreground p-3.5 text-body-sm text-background opacity-0 shadow-md transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/ipucu:visible group-focus-within/ipucu:opacity-100 group-hover/ipucu:visible group-hover/ipucu:opacity-100 motion-reduce:transition-none ${KUTU_YERI[duzey]}`}
+        className={`invisible absolute z-30 w-80 bg-riviera p-3.5 text-body-sm text-riviera-metin opacity-0 shadow-md transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/ipucu:visible group-focus-within/ipucu:opacity-100 group-hover/ipucu:visible group-hover/ipucu:opacity-100 motion-reduce:transition-none ${KUTU_YERI[duzey]}`}
       >
         {/* Kutunun başlığa bakan ucu */}
         <span
           aria-hidden="true"
-          className={`absolute size-2.5 rotate-45 rounded-xs bg-foreground ${UC_YERI[duzey]}`}
+          className={`absolute size-2.5 rotate-45 bg-riviera ${UC_YERI[duzey]}`}
         />
         <span className="relative flex flex-col gap-2">
           {aciklama.map((p) => (

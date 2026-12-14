@@ -14,7 +14,7 @@ import { esikEkraniniOku } from "./veri";
 // Başlık hücresi: öteki tablolarla aynı krem şerit (globals.css'teki thead
 // taban stilinin yerine geçer).
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 function Uyari({ children }: { children: React.ReactNode }) {
   return (
@@ -51,7 +51,7 @@ export async function EsikEkrani() {
       <header className="flex flex-col items-start gap-3 motion-safe:animate-belir">
         <Link
           href={EKRANLAR.degerlendirme_360.adres}
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+          className="inline-flex h-9 items-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
         >
           ← Değerlendirme sonuçları
         </Link>
@@ -77,7 +77,7 @@ export async function EsikEkrani() {
         </p>
       )}
       {veri.durum === "tamam" && veri.satirlar.length > 0 && (
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+        <section className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
           <div className="-mx-1 overflow-x-auto px-1">
             <table className="w-full border-separate border-spacing-0 text-left text-body-md">
               <thead>
@@ -119,7 +119,7 @@ export async function EsikEkrani() {
                           {esikMetni(s.esik)}
                         </span>
                         {s.varsayilan && (
-                          <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
+                          <span className="bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
                             Varsayılan
                           </span>
                         )}

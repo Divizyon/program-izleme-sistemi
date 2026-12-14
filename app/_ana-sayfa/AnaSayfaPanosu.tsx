@@ -48,7 +48,7 @@ export function AnaSayfaPanosu() {
           <HaftalikDevamKarti sira={0} />
         </Yer>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <Yer yukseklik="h-80">
+          <Yer yukseklik="h-80" vurgulu>
             <SprintOzetiKarti sira={1} />
           </Yer>
           <Yer yukseklik="h-80">
@@ -61,7 +61,7 @@ export function AnaSayfaPanosu() {
       </div>
 
       <div className="flex min-w-0 flex-col gap-5 xl:col-span-4">
-        <Yer yukseklik="h-80">
+        <Yer yukseklik="h-80" vurgulu>
           <UyarilarKarti sira={1} />
         </Yer>
         <Yer yukseklik="h-80">

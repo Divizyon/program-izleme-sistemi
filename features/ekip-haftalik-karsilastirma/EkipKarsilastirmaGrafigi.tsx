@@ -39,7 +39,7 @@ const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 const TABLO_BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground whitespace-nowrap first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground whitespace-nowrap";
 const TABLO_HUCRE = "border-b border-border px-3 py-2.5";
 
 /** Sıralama tablosundaki küçük seyir çizgisi; verisiz haftada kopar. */
@@ -200,9 +200,9 @@ export function EkipKarsilastirmaGrafigi({
             return (
               <li
                 key={ekip.id}
-                className={`flex items-center gap-1 rounded-full border ps-2.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                className={`flex items-center gap-1 border ps-2.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
                   seciliMi
-                    ? "border-foreground bg-foreground text-background"
+                    ? "border-riviera bg-riviera text-riviera-metin"
                     : "border-border bg-card text-foreground hover:border-muted-foreground"
                 } ${gorunur ? "" : "opacity-60"}`}
               >
@@ -220,7 +220,7 @@ export function EkipKarsilastirmaGrafigi({
                   aria-pressed={seciliMi}
                   disabled={!gorunur}
                   onClick={() => setSecili((s) => secimiDegistir(s, ekip.id))}
-                  className="flex items-center gap-2 rounded-full py-1.5 ps-1 pe-3 text-body-sm font-medium disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 py-1.5 ps-1 pe-3 text-body-sm font-medium disabled:cursor-not-allowed"
                 >
                   <DesenOrnegi stil={stil} soluk={!gorunur} />
                   {ekip.ad}
@@ -501,7 +501,7 @@ export function EkipKarsilastirmaGrafigi({
           {dokum && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 z-10 min-w-48 rounded-xl border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir 2xl:right-auto 2xl:left-full 2xl:ms-11"
+              className="pointer-events-none absolute right-0 z-10 min-w-48 border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir 2xl:right-auto 2xl:left-full 2xl:ms-11"
               style={{ top: `${KUTU_UST}%` }}
             >
               <p className="font-heading text-heading-sm">
@@ -521,7 +521,7 @@ export function EkipKarsilastirmaGrafigi({
                       className={`flex items-center gap-2 ${soluk(s.ekipId) ? "text-muted-foreground" : ""}`}
                     >
                       <span
-                        className={`size-2.5 shrink-0 rounded-xs ${s.stil.renk.zemin}`}
+                        className={`size-2.5 shrink-0 ${s.stil.renk.zemin}`}
                       />
                       <span className="flex-1 pe-4 whitespace-nowrap">
                         {s.ad}
@@ -554,7 +554,7 @@ export function EkipKarsilastirmaGrafigi({
         >
           <h2
             id="ekip-siralamasi"
-            className="inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+            className="inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
           >
             Ekip sıralaması · {siralama.hafta.no}. hafta
           </h2>
@@ -627,7 +627,7 @@ export function EkipKarsilastirmaGrafigi({
                           <span className="text-muted-foreground">—</span>
                         ) : (
                           <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                            className={`inline-flex items-center px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                           >
                             <span aria-hidden="true" className="me-1">
                               {YON_IKONLARI[s.degisim.yon]}

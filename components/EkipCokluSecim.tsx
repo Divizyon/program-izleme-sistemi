@@ -78,7 +78,7 @@ export function EkipCokluSecim({
           placeholder="Ekip ara"
           aria-label="Ekip ara"
           aria-controls={`${kimlik}-liste`}
-          className="h-9 w-full rounded-xl border border-border bg-muted ps-9 pe-3 text-body-md text-foreground transition-colors duration-200 placeholder:text-muted-foreground hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card"
+          className="h-9 w-full border border-border bg-muted ps-9 pe-3 text-body-md text-foreground transition-colors duration-200 placeholder:text-muted-foreground hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card"
         />
       </label>
       <ul
@@ -89,7 +89,7 @@ export function EkipCokluSecim({
         {/* Kayan vurgu */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 h-9 rounded-xl bg-muted transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${
+          className={`pointer-events-none absolute inset-x-0 top-0 h-9 bg-muted transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${
             vurgu === null ? "opacity-0" : "opacity-100"
           }`}
           style={{ translate: `0 ${(vurgu ?? 0) * SATIR_PX + 4}px` }}
@@ -154,11 +154,11 @@ export function EkipCokluSecim({
 // Satır: onay kutusu görünmez ama odaklanabilir; işaretliyken yazı
 // kalınlaşır ve sağda tik belirir. Klavye odağı satırın çevresinde.
 const SATIR =
-  "relative flex h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-body-md text-foreground select-none has-checked:font-semibold has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring";
+  "relative flex h-9 cursor-pointer items-center gap-2 px-3 text-body-md text-foreground select-none has-checked:font-semibold has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring";
 
 function Tik() {
   return (
-    <span className="invisible inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground peer-checked:visible">
+    <span className="invisible inline-flex size-5 shrink-0 items-center justify-center bg-primary text-primary-foreground peer-checked:visible">
       <Ikon ad="tik" className="size-3.5" />
     </span>
   );

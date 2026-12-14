@@ -61,14 +61,14 @@ export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
 export const DIKKAT_SUTUNU = "Dikkat";
 
 const BAGLANTI =
-  "rounded-sm text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
+  "text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak (Ekip özeti
 // tablosuyla aynı). globals.css'teki thead taban stilinin yerine geçer.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /**
  * Katılım ve Üretim hücreleri (E6-T02). Kaynak yoksa yalnızca o hücrede
@@ -258,7 +258,7 @@ export async function ProgramIlerlemesiEkrani({
         />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {ilerleme === null ? (
           <p role="alert" className="text-body-md text-foreground">
             Veri alınamadı. Sayfayı yenileyip tekrar deneyin.
@@ -272,7 +272,7 @@ export async function ProgramIlerlemesiEkrani({
             <div className="flex flex-wrap items-end justify-between gap-3">
               <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                 Gösterilen:{" "}
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
                   <Ikon
                     ad="takvim"
                     className="size-3.5 text-muted-foreground"
@@ -304,7 +304,7 @@ export async function ProgramIlerlemesiEkrani({
                   </label>
                   <button
                     type="submit"
-                    className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+                    className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
                   >
                     Göster
                     <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -380,7 +380,7 @@ export async function ProgramIlerlemesiEkrani({
                             >
                               <span
                                 aria-hidden="true"
-                                className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                                className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                               >
                                 {e.ad.charAt(0).toLocaleUpperCase("tr")}
                               </span>
@@ -487,7 +487,7 @@ function DikkatHucresi({ nedenler }: { nedenler: readonly DikkatNedeni[] }) {
       {nedenler.map((n) => (
         <li
           key={n.sutun}
-          className="inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-destructive"
+          className="inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-destructive"
         >
           {n.metin}
         </li>

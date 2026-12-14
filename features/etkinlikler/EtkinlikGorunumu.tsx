@@ -123,13 +123,13 @@ export function EtkinlikGorunumu({
           aria-pressed={sadeceDusuk}
           onClick={() => setSadeceDusuk((d) => !d)}
           style={{ animationDelay: "180ms" }}
-          className={`flex min-w-40 flex-col items-start gap-2 rounded-2xl border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
+          className={`kart flex min-w-40 flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
             sadeceDusuk
               ? "border-primary bg-nav-active"
               : "border-border bg-card hover:bg-muted"
           }`}
         >
-          <span className="rounded-full bg-warning-subtle px-2.5 py-0.5 font-heading text-heading-sm text-foreground nokta-warning">
+          <span className="bg-warning-subtle px-2.5 py-0.5 font-heading text-heading-sm text-foreground nokta-warning">
             {OZET_METINLERI.dusukKatilimli}
           </span>
           <span className="font-heading text-heading-lg text-foreground tabular-nums">
@@ -147,13 +147,13 @@ export function EtkinlikGorunumu({
 
       <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className="kart flex flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda; seçili
             filtrelerin çipleri her zaman görünür. */}
         <AcilirFiltre
           sol={
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
                 Filtreler
               </h2>
               <SeciliFiltreler
@@ -180,7 +180,7 @@ export function EtkinlikGorunumu({
           as="div"
           role="group"
           aria-label="Görünüm"
-          className="ml-auto inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1"
+          className="ml-auto inline-flex w-fit items-center gap-1 bg-muted p-1"
         >
           {(
             [
@@ -193,7 +193,7 @@ export function EtkinlikGorunumu({
               type="button"
               aria-pressed={gorunum === anahtar}
               onClick={() => setGorunum(anahtar)}
-              className={`inline-flex h-8 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
+              className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
                 gorunum === anahtar
                   ? "bg-card font-semibold text-foreground shadow-card"
                   : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -215,7 +215,7 @@ export function EtkinlikGorunumu({
           aria-label={
             gorunum === "liste" ? "Etkinlik listesi" : "Etkinlik takvimi"
           }
-          className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+          className="kart flex min-w-0 flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
         >
           {gorunum === "takvim" ? (
             <EtkinlikTakvimi
@@ -272,9 +272,9 @@ function OzetKarti({
   return (
     <div
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="relative isolate flex min-w-36 flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
+      className="kart relative isolate flex min-w-36 flex-col items-start gap-2 border border-border bg-card p-3.5 shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
     >
-      <span className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+      <span className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
         {etiket}
       </span>
       <span className="font-heading text-heading-lg text-foreground tabular-nums">

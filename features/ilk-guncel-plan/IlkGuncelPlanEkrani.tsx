@@ -18,13 +18,13 @@ import { ilkGuncelPlanVerisiniOku } from "./veri";
 type Parametre = string | string[] | undefined;
 
 const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
 const GRUP_SATIRI =
@@ -47,7 +47,7 @@ export function guncelTarihMetni(kart: IlkGuncelKart): string {
 }
 
 const ROZET =
-  "ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm font-normal text-foreground";
+  "ml-2 inline-flex items-center px-2.5 py-0.5 text-body-sm font-normal text-foreground";
 
 /** Sonradan eklenip kapanan kartın rozeti (T-44.2). */
 export const EK_KAPSAMDAN_TESLIM = "Ek kapsamdan teslim";
@@ -128,7 +128,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
           ]}
         />
         {veri.durum === "tamam" && veri.sprint && (
-          <p className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
+          <p className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
             <Ikon ad="takvim" className="size-4" />
             {veri.program ? `${veri.program.ad} · ` : ""}
             {veri.sprint.ad} · {formatGun(veri.sprint.baslangic)} –{" "}
@@ -160,7 +160,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
             </label>
             <button
               type="submit"
-              className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+              className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
             >
               Göster
               <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -255,7 +255,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                       </td>
                       <td className="text-right tabular-nums">
                         <span
-                          className={`inline-flex min-w-8 justify-center rounded-full px-2.5 py-0.5 text-body-sm ${g.degisenSayisi > 0 ? "bg-warning-subtle text-foreground" : "bg-muted text-muted-foreground"}`}
+                          className={`inline-flex min-w-8 justify-center px-2.5 py-0.5 text-body-sm ${g.degisenSayisi > 0 ? "bg-warning-subtle text-foreground" : "bg-muted text-muted-foreground"}`}
                         >
                           {g.degisenSayisi}
                         </span>
@@ -269,7 +269,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                         {/* Plan ekranındaki düzen: epic satırı, altında kartlar.
                           Kart ClickUp'ta açılır (T-54.2 gelene kadar). */}
                         <details className="group/detay">
-                          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none">
+                          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none">
                             Kartları görüntüle ({g.kartSayisi})
                             <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
                               <Ikon ad="asagi" className="size-3.5" />
@@ -328,7 +328,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
 
       <Link
         href={EKRANLAR.plan_ozeti.adres}
-        className="inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+        className="inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
       >
         ← Plan ve gerçekleşme özetine dön
       </Link>

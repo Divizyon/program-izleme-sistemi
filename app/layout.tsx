@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat, Open_Sans, Roboto_Mono } from "next/font/google";
 import { Suspense } from "react";
 
+import { EtkilesimKatmani } from "@/components/EtkilesimKatmani";
 import { TemaGecisi } from "@/components/TemaGecisi";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
 import { MOD_BETIGI, VARSAYILAN_MOD } from "@/lib/tema";
@@ -45,6 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: MOD_BETIGI }} />
       </head>
       <body className="min-h-full">
+        {/* Etkileşimli zemin ağı ve kart ışığı / eğilmesi (deneme/ui-ux) */}
+        <EtkilesimKatmani />
         <div className="flex min-h-screen flex-col md:flex-row">
           {/* Menü oturuma bağlı; istek anında çizilir. Rolü olmayan hesapta ve
               giriş ekranında boştur (T-0.7). */}
@@ -53,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <div className="flex min-w-0 flex-1 flex-col">
             {/* Üst bar: Gündüz/Gece geçişi (DESIGN_RULES §11) */}
-            <header className="flex h-12 shrink-0 items-center justify-end border-b border-border bg-sidebar px-4">
+            <header className="ust-serit flex h-12 shrink-0 items-center justify-end border-b border-border bg-sidebar px-4">
               <TemaGecisi />
             </header>
             {children}

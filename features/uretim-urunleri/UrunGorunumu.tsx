@@ -27,10 +27,10 @@ import {
 } from "./urunler";
 
 const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const BASLIK =
-  "border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 const DURUM_SECENEKLERI = Object.entries(URUN_DURUMLARI) as [
   UrunDurumu,
@@ -78,12 +78,12 @@ export function UrunGorunumu({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="olgunluk-dagilimi"
-            className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+            className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
           >
             Olgunluk dağılımı
           </h2>
           <p
-            className="rounded-full bg-muted px-3 py-1 text-body-sm text-muted-foreground"
+            className="bg-muted px-3 py-1 text-body-sm text-muted-foreground"
             aria-live="polite"
           >
             Sayılan ürün:{" "}
@@ -109,13 +109,13 @@ export function UrunGorunumu({
                   aria-label={`${s.ad}: ${s.sayi} ürün. ${
                     secili ? "Süzmeyi kaldır" : "Listeyi bu seviyeye süz"
                   }`}
-                  className={`flex w-full flex-col items-start gap-2 rounded-2xl border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none ${
+                  className={`kart flex w-full flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none ${
                     secili
                       ? "border-primary bg-nav-active"
                       : "border-border bg-card hover:bg-muted"
                   }`}
                 >
-                  <span className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+                  <span className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
                     {s.ad}
                   </span>
                   <span className="font-heading text-heading-lg text-foreground tabular-nums">
@@ -127,7 +127,7 @@ export function UrunGorunumu({
           })}
         </ul>
         {dagilim.seviyesiz > 0 && (
-          <p className="w-fit rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
+          <p className="w-fit bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
             Olgunluk seviyesi belirtilmemiş {dagilim.seviyesiz} ürün dört
             seviyenin hiçbirinde sayılmadı.
           </p>
@@ -138,7 +138,7 @@ export function UrunGorunumu({
         {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda. */}
         <AcilirFiltre
           sol={
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
               Filtreler
             </h2>
           }
@@ -147,7 +147,7 @@ export function UrunGorunumu({
               <button
                 type="button"
                 onClick={() => setFiltre(VARSAYILAN_FILTRE)}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+                className="inline-flex h-9 items-center justify-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
               >
                 Filtreleri temizle
               </button>
@@ -286,7 +286,7 @@ function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
                       href={u.baglanti}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-lg font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                      className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
                     >
                       {u.ad}
                       <span className="sr-only">
@@ -300,14 +300,14 @@ function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
                   <Link
                     prefetch={false}
                     href={urunDetayiAdresi(u.id)}
-                    className="inline-flex items-center gap-1 rounded-full text-body-sm text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground hover:underline motion-reduce:transition-none"
+                    className="inline-flex items-center gap-1 text-body-sm text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground hover:underline motion-reduce:transition-none"
                   >
                     Olgunluk geçmişi
                     <span className="sr-only">: {u.ad}</span>
                     <Ikon ad="ok" className="size-3.5" />
                   </Link>
                   {u.gecmisDonem && (
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-foreground">
+                    <span className="bg-muted px-2.5 py-0.5 text-body-sm text-foreground">
                       {M.gecmisDonem}
                     </span>
                   )}

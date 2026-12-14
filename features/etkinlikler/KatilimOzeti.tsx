@@ -15,14 +15,14 @@ import { yuzdeMetni } from "@/lib/etkinlik-katilimi";
 /** "Düşük katılım" etiketi (DESIGN_RULES §8 durum rozeti: tonlu zemin + nokta + yazı). */
 export function DusukKatilimEtiketi() {
   return (
-    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-warning-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning">
+    <span className="inline-flex w-fit items-center gap-1 bg-warning-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning">
       {M.dusukKatilim}
     </span>
   );
 }
 
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 /** Toplamlar ve sprint etkinliklerinde ekip kırılımı. */
 export function KatilimOzeti({
@@ -42,9 +42,9 @@ export function KatilimOzeti({
     <section
       aria-label="Katılım özeti"
       aria-live="polite"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
         Katılım özeti
       </h2>
 

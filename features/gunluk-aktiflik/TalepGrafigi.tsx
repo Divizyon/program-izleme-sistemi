@@ -135,14 +135,11 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
       </svg>
 
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
-        <li className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
-          <span
-            aria-hidden="true"
-            className="inline-block size-3 rounded-full bg-chart-1"
-          />
+        <li className="flex items-center gap-2 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+          <span aria-hidden="true" className="inline-block size-3 bg-chart-1" />
           {M.gelen}
         </li>
-        <li className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+        <li className="flex items-center gap-2 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
           <svg aria-hidden="true" width="12" height="12">
             <rect
               width="12"

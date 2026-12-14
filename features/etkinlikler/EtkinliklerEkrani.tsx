@@ -54,7 +54,7 @@ export async function EtkinliklerEkrani() {
           {veri.kaynaklar.map((k) => (
             <li
               key={k.kaynak}
-              className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5"
+              className="inline-flex items-center gap-1 bg-muted px-2.5 py-0.5"
             >
               {k.ad}:{" "}
               <span className="text-foreground tabular-nums">
@@ -68,7 +68,7 @@ export async function EtkinliklerEkrani() {
             {veri.uyarilar.map((u) => (
               <li
                 key={u}
-                className="w-fit rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
+                className="w-fit bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
               >
                 {u}
               </li>
