@@ -40,10 +40,10 @@ const KART =
 
 // Tablo: krem başlık bandı, Montserrat başlıklar, uçları yuvarlak (Ekip özeti
 // tablosu). globals.css'teki thead taban stilinin yerine geçer.
-const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-sm";
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
-const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`;
+  "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
+const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`;
 const BOLUM_BASLIGI =
   "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary";
 
@@ -360,7 +360,7 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
                           >
                             {e.ad.charAt(0).toLocaleUpperCase("tr")}
                           </span>

@@ -67,7 +67,7 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
   }
 
   return (
-    <figure className="flex flex-col gap-3 motion-safe:animate-belir">
+    <figure className="flex w-full max-w-3xl flex-col gap-3 motion-safe:animate-belir">
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         {cizimler.map(({ seri }, i) => (
           <li

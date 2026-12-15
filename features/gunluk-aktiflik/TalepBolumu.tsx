@@ -23,7 +23,7 @@ const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+  "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
 
 /**
  * Katılım görünümünde talep sayıları ve yanıt süresi (E4-T03 · US-5).
@@ -98,7 +98,7 @@ export async function TalepBolumu({
           <div className="flex flex-col gap-3">
             <h3 className={ALT_BASLIK}>{M.haftalik}</h3>
             <div className="-mx-1 overflow-x-auto px-1">
-              <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+              <table className="w-full border-separate border-spacing-0 text-left text-body-sm">
                 <caption className="sr-only">Haftalık talep sayıları</caption>
                 <thead>
                   <tr className="bg-krem">
@@ -126,7 +126,7 @@ export async function TalepBolumu({
                       style={{
                         animationDelay: `${120 + Math.min(i, 20) * 45}ms`,
                       }}
-                      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`}
+                      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`}
                     >
                       <th
                         scope="row"

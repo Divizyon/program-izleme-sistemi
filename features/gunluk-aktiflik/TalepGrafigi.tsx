@@ -111,7 +111,7 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
   );
 
   return (
-    <figure className="flex flex-col gap-3">
+    <figure className="flex w-full max-w-3xl flex-col gap-3">
       <svg aria-hidden="true" className="absolute h-0 w-0">
         <defs>
           <pattern
