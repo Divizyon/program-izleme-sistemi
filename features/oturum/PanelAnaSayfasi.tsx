@@ -15,7 +15,14 @@ import { CikisButonu } from "./CikisButonu";
  * yalnızca rol kontrolünden geçen hesaba çizilir. Özellikler birbirini içe
  * aktaramadığı için pano burada değil, app/_ana-sayfa'da kurulur.
  */
-export async function PanelAnaSayfasi({ children }: { children?: ReactNode }) {
+export async function PanelAnaSayfasi({
+  children,
+  baslikSag,
+}: {
+  children?: ReactNode;
+  /** Başlığın sağında, aynı satırda (ör. aktif sprint rozeti); app/'ten gelir. */
+  baslikSag?: ReactNode;
+}) {
   const oturum = await oturumuOku();
 
   if (oturum === null) {
@@ -54,11 +61,16 @@ export async function PanelAnaSayfasi({ children }: { children?: ReactNode }) {
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1 motion-safe:animate-belir">
-        <h1 className="font-heading text-heading-lg">Program İzleme Sistemi</h1>
-        <p className="text-body-md text-muted-foreground">
-          Direktörlük olarak giriş yaptınız.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4 motion-safe:animate-belir">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-heading text-heading-lg">
+            Program İzleme Sistemi
+          </h1>
+          <p className="text-body-md text-muted-foreground">
+            Direktörlük olarak giriş yaptınız.
+          </p>
+        </div>
+        {baslikSag}
       </header>
       {children}
     </main>

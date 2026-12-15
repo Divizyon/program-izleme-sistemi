@@ -139,3 +139,29 @@ export const anaSayfaIlerlemesi = cache(
     };
   },
 );
+
+/**
+ * Seçili sprintte iş verisi olan ekipler ve toplamları (Üretim sütunu,
+ * E6-T02, iş sayımı T-53.0). Sprint işleri kartı ve gösterge şeridi kullanır;
+ * gecikmiş kart yalnızca Geride ekiplerde sayılır (T-48.1).
+ */
+export function sprintIsOzeti(ekipler: readonly AnaSayfaEkibi[]) {
+  const isliler = ekipler.flatMap((e) =>
+    e.sutunlar?.uretim.durum === "var"
+      ? [{ id: e.id, ad: e.ad, ...e.sutunlar.uretim }]
+      : [],
+  );
+  return {
+    ekipler: isliler,
+    tamamlanan: isliler.reduce((t, e) => t + e.isSayisi.tamamlanan, 0),
+    toplam: isliler.reduce((t, e) => t + e.isSayisi.toplam, 0),
+    gecikmis: isliler.reduce(
+      (t, e) =>
+        t +
+        (e.ekipDurumu?.durum === "geride"
+          ? e.ekipDurumu.gecikmisKartlar.length
+          : 0),
+      0,
+    ),
+  };
+}

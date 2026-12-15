@@ -85,7 +85,7 @@ export function KenarMenuKabugu({
     >
       <aside
         data-dar={etkinDar}
-        className={`group/yan flex shrink-0 flex-col border-b border-border kenar-metal metalik-pumpkin md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-r md:border-b-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
+        className={`group/yan flex shrink-0 flex-col border-b border-border bg-sidebar md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-r md:border-b-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
           dar ? "md:w-16" : "md:w-64"
         }`}
       >
@@ -111,15 +111,16 @@ export function KenarMenuKabugu({
               etkinDar ? "hidden" : ""
             }`}
           >
-            {/* Menü metalik turuncu (iki modda): logonun açık krem zemini
-                "multiply" ile turuncu zemine karışır. */}
+            {/* Logo zemini açık krem; gündüz "multiply" ile menü zeminine
+                karışır. Gecede renkler ters çevrilip tonu döndürülür (turuncu
+                kalır) ve "screen" ile koyu zemine karışır. */}
             <Image
               src="/divizyon-logo.png"
               alt="Divizyon"
               width={136}
               height={39}
               priority
-              className="h-7 w-auto mix-blend-multiply"
+              className="h-7 w-auto mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180"
             />
             <span className="text-label text-muted-foreground">
               Program İzleme

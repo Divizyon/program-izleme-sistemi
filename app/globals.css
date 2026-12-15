@@ -72,7 +72,8 @@
 
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
-  /* deneme/ui-ux: kenar menüsü metalik siyah (.kenar-metal, metalik-siyah). */
+  /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
+  --color-sidebar: var(--color-krem);
   --color-foreground: var(--color-text);
   /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
   --color-baslik: var(--color-riviera);
@@ -210,6 +211,8 @@
   --color-muted: #2a2925;
   /* Gece karşılığı henüz seçilmedi; şimdilik muted ile aynı. */
   --color-krem: #2a2925;
+  /* Gece kenar menüsü eskisi gibi panel renginde. */
+  --color-sidebar: var(--color-panel);
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;

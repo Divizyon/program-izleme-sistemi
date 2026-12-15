@@ -33,15 +33,15 @@ const uzanimBoyu = (k: number) =>
   (Math.PI * KIVRIM) / 2 +
   (DAL_SONU - GOVDE - KIVRIM);
 
-// Kapalı başlıkların hover'ı: metalik siyah katman (globals.css
-// `metalik-siyah`) turuncu menünün üstünde ::before'da durur ve opaklıkla
-// yumuşak belirir; yazı açık renge (menüde primary-foreground) döner.
+// Kapalı başlıkların hover'ı: metalik turuncu katman (globals.css
+// `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
+// birincil buton yazısı rengine döner.
 const METALIK_HOVER =
-  "relative isolate before:absolute before:inset-0 before:-z-10 before:opacity-0 before:metalik-siyah before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
+  "relative isolate before:absolute before:inset-0 before:-z-10 before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
 
-// Açık / aktif başlık: hover'daki metalik siyah kalıcı olur.
+// Açık / aktif başlık: hover'daki metalik turuncu kalıcı olur.
 const METALIK_ACIK =
-  "relative isolate text-primary-foreground before:absolute before:inset-0 before:-z-10 before:metalik-siyah";
+  "relative isolate text-primary-foreground before:absolute before:inset-0 before:-z-10 before:metalik-turuncu";
 
 /**
  * Panel menüsünün görünümü (T-0.7). Aktif öğe dışarıdan verilir; açık grup

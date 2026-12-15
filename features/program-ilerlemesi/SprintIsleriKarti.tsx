@@ -2,7 +2,7 @@ import { PanoKarti, PanoMesaji } from "@/components/PanoKarti";
 import type { EkipDurumuTuru } from "@/lib/ekip-durumu";
 import { EKRANLAR } from "@/lib/yetki";
 
-import { anaSayfaIlerlemesi } from "./ana-sayfa";
+import { anaSayfaIlerlemesi, sprintIsOzeti } from "./ana-sayfa";
 
 const SUTUN_RENGI: Partial<Record<EkipDurumuTuru, string>> = {
   geride: "bg-destructive",
@@ -21,23 +21,8 @@ export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
   const veri = await anaSayfaIlerlemesi();
   if (veri.durum === "yetkisiz") return null;
 
-  const ekipler =
-    veri.durum === "tamam"
-      ? veri.ekipler.flatMap((e) =>
-          e.sutunlar?.uretim.durum === "var"
-            ? [{ id: e.id, ad: e.ad, ...e.sutunlar.uretim }]
-            : [],
-        )
-      : [];
-  const tamamlanan = ekipler.reduce((t, e) => t + e.isSayisi.tamamlanan, 0);
-  const toplam = ekipler.reduce((t, e) => t + e.isSayisi.toplam, 0);
-  const gecikmis = ekipler.reduce(
-    (t, e) =>
-      t +
-      (e.ekipDurumu?.durum === "geride"
-        ? e.ekipDurumu.gecikmisKartlar.length
-        : 0),
-    0,
+  const { ekipler, tamamlanan, toplam, gecikmis } = sprintIsOzeti(
+    veri.durum === "tamam" ? veri.ekipler : [],
   );
 
   return (
