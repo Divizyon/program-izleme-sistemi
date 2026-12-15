@@ -13,6 +13,7 @@ import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-ok
 import { gelisimDonemleriniGetir } from "@/lib/supabase/gelisim-deposu";
 import {
   ekipDikkatKurali as kuralKur,
+  okunamayanKaynak,
   type EkipDikkatGirdisi,
 } from "@/lib/uyari-ekip-dikkat";
 
@@ -26,8 +27,9 @@ import {
 //
 // - Seçim okunamazsa kural hata verir: Epic 7 türü "hesaplanmadı" sayar ve
 //   açık uyarılarına dokunmaz.
-// - Bir sütunun kaynağı okunamazsa ekranda olduğu gibi o sütunun nedeni
-//   çıkmaz (ekranla aynı işaret).
+// - Bir sütunun kaynağı (Günlük, ClickUp, 360) okunamazsa da kural hata
+//   verir (okunamayanKaynak); ekrandaki gibi nedeni düşürmek açık uyarıyı
+//   kapatırdı (PO, 14 Aralık).
 // - Gelişim işareti yalnızca E5-T06'nın verisi varken hesaplanır.
 
 async function oku(): Promise<EkipDikkatGirdisi | null> {
@@ -65,6 +67,12 @@ async function oku(): Promise<EkipDikkatGirdisi | null> {
           donemSprintHaritasi(gelisim.satirlar),
         ).sayimlar
       : null;
+
+  const eksik = okunamayanKaynak(
+    kaynaklar,
+    gelisim === null || gelisim.durum === "tamam",
+  );
+  if (eksik !== null) throw new Error(`${eksik} okunamadı.`);
 
   return {
     ekipler: ilerleme.satirlar,

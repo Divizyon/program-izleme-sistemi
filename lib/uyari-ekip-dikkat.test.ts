@@ -9,6 +9,7 @@ import {
   ekipDikkatDurumlari,
   ekipDikkatKurali,
   ekipDikkatNedenleri,
+  okunamayanKaynak,
   type EkipDikkatGirdisi,
 } from "./uyari-ekip-dikkat";
 
@@ -25,7 +26,7 @@ const EKIPLER = [
   { id: 1, uygulama: "alfa", ad: "Alfa" },
 ];
 
-// Katılım ve üretim kaynakları okunamadı: o sütunların nedeni çıkmaz
+// Katılım ve üretim kaynakları yok: saf kuralda o sütunların nedeni çıkmaz
 // (ekrandaki gibi); gelişim nedeni ayrıca hesaplanır.
 const KAYNAK_YOK: IlerlemeKaynaklari = { katilim: null, uretim: null };
 
@@ -140,5 +141,26 @@ describe("ekipDikkatKurali", () => {
         aciklama: "Gelişim: 1 yetkinlikte geriledi",
       },
     ]);
+  });
+});
+
+describe("okunamayanKaynak · okuma hatasında açık uyarı kapanmaz (PO, 14 Aralık)", () => {
+  // Yalnız null olup olmadıkları önemli.
+  const TAM = { katilim: {}, uretim: {} } as unknown as IlerlemeKaynaklari;
+
+  it("bütün kaynaklar okunduysa null", () => {
+    expect(okunamayanKaynak(TAM, true)).toBeNull();
+  });
+
+  it("Günlük okunamadıysa Günlük", () => {
+    expect(okunamayanKaynak({ ...TAM, katilim: null }, true)).toBe("Günlük");
+  });
+
+  it("ClickUp okunamadıysa ClickUp", () => {
+    expect(okunamayanKaynak({ ...TAM, uretim: null }, true)).toBe("ClickUp");
+  });
+
+  it("360 okunamadıysa 360", () => {
+    expect(okunamayanKaynak(TAM, false)).toBe("360");
   });
 });

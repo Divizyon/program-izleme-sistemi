@@ -27,6 +27,22 @@ import type { UyariDurumu, UyariKurali } from "@/lib/uyari";
 
 export const EKIP_DIKKAT = "ekip_dikkat";
 
+/**
+ * Hesap için okunamayan kaynak; hepsi okunduysa null. Bir kaynak okunamazsa
+ * kural hata verir: Epic 7 türü "hesaplanamadı" sayar ve açık uyarılara
+ * dokunmaz (PO, 14 Aralık). Ekrandaki gibi nedeni sessizce düşürmek, açık
+ * uyarıyı yanlışlıkla kapatırdı.
+ */
+export function okunamayanKaynak(
+  kaynaklar: IlerlemeKaynaklari,
+  gelisimOkundu: boolean,
+): "Günlük" | "ClickUp" | "360" | null {
+  if (kaynaklar.katilim === null) return "Günlük";
+  if (kaynaklar.uretim === null) return "ClickUp";
+  if (!gelisimOkundu) return "360";
+  return null;
+}
+
 /** Uyarının kaynak ekranı: Program İlerlemesi (Dikkat sütunu). */
 export const EKIP_DIKKAT_BAGLANTISI = "/program/ilerleme";
 
