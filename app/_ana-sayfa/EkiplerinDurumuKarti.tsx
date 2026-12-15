@@ -1,4 +1,5 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
+import { Ikon } from "@/components/Ikon";
 import { PanoKarti, PanoMesaji } from "@/components/PanoKarti";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { anaSayfaEkipOzeti } from "@/features/ekip-ozeti/ana-sayfa";
@@ -45,6 +46,18 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
   const sprintAdi =
     ilerleme.durum === "tamam" ? (ilerleme.sprint?.ad ?? null) : null;
 
+  // Katılımı, değişimi ve sprint işi olmayan ekipler tabloyu uzatmasın:
+  // tablonun altında açılır listede durur. Hepsi boşsa tablo hepsini gösterir.
+  const satirlar = ekipOzeti.durum === "tamam" ? ekipOzeti.satirlar : [];
+  const verisiz = satirlar.filter(
+    (s) => s.oran === null && s.degisim === null && !uretim.has(s.ekipId),
+  );
+  const tablodakiler =
+    verisiz.length === satirlar.length
+      ? satirlar
+      : satirlar.filter((s) => !verisiz.includes(s));
+  const altListe = tablodakiler === satirlar ? [] : verisiz;
+
   return (
     <PanoKarti
       baslik="Ekiplerin durumu"
@@ -81,7 +94,7 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
               </tr>
             </thead>
             <tbody>
-              {ekipOzeti.satirlar.map((s, i) => {
+              {tablodakiler.map((s, i) => {
                 const u = uretim.get(s.ekipId) ?? null;
                 return (
                   <tr
@@ -143,6 +156,33 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
               })}
             </tbody>
           </table>
+          {altListe.length > 0 && (
+            <details className="group/verisiz mt-4">
+              <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 border border-dashed border-border px-4 text-body-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+                <Ikon
+                  ad="ok"
+                  className="size-4 rotate-90 transition-transform duration-200 group-open/verisiz:-rotate-90 motion-reduce:transition-none"
+                />
+                Verisi olmayan {altListe.length} ekip
+              </summary>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {altListe.map((s) => (
+                  <li
+                    key={s.ekipId}
+                    className="flex items-center gap-2 bg-muted px-3 py-2 text-body-sm text-foreground"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="font-heading text-label text-muted-foreground"
+                    >
+                      {ekipKisaltmasi(s.ad)}
+                    </span>
+                    {s.ad}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
     </PanoKarti>
@@ -173,7 +213,7 @@ function UretimHucresiGorunumu({ uretim }: { uretim: UretimHucresi | null }) {
       </span>
       <span aria-hidden="true" className="h-1.5 overflow-hidden bg-muted">
         <span
-          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : "cubuk-bronz"}`}
+          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : uretim.ekipDurumu?.durum === "planinda" ? "bg-success" : "cubuk-marka"}`}
           style={{
             width: `${toplam === 0 ? 0 : (tamamlanan / toplam) * 100}%`,
           }}

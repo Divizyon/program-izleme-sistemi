@@ -26,7 +26,7 @@ export async function SprintOzetiKarti({ sira = 0 }: { sira?: number }) {
   if (ilerleme.durum === "yetkisiz") return null;
 
   return (
-    <PanoKarti baslik="Sprint özeti" sira={sira} yuzey="espresso">
+    <PanoKarti baslik="Sprint özeti" sira={sira} yuzey="siyah">
       {ilerleme.durum === "hata" ? (
         <PanoMesaji hata>Sprint verisi alınamadı.</PanoMesaji>
       ) : ilerleme.sprint === null ? (
@@ -117,7 +117,7 @@ function Ozet({
         {maddeler.map((m) => (
           <li
             key={m.anahtar}
-            className={`flex items-center ${m.sorun ? "nokta-destructive" : "nokta-success"}`}
+            className={`flex items-center bg-muted px-3.5 py-3 ${m.sorun ? "nokta-destructive" : "nokta-success"}`}
           >
             {m.metin}
           </li>
@@ -125,12 +125,12 @@ function Ozet({
       </ul>
 
       {isaretli.length > 0 && (
-        <ul aria-label="Dikkat gerektiren ekipler" className="flex -space-x-2">
+        <ul aria-label="Dikkat gerektiren ekipler" className="flex gap-1.5">
           {isaretli.map((e) => (
             <li
               key={e.id}
               title={e.ad}
-              className="flex size-9 items-center justify-center border-2 border-espresso bg-sampanya font-heading text-label text-espresso"
+              className="flex size-9 items-center justify-center bg-brand font-heading text-label text-siyah"
             >
               <span aria-hidden="true">{ekipKisaltmasi(e.ad)}</span>
               <span className="sr-only">{e.ad}</span>
@@ -142,7 +142,7 @@ function Ozet({
       <Link
         href={EKRANLAR.program_ilerlemesi.adres}
         prefetch={false}
-        className="group/ac mt-auto inline-flex h-10 items-center justify-center gap-2 bg-muted px-5 text-body-md font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
+        className="group/ac mt-auto inline-flex h-11 items-center justify-center gap-2 bg-petrol px-5 text-body-md font-medium text-petrol-metin transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-petrol-hover motion-reduce:transition-none"
       >
         Program ilerlemesini aç
         <Ikon

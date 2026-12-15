@@ -13,8 +13,9 @@ const SUTUN_RENGI: Partial<Record<EkipDurumuTuru, string>> = {
  * Ana sayfadaki "Sprint işleri" kartı (deneme/ui-ux). Program İlerlemesi'nin
  * Üretim sütunu (E6-T02, iş sayımı T-53.0): seçili sprintte her ekibin
  * tamamlanan / planlanan işi ve durumu (T-48.1). Üstte toplam, sağda Geride
- * ekiplerin gecikmiş kart sayısı. Sütunun dolu kısmı tamamlanan payı;
- * rengi ekip durumu (Geride kırmızı, Planında yeşil), durum ayrıca yazılı.
+ * ekiplerin gecikmiş kart sayısı. Her ekip bir satır: ad, iş sayısı, durum
+ * ve yatay çubuk. Çubuğun dolu kısmı tamamlanan payı; rengi ekip durumu
+ * (Geride kırmızı, Planında success: ana sayfada petrol), durum ayrıca yazılı.
  */
 export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
   const veri = await anaSayfaIlerlemesi();
@@ -69,40 +70,49 @@ export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
               iş tamamlandı · {veri.sprint.ad}
             </span>
           </p>
-          <ul className="flex h-44 items-end gap-3">
+          <ul className="flex flex-col gap-4">
             {ekipler.map((e, i) => {
               const pay =
                 e.isSayisi.toplam === 0
                   ? 0
                   : e.isSayisi.tamamlanan / e.isSayisi.toplam;
+              const geride = e.ekipDurumu?.durum === "geride";
               return (
-                <li
-                  key={e.id}
-                  className="flex h-full min-w-0 flex-1 flex-col items-center gap-1.5"
-                >
-                  <span className="text-label text-foreground tabular-nums">
-                    {e.isSayisi.tamamlanan}/{e.isSayisi.toplam}
-                  </span>
-                  <span className="relative flex w-full flex-1 items-end overflow-hidden bg-muted">
-                    <span
-                      style={{
-                        height: `${Math.max(pay * 100, 2)}%`,
-                        animationDelay: `${i * 60}ms`,
-                      }}
-                      className={`block w-full origin-bottom motion-safe:animate-belir ${
-                        (e.ekipDurumu && SUTUN_RENGI[e.ekipDurumu.durum]) ??
-                        "cubuk-bronz-dikey"
-                      }`}
-                    />
+                <li key={e.id} className="flex min-w-0 flex-col gap-1.5">
+                  <span className="flex items-baseline justify-between gap-3 text-body-sm">
+                    <span className="truncate font-semibold text-foreground">
+                      {e.ad}
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap text-muted-foreground">
+                      <span className="font-semibold text-foreground tabular-nums">
+                        {e.isSayisi.tamamlanan} / {e.isSayisi.toplam}
+                      </span>{" "}
+                      ·{" "}
+                      <span
+                        className={
+                          geride
+                            ? "text-foreground nokta-destructive"
+                            : undefined
+                        }
+                      >
+                        {e.durumMetni}
+                      </span>
+                    </span>
                   </span>
                   <span
-                    className="w-full truncate text-center text-label text-muted-foreground"
-                    title={`${e.ad} · ${e.durumMetni}`}
+                    aria-hidden="true"
+                    className="h-2 overflow-hidden bg-muted"
                   >
-                    {e.ad}
-                  </span>
-                  <span className="text-label text-foreground">
-                    {e.durumMetni}
+                    <span
+                      style={{
+                        width: `${pay * 100}%`,
+                        animationDelay: `${i * 60}ms`,
+                      }}
+                      className={`block h-full origin-left motion-safe:animate-dolum ${
+                        (e.ekipDurumu && SUTUN_RENGI[e.ekipDurumu.durum]) ??
+                        "cubuk-marka"
+                      }`}
+                    />
                   </span>
                 </li>
               );

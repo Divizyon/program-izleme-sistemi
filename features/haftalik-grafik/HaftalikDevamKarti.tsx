@@ -148,12 +148,12 @@ function Grafik({
             >
               <stop
                 offset="0%"
-                stopColor="var(--color-bronz)"
-                stopOpacity="0.55"
+                stopColor="var(--color-brand)"
+                stopOpacity="0.6"
               />
               <stop
                 offset="100%"
-                stopColor="var(--color-bronz)"
+                stopColor="var(--color-brand)"
                 stopOpacity="0.02"
               />
             </linearGradient>
@@ -162,7 +162,7 @@ function Grafik({
           <path
             d={ana}
             fill="none"
-            stroke="var(--color-bronz)"
+            stroke="var(--color-turuncu)"
             strokeWidth="2.5"
             vectorEffect="non-scaling-stroke"
           />
@@ -170,7 +170,7 @@ function Grafik({
             <path
               d={`M${x(sonBiten.i, adet)},${y(sonBiten.oran)} L${x(suren.i, adet)},${y(suren.oran)}`}
               fill="none"
-              stroke="var(--color-bronz)"
+              stroke="var(--color-turuncu)"
               strokeWidth="2"
               strokeDasharray="5 5"
               vectorEffect="non-scaling-stroke"
@@ -203,8 +203,8 @@ function Grafik({
               key={nokta.no}
               title={`${nokta.no}. hafta · ${formatKisaGun(nokta.baslangic)}: ${formatOran(n.oran)}${n.devamEdiyor ? " (sürüyor)" : ""}`}
               className={`absolute -translate-x-1/2 -translate-y-1/2 border-2 border-card ${
-                sonMu ? "size-3.5 bg-espresso" : "size-2 bg-bronz"
-              } ${n.devamEdiyor ? "bg-card ring-2 ring-bronz" : ""}`}
+                sonMu ? "size-3.5 bg-turuncu" : "size-2 bg-brand"
+              } ${n.devamEdiyor ? "bg-card ring-2 ring-turuncu" : ""}`}
               style={{
                 left: `${(x(n.i, adet) / G) * 100}%`,
                 top: `${(y(n.oran) / Y) * 100}%`,

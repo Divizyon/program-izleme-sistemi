@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { Ikon } from "@/components/Ikon";
 import { PanoKarti, PanoMesaji } from "@/components/PanoKarti";
 import { anaSayfaEkipOzeti } from "@/features/ekip-ozeti/ana-sayfa";
 import { anaSayfaEtkinlikleri } from "@/features/etkinlikler/ana-sayfa";
@@ -123,7 +126,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
       adres={EKRANLAR.program_ilerlemesi.adres}
       adresAdi="Program İlerlemesi"
       sira={sira}
-      yuzey="sampanya"
+      yuzey="siyah"
       sag={
         <span className="bg-muted px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">
           {uyarilar.length} uyarı
@@ -146,7 +149,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
             >
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center bg-espresso font-heading text-label text-sampanya"
+                className="flex size-10 shrink-0 items-center justify-center bg-brand font-heading text-label text-siyah"
               >
                 {u.kisaltma}
               </span>
@@ -175,6 +178,17 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
       {okunamayan && uyarilar.length > 0 && (
         <PanoMesaji>Bazı veriler alınamadı; liste eksik olabilir.</PanoMesaji>
       )}
+      <Link
+        href={EKRANLAR.program_ilerlemesi.adres}
+        prefetch={false}
+        className="group/ac mt-auto inline-flex h-11 items-center justify-center gap-2 bg-petrol px-5 text-body-md font-medium text-petrol-metin transition-colors duration-200 ease-out hover:bg-petrol-hover motion-reduce:transition-none"
+      >
+        Bütün uyarıları gör
+        <Ikon
+          ad="ok"
+          className="size-4 transition-transform duration-200 ease-out group-hover/ac:translate-x-0.5 motion-reduce:transition-none"
+        />
+      </Link>
     </PanoKarti>
   );
 }

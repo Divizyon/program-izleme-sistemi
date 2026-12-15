@@ -29,14 +29,23 @@
      yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
   --color-riviera: #183451;
   --color-riviera-metin: #fffcf8;
-  /* deneme/ui-ux: turuncunun sıcaklığına uyan metal tonlar (ana sayfa).
-     espresso: en koyu kahve; bronz: grafik çubuğu ve kart ışığı; şampanya:
-     ince çerçeve ve açık metal yüzey. İki modda aynı. */
-  --color-espresso: #15100c; /* neredeyse siyah */
-  --color-tutun: #5e4330; /* tütün kahvesi: Sprint kartının ortası */
-  --color-krem-kahve: #d8c3a2; /* Sprint kartının sağ alt köşesi */
-  --color-bronz: #a8743f;
-  --color-sampanya: #e6d5b5;
+  /* deneme/ui-ux (15 Aralık): ana sayfa ve kenar menüsü yalnız Divizyon
+     sarısı ile siyah. siyah = DESIGN_RULES text (#141414), siyah-2 = text2
+     (#474741), page-acik = gündüz page (#fffcf8); üçü de iki modda sabit
+     (metalik siyah yüzey ve üstündeki açık yazı). */
+  --color-siyah: #141414;
+  --color-siyah-2: #474741;
+  --color-page-acik: #fffcf8;
+  /* deneme/ui-ux (15 Aralık): Petrol mavisi. Yalnız küçük eylem noktaları:
+     ana sayfa düğmeleri, olumlu durum (pano içinde success yerine), çubuk.
+     Üstünde yazı petrol-metin (6:1). Kart zemini ya da geniş alan olmaz.
+     Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-petrol: #356b70;
+  --color-petrol-hover: #2b585c;
+  --color-petrol-metin: #fffcf8;
+  /* Marka turuncusu (Pantone 1505 C Pumpkin): grafik çizgisi ve metalik
+     kenar menüsü. Üstünde yazı siyah (7,4:1). */
+  --color-turuncu: #fd7304;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -63,8 +72,7 @@
 
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
-  /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
-  --color-sidebar: var(--color-krem);
+  /* deneme/ui-ux: kenar menüsü metalik siyah (.kenar-metal, metalik-siyah). */
   --color-foreground: var(--color-text);
   /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
   --color-baslik: var(--color-riviera);
@@ -202,8 +210,6 @@
   --color-muted: #2a2925;
   /* Gece karşılığı henüz seçilmedi; şimdilik muted ile aynı. */
   --color-krem: #2a2925;
-  /* Gece kenar menüsü eskisi gibi panel renginde. */
-  --color-sidebar: var(--color-panel);
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;
@@ -542,7 +548,7 @@
   }
 }
 
-/* ---- Metal yüzeyler (ana sayfa; bronz ve şampanya) ----
+/* ---- Metal yüzeyler (ana sayfa; sarı ve siyah) ----
  * İçindeki token'lar yüzeye göre yeniden tanımlanır; içerideki
  * text-foreground, bg-muted, bg-card, border-border … kendiliğinden uyar.
  * --kart-isik: imleci izleyen çerçeve ışığının rengi (.kart::after).
@@ -573,104 +579,199 @@
   }
 }
 
-/* Sprint kartı: sol üstte neredeyse siyah espresso, ortada tütün kahvesi,
- * sağ alt köşede krem. Köşedeki ışık turuncu değil, çok yumuşak krem. Yazı açık
- * krem; düğme koyu espresso zeminli (şampanya köşede de okunur). */
-.yuzey-espresso {
-  --color-foreground: var(--color-riviera-metin);
-  --color-baslik: var(--color-sampanya);
-  --color-muted-foreground: color-mix(
-    in srgb,
-    var(--color-sampanya) 80%,
-    transparent
-  );
-  --color-muted: color-mix(in srgb, var(--color-espresso) 72%, transparent);
+/* ---- Ana sayfa renkleri (deneme/ui-ux, 15 Aralık): yalnız Divizyon
+ * sarısı (brand) ve siyah. Pano (.pano-renk) içinde soluk dolgular ve tablo
+ * şeridi sarının açık tonu, başlıklar siyah. Gündüz ve gecede kart zeminiyle
+ * karıştığı için iki modda da uyar. */
+.pano-renk {
+  --color-baslik: var(--color-foreground);
+  --color-muted: color-mix(in srgb, var(--color-brand) 14%, var(--color-card));
   --color-muted-hover: color-mix(
     in srgb,
-    var(--color-espresso) 90%,
+    var(--color-brand) 26%,
+    var(--color-card)
+  );
+  --color-krem: color-mix(in srgb, var(--color-brand) 24%, var(--color-card));
+  /* Ana sayfada olumlu durum (Normal, Planında, sorun yok) petrol mavisi;
+     kırmızıdan açıklıkla da ayrılır. */
+  --color-success: var(--color-petrol);
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-petrol) 14%,
     transparent
   );
-  --color-card: color-mix(in srgb, var(--color-sampanya) 8%, transparent);
-  --color-border: color-mix(in srgb, var(--color-sampanya) 22%, transparent);
-  --kart-isik: var(--color-sampanya);
-  --parilti-rengi: var(--color-sampanya);
-
-  color: var(--color-riviera-metin);
-  background-color: var(--color-espresso);
-  background-image:
-    radial-gradient(
-      70% 60% at 100% 100%,
-      color-mix(in srgb, var(--color-krem-kahve) 18%, transparent) 0%,
-      transparent 70%
-    ),
-    linear-gradient(
-      140deg,
-      var(--color-espresso) 0%,
-      var(--color-tutun) 52%,
-      var(--color-krem-kahve) 100%
-    );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-sampanya) 30%, transparent),
-    0 14px 30px -20px color-mix(in srgb, var(--color-espresso) 70%, transparent);
 }
 
-/* Dikkat gerektirenler: açık şampanya metal, ince bronz çerçeve, bronz ışık. */
-.yuzey-sampanya {
-  --color-foreground: var(--color-espresso);
-  --color-baslik: var(--color-espresso);
+/* Sprint kartı: metalik Divizyon sarısı. Sol üstte açık parlama, sağ altta
+ * bir ton koyu sarı (btn-hover); yazılar siyah. Düğme siyah, yazısı açık
+ * (marka rengi yazı rengi olmaz, DESIGN_RULES §4). */
+.yuzey-sprint {
+  --color-foreground: var(--color-siyah);
+  --color-baslik: var(--color-siyah);
   --color-muted-foreground: color-mix(
     in srgb,
-    var(--color-espresso) 72%,
+    var(--color-siyah) 78%,
     transparent
   );
-  --color-muted: color-mix(in srgb, white 45%, transparent);
-  --color-muted-hover: color-mix(in srgb, white 70%, transparent);
-  --color-card: color-mix(in srgb, white 40%, transparent);
-  --color-border: color-mix(in srgb, var(--color-bronz) 28%, transparent);
-  --kart-isik: var(--color-bronz);
+  --color-muted: color-mix(in srgb, white 35%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 55%, transparent);
+  --color-card: color-mix(in srgb, white 28%, transparent);
+  --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
+  --kart-isik: var(--color-siyah);
 
-  color: var(--color-espresso);
-  border: 1px solid color-mix(in srgb, var(--color-bronz) 35%, transparent);
-  background-color: var(--color-sampanya);
-  background-image: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--color-sampanya) 35%, white) 0%,
-    color-mix(in srgb, var(--color-sampanya) 70%, white) 55%,
-    var(--color-sampanya) 100%
-  );
+  color: var(--color-foreground);
+  background-color: var(--color-brand);
+  background-image:
+    radial-gradient(
+      90% 70% at 0% 0%,
+      color-mix(in srgb, white 38%, transparent) 0%,
+      transparent 65%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-brand) 80%, white) 0%,
+      var(--color-brand) 45%,
+      var(--color-btn-hover) 100%
+    );
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
-    0 14px 30px -22px color-mix(in srgb, var(--color-bronz) 70%, transparent);
+    inset 0 1px 0 color-mix(in srgb, white 60%, transparent),
+    0 14px 30px -20px
+      color-mix(in srgb, var(--color-btn-hover) 80%, transparent);
 }
 
-/* Ana sayfa kartlarının ince şampanya çerçevesi ve gölgesi. */
-.cerceve-sampanya {
-  border: 1px solid var(--color-sampanya);
-  box-shadow: 0 1px 2px
-    color-mix(in srgb, var(--color-espresso) 8%, transparent);
+/* Dikkat gerektirenler: metalik siyah (kenar menüsüyle aynı yüzey), yazılar
+ * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi, kart ışığı). İçteki satırlar yarı saydam açık katman. */
+.yuzey-siyah {
+  --color-foreground: var(--color-page-acik);
+  --color-baslik: var(--color-page-acik);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-page-acik) 70%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 9%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 15%, transparent);
+  --color-card: color-mix(in srgb, white 5%, transparent);
+  --color-border: color-mix(in srgb, white 12%, transparent);
+  --kart-isik: var(--color-brand);
+  --parilti-rengi: var(--color-brand);
+
+  color: var(--color-foreground);
+}
+
+/* Metalik siyah zemin: kenar menüsü ve Dikkat gerektirenler kartı. Koyu
+ * gövdede çapraz, çok hafif açık bir parlama ve üstte ince ışık çizgisi. */
+@utility metalik-siyah {
+  background-color: var(--color-siyah);
+  background-image:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, white 9%, transparent) 0%,
+      transparent 28%,
+      transparent 62%,
+      color-mix(in srgb, white 5%, transparent) 80%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-siyah-2) -60%,
+      var(--color-siyah) 45%,
+      var(--color-siyah) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+}
+
+/* Metalik turuncu (Pumpkin) zemin: kenar menüsü. Üstte açık parlama, altta
+ * bir ton koyu turuncu, çapraz yumuşak ışık ve üstte ince ışık çizgisi. */
+@utility metalik-pumpkin {
+  background-color: var(--color-turuncu);
+  background-image:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, white 22%, transparent) 0%,
+      transparent 30%,
+      transparent 60%,
+      color-mix(in srgb, white 10%, transparent) 78%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-turuncu) 82%, white) 0%,
+      var(--color-turuncu) 40%,
+      color-mix(in srgb, var(--color-turuncu) 86%, var(--color-siyah)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 40%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--color-siyah) 12%, transparent);
+}
+
+/* Kenar menüsü: metalik turuncu. Zemin turuncu olduğu için yazılar siyah;
+ * açık ve üzerine gelinen başlık metalik siyah, yazısı açık (primary-
+ * foreground). Dallanan çizgide vurgu siyah (primary). */
+.kenar-metal {
+  --color-foreground: var(--color-siyah);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-siyah) 74%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 20%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 30%, transparent);
+  --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
+  --color-nav-active: color-mix(in srgb, var(--color-siyah) 14%, transparent);
+  --color-primary: var(--color-siyah);
+  --color-primary-foreground: var(--color-page-acik);
+
+  color: var(--color-foreground);
+}
+
+/* Ana sayfa beyaz kartlarının ince çerçevesi ve gölgesi. */
+.cerceve-pano {
+  border: 1px solid color-mix(in srgb, var(--color-siyah) 10%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-siyah) 8%, transparent);
+}
+[data-mode="gece"] .cerceve-pano {
+  border-color: var(--line);
+}
+
+/* Kart başlığının yanındaki ok: beyaz ve sarı kartta siyah zemin + sarı ok,
+ * siyah kartta sarı zemin + siyah ok. */
+.pano-ok {
+  background-color: var(--color-siyah);
+  color: var(--color-brand);
+}
+.pano-ok:hover {
+  background-color: var(--color-siyah-2);
+}
+.yuzey-siyah .pano-ok {
+  background-color: var(--color-brand);
+  color: var(--color-siyah);
+}
+.yuzey-siyah .pano-ok:hover {
+  background-color: var(--color-btn-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.yuzey-espresso, .yuzey-sampanya, .cerceve-sampanya).kart:hover {
+  :is(.yuzey-sprint, .yuzey-siyah, .cerceve-pano).kart:hover {
     box-shadow: 0 20px 40px -24px
-      color-mix(in srgb, var(--color-espresso) 55%, transparent);
+      color-mix(in srgb, var(--color-siyah) 55%, transparent);
   }
 }
 
-/* Grafik çubukları: bronzdan koyu espressoya geçer. Yatay çubukta soldan
+/* Grafik çubukları: koyu sarıdan (btn-hover) sarıya. Yatay çubukta soldan
  * sağa, dikey çubukta alttan üste. */
-@utility cubuk-bronz {
+@utility cubuk-marka {
   background-image: linear-gradient(
     to right,
-    var(--color-bronz),
-    var(--color-espresso)
+    var(--color-btn-hover),
+    var(--color-brand)
   );
 }
-@utility cubuk-bronz-dikey {
+@utility cubuk-marka-dikey {
   background-image: linear-gradient(
     to top,
-    var(--color-bronz),
-    var(--color-espresso)
+    var(--color-btn-hover),
+    var(--color-brand)
   );
 }
 
@@ -689,7 +790,7 @@
   color: var(--color-baslik);
 }
 
-/* ---- Üst şerit: altında Riviera → turuncu ince ışık çizgisi ---- */
+/* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ---- */
 .ust-serit {
   position: relative;
 }
@@ -701,7 +802,7 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    var(--color-riviera),
+    var(--color-turuncu),
     var(--color-brand) 45%,
     transparent 85%
   );

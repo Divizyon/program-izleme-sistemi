@@ -5,16 +5,16 @@ import { BolunmusMetin } from "./BolunmusMetin";
 import { Ikon } from "./Ikon";
 
 const YUZEY = {
-  duz: "cerceve-sampanya bg-card text-foreground",
-  espresso: "metal-yuzey yuzey-espresso",
-  sampanya: "metal-yuzey yuzey-sampanya",
+  duz: "cerceve-pano bg-card text-foreground",
+  sprint: "metal-yuzey yuzey-sprint",
+  siyah: "metal-yuzey metalik-siyah yuzey-siyah",
 } as const;
 
 /**
- * Ana sayfa (pano) kartı (deneme/ui-ux). Beyaz, kare köşeli, ince şampanya
+ * Ana sayfa (pano) kartı (deneme/ui-ux). Beyaz, kare köşeli, ince
  * çerçeveli kart; sağ üstte kartın ayrıntılı sayfasına giden ok. `yuzey`:
- * "espresso" espressodan bronza, şampanyaya geçen koyu metal (Sprint özeti);
- * "sampanya" açık şampanya metal, bronz ışıklı (Dikkat gerektirenler).
+ * "sprint" metalik Divizyon sarısı, siyah yazılı (Sprint özeti); "siyah"
+ * metalik siyah, sarı vurgulu (Dikkat gerektirenler).
  * İçindeki renkler globals.css · .yuzey-* ile zemine uyar.
  */
 export function PanoKarti({
@@ -56,7 +56,7 @@ export function PanoKarti({
             <Link
               href={adres}
               prefetch={false}
-              className="group/git inline-flex size-8 items-center justify-center bg-muted text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
+              className="group/git pano-ok inline-flex size-8 items-center justify-center transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none"
             >
               <Ikon
                 ad="ok"
@@ -94,20 +94,24 @@ export function PanoMesaji({
   );
 }
 
+const ISKELET_ZEMINI = {
+  duz: "cerceve-pano bg-card",
+  sprint: "bg-brand",
+  siyah: "metalik-siyah",
+} as const;
+
 /** Kart yüklenirken yerini tutan iskelet (Suspense). */
 export function PanoIskeleti({
   yukseklik = "h-48",
-  vurgulu = false,
+  yuzey = "duz",
 }: {
   yukseklik?: "h-32" | "h-48" | "h-64" | "h-80";
-  vurgulu?: boolean;
+  yuzey?: keyof typeof ISKELET_ZEMINI;
 }) {
   return (
     <div
       aria-hidden="true"
-      className={`${yukseklik} motion-safe:animate-pulse ${
-        vurgulu ? "bg-sampanya" : "cerceve-sampanya bg-card"
-      }`}
+      className={`${yukseklik} motion-safe:animate-pulse ${ISKELET_ZEMINI[yuzey]}`}
     />
   );
 }

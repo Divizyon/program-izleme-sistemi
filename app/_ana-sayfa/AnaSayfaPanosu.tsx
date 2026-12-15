@@ -15,16 +15,14 @@ import { UyarilarKarti } from "./UyarilarKarti";
 function Yer({
   children,
   yukseklik,
-  vurgulu,
+  yuzey,
 }: {
   children: ReactNode;
   yukseklik?: "h-32" | "h-48" | "h-64" | "h-80";
-  vurgulu?: boolean;
+  yuzey?: "duz" | "sprint" | "siyah";
 }) {
   return (
-    <Suspense
-      fallback={<PanoIskeleti yukseklik={yukseklik} vurgulu={vurgulu} />}
-    >
+    <Suspense fallback={<PanoIskeleti yukseklik={yukseklik} yuzey={yuzey} />}>
       {children}
     </Suspense>
   );
@@ -37,42 +35,54 @@ function Yer({
  * aktaramadığı için birden çok ekranı birleştiren kartlar (Sprint özeti,
  * Uyarılar, Ekiplerin durumu) burada, app/_ana-sayfa'da.
  *
- * Geniş ekranda iki sütun: solda haftalık devam, sprint ve ekipler; sağda
- * uyarılar ve kısa sayılar.
+ * Geniş ekranda (xl) üç satır, 12 sütun:
+ * 1. Haftalık devam (8) · Dikkat gerektirenler (4, siyah)
+ * 2. Sprint özeti (4, siyah) · Sprint işleri (4) · Etkinlikler (4)
+ * 3. Ekiplerin durumu (8) · Destek yanıt süresi + Ürün olgunluğu (4)
+ * İki siyah kart çapraz durur (sağ üst, sol orta). Dar ekranda alt alta.
  */
 export function AnaSayfaPanosu() {
   return (
-    <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-      <div className="flex min-w-0 flex-col gap-5 xl:col-span-8">
-        <Yer yukseklik="h-80">
-          <HaftalikDevamKarti sira={0} />
-        </Yer>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <Yer yukseklik="h-80" vurgulu>
-            <SprintOzetiKarti sira={1} />
-          </Yer>
+    <div className="pano-renk flex flex-col gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-8 [&>*]:h-full">
           <Yer yukseklik="h-80">
-            <SprintIsleriKarti sira={2} />
+            <HaftalikDevamKarti sira={0} />
           </Yer>
         </div>
+        <div className="min-w-0 xl:col-span-4 [&>*]:h-full">
+          <Yer yukseklik="h-80" yuzey="siyah">
+            <UyarilarKarti sira={1} />
+          </Yer>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <Yer yukseklik="h-80" yuzey="siyah">
+          <SprintOzetiKarti sira={2} />
+        </Yer>
         <Yer yukseklik="h-80">
-          <EkiplerinDurumuKarti sira={3} />
+          <SprintIsleriKarti sira={3} />
+        </Yer>
+        <Yer yukseklik="h-80">
+          <EtkinliklerKarti sira={4} />
         </Yer>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-5 xl:col-span-4">
-        <Yer yukseklik="h-80" vurgulu>
-          <UyarilarKarti sira={1} />
-        </Yer>
-        <Yer yukseklik="h-80">
-          <EtkinliklerKarti sira={2} />
-        </Yer>
-        <Yer yukseklik="h-48">
-          <DestekYanitKarti sira={3} />
-        </Yer>
-        <Yer yukseklik="h-32">
-          <UrunOlgunluguKarti sira={4} />
-        </Yer>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-8">
+          <Yer yukseklik="h-80">
+            <EkiplerinDurumuKarti sira={5} />
+          </Yer>
+        </div>
+        <div className="flex min-w-0 flex-col gap-5 xl:col-span-4">
+          <Yer yukseklik="h-48">
+            <DestekYanitKarti sira={6} />
+          </Yer>
+          <Yer yukseklik="h-32">
+            <UrunOlgunluguKarti sira={7} />
+          </Yer>
+        </div>
       </div>
     </div>
   );

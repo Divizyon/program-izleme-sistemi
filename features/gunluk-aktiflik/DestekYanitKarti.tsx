@@ -80,8 +80,8 @@ export async function DestekYanitKarti({ sira = 0 }: { sira?: number }) {
                       }}
                       className={`block w-full motion-safe:animate-belir ${
                         i === haftalar.length - 1
-                          ? "cubuk-bronz-dikey"
-                          : "cubuk-bronz-dikey opacity-40"
+                          ? "cubuk-marka-dikey"
+                          : "cubuk-marka-dikey opacity-40"
                       }`}
                     />
                   </li>

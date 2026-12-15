@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <div className="flex min-w-0 flex-1 flex-col">
             {/* Üst bar: Gündüz/Gece geçişi (DESIGN_RULES §11) */}
-            <header className="ust-serit flex h-12 shrink-0 items-center justify-end border-b border-border bg-sidebar px-4">
+            <header className="ust-serit flex h-12 shrink-0 items-center justify-end border-b border-border bg-card px-4">
               <TemaGecisi />
             </header>
             {children}
