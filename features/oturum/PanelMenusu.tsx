@@ -19,11 +19,25 @@ const GIRINTI = 40;
 const GOVDE = 14;
 const KIVRIM = 10;
 const DAL_SONU = GIRINTI - 8;
+// Alt sekme öğesi (ör. Talepler): dalı gövdeden değil, üstündeki öğenin
+// altından iner ve sağa kıvrılır. Öğe ALT_GIRINTI kadar içeriden başlar.
+const ALT_GIRINTI = 20;
+const ALT_X = GIRINTI + 6;
+const ALT_KIVRIM = 6;
+const ALT_SON = GIRINTI + ALT_GIRINTI - 2;
 
 const satirOrtasi = (k: number) => k * SATIR + SATIR / 2;
 /** Gövdeden k. satıra kıvrılan dal. */
 const dal = (k: number) =>
   `M ${GOVDE} ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
+/** Üst öğenin altından k. satırdaki alt sekmeye inen kısa dal. */
+const altDal = (k: number) =>
+  `M ${ALT_X} ${k * SATIR} V ${satirOrtasi(k) - ALT_KIVRIM} A ${ALT_KIVRIM} ${ALT_KIVRIM} 0 0 0 ${ALT_X + ALT_KIVRIM} ${satirOrtasi(k)} H ${ALT_SON}`;
+const altDalBoyu =
+  SATIR / 2 -
+  ALT_KIVRIM +
+  (Math.PI * ALT_KIVRIM) / 2 +
+  (ALT_SON - ALT_X - ALT_KIVRIM);
 /** Gövdenin tepesinden k. satıra uzanan vurgu yolu. */
 const uzanim = (k: number) =>
   `M ${GOVDE} 0 V ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
@@ -32,6 +46,11 @@ const uzanimBoyu = (k: number) =>
   KIVRIM +
   (Math.PI * KIVRIM) / 2 +
   (DAL_SONU - GOVDE - KIVRIM);
+/** Vurgu yolu: alt sekmede önce üst öğeye, oradan alt dala. */
+const vurguYolu = (k: number, alt?: boolean) =>
+  alt ? `${uzanim(k - 1)} ${altDal(k)}` : uzanim(k);
+const vurguBoyu = (k: number, alt?: boolean) =>
+  alt ? uzanimBoyu(k - 1) + altDalBoyu : uzanimBoyu(k);
 
 // Kapalı başlıkların hover'ı: metalik turuncu katman (globals.css
 // `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
@@ -225,17 +244,22 @@ function GrupBolumu({
                 d={`M ${GOVDE} 0 V ${satirOrtasi(grup.ogeler.length - 1) - KIVRIM}`}
               />
               {grup.ogeler.map((oge, k) => (
-                <path key={oge.ekran} className="stroke-border" d={dal(k)} />
+                <path
+                  key={oge.ekran}
+                  className="stroke-border"
+                  d={oge.alt ? altDal(k) : dal(k)}
+                />
               ))}
               {grup.ogeler.map((oge, k) => (
                 <path
                   key={oge.ekran}
                   className="stroke-primary transition-[stroke-dashoffset] duration-400 ease-out motion-reduce:transition-none"
                   strokeWidth={2}
-                  d={uzanim(k)}
+                  d={vurguYolu(k, oge.alt)}
                   style={{
-                    strokeDasharray: uzanimBoyu(k),
-                    strokeDashoffset: k === odakSirasi ? 0 : uzanimBoyu(k),
+                    strokeDasharray: vurguBoyu(k, oge.alt),
+                    strokeDashoffset:
+                      k === odakSirasi ? 0 : vurguBoyu(k, oge.alt),
                   }}
                 />
               ))}
@@ -256,7 +280,9 @@ function GrupBolumu({
                     onFocus={() => setFare(oge.ekran)}
                     onBlur={() => setFare(null)}
                     onClick={mobilKapat}
-                    className={`flex h-9 items-center truncate px-3 text-body-md transition-colors duration-150 motion-reduce:transition-none ${
+                    className={`flex h-9 items-center truncate px-3 transition-colors ${
+                      oge.alt ? "ms-5 text-body-sm" : "text-body-md"
+                    } duration-150 motion-reduce:transition-none ${
                       secili
                         ? "bg-nav-active font-semibold text-foreground"
                         : odakta
