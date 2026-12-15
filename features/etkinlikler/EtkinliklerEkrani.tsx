@@ -5,6 +5,8 @@ import { ETKINLIK_METINLERI } from "@/lib/etkinlik-verisi";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
+import { LumaAktarimFormu } from "../luma-aktarimi/LumaAktarimFormu";
+
 import { etkinliklerErisimi } from "./erisim";
 import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
 import { etkinliklerVerisiniOku } from "./veri";
@@ -76,6 +78,8 @@ export async function EtkinliklerEkrani() {
           </ul>
         )}
       </header>
+
+      <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
 
       <OrtakYenileme
         hata={veri.veriDurumu === "guncellenemedi"}

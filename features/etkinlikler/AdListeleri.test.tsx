@@ -4,8 +4,13 @@ import { describe, expect, it } from "vitest";
 import { AdListeleriBolumu } from "./AdListeleri";
 import type { AdListeleri } from "./ad-listeleri";
 
-const render = (listeler: AdListeleri) =>
-  renderToStaticMarkup(<AdListeleriBolumu listeler={listeler} />);
+const render = (
+  listeler: Omit<AdListeleri, "karsilastirma"> &
+    Partial<Pick<AdListeleri, "karsilastirma">>,
+) =>
+  renderToStaticMarkup(
+    <AdListeleriBolumu listeler={{ karsilastirma: null, ...listeler }} />,
+  );
 
 describe("AdListeleriBolumu", () => {
   it("iki ayrı liste ve Online yazısı", () => {
@@ -62,5 +67,22 @@ describe("AdListeleriBolumu", () => {
     });
     expect(html).toContain("Etkinlik verisi henüz alınmadı: Dijital Günlük");
     expect(html).not.toContain("Bu etkinlikte katılan yok.");
+  });
+
+  it("karşılaştırma üç grubu sayılarıyla çizer; boş grup 'Yok.' yazar", () => {
+    const html = render({
+      kayitOlanlar: { durum: "adlar", adlar: ["Veli Aydın"] },
+      katilanlar: { durum: "adlar", satirlar: [] },
+      karsilastirma: {
+        kayitliGelmeyenler: ["Veli Aydın"],
+        kayitsizGelenler: [],
+        eslesmeyenler: ["Ece Test"],
+      },
+    });
+    expect(html).toContain("Kayıt yaptırıp gelmeyenler");
+    expect(html).toContain("Kayıt yaptırmadan gelenler");
+    expect(html).toContain("Eşleşmedi");
+    expect(html).toContain("Ece Test");
+    expect(html).toContain("Yok.");
   });
 });

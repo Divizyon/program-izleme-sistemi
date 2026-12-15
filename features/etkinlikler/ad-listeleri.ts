@@ -12,8 +12,11 @@ import {
 // ad-listeleri-veri.ts, rolü ve erişim kaydını ad-listeleri-erisim.ts yapar.
 //
 // - Kayıt olanlar (Luma) ve Katılanlar (Dijital Günlük) iki ayrı listedir.
-//   Birleşik durum ("Kayıt oldu", "Kayıtsız katıldı") yazılmaz; iki kaynak
-//   kişi düzeyinde eşleştirilmez.
+// - Karşılaştırma (PO, 14 Aralık · E10-T06): gerçekleşmiş ve Luma dosyası
+//   yüklenmiş etkinlikte "Kayıt yaptırıp gelmeyenler" (onaylı kayıt, Günlük'te
+//   katılmadı) ve "Kayıt yaptırmadan gelenler" (Günlük'te katıldı, onaylı Luma
+//   kaydı yok). Kişi eşleşmesi e-postayla (aktarımda, ortak.users). E-postası
+//   eşleşmeyen Luma kişisi iki listeye de girmez, "Eşleşmedi" grubundadır.
 // - Katılan = Katıldı + Online. Online katılanın adının yanında "Online" yazar.
 // - Sprint etkinliğinde (Teknik Atölye) yalnızca katılanlar listesi vardır.
 
@@ -26,6 +29,11 @@ export const AD_LISTESI_METINLERI = {
   katilanlarBasligi: "Katılanlar (Dijital Günlük)",
   online: "Online",
   kayitOlanYok: "Bu etkinliğe kayıt olan yok.",
+  karsilastirmaBasligi: "Kayıt ve katılım karşılaştırması",
+  kayitliGelmeyenler: "Kayıt yaptırıp gelmeyenler",
+  kayitsizGelenler: "Kayıt yaptırmadan gelenler",
+  eslesmeyenler: "Eşleşmedi (Luma e-postası katılımcı listesinde yok)",
+  bosGrup: "Yok.",
   katilanYok: "Bu etkinlikte katılan yok.",
   yukleniyor: "Ad listeleri yükleniyor…",
   hata: "Ad listeleri açılamadı.",
@@ -59,6 +67,8 @@ export interface KatilimKaydi {
 export interface AdListesiGirdisi {
   /** Etkinlik türü; eksikse null. */
   tur: string | null;
+  /** Planlanan bitiş geçti mi; karşılaştırma yalnız gerçekleşmiş etkinlikte. */
+  gerceklesti: boolean;
   /** Luma tarafı: lib/etkinlik-verisi.ts'in etkinlik satırındaki kayıt bilgisi. */
   kayit: KayitBilgisi;
   /** Günlük'ün bu etkinlik için kişi kayıtları; Günlük okunamadıysa null. */
@@ -89,10 +99,22 @@ export type KatilanlarListesi =
   /** Günlük okunamadı: boş liste gösterilmez. */
   | { durum: "henuz_alinmadi"; metin: string };
 
+export interface Karsilastirma {
+  kayitliGelmeyenler: string[];
+  kayitsizGelenler: string[];
+  /** Ortak listeyle eşleşmeyen kayıt olanlar; iki listeye de girmez. */
+  eslesmeyenler: string[];
+}
+
 export interface AdListeleri {
   /** Sprint etkinliğinde null: kayıt olanlar listesi yoktur. */
   kayitOlanlar: KayitOlanlarListesi | null;
   katilanlar: KatilanlarListesi;
+  /**
+   * Yalnız gerçekleşmiş, sprint dışı, Luma dosyası yüklenmiş ve Günlük'ü
+   * okunmuş etkinlikte; diğerlerinde null.
+   */
+  karsilastirma: Karsilastirma | null;
 }
 
 const LUMA_ADI = ETKINLIK_KAYNAKLARI.find((k) => k.kaynak === "luma")!.ad;
@@ -148,12 +170,39 @@ function katilanlarListesi(
   return { durum: "adlar", satirlar };
 }
 
-/** Etkinliğin iki ad listesini kurar. */
-export function adListeleriniKur(girdi: AdListesiGirdisi): AdListeleri {
+const adSirasi = (a: string, b: string) => a.localeCompare(b, TR);
+
+function karsilastirma(
+  kayit: KayitBilgisi,
+  katilanlar: KatilanlarListesi,
+  adlar: ReadonlyMap<string, string>,
+): Karsilastirma | null {
+  if (kayit.durum !== "var" || katilanlar.durum !== "adlar") return null;
+  const kayitli = new Set(kayit.kullaniciIdleri);
+  const gelen = new Set(katilanlar.satirlar.map((s) => s.kullaniciId));
   return {
-    kayitOlanlar: sprintEtkinligiMi(girdi.tur)
-      ? null
-      : kayitOlanlarListesi(girdi.kayit),
-    katilanlar: katilanlarListesi(girdi.katilimlar, girdi.adlar),
+    kayitliGelmeyenler: [...kayitli]
+      .filter((id) => !gelen.has(id))
+      .map((id) => adlar.get(id)?.trim())
+      .filter((ad): ad is string => Boolean(ad))
+      .sort(adSirasi),
+    kayitsizGelenler: katilanlar.satirlar
+      .filter((s) => !kayitli.has(s.kullaniciId))
+      .map((s) => s.ad),
+    eslesmeyenler: [...kayit.eslesmeyenAdlar],
+  };
+}
+
+/** Etkinliğin ad listelerini kurar. */
+export function adListeleriniKur(girdi: AdListesiGirdisi): AdListeleri {
+  const sprint = sprintEtkinligiMi(girdi.tur);
+  const katilanlar = katilanlarListesi(girdi.katilimlar, girdi.adlar);
+  return {
+    kayitOlanlar: sprint ? null : kayitOlanlarListesi(girdi.kayit),
+    katilanlar,
+    karsilastirma:
+      sprint || !girdi.gerceklesti
+        ? null
+        : karsilastirma(girdi.kayit, katilanlar, girdi.adlar),
   };
 }

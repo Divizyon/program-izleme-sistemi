@@ -3,6 +3,9 @@ import "server-only";
 import { etkinlikVerisiniOku } from "@/lib/etkinlik-verisi-oku";
 import type { EtkinlikVerisi } from "@/lib/etkinlik-verisi";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+import { formatTarihSaat } from "@/lib/tarih";
+
+import type { AktarimEtkinligi } from "../luma-aktarimi/LumaAktarimFormu";
 
 import {
   ekranEtkinligi,
@@ -34,6 +37,11 @@ export type EtkinliklerVerisi =
        * Okunamazsa boş: katılanlar "Ekip bilgisi yok" satırına girer.
        */
       ekipAdlari: Record<string, string>;
+      /**
+       * Luma aktarımında seçilecek etkinlikler (ortak.events, yeniden eskiye;
+       * E10-T06). Okunamazsa boş: form "seçilecek etkinlik yok" der.
+       */
+      aktarimEtkinlikleri: AktarimEtkinligi[];
     };
 
 async function ekipAdlariniOku(): Promise<Record<string, string>> {
@@ -80,12 +88,38 @@ async function sprintleriOku(): Promise<SprintSecenegi[]> {
   }
 }
 
+async function aktarimEtkinlikleriniOku(): Promise<AktarimEtkinligi[]> {
+  try {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("events")
+      .select("id, title, starts_at")
+      .order("starts_at", { ascending: false });
+    if (error) {
+      console.error(`ortak.events okunamadı: ${error.message}`);
+      return [];
+    }
+    return data.map((e) => ({
+      id: String(e.id),
+      etiket: `${e.title} · ${formatTarihSaat(e.starts_at)}`,
+    }));
+  } catch (hata) {
+    console.error(hata);
+    return [];
+  }
+}
+
 export async function etkinliklerVerisiniOku(): Promise<EtkinliklerVerisi> {
-  const [sonuc, sprintler, ekipAdlari] = await Promise.all([
-    etkinlikVerisiniOku(),
-    sprintleriOku(),
-    ekipAdlariniOku(),
-  ]);
+  const [sonuc, sprintler, ekipAdlari, aktarimEtkinlikleri] = await Promise.all(
+    [
+      etkinlikVerisiniOku(),
+      sprintleriOku(),
+      ekipAdlariniOku(),
+      aktarimEtkinlikleriniOku(),
+    ],
+  );
   if (sonuc.durum === "yetkisiz") return { durum: "yetkisiz" };
   const { veri } = sonuc;
   return {
@@ -96,5 +130,6 @@ export async function etkinliklerVerisiniOku(): Promise<EtkinliklerVerisi> {
     uyarilar: veri.uyarilar,
     sprintler,
     ekipAdlari,
+    aktarimEtkinlikleri,
   };
 }

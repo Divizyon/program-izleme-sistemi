@@ -21,11 +21,14 @@ const LUMA: KayitBilgisi = {
   durum: "var",
   sayi: 2,
   adlar: ["Veli Aydın", "Ayşe Can"],
+  kullaniciIdleri: [],
+  eslesmeyenAdlar: [],
 };
 
 function girdi(parca: Partial<AdListesiGirdisi> = {}): AdListesiGirdisi {
   return {
     tur: "Topluluk Buluşması",
+    gerceklesti: false,
     kayit: LUMA,
     katilimlar: [],
     adlar: ADLAR,
@@ -65,7 +68,13 @@ describe("adListeleriniKur", () => {
   it("iki liste birleştirilmez: yalnız kayıt olan ya da yalnız katılan kendi listesinde kalır", () => {
     const l = adListeleriniKur(
       girdi({
-        kayit: { durum: "var", sayi: 1, adlar: ["Zeynep Kaya"] },
+        kayit: {
+          durum: "var",
+          sayi: 1,
+          adlar: ["Zeynep Kaya"],
+          kullaniciIdleri: [],
+          eslesmeyenAdlar: [],
+        },
         katilimlar: [kayit("u2", "attended")],
       }),
     );
@@ -181,5 +190,51 @@ describe("adListeleriniKur", () => {
   it("türü eksik etkinlik sprint sayılmaz: iki liste de vardır", () => {
     const l = adListeleriniKur(girdi({ tur: null }));
     expect(l.kayitOlanlar).not.toBeNull();
+  });
+});
+
+describe("karşılaştırma listeleri (E10-T06)", () => {
+  const luma: KayitBilgisi = {
+    durum: "var",
+    sayi: 4,
+    adlar: [],
+    // u1 kayıtlı ve geldi, u3 kayıtlı gelmedi, u2 kayıtsız geldi.
+    kullaniciIdleri: ["u1", "u3"],
+    eslesmeyenAdlar: ["Kişisel E-postalı"],
+  };
+  const katilim = [
+    kayit("u1", "attended"),
+    kayit("u2", "online"),
+    kayit("u3", "absent"),
+    kayit("u4", "excused"),
+  ];
+
+  it("kayıt yaptırıp gelmeyen, kayıt yaptırmadan gelen ve eşleşmeyen ayrı gruplar", () => {
+    const l = adListeleriniKur(
+      girdi({ gerceklesti: true, kayit: luma, katilimlar: katilim }),
+    );
+    expect(l.karsilastirma).toEqual({
+      kayitliGelmeyenler: ["Çağla Yılmaz"],
+      kayitsizGelenler: ["Ali Demir"],
+      eslesmeyenler: ["Kişisel E-postalı"],
+    });
+  });
+
+  it("gerçekleşmemiş, sprint, Luma dosyası olmayan ya da Günlük'ü okunamayan etkinlikte yok", () => {
+    const tam = { gerceklesti: true, kayit: luma, katilimlar: katilim };
+    expect(
+      adListeleriniKur(girdi({ ...tam, gerceklesti: false })).karsilastirma,
+    ).toBeNull();
+    expect(
+      adListeleriniKur(girdi({ ...tam, tur: "Teknik Atölye" })).karsilastirma,
+    ).toBeNull();
+    expect(
+      adListeleriniKur(
+        girdi({ ...tam, kayit: { durum: "kayit_yok", metin: "Kayıt yok" } }),
+      ).karsilastirma,
+    ).toBeNull();
+    expect(
+      adListeleriniKur(girdi({ ...tam, katilimlar: null })).karsilastirma,
+    ).toBeNull();
   });
 });
