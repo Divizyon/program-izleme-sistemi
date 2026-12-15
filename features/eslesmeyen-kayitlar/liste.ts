@@ -23,6 +23,7 @@ export const KAYNAKLAR = {
   degerlendirme: "360° Değerlendirme",
   marketplace: "Marketplace",
   clickup: "ClickUp",
+  luma: "Luma",
 } as const;
 
 /** Eşleşmeyen alan; anahtarlar unmatched_records.field kısıtıyla aynı. */

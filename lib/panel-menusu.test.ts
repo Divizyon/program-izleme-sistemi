@@ -20,6 +20,7 @@ describe("panelMenusu", () => {
   it("Direktörlük bütün menüyü görür; adresler EKRANLAR'dan", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.map((g) => g.baslik)).toEqual([
+      "Özet",
       "Uyarılar",
       "Katılım",
       "Etkinlik",

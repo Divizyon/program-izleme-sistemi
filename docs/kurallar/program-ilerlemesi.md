@@ -3,7 +3,7 @@
 - **Task:** [CU-z8r3feb6nu · 143 · E6-T02 · Katılım ve üretim sütunlarını bağla](https://app.clickup.com/t/z8r3feb6nu)
 - **AC:** F6.1 AC-02, AC-03, AC-04
 - **Dayandığı kurallar:** ortak devam kuralı (T-20.0), ekip özeti (T-29.1), sprint bazlı devam (T-34.1), iş sayım kuralı (T-53.0), Geride / Planında (T-47.1), ekip durumu (T-48.1), ekip listesi (T-46.1, T-59.1), son güncelleme (T-24.1, T-52.2), ekran ve aktif ekipler (E6-T01)
-- **Kod:** [`lib/program-ilerlemesi.ts`](../../lib/program-ilerlemesi.ts) (hücreler ve bağlantılar) · [`lib/program-ilerlemesi-oku.ts`](../../lib/program-ilerlemesi-oku.ts) (kaynaklar ve son güncelleme) · ekran: `/program/ilerleme` ([`features/program-ilerlemesi/`](../../features/program-ilerlemesi/))
+- **Kod:** [`lib/program-ilerlemesi-secimi.ts`](../../lib/program-ilerlemesi-secimi.ts) (program, sprint ve aktif ekip seçimi; E6-T12 uyarı kuralı da kullanır) · [`lib/program-ilerlemesi-secimi-oku.ts`](../../lib/program-ilerlemesi-secimi-oku.ts) (seçimin okuması) · [`lib/program-ilerlemesi.ts`](../../lib/program-ilerlemesi.ts) (hücreler ve bağlantılar) · [`lib/program-ilerlemesi-oku.ts`](../../lib/program-ilerlemesi-oku.ts) (kaynaklar ve son güncelleme) · ekran: `/program/ilerleme` ([`features/program-ilerlemesi/`](../../features/program-ilerlemesi/))
 
 ## Kapsam
 
@@ -40,6 +40,10 @@ Epic 6 yeni hesap yapmaz; Epic 2 ve 3'ün ortak kurallarını ve satırlarını 
    - Üretim → ekip listesi `/program?program=<iterasyon>&sprint=<id>&ekip=<ad>`.
 
 Dikkat işaretleri ve önceki sprinte göre değişim E6-T05'te: [dikkat-isaretleri.md](dikkat-isaretleri.md).
+
+## Ekip detayı
+
+Ekip adına tıklanınca ekibin üyeleri ve seçili sprintin 360 puanları açılır (E6-T04): [`ekip-detayi-360.md`](ekip-detayi-360.md).
 
 ## Açık sorular
 

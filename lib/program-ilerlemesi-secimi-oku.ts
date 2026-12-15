@@ -3,7 +3,7 @@ import "server-only";
 import { istanbulGunu } from "@/lib/devam";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import type { ProgramIlerlemesiGirdisi } from "./liste";
+import type { ProgramIlerlemesiGirdisi } from "@/lib/program-ilerlemesi-secimi";
 
 // Program İlerlemesi'nin verisi (E6-T01). Hepsi Ortak Veri'den, kullanıcının
 // oturumuyla (RLS) okunur; service_role kullanılmaz:

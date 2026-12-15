@@ -6,7 +6,7 @@ import {
 } from "./filtre-kaldir";
 
 const BAGLANTI =
-  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "inline-flex h-8 items-center rounded-full px-3 font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground motion-reduce:transition-none";
 
 /** Seçili bir filtre: "Ekip: Günlük" ve onu kaldıran küçük × düğmesi. */
 function FiltreEtiketi({
@@ -19,13 +19,13 @@ function FiltreEtiketi({
   kaldirEtiketi: string;
 }) {
   return (
-    <span className="inline-flex items-center overflow-hidden rounded-sm border border-border bg-muted text-body-sm text-foreground">
-      <span className="px-3 py-1.5">{metin}</span>
+    <span className="inline-flex h-8 items-center gap-1 rounded-full bg-nav-active ps-3 pe-1 text-body-sm font-medium text-foreground motion-safe:animate-belir">
+      <span>{metin}</span>
       <Link
         href={kaldirAdresi}
         aria-label={kaldirEtiketi}
         title={kaldirEtiketi}
-        className="border-l border-border px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
+        className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground motion-reduce:transition-none"
       >
         <span aria-hidden="true">×</span>
       </Link>
@@ -65,7 +65,7 @@ export function FiltreKaldir({
       aria-label="Seçili filtreler"
       className="flex flex-wrap items-center gap-2"
     >
-      <span className="text-label text-muted-foreground">Filtreler:</span>
+      <span className="text-body-sm text-muted-foreground">Filtreler:</span>
       {ekip && (
         <FiltreEtiketi
           metin={`Ekip: ${ekipAdi ?? ekip}`}

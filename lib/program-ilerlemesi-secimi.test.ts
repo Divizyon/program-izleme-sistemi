@@ -7,7 +7,7 @@ import {
   programIlerlemesi,
   type ProgramIlerlemesiGirdisi,
   sprintMetni,
-} from "./liste";
+} from "./program-ilerlemesi-secimi";
 
 const ekipler: Ekip[] = [
   { id: 1, uygulama: "program-izleme", ad: "Program İzleme" },

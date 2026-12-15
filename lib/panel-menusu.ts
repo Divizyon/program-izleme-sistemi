@@ -51,6 +51,10 @@ export const MENU_TANIMI: ReadonlyArray<{
   ogeler: ReadonlyArray<readonly [Ekran, string]>;
 }> = [
   {
+    baslik: "Özet",
+    ogeler: [["ozet", "Direktörlük özeti"]],
+  },
+  {
     baslik: "Uyarılar",
     ogeler: [["uyarilar", "Uyarılar"]],
   },
@@ -98,6 +102,7 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [
       ["kaynak_durumu", "Kaynak durumu"],
       ["eslesmeyen_kayitlar", "Eşleşmeyen kayıtlar"],
+      ["erisim_kayitlari", "Erişim kayıtları"],
     ],
   },
 ];

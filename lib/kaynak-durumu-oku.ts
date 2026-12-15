@@ -35,14 +35,22 @@ async function kaynagiOku(kaynak: Kaynak): Promise<KaynakOkumasi> {
   }
 }
 
-/** Dört kaynağın durumunu birbirinden bağımsız okur (T-12.3, AC-12.5). */
-export async function kaynakDurumlariniOku(): Promise<KaynakDurumu[]> {
+/**
+ * Dört kaynağın import_log'daki son satırını birbirinden bağımsız, aynı anda
+ * okur; biçimlemez. Direktörlük özeti (E8-T01) en eski veriyi buradan bulur.
+ */
+export async function kaynakOkumalariniOku(): Promise<
+  Record<Kaynak, KaynakOkumasi>
+> {
   const sonuclar = await Promise.all(
-    KAYNAKLAR.map(
-      async ({ kaynak }) => [kaynak, await kaynagiOku(kaynak)] as const,
+    KAYNAKLAR.map(({ kaynak }) =>
+      kaynagiOku(kaynak).then((okuma) => [kaynak, okuma] as const),
     ),
   );
-  return kaynakDurumlari(
-    Object.fromEntries(sonuclar) as Record<Kaynak, KaynakOkumasi>,
-  );
+  return Object.fromEntries(sonuclar) as Record<Kaynak, KaynakOkumasi>;
+}
+
+/** Dört kaynağın durumunu birbirinden bağımsız okur (T-12.3, AC-12.5). */
+export async function kaynakDurumlariniOku(): Promise<KaynakDurumu[]> {
+  return kaynakDurumlari(await kaynakOkumalariniOku());
 }

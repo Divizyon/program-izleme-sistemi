@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { Ikon } from "@/components/Ikon";
 import {
   KRITIK_ESIK_EN_AZ,
   KRITIK_ESIK_EN_COK,
@@ -12,7 +13,7 @@ import { kritikEsigiKaydetEylemi } from "./actions";
 import type { KaydetSonucu } from "./kaydet";
 
 const ALAN =
-  "w-24 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground tabular-nums focus-visible:border-ring";
+  "h-10 w-28 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 const BASLANGIC: KaydetSonucu = { durum: "bos" };
 
@@ -34,7 +35,7 @@ export function KritikEsikFormu({ mevcut }: { mevcut: KritikEsik }) {
   return (
     <form action={eylem} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+        <label className="flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground">
           Kritik eşik (%)
           <input
             // Kayıttan sonra alan yeni değerle açılsın.
@@ -52,8 +53,9 @@ export function KritikEsikFormu({ mevcut }: { mevcut: KritikEsik }) {
         <button
           type="submit"
           disabled={bekliyor}
-          className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none"
         >
+          <Ikon ad="tik" />
           {bekliyor ? "Kaydediliyor…" : "Kaydet"}
         </button>
       </div>

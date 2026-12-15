@@ -7,7 +7,10 @@ import {
 } from "@/lib/program-secimi";
 import { formatTarih } from "@/lib/tarih";
 
-// Program İlerlemesi · E6-T01 (F6.1 AC-01, AC-05)
+// Program İlerlemesi · E6-T01 (F6.1 AC-01, AC-05) · program, sprint ve aktif
+// ekip seçimi. Ekran (features/program-ilerlemesi) ve uyarı kuralları
+// (E6-T12 "Ekip dikkat") aynı seçimi kullanır; bu yüzden lib'de (Selçuk,
+// 15 Aralık: lib → features içe aktarılmaz).
 //
 // Direktörlüğün ekipleri tek ekranda gördüğü sayfanın iskeleti. Her aktif
 // ekip bir satır; Katılım, Üretim ve Gelişim sütunları bu task'ta boş gelir,

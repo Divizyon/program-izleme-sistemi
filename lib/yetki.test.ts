@@ -17,6 +17,8 @@ import {
 // docs/kurallar/rol-ve-ekran-yetkileri.md'deki matrisin birebir kopyası.
 // Matris değişirse önce belge, sonra bu tablo değişir.
 const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
+  ozet: { direktor: true },
+  erisim_kayitlari: { direktor: true },
   ekip_ozeti: { direktor: true },
   katilimci_listesi: { direktor: true },
   katilimci_detayi: { direktor: true },
@@ -32,6 +34,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   katilimci_haftalik_degisim: { direktor: true },
   ekip_listesi: { direktor: true },
   program_ilerlemesi: { direktor: true },
+  ekip_360_detayi: { direktor: true },
   tamamlanan_isler: { direktor: true },
   plan_ozeti: { direktor: true },
   ilk_guncel_plan: { direktor: true },

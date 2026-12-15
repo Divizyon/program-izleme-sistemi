@@ -1,9 +1,14 @@
-import { FiltreFormu } from "@/components/FiltreFormu";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
+import { FiltreFormu } from "@/components/FiltreFormu";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
+import { Ikon } from "@/components/Ikon";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import {
   type AdresParametreleri,
@@ -27,9 +32,25 @@ import {
 import { TalepBolumu } from "./TalepBolumu";
 import { gunlukAktiflikVerisiniOku } from "./veri";
 
-const ALAN =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
-const ETIKET = "flex flex-col gap-1 text-label text-muted-foreground";
+const ETIKET =
+  "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
+
+const KART =
+  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+
+// Tablo: krem başlık bandı, Montserrat başlıklar, uçları yuvarlak (Ekip özeti
+// tablosu). globals.css'teki thead taban stilinin yerine geçer.
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`;
+const BOLUM_BASLIGI =
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary";
+
+/** Satırlar sırayla belirir; uzun tablolarda gecikme 20. satırda durur. */
+function satirGecikmesi(i: number) {
+  return { animationDelay: `${120 + Math.min(i, 20) * 45}ms` };
+}
 
 /**
  * Katılım görünümünde Dijital Günlük aktifliği (E4-T01 · US-1, US-2, US-3).
@@ -66,21 +87,28 @@ export async function GunlukAktiflikEkrani({
     veri.durum === "tamam" ? gorunumuKur(veri.girdi, parametreler) : null;
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Günlük aktifliği</h1>
-        <p className="text-body-md text-muted-foreground">
-          Dijital Günlük&apos;e kayıt bırakan katılımcıların oranı: o gün kayıt
-          bırakan katılımcı sayısı ÷ o gün programa başlamış katılımcı sayısı.
-          Aynı kişinin aynı gündeki kayıtları bir kez sayılır; gizli kayıtlar da
-          sayılır, kayıt içeriği gösterilmez. Devre dışı katılımcılar ve silinen
-          girdiler sayılmaz.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Günlük aktifliği"
+          aciklama={[
+            "Dijital Günlük'e kayıt bırakan katılımcıların oranı: o gün kayıt bırakan katılımcı sayısı ÷ o gün programa başlamış katılımcı sayısı.",
+            "Aynı kişinin aynı gündeki kayıtları bir kez sayılır; gizli kayıtlar da sayılır, kayıt içeriği gösterilmez.",
+            "Devre dışı katılımcılar ve silinen girdiler sayılmaz.",
+          ]}
+        />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        {gorunum && <Filtreler gorunum={gorunum} />}
+      {gorunum && (
+        <section aria-label="Filtreler" className={KART}>
+          <Filtreler gorunum={gorunum} />
+        </section>
+      )}
 
+      <section
+        style={{ animationDelay: "60ms" }}
+        className={`flex flex-col gap-4 ${KART}`}
+      >
         {veri.durum === "gorunum_yok" && (
           <p className="text-body-sm text-muted-foreground">
             Dijital Günlük aktiflik görünümü henüz yok; oranlar &quot;—&quot;
@@ -108,7 +136,7 @@ export async function GunlukAktiflikEkrani({
       </section>
 
       {/* E4-T03: talep sayıları ve yanıt süresi; kendi okuması ve hatası. */}
-      <TalepBolumu parametreler={parametreler} />
+      <TalepBolumu parametreler={parametreler} sira={2} />
     </main>
   );
 }
@@ -116,56 +144,80 @@ export async function GunlukAktiflikEkrani({
 function Filtreler({ gorunum }: { gorunum: Gorunum }) {
   const { filtre } = gorunum;
   const sinir = programSiniri(gorunum.programGunleri);
+  // Kutudaki etkin filtreler: ekip seçimi ve özel tarih aralığı.
+  const etkinSayisi =
+    (filtre.ekipler.length > 0 ? 1 : 0) +
+    (filtre.tarih.tur === "aralik" ? 1 : 0);
+  // Gün ve karşılaştırma seçimi her zaman görünür; ekip ve tarih "Filtrele"
+  // ile açılan kutuda. Hepsi aynı formda gönderilir.
   return (
-    <FiltreFormu className="flex flex-wrap items-end gap-3">
-      <EkipCokluSecim
-        key={filtre.ekipler.join("|")}
-        secenekler={gorunum.ekipAdlari}
-        secili={filtre.ekipler}
-      />
-      <TarihAraligiSecici
-        key={ortakFiltreSorgusu(
-          filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, { tarih: filtre.tarih }),
-        )}
-        tarih={filtre.tarih}
-        sinir={sinir}
-      />
-      <label className={ETIKET}>
-        Ekiplerin günü
-        <select
-          name={GUN_PARAMETRESI}
-          defaultValue={gorunum.seciliGun ?? ""}
-          className={`${ALAN} tabular-nums`}
-        >
-          {gorunum.gunSecenekleri.map((gun) => (
-            <option key={gun} value={gun}>
-              {formatGun(gun)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={ETIKET}>
-        Grafikte karşılaştır
-        <select
-          name={KARSILASTIR_PARAMETRESI}
-          defaultValue={gorunum.karsilastirilan ?? ""}
-          className={ALAN}
-        >
-          <option value="">Yalnızca program geneli</option>
-          {gorunum.ekipAdlari.map((ad) => (
-            <option key={ad} value={ad}>
-              {ad}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        type="submit"
-        className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md font-medium text-primary-foreground hover:bg-primary-hover"
+    <FiltreFormu>
+      <AcilirFiltre
+        etkinSayisi={etkinSayisi}
+        sol={
+          <div className="flex flex-wrap items-end gap-3">
+            <label className={ETIKET}>
+              Ekiplerin günü
+              <AcilirSecim
+                name={GUN_PARAMETRESI}
+                varsayilan={gorunum.seciliGun ?? ""}
+                secenekler={gorunum.gunSecenekleri.map((gun) => ({
+                  deger: gun,
+                  etiket: formatGun(gun),
+                }))}
+              />
+            </label>
+            <label className={ETIKET}>
+              Grafikte karşılaştır
+              <AcilirSecim
+                name={KARSILASTIR_PARAMETRESI}
+                varsayilan={gorunum.karsilastirilan ?? ""}
+                secenekler={[
+                  { deger: "", etiket: "Yalnızca program geneli" },
+                  ...gorunum.ekipAdlari.map((ad) => ({
+                    deger: ad,
+                    etiket: ad,
+                  })),
+                ]}
+                className="min-w-56"
+              />
+            </label>
+          </div>
+        }
+        sag={
+          <>
+            <FiltreleriSifirla filtre={filtre} />
+            <button
+              type="submit"
+              className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-3.5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+            >
+              Göster
+              <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
+                <Ikon ad="ok" />
+              </span>
+            </button>
+          </>
+        }
       >
-        Göster
-      </button>
-      <FiltreleriSifirla filtre={filtre} />
+        <div className="flex flex-col gap-2 divide-y divide-border">
+          <EkipCokluSecim
+            // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
+            // anahtarı boşken çakışmasını önler.
+            key={`ekip:${filtre.ekipler.join("|")}`}
+            secenekler={gorunum.ekipAdlari}
+            secili={filtre.ekipler}
+          />
+          <TarihAraligiSecici
+            key={`tarih:${ortakFiltreSorgusu(
+              filtreyiDegistir(ORTAK_FILTRE_VARSAYILAN, {
+                tarih: filtre.tarih,
+              }),
+            )}`}
+            tarih={filtre.tarih}
+            sinir={sinir}
+          />
+        </div>
+      </AcilirFiltre>
     </FiltreFormu>
   );
 }
@@ -181,131 +233,160 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-heading-md">Program günleri</h2>
-        <p className="text-body-sm text-muted-foreground">
-          Gösterilen: <span className="text-foreground">{kapsam}</span>
-          {gorunum.filtre.ekipler.length === 0 &&
-            " · ekiplerle eşleşmeyen kayıtlar kişi sayısına girer, orana girmez"}
-        </p>
-        {gorunum.gunler.length === 0 ? (
-          <p className="text-body-md text-muted-foreground">
-            Bu aralıkta program günü yok.
+      <div className="grid gap-6 xl:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-3">
+          <h2 className={BOLUM_BASLIGI}>Program günleri</h2>
+          <p className="text-body-sm text-muted-foreground">
+            Gösterilen: <span className="text-foreground">{kapsam}</span>
+            {gorunum.filtre.ekipler.length === 0 &&
+              " · ekiplerle eşleşmeyen kayıtlar kişi sayısına girer, orana girmez"}
           </p>
-        ) : (
-          <table className="w-full text-left text-body-md">
-            <caption className="sr-only">
-              Program günlerine göre Günlük aktifliği
-            </caption>
-            <thead className="text-label text-muted-foreground">
-              <tr className="border-b border-border">
-                <th scope="col" className="px-3 py-2">
-                  Gün
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Kayıt bırakan
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Programa başlamış
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Oran
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {gorunum.gunler.map((g) => (
-                <tr key={g.gun} className="border-b border-border">
-                  <th
-                    scope="row"
-                    className="px-3 py-2 font-normal tabular-nums"
-                  >
-                    {formatGun(g.gun)}
-                  </th>
-                  {g.gelecek ? (
-                    <td colSpan={3} className="px-3 py-2">
-                      <span className="sr-only">Henüz gelmedi</span>
-                    </td>
-                  ) : (
-                    <>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {g.kisiSayisi}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {g.payda}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {formatOran(g.oran)}
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+          {gorunum.gunler.length === 0 ? (
+            <p className="text-body-md text-muted-foreground">
+              Bu aralıkta program günü yok.
+            </p>
+          ) : (
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className={TABLO}>
+                <caption className="sr-only">
+                  Program günlerine göre Günlük aktifliği
+                </caption>
+                <thead>
+                  <tr className="bg-krem">
+                    <th scope="col" className={BASLIK}>
+                      Gün
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Kayıt bırakan
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Programa başlamış
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Oran
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gorunum.gunler.map((g, i) => (
+                    <tr
+                      key={g.gun}
+                      style={satirGecikmesi(i)}
+                      className={SATIR_SINIFI}
+                    >
+                      <th
+                        scope="row"
+                        className={`font-normal tabular-nums ${ILK_HUCRE}`}
+                      >
+                        <span
+                          className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
+                        >
+                          {formatGun(g.gun)}
+                        </span>
+                      </th>
+                      {g.gelecek ? (
+                        <td colSpan={3}>
+                          <span className="sr-only">Henüz gelmedi</span>
+                        </td>
+                      ) : (
+                        <>
+                          <td className="text-right tabular-nums">
+                            {g.kisiSayisi}
+                          </td>
+                          <td className="text-right tabular-nums">{g.payda}</td>
+                          <td className="text-right font-medium tabular-nums">
+                            {formatOran(g.oran)}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-heading-md">Ekipler</h2>
-        <p className="text-body-sm text-muted-foreground">
-          Gün:{" "}
-          <span className="text-foreground">
-            {gorunum.seciliGun ? formatGun(gorunum.seciliGun) : "—"}
-          </span>{" "}
-          · Ortalama aralığı:{" "}
-          <span className="text-foreground">{aralikMetni}</span> (gün başına
-          ortalama oran)
-        </p>
-        {gorunum.ekipSatirlari.length === 0 ? (
-          <p className="text-body-md text-muted-foreground">
-            Gösterilecek ekip yok.
+        <section className="flex min-w-0 flex-col gap-3">
+          <h2 className={BOLUM_BASLIGI}>Ekipler</h2>
+          <p className="text-body-sm text-muted-foreground">
+            Gün:{" "}
+            <span className="text-foreground">
+              {gorunum.seciliGun ? formatGun(gorunum.seciliGun) : "—"}
+            </span>{" "}
+            · Ortalama aralığı:{" "}
+            <span className="text-foreground">{aralikMetni}</span> (gün başına
+            ortalama oran)
           </p>
-        ) : (
-          <table className="w-full text-left text-body-md">
-            <caption className="sr-only">
-              Seçilen günde ekiplerin Günlük aktifliği
-            </caption>
-            <thead className="text-label text-muted-foreground">
-              <tr className="border-b border-border">
-                <th scope="col" className="px-3 py-2">
-                  Ekip
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Kayıt bırakan / üye
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Oran
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Aralık ortalaması
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {gorunum.ekipSatirlari.map((e) => (
-                <tr key={e.ad} className="border-b border-border">
-                  <th scope="row" className="px-3 py-2 font-normal">
-                    {e.ad}
-                  </th>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {e.kisiSayisi} / {e.uyeSayisi}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {formatOran(e.oran)}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {formatOran(e.ortalama)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+          {gorunum.ekipSatirlari.length === 0 ? (
+            <p className="text-body-md text-muted-foreground">
+              Gösterilecek ekip yok.
+            </p>
+          ) : (
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className={TABLO}>
+                <caption className="sr-only">
+                  Seçilen günde ekiplerin Günlük aktifliği
+                </caption>
+                <thead>
+                  <tr className="bg-krem">
+                    <th scope="col" className={BASLIK}>
+                      Ekip
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Kayıt bırakan / üye
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Oran
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Aralık ortalaması
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gorunum.ekipSatirlari.map((e, i) => (
+                    <tr
+                      key={e.ad}
+                      style={satirGecikmesi(i)}
+                      className={SATIR_SINIFI}
+                    >
+                      <th
+                        scope="row"
+                        className={`font-medium text-foreground ${ILK_HUCRE}`}
+                      >
+                        <span
+                          className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                          >
+                            {e.ad.charAt(0).toLocaleUpperCase("tr")}
+                          </span>
+                          {e.ad}
+                        </span>
+                      </th>
+                      <td className="text-right tabular-nums">
+                        {e.kisiSayisi} / {e.uyeSayisi}
+                      </td>
+                      <td className="text-right font-medium tabular-nums">
+                        {formatOran(e.oran)}
+                      </td>
+                      <td className="text-right tabular-nums">
+                        {formatOran(e.ortalama)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-heading-md">Zaman içinde</h2>
+      <section className="flex flex-col gap-3 border-t border-border pt-5">
+        <h2 className={BOLUM_BASLIGI}>Zaman içinde</h2>
         <AktiflikGrafigi seriler={gorunum.grafik} />
       </section>
     </div>
