@@ -22,8 +22,8 @@ import type { Sprint } from "@/lib/program-secimi";
 import { gelisimDonemleriniGetir } from "@/lib/supabase/gelisim-deposu";
 
 import { programIlerlemesiErisimi } from "./erisim";
-import { programIlerlemesi } from "./liste";
-import { programIlerlemesiVerisiniOku } from "./veri";
+import { programIlerlemesi } from "@/lib/program-ilerlemesi-secimi";
+import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 
 // Ana sayfanın (deneme/ui-ux) Program İlerlemesi verisi: Sprint özeti, Sprint
 // işleri, Uyarılar ve Ekiplerin durumu kartları buradan beslenir.
