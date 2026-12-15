@@ -84,7 +84,7 @@ export function donemlikIlerlemeYokAciklamasi(
   yetkinlikler: readonly { ad: string; donem: number }[],
 ): string {
   const liste = yetkinlikler.map((y) => `${y.ad} (${y.donem} dönem)`);
-  return `En az ${esik} dönemdir üst üste ilerleme yok: ${liste.join(", ")}`;
+  return `En az ${esik} dönemdir üst üste ilerleme yok ya da geriledi: ${liste.join(", ")}`;
 }
 
 interface Konu {
