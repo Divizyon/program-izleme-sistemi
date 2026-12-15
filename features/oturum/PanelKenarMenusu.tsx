@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
-import { panelMenusu } from "@/lib/panel-menusu";
+import { panelMenusu, rozetEkle, uyariRozeti } from "@/lib/panel-menusu";
+import { acikUyariSayisiniOku } from "@/lib/supabase/uyari-deposu";
 
 import { CikisButonu } from "./CikisButonu";
 import { KENAR_MENU_CEREZI, KENAR_MENU_DAR } from "./kenar-menu";
@@ -19,8 +20,16 @@ import { PanelMenusuIstemci } from "./PanelMenusuIstemci";
  */
 export async function PanelKenarMenusu() {
   const [oturum, cerezler] = await Promise.all([oturumuOku(), cookies()]);
-  const gruplar = panelMenusu(oturum?.rol ?? null);
-  if (gruplar.length === 0) return null;
+  const yetkili = panelMenusu(oturum?.rol ?? null);
+  if (yetkili.length === 0) return null;
+  // Uyarılar öğesinin yanında açık uyarı sayısı (E7-T04). Menü hesaplamayı
+  // tetiklemez; son hesaplamanın bıraktığı kayıt okunur.
+  const uyariOgesiVar = yetkili.some((g) =>
+    g.ogeler.some((o) => o.ekran === "uyarilar"),
+  );
+  const gruplar = uyariOgesiVar
+    ? rozetEkle(yetkili, "uyarilar", uyariRozeti(await acikUyariSayisiniOku()))
+    : yetkili;
 
   return (
     <KenarMenuKabugu

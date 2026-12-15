@@ -45,6 +45,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   kaynak_durumu: { direktor: true },
   degerlendirme_360: { direktor: true },
   ilerleme_esikleri: { direktor: true },
+  uyarilar: { direktor: true },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
@@ -138,6 +139,7 @@ describe("ekranBul", () => {
     ["/degerlendirme/esikler", "ilerleme_esikleri"],
     ["/program/tamamlanan", "tamamlanan_isler"],
     ["/program/urun-hedefi", "urun_hedefi"],
+    ["/uyarilar", "uyarilar"],
     ["/program/urun-hedefi?donem=3", "urun_hedefi"],
   ] as const)("%s → %s", (adres, ekran) => {
     expect(ekranBul(adres)).toBe(ekran);

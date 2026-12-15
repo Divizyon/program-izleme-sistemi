@@ -27,6 +27,8 @@ export interface MenuOgesi {
   /** Menüdeki kısa ad. */
   ad: string;
   adres: string;
+  /** Öğenin yanındaki kısa bilgi (ör. açık uyarı sayısı); yoksa çizilmez. */
+  rozet?: string;
 }
 
 export interface MenuGrubu {
@@ -51,6 +53,10 @@ export const MENU_TANIMI: ReadonlyArray<{
   {
     baslik: "Özet",
     ogeler: [["ozet", "Direktörlük özeti"]],
+  },
+  {
+    baslik: "Uyarılar",
+    ogeler: [["uyarilar", "Uyarılar"]],
   },
   {
     baslik: "Katılım",
@@ -129,4 +135,27 @@ export function aktifOge(
     }
   }
   return secilen?.ekran ?? null;
+}
+
+/**
+ * Uyarılar öğesinin rozeti (E7-T04): son hesaplamadaki açık uyarı sayısı.
+ * Açık uyarı yoksa "Açık uyarı yok"; sayı okunamadıysa rozet yok.
+ */
+export function uyariRozeti(sayi: number | null): string | undefined {
+  if (sayi === null) return undefined;
+  return sayi === 0 ? "Açık uyarı yok" : String(sayi);
+}
+
+/** Verilen ekranın öğesine rozet ekler; öteki öğeler değişmez. */
+export function rozetEkle(
+  gruplar: readonly MenuGrubu[],
+  ekran: Ekran,
+  rozet: string | undefined,
+): MenuGrubu[] {
+  return gruplar.map((g) => ({
+    ...g,
+    ogeler: g.ogeler.map((o) =>
+      o.ekran === ekran && rozet !== undefined ? { ...o, rozet } : o,
+    ),
+  }));
 }

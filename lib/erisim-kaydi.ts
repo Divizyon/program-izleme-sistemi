@@ -75,7 +75,8 @@ export interface EtkinlikErisimKaydiDeposu {
 export interface AcilisErisimKaydi {
   /** Ekranı açan kullanıcı. */
   kullaniciId: string;
-  ekran: "erisim_kayitlari";
+  /** Uyarılar (E7-T04): katılımcı adları görünür; PO Sıla Ergezen, 15 Aralık. */
+  ekran: "erisim_kayitlari" | "uyarilar";
   zaman: Date;
 }
 
@@ -104,4 +105,7 @@ export const ERISIM_KAYDI_EKRANI = {
   degerlendirme_360: "degerlendirme_360",
   ekip_360_detayi: "degerlendirme_360",
   erisim_kayitlari: "erisim_kayitlari",
+  // Uyarılar (E7-T04): katılımcı uyarısında kişi adı görünür; açılış başına
+  // tek satır, kişi kolonları boş (divizyon-veri#267, 20261215150000).
+  uyarilar: "uyarilar",
 } as const satisfies Partial<Record<Ekran, string | null>>;

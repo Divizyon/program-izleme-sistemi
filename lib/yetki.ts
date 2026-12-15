@@ -250,6 +250,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/erisim-kayitlari",
   },
+  // Uyarılar (E7-T04): tür, konu türü, ekip, açıklama, değer ve eşik.
+  // Katılımcı uyarısında kişinin adı görünür (PO Sıla Ergezen, 15 Aralık);
+  // bireysel. Anahtar, erişim kaydındaki screen değeriyle aynı ('uyarilar').
+  uyarilar: {
+    story: "E7 · Uyarıların listelenmesi",
+    ad: "Uyarılar",
+    veri: "bireysel",
+    adres: "/uyarilar",
+  },
   // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
   ilerleme_esikleri: {
     story: "US-5.4.8",

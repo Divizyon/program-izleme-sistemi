@@ -8,6 +8,8 @@ import {
   ALT_SEKMELER,
   MENU_TANIMI,
   panelMenusu,
+  rozetEkle,
+  uyariRozeti,
 } from "./panel-menusu";
 import { EKRANLAR, type Ekran } from "./yetki";
 
@@ -19,6 +21,7 @@ describe("panelMenusu", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.map((g) => g.baslik)).toEqual([
       "Özet",
+      "Uyarılar",
       "Katılım",
       "Etkinlik",
       "Üretim",
@@ -94,5 +97,26 @@ describe("aktifOge", () => {
   it("menüde olmayan adreste aktif öğe yok; önek benzerliği eşleşmez", () => {
     expect(aktifOge(gruplar, "/")).toBeNull();
     expect(aktifOge(gruplar, "/programlar")).toBeNull();
+  });
+});
+
+describe("uyarı rozeti (E7-T04)", () => {
+  it('açık uyarı sayısını yazar; sıfırsa "Açık uyarı yok"', () => {
+    expect(uyariRozeti(3)).toBe("3");
+    expect(uyariRozeti(0)).toBe("Açık uyarı yok");
+  });
+
+  it("sayı okunamadıysa rozet yok", () => {
+    expect(uyariRozeti(null)).toBeUndefined();
+  });
+
+  it("rozet yalnızca Uyarılar öğesine eklenir", () => {
+    const gruplar = rozetEkle(panelMenusu("direktor"), "uyarilar", "4");
+    const rozetliler = gruplar
+      .flatMap((g) => g.ogeler)
+      .filter((o) => o.rozet !== undefined);
+    expect(rozetliler.map((o) => [o.ekran, o.rozet])).toEqual([
+      ["uyarilar", "4"],
+    ]);
   });
 });
