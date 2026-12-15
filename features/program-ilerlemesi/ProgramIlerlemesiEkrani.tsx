@@ -51,9 +51,9 @@ import {
   programIlerlemesi,
   SPRINT_PARAMETRESI,
   sprintMetni,
-} from "./liste";
+} from "@/lib/program-ilerlemesi-secimi";
 import { TalepOzeti } from "./TalepOzeti";
-import { programIlerlemesiVerisiniOku } from "./veri";
+import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 
 /** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;

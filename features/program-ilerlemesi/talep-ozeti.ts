@@ -1,7 +1,7 @@
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import { yanitDurumu, yanitSuresiMs } from "@/lib/yanit-suresi";
 
-import type { EkipSatiri } from "./liste";
+import type { EkipSatiri } from "@/lib/program-ilerlemesi-secimi";
 
 // Ekip bazında talep özeti · E6-T08 (F6.3 AC-02, AC-03, AC-04, AC-05)
 //
