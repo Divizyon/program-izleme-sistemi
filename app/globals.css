@@ -20,10 +20,14 @@
   --color-page: #fffcf8;
   --color-panel: #f4f0e9;
   --color-card: #ffffff;
-  --color-muted: #eeeae0;
-  /* deneme/ui-ux: tablo başlık şeridi (Milky Cream). Tasarım kesinleşince
-     DESIGN.md ve DESIGN_RULES.md'ye işlenecek. */
-  --color-krem: #f5ebd7;
+  /* deneme/ui-ux (15 Aralık): eski bej (#eeeae0) yerine ana sayfadaki soluk
+     sarı (marka %14 + beyaz): bölümlü seçici zemini, arama kutusu, baş harf
+     kutusu, ikincil düğme. Gece değeri aşağıda değişmedi. */
+  --color-muted: color-mix(in srgb, var(--color-brand) 14%, white);
+  /* deneme/ui-ux: tablo başlık şeridi, kenar menüsü ve üst şerit. Eskiden
+     Milky Cream (#f5ebd7); 15 Aralık'ta ana sayfadaki açık sarıyla aynı:
+     marka %24 + beyaz. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-krem: color-mix(in srgb, var(--color-brand) 24%, white);
   /* deneme/ui-ux: Riviera Blue. Koyu vurgu yüzeyi (açık menü başlığı, ipucu,
      baş harf kutusu, seçili seçenek), başlık yazısı ve zemin ağı. Üstündeki
      yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
@@ -475,6 +479,12 @@
 /* ---- Kart: imleci izleyen ışık çerçevesi ve derinlik gölgesi ---- */
 .kart {
   position: relative;
+}
+/* İçinde açılır liste (AcilirFiltre) açık olan kart öne çıkar. Kartlar
+ * kaydırma animasyonuyla ayrı katman olduğu için listenin z-index'i kartın
+ * dışına geçmez; kart öne alınmazsa sonraki kart listenin üstünü örter. */
+.kart:has([data-acik="true"]) {
+  z-index: 20;
 }
 .kart::after {
   content: "";

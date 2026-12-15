@@ -274,9 +274,6 @@ export async function KatilimciListesiEkrani({
                       <th scope="col" className={BASLIK}>
                         Uyarı
                       </th>
-                      <th scope="col" className={BASLIK}>
-                        Mentor
-                      </th>
                     </tr>
                   </thead>
                 }
@@ -302,8 +299,15 @@ export async function KatilimciListesiEkrani({
                           >
                             {basHarfler(s.ad)}
                           </span>
-                          <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-primary group-hover/ad:decoration-2">
-                            {s.ad}
+                          <span className="flex min-w-0 flex-col">
+                            <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-primary group-hover/ad:decoration-2">
+                              {s.ad}
+                            </span>
+                            {/* Mentor ayrı sütun değil, adın altında. */}
+                            <span className="text-body-sm font-normal text-muted-foreground">
+                              <span className="sr-only">Mentor: </span>
+                              {mentorMetni(s)}
+                            </span>
                           </span>
                         </Link>
                       </td>
@@ -346,9 +350,6 @@ export async function KatilimciListesiEkrani({
                             ))}
                           </span>
                         )}
-                      </td>
-                      <td className="text-muted-foreground">
-                        {mentorMetni(s)}
                       </td>
                     </tr>
                   ),
