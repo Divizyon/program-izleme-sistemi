@@ -50,6 +50,13 @@
   /* Marka turuncusu (Pantone 1505 C Pumpkin): grafik çizgisi ve metalik
      kenar menüsü. Üstünde yazı siyah (7,4:1). */
   --color-turuncu: #fd7304;
+  /* deneme/ui-ux (15 Aralık): ana sayfa paleti. Yalnız ana sayfada, gündüz
+     modunda token'ların yerine geçer (aşağıda "Ana sayfa paleti"). */
+  --color-marigold: #e59d2c;
+  --color-buff: #f3d58d;
+  --color-pearl: #ebddc5;
+  --color-police: #2e4365;
+  --color-citrine: #8a3b08;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -77,7 +84,7 @@
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
   /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
-  --color-sidebar: var(--color-krem);
+  --color-sidebar: var(--color-page);
   --color-foreground: var(--color-text);
   /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
   --color-baslik: var(--color-riviera);
@@ -146,10 +153,12 @@
   --text-label--line-height: 1.4;
   --text-label--font-weight: 500;
 
-  /* ---------- Köşe yarıçapı: her yerde 3px (§7) ---------- */
-  --radius-sm: 3px;
-  --radius-md: 3px;
-  --radius-lg: 3px;
+  /* ---------- Köşe yarıçapı (§7) ----------
+     deneme/ui-ux (15 Aralık): kutular (kartlar) 7px; DESIGN_RULES'taki 3px
+     tasarım kesinleşince güncellenecek. */
+  --radius-sm: 7px;
+  --radius-md: 7px;
+  --radius-lg: 7px;
 
   /* ---------- Gölge: yalnızca kartlarda, Atlassian çift gölgesi (§7) ---------- */
   --shadow-card: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
@@ -168,6 +177,10 @@
   --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   /* parilti: zemindeki geçiş soldan sağa yavaşça kayar (ana sayfa kartları). */
   --animate-parilti: parilti 3s ease-in-out infinite alternate;
+  /* deste-arkaya: kart destesinde öndeki kart aşağı kayar, destenin arkasına
+     geçer ve son yerine yükselir (ana sayfa, kritik ekipler). Bitişte kartın
+     kendi transform'u (inline) geçerli olur. */
+  --animate-deste-arkaya: deste-arkaya 560ms cubic-bezier(0.22, 1, 0.36, 1);
 
   @keyframes belir {
     from {
@@ -179,6 +192,23 @@
   @keyframes dolum {
     from {
       transform: scaleX(0);
+    }
+  }
+
+  @keyframes deste-arkaya {
+    0% {
+      transform: translateY(0) scale(1);
+      z-index: 60;
+    }
+    45% {
+      transform: translateY(55%) rotate(-2deg) scale(0.97);
+      z-index: 60;
+    }
+    55% {
+      z-index: 0;
+    }
+    100% {
+      z-index: 0;
     }
   }
 
@@ -301,11 +331,27 @@
 }
 
 @layer base {
-  /* deneme/ui-ux: gündüz zemini beyaz; üstünde yavaş kayan, çok hafif
-     turuncu ve krem lekeler (body::before). Gecede zemin eskisi gibi. */
+  /* deneme/ui-ux (15 Aralık): düğmelerin köşesi kutularla aynı (7px):
+     <button>, sekmeler, düğme gibi görünen bağlantılar (inline-flex ve sabit
+     yükseklik), kartların ok düğmesi ve bölümlü seçiciler (kutusu ve kayan
+     beyaz seçim tuşu dahil). Base katmanında: bir bileşen
+     rounded-* ile kendi köşesini yazarsa o geçerli olur. */
+  button,
+  [role="tab"],
+  [role="tablist"],
+  a.inline-flex:is(.h-8, .h-9, .h-10, .h-11),
+  .pano-ok,
+  .kayan-secim,
+  .kayan-secim > [data-kayan-tus] {
+    border-radius: var(--radius-md);
+  }
+
+  /* deneme/ui-ux: gündüz zemini düz sayfa rengi (#fffcf8); kenar menüsü ve
+     üst şerit de aynı renk (15 Aralık). Kayan renk lekeleri (body::before)
+     yalnız gecede. */
   body {
     --zemin-ton: 14%;
-    background-color: var(--color-card);
+    background-color: var(--color-page);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body-md);
@@ -316,7 +362,7 @@
     background-color: var(--color-background);
   }
 
-  body::before {
+  [data-mode="gece"] body::before {
     content: "";
     position: fixed;
     inset: -25%;
@@ -343,8 +389,12 @@
         color-mix(in srgb, var(--color-krem) 60%, transparent) 0%,
         transparent 34%
       );
-    animation: zemin-kayma 40s ease-in-out infinite alternate;
     will-change: transform;
+  }
+
+  /* Lekeler yalnız giriş ekranında kayar; öbür sayfalarda durağan. */
+  [data-mode="gece"] body:has(main[data-giris])::before {
+    animation: zemin-kayma 40s ease-in-out infinite alternate;
   }
 
   /* Sayfa zeminindeki renk lekelerinin yavaş kayması (deneme/ui-ux). */
@@ -480,6 +530,15 @@
 .kart {
   position: relative;
 }
+/* Kutuların köşesi (deneme/ui-ux, 15 Aralık): bütün kartlar ve ana sayfanın
+ * çerçeveli kutuları 7px; kart ışığı çerçevesi de aynı köşeyi izler. */
+.kart,
+.cerceve-pano {
+  border-radius: var(--radius-md);
+}
+.kart::after {
+  border-radius: inherit;
+}
 /* İçinde açılır liste (AcilirFiltre) açık olan kart öne çıkar. Kartlar
  * kaydırma animasyonuyla ayrı katman olduğu için listenin z-index'i kartın
  * dışına geçmez; kart öne alınmazsa sonraki kart listenin üstünü örter. */
@@ -607,10 +666,80 @@
   --color-krem: color-mix(in srgb, var(--color-brand) 24%, var(--color-card));
   /* Ana sayfada olumlu durum (Normal, Planında, sorun yok) petrol mavisi;
      kırmızıdan açıklıkla da ayrılır. */
-  --color-success: var(--color-petrol);
+  --color-success: var(--pano-olumlu, var(--color-petrol));
   --color-success-subtle: color-mix(
     in srgb,
-    var(--color-petrol) 14%,
+    var(--pano-olumlu, var(--color-petrol)) 14%,
+    transparent
+  );
+}
+
+/* ---- Ana sayfa paleti (deneme/ui-ux, 15 Aralık): Marigold, Buff, Pearl,
+ * Police Blue, Citrine Brown. Ana sayfa açıkken (body içinde .pano-renk
+ * varken) ve yalnız gündüz modunda; kenar menüsü ve üst şerit dahil bütün
+ * ekranın token'larını değiştirir. Öbür sayfalar ve gece modu eskisi gibi.
+ *   Zemin, menü, üst şerit · düz beyaz; kartlar çerçeve ve gölgeyle ayrılır
+ *   Koyu kartlar, başlıklar, olumlu durum · Police Blue
+ *   Marka, düğmeler, çubuklar · Marigold (üstünde yazı Police Blue)
+ *   Soluk dolgu, tablo şeridi, seçili menü · Buff'ın açık tonları
+ *   Geride / kritik, vurgu noktası · Citrine Brown */
+:root:not([data-mode="gece"]) body:has(.pano-renk) {
+  --color-brand: var(--color-marigold);
+  --color-btn: var(--color-marigold);
+  --color-btn-hover: color-mix(
+    in srgb,
+    var(--color-marigold) 82%,
+    var(--color-citrine)
+  );
+  --color-btn-text: var(--color-police);
+  --color-primary: var(--color-btn);
+  --color-primary-hover: var(--color-btn-hover);
+  --color-primary-foreground: var(--color-btn-text);
+
+  --color-siyah: var(--color-police);
+  --color-siyah-2: color-mix(in srgb, var(--color-police) 78%, white);
+  --color-turuncu: var(--color-citrine);
+  --color-petrol: var(--color-marigold);
+  --color-petrol-hover: var(--color-btn-hover);
+  --color-petrol-metin: var(--color-police);
+  --pano-olumlu: var(--color-police);
+
+  --color-page: var(--color-card);
+  --color-background: var(--color-page);
+  --color-sidebar: var(--color-page);
+  --color-muted: color-mix(in srgb, var(--color-pearl) 70%, white);
+  --color-muted-hover: var(--color-pearl);
+  --color-krem: color-mix(in srgb, var(--color-buff) 55%, white);
+  --color-nav-active: color-mix(in srgb, var(--color-buff) 75%, transparent);
+  --color-baslik: var(--color-police);
+
+  --color-danger: var(--color-citrine);
+  --color-destructive: var(--color-citrine);
+  --color-destructive-subtle: color-mix(
+    in srgb,
+    var(--color-citrine) 14%,
+    transparent
+  );
+  --color-chart-1: var(--color-citrine);
+  --color-chart-2: var(--color-police);
+}
+/* Police Blue kartların içinde: olumlu Buff, kritik açık Citrine; koyu
+ * zeminde okunur kalsınlar. */
+:root:not([data-mode="gece"]) body:has(.pano-renk) .yuzey-siyah {
+  --color-success: var(--color-buff);
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-buff) 18%,
+    transparent
+  );
+  --color-destructive: color-mix(
+    in srgb,
+    var(--color-citrine) 45%,
+    var(--color-marigold)
+  );
+  --color-destructive-subtle: color-mix(
+    in srgb,
+    var(--color-marigold) 18%,
     transparent
   );
 }
