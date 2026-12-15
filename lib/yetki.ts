@@ -45,6 +45,15 @@ export interface EkranTanimi {
  * kişi bazlı uyarı içermez; içeren her ekran "bireysel"dir.
  */
 export const EKRANLAR = {
+  // Direktörlük özeti (E8-T01, IZL-US8.1.1): dönem üst bilgisi ve beş kart
+  // alanı; kişi adı, e-posta, bireysel puan ya da kişi bazlı kayıt yok.
+  // (`direktorluk_ozeti` US-23'ün toplu katılım ekranıdır; bu ondan ayrıdır.)
+  ozet: {
+    story: "IZL-US8.1.1",
+    ad: "Direktörlük özeti",
+    veri: "toplu",
+    adres: "/ozet",
+  },
   ekip_ozeti: {
     story: "US-20",
     ad: "Ekip özet tablosu",
@@ -148,6 +157,15 @@ export const EKRANLAR = {
     ad: "Program İlerlemesi",
     veri: "toplu",
     adres: "/program/ilerleme",
+  },
+  // Ekip detayında üyelerin 360 puanları (E6-T04, F6.1 AC-05): üye adları,
+  // rol bazlı puan ve seviye; kişi düzeyi, yalnızca Direktörlük. Erişim kaydı
+  // 360° sonuçlarıyla aynı ekran değeriyle yazılır ("degerlendirme_360").
+  ekip_360_detayi: {
+    story: "F6.1",
+    ad: "Ekip detayı: üyelerin 360° puanları",
+    veri: "bireysel",
+    adres: "/program/ilerleme/ekip/[id]",
   },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.

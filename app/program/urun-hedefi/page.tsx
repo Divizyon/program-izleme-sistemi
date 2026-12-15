@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Ürün hedefi · Program İzleme Sistemi",
 };
 
-// Dönem adresten (?donem=) ve oturum çerezden okunduğu için sayfa isteğe göre
+// Program dönemi adresten (?program=) ve oturum çerezden okunduğu için sayfa isteğe göre
 // oluşur; Next.js 16 bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/program/urun-hedefi">) {
   return (
@@ -26,6 +26,6 @@ export default function Page(props: PageProps<"/program/urun-hedefi">) {
 async function Hedef({
   searchParams,
 }: Pick<PageProps<"/program/urun-hedefi">, "searchParams">) {
-  const { donem } = await searchParams;
-  return <UrunHedefiEkrani donem={donem} />;
+  const { program } = await searchParams;
+  return <UrunHedefiEkrani program={program} />;
 }

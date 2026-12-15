@@ -1,3 +1,4 @@
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { ETKINLIK_METINLERI } from "@/lib/etkinlik-verisi";
@@ -42,28 +43,34 @@ export async function EtkinliklerEkrani() {
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Etkinlikler</h1>
-        <p className="text-body-md text-muted-foreground">
-          Programın etkinlikleri, planlanan ve gerçekleşen sayısıyla. Planlanan
-          bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye
-          saatidir.
-        </p>
-        <ul className="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground">
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-col gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Etkinlikler"
+          aciklama={[
+            "Programın etkinlikleri, planlanan ve gerçekleşen sayısıyla.",
+            "Planlanan bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye saatidir.",
+          ]}
+        />
+        <ul className="flex flex-wrap gap-2 text-body-sm text-muted-foreground">
           {veri.kaynaklar.map((k) => (
-            <li key={k.kaynak}>
+            <li
+              key={k.kaynak}
+              className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5"
+            >
               {k.ad}:{" "}
-              <span className="tabular-nums">{k.sonGuncellemeMetni}</span>
+              <span className="text-foreground tabular-nums">
+                {k.sonGuncellemeMetni}
+              </span>
             </li>
           ))}
         </ul>
         {veri.uyarilar.length > 0 && (
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-2">
             {veri.uyarilar.map((u) => (
               <li
                 key={u}
-                className="text-body-sm text-foreground nokta-warning"
+                className="w-fit rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
               >
                 {u}
               </li>

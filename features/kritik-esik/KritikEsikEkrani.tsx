@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { oturumuOku } from "@/lib/oturum";
 import { EKRANLAR } from "@/lib/yetki";
@@ -33,30 +35,39 @@ export async function KritikEsikEkrani() {
   const esik = await kritikEsigiOku();
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Kritik eşik</h1>
-        <p className="text-body-md text-muted-foreground">
-          Sistemin &quot;devamı düşük&quot; kabul ettiği en düşük devam oranı.
-          Ortalaması eşiğin altındaki ekip Kritik, eşikte olan Sınırda,
-          üstündeki Normal görünür. Eşik değişince durumlar yeni değerle yeniden
-          hesaplanır.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Kritik eşik"
+          aciklama={[
+            'Sistemin "devamı düşük" kabul ettiği en düşük devam oranı.',
+            "Ortalaması eşiğin altındaki ekip Kritik, eşikte olan Sınırda, üstündeki Normal görünür.",
+            "Eşik değişince durumlar yeni değerle yeniden hesaplanır.",
+          ]}
+        />
+        <Link
+          href={EKRANLAR.ekip_ozeti.adres}
+          className="group/git inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card ps-4 pe-3 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+        >
+          Ekip özetine git
+          <span className="transition-transform duration-200 ease-out group-hover/git:translate-x-0.5 motion-reduce:transition-none">
+            <Ikon ad="ok" />
+          </span>
+        </Link>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        <p className="text-body-md">
-          Geçerli eşik: <span className="tabular-nums">%{esik}</span>
+      <section className="flex max-w-2xl flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+        <p className="flex flex-col gap-1">
+          <span className="text-body-sm text-muted-foreground">
+            Geçerli eşik:
+          </span>{" "}
+          <span className="font-heading text-display text-foreground tabular-nums">
+            %{esik}
+          </span>
         </p>
         <KritikEsikFormu mevcut={esik} />
-        <p className="text-body-sm text-muted-foreground">
-          Her değişiklik ayrı kayıt olarak saklanır; eski değerler silinmez.{" "}
-          <Link
-            href={EKRANLAR.ekip_ozeti.adres}
-            className="text-foreground underline-offset-2 hover:underline"
-          >
-            Ekip özetine git
-          </Link>
+        <p className="border-t border-border pt-4 text-body-sm text-muted-foreground">
+          Her değişiklik ayrı kayıt olarak saklanır; eski değerler silinmez.
         </p>
       </section>
     </main>
