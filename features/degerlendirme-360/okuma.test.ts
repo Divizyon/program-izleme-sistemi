@@ -265,6 +265,22 @@ describe("yetki", () => {
     ]);
   });
 
+  it("kişi düzeyi izninde iki dönem karşılaştırmasının girdisi kurulur (E5-T04)", async () => {
+    const { veri } = await veriOku();
+    // Ayrıntılı kurallar karsilastirma-girdisi.test.ts'te.
+    expect(veri.karsilastirma).toMatchObject({
+      secenekler: expect.any(Array),
+      kayitlar: expect.any(Array),
+      ekipPuanlari: expect.any(Array),
+    });
+    // Seçenekler E5-T01'in sırasıyla, yalnız puanı olanlar.
+    const anahtarlar = veri.donemSecenekleri.map((s) => s.anahtar);
+    const sira = veri.karsilastirma!.secenekler.map((s) =>
+      anahtarlar.indexOf(s.anahtar),
+    );
+    expect(sira).toEqual([...sira].sort((a, b) => a - b));
+  });
+
   it("ilişki izni olmayan kim kimi değerlendirdiğini göremez", async () => {
     const { veri } = await veriOku({
       izinler: { sonucOkur: true, kisiOkur: true, iliskiOkur: false },
@@ -277,6 +293,8 @@ describe("yetki", () => {
       izinler: { sonucOkur: true, kisiOkur: false, iliskiOkur: false },
     });
     expect(veri.kisiDuzeyiGosteriliyor).toBe(false);
+    // E5-T04: katılımcı puanları istemciye gitmez.
+    expect(veri.karsilastirma).toBeNull();
     expect(veri.donemler.flatMap((d) => d.kisiSeviyeleri)).toEqual([]);
     expect(veri.donemler.flatMap((d) => d.ekipSeviyeleri)).not.toEqual([]);
     expect(erisimler).toEqual([]);
