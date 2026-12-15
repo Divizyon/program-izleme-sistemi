@@ -75,7 +75,7 @@ describe("donemlikIlerlemeYokDurumlari", () => {
       kaynak: "/degerlendirme",
     });
     expect(d.aciklama).toBe(
-      "En az 2 dönemdir üst üste ilerleme yok: İletişim (2 dönem)",
+      "En az 2 dönemdir üst üste ilerleme yok ya da geriledi: İletişim (2 dönem)",
     );
   });
 
@@ -107,6 +107,14 @@ describe("donemlikIlerlemeYokDurumlari", () => {
   it("güncel dönemde 'geriledi' olan seri de sayılır", () => {
     const [d] = durumlar([
       katilimci("d2", "İletişim"),
+      katilimci("d3", "İletişim", "geriledi"),
+    ]);
+    expect(d.deger).toBe(2);
+  });
+
+  it("üst üste iki 'geriledi' de seri sayılır", () => {
+    const [d] = durumlar([
+      katilimci("d2", "İletişim", "geriledi"),
       katilimci("d3", "İletişim", "geriledi"),
     ]);
     expect(d.deger).toBe(2);
@@ -154,7 +162,7 @@ describe("donemlikIlerlemeYokDurumlari", () => {
       ["Takım", 2],
     ]);
     expect(d.aciklama).toBe(
-      "En az 2 dönemdir üst üste ilerleme yok: İletişim (3 dönem), Takım (2 dönem)",
+      "En az 2 dönemdir üst üste ilerleme yok ya da geriledi: İletişim (3 dönem), Takım (2 dönem)",
     );
   });
 
