@@ -146,8 +146,15 @@ function DesenOrnegi({
  */
 export function EkipKarsilastirmaGrafigi({
   seriler,
+  kompakt = false,
 }: {
   seriler: readonly EkipSerisi[];
+  /**
+   * Ana sayfa (deneme/ui-ux): yalnız grafik ve işlevleri (ekip seçme ve
+   * gizleme, hafta dökümü, uç etiketleri); açıklama ve sıralama tablosu yok,
+   * grafik daha dar.
+   */
+  kompakt?: boolean;
 }) {
   const [gizli, setGizli] = useState<ReadonlySet<string>>(() => new Set());
   const [seciliDurum, setSecili] = useState<string | null>(null);
@@ -188,12 +195,16 @@ export function EkipKarsilastirmaGrafigi({
   }
 
   return (
-    <figure className="flex flex-col gap-4">
+    <figure className={`flex flex-col ${kompakt ? "gap-3" : "gap-4"}`}>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body-sm text-muted-foreground">
+        <legend
+          className={
+            kompakt ? "sr-only" : "mb-2 text-body-sm text-muted-foreground"
+          }
+        >
           Öne çıkarmak için ekibin adına basın; gizlemek için kutuyu kaldırın.
         </legend>
-        <ul className="flex flex-wrap gap-2">
+        <ul className={`flex flex-wrap ${kompakt ? "gap-1.5" : "gap-2"}`}>
           {tumCizimler.map(({ ekip, stil }) => {
             const gorunur = !gizli.has(ekip.id);
             const seciliMi = secili === ekip.id;
@@ -220,7 +231,7 @@ export function EkipKarsilastirmaGrafigi({
                   aria-pressed={seciliMi}
                   disabled={!gorunur}
                   onClick={() => setSecili((s) => secimiDegistir(s, ekip.id))}
-                  className="flex items-center gap-2 py-1.5 ps-1 pe-3 text-body-sm font-medium disabled:cursor-not-allowed"
+                  className={`flex items-center gap-2 ps-1 pe-3 text-body-sm font-medium disabled:cursor-not-allowed ${kompakt ? "py-1" : "py-1.5"}`}
                 >
                   <DesenOrnegi stil={stil} soluk={!gorunur} />
                   {ekip.ad}
@@ -243,7 +254,11 @@ export function EkipKarsilastirmaGrafigi({
       {yKonumu && (
         <div className="relative">
           <div className="-mx-1 overflow-x-auto px-1">
-            <div className="relative min-w-3xl">
+            <div
+              className={
+                kompakt ? "relative mx-auto max-w-2xl" : "relative min-w-3xl"
+              }
+            >
               <svg
                 viewBox={`0 0 ${genislik} ${yukseklik}`}
                 className="block h-auto w-full cursor-crosshair touch-pan-y"
@@ -264,9 +279,11 @@ export function EkipKarsilastirmaGrafigi({
                       className="fill-muted"
                       opacity={0.8}
                     />
+                    {/* Etiket eksenin hemen altında: alanın dibindeki
+                        noktalarla ve sayılarla çakışmaz. */}
                     <text
                       x={xKonumlari[surenHafta]}
-                      y={alan.alt - 8}
+                      y={alan.alt + 18}
                       textAnchor="middle"
                       className="fill-muted-foreground text-label"
                     >
@@ -501,7 +518,11 @@ export function EkipKarsilastirmaGrafigi({
           {dokum && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 z-10 min-w-48 border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir 2xl:right-auto 2xl:left-full 2xl:ms-11"
+              // Kompakt (ana sayfa): kutu grafiğin içinde, sağ altta kalır; yan
+              // karta taşmaz.
+              className={`pointer-events-none absolute right-0 z-10 min-w-48 border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir ${
+                kompakt ? "" : "2xl:right-auto 2xl:left-full 2xl:ms-11"
+              }`}
               style={{ top: `${KUTU_UST}%` }}
             >
               <p className="font-heading text-heading-sm">
@@ -538,7 +559,9 @@ export function EkipKarsilastirmaGrafigi({
         </div>
       )}
 
-      <figcaption className="text-body-sm text-muted-foreground">
+      <figcaption
+        className={kompakt ? "sr-only" : "text-body-sm text-muted-foreground"}
+      >
         Devam oranı, ekibin o hafta katıldığı etkinliklerin yüzdesidir; %100 tam
         devam demektir. Bir haftanın noktalarına gelince haftanın tarih aralığı
         ve bütün ekiplerin oranı görünür. Boşluk, o hafta sayılan etkinlik
@@ -547,7 +570,7 @@ export function EkipKarsilastirmaGrafigi({
         sayısıdır.
       </figcaption>
 
-      {siralama.hafta && (
+      {!kompakt && siralama.hafta && (
         <section
           aria-labelledby="ekip-siralamasi"
           className="mt-2 flex flex-col gap-3"

@@ -44,7 +44,7 @@ export function PanoKarti({
     <section
       aria-label={baslik}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className={`kart relative flex min-w-0 flex-col gap-4 p-5 motion-safe:animate-belir ${YUZEY[yuzey]} ${className}`}
+      className={`kart relative flex min-w-0 flex-col gap-3 p-4 motion-safe:animate-belir ${YUZEY[yuzey]} ${className}`}
     >
       <header className="flex items-start justify-between gap-3">
         <h2 className="font-heading text-heading-md text-baslik">

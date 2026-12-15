@@ -43,7 +43,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
             <PanoMesaji>Bu ay planlanan etkinlik yok.</PanoMesaji>
           ) : (
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-heading text-display text-foreground tabular-nums">
+              <span className="font-heading text-heading-lg text-foreground tabular-nums">
                 {veri.plan.uyumYuzdesi === null
                   ? "—"
                   : `%${veri.plan.uyumYuzdesi}`}
@@ -57,7 +57,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
 
           <section
             aria-labelledby="etkinlik-katilim-baslik"
-            className="flex flex-col gap-3 border-t border-border pt-4"
+            className="flex flex-col gap-2 border-t border-border pt-3"
           >
             <h3
               id="etkinlik-katilim-baslik"
@@ -121,7 +121,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
           {veri.yaklasanlar.length > 0 && (
             <section
               aria-labelledby="etkinlik-siradaki-baslik"
-              className="flex flex-col gap-2 border-t border-border pt-4"
+              className="flex flex-col gap-2 border-t border-border pt-3"
             >
               <h3
                 id="etkinlik-siradaki-baslik"
@@ -159,9 +159,9 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
 
 function Sayi({ etiket, deger }: { etiket: string; deger: number }) {
   return (
-    <div className="flex flex-col gap-0.5 bg-muted px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-0.5 bg-muted px-2.5 py-1.5">
       <dt className="text-label text-muted-foreground">{etiket}</dt>
-      <dd className="font-heading text-heading-md text-foreground tabular-nums">
+      <dd className="font-heading text-heading-sm text-foreground tabular-nums">
         {deger}
       </dd>
     </div>

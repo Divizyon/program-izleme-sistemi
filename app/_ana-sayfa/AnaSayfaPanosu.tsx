@@ -2,13 +2,10 @@ import { Suspense, type ReactNode } from "react";
 
 import { PanoIskeleti } from "@/components/PanoKarti";
 import { EtkinliklerKarti } from "@/features/etkinlikler/AnaSayfaKartlari";
-import { DestekYanitKarti } from "@/features/gunluk-aktiflik/DestekYanitKarti";
-import { HaftalikDevamKarti } from "@/features/haftalik-grafik/HaftalikDevamKarti";
-import { SprintIsleriKarti } from "@/features/program-ilerlemesi/SprintIsleriKarti";
-import { UrunOlgunluguKarti } from "@/features/uretim-urunleri/UrunOlgunluguKarti";
 
 import { EkiplerinDurumuKarti } from "./EkiplerinDurumuKarti";
 import { GostergeSeridi } from "./GostergeSeridi";
+import { KritikDestesi } from "./KritikDestesi";
 import { SprintOzetiKarti } from "./SprintOzetiKarti";
 import { UyarilarKarti } from "./UyarilarKarti";
 
@@ -16,14 +13,12 @@ import { UyarilarKarti } from "./UyarilarKarti";
 function Yer({
   children,
   yukseklik,
-  yuzey,
 }: {
   children: ReactNode;
   yukseklik?: "h-32" | "h-48" | "h-64" | "h-80";
-  yuzey?: "duz" | "sprint" | "siyah";
 }) {
   return (
-    <Suspense fallback={<PanoIskeleti yukseklik={yukseklik} yuzey={yuzey} />}>
+    <Suspense fallback={<PanoIskeleti yukseklik={yukseklik} />}>
       {children}
     </Suspense>
   );
@@ -34,62 +29,67 @@ function Yer({
  * ayrıca kendi sayfalarında durur. Kartlar sunucuda kendi yetki kontrolünü
  * yapar; yetkisi olmayan role kart hiç çizilmez. Özellikler birbirini içe
  * aktaramadığı için birden çok ekranı birleştiren kartlar (Sprint özeti,
- * Uyarılar, Ekiplerin durumu) burada, app/_ana-sayfa'da.
+ * Dikkat gerektirenler, Ekiplerin durumu) burada, app/_ana-sayfa'da.
  *
- * En üstte gösterge şeridi (dört baş sayı); altında geniş ekranda (xl) iki
- * bağımsız sütun, böylece biri kısa kalınca altında boşluk açılmaz:
- * - Sol (8): Haftalık devam; Sprint özeti (siyah) | Sprint işleri; Ekiplerin
- *   durumu.
- * - Sağ (4): Dikkat gerektirenler (siyah), Etkinlikler, Destek yanıt süresi,
- *   Ürün olgunluğu.
- * Dar ekranda alt alta.
+ * Bütün kartlar beyaz. Geniş ekranda (xl) iki satır:
+ * - Üst hiza: alt alta küçük göstergeler (2), Etkinlikler (3), Dikkat
+ *   gerektirenler (4), kritik ekiplerin kart destesi (3, dar).
+ * - Alt: Ekiplerin durumu (8, Grafik / Tablo) | Sprint özeti (4).
+ * Orta ekranda ikişerli, dar ekranda alt alta.
  */
 export function AnaSayfaPanosu() {
   return (
-    <div className="pano-renk flex flex-col gap-5">
-      <Suspense
-        fallback={
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <PanoIskeleti yukseklik="h-32" />
-            <PanoIskeleti yukseklik="h-32" />
-            <PanoIskeleti yukseklik="h-32" />
-            <PanoIskeleti yukseklik="h-32" />
-          </div>
-        }
-      >
-        <GostergeSeridi />
-      </Suspense>
-
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-5 xl:col-span-8">
-          <Yer yukseklik="h-80">
-            <HaftalikDevamKarti sira={0} />
-          </Yer>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <Yer yukseklik="h-80" yuzey="siyah">
-              <SprintOzetiKarti sira={2} />
-            </Yer>
-            <Yer yukseklik="h-80">
-              <SprintIsleriKarti sira={3} />
-            </Yer>
-          </div>
-          <Yer yukseklik="h-80">
-            <EkiplerinDurumuKarti sira={5} />
+    <div className="pano-renk flex flex-col gap-4">
+      {/* Üst hiza (xl'de tek satır): göstergeler, Etkinlikler, Dikkat
+          gerektirenler ve dar kritik ekip destesi yan yana; alt kenarları
+          aynı hizada (her kutu satırın boyunu doldurur). */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <div className="flex min-w-0 flex-col *:flex-1 xl:col-span-2">
+          <Suspense
+            fallback={
+              <div aria-hidden="true" className="flex flex-col gap-3">
+                <div className="h-20 bg-muted motion-safe:animate-pulse" />
+                <div className="h-20 bg-muted motion-safe:animate-pulse" />
+              </div>
+            }
+          >
+            <GostergeSeridi />
+          </Suspense>
+        </div>
+        <div className="flex min-w-0 flex-col *:flex-1 xl:col-span-3">
+          <Yer yukseklik="h-48">
+            <EtkinliklerKarti sira={3} />
           </Yer>
         </div>
+        <div className="flex min-w-0 flex-col *:flex-1 xl:col-span-4">
+          <Yer yukseklik="h-64">
+            <UyarilarKarti sira={2} />
+          </Yer>
+        </div>
+        <div className="flex min-w-0 flex-col *:flex-1 xl:col-span-3">
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="h-56 bg-muted motion-safe:animate-pulse"
+              />
+            }
+          >
+            <KritikDestesi />
+          </Suspense>
+        </div>
+      </div>
 
-        <div className="flex min-w-0 flex-col gap-5 xl:col-span-4">
-          <Yer yukseklik="h-80" yuzey="siyah">
-            <UyarilarKarti sira={1} />
-          </Yer>
+      {/* Alt satır: iki kutunun alt kenarı aynı hizada (kısa olan uzar). */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="flex min-w-0 flex-col *:flex-1 xl:col-span-8">
           <Yer yukseklik="h-80">
-            <EtkinliklerKarti sira={4} />
+            <EkiplerinDurumuKarti sira={0} />
           </Yer>
-          <Yer yukseklik="h-48">
-            <DestekYanitKarti sira={6} />
-          </Yer>
-          <Yer yukseklik="h-32">
-            <UrunOlgunluguKarti sira={7} />
+        </div>
+        <div className="flex min-w-0 flex-col *:flex-1 xl:col-span-4">
+          <Yer yukseklik="h-64">
+            <SprintOzetiKarti sira={1} />
           </Yer>
         </div>
       </div>

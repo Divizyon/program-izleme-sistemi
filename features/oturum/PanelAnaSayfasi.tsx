@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import { oturumuOku } from "@/lib/oturum";
 import { programIzlemeyeGirebilir } from "@/lib/yetki";
 
@@ -20,7 +21,7 @@ export async function PanelAnaSayfasi({
   baslikSag,
 }: {
   children?: ReactNode;
-  /** Başlığın sağında, aynı satırda (ör. aktif sprint rozeti); app/'ten gelir. */
+  /** Üst şeritte başlığın sağında (ör. aktif sprint rozeti); app/'ten gelir. */
   baslikSag?: ReactNode;
 }) {
   const oturum = await oturumuOku();
@@ -61,17 +62,23 @@ export async function PanelAnaSayfasi({
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 motion-safe:animate-belir">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-heading-lg">
-            Program İzleme Sistemi
-          </h1>
-          <p className="text-body-md text-muted-foreground">
-            Direktörlük olarak giriş yaptınız.
-          </p>
+      {/* Başlık ve sağındaki öğe (ör. sprint rozeti) üst şeritte
+          (deneme/ui-ux); pano doğrudan en üstten başlar. */}
+      <UstSeritBasligi>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
+          <div className="flex min-w-0 items-baseline gap-3">
+            <h1 className="truncate font-heading text-heading-sm text-foreground">
+              Program İzleme Sistemi
+            </h1>
+            <p className="hidden truncate text-body-sm text-muted-foreground sm:block">
+              Direktörlük olarak giriş yaptınız.
+            </p>
+          </div>
+          {baslikSag && (
+            <div className="hidden shrink-0 md:block">{baslikSag}</div>
+          )}
         </div>
-        {baslikSag}
-      </header>
+      </UstSeritBasligi>
       {children}
     </main>
   );

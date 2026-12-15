@@ -15,8 +15,8 @@ export async function SprintRozeti() {
   const gecen = sprintGecenPayi(sprint, bugun);
 
   return (
-    <div className="cerceve-pano flex items-center gap-4 bg-card py-2 ps-5 pe-2 motion-safe:animate-belir">
-      <div className="flex min-w-52 flex-col gap-1.5">
+    <div className="flex items-center gap-3 motion-safe:animate-belir">
+      <div className="flex min-w-44 flex-col gap-1">
         <p className="flex items-baseline justify-between gap-3 text-body-sm">
           <span className="font-heading font-semibold text-foreground">
             {sprint.ad}
@@ -25,14 +25,14 @@ export async function SprintRozeti() {
             {formatKisaGun(sprint.baslangic)} – {formatKisaGun(sprint.bitis)}
           </span>
         </p>
-        <span aria-hidden="true" className="h-1.5 overflow-hidden bg-krem">
+        <span aria-hidden="true" className="h-1 overflow-hidden bg-krem">
           <span
             className="block h-full origin-left cubuk-marka motion-safe:animate-dolum"
             style={{ width: `${gecen * 100}%` }}
           />
         </span>
       </div>
-      <span className="flex h-10 items-center bg-siyah px-4 text-body-sm font-semibold whitespace-nowrap text-page-acik">
+      <span className="flex h-8 items-center bg-siyah px-3 text-body-sm font-semibold whitespace-nowrap text-page-acik">
         {sprintKalanMetni(sprint, bugun)}
       </span>
     </div>

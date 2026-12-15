@@ -1,28 +1,21 @@
 import type { ReactNode } from "react";
 
-import { anaSayfaEtkinlikleri } from "@/features/etkinlikler/ana-sayfa";
-import { ayBasligi } from "@/features/etkinlikler/etkinlikler";
 import { anaSayfaDestekTalepleri } from "@/features/gunluk-aktiflik/ana-sayfa";
 import { anaSayfaHaftalikDevam } from "@/features/haftalik-grafik/ana-sayfa";
-import {
-  anaSayfaIlerlemesi,
-  sprintIsOzeti,
-} from "@/features/program-ilerlemesi/ana-sayfa";
 import { formatDegisim, YON_IKONLARI } from "@/lib/degisim";
 import { formatOran } from "@/lib/devam";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 
 /**
- * Ana sayfanın üstündeki gösterge şeridi (deneme/ui-ux): dört kartın baş
- * sayısı bir bakışta. Yeni hesap ya da okuma yok; kartların kullandığı aynı
+ * Ana sayfanın üstündeki gösterge şeridi (deneme/ui-ux): haftalık devam ve
+ * destek ilk yanıtı bir bakışta (Sprint işleri ve Etkinlik plan uyumu
+ * 15 Aralık'ta kaldırıldı; ikisi de aşağıdaki kartlarda var). Yeni hesap ya da okuma yok; kartların kullandığı aynı
  * (istek başına bir kez okunan) veri. Yetkisi olmayan role o gösterge
  * çizilmez; hiçbiri yoksa şerit hiç çizilmez.
  */
 export async function GostergeSeridi() {
-  const [devam, ilerleme, etkinlikler, destek] = await Promise.all([
+  const [devam, destek] = await Promise.all([
     anaSayfaHaftalikDevam(),
-    anaSayfaIlerlemesi(),
-    anaSayfaEtkinlikleri(),
     anaSayfaDestekTalepleri(),
   ]);
 
@@ -59,73 +52,6 @@ export async function GostergeSeridi() {
     );
   }
 
-  if (ilerleme.durum !== "yetkisiz") {
-    const is =
-      ilerleme.durum === "tamam" && ilerleme.sprint
-        ? sprintIsOzeti(ilerleme.ekipler)
-        : null;
-    kutular.push(
-      <Gosterge
-        key="sprint"
-        etiket="Sprint işleri"
-        rozet={
-          is && is.gecikmis > 0 ? (
-            <Rozet ton="warning">{is.gecikmis} gecikmiş kart</Rozet>
-          ) : null
-        }
-      >
-        {is && is.toplam > 0 ? (
-          <>
-            <Deger>
-              {is.tamamlanan}
-              <span className="text-heading-md text-muted-foreground">
-                {" "}
-                / {is.toplam}
-              </span>
-            </Deger>
-            <span aria-hidden="true" className="h-2 overflow-hidden bg-muted">
-              <span
-                className="block h-full origin-left cubuk-marka motion-safe:animate-dolum"
-                style={{ width: `${(is.tamamlanan / is.toplam) * 100}%` }}
-              />
-            </span>
-          </>
-        ) : (
-          <Bos hata={ilerleme.durum === "hata"} />
-        )}
-      </Gosterge>,
-    );
-  }
-
-  if (etkinlikler.durum !== "yetkisiz") {
-    kutular.push(
-      <Gosterge
-        key="etkinlik"
-        etiket="Etkinlik plan uyumu"
-        rozet={
-          etkinlikler.durum === "tamam" ? (
-            <Rozet ton="success">
-              {ayBasligi(etkinlikler.filtre.baslangic)}
-            </Rozet>
-          ) : null
-        }
-      >
-        {etkinlikler.durum === "tamam" &&
-        etkinlikler.plan.uyumYuzdesi !== null ? (
-          <>
-            <Deger>%{etkinlikler.plan.uyumYuzdesi}</Deger>
-            <Alt>
-              {etkinlikler.plan.gerceklesen} / {etkinlikler.plan.planlanan}{" "}
-              etkinlik gerçekleşti
-            </Alt>
-          </>
-        ) : (
-          <Bos hata={etkinlikler.durum === "hata"} />
-        )}
-      </Gosterge>,
-    );
-  }
-
   if (destek.durum !== "yetkisiz") {
     const toplam = destek.durum === "tamam" ? destek.gorunum.toplam : null;
     kutular.push(
@@ -154,7 +80,7 @@ export async function GostergeSeridi() {
   return (
     <section
       aria-label="Özet göstergeler"
-      className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
+      className="flex flex-col gap-3 *:flex-1"
     >
       {kutular}
     </section>
@@ -171,9 +97,9 @@ function Gosterge({
   children: ReactNode;
 }) {
   return (
-    <div className="cerceve-pano flex min-w-0 flex-col gap-3 bg-card p-5 text-foreground motion-safe:animate-belir">
+    <div className="cerceve-pano flex w-full flex-col gap-1 bg-card px-3.5 py-2.5 text-foreground motion-safe:animate-belir">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-body-sm font-semibold text-muted-foreground">
+        <h2 className="text-label font-semibold text-muted-foreground">
           {etiket}
         </h2>
         {rozet}
@@ -185,14 +111,14 @@ function Gosterge({
 
 function Deger({ children }: { children: ReactNode }) {
   return (
-    <p className="font-heading text-display text-foreground tabular-nums">
+    <p className="font-heading text-heading-lg text-foreground tabular-nums">
       {children}
     </p>
   );
 }
 
 function Alt({ children }: { children: ReactNode }) {
-  return <p className="text-body-sm text-muted-foreground">{children}</p>;
+  return <p className="text-label text-muted-foreground">{children}</p>;
 }
 
 function Rozet({
