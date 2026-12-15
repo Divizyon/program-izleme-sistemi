@@ -47,15 +47,15 @@ Katılımcı detayında 360° bölümü yok. Katılımcı haftalık değişim ek
 
 ### Bu ekranın kendi erişim kaydı (Kural 5)
 
-Ekran görüntülenen katılımcıların adlarını gösterdiği için bireyseldir; kişisel veriye her erişim kayda geçer (Kural 5, [rol ve ekran yetkileri](rol-ve-ekran-yetkileri.md); ürün listesi ekip üyesi adları için aynı kuralı uygular, [uretim-urun-listesi.md](uretim-urun-listesi.md)). Liste gösterilmeden önce, sayfada adı görünen her katılımcı için tek istekle bir kayıt yazılır (`screen = 'erisim_kayitlari'`, [`kayit-yazimi.ts`](../../features/erisim-kayitlari/kayit-yazimi.ts)). Görüntüleyen Direktörlük kullanıcıları katılımcı değildir, kayda girmez. Kayıt yazılamazsa ekran "Erişim kaydı yazılamadığı için erişim kayıtları gösterilemiyor." der ve listeyi göstermez. Sonuç: liste her bakışta, o sayfada adı görünen katılımcı sayısı kadar büyür.
+Ekran görüntülenen katılımcıların adlarını gösterdiği için bireyseldir; kişisel veriye her erişim kayda geçer (Kural 5, [rol ve ekran yetkileri](rol-ve-ekran-yetkileri.md); ürün listesi ekip üyesi adları için aynı kuralı uygular, [uretim-urun-listesi.md](uretim-urun-listesi.md)). Liste gösterilmeden önce açılış başına tek satır yazılır (`screen = 'erisim_kayitlari'`, kişi kolonları boş; [`kayit-yazimi.ts`](../../features/erisim-kayitlari/kayit-yazimi.ts)). Kişi başına yazılsaydı her görüntüleme aynı listeye 50'ye kadar satır ekler, kayıt kendi kendini büyütürdü; TL kararıyla (Selçuk, 15 Aralık) etkinlik detayı ve Uyarılar'daki kural uygulanır. Boş listenin açılışı da kayda geçer. Kayıt yazılamazsa ekran "Erişim kaydı yazılamadığı için erişim kayıtları gösterilemiyor." der ve listeyi göstermez. Listede bu satırlar kişi kolonu boş kayıtlar gibi açıklayıcı metinle görünür.
 
-**Veritabanı:** `participant_access_log_screen_check` kısıtına `erisim_kayitlari` dv#270 ile eklenir (aynı migration).
+**Veritabanı:** `participant_access_log_screen_check` kısıtına `erisim_kayitlari`, `participant_access_log_hedef_check`'e kişi kolonları boş kuralı dv#270 ile eklenir (aynı migration).
 
 ## Varsayımlar
 
 1. Görüntüleyen ve görüntülenen kişi adları ekranda görünür (ekran bireysel): kart "katılımcıya göre listelenebiliyor" diyor; kartın "kişi adları yalnızca Gelişim görünümünde" kuralı aylık özet, rapor ve dışa aktarımlar için yazılmış.
 2. Listede bütün erişim kayıtları var (yalnız 360° değil); ekran sütunuyla ayrışıyor. Ekrana göre süzgeç eklenmedi.
-3. Kişi kolonu boş kayıtlar (eşleşmeyen kayıt, etkinlik ad listesi) açıklayıcı metinle görünür.
+3. Kişi kolonu boş kayıtlar (eşleşmeyen kayıt, etkinlik ad listesi, Uyarılar ve erişim kayıtları listesi açılışları) açıklayıcı metinle görünür.
 4. Tarih süzgeci Türkiye gününe göredir (UTC+3).
 
 ## Bu işte olmayanlar

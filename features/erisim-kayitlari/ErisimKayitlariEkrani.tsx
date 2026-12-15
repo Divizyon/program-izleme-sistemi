@@ -40,8 +40,8 @@ const BAGLANTI =
  * Erişim kayıtları (E5-T09 · US-5.5.3). Rol sunucuda kontrol edilir; yetkisi
  * olmayan role ekran ve veri hiç render edilmez. Kayıtlar kullanıcının
  * oturumuyla RLS altında okunur. Ekranda değiştirme ya da silme yok. Ekran
- * katılımcı adlarını gösterdiği için açılışı da kayda geçer (Kural 5): adı
- * görünen her katılımcı için kayıt yazılır, yazılamazsa liste gösterilmez.
+ * katılımcı adlarını gösterdiği için açılışı da kayda geçer (Kural 5): açılış
+ * başına tek satır, kişi kolonları boş; yazılamazsa liste gösterilmez.
  */
 export async function ErisimKayitlariEkrani({
   parametreler,
@@ -70,10 +70,7 @@ export async function ErisimKayitlariEkrani({
   const sonuc = await erisimKayitlariniOku(suzgec);
   const kaydedildi =
     sonuc.durum === "tamam" &&
-    (await goruntulemeyiKaydet(sonuc.katilimciKimlikleri, {
-      oturum,
-      erisimDeposu: erisimKaydiDeposu,
-    }));
+    (await goruntulemeyiKaydet({ oturum, erisimDeposu: erisimKaydiDeposu }));
   const adres = EKRANLAR.erisim_kayitlari.adres;
   const bugunGunu = bugun();
 

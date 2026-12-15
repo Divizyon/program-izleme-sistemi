@@ -207,6 +207,17 @@ describe("kayıt satırı (US-5.5.3: kim, kimin, ne zaman)", () => {
         ADLAR,
       ).katilimci,
     ).toBe("Etkinlik ad listesi");
+    for (const [screen, metin, ekran] of [
+      ["uyarilar", "Uyarılar listesi", "Uyarılar"],
+      ["erisim_kayitlari", "Erişim kayıtları listesi", "Erişim kayıtları"],
+    ]) {
+      const satir = kayitSatiri(
+        { ...KAYIT, screen, participant_id: null },
+        ADLAR,
+      );
+      expect(satir.katilimci).toBe(metin);
+      expect(satir.ekran).toBe(ekran);
+    }
   });
 
   it("tanımsız ekran değeri olduğu gibi gösterilir", () => {

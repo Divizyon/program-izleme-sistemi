@@ -29,8 +29,6 @@ export type ErisimKayitlariSonucu =
   | {
       durum: "tamam";
       satirlar: KayitSatiri[];
-      /** Listede adı görünen katılımcılar (erişim kaydı için; ekrana gitmez). */
-      katilimciKimlikleri: string[];
       /** Süzgece uyan toplam kayıt. */
       toplam: number;
       /** Katılımcı araması hiçbir katılımcıyla eşleşmedi. */
@@ -94,7 +92,6 @@ export async function erisimKayitlariniOku(
       return {
         durum: "tamam",
         satirlar: [],
-        katilimciKimlikleri: [],
         toplam: 0,
         aramaEslesmedi: true,
         aramaKesildi: false,
@@ -144,13 +141,6 @@ export async function erisimKayitlariniOku(
   return {
     durum: "tamam",
     satirlar: kayitlar.map((k) => kayitSatiri(k, adlar)),
-    katilimciKimlikleri: [
-      ...new Set(
-        kayitlar.flatMap((k) =>
-          k.participant_id === null ? [] : [k.participant_id],
-        ),
-      ),
-    ],
     toplam: count ?? kayitlar.length,
     aramaEslesmedi: false,
     aramaKesildi,

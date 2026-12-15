@@ -150,6 +150,8 @@ export const KAYIT_EKRANI_ADLARI: Readonly<Record<string, string>> = {
   eslesmeyen_kayitlar: "Eşleşmeyen kayıtlar",
   etkinlik_detayi: "Etkinlik detayı (ad listeleri)",
   uretim_urunleri: "Ürünler (ekip üyesi adları)",
+  uyarilar: "Uyarılar",
+  erisim_kayitlari: "Erişim kayıtları",
 };
 
 export const ADI_YOK = "Adı bulunamadı";
@@ -172,6 +174,9 @@ function katilimciMetni(k: HamKayit, adlar: ReadonlyMap<string, string>) {
   if (k.participant_id !== null) return adlar.get(k.participant_id) ?? ADI_YOK;
   if (k.unmatched_record_id !== null) return "Eşleşmeyen kayıt";
   if (k.screen === "etkinlik_detayi") return "Etkinlik ad listesi";
+  // Açılış başına tek satır yazan sayfalar (E7-T04, E5-T09).
+  if (k.screen === "uyarilar") return "Uyarılar listesi";
+  if (k.screen === "erisim_kayitlari") return "Erişim kayıtları listesi";
   return KATILIMCI_YOK;
 }
 
