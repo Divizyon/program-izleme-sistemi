@@ -1,63 +1,66 @@
+import type {
+  EkipDagilimi,
+  GerceklesenUrunSayimi,
+} from "@/lib/gerceklesen-urun-sayimi";
+import { GERCEKLESEN_METINLERI } from "@/lib/gerceklesen-urun-sayimi";
+import { HEDEF_GIRILMEDI } from "@/lib/urun-hedefi";
+import { BELIRTILMEMIS } from "@/lib/urun-kurallari";
+
 // Hedef–gerçekleşen ve ürün dağılımları · E6-T11 (F6.4 AC-02, AC-03, AC-05)
 //
-// Saf hesap katmanı. Girdi:
-// - hedef: program döneminin (son iterasyonun bitişine kadar) ürün hedefi (E6-T09,
-//   lib/urun-hedefi.ts · gecerliUrunHedefi);
-//   girilmemişse null.
-// - gerceklesen: dönemde gerçekleşen ürünler (E6-T10). Hangi ürünün
-//   gerçekleşmiş sayılacağı ve ekibin "güncel Ürün Sahibi'nin ekibi" olarak
-//   bulunması E6-T10'un kuralıdır; burada yeniden yapılmaz.
-// - kaynak: Marketplace okunabildi mi. Okunamazsa yalnızca bu bölüm
-//   "Veri yok" der; ekranın diğer bölümleri çalışır.
+// Saf hesap katmanı; veritabanı ve ekran yok. Girdi:
+// - hedef: program döneminin (son iterasyonun bitişine kadar; Showcase
+//   sayılmaz) ürün hedefi (E6-T09, lib/urun-hedefi.ts · gecerliUrunHedefi);
+//   girilmemişse null, okunamadıysa "okunamadi".
+// - sayim: program döneminde gerçekleşen ürünler (E6-T10,
+//   lib/gerceklesen-urun-sayimi.ts · gerceklesenUrunSayimi). Hangi ürünün
+//   sayılacağı E6-T10'un kuralıdır; burada yeniden yapılmaz.
+// - ekip: E6-T10'un ekip kuralıyla dağılım (ekipDagilimi): ekipler,
+//   "Bireysel", "Birden fazla ekip", "Ekibi belirlenemeyen" ayrı satırlarda.
+// - Marketplace okunamazsa yalnızca bu bölüm "Veri yok" der; ekranın diğer
+//   bölümleri çalışır.
 //
 // Her dağılımın toplamı gerçekleşen ürün sayısına eşittir: sprinti, ekibi ya
-// da seviyesi bilinmeyen ürün ayrı bir satırda sayılır, dışarıda kalmaz.
+// da seviyesi bilinmeyen ürün ayrı satırda sayılır, dışarıda kalmaz.
 
 export const HEDEF_GERCEKLESEN_METINLERI = {
-  hedefGirilmedi: "Hedef girilmedi",
+  baslik: "Ürün hedefi",
+  hedefGirilmedi: HEDEF_GIRILMEDI,
+  hedefOkunamadi: "Hedef okunamadı",
   veriYok: "Veri yok",
-  sprintYok: "Sprint bilgisi yok",
-  ekipYok: "Ekip bilgisi yok",
-  seviyeYok: "Seviye belirtilmemiş",
+  programYok: "Bugün bir program dönemi yok.",
+  sprintEslesmedi: "Eşleşmedi",
+  sprintYok: "Sprint yok",
+  seviyeYok: BELIRTILMEMIS,
+  ...GERCEKLESEN_METINLERI,
 } as const;
 
 const M = HEDEF_GERCEKLESEN_METINLERI;
-
-/** Olgunluk seviyeleri (marketplace.maturity_levels), gösterim sırasıyla. */
-export const OLGUNLUK_SIRASI = [
-  { kod: "demo", ad: "Demo" },
-  { kod: "beta", ad: "Beta" },
-  { kod: "live", ad: "Yayında" },
-  { kod: "discontinued", ad: "Durduruldu" },
-] as const;
-
-export interface GerceklesenUrun {
-  id: string;
-  /** Ürünün sprinti; bilinmiyorsa null. */
-  sprint: { id: string; ad: string; baslangic: string } | null;
-  /** Güncel Ürün Sahibi'nin ekibi (E6-T10); bilinmiyorsa null. */
-  ekip: string | null;
-  /** marketplace olgunluk kodu (demo, beta, live, discontinued); yoksa null. */
-  olgunluk: string | null;
-}
 
 export interface DagilimSatiri {
   anahtar: string;
   ad: string;
   sayi: number;
+  /** Ekip, sprint ya da seviye dışındaki ek satır (Bireysel, Eşleşmedi…). */
+  ek?: true;
 }
+
+/** Hedefin durumu: değer, girilmemiş ya da okunamamış. */
+export type HedefGirdisi = number | null | "okunamadi";
 
 export type HedefGerceklesen =
   /** Marketplace okunamadı: bölüm "Veri yok" der. */
-  | { durum: "veri_yok"; metin: string }
+  | { durum: "veri_yok" }
   | {
       durum: "tamam";
-      /** null: "Hedef girilmedi". */
+      /** null: "Hedef girilmedi" ya da "Hedef okunamadı" (hedefMetni). */
       hedef: number | null;
       hedefMetni: string;
       gerceklesen: number;
       /** Gerçekleşen ÷ hedef, tam yüzde; hedef yoksa null. 100'ü aşabilir. */
       tamamlanmaYuzdesi: number | null;
+      /** İlk yayın tarihi boş ürünler: sayılmaz, ayrıca belirtilir. */
+      tarihsizUrunSayisi: number;
       dagilimlar: {
         sprint: DagilimSatiri[];
         ekip: DagilimSatiri[];
@@ -78,106 +81,116 @@ function tr(a: string, b: string): number {
   return a.localeCompare(b, "tr");
 }
 
-function say<T>(
-  urunler: readonly GerceklesenUrun[],
-  anahtar: (u: GerceklesenUrun) => T | null,
-  satir: (deger: T) => { anahtar: string; ad: string },
-): { bilinen: Map<string, DagilimSatiri & { deger: T }>; bilinmeyen: number } {
-  const bilinen = new Map<string, DagilimSatiri & { deger: T }>();
-  let yok = 0;
-  for (const u of urunler) {
-    const d = anahtar(u);
-    if (d === null) {
-      yok++;
-      continue;
-    }
-    const s = satir(d);
-    const v = bilinen.get(s.anahtar) ?? { ...s, sayi: 0, deger: d };
-    v.sayi++;
-    bilinen.set(s.anahtar, v);
-  }
-  return { bilinen, bilinmeyen: yok };
+function ekSatir(anahtar: string, ad: string, sayi: number): DagilimSatiri[] {
+  return sayi > 0 ? [{ anahtar, ad, sayi, ek: true }] : [];
 }
 
-function bilinmeyenSatiri(sayi: number, ad: string): DagilimSatiri[] {
-  return sayi > 0 ? [{ anahtar: "bilinmiyor", ad, sayi }] : [];
-}
-
-/** Sprint dağılımı: sprint başlangıcı eskiden yeniye; bilinmeyen sonda. */
+/**
+ * Sprint dağılımı: sprint başlangıcına göre eskiden yeniye (adı bilinmeyen
+ * sprint kimliğiyle, sonda); ardından "Eşleşmedi" ve "Sprint yok".
+ */
 export function sprintDagilimi(
-  urunler: readonly GerceklesenUrun[],
+  sayim: Pick<
+    GerceklesenUrunSayimi,
+    "sprintBazinda" | "sprintEslesmeyen" | "sprintsiz"
+  >,
+  sprintler: ReadonlyMap<string, { ad: string; baslangic: string }>,
 ): DagilimSatiri[] {
-  const { bilinen, bilinmeyen } = say(
-    urunler,
-    (u) => u.sprint,
-    (s) => ({ anahtar: s.id, ad: s.ad }),
+  const satirlar = sayim.sprintBazinda.map((s) => {
+    const bilgi = sprintler.get(s.sprintId);
+    return {
+      anahtar: s.sprintId,
+      ad: bilgi?.ad ?? `Sprint ${s.sprintId}`,
+      sayi: s.sayi,
+      baslangic: bilgi?.baslangic ?? "9999",
+    };
+  });
+  satirlar.sort(
+    (a, b) => a.baslangic.localeCompare(b.baslangic) || tr(a.ad, b.ad),
   );
   return [
-    ...[...bilinen.values()]
-      .sort(
-        (a, b) =>
-          a.deger.baslangic.localeCompare(b.deger.baslangic) || tr(a.ad, b.ad),
-      )
-      .map(({ anahtar, ad, sayi }) => ({ anahtar, ad, sayi })),
-    ...bilinmeyenSatiri(bilinmeyen, M.sprintYok),
+    ...satirlar.map(({ anahtar, ad, sayi }) => ({ anahtar, ad, sayi })),
+    ...ekSatir("eslesmedi", M.sprintEslesmedi, sayim.sprintEslesmeyen),
+    ...ekSatir("sprint-yok", M.sprintYok, sayim.sprintsiz),
   ];
 }
 
-/** Ekip dağılımı: ekip adına göre; bilinmeyen sonda. */
-export function ekipDagilimi(
-  urunler: readonly GerceklesenUrun[],
+/**
+ * Ekip dağılımı (E6-T10'un ekip kuralı): ekipler adına göre; ardından
+ * "Bireysel", "Birden fazla ekip" ve "Ekibi belirlenemeyen".
+ */
+export function ekipDagilimSatirlari(
+  dagilim: EkipDagilimi,
+  ekipAdlari: ReadonlyMap<number, string>,
 ): DagilimSatiri[] {
-  const { bilinen, bilinmeyen } = say(
-    urunler,
-    (u) => u.ekip,
-    (e) => ({ anahtar: e, ad: e }),
-  );
   return [
-    ...[...bilinen.values()]
-      .sort((a, b) => tr(a.ad, b.ad))
-      .map(({ anahtar, ad, sayi }) => ({ anahtar, ad, sayi })),
-    ...bilinmeyenSatiri(bilinmeyen, M.ekipYok),
+    ...dagilim.ekipBazinda
+      .map((e) => ({
+        anahtar: String(e.ekipId),
+        ad: ekipAdlari.get(e.ekipId) ?? `Ekip ${e.ekipId}`,
+        sayi: e.sayi,
+      }))
+      .sort((a, b) => tr(a.ad, b.ad)),
+    ...ekSatir("bireysel", M.bireysel, dagilim.bireysel),
+    ...ekSatir("birden-fazla", M.birdenFazlaEkip, dagilim.birdenFazlaEkip),
+    ...ekSatir(
+      "belirlenemeyen",
+      M.ekibiBelirlenemeyen,
+      dagilim.ekibiBelirlenemeyen,
+    ),
   ];
 }
 
 /**
  * Olgunluk dağılımı: dört seviye her zaman (0 olsa da) sözlük sırasıyla;
- * boş ya da bilinmeyen seviye "Seviye belirtilmemiş" satırında.
+ * boş ya da bilinmeyen seviye "Belirtilmemiş" satırında.
  */
 export function olgunlukDagilimi(
-  urunler: readonly GerceklesenUrun[],
+  sayim: Pick<GerceklesenUrunSayimi, "olgunlukBazinda" | "olgunluksuz">,
 ): DagilimSatiri[] {
-  const satirlar: DagilimSatiri[] = OLGUNLUK_SIRASI.map((s) => ({
-    anahtar: s.kod,
-    ad: s.ad,
-    sayi: urunler.filter((u) => u.olgunluk === s.kod).length,
-  }));
-  const bilinen = new Set<string>(OLGUNLUK_SIRASI.map((s) => s.kod));
-  const yok = urunler.filter(
-    (u) => u.olgunluk === null || !bilinen.has(u.olgunluk),
-  ).length;
-  return [...satirlar, ...bilinmeyenSatiri(yok, M.seviyeYok)];
+  return [
+    ...sayim.olgunlukBazinda.map((s) => ({
+      anahtar: s.kod,
+      ad: s.ad,
+      sayi: s.sayi,
+    })),
+    ...ekSatir("belirtilmemis", M.seviyeYok, sayim.olgunluksuz),
+  ];
+}
+
+/** Hedefin ekrandaki metni. */
+export function hedefGirdisiMetni(hedef: HedefGirdisi): string {
+  if (hedef === "okunamadi") return M.hedefOkunamadi;
+  return hedef === null ? M.hedefGirilmedi : `${hedef} ürün`;
 }
 
 /** Bölümün bütün değerleri (F6.4 AC-02, AC-03, AC-05). */
-export function hedefGerceklesen(girdi: {
-  kaynak: "tamam" | "okunamadi";
-  hedef: number | null;
-  gerceklesen: readonly GerceklesenUrun[];
-}): HedefGerceklesen {
-  if (girdi.kaynak === "okunamadi")
-    return { durum: "veri_yok", metin: M.veriYok };
-  const sayi = girdi.gerceklesen.length;
+export function hedefGerceklesen(
+  girdi:
+    | { kaynak: "okunamadi" }
+    | {
+        kaynak: "tamam";
+        hedef: HedefGirdisi;
+        sayim: GerceklesenUrunSayimi;
+        ekip: EkipDagilimi;
+        sprintler: ReadonlyMap<string, { ad: string; baslangic: string }>;
+        ekipAdlari: ReadonlyMap<number, string>;
+      },
+): HedefGerceklesen {
+  if (girdi.kaynak === "okunamadi") return { durum: "veri_yok" };
+  const hedef = typeof girdi.hedef === "number" ? girdi.hedef : null;
+  const gerceklesen = girdi.sayim.toplam;
   return {
     durum: "tamam",
-    hedef: girdi.hedef,
-    hedefMetni: girdi.hedef === null ? M.hedefGirilmedi : `${girdi.hedef} ürün`,
-    gerceklesen: sayi,
-    tamamlanmaYuzdesi: tamamlanmaYuzdesi(sayi, girdi.hedef),
+    hedef,
+    hedefMetni: hedefGirdisiMetni(girdi.hedef),
+    gerceklesen,
+    tamamlanmaYuzdesi: tamamlanmaYuzdesi(gerceklesen, hedef),
+    tarihsizUrunSayisi: girdi.sayim.tarihsizUrunler.length,
     dagilimlar: {
-      sprint: sprintDagilimi(girdi.gerceklesen),
-      ekip: ekipDagilimi(girdi.gerceklesen),
-      olgunluk: olgunlukDagilimi(girdi.gerceklesen),
+      sprint: sprintDagilimi(girdi.sayim, girdi.sprintler),
+      ekip: ekipDagilimSatirlari(girdi.ekip, girdi.ekipAdlari),
+      olgunluk: olgunlukDagilimi(girdi.sayim),
     },
   };
 }
