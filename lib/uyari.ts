@@ -93,15 +93,21 @@ export const EPIC7_ESIKLERI = {
 export type Epic7Esigi = keyof typeof EPIC7_ESIKLERI;
 
 /** Uyarının konusu: ekip, katılımcı ya da etkinlik. */
-export type KonuTuru = "ekip" | "katilimci" | "etkinlik";
+export type KonuTuru = "ekip" | "katilimci" | "etkinlik" | "program";
 
-/** Konu türünün veritabanındaki değeri (izleme.alerts.subject_type). */
+/**
+ * Konu türünün veritabanındaki değeri (izleme.alerts.subject_type). "program"
+ * divizyon-veri#266 ile eklendi (Selçuk, 15 Aralık): program düzeyi uyarı
+ * (Ürün hedefinin gerisinde); kimlik program döneminin anahtarı, yani
+ * zincirin ilk iterasyonu.
+ */
 export const KONU_TURU_DB: Readonly<
-  Record<KonuTuru, "team" | "participant" | "event">
+  Record<KonuTuru, "team" | "participant" | "event" | "program">
 > = {
   ekip: "team",
   katilimci: "participant",
   etkinlik: "event",
+  program: "program",
 };
 
 export interface UyariKonusu {
