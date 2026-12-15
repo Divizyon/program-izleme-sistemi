@@ -3,7 +3,7 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun } from "@/lib/tarih";
-import { hedefMetni } from "@/lib/urun-hedefi";
+import { hedefMetni, programDonemiAdi } from "@/lib/urun-hedefi";
 
 import { urunHedefiErisimi } from "./erisim";
 import { HedefGecmisiTablosu } from "./HedefGecmisiTablosu";
@@ -18,13 +18,14 @@ const BOLUM_BASLIGI =
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;
- * yetkisi olmayan role ekran hiç render edilmez. Dönem adresten (?donem=)
- * seçilir; yoksa bugünkü dönem. Hedef girilmemişse "Hedef girilmedi" yazar.
+ * yetkisi olmayan role ekran hiç render edilmez. Hedef program dönemi içindir
+ * (son iterasyonun bitişine kadar; Showcase sayılmaz); dönem adresten (?program=) seçilir,
+ * yoksa bugünkü program dönemi. Hedef girilmemişse "Hedef girilmedi" yazar.
  */
 export async function UrunHedefiEkrani({
-  donem: donemParametresi,
+  program: programParametresi,
 }: {
-  donem: string | string[] | undefined;
+  program: string | string[] | undefined;
 }) {
   const erisim = urunHedefiErisimi(await oturumuOku());
 
@@ -43,7 +44,7 @@ export async function UrunHedefiEkrani({
     );
   }
 
-  const veri = await urunHedefiVerisiniOku(donemParametresi);
+  const veri = await urunHedefiVerisiniOku(programParametresi);
 
   return (
     <main className="flex flex-1 flex-col gap-5 p-6">
@@ -51,7 +52,7 @@ export async function UrunHedefiEkrani({
         <BaslikIpucu
           baslik="Ürün hedefi"
           aciklama={[
-            "Program döneminde yayımlanması beklenen ürün adedi. Hedefi Direktörlük girer ve günceller; her değişiklik kim, ne zaman, eski ve yeni değeriyle kayda geçer.",
+            "Program döneminde (son iterasyonun bitişine kadar; Showcase sayılmaz) yayımlanması beklenen ürün adedi. Hedefi Direktörlük bir kez girer ve gerektiğinde günceller; her değişiklik kim, ne zaman, eski ve yeni değeriyle kayda geçer.",
           ]}
         />
       </header>
@@ -63,23 +64,25 @@ export async function UrunHedefiEkrani({
         >
           Ürün hedefi okunamadı. Biraz sonra sayfayı yenileyin.
         </p>
-      ) : veri.donem === null ? (
-        <p className="text-body-md text-muted-foreground">Henüz dönem yok.</p>
+      ) : veri.program === null ? (
+        <p className="text-body-md text-muted-foreground">
+          Henüz program dönemi yok.
+        </p>
       ) : (
         <>
-          {veri.donemler.length > 1 && (
+          {veri.programlar.length > 1 && (
             <form
               method="get"
               className="flex flex-wrap items-end gap-3 motion-safe:animate-belir"
             >
               <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-                Dönem
+                Program dönemi
                 <AcilirSecim
-                  name="donem"
-                  varsayilan={String(veri.donem.id)}
-                  secenekler={veri.donemler.map((d) => ({
-                    deger: String(d.id),
-                    etiket: d.ad,
+                  name="program"
+                  varsayilan={String(veri.program.anahtar)}
+                  secenekler={veri.programlar.map((p) => ({
+                    deger: String(p.anahtar),
+                    etiket: programDonemiAdi(p),
                   }))}
                 />
               </label>
@@ -97,11 +100,11 @@ export async function UrunHedefiEkrani({
 
           <section className={KART}>
             <h2 className={BOLUM_BASLIGI}>
-              {veri.donem.ad}{" "}
+              {programDonemiAdi(veri.program)}{" "}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-sans text-body-sm font-normal text-muted-foreground tabular-nums">
                 <Ikon ad="takvim" className="size-3.5" />
-                {formatGun(veri.donem.baslangic)} –{" "}
-                {formatGun(veri.donem.bitis)}
+                {formatGun(veri.program.baslangic)} –{" "}
+                {formatGun(veri.program.bitis)}
               </span>
             </h2>
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-md text-muted-foreground">
@@ -116,7 +119,10 @@ export async function UrunHedefiEkrani({
                 {hedefMetni(veri.hedef)}
               </span>
             </p>
-            <UrunHedefiFormu donemId={veri.donem.id} mevcut={veri.hedef} />
+            <UrunHedefiFormu
+              programAnahtari={veri.program.anahtar}
+              mevcut={veri.hedef}
+            />
           </section>
 
           <section style={{ animationDelay: "60ms" }} className={KART}>

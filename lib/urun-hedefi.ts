@@ -1,26 +1,33 @@
 // Ürün hedefi · E6-T09 (F6.4 AC-01)
 //
-// Direktörlük program dönemi için hedefi ürün adedi olarak girer ve günceller.
-// Her değişiklik izleme.product_targets'a yeni satır olarak eklenir; eski değer
-// aynı dönemin bir önceki satırıdır. Hedef–gerçekleşen (E6-T11) geçerli hedefi
-// buradan alır. Kuralın yazılı hali docs/kurallar/urun-hedefi.md'de.
+// Direktörlük program dönemi için hedefi ürün adedi olarak bir kez girer ve
+// gerektiğinde günceller (PO, 14 Aralık: hedef program dönemi başına; iterasyon
+// başına hedef kararı geçersiz). Program dönemi son iterasyonun bitişinde
+// biter; Showcase günü sayılmaz. Program dönemi bitişik iterasyon zinciridir
+// (lib/program-secimi.ts · programDonemleri); hedef zincirin ilk iterasyonunun
+// kimliğiyle (izleme.product_targets.iteration_id) saklanır. Her değişiklik
+// yeni satırdır; eski değer aynı program döneminin bir önceki satırıdır.
+// Hedef–gerçekleşen (E6-T11) geçerli hedefi buradan alır. Kuralın yazılı hali
+// docs/kurallar/urun-hedefi.md'de.
 //
 // Bu dosya saf mantıktır; veritabanı okuması lib/urun-hedefi-oku.ts'te.
 
 import { z } from "zod";
 
-import { guncelProgram, type Program } from "./program-secimi";
-import type { Gun } from "./devam";
+import type { ProgramDonemi } from "./program-secimi";
 import type { Rol } from "./yetki";
 
 /** Hedef girilmemiş dönemde ekranda görünen metin. */
 export const HEDEF_GIRILMEDI = "Hedef girilmedi";
 
 export const URUN_HEDEFI_EN_AZ = 1;
-/** Formda en çok 6 hane (999 999); veritabanında üst sınır yok. */
+/** Formda en çok 6 hane (999.999); veritabanında üst sınır yok. */
 export const URUN_HEDEFI_EN_COK = 999_999;
 
-export const URUN_HEDEFI_UYARISI = `Ürün hedefi ${URUN_HEDEFI_EN_AZ} veya daha büyük bir tam sayı olmalıdır.`;
+/** Kabul edilen aralık, tr-TR biçiminde: "1 ile 999.999 arasında". */
+export const URUN_HEDEFI_ARALIGI = `${URUN_HEDEFI_EN_AZ.toLocaleString("tr-TR")} ile ${URUN_HEDEFI_EN_COK.toLocaleString("tr-TR")} arasında`;
+
+export const URUN_HEDEFI_UYARISI = `Ürün hedefi ${URUN_HEDEFI_ARALIGI} bir tam sayı olmalıdır.`;
 
 /** Veritabanında ya da kodda tutulan hedef. */
 export const urunHedefiSemasi = z
@@ -43,8 +50,8 @@ export const urunHedefiFormSemasi = z
   .transform(Number)
   .pipe(urunHedefiSemasi);
 
-/** Formdaki dönem kimliği (ortak.iterations.id). */
-export const donemKimligiSemasi = z
+/** Formdaki program dönemi anahtarı (ilk iterasyonun ortak.iterations.id'si). */
+export const programAnahtariSemasi = z
   .string()
   .trim()
   .regex(/^\d{1,18}$/)
@@ -99,7 +106,7 @@ function siraliGecerliSatirlar(satirlar: readonly HedefSatiri[]) {
     );
 }
 
-/** Dönemin değişiklik geçmişi, en yeni değişiklik başta. */
+/** Program döneminin değişiklik geçmişi, en yeni değişiklik başta. */
 export function hedefGecmisi(
   satirlar: readonly HedefSatiri[],
 ): HedefDegisikligi[] {
@@ -115,7 +122,7 @@ export function hedefGecmisi(
     .reverse();
 }
 
-/** Dönemin geçerli hedefi: en son satır. Hedef girilmemişse null. */
+/** Program döneminin geçerli hedefi: en son satır. Hedef girilmemişse null. */
 export function gecerliUrunHedefi(
   satirlar: readonly HedefSatiri[],
 ): UrunHedefi | null {
@@ -129,15 +136,28 @@ export function hedefMetni(hedef: UrunHedefi | null): string {
 }
 
 /**
- * Adresteki ?donem= değerinden dönemi seçer. Geçerli bir dönem kimliği
- * değilse bugünkü dönem (guncelProgram). Dönem yoksa null.
+ * Adresteki ?program= değerinden program dönemini seçer (anahtar: ilk
+ * iterasyonun kimliği). Bilinmeyen ya da boşsa bugünkü program dönemi
+ * (guncelProgramDonemi), o da yoksa listedeki ilk (en yeni) dönem. Hiç dönem
+ * yoksa null.
  */
-export function donemSec(
+export function programSec(
   deger: string | string[] | undefined,
-  donemler: readonly Program[],
-  bugun: Gun,
-): Program | null {
+  programlar: readonly ProgramDonemi[],
+  guncel: ProgramDonemi | null,
+): ProgramDonemi | null {
   const tek = Array.isArray(deger) ? deger[0] : deger;
-  const secilen = donemler.find((d) => String(d.id) === tek);
-  return secilen ?? guncelProgram(donemler, bugun);
+  return (
+    programlar.find((p) => String(p.anahtar) === tek) ??
+    (guncel && programlar.find((p) => p.anahtar === guncel.anahtar)) ??
+    programlar[0] ??
+    null
+  );
+}
+
+/** Program döneminin adı: "İterasyon 1 – İterasyon 4"; tek dönemse onun adı. */
+export function programDonemiAdi(program: ProgramDonemi): string {
+  const ilk = program.donemler[0].ad;
+  const son = program.donemler[program.donemler.length - 1].ad;
+  return program.donemler.length === 1 ? ilk : `${ilk} – ${son}`;
 }

@@ -1,12 +1,17 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
-import { iterasyondanProgram, type Program } from "@/lib/program-secimi";
+import {
+  guncelProgramDonemi,
+  iterasyondanProgram,
+  programDonemleri,
+  type ProgramDonemi,
+} from "@/lib/program-secimi";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import {
-  donemSec,
   gecerliUrunHedefi,
   hedefGecmisi,
+  programSec,
   type HedefDegisikligi,
   type UrunHedefi,
 } from "@/lib/urun-hedefi";
@@ -14,7 +19,7 @@ import { urunHedefiSatirlariniOku } from "@/lib/urun-hedefi-oku";
 
 // Ürün hedefi ekranının verisi (E6-T09). Hepsi kullanıcının oturumuyla, RLS
 // altında okunur; service_role kullanılmaz:
-//   - dönemler: ortak.iterations
+//   - program dönemleri: ortak.iterations'ın bitişik zincirleri
 //   - hedef ve geçmiş: izleme.product_targets
 //   - değişikliği yapanın adı: ortak.users (oturum açan herkes okur)
 // Katılımcı verisi yok.
@@ -23,9 +28,9 @@ export type UrunHedefiVerisi =
   | { durum: "hata" }
   | {
       durum: "tamam";
-      donemler: Program[];
-      /** Dönem yoksa null. */
-      donem: Program | null;
+      programlar: ProgramDonemi[];
+      /** Program dönemi yoksa null. */
+      program: ProgramDonemi | null;
       hedef: UrunHedefi | null;
       gecmis: (HedefDegisikligi & { kisiAdi: string })[];
     };
@@ -33,7 +38,7 @@ export type UrunHedefiVerisi =
 export const BILINMEYEN_KISI = "Bilinmeyen kullanıcı";
 
 export async function urunHedefiVerisiniOku(
-  donemParametresi: string | string[] | undefined,
+  programParametresi: string | string[] | undefined,
 ): Promise<UrunHedefiVerisi> {
   const supabase = await sunucuIstemcisi();
   const iterasyonlar = await supabase
@@ -42,22 +47,21 @@ export async function urunHedefiVerisiniOku(
     .select("id, name, starts_on, ends_on");
   if (iterasyonlar.error) return { durum: "hata" };
 
-  const donemler = iterasyonlar.data
-    .map(iterasyondanProgram)
-    // Ekip listesinin program seçicisiyle ve guncelProgram'la aynı sıra: başlangıcı
-    // aynı olan seed ve gerçek iterasyonda bitişi geç olan (gerçek) önce gelir.
-    .toSorted(
-      (a, b) =>
-        b.baslangic.localeCompare(a.baslangic) ||
-        b.bitis.localeCompare(a.bitis) ||
-        b.id - a.id,
-    );
-  const donem = donemSec(donemParametresi, donemler, istanbulGunu(new Date()));
-  if (donem === null) {
-    return { durum: "tamam", donemler, donem, hedef: null, gecmis: [] };
+  const donemler = iterasyonlar.data.map(iterasyondanProgram);
+  const bugun = istanbulGunu(new Date());
+  // Hedef program dönemi (bitişik iterasyon zinciri) başınadır; anahtar
+  // zincirin ilk iterasyonu (PO, 13 Aralık).
+  const programlar = programDonemleri(donemler, bugun);
+  const program = programSec(
+    programParametresi,
+    programlar,
+    guncelProgramDonemi(donemler, bugun),
+  );
+  if (program === null) {
+    return { durum: "tamam", programlar, program, hedef: null, gecmis: [] };
   }
 
-  const satirlar = await urunHedefiSatirlariniOku(donem.id);
+  const satirlar = await urunHedefiSatirlariniOku(program.anahtar);
   if (satirlar === null) return { durum: "hata" };
 
   const degisiklikler = hedefGecmisi(satirlar);
@@ -78,8 +82,8 @@ export async function urunHedefiVerisiniOku(
 
   return {
     durum: "tamam",
-    donemler,
-    donem,
+    programlar,
+    program,
     hedef: gecerliUrunHedefi(satirlar),
     gecmis: degisiklikler.map((d) => ({
       ...d,
