@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
+import { KayanSecim } from "@/components/KayanSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { istanbulGunu } from "@/lib/devam";
 import {
   DUSUK_KATILIM_ESIGI,
@@ -17,6 +19,7 @@ import {
   ayKaydir,
   aySec,
   ETKINLIK_EKRANI_METINLERI as M,
+  filtreCipleri,
   filtrele,
   ozetEtkinligi,
   planOzeti,
@@ -96,31 +99,40 @@ export function EtkinlikGorunumu({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <section
         aria-label="Plan özeti"
         aria-live="polite"
-        className="flex flex-wrap gap-4"
+        className="flex flex-wrap items-stretch gap-3"
       >
-        <OzetKarti etiket="Planlanan" deger={String(ozet.planlanan)} />
-        <OzetKarti etiket="Gerçekleşen" deger={String(ozet.gerceklesen)} />
+        <OzetKarti sira={0} etiket="Planlanan" deger={String(ozet.planlanan)} />
+        <OzetKarti
+          sira={1}
+          etiket="Gerçekleşen"
+          deger={String(ozet.gerceklesen)}
+        />
         {ozet.uyumYuzdesi !== null && (
-          <OzetKarti etiket="Plan uyumu" deger={`%${ozet.uyumYuzdesi}`} />
+          <OzetKarti
+            sira={2}
+            etiket="Plan uyumu"
+            deger={`%${ozet.uyumYuzdesi}`}
+          />
         )}
         <button
           type="button"
           aria-pressed={sadeceDusuk}
           onClick={() => setSadeceDusuk((d) => !d)}
-          className={`flex min-w-36 flex-col gap-1 rounded-md border p-4 text-left shadow-card hover:bg-muted ${
+          style={{ animationDelay: "180ms" }}
+          className={`flex min-w-40 flex-col items-start gap-2 rounded-2xl border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
             sadeceDusuk
               ? "border-primary bg-nav-active"
-              : "border-border bg-card"
+              : "border-border bg-card hover:bg-muted"
           }`}
         >
-          <span className="text-label text-muted-foreground">
+          <span className="rounded-full bg-warning-subtle px-2.5 py-0.5 font-heading text-heading-sm text-foreground nokta-warning">
             {OZET_METINLERI.dusukKatilimli}
           </span>
-          <span className="font-heading text-display tabular-nums">
+          <span className="font-heading text-heading-lg text-foreground tabular-nums">
             {dusukIdler.size}
           </span>
           <span className="text-body-sm text-muted-foreground">
@@ -135,27 +147,40 @@ export function EtkinlikGorunumu({
 
       <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
 
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-        <h2 className="sr-only">Filtreler</h2>
-        <EtkinlikFiltreleri
-          filtre={filtre}
-          sprintler={sprintler}
-          bugun={bugun}
-          degisti={setFiltre}
-        />
+      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+        {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda; seçili
+            filtrelerin çipleri her zaman görünür. */}
+        <AcilirFiltre
+          sol={
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+                Filtreler
+              </h2>
+              <SeciliFiltreler
+                filtre={filtre}
+                sprintler={sprintler}
+                bugun={bugun}
+                degisti={setFiltre}
+              />
+            </div>
+          }
+          etkinSayisi={filtreCipleri(filtre, sprintler, bugun).length}
+        >
+          <EtkinlikFiltreleri
+            filtre={filtre}
+            sprintler={sprintler}
+            bugun={bugun}
+            degisti={setFiltre}
+          />
+        </AcilirFiltre>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SeciliFiltreler
-          filtre={filtre}
-          sprintler={sprintler}
-          bugun={bugun}
-          degisti={setFiltre}
-        />
-        <div
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <KayanSecim
+          as="div"
           role="group"
           aria-label="Görünüm"
-          className="ml-auto inline-flex w-fit items-center gap-1 rounded-md border border-border bg-card p-1"
+          className="ml-auto inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1"
         >
           {(
             [
@@ -168,16 +193,16 @@ export function EtkinlikGorunumu({
               type="button"
               aria-pressed={gorunum === anahtar}
               onClick={() => setGorunum(anahtar)}
-              className={
+              className={`inline-flex h-8 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
                 gorunum === anahtar
-                  ? "rounded-sm bg-nav-active px-3 py-1.5 text-body-md font-semibold text-foreground"
-                  : "rounded-sm px-3 py-1.5 text-body-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              }
+                  ? "bg-card font-semibold text-foreground shadow-card"
+                  : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+              }`}
             >
               {ad}
             </button>
           ))}
-        </div>
+        </KayanSecim>
       </div>
 
       {/* Detay sütunu yalnızca bir etkinlik seçiliyken açılır; kapalıyken
@@ -190,7 +215,7 @@ export function EtkinlikGorunumu({
           aria-label={
             gorunum === "liste" ? "Etkinlik listesi" : "Etkinlik takvimi"
           }
-          className="flex min-w-0 flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card"
+          className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
         >
           {gorunum === "takvim" ? (
             <EtkinlikTakvimi
@@ -233,11 +258,28 @@ export function EtkinlikGorunumu({
   );
 }
 
-function OzetKarti({ etiket, deger }: { etiket: string; deger: string }) {
+// SayacKarti ile aynı görünüm; <dl> dışında (yanında düğme var) kullanıldığı
+// için dt/dd yerine span.
+function OzetKarti({
+  sira,
+  etiket,
+  deger,
+}: {
+  sira: number;
+  etiket: string;
+  deger: string;
+}) {
   return (
-    <div className="flex min-w-36 flex-col gap-1 rounded-md border border-border bg-card p-4 shadow-card">
-      <span className="text-label text-muted-foreground">{etiket}</span>
-      <span className="font-heading text-display tabular-nums">{deger}</span>
+    <div
+      style={{ animationDelay: `${sira * 60}ms` }}
+      className="relative isolate flex min-w-36 flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
+    >
+      <span className="rounded-full bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+        {etiket}
+      </span>
+      <span className="font-heading text-heading-lg text-foreground tabular-nums">
+        {deger}
+      </span>
     </div>
   );
 }

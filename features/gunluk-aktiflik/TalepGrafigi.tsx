@@ -135,16 +135,21 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
       </svg>
 
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
-        <li className="flex items-center gap-2 text-body-md text-foreground">
+        <li className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
           <span
             aria-hidden="true"
-            className="inline-block h-3 w-3 rounded-sm bg-chart-1"
+            className="inline-block size-3 rounded-full bg-chart-1"
           />
           {M.gelen}
         </li>
-        <li className="flex items-center gap-2 text-body-md text-foreground">
+        <li className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
           <svg aria-hidden="true" width="12" height="12">
-            <rect width="12" height="12" fill="url(#talep-yanitlanan-desen)" />
+            <rect
+              width="12"
+              height="12"
+              rx="6"
+              fill="url(#talep-yanitlanan-desen)"
+            />
           </svg>
           {M.yanitlanan}{" "}
           <span className="text-body-sm text-muted-foreground">
@@ -167,6 +172,7 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
               y={ySayi(h.gelen)}
               width={cubuk}
               height={ySayi(0) - ySayi(h.gelen)}
+              rx={Math.min(3, cubuk / 4)}
               className="fill-chart-1"
             >
               <title>{`${formatGun(h.baslangic)} haftası · ${M.gelen}: ${h.gelen}`}</title>
@@ -176,6 +182,7 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
               y={ySayi(h.yanitlanan)}
               width={cubuk}
               height={ySayi(0) - ySayi(h.yanitlanan)}
+              rx={Math.min(3, cubuk / 4)}
               fill="url(#talep-yanitlanan-desen)"
             >
               <title>{`${formatGun(h.baslangic)} haftası · ${M.yanitlanan}: ${h.yanitlanan}`}</title>
@@ -184,7 +191,9 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
         ))}
       </svg>
 
-      <p className="text-body-md text-foreground">{M.ortalama} (saat)</p>
+      <p className="font-heading text-heading-sm text-foreground">
+        {M.ortalama} (saat)
+      </p>
       <svg
         viewBox={`0 0 ${genislik} ${yukseklik}`}
         className="h-auto w-full"
@@ -199,8 +208,9 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
             points={p}
             fill="none"
             className="stroke-chart-3"
-            strokeWidth={2}
+            strokeWidth={2.5}
             strokeLinejoin="round"
+            strokeLinecap="round"
           />
         ))}
         {haftalar.map(
