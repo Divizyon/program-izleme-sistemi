@@ -1,3 +1,4 @@
+import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
@@ -116,9 +117,12 @@ export async function TamamlananIslerEkrani({
       </Link>
 
       <header className="flex flex-col gap-2 motion-safe:animate-belir">
-        <h1 className="font-heading text-heading-lg text-foreground">
-          {liste ? `${liste.ekipAdi} · Tamamlanan işler` : "Tamamlanan işler"}
-        </h1>
+        {/* Sayfa başlığı üst şeritte (deneme/ui-ux). */}
+        <UstSeritBasligi>
+          <h1 className="font-heading text-heading-sm text-baslik">
+            {liste ? `${liste.ekipAdi} · Tamamlanan işler` : "Tamamlanan işler"}
+          </h1>
+        </UstSeritBasligi>
         {liste?.sprintAdi && (
           <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
             <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">

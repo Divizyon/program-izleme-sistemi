@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import { Ikon } from "@/components/Ikon";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
@@ -129,9 +130,12 @@ export async function UrunDetayiEkrani({
         ) : veri.durum === "tamam" ? (
           <div className="flex flex-col gap-5">
             <header className="flex flex-col gap-3 motion-safe:animate-belir">
-              <h1 className="font-heading text-heading-lg text-foreground">
-                {veri.urun.ad}
-              </h1>
+              {/* Sayfa başlığı üst şeritte (deneme/ui-ux). */}
+              <UstSeritBasligi>
+                <h1 className="font-heading text-heading-sm text-baslik">
+                  {veri.urun.ad}
+                </h1>
+              </UstSeritBasligi>
               <p className="flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                 <span className="bg-muted px-2.5 py-0.5 text-body-sm">
                   Güncel seviye:{" "}

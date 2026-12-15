@@ -2,31 +2,33 @@ import { useId } from "react";
 
 import { BolunmusMetin } from "./BolunmusMetin";
 import { Ikon } from "./Ikon";
+import { UstSeritBasligi } from "./UstSeritBasligi";
 
 // Bölüm başlığı (h2): solda marka renkli kısa bir çubukla öne çıkar.
 const BASLIK_SINIFI = {
-  1: "font-heading text-heading-lg",
+  // Sayfa başlığı üst şeritte (deneme/ui-ux): şeride sığacak boyda.
+  1: "font-heading text-heading-sm",
   2: "font-heading text-heading-md before:h-5 before:w-1 before:bg-primary",
 } as const;
 
-// Kutunun yeri. Sayfa başlığında başlığın sağında, aynı satırda açılır; bölüm
-// başlığında (dar kartlarda sağa taşmasın diye) başlığın altında.
+// Kutunun yeri: başlığın altında (sayfa başlığı ince üst şeritte durduğu için
+// orada da aşağı açılır).
 const KUTU_YERI = {
-  1: "top-0 left-full ms-3 -translate-x-1 group-focus-within/ipucu:translate-x-0 group-hover/ipucu:translate-x-0",
+  1: "top-full left-0 mt-2 translate-y-1 group-focus-within/ipucu:translate-y-0 group-hover/ipucu:translate-y-0",
   2: "top-full left-0 mt-2 translate-y-1 group-focus-within/ipucu:translate-y-0 group-hover/ipucu:translate-y-0",
 } as const;
 
 // Kutunun başlığa bakan ucu: sağda açılınca solda, altta açılınca üstte.
 const UC_YERI = {
-  1: "top-3 -left-1",
+  1: "-top-1 left-5",
   2: "-top-1 left-5",
 } as const;
 
 /**
  * Sayfa (h1) ya da bölüm (h2) başlığı ve açıklama ipucu. Açıklama sayfada yer
  * kaplamaz; fare başlığın üzerine gelince ya da klavyeyle başlığa gelinince
- * (Tab) küçük bir kutuda görünür: sayfa başlığında sağda, bölüm başlığında
- * altta. Ekran okuyucu açıklamayı başlığın tanımı
+ * (Tab) başlığın altında küçük bir kutuda görünür. Sayfa başlığı üst şeride
+ * taşınır (components/UstSeritBasligi.tsx). Ekran okuyucu açıklamayı başlığın tanımı
  * olarak okur. Yalnızca CSS ile açılır; JavaScript gerektirmez.
  */
 export function BaslikIpucu({
@@ -42,7 +44,7 @@ export function BaslikIpucu({
 }) {
   const kimlik = useId();
   const Baslik = duzey === 1 ? "h1" : "h2";
-  return (
+  const icerik = (
     <div className="group/ipucu relative w-fit">
       <Baslik
         tabIndex={0}
@@ -76,4 +78,6 @@ export function BaslikIpucu({
       </div>
     </div>
   );
+  // Sayfa başlığı bütün ekranlarda üst şeritte (deneme/ui-ux).
+  return duzey === 1 ? <UstSeritBasligi>{icerik}</UstSeritBasligi> : icerik;
 }

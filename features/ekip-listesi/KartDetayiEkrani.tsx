@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import { Ikon } from "@/components/Ikon";
 import {
   kartAciklamasiniAyristir,
@@ -95,9 +96,12 @@ export async function KartDetayiEkrani({
       </Link>
 
       <header className="flex flex-col gap-2 motion-safe:animate-belir">
-        <h1 className="font-heading text-heading-lg text-foreground">
-          {detay ? detay.baslik : "Kart detayı"}
-        </h1>
+        {/* Sayfa başlığı üst şeritte (deneme/ui-ux). */}
+        <UstSeritBasligi>
+          <h1 className="font-heading text-heading-sm text-baslik">
+            {detay ? detay.baslik : "Kart detayı"}
+          </h1>
+        </UstSeritBasligi>
         {detay && (
           <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
             <span className="inline-flex items-center bg-muted px-2.5 py-0.5 font-mono">
