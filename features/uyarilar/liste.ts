@@ -280,10 +280,14 @@ const sayiBicimi = new Intl.NumberFormat("tr-TR", {
   maximumFractionDigits: 2,
 });
 
-/** "12 / 10"; değer ya da eşik yoksa "—". */
+/**
+ * "12 / 10". Eşiği bilerek boş olan türde (ör. "Ekip dikkat": değer neden
+ * sayısı) yalnız değer yazılır. Değer kurallarca hep üretilir (Niyazi,
+ * 15 Aralık); yine de yoksa "—".
+ */
 export function degerEsikMetni(u: Pick<Uyari, "deger" | "esik">): string {
-  const yaz = (n: number | null) => (n === null ? "—" : sayiBicimi.format(n));
-  return `${yaz(u.deger)} / ${yaz(u.esik)}`;
+  const deger = u.deger === null ? "—" : sayiBicimi.format(u.deger);
+  return u.esik === null ? deger : `${deger} / ${sayiBicimi.format(u.esik)}`;
 }
 
 /**

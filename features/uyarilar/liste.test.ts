@@ -353,9 +353,11 @@ describe("metinler", () => {
     expect(turAdi(TURLER, "yeni_tur")).toBe("yeni_tur");
   });
 
-  it("değer / eşik", () => {
+  it("değer / eşik; eşik boşsa yalnız değer", () => {
     expect(degerEsikMetni({ deger: 2, esik: 10 })).toBe("2 / 10");
-    expect(degerEsikMetni({ deger: 37.5, esik: null })).toBe("37,5 / —");
+    expect(degerEsikMetni({ deger: 37.5, esik: 80 })).toBe("37,5 / 80");
+    expect(degerEsikMetni({ deger: 2, esik: null })).toBe("2");
+    expect(degerEsikMetni({ deger: null, esik: 10 })).toBe("— / 10");
   });
 
   it("kaynak bağlantısı yalnızca uygulama içi göreli yol", () => {
