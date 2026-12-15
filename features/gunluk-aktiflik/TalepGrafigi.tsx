@@ -7,12 +7,13 @@ import {
 } from "./talep-sayilari";
 
 const CERCEVE = {
-  genislik: 720,
-  yukseklik: 220,
-  sol: 48,
-  sag: 16,
-  ust: 16,
-  alt: 36,
+  // Küçük (deneme/ui-ux): iki grafik yan yana, her biri ~520 px.
+  genislik: 520,
+  yukseklik: 180,
+  sol: 40,
+  sag: 8,
+  ust: 10,
+  alt: 26,
 } as const;
 const SAAT = 3_600_000;
 
@@ -111,7 +112,7 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
   );
 
   return (
-    <figure className="flex w-full max-w-3xl flex-col gap-3">
+    <figure className="flex w-full flex-col gap-3">
       <svg aria-hidden="true" className="absolute h-0 w-0">
         <defs>
           <pattern
@@ -135,11 +136,11 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
       </svg>
 
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
-        <li className="flex items-center gap-2 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+        <li className="flex items-center gap-2 text-body-sm font-medium text-foreground">
           <span aria-hidden="true" className="inline-block size-3 bg-chart-1" />
           {M.gelen}
         </li>
-        <li className="flex items-center gap-2 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+        <li className="flex items-center gap-2 text-body-sm font-medium text-foreground">
           <svg aria-hidden="true" width="12" height="12">
             <rect
               width="12"
@@ -154,78 +155,87 @@ export function TalepGrafigi({ haftalar }: { haftalar: HaftaTalepSayilari[] }) {
           </span>
         </li>
       </ul>
-      <svg
-        viewBox={`0 0 ${genislik} ${yukseklik}`}
-        className="h-auto w-full"
-        role="img"
-        aria-label="Haftalık gelen ve yanıtlanan talep sayısı"
-      >
-        {ekseni(ySayi, sayiTavani, "")}
-        {xEtiketleri}
-        {haftalar.map((h, i) => (
-          <g key={h.baslangic}>
-            <rect
-              x={merkez(i) - cubuk - 1}
-              y={ySayi(h.gelen)}
-              width={cubuk}
-              height={ySayi(0) - ySayi(h.gelen)}
-              rx={Math.min(3, cubuk / 4)}
-              className="fill-chart-1"
-            >
-              <title>{`${formatGun(h.baslangic)} haftası · ${M.gelen}: ${h.gelen}`}</title>
-            </rect>
-            <rect
-              x={merkez(i) + 1}
-              y={ySayi(h.yanitlanan)}
-              width={cubuk}
-              height={ySayi(0) - ySayi(h.yanitlanan)}
-              rx={Math.min(3, cubuk / 4)}
-              fill="url(#talep-yanitlanan-desen)"
-            >
-              <title>{`${formatGun(h.baslangic)} haftası · ${M.yanitlanan}: ${h.yanitlanan}`}</title>
-            </rect>
-          </g>
-        ))}
-      </svg>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="font-heading text-heading-sm text-foreground">
+            {M.gelen} ve {M.yanitlanan.toLocaleLowerCase("tr")}
+          </p>
+          <svg
+            viewBox={`0 0 ${genislik} ${yukseklik}`}
+            className="h-auto w-full max-w-xl"
+            role="img"
+            aria-label="Haftalık gelen ve yanıtlanan talep sayısı"
+          >
+            {ekseni(ySayi, sayiTavani, "")}
+            {xEtiketleri}
+            {haftalar.map((h, i) => (
+              <g key={h.baslangic}>
+                <rect
+                  x={merkez(i) - cubuk - 1}
+                  y={ySayi(h.gelen)}
+                  width={cubuk}
+                  height={ySayi(0) - ySayi(h.gelen)}
+                  rx={Math.min(3, cubuk / 4)}
+                  className="fill-chart-1"
+                >
+                  <title>{`${formatGun(h.baslangic)} haftası · ${M.gelen}: ${h.gelen}`}</title>
+                </rect>
+                <rect
+                  x={merkez(i) + 1}
+                  y={ySayi(h.yanitlanan)}
+                  width={cubuk}
+                  height={ySayi(0) - ySayi(h.yanitlanan)}
+                  rx={Math.min(3, cubuk / 4)}
+                  fill="url(#talep-yanitlanan-desen)"
+                >
+                  <title>{`${formatGun(h.baslangic)} haftası · ${M.yanitlanan}: ${h.yanitlanan}`}</title>
+                </rect>
+              </g>
+            ))}
+          </svg>
+        </div>
 
-      <p className="font-heading text-heading-sm text-foreground">
-        {M.ortalama} (saat)
-      </p>
-      <svg
-        viewBox={`0 0 ${genislik} ${yukseklik}`}
-        className="h-auto w-full"
-        role="img"
-        aria-label="Haftalık ortalama yanıt süresi"
-      >
-        {ekseni(ySaat, saatTavani, " sa")}
-        {xEtiketleri}
-        {parcalar.map((p) => (
-          <polyline
-            key={p}
-            points={p}
-            fill="none"
-            className="stroke-chart-3"
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        ))}
-        {haftalar.map(
-          (h, i) =>
-            h.ortalamaYanitMs !== null && (
-              <circle
-                key={h.baslangic}
-                cx={merkez(i)}
-                cy={ySaat(h.ortalamaYanitMs / SAAT)}
-                r={4}
-                className="fill-card stroke-chart-3"
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="font-heading text-heading-sm text-foreground">
+            {M.ortalama} (saat)
+          </p>
+          <svg
+            viewBox={`0 0 ${genislik} ${yukseklik}`}
+            className="h-auto w-full max-w-xl"
+            role="img"
+            aria-label="Haftalık ortalama yanıt süresi"
+          >
+            {ekseni(ySaat, saatTavani, " sa")}
+            {xEtiketleri}
+            {parcalar.map((p) => (
+              <polyline
+                key={p}
+                points={p}
+                fill="none"
+                className="stroke-chart-3"
                 strokeWidth={2}
-              >
-                <title>{`${formatGun(h.baslangic)} haftası · ${yanitSuresiMetni(h.ortalamaYanitMs)}`}</title>
-              </circle>
-            ),
-        )}
-      </svg>
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            ))}
+            {haftalar.map(
+              (h, i) =>
+                h.ortalamaYanitMs !== null && (
+                  <circle
+                    key={h.baslangic}
+                    cx={merkez(i)}
+                    cy={ySaat(h.ortalamaYanitMs / SAAT)}
+                    r={3}
+                    className="fill-card stroke-chart-3"
+                    strokeWidth={1.5}
+                  >
+                    <title>{`${formatGun(h.baslangic)} haftası · ${yanitSuresiMetni(h.ortalamaYanitMs)}`}</title>
+                  </circle>
+                ),
+            )}
+          </svg>
+        </div>
+      </div>
       <figcaption className="text-body-sm text-muted-foreground">
         Hafta Pazartesi–Pazar (Türkiye saati); etiket haftanın
         Pazartesi&apos;si. Çubuğun ya da noktanın üzerine gelince kesin değer

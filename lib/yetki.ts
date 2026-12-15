@@ -77,6 +77,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/gunluk",
   },
+  // Talepler (E4-T03 · US-5): Günlük aktifliği'nin menüdeki alt sekmesi;
+  // talep sayıları ve yanıt süresi, kişi yok.
+  gunluk_talepler: {
+    story: "US-5",
+    ad: "Talepler",
+    veri: "toplu",
+    adres: "/katilim/gunluk/talepler",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",

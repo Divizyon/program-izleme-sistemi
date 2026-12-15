@@ -27,6 +27,8 @@ export interface MenuOgesi {
   /** Menüdeki kısa ad. */
   ad: string;
   adres: string;
+  /** Üstündeki öğenin alt sekmesi; menüde içeriden, küçük yazılır. */
+  alt?: boolean;
 }
 
 export interface MenuGrubu {
@@ -43,6 +45,14 @@ export const ALT_SEKMELER: Readonly<Partial<Record<Ekran, Ekran>>> = {
   ilk_guncel_plan: "plan_ozeti",
 };
 
+/**
+ * Menüde kendi satırı olan ama bir üst öğenin altında, içeriden gösterilen
+ * ekranlar (deneme/ui-ux). Tanımda üst öğenin hemen arkasından gelir.
+ */
+export const MENU_ALT_OGELERI: ReadonlySet<Ekran> = new Set<Ekran>([
+  "gunluk_talepler",
+]);
+
 /** Grup → [ekran, kısa ad]; sıra menüdeki sırayla aynı. */
 export const MENU_TANIMI: ReadonlyArray<{
   baslik: string;
@@ -56,6 +66,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["direktorluk_ozeti", "Program geneli"],
       ["haftalik_grafik", "Haftalık devam"],
       ["gunluk_aktiflik", "Günlük aktifliği"],
+      ["gunluk_talepler", "Talepler"],
       ["ekip_haftalik_karsilastirma", "Ekip karşılaştırması"],
       ["kritik_esik", "Kritik eşik"],
     ],
@@ -103,7 +114,12 @@ export function panelMenusu(rol: Rol | null): MenuGrubu[] {
     baslik,
     ogeler: ogeler
       .filter(([ekran]) => ekraniGorebilir(rol, ekran))
-      .map(([ekran, ad]) => ({ ekran, ad, adres: EKRANLAR[ekran].adres })),
+      .map(([ekran, ad]) => ({
+        ekran,
+        ad,
+        adres: EKRANLAR[ekran].adres,
+        ...(MENU_ALT_OGELERI.has(ekran) ? { alt: true } : {}),
+      })),
   })).filter((g) => g.ogeler.length > 0);
 }
 

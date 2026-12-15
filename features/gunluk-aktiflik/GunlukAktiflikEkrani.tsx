@@ -29,7 +29,6 @@ import {
   GUN_PARAMETRESI,
   KARSILASTIR_PARAMETRESI,
 } from "./gorunum";
-import { TalepBolumu } from "./TalepBolumu";
 import { gunlukAktiflikVerisiniOku } from "./veri";
 
 const ETIKET =
@@ -134,9 +133,6 @@ export async function GunlukAktiflikEkrani({
           )}
         </OrtakYenileme>
       </section>
-
-      {/* E4-T03: talep sayıları ve yanıt süresi; kendi okuması ve hatası. */}
-      <TalepBolumu parametreler={parametreler} sira={2} />
     </main>
   );
 }
@@ -233,6 +229,12 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Grafik en üstte, tabloların üstünde (deneme/ui-ux). */}
+      <section className="flex flex-col gap-3 border-b border-border pb-5">
+        <h2 className={BOLUM_BASLIGI}>Zaman içinde</h2>
+        <AktiflikGrafigi seriler={gorunum.grafik} />
+      </section>
+
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="flex min-w-0 flex-col gap-3">
           <h2 className={BOLUM_BASLIGI}>Program günleri</h2>
@@ -384,11 +386,6 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
           )}
         </section>
       </div>
-
-      <section className="flex flex-col gap-3 border-t border-border pt-5">
-        <h2 className={BOLUM_BASLIGI}>Zaman içinde</h2>
-        <AktiflikGrafigi seriler={gorunum.grafik} />
-      </section>
     </div>
   );
 }

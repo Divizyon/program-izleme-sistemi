@@ -35,10 +35,13 @@ const BASLIK =
 export async function TalepBolumu({
   parametreler,
   sira = 0,
+  baslikli = true,
 }: {
   parametreler: AdresParametreleri;
   /** Sayfadaki sırası; kart sira × 60 ms gecikmeyle belirir. */
   sira?: number;
+  /** Sayfanın kendi başlığı "Talepler" ise kart başlığı yazılmaz. */
+  baslikli?: boolean;
 }) {
   const okuma = await gunlukTalepVerisiniGetir();
   const okumaAni = new Date();
@@ -54,7 +57,11 @@ export async function TalepBolumu({
       className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <BaslikIpucu duzey={2} baslik={M.baslik} aciklama={[M.aciklama]} />
+        {baslikli ? (
+          <BaslikIpucu duzey={2} baslik={M.baslik} aciklama={[M.aciklama]} />
+        ) : (
+          <span />
+        )}
         {gorunum && (
           <p className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm text-muted-foreground">
             {M.sonOkuma}:{" "}
