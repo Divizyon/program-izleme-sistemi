@@ -90,12 +90,33 @@ describe("donemlikIlerlemeYokDurumlari", () => {
     ).toEqual([]);
   });
 
-  it("araya giren 'geriledi' seriyi keser", () => {
+  it("araya giren 'geriledi' seriye sayılır, seriyi kesmez (PO, 14.12)", () => {
+    // İlerleme yok → Geriledi → İlerleme yok = 3 dönemlik seri.
+    const [d, ...geri] = durumlar([
+      katilimci("d1", "İletişim"),
+      katilimci("d2", "İletişim", "geriledi"),
+      katilimci("d3", "İletişim"),
+    ]);
+    expect(geri).toEqual([]);
+    expect(d.deger).toBe(3);
+    expect(d.yetkinlikler.map((y) => [y.ad, y.donem])).toEqual([
+      ["İletişim", 3],
+    ]);
+  });
+
+  it("güncel dönemde 'geriledi' olan seri de sayılır", () => {
+    const [d] = durumlar([
+      katilimci("d2", "İletişim"),
+      katilimci("d3", "İletişim", "geriledi"),
+    ]);
+    expect(d.deger).toBe(2);
+  });
+
+  it("'geriledi' sonrası işaretsiz dönem seriyi keser", () => {
     expect(
       durumlar([
         katilimci("d1", "İletişim"),
         katilimci("d2", "İletişim", "geriledi"),
-        katilimci("d3", "İletişim"),
       ]),
     ).toEqual([]);
   });

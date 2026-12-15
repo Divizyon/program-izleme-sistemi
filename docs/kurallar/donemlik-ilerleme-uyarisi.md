@@ -14,23 +14,23 @@
 
 ## Kurallar
 
-| Konu         | Kural                                                                                                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kaynak       | E5-T06'nın dönem bazında işaretleri; "ilerleme yok" yeniden hesaplanmaz. Hem iki dönem arası hem dönem içi envanter işareti sayılır; aynı dönemde ikisi birden olsa da dönem bir kez sayılır. |
-| Seri         | Aynı konu ve aynı yetkinlik için, güncel (son) dönemden geriye kesintisiz "ilerleme yok" dönemleri (E5-T07'nin ardışık dönem kuralı). İşaretsiz ya da "geriledi" olan dönem seriyi keser.     |
-| Açılma       | Seri dönem sayısına (varsayılan 2) ulaşan en az bir yetkinlik varsa. 1 dönemde açılmaz.                                                                                                       |
-| Konu         | Katılımcı ve ekip. Program düzeyi uyarı üretmez. Bir konu için tek durum; eşiği geçen yetkinlikler açıklamada.                                                                                |
-| Değer / eşik | Değer en uzun seri, eşik dönem sayısı.                                                                                                                                                        |
-| Açıklama     | "En az 2 dönemdir üst üste ilerleme yok: İletişim (3 dönem), Takım (2 dönem)". Uzun seri önce, sonra ada göre.                                                                                |
-| Kapanma      | Seri kırılınca durum dönmez; E7-T01 uyarıyı bir sonraki hesaplamada kapatır.                                                                                                                  |
-| Tür ayarı    | İlk kurulumda kapalı (`DONEMLIK_ILERLEME_YOK_ILK_KURULUMDA_ACIK`). Kapalıyken fonksiyon boş döner (E7-T01 zaten çağırmaz).                                                                    |
-| Dönem sayısı | Tam sayı ve en az 1. Geçersiz değer gelirse varsayılan (2) kullanılır.                                                                                                                        |
-| Kaynak ekran | `/degerlendirme` (360° panelindeki ilerlemeyen yetkinlik listeleri).                                                                                                                          |
+| Konu         | Kural                                                                                                                                                                                                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kaynak       | E5-T06'nın dönem bazında işaretleri; "ilerleme yok" yeniden hesaplanmaz. Hem iki dönem arası hem dönem içi envanter işareti sayılır; aynı dönemde ikisi birden olsa da dönem bir kez sayılır.                                                                                            |
+| Seri         | Aynı konu ve aynı yetkinlik için, güncel (son) dönemden geriye kesintisiz "ilerleme yok" ya da "geriledi" dönemleri (E5-T07'nin ardışık dönem kuralı). "Geriledi" seriye sayılır, seriyi kesmez (İlerleme yok → Geriledi → İlerleme yok = 3 dönem). Yalnız işaretsiz dönem seriyi keser. |
+| Açılma       | Seri dönem sayısına (varsayılan 2) ulaşan en az bir yetkinlik varsa. 1 dönemde açılmaz.                                                                                                                                                                                                  |
+| Konu         | Katılımcı ve ekip. Program düzeyi uyarı üretmez. Bir konu için tek durum; eşiği geçen yetkinlikler açıklamada.                                                                                                                                                                           |
+| Değer / eşik | Değer en uzun seri, eşik dönem sayısı.                                                                                                                                                                                                                                                   |
+| Açıklama     | "En az 2 dönemdir üst üste ilerleme yok: İletişim (3 dönem), Takım (2 dönem)". Uzun seri önce, sonra ada göre.                                                                                                                                                                           |
+| Kapanma      | Seri kırılınca durum dönmez; E7-T01 uyarıyı bir sonraki hesaplamada kapatır.                                                                                                                                                                                                             |
+| Tür ayarı    | İlk kurulumda kapalı (`DONEMLIK_ILERLEME_YOK_ILK_KURULUMDA_ACIK`). Kapalıyken fonksiyon boş döner (E7-T01 zaten çağırmaz).                                                                                                                                                               |
+| Dönem sayısı | Tam sayı ve en az 1. Geçersiz değer gelirse varsayılan (2) kullanılır.                                                                                                                                                                                                                   |
+| Kaynak ekran | `/degerlendirme` (360° panelindeki ilerlemeyen yetkinlik listeleri).                                                                                                                                                                                                                     |
 
 ## Varsayımlar ve açık sorular
 
-- **Seri yetkinlik başına mı, kişi başına mı:** Kartta "katılımcı ve ekip için" yazıyor; E5-T06'nın işareti yetkinlik başına. Seri aynı yetkinlikte sayıldı (360 ekranındaki "N dönemdir" ile tutarlı); farklı yetkinliklerin dönemleri birleştirilmedi. Kişi başına (herhangi bir yetkinlikte ilerleme yok) isteniyorsa PO söylemeli.
-- **Geriledi:** Kart "İlerleme yok" durumunu söylüyor; "geriledi" seriye sayılmadı ve seriyi keser. Gerileme de sayılacaksa söylenmeli.
+- **Seri yetkinlik başına (PO kararı, 14.12):** Seri aynı yetkinlikte sayılır; farklı yetkinliklerin dönemleri birleştirilmez.
+- **Geriledi (PO kararı, 14.12):** "Geriledi" de seriye sayılır ve seriyi kesmez.
 - **Dönem listesi:** Sonucu olan dönemler beklenir. Sonucu henüz gelmemiş dönem listeye girerse seri kırılmış sayılır.
 - **Ekip kimliği:** E5-T06 ekibi adla veriyor; `konuId` şimdilik ekip adı.
 - **Kayıt tipi:** `UyariDurumu` E7-T01'in kart alanlarına göre yazıldı; kayıt tipi E7-T01'de kesinleşince ona uydurulur.
