@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 /**
@@ -13,6 +14,9 @@ import { useEffect, useRef } from "react";
  * 2. Kart ışığı: imlecin üzerinde olduğu `.kart`a imlecin yeri (--mx / --my)
  *    yazılır; ışık çerçevesi oradan parlar (globals.css). Kart yerinden
  *    oynamaz.
+ *
+ * Zemin ağı yalnız giriş ekranında (/giris) çizilir (deneme/ui-ux, 15
+ * Aralık); öbür sayfalarda zemin durağan, kart ışığı her yerde çalışır.
  *
  * Performans: tek bir pointermove dinleyicisi, tek bir çizim döngüsü; sekme
  * gizliyken durur; piksel yoğunluğu 1,5 ile sınırlı; nokta sayısı ekran
@@ -51,6 +55,7 @@ const solgun = (renk: string) => `color-mix(in srgb, ${renk} 1%, transparent)`;
 
 export function EtkilesimKatmani() {
   const tuvalRef = useRef<HTMLCanvasElement | null>(null);
+  const agVar = usePathname() === "/giris";
 
   useEffect(() => {
     const tuval = tuvalRef.current;
@@ -108,6 +113,7 @@ export function EtkilesimKatmani() {
     function ciz(hareketli: boolean) {
       const c = ctx!;
       c.clearRect(0, 0, genislik, yukseklik);
+      if (!agVar) return;
       const guc = gece ? 0.55 : 1;
       const kayma = (window.scrollY * PARALLAX) % yukseklik;
 
@@ -226,7 +232,7 @@ export function EtkilesimKatmani() {
 
     function baslat() {
       cancelAnimationFrame(cizimIstegi);
-      if (azaltSorgusu.matches) {
+      if (!agVar || azaltSorgusu.matches) {
         calisiyor = false;
         ciz(false);
         return;
@@ -310,7 +316,7 @@ export function EtkilesimKatmani() {
       document.removeEventListener("visibilitychange", gorunurluk);
       azaltSorgusu.removeEventListener("change", baslat);
     };
-  }, []);
+  }, [agVar]);
 
   return (
     <canvas
