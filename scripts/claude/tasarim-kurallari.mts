@@ -85,13 +85,20 @@ export const SATIR_KURALLARI: SatirKurali[] = [
     kural: "keyfi-deger",
     seviye: "hata",
     desen: new RegExp(
-      String.raw`${SOL}(?:[a-z0-9-]+:)*(-?[a-z][a-z0-9-]*)-\[[^\]\s]+\](?!:)`,
+      // Sonu ":" ya da "/ad:" ile biten parantez bir varyanttır (ör.
+      // group-data-[dar=true]/yan:px-0), değer değil.
+      String.raw`${SOL}(?:[a-z0-9-]+:)*(-?[a-z][a-z0-9-]*)-\[([^\]\s]+)\](?!:|\/[\w-]+:)`,
       "g",
     ),
     mesaj:
       "Köşeli parantezli keyfi değer yazılmaz (renk, boyut, boşluk, yazı); token sınıfını kullan (DESIGN.md).",
     // Izgara şablonu bir değer değil yerleşimdir (ör. grid-cols-[max-content_1fr]).
-    atla: (e) => /^(?:grid-cols|grid-rows)$/.test(e[1] ?? ""),
+    // Geçişte canlandırılan özelliklerin listesi de değer değildir
+    // (ör. transition-[translate,background-color]); süre ve eğri hazır
+    // sınıflardan gelir (DESIGN_RULES §7.1).
+    atla: (e) =>
+      /^(?:grid-cols|grid-rows)$/.test(e[1] ?? "") ||
+      (e[1] === "transition" && /^[a-z-]+(?:,[a-z-]+)*$/.test(e[2] ?? "")),
   },
   {
     kural: "hazir-palet",
@@ -107,11 +114,22 @@ export const SATIR_KURALLARI: SatirKurali[] = [
     kural: "kose",
     seviye: "hata",
     desen: new RegExp(
-      String.raw`${SOL}(?:[a-z0-9-]+:)*rounded(?:-[trblse]{1,2})?-(?:full|xl|2xl|3xl|4xl)${SAG}`,
+      String.raw`${SOL}(?:[a-z0-9-]+:)*rounded(?:-[trblse]{1,2})?-(?:[4-9]xl)${SAG}`,
       "g",
     ),
     mesaj:
-      "Köşe her yerde 3px; hap (pill) şekil yok. rounded-sm / rounded-md kullan; durum noktası için nokta-* sınıfı (DESIGN_RULES §7).",
+      "Köşe ölçeği dışında: 3px (rounded-xs/sm/md/lg, küçük iç öğe), 12px (rounded-xl, kontrol ve liste satırı), 16px (rounded-2xl, kart), 24px (rounded-3xl, pano kartı), rounded-full (hap düğme, input, rozet, nokta). Daha büyük köşe yok (DESIGN_RULES §7).",
+  },
+  {
+    kural: "hareket-azaltma",
+    seviye: "hata",
+    desen: new RegExp(
+      String.raw`${SOL}((?:[a-z0-9-]+:)*)animate-(?!none${SAG})[a-z][a-z0-9-]*${SAG}`,
+      "g",
+    ),
+    mesaj:
+      "Animasyon hareketi azaltma tercihine uyar: motion-safe:animate-* yaz (DESIGN_RULES §7.1).",
+    atla: (e) => /(?:^|:)motion-safe:/.test(`:${e[1] ?? ""}`),
   },
   {
     kural: "odak-halkasi",

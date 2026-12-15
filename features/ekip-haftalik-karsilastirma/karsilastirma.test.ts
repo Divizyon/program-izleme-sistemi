@@ -12,9 +12,15 @@ import { panelMenusu } from "@/lib/panel-menusu";
 import { karsilastirmaGirdisiniKur, type HamVeri } from "./donusum";
 import { ekipKarsilastirmaErisimi } from "./erisim";
 import {
+  bosHaftalar,
+  cakismalar,
   ekipIpucuMetni,
   ETIKET_ARALIGI,
   gorunurluguDegistir,
+  HAFTA_YAKINLIGI,
+  haftaDokumu,
+  konumdakiHafta,
+  secimiDegistir,
   SERI_RENKLERI,
   serileriCiz,
   seriStili,
@@ -135,6 +141,66 @@ describe("uç etiketleri ve ipucu", () => {
   });
 });
 
+describe("ekip seçme ve hafta kutusu", () => {
+  it("ada basınca ekip seçilir, ikinci kez basınca seçim kalkar", () => {
+    expect(secimiDegistir(null, "2")).toBe("2");
+    expect(secimiDegistir("2", "2")).toBeNull();
+    expect(secimiDegistir("1", "2")).toBe("2");
+  });
+
+  it("hafta kutusunda görünen ekiplerin oranı yüksekten düşüğe; verisi olmayan yok", () => {
+    const cizimler = serileriCiz([
+      seri("1", "A", 40, 80),
+      seri("2", "B", 70, null),
+      seri("3", "C", 55, 60),
+    ]);
+    const dokum = haftaDokumu(cizimler, 0);
+    expect(dokum?.nokta.no).toBe(1);
+    expect(dokum?.satirlar.map((s) => [s.ad, s.oran])).toEqual([
+      ["B", 70],
+      ["C", 55],
+      ["A", 40],
+    ]);
+    expect(haftaDokumu(cizimler, 1)?.satirlar.map((s) => s.ad)).toEqual([
+      "A",
+      "C",
+    ]);
+    expect(haftaDokumu(cizimler, 5)).toBeNull();
+  });
+
+  it("hafta yalnızca fare noktasına yakınken etkin; aradaki boşlukta ve çizim alanının dışında değil", () => {
+    const cizimler = serileriCiz([seri("1", "A", 10, 20, 30, 40)]);
+    const xler = cizimler[0].cizim.noktalar.map((n) => n.x);
+    xler.forEach((x, i) => {
+      expect(konumdakiHafta(x, 4)).toBe(i);
+      expect(konumdakiHafta(x + HAFTA_YAKINLIGI, 4)).toBe(i);
+    });
+    expect(konumdakiHafta((xler[0] + xler[1]) / 2, 4)).toBeNull();
+    expect(konumdakiHafta(0, 4)).toBeNull();
+    expect(konumdakiHafta(10_000, 4)).toBeNull();
+  });
+
+  it("hiçbir görünen ekibin verisi olmayan hafta boş sayılır", () => {
+    const cizimler = serileriCiz([
+      seri("1", "A", 40, null, 50),
+      seri("2", "B", 60, null, null),
+    ]);
+    expect(bosHaftalar(cizimler)).toEqual([1]);
+  });
+
+  it("üç ya da daha fazla ekip aynı noktadaysa sayı; iki ekip için yok", () => {
+    const cizimler = serileriCiz([
+      seri("1", "A", 75, 50),
+      seri("2", "B", 75, 50),
+      seri("3", "C", 75, 60),
+      seri("4", "D", 75, 70),
+    ]);
+    expect(cakismalar(cizimler).map((c) => [c.hafta, c.sayi])).toEqual([
+      [0, 4],
+    ]);
+  });
+});
+
 describe("ekran içeriği", () => {
   const girdi: EkipHaftalikGirdisi = {
     programBaslangic: "2026-11-30",
@@ -163,7 +229,7 @@ describe("ekran içeriği", () => {
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toContain("Ekip A");
     expect(html).toContain("Ekip B");
-    expect(html).toContain("Ekip A · 1. hafta");
+    expect(html).toContain("1. hafta");
   });
 
   it("ekran okuyucu tablosunda her ekibin oranı var; kişi adı yok", () => {

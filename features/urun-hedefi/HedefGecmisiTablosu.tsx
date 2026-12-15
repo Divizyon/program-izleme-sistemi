@@ -1,4 +1,9 @@
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { formatTarihSaat } from "@/lib/tarih";
+
+// Tek şerit başlık: krem bant, uçları yuvarlak.
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 import type { HedefDegisikligi } from "@/lib/urun-hedefi";
 
 /**
@@ -18,45 +23,54 @@ export function HedefGecmisiTablosu({
     );
   }
   return (
-    <table className="w-full text-left text-body-md">
-      <caption className="sr-only">Ürün hedefi değişiklik geçmişi</caption>
-      <thead className="text-label text-muted-foreground">
-        <tr className="border-b-2 border-border">
-          <th scope="col" className="whitespace-nowrap py-2 pr-4">
-            Zaman
-          </th>
-          <th scope="col" className="py-2 pr-4">
-            Kim
-          </th>
-          <th scope="col" className="py-2 pr-4">
-            Eski değer
-          </th>
-          <th scope="col" className="py-2">
-            Yeni değer
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {gecmis.map((d) => (
-          <tr
-            key={d.id}
-            className="border-b border-border last:border-0 hover:bg-muted"
-          >
-            <td className="whitespace-nowrap py-3 pr-4 tabular-nums">
-              {formatTarihSaat(d.zaman)}
-            </td>
-            <td className="py-3 pr-4">{d.kisiAdi}</td>
-            <td className="py-3 pr-4 tabular-nums">
-              {d.eski === null ? (
-                <span className="text-muted-foreground">İlk giriş</span>
-              ) : (
-                d.eski
-              )}
-            </td>
-            <td className="py-3 tabular-nums">{d.yeni}</td>
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+        <caption className="sr-only">Ürün hedefi değişiklik geçmişi</caption>
+        <thead>
+          <tr className="bg-krem">
+            <th scope="col" className={BASLIK}>
+              Zaman
+            </th>
+            <th scope="col" className={BASLIK}>
+              Kim
+            </th>
+            <th scope="col" className={BASLIK}>
+              Eski değer
+            </th>
+            <th scope="col" className={BASLIK}>
+              Yeni değer
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {gecmis.map((d, i) => (
+            <tr
+              key={d.id}
+              style={{ animationDelay: `${120 + i * 45}ms` }}
+              className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
+            >
+              <td className={`whitespace-nowrap tabular-nums ${ILK_HUCRE}`}>
+                <span className={`flex ${ILK_HUCRE_ICERIK}`}>
+                  {formatTarihSaat(d.zaman)}
+                </span>
+              </td>
+              <td className="text-foreground">{d.kisiAdi}</td>
+              <td className="tabular-nums">
+                {d.eski === null ? (
+                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
+                    İlk giriş
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">{d.eski}</span>
+                )}
+              </td>
+              <td className="font-heading text-heading-sm text-foreground tabular-nums">
+                {d.yeni}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

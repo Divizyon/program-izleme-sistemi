@@ -69,13 +69,27 @@ export function SiralamaBasligi({
             : undefined
       }
     >
+      {/* Başlık yazısı ve yanındaki yuvarlak düğme tek bağlantı; görünürde
+          düz metin + düğme. */}
       <a
         href={adres}
         onClick={sirala}
-        className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+        title={
+          mevcut === "artan"
+            ? "Sıralamayı tersine çevir"
+            : "En düşükten en yükseğe sırala"
+        }
+        className="group/sirala inline-flex items-center gap-1.5 text-foreground"
       >
         {children}
-        <span aria-hidden="true" className="ml-1">
+        <span
+          aria-hidden="true"
+          className={`inline-flex size-7 items-center text-body-sm leading-none justify-center rounded-full transition-[background-color,color,translate] duration-200 ease-out group-hover/sirala:-translate-y-px motion-reduce:transition-none ${
+            mevcut
+              ? "bg-primary text-primary-foreground group-hover/sirala:bg-primary-hover"
+              : "bg-card text-muted-foreground group-hover/sirala:bg-muted-hover group-hover/sirala:text-foreground"
+          }`}
+        >
           {mevcut === "artan" ? "↑" : mevcut === "azalan" ? "↓" : "↕"}
         </span>
         <span className="sr-only">

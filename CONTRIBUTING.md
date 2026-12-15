@@ -97,18 +97,19 @@ Ekranlar [DESIGN_RULES.md](DESIGN_RULES.md)'ye uymalı. Kuralların koda dökül
 - **Claude Code ile:** `.claude/settings.json`'daki hook, Claude `app/`, `components/` ya da `features/` altında bir dosyayı yazınca ya da düzenleyince o dosyayı denetler. Hata varsa Claude'a ne bulduğunu ve token karşılığını söyler, Claude düzeltir. Temiz dosyada hiçbir şey göstermez. Ek kurulum gerekmez.
 - **Elle ya da başka bir araçla:** `npm run check:tasarim` bütün ekran kodunu tarar. CI'da da çalışır; hata varsa PR kırmızı olur.
 
-| Hata (düzeltilmeli)                                                              | Uyarı (bakılmalı)                                   |
-| -------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Ham renk kodu (`#fab758`, `rgb(…)`)                                              | Durum rengi yazıda (`text-warning`; ikonda serbest) |
-| Köşeli parantezli keyfi değer (`bg-[…]`, `text-[13px]`; `grid-cols-[…]` serbest) | Satır içi stilde görsel değer                       |
-| Tailwind'in hazır paleti (`bg-red-500`, `text-white`)                            | `aria-label`'sız ikon buton (`size-9`)              |
-| Hap köşe (`rounded-full`, `rounded-xl`)                                          | Aynı dosyada birden fazla birincil buton            |
-| Odak halkasını silmek (`outline-none`, `ring-0`)                                 |                                                     |
-| `dark:` varyantı                                                                 |                                                     |
-| Hazır yazı boyutu (`text-sm` vb.; yerine `text-body-sm`, `text-label`…)          |                                                     |
-| Marka, accent ya da grafik serisi rengini yazı rengi yapmak (`text-primary`)     |                                                     |
+| Hata (düzeltilmeli)                                                                                                            | Uyarı (bakılmalı)                                   |
+| ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Ham renk kodu (`#fab758`, `rgb(…)`)                                                                                            | Durum rengi yazıda (`text-warning`; ikonda serbest) |
+| Köşeli parantezli keyfi değer (`bg-[…]`, `text-[13px]`; `grid-cols-[…]` ve `transition-[translate,…]` özellik listesi serbest) | Satır içi stilde görsel değer                       |
+| Tailwind'in hazır paleti (`bg-red-500`, `text-white`)                                                                          | `aria-label`'sız ikon buton (`size-9`)              |
+| Köşe ölçeği dışı (`rounded-4xl` ve üstü; ölçek DESIGN_RULES §7)                                                                | Aynı dosyada birden fazla birincil buton            |
+| Odak halkasını silmek (`outline-none`, `ring-0`)                                                                               |                                                     |
+| `dark:` varyantı                                                                                                               |                                                     |
+| `motion-safe:` olmadan animasyon (`animate-*`; hareketi azaltma, §7.1)                                                         |                                                     |
+| Hazır yazı boyutu (`text-sm` vb.; yerine `text-body-sm`, `text-label`…)                                                        |                                                     |
+| Marka, accent ya da grafik serisi rengini yazı rengi yapmak (`text-primary`)                                                   |                                                     |
 
-Bilerek yapılan bir istisnada satırın sonuna ya da bir üst satıra yorum olarak `tasarim-kurallari-yoksay: <neden>` yazılır; PR açıklamasında da belirtilir. Yeni bir renk ya da değer gerekiyorsa önce DESIGN_RULES.md'ye önerilir (Niyazi).
+Bilerek yapılan bir istisnada satırın sonuna ya da bir üst satıra yorum olarak `tasarim-kurallari-yoksay: <neden>` yazılır; PR açıklamasında da belirtilir. Yeni bir renk ya da değer gerekiyorsa önce DESIGN_RULES.md'ye önerilir (belge sahibi Beyza).
 
 ## CI ve Vercel önizlemesi
 

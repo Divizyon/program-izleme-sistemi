@@ -20,9 +20,11 @@ export function PlanKarsilamaKarti({
   return (
     <section
       aria-label="Plan karşılama oranı"
-      className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
-      <h2 className="text-heading-sm">Plan karşılama oranı · {gunMetni}</h2>
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+        Plan karşılama oranı · {gunMetni}
+      </h2>
 
       {sonuc.durum === "var" ? (
         <>
@@ -35,10 +37,10 @@ export function PlanKarsilamaKarti({
             aria-valuenow={sonuc.oran}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-sm bg-muted"
+            className="h-2 w-full overflow-hidden rounded-full bg-muted"
           >
             <div
-              className="h-full rounded-sm bg-primary"
+              className="h-full origin-left rounded-full bg-brand motion-safe:animate-dolum"
               style={{ width: `${Math.min(100, Math.max(0, sonuc.oran))}%` }}
             />
           </div>

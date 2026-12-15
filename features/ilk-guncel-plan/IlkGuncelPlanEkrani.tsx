@@ -1,7 +1,11 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
 import type { IlkGuncelKart, Kapsam } from "@/lib/ilk-guncel-plan";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun, formatTarih } from "@/lib/tarih";
@@ -13,8 +17,21 @@ import { ilkGuncelPlanVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
 
-const SECIM_SINIFI =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
+const KART =
+  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+
+// Tek şerit başlık: krem bant, uçları yuvarlak.
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+
+// Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
+const GRUP_SATIRI =
+  "transition-colors duration-200 ease-out group-hover/satir:bg-primary/6 motion-reduce:transition-none";
+
+const BAGLANTI_SINIFI =
+  "text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -30,7 +47,7 @@ export function guncelTarihMetni(kart: IlkGuncelKart): string {
 }
 
 const ROZET =
-  "ml-2 inline-flex items-center rounded-sm px-2 py-0.5 text-label text-foreground";
+  "ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm font-normal text-foreground";
 
 /** Sonradan eklenip kapanan kartın rozeti (T-44.2). */
 export const EK_KAPSAMDAN_TESLIM = "Ek kapsamdan teslim";
@@ -102,15 +119,17 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Plan ve gerçekleşme</h1>
-        <p className="text-body-md text-muted-foreground">
-          Sprint başında planlanan epic kartlarının ilk teslim tarihi, bugünkü
-          teslim tarihi ve teslim tarihi değişen kart sayısı.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Plan ve gerçekleşme"
+          aciklama={[
+            "Sprint başında planlanan epic kartlarının ilk teslim tarihi, bugünkü teslim tarihi ve teslim tarihi değişen kart sayısı.",
+          ]}
+        />
         {veri.durum === "tamam" && veri.sprint && (
-          <p className="text-body-sm text-muted-foreground">
+          <p className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
+            <Ikon ad="takvim" className="size-4" />
             {veri.program ? `${veri.program.ad} · ` : ""}
             {veri.sprint.ad} · {formatGun(veri.sprint.baslangic)} –{" "}
             {formatGun(veri.sprint.bitis)}
@@ -118,33 +137,39 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         )}
       </header>
 
-      <PlanSekmeleri aktif="ilk_guncel" />
+      <div className="flex flex-wrap items-end justify-between gap-3 motion-safe:animate-belir">
+        <PlanSekmeleri aktif="ilk_guncel" />
 
-      {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-        <FiltreFormu className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-label text-muted-foreground">
-            Sprint
-            <select
-              name="sprint"
-              defaultValue={veri.sprint ? String(veri.sprint.id) : ""}
-              className={SECIM_SINIFI}
+        {veri.durum === "tamam" && veri.sprintler.length > 0 && (
+          <FiltreFormu className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
+              Sprint
+              <AcilirSecim
+                name="sprint"
+                varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
+                secenekler={[
+                  ...(!veri.sprint
+                    ? [{ deger: "", etiket: "Sprint seçin" }]
+                    : []),
+                  ...veri.sprintler.map((s) => ({
+                    deger: String(s.id),
+                    etiket: s.ad,
+                  })),
+                ]}
+              />
+            </label>
+            <button
+              type="submit"
+              className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
             >
-              {!veri.sprint && <option value="">Sprint seçin</option>}
-              {veri.sprintler.map((s) => (
-                <option key={s.id} value={String(s.id)}>
-                  {s.ad}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium"
-          >
-            Göster
-          </button>
-        </FiltreFormu>
-      )}
+              Göster
+              <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
+                <Ikon ad="ok" />
+              </span>
+            </button>
+          </FiltreFormu>
+        )}
+      </div>
 
       {gorunum.tur === "mesaj" ? (
         <Kutu>
@@ -152,129 +177,158 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         </Kutu>
       ) : (
         <>
-          <p className="text-body-sm text-muted-foreground">
-            Plan kaydı: {formatTarih(gorunum.kayitZamani)} · Teslim tarihi
-            değişen: {gorunum.plan.degisenSayisi} / {gorunum.plan.kartSayisi}{" "}
-            kart · Sonradan eklenen: {gorunum.plan.eklenenSayisi} · Kapsamdan
-            çıkarılan: {gorunum.plan.cikarilanSayisi} · Ek kapsamdan teslim:{" "}
-            {gorunum.plan.ekTeslimSayisi}
-          </p>
-          <p className="text-body-sm text-muted-foreground">{EK_KAPSAM_NOTU}</p>
+          <div className="flex flex-col gap-1.5 motion-safe:animate-belir">
+            <p className="text-body-sm text-muted-foreground">
+              Plan kaydı: {formatTarih(gorunum.kayitZamani)} · Teslim tarihi
+              değişen: {gorunum.plan.degisenSayisi} / {gorunum.plan.kartSayisi}{" "}
+              kart · Sonradan eklenen: {gorunum.plan.eklenenSayisi} · Kapsamdan
+              çıkarılan: {gorunum.plan.cikarilanSayisi} · Ek kapsamdan teslim:{" "}
+              {gorunum.plan.ekTeslimSayisi}
+            </p>
+            <p className="text-body-sm text-muted-foreground">
+              {EK_KAPSAM_NOTU}
+            </p>
+          </div>
           <Kutu>
-            <table className="w-full text-body-md">
-              <thead>
-                <tr className="border-b border-border text-left text-label text-muted-foreground">
-                  <th scope="col" className="px-3 py-2">
-                    Epic
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Kart
-                  </th>
-                  <th scope="col" className="px-3 py-2">
-                    İlk plan tarihi
-                  </th>
-                  <th scope="col" className="px-3 py-2">
-                    Güncel plan tarihi
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Değişen kart
-                  </th>
-                </tr>
-              </thead>
-              {gorunum.plan.epicler.map((g) => (
-                <tbody key={g.anahtar}>
-                  <tr className="border-t border-border">
-                    <th scope="row" className="px-3 py-2 text-left font-medium">
-                      {g.anahtar}
-                      {g.eklenenSayisi > 0 && (
-                        <span
-                          className={`${ROZET} ${KAPSAM_ROZETI["sonradan-eklendi"].sinif}`}
-                        >
-                          {g.eklenenSayisi} sonradan eklendi
-                        </span>
-                      )}
-                      {g.cikarilanSayisi > 0 && (
-                        <span
-                          className={`${ROZET} ${KAPSAM_ROZETI["kapsamdan-cikarildi"].sinif}`}
-                        >
-                          {g.cikarilanSayisi} kapsamdan çıkarıldı
-                        </span>
-                      )}
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className={TABLO}>
+                <thead>
+                  <tr className="bg-krem">
+                    <th scope="col" className={BASLIK}>
+                      Epic
                     </th>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {g.kartSayisi}
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">
-                      {gun(g.enGecIlkTarih)}
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">
-                      {gun(g.enGecGuncelTarih)}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {g.degisenSayisi}
-                    </td>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Kart
+                    </th>
+                    <th scope="col" className={BASLIK}>
+                      İlk plan tarihi
+                    </th>
+                    <th scope="col" className={BASLIK}>
+                      Güncel plan tarihi
+                    </th>
+                    <th scope="col" className={`${BASLIK} text-right`}>
+                      Değişen kart
+                    </th>
                   </tr>
-                  <tr>
-                    <td colSpan={5} className="px-3 pb-3">
-                      {/* Plan ekranındaki düzen: epic satırı, altında kartlar.
+                </thead>
+                {gorunum.plan.epicler.map((g, i) => (
+                  <tbody
+                    key={g.anahtar}
+                    style={{ animationDelay: `${120 + i * 45}ms` }}
+                    className="group/satir motion-safe:animate-belir"
+                  >
+                    <tr
+                      className={`${GRUP_SATIRI} [&>*]:px-3 [&>*]:pt-3 [&>*]:pb-1`}
+                    >
+                      <th
+                        scope="row"
+                        className={`text-left font-medium text-foreground ${ILK_HUCRE}`}
+                      >
+                        <span
+                          className={`flex flex-wrap items-center gap-y-1 ${ILK_HUCRE_ICERIK}`}
+                        >
+                          {g.anahtar}
+                          {g.eklenenSayisi > 0 && (
+                            <span
+                              className={`${ROZET} ${KAPSAM_ROZETI["sonradan-eklendi"].sinif}`}
+                            >
+                              {g.eklenenSayisi} sonradan eklendi
+                            </span>
+                          )}
+                          {g.cikarilanSayisi > 0 && (
+                            <span
+                              className={`${ROZET} ${KAPSAM_ROZETI["kapsamdan-cikarildi"].sinif}`}
+                            >
+                              {g.cikarilanSayisi} kapsamdan çıkarıldı
+                            </span>
+                          )}
+                        </span>
+                      </th>
+                      <td className="text-right tabular-nums">
+                        {g.kartSayisi}
+                      </td>
+                      <td className="whitespace-nowrap tabular-nums">
+                        {gun(g.enGecIlkTarih)}
+                      </td>
+                      <td className="whitespace-nowrap tabular-nums">
+                        {gun(g.enGecGuncelTarih)}
+                      </td>
+                      <td className="text-right tabular-nums">
+                        <span
+                          className={`inline-flex min-w-8 justify-center rounded-full px-2.5 py-0.5 text-body-sm ${g.degisenSayisi > 0 ? "bg-warning-subtle text-foreground" : "bg-muted text-muted-foreground"}`}
+                        >
+                          {g.degisenSayisi}
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className={GRUP_SATIRI}>
+                      <td
+                        colSpan={5}
+                        className="border-b border-border px-3 pt-1 pb-3 whitespace-normal"
+                      >
+                        {/* Plan ekranındaki düzen: epic satırı, altında kartlar.
                           Kart ClickUp'ta açılır (T-54.2 gelene kadar). */}
-                      <details>
-                        <summary className="cursor-pointer text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
-                          Kartları görüntüle ({g.kartSayisi})
-                        </summary>
-                        <ul className="mt-2 flex flex-col gap-2">
-                          {g.kartlar.map((k) => (
-                            <li key={k.id} className="flex flex-col">
-                              <a
-                                href={clickupKartAdresi(k.id)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                              >
-                                {k.ad}
-                              </a>
-                              <span className="text-body-sm text-muted-foreground">
-                                <span className="font-mono">{k.id}</span> ·{" "}
-                                {ekipAdi(k.ekip)} · ilk plan {gun(k.ilkTarih)} ·
-                                güncel plan {guncelTarihMetni(k)}
-                                {k.degisti && (
-                                  <span
-                                    className={`${ROZET} bg-warning-subtle nokta-warning`}
-                                  >
-                                    Değişti
-                                  </span>
-                                )}
-                                {k.kapsam !== "planli" && (
-                                  <span
-                                    className={`${ROZET} ${KAPSAM_ROZETI[k.kapsam].sinif}`}
-                                  >
-                                    {KAPSAM_ROZETI[k.kapsam].metin}
-                                  </span>
-                                )}
-                                {k.ekKapsamdanTeslim && (
-                                  <span
-                                    className={`${ROZET} bg-success-subtle nokta-success`}
-                                  >
-                                    {EK_KAPSAMDAN_TESLIM}
-                                  </span>
-                                )}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    </td>
-                  </tr>
-                </tbody>
-              ))}
-            </table>
+                        <details className="group/detay">
+                          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none">
+                            Kartları görüntüle ({g.kartSayisi})
+                            <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
+                              <Ikon ad="asagi" className="size-3.5" />
+                            </span>
+                          </summary>
+                          <ul className="mt-3 flex flex-col gap-2 border-s-2 border-border ps-4">
+                            {g.kartlar.map((k) => (
+                              <li key={k.id} className="flex flex-col gap-0.5">
+                                <a
+                                  href={clickupKartAdresi(k.id)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={BAGLANTI_SINIFI}
+                                >
+                                  {k.ad}
+                                </a>
+                                <span className="text-body-sm text-muted-foreground">
+                                  <span className="font-mono">{k.id}</span> ·{" "}
+                                  {ekipAdi(k.ekip)} · ilk plan {gun(k.ilkTarih)}{" "}
+                                  · güncel plan {guncelTarihMetni(k)}
+                                  {k.degisti && (
+                                    <span
+                                      className={`${ROZET} bg-warning-subtle nokta-warning`}
+                                    >
+                                      Değişti
+                                    </span>
+                                  )}
+                                  {k.kapsam !== "planli" && (
+                                    <span
+                                      className={`${ROZET} ${KAPSAM_ROZETI[k.kapsam].sinif}`}
+                                    >
+                                      {KAPSAM_ROZETI[k.kapsam].metin}
+                                    </span>
+                                  )}
+                                  {k.ekKapsamdanTeslim && (
+                                    <span
+                                      className={`${ROZET} bg-success-subtle nokta-success`}
+                                    >
+                                      {EK_KAPSAMDAN_TESLIM}
+                                    </span>
+                                  )}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      </td>
+                    </tr>
+                  </tbody>
+                ))}
+              </table>
+            </div>
           </Kutu>
         </>
       )}
 
       <Link
         href={EKRANLAR.plan_ozeti.adres}
-        className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+        className="inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
       >
         ← Plan ve gerçekleşme özetine dön
       </Link>
@@ -283,9 +337,5 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
 }
 
 function Kutu({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-      {children}
-    </section>
-  );
+  return <section className={KART}>{children}</section>;
 }
