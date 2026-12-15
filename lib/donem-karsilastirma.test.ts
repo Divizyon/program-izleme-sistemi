@@ -4,8 +4,10 @@ import {
   adlaAra,
   aradakiDonemler,
   degisim,
+  donemSirasi,
   ekibeGoreGrupla,
   ekipDegisimleri,
+  ekipDegisimleri360,
   KARSILASTIRMA_METINLERI as M,
   katilimciDegisimleri,
   programDegisimi,
@@ -14,6 +16,7 @@ import {
   yetkinligeGoreSirala,
   YON_GORUNUMU,
   type DonemSecenegi,
+  type EkipPuanKaydi,
   type KarsilastirmaSecimi,
   type PuanKaydi,
 } from "./donem-karsilastirma";
@@ -193,17 +196,8 @@ describe("program (US-5.2.2)", () => {
   });
 });
 
-describe("ekip (US-5.2.3)", () => {
+describe("ekip, katılımcı ortalaması (E5-T06 işaretleri)", () => {
   const ekipler = ekipDegisimleri(KAYITLAR, SECIM);
-
-  it("iki dönemde de sonucu olan ekipler değişimle; tek dönemli ekip nedeniyle", () => {
-    expect(ekipler.map((e) => [e.ekip, e.durum])).toEqual([
-      ["Batı", "tek_donem"],
-      ["Güney", "iki_donem"],
-      ["Kuzey", "iki_donem"],
-    ]);
-    expect(ekipler[0]).toMatchObject({ neden: M.ekipTekDonem("Sprint 3") });
-  });
 
   it("ekip değeri katılımcı ortalaması (eşik altı puan girmez)", () => {
     const kuzey = ekipler.find((e) => e.ekip === "Kuzey")!;
@@ -218,12 +212,53 @@ describe("ekip (US-5.2.3)", () => {
         { yetkinlik: "Takım çalışması", hucre: { degisim: { fark: -0.2 } } },
       ],
     });
-    const guney = ekipler.find((e) => e.ekip === "Güney")!;
-    // Güney İletişim: S3 Can 4 · S4 Buse 3.1 (Can eşik altında)
-    expect(guney).toMatchObject({
+  });
+});
+
+describe("ekip, ekranda 360 değeri (US-5.2.3)", () => {
+  // 360'ın ekip ortalaması (team_competency_score); katılımcı ortalamasından
+  // bilerek farklı, değer buradan gelmeli.
+  const EKIP_PUANLARI: EkipPuanKaydi[] = [
+    { donem: "s3", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.6 },
+    { donem: "s4", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.9 },
+    { donem: "s3", ekip: "Kuzey", yetkinlik: "Takım çalışması", puan: 4 },
+    { donem: "s4", ekip: "Kuzey", yetkinlik: "Takım çalışması", puan: 3.8 },
+    { donem: "s3", ekip: "Güney", yetkinlik: "İletişim", puan: 4 },
+    { donem: "s4", ekip: "Güney", yetkinlik: "İletişim", puan: 3.4 },
+    { donem: "s3", ekip: "Batı", yetkinlik: "İletişim", puan: 2.5 },
+  ];
+  const ekipler = ekipDegisimleri360(KAYITLAR, EKIP_PUANLARI, SECIM);
+
+  it("iki dönemde de sonucu olan ekipler değişimle; tek dönemli ekip nedeniyle", () => {
+    expect(ekipler.map((e) => [e.ekip, e.durum])).toEqual([
+      ["Batı", "tek_donem"],
+      ["Güney", "iki_donem"],
+      ["Kuzey", "iki_donem"],
+    ]);
+    expect(ekipler[0]).toMatchObject({ neden: M.ekipTekDonem("Sprint 3") });
+  });
+
+  it("ekip değeri 360'ın ekip ortalaması; yeniden hesaplanmaz", () => {
+    const kuzey = ekipler.find((e) => e.ekip === "Kuzey")!;
+    expect(kuzey).toMatchObject({
       yetkinlikler: [
-        { hucre: { degisim: { baslangic: 4, karsilastirma: 3.1 } } },
+        {
+          yetkinlik: "İletişim",
+          hucre: {
+            degisim: { baslangic: 2.6, karsilastirma: 2.9, fark: 0.3 },
+          },
+        },
+        { yetkinlik: "Takım çalışması", hucre: { degisim: { fark: -0.2 } } },
       ],
+    });
+  });
+
+  it("türe göre ekip değeri 360'tan gelmiyor: veri yok", () => {
+    const oz = ekipDegisimleri360(KAYITLAR, EKIP_PUANLARI, SECIM, "oz");
+    expect(oz.find((e) => e.ekip === "Kuzey")).toEqual({
+      ekip: "Kuzey",
+      durum: "tur_yok",
+      neden: M.ekipTurYok,
     });
   });
 
@@ -289,5 +324,32 @@ describe("katılımcı (US-5.2.4)", () => {
     ]);
     expect(adlaAra(kisiler, "öz").map((k) => k.katilimciId)).toEqual(["buse"]);
     expect(adlaAra(kisiler, "")).toHaveLength(kisiler.length);
+  });
+});
+
+describe("dönemlerin sırayla sonucu", () => {
+  it("aradaki dönemler dahil, eskiden yeniye program değeri", () => {
+    const kayitlar = [
+      ...KAYITLAR,
+      kayit({ donem: "s2", puan: 1 }),
+      kayit({ donem: "s2", katilimciId: "ece", puan: 2 }),
+    ];
+    const secim = secimiDegistir(SECIM, "baslangic", "s2", SECENEKLER).secim;
+    const donemler = [
+      (secim as Extract<KarsilastirmaSecimi, { durum: "secili" }>).baslangic,
+      ...aradakiDonemler(SECENEKLER, secim),
+      S4,
+    ];
+    expect(donemler.map((d) => d.ad)).toEqual([
+      "Sprint 2",
+      "Sprint 3",
+      "Sprint 4",
+    ]);
+    const satirlar = donemSirasi(kayitlar, donemler);
+    expect(satirlar.find((s) => s.yetkinlik === "İletişim")).toEqual({
+      yetkinlik: "İletişim",
+      // S2: (1+2)/2 · S3: (3+2+4+2.5)/4 · S4: (3.5+2+3.1)/3 (Can eşik altında)
+      degerler: [1.5, 2.875, 2.86666666667],
+    });
   });
 });

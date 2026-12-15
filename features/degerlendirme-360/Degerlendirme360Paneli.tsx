@@ -8,6 +8,7 @@ import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { DonemKarsilastirmasi } from "./DonemKarsilastirmasi";
 import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
 import {
@@ -218,6 +219,14 @@ export function Degerlendirme360Paneli({
       ) : (
         // Hiç başarılı okuma yoksa (F4.4) "veri yok".
         <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+      )}
+
+      {/* E5-T04: kendi iki dönem seçicisi var; üstteki dönem seçicisinden bağımsız. */}
+      {veri?.karsilastirma && (
+        <DonemKarsilastirmasi
+          key={veri.karsilastirma.secenekler.map((s) => s.anahtar).join("|")}
+          veri={veri.karsilastirma}
+        />
       )}
 
       {/* E5-T07: seçili dönem ve öncesindeki işaretler; dönem değişince görünüm sıfırlanır. */}
