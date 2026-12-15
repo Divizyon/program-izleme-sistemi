@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
@@ -56,9 +57,10 @@ function hataVarsa(
 /**
  * Uyarıları okuma izni: has_permission('izleme', 'alerts', 'read'),
  * kullanıcının oturumuyla. İzin okunamazsa hata fırlatır. Uyarılar sayfası
- * (E7-T04) ve panel menüsü de bunu kullanır.
+ * (E7-T04) ve panel menüsü de bunu kullanır. cache(): aynı istekte menü,
+ * yenileme ve okuma tek has_permission çağrısı yapar.
  */
-export async function uyariIzniVar(): Promise<boolean> {
+export const uyariIzniVar = cache(async (): Promise<boolean> => {
   const oturum = await oturumuOku();
   if (!oturum?.rol) return false;
   const { data, error } = await (
@@ -72,7 +74,7 @@ export async function uyariIzniVar(): Promise<boolean> {
     });
   if (error) throw new Error(`İzin okunamadı: ${error.message}`);
   return data === true;
-}
+});
 
 async function acikUyarilar(): Promise<UyariSatiri[]> {
   const sonuc = await izleme()
@@ -145,7 +147,12 @@ const kayitBagimliliklari: UyariKayitBagimliliklari = {
   async guncelle(id, alanlar) {
     hataVarsa(
       "Uyarı güncellenemedi",
-      await izleme().from("alerts").update(alanlar).eq("id", id),
+      // Arada kapanmış (ör. tür kapatıldı, type_disabled) satıra dokunma.
+      await izleme()
+        .from("alerts")
+        .update(alanlar)
+        .eq("id", id)
+        .is("closed_at", null),
     );
   },
 
