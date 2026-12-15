@@ -261,6 +261,7 @@ describe("uyarı türleri ve Epic 7 eşikleri (AC-06.1)", () => {
       ekip: "team",
       katilimci: "participant",
       etkinlik: "event",
+      program: "program",
     });
   });
 
