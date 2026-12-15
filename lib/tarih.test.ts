@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatGun, formatSaat, formatTarih, formatTarihSaat } from "./tarih";
+import {
+  formatGun,
+  formatKisaGun,
+  formatSaat,
+  formatTarih,
+  formatTarihSaat,
+} from "./tarih";
 
 describe("formatTarih", () => {
   it("gün, Türkçe ay adı ve yılı yazar", () => {
@@ -61,5 +67,16 @@ describe("formatSaat", () => {
 
   it("geçersiz tarihte hata verir", () => {
     expect(() => formatSaat("bozuk")).toThrow(RangeError);
+  });
+});
+
+describe("formatKisaGun", () => {
+  it("gün ve kısa ay adı", () => {
+    expect(formatKisaGun("2026-12-07")).toBe("7 Ara");
+    expect(formatKisaGun("2026-10-05")).toBe("5 Eki");
+  });
+
+  it("geçersiz günde hata verir", () => {
+    expect(() => formatKisaGun("7.12.2026")).toThrow(RangeError);
   });
 });

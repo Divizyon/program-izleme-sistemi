@@ -89,7 +89,17 @@ export function programKapsami(
 ): ProgramKapsami | null {
   const guncel = guncelProgram(programlar, bugun);
   if (guncel === null) return null;
+  return donemZinciri(programlar, guncel);
+}
 
+/**
+ * Bir dönemden başlayarak bitişik dönem zinciri (programKapsami'nin kuralı);
+ * `guncel` başlangıç dönemidir.
+ */
+function donemZinciri(
+  programlar: readonly Program[],
+  guncel: Program,
+): ProgramKapsami {
   const sirali = [...programlar].sort(
     (a, b) => b.bitis.localeCompare(a.bitis) || b.id - a.id,
   );
@@ -122,6 +132,72 @@ export function programKapsami(
     baslangic: donemler[0].baslangic,
     bitis: donemler[donemler.length - 1].bitis,
   };
+}
+
+/**
+ * Program dönemi: bitişik dönem zinciri (programKapsami'nin kuralı). Anahtarı
+ * zincirin ilk döneminin kimliğidir; zincire sonradan eklenen dönem anahtarı
+ * değiştirmez. Ürün hedefi (E6-T09) bu anahtarla saklanır.
+ */
+export interface ProgramDonemi {
+  /** Zincirin ilk döneminin kimliği (ortak.iterations.id). */
+  anahtar: number;
+  /** Zincirdeki dönemler, başlangıca göre sıralı. */
+  donemler: Program[];
+  baslangic: Gun;
+  bitis: Gun;
+}
+
+function programDonemi(kapsam: ProgramKapsami): ProgramDonemi {
+  return {
+    anahtar: kapsam.donemler[0].id,
+    donemler: kapsam.donemler,
+    baslangic: kapsam.baslangic,
+    bitis: kapsam.bitis,
+  };
+}
+
+/** Bugünkü program dönemi (programKapsami); dönem yoksa null. */
+export function guncelProgramDonemi(
+  programlar: readonly Program[],
+  bugun: Gun,
+): ProgramDonemi | null {
+  const kapsam = programKapsami(programlar, bugun);
+  return kapsam === null ? null : programDonemi(kapsam);
+}
+
+/**
+ * Bütün program dönemleri, yeniden eskiye (başlangıç, eşitse bitişi geç olan
+ * önce). Her dönemden zincir kurulur ve aynı anahtarlı zincirler bir kez
+ * alınır; seed dönemleri gerçek takvime bitişik olmadığı için ayrı program
+ * dönemi olarak görünür. Bir dönemin zinciri bugünkü programdan farklı
+ * kurulsa da bugünkü program dönemi (guncelProgramDonemi) listede yer alır.
+ */
+export function programDonemleri(
+  programlar: readonly Program[],
+  bugun: Gun,
+): ProgramDonemi[] {
+  const bulunan = new Map<number, ProgramDonemi>();
+  const guncel = guncelProgramDonemi(programlar, bugun);
+  if (guncel !== null) bulunan.set(guncel.anahtar, guncel);
+  // guncelProgram'ın sırası: aynı anahtara iki zincir düşerse bitişi geç
+  // (gerçek) dönemden kurulan alınır, seed'den kurulan değil.
+  const sirali = [...programlar].sort(
+    (a, b) =>
+      b.baslangic.localeCompare(a.baslangic) ||
+      b.bitis.localeCompare(a.bitis) ||
+      b.id - a.id,
+  );
+  for (const p of sirali) {
+    const pd = programDonemi(donemZinciri(programlar, p));
+    if (!bulunan.has(pd.anahtar)) bulunan.set(pd.anahtar, pd);
+  }
+  return [...bulunan.values()].sort(
+    (a, b) =>
+      b.baslangic.localeCompare(a.baslangic) ||
+      b.bitis.localeCompare(a.bitis) ||
+      b.anahtar - a.anahtar,
+  );
 }
 
 /** ortak.iterations satırını Program'a çevirir. */

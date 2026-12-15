@@ -1,11 +1,9 @@
 ---
 version: alpha
 name: Program İzleme Sistemi
-description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (1.2, 10 Aralık 2026): Atlassian Design System, Divizyon paleti, varsayılan Gündüz, ikinci mod Gece, Montserrat + Open Sans."
+description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (1.3, 14 Aralık 2026): Atlassian Design System, Divizyon paleti, varsayılan Gündüz, ikinci mod Gece, Montserrat + Open Sans."
 source: DESIGN_RULES.md
 omitted: # kapsam dışı olanlar
-  - section: Motion & Micro-interaction
-    reason: DESIGN_RULES.md'de tanımlı değil.
   - section: Voice & Content Strategy
     reason: DESIGN_RULES.md'de tanımlı değil.
 colors:
@@ -14,6 +12,7 @@ colors:
     panel: "#F4F0E9"
     card: "#FFFFFF"
     muted: "#EEEAE0"
+    krem: "#F5EBD7"
     accent: "#BCB4A4"
     text: "#141414"
     text2: "#474741"
@@ -37,6 +36,7 @@ colors:
     panel: "#1A1917"
     card: "#201F1C"
     muted: "#2A2925"
+    krem: "#2A2925"
     accent: "#474741"
     text: "#FFFCF8"
     text2: "#BCB4A4"
@@ -87,7 +87,11 @@ typography:
     fontWeight: 500
     lineHeight: 1.4
 rounded:
-  all: 3px
+  inner: 3px
+  control: 12px
+  card: 16px
+  board: 24px
+  pill: 9999px
 spacing:
   unit: 4px
   pad: 16px
@@ -96,7 +100,7 @@ spacing:
 
 # Program İzleme Sistemi — Tasarım Sistemi
 
-> **Tek doğru kaynak [DESIGN_RULES.md](DESIGN_RULES.md)'dir** (sürüm 1.1, 9 Aralık 2026; Niyazi'nin sprint kanalında paylaştığı dosyanın birebir kopyası). Renk, yazı tipi, şekil ve bileşen kararları orada verilir. Bu dosya o kararların bu uygulamadaki **Tailwind karşılığını** gösterir. DESIGN_RULES değişirse önce o dosya, sonra aynı PR'da bu dosya ve `app/globals.css` güncellenir.
+> **Tek doğru kaynak [DESIGN_RULES.md](DESIGN_RULES.md)'dir** (sürüm 1.3, 14 Aralık 2026; 1.1 Niyazi'nin sprint kanalında paylaştığı dosyanın kopyasıydı, 1.2 grafik paleti, 1.3 ana sayfa ve panelin yeni tasarımı). Renk, yazı tipi, şekil ve bileşen kararları orada verilir. Bu dosya o kararların bu uygulamadaki **Tailwind karşılığını** gösterir. DESIGN_RULES değişirse önce o dosya, sonra aynı PR'da bu dosya ve `app/globals.css` güncellenir.
 
 Token'ların kod karşılığı `app/globals.css`'teki Tailwind v4 `@theme` bloğundadır.
 
@@ -120,26 +124,27 @@ DESIGN_RULES §12 (düz HTML/CSS/JS, build adımı yok, ThemeManager kalıpları
 
 Ekranlarda kullanılan Tailwind adları korunmuştur; değerleri DESIGN_RULES §3 token'larına bağlıdır.
 
-| Tailwind sınıfı                                               | DESIGN_RULES token        | Kullanım                                         |
-| ------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| `bg-background`                                               | `page`                    | Sayfa zemini                                     |
-| `bg-sidebar`                                                  | `panel`                   | Yan menü, üst bar                                |
-| `bg-card`                                                     | `card`                    | Kart, tablo, liste zemini                        |
-| `bg-muted`                                                    | `muted`                   | Input zemini, ikincil buton, satır hover         |
-| `bg-muted-hover`                                              | `muted` + `text` %6       | İkincil butonun hover'ı                          |
-| `text-foreground`                                             | `text`                    | Ana metin, başlıklar, durum etiketlerinin yazısı |
-| `text-muted-foreground`                                       | `text2`                   | İkincil metin, etiket, tablo başlığı             |
-| `bg-primary`, `hover:bg-primary-hover`                        | `btn`, `btnHover`         | Birincil buton (ekranda bir tane)                |
-| `text-primary-foreground`                                     | `btnText`                 | Birincil buton yazısı                            |
-| `decoration-primary`, `bg-primary` (grafik), `border-primary` | `brand`                   | Link alt çizgisi, grafik çubuğu, vurgu çizgisi   |
-| `bg-nav-active`                                               | `brand` %16               | Yan menüde ve sekme/kısayolda seçili öğe         |
-| `border-border`                                               | `--line` (`text` %11)     | Kenarlık, ayırıcı                                |
-| `ring-ring`, odak halkası                                     | `--color-focus` (`brand`) | Klavye odağı                                     |
-| `bg-success-subtle` / `nokta-success`                         | `success` %16 / nokta     | Başarılı durum                                   |
-| `bg-warning-subtle` / `nokta-warning`                         | `warning` %16 / nokta     | Uyarı durumu                                     |
-| `bg-destructive-subtle` / `nokta-destructive`                 | `danger` %16 / nokta      | Hata, kritik durum                               |
-| `nokta-notr`                                                  | `text2` nokta             | Nötr durum (ör. açık, kayıt yok)                 |
-| `stroke-chart-1` … `stroke-chart-8` (`fill-`, `bg-` de)       | `chart1` … `chart8`       | Çok serili grafikte seri rengi (§3.2)            |
+| Tailwind sınıfı                                               | DESIGN_RULES token          | Kullanım                                         |
+| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------ |
+| `bg-background`                                               | `page`                      | Sayfa zemini (Gündüz'de `body` beyaz, §3.3)      |
+| `bg-sidebar`                                                  | Gündüz `krem`, Gece `panel` | Yan menü (§3.3)                                  |
+| `bg-krem`                                                     | `krem`                      | Tablo başlık şeridi, krem vurgu zemini (§3.3)    |
+| `bg-card`                                                     | `card`                      | Kart, tablo, liste zemini                        |
+| `bg-muted`                                                    | `muted`                     | Input zemini, ikincil buton, satır hover         |
+| `bg-muted-hover`                                              | `muted` + `text` %6         | İkincil butonun hover'ı                          |
+| `text-foreground`                                             | `text`                      | Ana metin, başlıklar, durum etiketlerinin yazısı |
+| `text-muted-foreground`                                       | `text2`                     | İkincil metin, etiket, tablo başlığı             |
+| `bg-primary`, `hover:bg-primary-hover`                        | `btn`, `btnHover`           | Birincil buton (ekranda bir tane)                |
+| `text-primary-foreground`                                     | `btnText`                   | Birincil buton yazısı                            |
+| `decoration-primary`, `bg-primary` (grafik), `border-primary` | `brand`                     | Link alt çizgisi, grafik çubuğu, vurgu çizgisi   |
+| `bg-nav-active`                                               | `brand` %16                 | Yan menüde ve sekme/kısayolda seçili öğe         |
+| `border-border`                                               | `--line` (`text` %11)       | Kenarlık, ayırıcı                                |
+| `ring-ring`, odak halkası                                     | `--color-focus` (`brand`)   | Klavye odağı                                     |
+| `bg-success-subtle` / `nokta-success`                         | `success` %16 / nokta       | Başarılı durum                                   |
+| `bg-warning-subtle` / `nokta-warning`                         | `warning` %16 / nokta       | Uyarı durumu                                     |
+| `bg-destructive-subtle` / `nokta-destructive`                 | `danger` %16 / nokta        | Hata, kritik durum                               |
+| `nokta-notr`                                                  | `text2` nokta               | Nötr durum (ör. açık, kayıt yok)                 |
+| `stroke-chart-1` … `stroke-chart-8` (`fill-`, `bg-` de)       | `chart1` … `chart8`         | Çok serili grafikte seri rengi (§3.2)            |
 
 ### Grafik serisi renkleri (§3.2)
 
@@ -201,18 +206,33 @@ DESIGN_RULES'ta `info` yoktur. Eskiden `info` kullanılan tek yer (`features/pla
 
 ## Layout ve şekil (§7)
 
-| Konu           | Kural                                                                                 | Tailwind                                                    |
-| -------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Köşe           | Her yerde 3px; hap (pill) buton yok                                                   | `rounded-sm` / `rounded-md` / `rounded-lg` hepsi 3px        |
-| Kart           | `card` zemin, 1px `--line`, Atlassian gölgesi, 16px iç boşluk                         | `rounded-md border border-border bg-card p-4 shadow-card`   |
-| Kartlar arası  | 16px                                                                                  | `gap-4`                                                     |
-| Birincil buton | 32px yükseklik, 12px yatay boşluk, 14/500                                             | `h-8 px-3 bg-primary text-primary-foreground font-medium`   |
-| İkincil buton  | `muted` zemin, `text` yazı                                                            | `h-8 px-3 bg-muted text-foreground hover:bg-muted-hover`    |
-| İkon buton     | 36px, `aria-label` zorunlu                                                            | `size-9`                                                    |
-| Input          | `muted` zemin, 2px `--line`, odakta kenar `focus`                                     | `border-2 border-border bg-muted focus-visible:border-ring` |
-| Tablo          | Satır 40px; başlık 12/600 `text2` + 2px alt çizgi; ilk sütun tek satır; hover `muted` | `globals.css` taban stili (`thead th`, `tbody tr`)          |
-| Yan menü       | `panel` zemin; aktif öğe marka %16 + `text`                                           | `bg-sidebar`, `bg-nav-active`                               |
-| Gölge          | Yalnızca kartlarda; açılır öğelerde `shadow-md`                                       | `shadow-card`, `shadow-md`                                  |
+| Konu           | Kural                                                                                  | Tailwind                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Köşe: iç öğe   | 3px; ipucu oku, renk örneği, tablo hücresi                                             | `rounded-xs` / `rounded-sm` / `rounded-md` / `rounded-lg`                                |
+| Köşe: kontrol  | 12px; menü öğesi, liste satırı, tablo başlık şeridinin uçları                          | `rounded-xl`, `first:rounded-s-xl last:rounded-e-xl`                                     |
+| Köşe: kart     | 16px; kart, panel, açılır liste kutusu                                                 | `rounded-2xl`                                                                            |
+| Köşe: pano     | 24px; yalnızca ana sayfa pano kartı                                                    | `rounded-3xl` (`components/PanoKarti.tsx`)                                               |
+| Köşe: hap      | Düğme, input, açılır seçim, sekme grubu, rozet, nokta, avatar                          | `rounded-full`                                                                           |
+| Kart           | `card` zemin, 1px `--line`, Atlassian gölgesi, 16–20px iç boşluk                       | `rounded-2xl border border-border bg-card p-5 shadow-card`                               |
+| Kartlar arası  | 16–20px                                                                                | `gap-4`, `gap-5`                                                                         |
+| Birincil buton | Hap, 40px (yoğun alanda 36px), 14/500                                                  | `h-10 rounded-full bg-primary ps-4 pe-5 text-primary-foreground font-medium shadow-card` |
+| İkincil buton  | `card`/`muted` zemin, 1px `--line`, `text` yazı                                        | `h-10 rounded-full border border-border bg-card hover:bg-muted`                          |
+| İkon buton     | 36px, `aria-label` zorunlu                                                             | `size-9 rounded-full`                                                                    |
+| Input          | `card` zemin, 1px `--line`, hap, odakta kenar `focus`                                  | `h-10 rounded-full border border-border bg-card px-4 focus-visible:border-ring`          |
+| Açılır seçim   | Yerel `<select>` yerine; combobox + listbox, klavye                                    | `components/AcilirSecim.tsx`                                                             |
+| Tablo          | Satır 40px; başlık `krem` şerit, Montserrat 14/600; hover marka %6 + ilk hücrede çubuk | `bg-krem`, `components/tablo.ts` (`SATIR`, `ILK_HUCRE`)                                  |
+| Yan menü       | Gündüz `krem`, Gece `panel`; aktif öğe marka %16 + `text`                              | `bg-sidebar`, `bg-nav-active`                                                            |
+| Gölge          | Kartlarda `shadow-card`; açılır liste ve menüde yüzen gölge                            | `shadow-card`, `shadow-md`, `shadow-lg`                                                  |
+
+## Hareket (§7.1)
+
+| Konu             | Kural                                                                    | Tailwind                                                         |
+| ---------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Renk / hover     | 200 ms, `ease-out`                                                       | `transition-colors duration-200 ease-out`                        |
+| Kayan öğe        | 300 ms                                                                   | `transition-transform duration-300`, `components/KayanSecim.tsx` |
+| Özellik listesi  | Yalnız değişen özellik; süre ve eğri hazır sınıftan                      | `transition-[translate,background-color]` (keyfi süre yazılmaz)  |
+| Giriş            | Satır/kart belirir 400 ms; oran çubuğu dolar 800 ms                      | `motion-safe:animate-belir`, `motion-safe:animate-dolum`         |
+| Hareketi azaltma | Animasyon yalnız `motion-safe:`; geçişte `motion-reduce:transition-none` | `check:tasarim` `hareket-azaltma` kuralı denetler                |
 
 ## Erişilebilirlik (§9)
 
@@ -228,13 +248,14 @@ DESIGN_RULES'ta `info` yoktur. Eskiden `info` kullanılan tek yer (`features/pla
 
 > **Bileşenlerde ham renk kodu ya da piksel değeri yazılmaz, token kullanılır.**
 
-| ❌ Yapma                              | ✅ Yap                                                     |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `className="bg-[#FAB758]"`            | `className="bg-primary"`                                   |
-| `className="text-destructive"` (yazı) | `className="text-foreground nokta-destructive"`            |
-| `className="text-primary"` (link)     | `className="text-foreground underline decoration-primary"` |
-| `className="rounded-full"` (buton)    | `className="rounded-sm"`                                   |
-| `focus-visible:outline-none`          | Odak halkasını olduğu gibi bırak                           |
+| ❌ Yapma                              | ✅ Yap                                                      |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `className="bg-[#FAB758]"`            | `className="bg-primary"`                                    |
+| `className="text-destructive"` (yazı) | `className="text-foreground nokta-destructive"`             |
+| `className="text-primary"` (link)     | `className="text-foreground underline decoration-primary"`  |
+| `className="rounded-4xl"`             | Ölçekten seç: `rounded-full` / `rounded-2xl` / `rounded-xl` |
+| `className="animate-belir"`           | `className="motion-safe:animate-belir"`                     |
+| `focus-visible:outline-none`          | Odak halkasını olduğu gibi bırak                            |
 
 - **Yap:** Ekranda tek birincil buton kullan; diğerleri ikincil.
 - **Yap:** Yeni bir renk gerekiyorsa önce DESIGN_RULES.md'ye öner; kontrastı ölçülüp §5'e yazılsın.
