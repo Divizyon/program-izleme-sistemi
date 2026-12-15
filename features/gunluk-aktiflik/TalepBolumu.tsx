@@ -5,9 +5,14 @@ import { SayacKarti } from "@/components/SayacKarti";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
-import { formatGun, formatTarihSaat } from "@/lib/tarih";
+import { formatKisaGun, formatTarihSaat } from "@/lib/tarih";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 
+import {
+  SureGrafigiAlani,
+  SureGrafigiDugmesi,
+  SureGrafigiPaneli,
+} from "./SureGrafigiAcici";
 import { TalepGrafigi } from "./TalepGrafigi";
 import {
   TALEP_METINLERI as M,
@@ -23,7 +28,7 @@ const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
 const BASLIK =
-  "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
+  "border-b-0 px-2 py-2 align-bottom font-heading text-label text-foreground";
 
 /**
  * Katılım görünümünde talep sayıları ve yanıt süresi (E4-T03 · US-5).
@@ -97,67 +102,81 @@ export async function TalepBolumu({
             <Sayilar s={gorunum.toplam} />
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className={ALT_BASLIK}>{M.grafik}</h3>
-            <TalepGrafigi haftalar={gorunum.grafik} />
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <h3 className={ALT_BASLIK}>{M.haftalik}</h3>
-            <div className="-mx-1 overflow-x-auto px-1">
-              <table className="w-full border-separate border-spacing-0 text-left text-body-sm">
-                <caption className="sr-only">Haftalık talep sayıları</caption>
-                <thead>
-                  <tr className="bg-krem">
-                    <th scope="col" className={BASLIK}>
-                      {M.hafta}
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      {M.gelen}
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      {M.yanitlanan}
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      {M.bekleyen}
-                    </th>
-                    <th scope="col" className={`${BASLIK} text-right`}>
-                      {M.ortalama}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {gorunum.haftalar.map((h, i) => (
-                    <tr
-                      key={h.baslangic}
-                      style={{
-                        animationDelay: `${120 + Math.min(i, 20) * 45}ms`,
-                      }}
-                      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`}
-                    >
-                      <th
-                        scope="row"
-                        className={`font-normal whitespace-nowrap tabular-nums ${ILK_HUCRE}`}
-                      >
-                        <span
-                          className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                        >
-                          {formatGun(h.baslangic)} – {formatGun(h.bitis)}
-                        </span>
-                      </th>
-                      <td className="text-right tabular-nums">{h.gelen}</td>
-                      <td className="text-right tabular-nums">
-                        {h.yanitlanan}
-                      </td>
-                      <td className="text-right tabular-nums">{h.bekleyen}</td>
-                      <td className="text-right font-medium tabular-nums">
-                        {yanitSuresiMetni(h.ortalamaYanitMs)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Solda alt alta iki grafik, sağında haftalık tablo; sayfanın
+              enini doldurmak zorunda değil (deneme/ui-ux). */}
+          <div className="grid max-w-6xl grid-cols-1 items-start gap-8 xl:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-3">
+              <h3 className={ALT_BASLIK}>{M.grafik}</h3>
+              <TalepGrafigi haftalar={gorunum.grafik} />
             </div>
+
+            <SureGrafigiAlani>
+              <div className="flex min-w-0 flex-col gap-3">
+                <h3 className={ALT_BASLIK}>{M.haftalik}</h3>
+                <div className="-mx-1 overflow-x-auto px-1">
+                  <table className="w-full border-separate border-spacing-0 text-left text-body-sm">
+                    <caption className="sr-only">
+                      Haftalık talep sayıları
+                    </caption>
+                    <thead>
+                      <tr className="bg-krem">
+                        <th scope="col" className={BASLIK}>
+                          {M.hafta}
+                        </th>
+                        <th scope="col" className={`${BASLIK} text-right`}>
+                          {M.gelen}
+                        </th>
+                        <th scope="col" className={`${BASLIK} text-right`}>
+                          {M.yanitlanan}
+                        </th>
+                        <th scope="col" className={`${BASLIK} text-right`}>
+                          {M.bekleyen}
+                        </th>
+                        <th scope="col" className={`${BASLIK} text-right`}>
+                          <SureGrafigiDugmesi>{M.ortalama}</SureGrafigiDugmesi>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {gorunum.haftalar.map((h, i) => (
+                        <tr
+                          key={h.baslangic}
+                          style={{
+                            animationDelay: `${120 + Math.min(i, 20) * 45}ms`,
+                          }}
+                          className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-2 [&>*]:py-2`}
+                        >
+                          <th
+                            scope="row"
+                            className={`font-normal whitespace-nowrap tabular-nums ${ILK_HUCRE}`}
+                          >
+                            <span
+                              className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
+                            >
+                              {formatKisaGun(h.baslangic)} –{" "}
+                              {formatKisaGun(h.bitis)}
+                            </span>
+                          </th>
+                          <td className="text-right tabular-nums">{h.gelen}</td>
+                          <td className="text-right tabular-nums">
+                            {h.yanitlanan}
+                          </td>
+                          <td className="text-right tabular-nums">
+                            {h.bekleyen}
+                          </td>
+                          <td className="text-right font-medium whitespace-nowrap tabular-nums">
+                            {yanitSuresiMetni(h.ortalamaYanitMs)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <SureGrafigiPaneli>
+                  <TalepGrafigi haftalar={gorunum.grafik} gorunum="sure" />
+                </SureGrafigiPaneli>
+              </div>
+            </SureGrafigiAlani>
           </div>
         </>
       )}
