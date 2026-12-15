@@ -8,6 +8,7 @@ import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { DisaAktarmaDugmeleri } from "./DisaAktarmaDugmeleri";
 import { DonemKarsilastirmasi } from "./DonemKarsilastirmasi";
 import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
@@ -191,6 +192,30 @@ export function Degerlendirme360Paneli({
             >
               {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
             </p>
+            {/* E5-T08: seçili dönemin ekip ve program sonuçları; kişi düzeyi girmez. */}
+            <div className="ml-auto pb-1">
+              <DisaAktarmaDugmeleri
+                girdi={{
+                  donemAdi: secenek.ad,
+                  tarihAraligi: tarihAraligiMetni(secenek),
+                  donemSonuclari: programEkip,
+                  envanter: veri.envanter,
+                  sprintId:
+                    seciliVeri?.donemler.find((d) => d.sprintId !== null)
+                      ?.sprintId ?? null,
+                  ilerleme:
+                    ilerleme === null
+                      ? null
+                      : {
+                          donemler: karsilastirmaDonemleri(
+                            veri.donemSecenekleri,
+                            secenek.anahtar,
+                          ),
+                          isaretler: ilerleme.isaretler,
+                        },
+                }}
+              />
+            </div>
           </div>
         )}
       </div>
