@@ -81,7 +81,7 @@ export function AcilirFiltre({
             onClick={() => setAcik((a) => !a)}
             className={`inline-flex h-9 items-center gap-2 ps-3 pe-4 text-body-md font-medium transition-colors duration-200 ease-out motion-reduce:transition-none ${
               acik
-                ? "bg-riviera text-riviera-metin"
+                ? "bg-siyah text-page-acik"
                 : "border border-border bg-card text-foreground hover:bg-muted"
             }`}
           >
