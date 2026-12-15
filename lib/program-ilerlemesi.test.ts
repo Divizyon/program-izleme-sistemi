@@ -10,6 +10,7 @@ import {
 import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
 
 import {
+  ekipDetayiBaglantisi,
   ekipSutunlari,
   katilimBaglantisi,
   katilimKaynaginiKur,
@@ -288,6 +289,12 @@ describe("hücre bağlantıları", () => {
   it("üretim: ekip listesi, aynı program, sprint ve ekip", () => {
     expect(uretimBaglantisi({ ad: "Alfa" }, S2)).toBe(
       "/program?program=1&sprint=12&ekip=Alfa",
+    );
+  });
+
+  it("ekip: ekip detayı (E6-T04), aynı sprint", () => {
+    expect(ekipDetayiBaglantisi({ id: 4 }, S2)).toBe(
+      "/program/ilerleme/ekip/4?sprint=12",
     );
   });
 });

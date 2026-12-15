@@ -149,6 +149,15 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/program/ilerleme",
   },
+  // Ekip detayında üyelerin 360 puanları (E6-T04, F6.1 AC-05): üye adları,
+  // rol bazlı puan ve seviye; kişi düzeyi, yalnızca Direktörlük. Erişim kaydı
+  // 360° sonuçlarıyla aynı ekran değeriyle yazılır ("degerlendirme_360").
+  ekip_360_detayi: {
+    story: "F6.1",
+    ad: "Ekip detayı: üyelerin 360° puanları",
+    veri: "bireysel",
+    adres: "/program/ilerleme/ekip/[id]",
+  },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.
   tamamlanan_isler: {

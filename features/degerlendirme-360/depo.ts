@@ -8,11 +8,20 @@ import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import type { HamEnvanter } from "@/lib/envanter-ilerlemesi";
-import type {
-  EslesmeyenAnahtari,
-  Izinler,
-  Kisi,
-  OkumaBagimliliklari,
+import { sayfaliOku } from "@/lib/sayfali-oku";
+
+import {
+  EKIP_ILISKI_KOLONLARI,
+  EKIP_SONUC_KOLONLARI,
+  EKIP_TUR_KOLONLARI,
+  type EkipUyeleriBagimliliklari,
+} from "./ekip-uyeleri";
+import {
+  GORUNEN_SONUC_DURUMU,
+  type EslesmeyenAnahtari,
+  type Izinler,
+  type Kisi,
+  type OkumaBagimliliklari,
 } from "./okuma";
 
 /** Görünüm dev'de henüz yoksa PostgREST'in döndürdüğü kodlar. */
@@ -299,3 +308,123 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
 
   erisimDeposu: erisimKaydiDeposu,
 };
+
+/** Sayfalı okuma için hata türü (PostgREST). */
+type SorguHatasi = { code: string; message: string };
+
+/** Görünümü sayfa sayfa okur; sıra kesin olsun diye kolonlara göre sıralanır. */
+async function sayfali(
+  sorgu: (
+    bas: number,
+    son: number,
+  ) => PromiseLike<{ data: unknown[] | null; error: SorguHatasi | null }>,
+  gorunum: string,
+): Promise<unknown[]> {
+  const { satirlar, hata } = await sayfaliOku(sorgu);
+  if (hata) throw new Error(`${gorunum} okunamadı: ${hata.message}`);
+  return satirlar;
+}
+
+/**
+ * Ekip detayının (E6-T04) bağımlılıkları. 360° ekranıyla aynı izin, kişi
+ * listesi, log ve erişim kaydı; görünümler yalnızca seçili sprint ve ekip için
+ * okunur (bütün 360 verisi okunmaz).
+ *
+ * - pizle_360_v1: sprint_id ve team_id ile, yalnızca yayımlanmış dönemler.
+ * - pizle_360_tur_v1: bu dönemlerin, bu üyelerin rol seviyeleri.
+ * - pizle_360_iliski_v1: yalnızca akran sayımı için; değerlendiren ekrana
+ *   gitmez.
+ * Tür ve ilişki okumaları birbirini beklemez; ikisi de dönem ve üye
+ * kimliklerine bağlı olduğu için ilk okumadan sonra başlar.
+ */
+export const ekipUyeleriBagimliliklari: EkipUyeleriBagimliliklari = {
+  izinler: degerlendirme360Bagimliliklari.izinler,
+  kisiler: degerlendirme360Bagimliliklari.kisiler,
+  logYaz: degerlendirme360Bagimliliklari.logYaz,
+  erisimDeposu: erisimKaydiDeposu,
+
+  async oku(sprintId, ekipId) {
+    const sonuclar = await sayfali(
+      (bas, son) =>
+        deg360()
+          .from("pizle_360_v1")
+          .select(EKIP_SONUC_KOLONLARI)
+          .eq("sprint_id", sprintId)
+          .eq("team_id", ekipId)
+          .eq("result_status", GORUNEN_SONUC_DURUMU)
+          .order("period_id", { ascending: true })
+          .order("participant_id", { ascending: true, nullsFirst: true })
+          .order("indicator", { ascending: true })
+          .order("competency_id", { ascending: true, nullsFirst: true })
+          .range(bas, son),
+      "pizle_360_v1",
+    );
+    const donemler = new Set<string>();
+    const uyeler = new Set<string>();
+    for (const s of sonuclar as {
+      period_id?: unknown;
+      participant_id?: unknown;
+    }[]) {
+      if (typeof s.period_id === "string") donemler.add(s.period_id);
+      if (typeof s.participant_id === "string") uyeler.add(s.participant_id);
+    }
+    if (donemler.size === 0 || uyeler.size === 0) {
+      return { sonuclar, turler: [], iliskiler: [] };
+    }
+    const donemListesi = [...donemler];
+    const uyeListesi = [...uyeler];
+    const [turler, iliskiler] = await Promise.all([
+      sayfali(
+        (bas, son) =>
+          deg360()
+            .from("pizle_360_tur_v1")
+            .select(EKIP_TUR_KOLONLARI)
+            .in("period_id", donemListesi)
+            .in("participant_id", uyeListesi)
+            .order("period_id", { ascending: true })
+            .order("participant_id", { ascending: true })
+            .order("competency_id", { ascending: true })
+            .order("rater_type", { ascending: true })
+            .range(bas, son),
+        "pizle_360_tur_v1",
+      ),
+      sayfali(
+        (bas, son) =>
+          deg360()
+            .from("pizle_360_iliski_v1")
+            .select(EKIP_ILISKI_KOLONLARI)
+            .in("period_id", donemListesi)
+            .in("ratee_id", uyeListesi)
+            .order("period_id", { ascending: true })
+            .order("ratee_id", { ascending: true })
+            .order("rater_id", { ascending: true })
+            .order("rater_type", { ascending: true })
+            .range(bas, son),
+        "pizle_360_iliski_v1",
+      ),
+    ]);
+    return { sonuclar, turler, iliskiler };
+  },
+};
+
+/**
+ * Ekip detayının başlığı: ekibin ve sprintin adı (ortak.squads,
+ * ortak.sprints), kullanıcının oturumuyla. Bulunamayan null.
+ */
+export async function ekipDetayiBasligi(
+  ekipId: number,
+  sprintId: number,
+): Promise<{ ekipAdi: string | null; sprintAdi: string | null }> {
+  const ortak = (await sunucuIstemcisi()).schema("ortak");
+  const [ekip, sprint] = await Promise.all([
+    ortak.from("squads").select("name").eq("id", ekipId).maybeSingle(),
+    ortak.from("sprints").select("name").eq("id", sprintId).maybeSingle(),
+  ]);
+  if (ekip.error) throw new Error(`Ekip okunamadı: ${ekip.error.message}`);
+  if (sprint.error)
+    throw new Error(`Sprint okunamadı: ${sprint.error.message}`);
+  return {
+    ekipAdi: ekip.data?.name ?? null,
+    sprintAdi: sprint.data?.name ?? null,
+  };
+}
