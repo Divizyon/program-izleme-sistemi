@@ -34,13 +34,14 @@ export type UyariKonuTuru = "katilimci" | "ekip";
 
 /**
  * Kural fonksiyonunun döndürdüğü süren durum. Alanlar E7-T01'in kayıt
- * alanlarıdır (tür, konu, kısa açıklama, değer, eşik, kaynak ekran); kayıt
- * tipi E7-T01'de kesinleşince ona uydurulur.
+ * alanlarıdır (tür, konu, kısa açıklama, değer, eşik, kaynak ekran). Kayıt
+ * tipine (lib/uyari.ts) çeviri, ekip adının kimliğe çevrilmesiyle birlikte
+ * lib/uyari-donemlik-ilerleme.ts'te.
  */
 export interface UyariDurumu {
   tur: typeof DONEMLIK_ILERLEME_YOK;
   konuTuru: UyariKonuTuru;
-  /** Katılımcıda kişi kimliği; ekipte şimdilik ekip adı (E5-T06 varsayımı). */
+  /** Katılımcıda kişi kimliği; ekipte ekip adı (adaptör kimliğe çevirir). */
   konuId: string;
   konuAdi: string;
   /** Katılımcının ekibi; ekip uyarısında ekibin kendisi. */
