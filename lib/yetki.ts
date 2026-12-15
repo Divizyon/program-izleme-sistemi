@@ -241,6 +241,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/degerlendirme",
   },
+  // Erişim kayıtları (E5-T09, US-5.5.3): kişi düzeyindeki sonuçları kimin, ne
+  // zaman görüntülediği. Görüntüleyen ve görüntülenen kişi adları göründüğü
+  // için bireysel; yalnızca Direktörlük (tüm Direktörlük kullanıcıları) görür.
+  erisim_kayitlari: {
+    story: "US-5.5.3",
+    ad: "Erişim kayıtları",
+    veri: "bireysel",
+    adres: "/erisim-kayitlari",
+  },
   // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
   ilerleme_esikleri: {
     story: "US-5.4.8",

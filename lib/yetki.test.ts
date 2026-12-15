@@ -18,6 +18,7 @@ import {
 // Matris değişirse önce belge, sonra bu tablo değişir.
 const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   ozet: { direktor: true },
+  erisim_kayitlari: { direktor: true },
   ekip_ozeti: { direktor: true },
   katilimci_listesi: { direktor: true },
   katilimci_detayi: { direktor: true },

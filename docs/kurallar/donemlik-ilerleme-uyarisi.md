@@ -2,9 +2,9 @@
 
 - **Task:** [CU-z8r3febqr4 · 156 · E7-T03 · "Birden fazla dönem ilerleme yok" uyarısını oluştur](https://app.clickup.com/t/z8r3febqr4)
 - **AC:** AC-01.6
-- **Kod:** [`lib/donemlik-ilerleme-uyarisi.ts`](../../lib/donemlik-ilerleme-uyarisi.ts) (`donemlikIlerlemeYokDurumlari`, saf). Test dosyanın yanında.
-- **Bağımlılık:** E7-T01 (uyarı kaydı ve ayarları, henüz yok), E5-T06 ([işaretler](ilerleme-isareti.md)).
-- **Durum:** Kural fonksiyonu hazır. Kayda bağlama, tür ayarı ve dönem sayısı eşiğinin okunması E7-T01 ile gelir.
+- **Kod:** [`lib/donemlik-ilerleme-uyarisi.ts`](../../lib/donemlik-ilerleme-uyarisi.ts) (`donemlikIlerlemeYokDurumlari`, saf); kayda adaptör [`lib/uyari-donemlik-ilerleme.ts`](../../lib/uyari-donemlik-ilerleme.ts) (`donemlikDurumlariniCevir`, `donemlikIlerlemeYokKurali`). Testler dosyaların yanında.
+- **Bağımlılık:** E7-T01 (uyarı kaydı ve ayarları), E5-T06 ([işaretler](ilerleme-isareti.md)).
+- **Durum:** Kural fonksiyonu ve kayıt adaptörü hazır. `lib/supabase/uyari-kurallari.ts` listesine, E5-T06'nın işaret okuması (`ilerlemeIsaretleriniOku`) bağlanınca eklenir; o zamana kadar tür hesaplanmaz.
 
 ## Bölüşüm
 
@@ -32,5 +32,5 @@
 - **Seri yetkinlik başına (PO kararı, 14.12):** Seri aynı yetkinlikte sayılır; farklı yetkinliklerin dönemleri birleştirilmez.
 - **Geriledi (PO kararı, 14.12):** "Geriledi" de seriye sayılır ve seriyi kesmez.
 - **Dönem listesi:** Sonucu olan dönemler beklenir. Sonucu henüz gelmemiş dönem listeye girerse seri kırılmış sayılır.
-- **Ekip kimliği:** E5-T06 ekibi adla veriyor; `konuId` şimdilik ekip adı.
-- **Kayıt tipi:** `UyariDurumu` E7-T01'in kart alanlarına göre yazıldı; kayıt tipi E7-T01'de kesinleşince ona uydurulur.
+- **Ekip kimliği:** E5-T06 ekibi adla veriyor; kural fonksiyonunun `konuId`'si ekipte ekip adıdır. Uyarı kaydında konu ve `squad_ref` ekip kimliğidir (`String(ortak.squads.id)`, E7-T01/T02/T04 ile aynı). Adaptör adı, boşlukları kırpılarak `ortak.squads` adıyla birebir eşler (E6-T05 gibi). Eşleşmeyen ekip uyarısı açılmaz; ekibi eşleşmeyen katılımcının uyarısı `squad_ref` boş açılır; aynı adı taşıyan iki ekip varsa ad eşleşmemiş sayılır. Eşleşmeyen tekil ad sayısı loglanır.
+- **Kayıt tipi:** Kural fonksiyonu kendi `UyariDurumu`'nu döndürür; adaptör onu E7-T01'in kayıt tipine (`lib/uyari.ts`) çevirir. Bağlantı kaynak ekrandır; kişi adı kayda geçmez.
