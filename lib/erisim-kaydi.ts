@@ -65,3 +65,25 @@ export interface EtkinlikErisimKaydi {
 export interface EtkinlikErisimKaydiDeposu {
   ekleEtkinlik(kayit: EtkinlikErisimKaydi): Promise<void>;
 }
+
+/**
+ * Bireysel veri gösteren her ekranın erişim kaydına yazdığı `screen` değeri
+ * (izleme.participant_access_log.screen; divizyon-veri docs/izleme/erisim-kaydi.md).
+ * Yeni bir bireysel ekran bu tabloya eklenmeden eklenemez: erisim-kaydi.test.ts
+ * EKRANLAR'daki her "bireysel" ekranın burada olduğunu denetler (E5-T09,
+ * US-5.5.3: kişi düzeyi sonuç her açıldığında kayıt).
+ *
+ * Ekip detayı (ekip_360_detayi) 360° sonuçlarıyla aynı değeri yazar; veritabanı
+ * kısıtında ayrı bir değeri yoktur. Erişim kayıtları ekranı da katılımcı
+ * adlarını gösterdiği için kayıt yazar (Kural 5); değer veritabanı kısıtına
+ * divizyon-veri#270 (20261215180000) ile eklenir.
+ */
+export const ERISIM_KAYDI_EKRANI = {
+  katilimci_listesi: "katilimci_listesi",
+  katilimci_detayi: "katilimci_detayi",
+  katilimci_haftalik_degisim: "katilimci_haftalik_degisim",
+  uretim_urunleri: "uretim_urunleri",
+  degerlendirme_360: "degerlendirme_360",
+  ekip_360_detayi: "degerlendirme_360",
+  erisim_kayitlari: "erisim_kayitlari",
+} as const satisfies Partial<Record<Ekran, string | null>>;

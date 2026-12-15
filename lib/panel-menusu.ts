@@ -96,6 +96,7 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [
       ["kaynak_durumu", "Kaynak durumu"],
       ["eslesmeyen_kayitlar", "Eşleşmeyen kayıtlar"],
+      ["erisim_kayitlari", "Erişim kayıtları"],
     ],
   },
 ];
