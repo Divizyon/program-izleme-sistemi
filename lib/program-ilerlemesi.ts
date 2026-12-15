@@ -206,6 +206,18 @@ export function uretimBaglantisi(
   return `${EKRANLAR.ekip_listesi.adres}?${sorgu}`;
 }
 
+/**
+ * Ekip satırının açtığı ekip detayı (E6-T04): ekibin üyeleri ve seçili
+ * sprintin 360 puanları. Sprint adreste taşınır.
+ */
+export function ekipDetayiBaglantisi(
+  ekip: Pick<IlerlemeEkibi, "id">,
+  sprint: Pick<Sprint, "id">,
+): string {
+  const adres = EKRANLAR.ekip_360_detayi.adres.replace("[id]", String(ekip.id));
+  return `${adres}?${new URLSearchParams({ sprint: String(sprint.id) })}`;
+}
+
 /** ortak.iterations satırı. */
 export interface IterasyonSatiri {
   id: number;

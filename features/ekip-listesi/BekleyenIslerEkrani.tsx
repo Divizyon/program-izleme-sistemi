@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { Ikon } from "@/components/Ikon";
 import { KartArama } from "@/components/KartArama";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import {
   aramaOzeti,
   aramayiOku,
@@ -29,6 +31,10 @@ import { listeSayilari } from "./sayilar";
 import { ekipListesiVerisiniOku } from "./veri";
 
 type Parametre = string | string[] | undefined;
+
+// Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 
 /**
  * Bekleyen işler listesi (T-55.1, US-55). Ekip listesinin parçasıdır; aynı
@@ -97,20 +103,34 @@ export async function BekleyenIslerEkrani({
   const arama = kartAra(liste?.isler ?? [], aramayiOku(ara));
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <Link
-          href={geriAdres}
-          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-        >
-          ← Ekip listesine dön
-        </Link>
-        <h1 className="font-heading text-heading-lg">
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <Link
+        href={geriAdres}
+        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+      >
+        <Ikon
+          ad="ok"
+          className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
+        />
+        Ekip listesine dön
+      </Link>
+
+      <header className="flex flex-col gap-2 motion-safe:animate-belir">
+        <h1 className="font-heading text-heading-lg text-foreground">
           {liste ? `${liste.ekipAdi} · Bekleyen işler` : "Bekleyen işler"}
         </h1>
         {liste?.sprintAdi && (
-          <p className="text-body-md text-muted-foreground">
-            {liste.sprintAdi} · {liste.isler.length} bekleyen iş
+          <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+              <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
+              {liste.sprintAdi}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-krem px-2.5 py-0.5">
+              <span className="font-heading text-heading-sm tabular-nums">
+                {liste.isler.length}
+              </span>
+              bekleyen iş
+            </span>
           </p>
         )}
       </header>
@@ -130,30 +150,32 @@ export async function BekleyenIslerEkrani({
       >
         {veri === null ? null : (
           <>
-            <ListeGecisi
-              aktif="bekleyen"
-              programId={secili?.id ?? null}
-              ekip={typeof ekip === "string" ? ekip : undefined}
-              sprintId={
-                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
-              }
-              sayilar={sayilar}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ListeGecisi
+                aktif="bekleyen"
+                programId={secili?.id ?? null}
+                ekip={typeof ekip === "string" ? ekip : undefined}
+                sprintId={
+                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+                }
+                sayilar={sayilar}
+              />
 
-            <FiltreKaldir
-              sekme="bekleyen"
-              programId={secili?.id ?? null}
-              ekip={typeof ekip === "string" ? ekip : undefined}
-              ekipAdi={liste?.ekipAdi}
-              sprintId={
-                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
-              }
-              sprintAdi={
-                sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
-              }
-            />
+              <FiltreKaldir
+                sekme="bekleyen"
+                programId={secili?.id ?? null}
+                ekip={typeof ekip === "string" ? ekip : undefined}
+                ekipAdi={liste?.ekipAdi}
+                sprintId={
+                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+                }
+                sprintAdi={
+                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
+                }
+              />
+            </div>
 
-            <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+            <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
               {liste === null ? (
                 <p className="text-body-md text-muted-foreground">
                   Ekip bulunamadı. Ekip listesinden bir ekip seçin.
@@ -191,62 +213,85 @@ export async function BekleyenIslerEkrani({
                       {bosAramaMetni(arama.arama)}
                     </p>
                   ) : (
-                    <table className="w-full text-left text-body-md">
-                      <thead className="text-label text-muted-foreground">
-                        <tr className="border-b border-border">
-                          <th scope="col" className="px-3 py-2">
-                            Kimlik
-                          </th>
-                          <th scope="col" className="px-3 py-2">
-                            Başlık
-                          </th>
-                          <th scope="col" className="px-3 py-2">
-                            Hedef tarih
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {arama.eslesen.map((is) => (
-                          <tr
-                            key={is.id}
-                            className="border-b border-border hover:bg-muted"
-                          >
-                            <td className="px-3 py-2 font-mono text-body-sm">
-                              {is.id}
-                            </td>
-                            <td className="px-3 py-2">
-                              {/* Kart detayı (T-54.2): filtreler ve arama adreste taşınır. */}
-                              <Link
-                                prefetch={false}
-                                href={kartDetayiAdresi(is.id, {
-                                  liste: "bekleyen",
-                                  programId: secili?.id ?? null,
-                                  ekip:
-                                    typeof ekip === "string" ? ekip : undefined,
-                                  sprintId:
-                                    sprintSecimi.tur === "sprint"
-                                      ? sprintSecimi.sprint.id
-                                      : null,
-                                  ara: arama.arama,
-                                })}
-                                className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                              >
-                                {is.baslik}
-                              </Link>
-                              <ClickUpBaglantisi kartId={is.id} />
-                            </td>
-                            <td className="px-3 py-2 tabular-nums">
-                              {is.hedefTarihMetni}
-                              {is.gecikmis && (
-                                <span className="inline-flex items-center ml-2 rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-foreground nokta-destructive">
-                                  {GECIKMIS}
-                                </span>
-                              )}
-                            </td>
+                    <div className="-mx-1 overflow-x-auto px-1">
+                      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+                        <thead>
+                          <tr className="bg-krem">
+                            <th scope="col" className={BASLIK}>
+                              Kimlik
+                            </th>
+                            <th scope="col" className={BASLIK}>
+                              Başlık
+                            </th>
+                            <th scope="col" className={BASLIK}>
+                              Hedef tarih
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {arama.eslesen.map((is, i) => (
+                            <tr
+                              key={is.id}
+                              style={{
+                                animationDelay: `${Math.min(i, 20) * 30}ms`,
+                              }}
+                              className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
+                            >
+                              <td
+                                className={`w-px whitespace-nowrap ${ILK_HUCRE}`}
+                              >
+                                <span
+                                  className={`flex items-center gap-2 font-mono text-body-sm text-muted-foreground ${ILK_HUCRE_ICERIK}`}
+                                >
+                                  {is.id}
+                                </span>
+                              </td>
+                              <td>
+                                {/* Kart detayı (T-54.2): filtreler ve arama adreste taşınır. */}
+                                <Link
+                                  prefetch={false}
+                                  href={kartDetayiAdresi(is.id, {
+                                    liste: "bekleyen",
+                                    programId: secili?.id ?? null,
+                                    ekip:
+                                      typeof ekip === "string"
+                                        ? ekip
+                                        : undefined,
+                                    sprintId:
+                                      sprintSecimi.tur === "sprint"
+                                        ? sprintSecimi.sprint.id
+                                        : null,
+                                    ara: arama.arama,
+                                  })}
+                                  className="rounded-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                                >
+                                  {is.baslik}
+                                </Link>
+                                <ClickUpBaglantisi kartId={is.id} />
+                              </td>
+                              <td className="w-px whitespace-nowrap tabular-nums">
+                                <span className="inline-flex items-center gap-2">
+                                  <span
+                                    className={
+                                      is.gecikmis
+                                        ? "text-foreground"
+                                        : "text-muted-foreground"
+                                    }
+                                  >
+                                    {is.hedefTarihMetni}
+                                  </span>
+                                  {is.gecikmis && (
+                                    <span className="inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground nokta-destructive">
+                                      {GECIKMIS}
+                                    </span>
+                                  )}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </>
               )}

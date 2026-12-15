@@ -1,3 +1,4 @@
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
@@ -35,20 +36,19 @@ export async function EkipKarsilastirmaEkrani() {
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">
-          Ekiplerin haftalık devamı
-        </h1>
-        <p className="text-body-md text-muted-foreground">
-          Her ekibin program başından bugüne haftalık devam oranı (Pazartesi
-          –Pazar, Türkiye saati). Katılımcı, etkinliğin gününde hangi ekipteyse
-          o ekipte sayılır. Kişi bazlı veri gösterilmez.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-col gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Ekiplerin haftalık devamı"
+          aciklama={[
+            "Her ekibin program başından bugüne haftalık devam oranı (Pazartesi–Pazar, Türkiye saati).",
+            "Katılımcı, etkinliğin gününde hangi ekipteyse o ekipte sayılır. Kişi bazlı veri gösterilmez.",
+          ]}
+        />
         <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+      <section className="flex w-full max-w-4xl flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         <KarsilastirmaIcerigi veri={veri} />
       </section>
     </main>

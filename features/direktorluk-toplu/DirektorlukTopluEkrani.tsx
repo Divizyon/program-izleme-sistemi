@@ -1,3 +1,4 @@
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import {
@@ -47,14 +48,15 @@ export async function DirektorlukTopluEkrani() {
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Toplu katılım</h1>
-        <p className="text-body-md text-muted-foreground">
-          Program geneli ve squad bazlı ortalama devam. Oranlar programın
-          başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri
-          gösterilmez.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Toplu katılım"
+          aciklama={[
+            "Program geneli ve squad bazlı ortalama devam.",
+            "Oranlar programın başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri gösterilmez.",
+          ]}
+        />
       </header>
 
       <OrtakYenileme
