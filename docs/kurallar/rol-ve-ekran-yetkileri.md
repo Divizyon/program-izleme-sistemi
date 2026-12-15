@@ -61,6 +61,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Katılımcıların haftalık değişimi         | US-31       | Bireysel |      ✓      |    ✗     |
 | Ekip listesi ve aktif sprintleri         | US-46       | Toplu    |      ✓      |    ✗     |
 | Program İlerlemesi                       | F6.1        | Toplu    |      ✓      |    ✗     |
+| Ekip detayı: üyelerin 360° puanları      | F6.1        | Bireysel |      ✓      |    ✗     |
 | Sprint başlangıç planı ve teslimler      | US-41       | Toplu    |      ✓      |    ✗     |
 | İlk ve güncel plan                       | US-44       | Toplu    |      ✓      |    ✗     |
 | Kapanmış sprint sonucu                   | US-45       | Toplu    |      ✓      |    ✗     |

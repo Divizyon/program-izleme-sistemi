@@ -1,6 +1,9 @@
 import Link from "next/link";
 
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_ADLARI, SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { formatGun } from "@/lib/tarih";
@@ -20,6 +23,23 @@ type Parametre = string | string[] | undefined;
 
 const BAGLANTI_SINIFI =
   "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+
+const KART =
+  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+
+// Tek şerit başlık: krem bant, uçları yuvarlak (globals.css thead taban stilinin
+// yerine geçer).
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+
+const SATIR_HUCRELERI =
+  "[&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3";
+
+// Tablodaki sayı: tıklanınca o sayının epic'leri listelenir.
+const SAYI_BAGLANTISI =
+  "inline-flex h-8 min-w-9 items-center justify-center rounded-full px-2.5 font-heading text-heading-sm text-foreground tabular-nums underline decoration-primary underline-offset-2 transition-[background-color,color] duration-200 ease-out hover:bg-brand hover:text-primary-foreground hover:no-underline motion-reduce:transition-none";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -87,17 +107,21 @@ export async function PlanOzetiEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Plan ve gerçekleşme</h1>
-        <p className="text-body-md text-muted-foreground">
-          {gecmisMi
-            ? "Seçilen günü kapsayan sprintlerde sprint başında planlanan epic'ler, o güne kadar teslimi planlananlar ve bunların kaçının o gün tamamlanmış olduğu."
-            : "Aktif sprintlerde sprint başında planlanan epic'ler, bugüne kadar teslimi planlananlar ve bunların kaçının tamamlandığı."}{" "}
-          Her epic bir kez sayılır.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Plan ve gerçekleşme"
+          aciklama={[
+            `${
+              gecmisMi
+                ? "Seçilen günü kapsayan sprintlerde sprint başında planlanan epic'ler, o güne kadar teslimi planlananlar ve bunların kaçının o gün tamamlanmış olduğu."
+                : "Aktif sprintlerde sprint başında planlanan epic'ler, bugüne kadar teslimi planlananlar ve bunların kaçının tamamlandığı."
+            } Her epic bir kez sayılır.`,
+          ]}
+        />
         {veri.durum === "tamam" && (
-          <p className="text-body-sm text-muted-foreground">
+          <p className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
+            <Ikon ad="takvim" className="size-4" />
             {veri.program ? `${veri.program.ad} · ` : ""}
             {gecmisMi
               ? `Seçilen gün: ${formatGun(veri.secilenGun)} (Bugün: ${formatGun(veri.bugun)})`
@@ -106,11 +130,12 @@ export async function PlanOzetiEkrani({
         )}
       </header>
 
-      <PlanSekmeleri aktif="ozet" />
-
-      {veri.durum === "tamam" && (
-        <TarihSecici secilenGun={veri.secilenGun} bugun={veri.bugun} />
-      )}
+      <div className="flex flex-wrap items-end justify-between gap-3 motion-safe:animate-belir">
+        <PlanSekmeleri aktif="ozet" />
+        {veri.durum === "tamam" && (
+          <TarihSecici secilenGun={veri.secilenGun} bugun={veri.bugun} />
+        )}
+      </div>
 
       {gorunum.tur === "mesaj" ? (
         <Kutu>
@@ -118,97 +143,124 @@ export async function PlanOzetiEkrani({
         </Kutu>
       ) : (
         <Kutu>
-          <table className="w-full text-body-md">
-            <thead>
-              <tr className="border-b border-border text-left text-label text-muted-foreground">
-                <th scope="col" className="px-3 py-2">
-                  Proje
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Sprint
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Tarih aralığı
-                </th>
-                {SAYI_TURLERI.map((tur) => (
-                  <th key={tur} scope="col" className="px-3 py-2 text-right">
-                    {sayiAdi(tur)}
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className={TABLO}>
+              <thead>
+                <tr className="bg-krem">
+                  <th scope="col" className={BASLIK}>
+                    Proje
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {gorunum.sprintler.flatMap((s) => {
-                const aralik = `${formatGun(s.sprint.baslangic)} – ${formatGun(s.sprint.bitis)}`;
-                if (s.tur === "mesaj") {
-                  return [
-                    <tr key={s.sprint.id} className="border-b border-border">
-                      <td className="px-3 py-2">—</td>
-                      <td className="px-3 py-2">{s.sprint.ad}</td>
-                      <td className="px-3 py-2 tabular-nums">{aralik}</td>
-                      <td
-                        colSpan={SAYI_TURLERI.length}
-                        className="px-3 py-2 text-muted-foreground"
-                      >
-                        {s.metin}
-                      </td>
-                    </tr>,
-                  ];
-                }
-                return s.projeler.map((p) => (
-                  <tr
-                    key={`${s.sprint.id}-${p.ekip ?? "-"}`}
-                    className="border-b border-border hover:bg-muted"
-                  >
-                    <th scope="row" className="px-3 py-2 text-left font-medium">
-                      {projeAdi(p.ekip)}
+                  <th scope="col" className={BASLIK}>
+                    Sprint
+                  </th>
+                  <th scope="col" className={BASLIK}>
+                    Tarih aralığı
+                  </th>
+                  {SAYI_TURLERI.map((tur) => (
+                    <th
+                      key={tur}
+                      scope="col"
+                      className={`${BASLIK} text-right`}
+                    >
+                      {sayiAdi(tur)}
                     </th>
-                    <td className="px-3 py-2">
-                      <Link
-                        prefetch={false}
-                        href={
-                          veri.durum === "tamam" && gecmisMi
-                            ? `/program/plan?sprint=${s.sprint.id}&tarih=${veri.secilenGun}`
-                            : `/program/plan?sprint=${s.sprint.id}`
-                        }
-                        className={BAGLANTI_SINIFI}
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {gorunum.sprintler.flatMap((s, si) => {
+                  const aralik = `${formatGun(s.sprint.baslangic)} – ${formatGun(s.sprint.bitis)}`;
+                  if (s.tur === "mesaj") {
+                    return [
+                      <tr
+                        key={s.sprint.id}
+                        style={{ animationDelay: `${120 + si * 45}ms` }}
+                        className={`${SATIR} motion-safe:animate-belir ${SATIR_HUCRELERI}`}
                       >
-                        {s.sprint.ad}
-                      </Link>
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">{aralik}</td>
-                    {SAYI_TURLERI.map((tur) => (
-                      <td
-                        key={tur}
-                        className="px-3 py-2 text-right tabular-nums"
+                        <td className={`text-muted-foreground ${ILK_HUCRE}`}>
+                          <span className={`flex ${ILK_HUCRE_ICERIK}`}>—</span>
+                        </td>
+                        <td className="text-foreground">{s.sprint.ad}</td>
+                        <td className="whitespace-nowrap text-muted-foreground tabular-nums">
+                          {aralik}
+                        </td>
+                        <td
+                          colSpan={SAYI_TURLERI.length}
+                          className="text-muted-foreground"
+                        >
+                          {s.metin}
+                        </td>
+                      </tr>,
+                    ];
+                  }
+                  return s.projeler.map((p) => (
+                    <tr
+                      key={`${s.sprint.id}-${p.ekip ?? "-"}`}
+                      style={{ animationDelay: `${120 + si * 45}ms` }}
+                      className={`${SATIR} motion-safe:animate-belir ${SATIR_HUCRELERI}`}
+                    >
+                      <th
+                        scope="row"
+                        className={`text-left font-medium text-foreground ${ILK_HUCRE}`}
                       >
+                        <span
+                          className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                          >
+                            {projeAdi(p.ekip).charAt(0).toLocaleUpperCase("tr")}
+                          </span>
+                          {projeAdi(p.ekip)}
+                        </span>
+                      </th>
+                      <td>
                         <Link
                           prefetch={false}
                           href={
-                            veri.durum === "tamam"
-                              ? ozetAdresi({
-                                  secilenGun: veri.secilenGun,
-                                  bugun: veri.bugun,
-                                  liste: listeAnahtari(
-                                    s.sprint.id,
-                                    p.ekip,
-                                    tur,
-                                  ),
-                                })
-                              : `?liste=${encodeURIComponent(listeAnahtari(s.sprint.id, p.ekip, tur))}#kart-listesi`
+                            veri.durum === "tamam" && gecmisMi
+                              ? `/program/plan?sprint=${s.sprint.id}&tarih=${veri.secilenGun}`
+                              : `/program/plan?sprint=${s.sprint.id}`
                           }
-                          aria-label={`${projeAdi(p.ekip)} · ${s.sprint.ad} · ${sayiAdi(tur)}: ${p.kartlar[tur].length} epic`}
                           className={BAGLANTI_SINIFI}
                         >
-                          {p.kartlar[tur].length}
+                          {s.sprint.ad}
                         </Link>
                       </td>
-                    ))}
-                  </tr>
-                ));
-              })}
-            </tbody>
-          </table>
+                      <td className="whitespace-nowrap text-muted-foreground tabular-nums">
+                        {aralik}
+                      </td>
+                      {SAYI_TURLERI.map((tur) => (
+                        <td key={tur} className="text-right tabular-nums">
+                          <Link
+                            prefetch={false}
+                            href={
+                              veri.durum === "tamam"
+                                ? ozetAdresi({
+                                    secilenGun: veri.secilenGun,
+                                    bugun: veri.bugun,
+                                    liste: listeAnahtari(
+                                      s.sprint.id,
+                                      p.ekip,
+                                      tur,
+                                    ),
+                                  })
+                                : `?liste=${encodeURIComponent(listeAnahtari(s.sprint.id, p.ekip, tur))}#kart-listesi`
+                            }
+                            aria-label={`${projeAdi(p.ekip)} · ${s.sprint.ad} · ${sayiAdi(tur)}: ${p.kartlar[tur].length} epic`}
+                            className={SAYI_BAGLANTISI}
+                          >
+                            {p.kartlar[tur].length}
+                          </Link>
+                        </td>
+                      ))}
+                    </tr>
+                  ));
+                })}
+              </tbody>
+            </table>
+          </div>
           <p className="text-body-sm text-muted-foreground">
             Tamamlanan + Açık = {sayiAdi("planlanan")}. Teslim tarihi{" "}
             {gecmisMi ? "seçilen günden" : "bugünden"} sonra olan epic, erken
@@ -227,14 +279,27 @@ export async function PlanOzetiEkrani({
       )}
 
       {secili && (
-        <section
-          id="kart-listesi"
-          className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card"
-        >
-          <h2 className="text-heading-sm">
-            {projeAdi(secili.ekip)} · {secili.sprint.ad} · {sayiAdi(secili.tur)}{" "}
-            ({secili.kartlar.length})
-          </h2>
+        <section id="kart-listesi" className={KART}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+              {projeAdi(secili.ekip)} · {secili.sprint.ad} ·{" "}
+              {sayiAdi(secili.tur)} ({secili.kartlar.length})
+            </h2>
+            <Link
+              href={
+                veri.durum === "tamam"
+                  ? ozetAdresi({
+                      secilenGun: veri.secilenGun,
+                      bugun: veri.bugun,
+                    })
+                  : EKRANLAR.plan_ozeti.adres
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+            >
+              <Ikon ad="kapat" className="size-4" />
+              Listeyi kapat
+            </Link>
+          </div>
           {secili.kartlar.length === 0 ? (
             <p className="text-body-md text-muted-foreground">
               Bu sayıda epic yok.
@@ -242,7 +307,10 @@ export async function PlanOzetiEkrani({
           ) : (
             <ul className="flex flex-col gap-2">
               {secili.kartlar.map((k) => (
-                <li key={k.id} className="flex flex-col">
+                <li
+                  key={k.id}
+                  className="flex flex-col gap-0.5 rounded-xl border border-border px-4 py-3 transition-colors duration-200 hover:bg-primary/6 motion-reduce:transition-none"
+                >
                   <a
                     href={clickupKartAdresi(k.id)}
                     target="_blank"
@@ -259,19 +327,6 @@ export async function PlanOzetiEkrani({
               ))}
             </ul>
           )}
-          <Link
-            href={
-              veri.durum === "tamam"
-                ? ozetAdresi({
-                    secilenGun: veri.secilenGun,
-                    bugun: veri.bugun,
-                  })
-                : EKRANLAR.plan_ozeti.adres
-            }
-            className={`text-body-sm ${BAGLANTI_SINIFI}`}
-          >
-            Listeyi kapat
-          </Link>
         </section>
       )}
 
@@ -285,9 +340,5 @@ export async function PlanOzetiEkrani({
 }
 
 function Kutu({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-      {children}
-    </section>
-  );
+  return <section className={KART}>{children}</section>;
 }

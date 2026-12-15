@@ -1,11 +1,18 @@
 import Link from "next/link";
 
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipListesiErisimi } from "./erisim";
 import { ekipListesiAdresi, gecikmisKartlar } from "./gecikmis";
 import { seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
+
+// Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 
 /**
  * Geride ekibin gecikmiş kartları (T-51.1, US-51). Ekip listesinin verisini ve
@@ -54,24 +61,28 @@ export async function GecikmisKartlarEkrani({
   const ekipAdi = sonuc && sonuc.durum !== "ekip_yok" ? sonuc.ekip.ad : "Ekip";
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <Link
-          href={geriAdresi}
-          className="text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-        >
-          ← Ekipler
-        </Link>
-        <h1 className="font-heading text-heading-lg">
-          {ekipAdi} · Gecikmiş kartlar
-        </h1>
-        <p className="text-body-md text-muted-foreground">
-          Ekibin aktif sprintinde hedef tarihi geçmiş ve kapanmamış kartlar; en
-          uzun gecikme en üstte.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <Link
+        href={geriAdresi}
+        className="group/geri inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+      >
+        <Ikon
+          ad="ok"
+          className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
+        />
+        Ekipler
+      </Link>
+
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik={`${ekipAdi} · Gecikmiş kartlar`}
+          aciklama={[
+            "Ekibin aktif sprintinde hedef tarihi geçmiş ve kapanmamış kartlar; en uzun gecikme en üstte.",
+          ]}
+        />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {veri === null ? (
           <p className="text-body-md text-muted-foreground">
             Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -86,64 +97,86 @@ export async function GecikmisKartlarEkrani({
           </p>
         ) : (
           <>
-            <p className="text-body-md">
-              {sonuc.sprint.ad} ·{" "}
-              <span className="tabular-nums">{sonuc.kartlar.length}</span>{" "}
-              gecikmiş kart
+            <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
+                <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
+                {sonuc.sprint.ad}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 ${sonuc.kartlar.length > 0 ? "bg-destructive-subtle nokta-destructive" : "bg-muted"}`}
+              >
+                <span className="font-heading text-heading-sm tabular-nums">
+                  {sonuc.kartlar.length}
+                </span>
+                gecikmiş kart
+              </span>
             </p>
             {sonuc.kartlar.length === 0 ? (
               <p className="text-body-md text-muted-foreground">
                 Bu ekipte gecikmiş kart yok.
               </p>
             ) : (
-              <table className="w-full text-left text-body-md">
-                <thead className="text-label text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th scope="col" className="px-3 py-2">
-                      Kimlik
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Başlık
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Hedef Tarih
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right">
-                      Gecikme
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sonuc.kartlar.map((k) => (
-                    <tr
-                      key={k.id}
-                      className="border-b border-border hover:bg-muted"
-                    >
-                      <td className="px-3 py-2 tabular-nums">
-                        <a
-                          href={k.adres}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
-                        >
-                          {k.id}
-                          <span className="sr-only">
-                            {" "}
-                            (ClickUp, yeni sekme)
-                          </span>
-                        </a>
-                      </td>
-                      <td className="px-3 py-2">{k.baslik || "—"}</td>
-                      <td className="px-3 py-2 tabular-nums">
-                        {k.hedefTarihMetni}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {k.gecikmeMetni}
-                      </td>
+              <div className="-mx-1 overflow-x-auto px-1">
+                <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+                  <thead>
+                    <tr className="bg-krem">
+                      <th scope="col" className={BASLIK}>
+                        Kimlik
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Başlık
+                      </th>
+                      <th scope="col" className={BASLIK}>
+                        Hedef Tarih
+                      </th>
+                      <th scope="col" className={`${BASLIK} text-right`}>
+                        Gecikme
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {sonuc.kartlar.map((k, i) => (
+                      <tr
+                        key={k.id}
+                        style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
+                        className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
+                      >
+                        <td
+                          className={`w-px whitespace-nowrap tabular-nums ${ILK_HUCRE}`}
+                        >
+                          <span
+                            className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
+                          >
+                            <a
+                              href={k.adres}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                            >
+                              {k.id}
+                              <span className="sr-only">
+                                {" "}
+                                (ClickUp, yeni sekme)
+                              </span>
+                            </a>
+                          </span>
+                        </td>
+                        <td className="text-foreground">{k.baslik || "—"}</td>
+                        <td className="w-px whitespace-nowrap text-muted-foreground tabular-nums">
+                          {k.hedefTarihMetni}
+                        </td>
+                        <td className="w-px whitespace-nowrap text-right">
+                          {k.gecikmeMetni && (
+                            <span className="inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground tabular-nums nokta-destructive">
+                              {k.gecikmeMetni}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </>
         )}

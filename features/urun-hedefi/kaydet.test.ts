@@ -4,11 +4,14 @@ import { URUN_HEDEFI_UYARISI } from "@/lib/urun-hedefi";
 import type { Oturum } from "@/lib/yetki";
 
 import {
-  DONEM_GECERSIZ_MESAJI,
+  PROGRAM_GECERSIZ_MESAJI,
   KAYDEDILEMEDI_MESAJI,
   urunHedefiniKaydet,
   type HedefSatiriEklemesi,
 } from "./kaydet";
+
+/** Yalnızca 7, bir program döneminin ilk iterasyonu. */
+const PROGRAM_7 = async (anahtar: number) => anahtar === 7;
 
 const DIREKTOR: Oturum = { kullaniciId: "kullanici-1", rol: "direktor" };
 
@@ -27,7 +30,8 @@ describe("urunHedefiniKaydet", () => {
     const { satirlar, ekle } = sahteEkle();
     const sonuc = await urunHedefiniKaydet({
       oturum: DIREKTOR,
-      donemDegeri: "7",
+      programDegeri: "7",
+      programAnahtariMi: PROGRAM_7,
       hedefDegeri: " 24 ",
       ekle,
     });
@@ -43,7 +47,8 @@ describe("urunHedefiniKaydet", () => {
     for (const hedef of ["10", "12"]) {
       await urunHedefiniKaydet({
         oturum: DIREKTOR,
-        donemDegeri: "7",
+        programDegeri: "7",
+        programAnahtariMi: PROGRAM_7,
         hedefDegeri: hedef,
         ekle,
       });
@@ -57,7 +62,8 @@ describe("urunHedefiniKaydet", () => {
       const { satirlar, ekle } = sahteEkle();
       const sonuc = await urunHedefiniKaydet({
         oturum: DIREKTOR,
-        donemDegeri: "7",
+        programDegeri: "7",
+        programAnahtariMi: PROGRAM_7,
         hedefDegeri: hedef,
         ekle,
       });
@@ -74,7 +80,8 @@ describe("urunHedefiniKaydet", () => {
     const { satirlar, ekle } = sahteEkle();
     const sonuc = await urunHedefiniKaydet({
       oturum: DIREKTOR,
-      donemDegeri: "7",
+      programDegeri: "7",
+      programAnahtariMi: PROGRAM_7,
       hedefDegeri: null,
       ekle,
     });
@@ -83,16 +90,17 @@ describe("urunHedefiniKaydet", () => {
   });
 
   it.each([null, "", "x", "0"])(
-    "dönem geçersizse (%s) hata döner ve yazılmaz",
-    async (donem) => {
+    "program dönemi anahtarı geçersizse (%s) hata döner ve yazılmaz",
+    async (program) => {
       const { satirlar, ekle } = sahteEkle();
       const sonuc = await urunHedefiniKaydet({
         oturum: DIREKTOR,
-        donemDegeri: donem,
+        programDegeri: program,
+        programAnahtariMi: PROGRAM_7,
         hedefDegeri: "10",
         ekle,
       });
-      expect(sonuc).toEqual({ durum: "hata", mesaj: DONEM_GECERSIZ_MESAJI });
+      expect(sonuc).toEqual({ durum: "hata", mesaj: PROGRAM_GECERSIZ_MESAJI });
       expect(satirlar).toEqual([]);
     },
   );
@@ -101,7 +109,8 @@ describe("urunHedefiniKaydet", () => {
     const { satirlar, ekle } = sahteEkle();
     const sonuc = await urunHedefiniKaydet({
       oturum: null,
-      donemDegeri: "7",
+      programDegeri: "7",
+      programAnahtariMi: PROGRAM_7,
       hedefDegeri: "10",
       ekle,
     });
@@ -115,7 +124,8 @@ describe("urunHedefiniKaydet", () => {
     expect(
       await urunHedefiniKaydet({
         oturum,
-        donemDegeri: "7",
+        programDegeri: "7",
+        programAnahtariMi: PROGRAM_7,
         hedefDegeri: "10",
         ekle,
       }),
@@ -123,7 +133,8 @@ describe("urunHedefiniKaydet", () => {
     expect(
       await urunHedefiniKaydet({
         oturum,
-        donemDegeri: "7",
+        programDegeri: "7",
+        programAnahtariMi: PROGRAM_7,
         hedefDegeri: "-1",
         ekle,
       }),
@@ -134,12 +145,41 @@ describe("urunHedefiniKaydet", () => {
   it("ekleme başarısızsa hata mesajı döner", async () => {
     const sonuc = await urunHedefiniKaydet({
       oturum: DIREKTOR,
-      donemDegeri: "7",
+      programDegeri: "7",
+      programAnahtariMi: PROGRAM_7,
       hedefDegeri: "10",
       ekle: async () => {
         throw new Error("RLS");
       },
     });
     expect(sonuc).toEqual({ durum: "hata", mesaj: KAYDEDILEMEDI_MESAJI });
+  });
+
+  it("anahtar bir program döneminin ilk iterasyonu değilse yazılmaz", async () => {
+    const { satirlar, ekle } = sahteEkle();
+    const sonuc = await urunHedefiniKaydet({
+      oturum: DIREKTOR,
+      programDegeri: "8",
+      programAnahtariMi: PROGRAM_7,
+      hedefDegeri: "10",
+      ekle,
+    });
+    expect(sonuc).toEqual({ durum: "hata", mesaj: PROGRAM_GECERSIZ_MESAJI });
+    expect(satirlar).toEqual([]);
+  });
+
+  it("program dönemleri okunamazsa kaydedilemedi döner ve yazılmaz", async () => {
+    const { satirlar, ekle } = sahteEkle();
+    const sonuc = await urunHedefiniKaydet({
+      oturum: DIREKTOR,
+      programDegeri: "7",
+      programAnahtariMi: async () => {
+        throw new Error("okuma");
+      },
+      hedefDegeri: "10",
+      ekle,
+    });
+    expect(sonuc).toEqual({ durum: "hata", mesaj: KAYDEDILEMEDI_MESAJI });
+    expect(satirlar).toEqual([]);
   });
 });

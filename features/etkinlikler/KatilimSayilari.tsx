@@ -80,7 +80,7 @@ export function KatilimDetayi({
   return (
     <div className="flex flex-col gap-2">
       {dusukMu && <DusukKatilimEtiketi />}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-md">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-body-md">
         {g.kayit && (
           <>
             <dt className="text-muted-foreground">{M.kayitOlan}</dt>
@@ -105,7 +105,7 @@ export function KatilimDetayi({
         )}
       </dl>
       {g.eslesmeyen > 0 && (
-        <p className="text-body-sm text-foreground nokta-warning">
+        <p className="rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
           {M.eslesmedi(g.eslesmeyen)} ·{" "}
           <Link
             href={ESLESMEYEN_KAYITLAR_ADRESI}

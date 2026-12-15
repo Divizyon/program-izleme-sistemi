@@ -71,3 +71,23 @@ export function formatGun(gun: string): string {
   const [, yil, ay, gunu] = parca;
   return `${gunu}.${ay}.${yil}`;
 }
+
+const kisaGunBicimi = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+});
+
+/**
+ * Takvim günü ("YYYY-AA-GG") gün ve kısa ay adıyla: "7 Ara". Grafik
+ * eksenlerinde hafta başlangıcı için. Gün zaten Türkiye saatine göre olduğu
+ * için saat dilimi çevrilmez (UTC'de biçimlenir).
+ */
+export function formatKisaGun(gun: string): string {
+  const parca = GUN_METNI.exec(gun);
+  if (parca === null) throw new RangeError(`Geçersiz gün: ${gun}`);
+  const [, yil, ay, gunu] = parca;
+  return kisaGunBicimi.format(
+    new Date(Date.UTC(Number(yil), Number(ay) - 1, Number(gunu))),
+  );
+}
