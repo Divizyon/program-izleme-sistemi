@@ -6,13 +6,13 @@
 
 ## Kural
 
-| Konu            | Kural                                                                                                                                                                              |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sprint          | Yalnız aktif sprint (bugünü kapsayan). Aktif sprint yoksa uyarı yok                                                                                                                |
-| Ekipler         | Aktif sprintin aktif ekipleri; Program İlerlemesi'nin satırlarıyla aynı                                                                                                            |
-| Açılır          | Program İlerlemesi'nin Dikkat sütunundaki nedenlerden en az biri varsa: Katılım (kritik eşiğe göre), Üretim: Geride, Gelişim: ilerleme yok / geriledi. Epic 6 yeni eşik tanımlamaz |
-| Değer           | Neden sayısı (1–3). Eşik boş (Selçuk, 15 Aralık)                                                                                                                                   |
-| Açıklama        | Nedenler, ekrandaki sırayla: "Katılım: Kritik, Üretim: Geride"                                                                                                                     |
-| Uyarıda         | Konu ve squad_ref ekip kimliği (`ortak.squads.id`). Ekip adı ve kişi düzeyi veri yok                                                                                               |
-| Bağlantı        | `/program/ilerleme`                                                                                                                                                                |
-| Veri okunamazsa | Seçim okunamazsa kural hata verir; tür "hesaplanmadı" sayılır, açık uyarılar kapanmaz. Bir sütunun kaynağı okunamazsa ekrandaki gibi o sütunun nedeni çıkmaz                       |
+| Konu            | Kural                                                                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprint          | Yalnız aktif sprint (bugünü kapsayan). Aktif sprint yoksa uyarı yok                                                                                                                                                                            |
+| Ekipler         | Aktif sprintin aktif ekipleri; Program İlerlemesi'nin satırlarıyla aynı                                                                                                                                                                        |
+| Açılır          | Program İlerlemesi'nin Dikkat sütunundaki nedenlerden en az biri varsa: Katılım: Kritik (Sınırda işaretlenmez; PO, 13 Aralık · `ISARETLENEN_KATILIM_DURUMLARI`), Üretim: Geride, Gelişim: ilerleme yok / geriledi. Epic 6 yeni eşik tanımlamaz |
+| Değer           | Neden sayısı (1–3). Eşik boş (Selçuk, 15 Aralık)                                                                                                                                                                                               |
+| Açıklama        | Nedenler, ekrandaki sırayla: "Katılım: Kritik, Üretim: Geride"                                                                                                                                                                                 |
+| Uyarıda         | Konu ve squad_ref ekip kimliği (`ortak.squads.id`). Ekip adı ve kişi düzeyi veri yok                                                                                                                                                           |
+| Bağlantı        | `/program/ilerleme`                                                                                                                                                                                                                            |
+| Veri okunamazsa | Seçim okunamazsa kural hata verir; tür "hesaplanmadı" sayılır, açık uyarılar kapanmaz. Bir sütunun kaynağı okunamazsa ekrandaki gibi o sütunun nedeni çıkmaz                                                                                   |

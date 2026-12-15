@@ -17,7 +17,7 @@ import type { UyariDurumu, UyariKurali } from "@/lib/uyari";
 //
 // Saf kural. Program İlerlemesi'nin dikkat işaretinin (E6-T05,
 // lib/dikkat-isaretleri.ts) aynısı, aktif sprintte: ekip Epic 2'de Kritik
-// (katılım, kritik eşiğe göre), Epic 3'te Geride (üretim) ya da Epic 5'te
+// (katılım; Sınırda işaretlenmez, ISARETLENEN_KATILIM_DURUMLARI), Epic 3'te Geride (üretim) ya da Epic 5'te
 // İlerleme yok / Geriledi (gelişim) ise uyarı açılır. Epic 6 yeni eşik
 // tanımlamaz. Selçuk, 15 Aralık: değer neden sayısı (1–3), açıklamada
 // nedenler, eşik boş.
