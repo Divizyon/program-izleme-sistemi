@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+
 import {
   SONUC_TURLERI,
   SONUC_TURU_ADLARI,
@@ -14,10 +18,11 @@ import {
   type SonucTuru,
 } from "./donem-sonuclari";
 
-const SECIM =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
-const BASLIK = "whitespace-nowrap py-2 pr-4 text-label text-muted-foreground";
-const HUCRE = "py-2 pr-4";
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const HUCRE = "border-b border-border px-3 py-3";
+const KART =
+  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 /**
  * Program ve ekip dönem sonuçları (E5-T02). Sonuç seçilen dönem (E5-T01) için
@@ -42,8 +47,10 @@ export function ProgramEkipSonuclari({
 
   if (sonuc === null || sonuc.ekipler.length === 0) {
     return (
-      <section className="flex flex-col gap-2 rounded-md border border-border bg-card p-4 shadow-card">
-        <h2 className="text-heading-md">Program ve ekip sonuçları</h2>
+      <section className={`flex flex-col gap-3 ${KART}`}>
+        <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+          Program ve ekip sonuçları
+        </h2>
         <p className="text-body-md text-muted-foreground">
           Bu dönemde değerlendirmeye katılan ekip yok.
         </p>
@@ -52,45 +59,39 @@ export function ProgramEkipSonuclari({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-      <header className="flex flex-col gap-1">
-        <h2 className="text-heading-md">Program ve ekip sonuçları</h2>
-        <p className="text-body-md text-muted-foreground">
-          Program sonucu, geçerli puanı olan katılımcıların ortalamasıdır. Ekip
-          sonucu (yetkinlik bazlı ve genel dönem puanına dayalı ekip ortalaması)
-          360°&apos;tan hazır gelir. Akranı 3&apos;ten az olan katılımcı akran
-          ve genel dönem puanında sayılmaz.
-        </p>
-      </header>
+    <section className={`flex flex-col gap-4 ${KART}`}>
+      <BaslikIpucu
+        duzey={2}
+        baslik="Program ve ekip sonuçları"
+        aciklama={[
+          "Program sonucu, geçerli puanı olan katılımcıların ortalamasıdır.",
+          "Ekip sonucu (yetkinlik bazlı ve genel dönem puanına dayalı ekip ortalaması) 360°'tan hazır gelir.",
+          "Akranı 3'ten az olan katılımcı akran ve genel dönem puanında sayılmaz.",
+        ]}
+      />
 
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Değerlendirici türü
-          <select
-            value={tur}
-            onChange={(e) => setTur(e.target.value as SonucTuru)}
-            className={SECIM}
-          >
-            {SONUC_TURLERI.map((t) => (
-              <option key={t} value={t}>
-                {SONUC_TURU_ADLARI[t]}
-              </option>
-            ))}
-          </select>
+          <AcilirSecim
+            deger={tur}
+            degisince={(d) => setTur(d as SonucTuru)}
+            secenekler={SONUC_TURLERI.map((t) => ({
+              deger: t,
+              etiket: SONUC_TURU_ADLARI[t],
+            }))}
+          />
         </label>
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Ekip
-          <select
-            value={ekip?.ekip ?? ""}
-            onChange={(e) => setSeciliEkip(e.target.value)}
-            className={SECIM}
-          >
-            {sonuc.ekipler.map((e) => (
-              <option key={e.ekip} value={e.ekip}>
-                {e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`}
-              </option>
-            ))}
-          </select>
+          <AcilirSecim
+            deger={ekip?.ekip ?? ""}
+            degisince={(d) => setSeciliEkip(d)}
+            secenekler={sonuc.ekipler.map((e) => ({
+              deger: e.ekip,
+              etiket: e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`,
+            }))}
+          />
         </label>
       </div>
 
@@ -101,64 +102,76 @@ export function ProgramEkipSonuclari({
         </p>
       )}
 
-      <table className="w-full text-left text-body-md">
-        <caption className="sr-only">
-          {SONUC_TURU_ADLARI[tur]} sonuçları: program ve {ekip?.ekip ?? "ekip"}
-        </caption>
-        <thead>
-          <tr className="border-b-2 border-border">
-            <th scope="col" className={BASLIK}>
-              Yetkinlik
-            </th>
-            <th scope="col" className={BASLIK}>
-              Program
-            </th>
-            <th scope="col" className={BASLIK}>
-              {ekip?.ekip ?? "Ekip"}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {sonuc.program.yetkinlikler.map((p) => {
-            const e = ekip?.yetkinlikler.find((y) => y.id === p.id);
-            return (
-              <tr
-                key={p.id}
-                className="border-b border-border last:border-0 hover:bg-muted"
-              >
-                <th
-                  scope="row"
-                  className={`${HUCRE} whitespace-nowrap font-medium`}
+      <div className="-mx-1 overflow-x-auto px-1">
+        <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+          <caption className="sr-only">
+            {SONUC_TURU_ADLARI[tur]} sonuçları: program ve{" "}
+            {ekip?.ekip ?? "ekip"}
+          </caption>
+          <thead>
+            <tr className="bg-krem">
+              <th scope="col" className={BASLIK}>
+                Yetkinlik
+              </th>
+              <th scope="col" className={BASLIK}>
+                Program
+              </th>
+              <th scope="col" className={BASLIK}>
+                {ekip?.ekip ?? "Ekip"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {sonuc.program.yetkinlikler.map((p, i) => {
+              const e = ekip?.yetkinlikler.find((y) => y.id === p.id);
+              return (
+                <tr
+                  key={p.id}
+                  style={{ animationDelay: `${120 + i * 45}ms` }}
+                  className={`${SATIR} motion-safe:animate-belir`}
                 >
-                  {p.ad}
-                </th>
-                <Deger o={p.turler[tur]} />
-                {ekip && !ekip.sonucVar ? (
-                  <td className={`${HUCRE} text-muted-foreground`}>
-                    {SONUC_YOK}
-                  </td>
-                ) : (
-                  <Deger o={e?.turler[tur] ?? { deger: null, sayi: 0 }} />
-                )}
-              </tr>
-            );
-          })}
-          <tr className="border-t-2 border-border">
-            <th
-              scope="row"
-              className={`${HUCRE} whitespace-nowrap font-medium`}
-            >
-              {genelSatirAdi(tur)}
-            </th>
-            <Deger o={sonuc.program.genel[tur]} />
-            {ekip && !ekip.sonucVar ? (
-              <td className={`${HUCRE} text-muted-foreground`}>{SONUC_YOK}</td>
-            ) : (
-              <Deger o={ekip?.genel[tur] ?? { deger: null, sayi: 0 }} />
-            )}
-          </tr>
-        </tbody>
-      </table>
+                  <th
+                    scope="row"
+                    className={`${HUCRE} ${ILK_HUCRE} font-medium whitespace-nowrap text-foreground`}
+                  >
+                    <span
+                      className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
+                    >
+                      {p.ad}
+                    </span>
+                  </th>
+                  <Deger o={p.turler[tur]} />
+                  {ekip && !ekip.sonucVar ? (
+                    <td className={`${HUCRE} text-muted-foreground`}>
+                      {SONUC_YOK}
+                    </td>
+                  ) : (
+                    <Deger o={e?.turler[tur] ?? { deger: null, sayi: 0 }} />
+                  )}
+                </tr>
+              );
+            })}
+            <tr className={`${SATIR} motion-safe:animate-belir`}>
+              <th
+                scope="row"
+                className={`${HUCRE} ${ILK_HUCRE} font-heading text-heading-sm whitespace-nowrap text-foreground`}
+              >
+                <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
+                  {genelSatirAdi(tur)}
+                </span>
+              </th>
+              <Deger o={sonuc.program.genel[tur]} />
+              {ekip && !ekip.sonucVar ? (
+                <td className={`${HUCRE} text-muted-foreground`}>
+                  {SONUC_YOK}
+                </td>
+              ) : (
+                <Deger o={ekip?.genel[tur] ?? { deger: null, sayi: 0 }} />
+              )}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
@@ -171,7 +184,7 @@ function Deger({ o }: { o: Ortalama }) {
         className={
           o.deger === null
             ? "text-muted-foreground"
-            : "tabular-nums font-medium"
+            : "font-heading text-heading-sm text-foreground tabular-nums"
         }
       >
         {puanMetni(o.deger)}

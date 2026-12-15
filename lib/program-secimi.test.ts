@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   guncelProgram,
+  guncelProgramDonemi,
   haftaGunu,
   kapanmisSprintSec,
   iterasyondanProgram,
+  programDonemleri,
   programinSprintleri,
   programEtkinlikleri,
   programKapsami,
@@ -168,6 +170,41 @@ describe("program kapsamı: bitişik dönem zinciri (T-1.1)", () => {
     expect([...k.kimlikler].sort()).toEqual([3, 4, 5, 6, 7]);
     expect(k.baslangic).toBe("2026-11-19");
     expect(k.bitis).toBe("2026-12-18");
+  });
+
+  it("program dönemi: anahtar zincirin ilk iterasyonu (E6-T09)", () => {
+    const p = guncelProgramDonemi(DEV, "2026-12-10")!;
+    expect(p.anahtar).toBe(3);
+    expect(p.donemler.map((d) => d.id)).toEqual([3, 4, 5, 6, 7]);
+    expect(p.bitis).toBe("2026-12-18");
+    // Programın ortasında ya da sonunda da aynı anahtar.
+    expect(guncelProgramDonemi(DEV, "2026-12-18")!.anahtar).toBe(3);
+    expect(guncelProgramDonemi([], "2026-12-10")).toBeNull();
+  });
+
+  it("bütün program dönemleri: gerçek zincir bir kez, seed ayrı; yeniden eskiye", () => {
+    const liste = programDonemleri([...DEV].reverse(), "2026-12-10");
+    // Seed İterasyon 2, İterasyon 3'e bitişik olduğu için zinciri 3'ten başlar;
+    // aynı anahtar gerçek programındır, seed zinciri ayrıca listelenmez.
+    expect(liste.map((p) => p.anahtar)).toEqual([3, 1]);
+    expect(liste[0].donemler.map((d) => d.id)).toEqual([3, 4, 5, 6, 7]);
+    expect(liste[1].donemler.map((d) => d.id)).toEqual([1]);
+    expect(programDonemleri([], "2026-12-10")).toEqual([]);
+  });
+
+  it("geçmiş program da ayrı dönem olarak listelenir", () => {
+    const liste = programDonemleri(
+      [
+        { id: 1, ad: "A", baslangic: "2026-01-01", bitis: "2026-01-31" },
+        { id: 2, ad: "B", baslangic: "2026-02-01", bitis: "2026-02-28" },
+        { id: 3, ad: "C", baslangic: "2026-11-01", bitis: "2026-11-30" },
+      ],
+      "2026-11-10",
+    );
+    expect(liste.map((p) => [p.anahtar, p.baslangic, p.bitis])).toEqual([
+      [3, "2026-11-01", "2026-11-30"],
+      [1, "2026-01-01", "2026-02-28"],
+    ]);
   });
 
   it("sıra ve gün fark etmeksizin aynı zincir", () => {

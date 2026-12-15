@@ -1,5 +1,5 @@
 import {
-  donemKimligiSemasi,
+  programAnahtariSemasi,
   urunHedefiDogrula,
   urunHedefiniDuzenleyebilir,
   type UrunHedefi,
@@ -10,8 +10,9 @@ import type { Oturum } from "@/lib/yetki";
 // çağırır; veritabanı işi dışarıdan verilir ki akış test edilebilsin.
 //
 //   1. Oturum yoksa 401, rol yetmiyorsa 403; değer hiç doğrulanmaz.
-//   2. Dönem ve hedef Zod ile doğrulanır; geçersizse uyarı döner, hiçbir şey
-//      yazılmaz (önceki hedef korunur).
+//   2. Program dönemi anahtarı ve hedef Zod ile doğrulanır; anahtar bir
+//      program döneminin ilk iterasyonu değilse ya da hedef geçersizse hiçbir
+//      şey yazılmaz (önceki hedef korunur).
 //   3. Hedef izleme.product_targets'a yeni satır olarak eklenir (yalnızca
 //      ekleme; set_by = oturumdaki kullanıcı). Eski değer bir önceki satırda
 //      kalır. RLS ve tablodaki kısıt ikinci kez kontrol eder.
@@ -19,8 +20,8 @@ import type { Oturum } from "@/lib/yetki";
 export const KAYDEDILEMEDI_MESAJI =
   "Ürün hedefi kaydedilemedi. Biraz sonra tekrar deneyin.";
 
-export const DONEM_GECERSIZ_MESAJI =
-  "Dönem bulunamadı. Sayfayı yenileyip tekrar deneyin.";
+export const PROGRAM_GECERSIZ_MESAJI =
+  "Program dönemi bulunamadı. Sayfayı yenileyip tekrar deneyin.";
 
 export type KaydetSonucu =
   | { durum: "bos" }
@@ -30,6 +31,7 @@ export type KaydetSonucu =
   | { durum: 401 | 403 };
 
 export interface HedefSatiriEklemesi {
+  /** Program döneminin anahtarı: zincirin ilk iterasyonu. */
   iteration_id: number;
   value: UrunHedefi;
   set_by: string;
@@ -38,23 +40,31 @@ export interface HedefSatiriEklemesi {
 export interface KaydetGirdisi {
   oturum: Oturum;
   /** Formdaki ham değerler (FormData.get). */
-  donemDegeri: FormDataEntryValue | null;
+  programDegeri: FormDataEntryValue | null;
   hedefDegeri: FormDataEntryValue | null;
+  /**
+   * Anahtar bir program döneminin ilk iterasyonu mu (programDonemleri)?
+   * Okunamazsa hata fırlatır; kayıt yapılmaz.
+   */
+  programAnahtariMi: (anahtar: number) => Promise<boolean>;
   /** Satırı ekler; hata fırlatırsa kayıt yapılmamış sayılır. */
   ekle: (satir: HedefSatiriEklemesi) => Promise<void>;
 }
 
 export async function urunHedefiniKaydet({
   oturum,
-  donemDegeri,
+  programDegeri,
   hedefDegeri,
+  programAnahtariMi,
   ekle,
 }: KaydetGirdisi): Promise<KaydetSonucu> {
   if (oturum === null) return { durum: 401 };
   if (!urunHedefiniDuzenleyebilir(oturum.rol)) return { durum: 403 };
 
-  const donem = donemKimligiSemasi.safeParse(donemDegeri);
-  if (!donem.success) return { durum: "hata", mesaj: DONEM_GECERSIZ_MESAJI };
+  const program = programAnahtariSemasi.safeParse(programDegeri);
+  if (!program.success) {
+    return { durum: "hata", mesaj: PROGRAM_GECERSIZ_MESAJI };
+  }
 
   const hedef = urunHedefiDogrula(hedefDegeri);
   if (!hedef.basarili) {
@@ -66,8 +76,11 @@ export async function urunHedefiniKaydet({
   }
 
   try {
+    if (!(await programAnahtariMi(program.data))) {
+      return { durum: "hata", mesaj: PROGRAM_GECERSIZ_MESAJI };
+    }
     await ekle({
-      iteration_id: donem.data,
+      iteration_id: program.data,
       value: hedef.deger,
       set_by: oturum.kullaniciId,
     });

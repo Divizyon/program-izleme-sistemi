@@ -1,14 +1,20 @@
 import type { GuncellemeSonucu } from "@/lib/son-guncelleme";
 import type { KaynakDurumu } from "@/lib/kaynak-durumu";
 
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+
+const ROZET =
+  "inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm text-foreground";
+
 const SONUC_SINIFI: Record<GuncellemeSonucu, string> = {
-  success:
-    "inline-flex items-center rounded-sm bg-success-subtle px-2 py-0.5 text-label text-foreground nokta-success",
-  partial:
-    "inline-flex items-center rounded-sm bg-warning-subtle px-2 py-0.5 text-label text-foreground nokta-warning",
-  failed:
-    "inline-flex items-center rounded-sm bg-destructive-subtle px-2 py-0.5 text-label text-foreground nokta-destructive",
+  success: `${ROZET} bg-success-subtle nokta-success`,
+  partial: `${ROZET} bg-warning-subtle nokta-warning`,
+  failed: `${ROZET} bg-destructive-subtle nokta-destructive`,
 };
+
+// Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 
 /**
  * Dört kaynağın son güncellemesi ve sonucu (T-12.3). Her kaynak ayrı satırda;
@@ -20,56 +26,64 @@ export function KaynakDurumuTablosu({
   durumlar: readonly KaynakDurumu[];
 }) {
   return (
-    <table className="w-full text-left text-body-md">
-      <thead className="text-label text-muted-foreground">
-        <tr className="border-b border-border">
-          <th scope="col" className="py-2 pr-4">
-            Kaynak
-          </th>
-          <th scope="col" className="py-2 pr-4">
-            Son güncelleme
-          </th>
-          <th scope="col" className="py-2">
-            Sonuç
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {durumlar.map((d) => (
-          <tr key={d.kaynak} className="border-b border-border last:border-0">
-            <th scope="row" className="py-3 pr-4 font-medium">
-              {d.ad}
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+        <thead>
+          <tr className="bg-krem">
+            <th scope="col" className={BASLIK}>
+              Kaynak
             </th>
-            {d.durum === "var" ? (
-              <>
-                <td className="py-3 pr-4 tabular-nums">{d.zamanMetni}</td>
-                <td className="whitespace-nowrap py-3">
-                  {d.sonuc && d.sonucMetni ? (
-                    <span className={SONUC_SINIFI[d.sonuc]}>
-                      {d.sonucMetni}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      Sonuç yazılmadı
-                    </span>
-                  )}
-                </td>
-              </>
-            ) : (
-              <td
-                colSpan={2}
-                className={
-                  d.durum === "okunamadi"
-                    ? "py-3 text-foreground nokta-destructive"
-                    : "py-3 text-muted-foreground"
-                }
-              >
-                {d.metin}
-              </td>
-            )}
+            <th scope="col" className={BASLIK}>
+              Son güncelleme
+            </th>
+            <th scope="col" className={BASLIK}>
+              Sonuç
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {durumlar.map((d, i) => (
+            <tr
+              key={d.kaynak}
+              style={{ animationDelay: `${120 + i * 45}ms` }}
+              className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`}
+            >
+              <th scope="row" className={`font-medium ${ILK_HUCRE}`}>
+                <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
+                  {d.ad}
+                </span>
+              </th>
+              {d.durum === "var" ? (
+                <>
+                  <td className="tabular-nums">{d.zamanMetni}</td>
+                  <td className="whitespace-nowrap">
+                    {d.sonuc && d.sonucMetni ? (
+                      <span className={SONUC_SINIFI[d.sonuc]}>
+                        {d.sonucMetni}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">
+                        Sonuç yazılmadı
+                      </span>
+                    )}
+                  </td>
+                </>
+              ) : (
+                <td
+                  colSpan={2}
+                  className={
+                    d.durum === "okunamadi"
+                      ? "text-foreground nokta-destructive"
+                      : "text-muted-foreground"
+                  }
+                >
+                  {d.metin}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

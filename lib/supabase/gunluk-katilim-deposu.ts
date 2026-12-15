@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Json } from "@/lib/database.types";
@@ -136,7 +138,11 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
   },
 };
 
-/** Ekran açılışı ve "Yenile" için tek giriş noktası. */
-export function gunlukKatiliminiOku(): Promise<KatilimOkumaSonucu> {
-  return katilimiOku(gunlukKatilimBagimliliklari);
-}
+/**
+ * Ekran açılışı ve "Yenile" için tek giriş noktası.
+ * cache(): ana sayfada birden çok kart aynı istekte çağırır; okuma ve
+ * import_log satırı istek başına bir kez olur (React cache istek kapsamlıdır).
+ */
+export const gunlukKatiliminiOku = cache((): Promise<KatilimOkumaSonucu> =>
+  katilimiOku(gunlukKatilimBagimliliklari),
+);

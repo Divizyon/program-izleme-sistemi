@@ -2,13 +2,14 @@
 
 import { useActionState } from "react";
 
-import { URUN_HEDEFI_EN_AZ, type UrunHedefi } from "@/lib/urun-hedefi";
+import { Ikon } from "@/components/Ikon";
+import { URUN_HEDEFI_ARALIGI, type UrunHedefi } from "@/lib/urun-hedefi";
 
 import { urunHedefiniKaydetEylemi } from "./actions";
 import type { KaydetSonucu } from "./kaydet";
 
 const ALAN =
-  "w-28 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground tabular-nums focus-visible:border-ring";
+  "h-10 w-32 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums focus-visible:border-ring";
 
 const BASLANGIC: KaydetSonucu = { durum: "bos" };
 
@@ -19,10 +20,11 @@ const BASLANGIC: KaydetSonucu = { durum: "bos" };
  * boşaltıp uyarıyı göstermeden gönderirdi (kritik eşik formuyla aynı).
  */
 export function UrunHedefiFormu({
-  donemId,
+  programAnahtari,
   mevcut,
 }: {
-  donemId: number;
+  /** Program döneminin anahtarı: zincirin ilk iterasyonu. */
+  programAnahtari: number;
   mevcut: UrunHedefi | null;
 }) {
   const [sonuc, eylem, bekliyor] = useActionState(
@@ -39,13 +41,13 @@ export function UrunHedefiFormu({
 
   return (
     <form action={eylem} className="flex flex-col gap-3">
-      <input type="hidden" name="donem" value={donemId} />
+      <input type="hidden" name="program" value={programAnahtari} />
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+        <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
           Ürün hedefi (adet)
           <input
             // Kayıttan sonra alan yeni değerle açılsın.
-            key={`${donemId}-${sonuc.durum}-${varsayilanDeger}`}
+            key={`${programAnahtari}-${sonuc.durum}-${varsayilanDeger}`}
             name="hedef"
             type="text"
             inputMode="numeric"
@@ -59,13 +61,14 @@ export function UrunHedefiFormu({
         <button
           type="submit"
           disabled={bekliyor}
-          className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:translate-y-0 disabled:opacity-60 motion-reduce:transition-none"
         >
+          <Ikon ad={bekliyor ? "yenile" : "tik"} className="size-4" />
           {bekliyor ? "Kaydediliyor…" : mevcut === null ? "Kaydet" : "Güncelle"}
         </button>
       </div>
       <p id="hedef-aciklama" className="text-body-sm text-muted-foreground">
-        {URUN_HEDEFI_EN_AZ} veya daha büyük bir tam sayı.
+        {URUN_HEDEFI_ARALIGI} bir tam sayı.
       </p>
       <div id="hedef-uyari" aria-live="polite">
         {uyari !== null && (
