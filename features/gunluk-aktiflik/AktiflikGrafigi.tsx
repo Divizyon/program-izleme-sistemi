@@ -67,16 +67,16 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
   }
 
   return (
-    <figure className="flex flex-col gap-3">
+    <figure className="flex flex-col gap-3 motion-safe:animate-belir">
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         {cizimler.map(({ seri }, i) => (
           <li
             key={seri.ad}
-            className="flex items-center gap-2 text-body-md text-foreground"
+            className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground"
           >
             <span
               aria-hidden="true"
-              className={`inline-block h-1 w-6 rounded-sm ${STILLER[i].zemin}`}
+              className={`inline-block h-1 w-5 rounded-full ${STILLER[i].zemin}`}
             />
             {seri.ad}
             {i === 1 && (
@@ -138,8 +138,9 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
                 points={p}
                 fill="none"
                 className={STILLER[i].cizgi}
-                strokeWidth={2}
+                strokeWidth={2.5}
                 strokeLinejoin="round"
+                strokeLinecap="round"
                 strokeDasharray={STILLER[i].desen}
               />
             ))}

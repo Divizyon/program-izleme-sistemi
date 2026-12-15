@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import { aktifOge, type MenuGrubu } from "@/lib/panel-menusu";
 
@@ -13,5 +14,16 @@ export function PanelMenusuIstemci({
   gruplar: readonly MenuGrubu[];
 }) {
   const yol = usePathname();
+  const router = useRouter();
+
+  // Kapalı grupların (ve dar menünün) bağlantıları görünmediği için Link
+  // onları önceden yüklemez; tıklamada sayfa kabuğu gelene kadar ~0,3–0,4 s
+  // hiçbir şey olmaz. Bütün menü adresleri yalnız statik kabukla (Link'in
+  // varsayılanı, veri okumaz) bir kez önceden yüklenir.
+  useEffect(() => {
+    for (const grup of gruplar)
+      for (const oge of grup.ogeler) router.prefetch(oge.adres);
+  }, [router, gruplar]);
+
   return <PanelMenusu gruplar={gruplar} aktif={aktifOge(gruplar, yol)} />;
 }

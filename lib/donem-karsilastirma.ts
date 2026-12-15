@@ -3,9 +3,12 @@
 //
 // Saf hesap katmanı. Girdi, 360°'ın verdiği katılımcı × yetkinlik × dönem
 // puanlarıdır (değerlendirici türüne göre ya da birleşik). Değişim, 360°'ın iki
-// dönem için verdiği değerlerin farkıdır; puanlar yeniden hesaplanmaz. Ekip ve
-// program değeri katılımcı ortalamasıdır (kart: toplulaştırma Program İzleme
-// tarafında). Dönem seçenekleri E5-T01'in seçici listesinden gelir (en yeni
+// dönem için verdiği değerlerin farkıdır; puanlar yeniden hesaplanmaz. Program
+// değeri katılımcı ortalamasıdır (kart). Ekranda ekip değeri 360'ın hazır ekip
+// ortalamasıdır (ekipDegisimleri360: team_competency_score; PO K11, 12 Aralık;
+// E5-T02 ile aynı sayı); 360 bunu türe göre vermediği için türe göre ekip
+// değişimi "veri yok". ekipDegisimleri (katılımcı ortalaması) E5-T06'nın
+// işaret hesabında kullanılıyor. Dönem seçenekleri E5-T01'in seçici listesinden gelir (en yeni
 // üstte); "dönem"in ne olduğu (sprint mi, ekip dönemi mi) bu katmanı
 // değiştirmez.
 //
@@ -14,9 +17,10 @@
 /* ------------------------------------------------------------- Girdi */
 
 export const DEGERLENDIRICILER = [
-  { kod: "genel", ad: "Genel" },
-  { kod: "oz", ad: "Öz" },
-  { kod: "akran", ad: "Akran" },
+  // Adlar E5-T02'nin tür adlarıyla aynı (SONUC_TURU_ADLARI).
+  { kod: "genel", ad: "Toplam" },
+  { kod: "oz", ad: "Kendini" },
+  { kod: "akran", ad: "Akran (ekip arkadaşı)" },
   { kod: "mentor", ad: "Mentor" },
   { kod: "program", ad: "Program yürütücüsü" },
 ] as const;
@@ -41,6 +45,15 @@ export interface PuanKaydi {
    * puanı eşikten etkilenmez.
    */
   akranEsigiAltinda: boolean;
+}
+
+/** 360'ın bir dönemde bir ekibe verdiği yetkinlik ortalaması (Toplam). */
+export interface EkipPuanKaydi {
+  /** E5-T01 seçeneğinin anahtarı. */
+  donem: string;
+  ekip: string;
+  yetkinlik: string;
+  puan: number;
 }
 
 /** Seçici seçeneği (E5-T01, en yeni üstte). */
@@ -72,6 +85,8 @@ export const KARSILASTIRMA_METINLERI = {
     `${ad} döneminde akran sayısı 3'ten az; bu puan gösterilmiyor`,
   ekipTekDonem: (ad: string) =>
     `Yalnızca ${ad} döneminde sonucu var; değişim gösterilmiyor`,
+  ekipTurYok:
+    "360° ekip sonucunu değerlendirici türüne göre vermiyor; veri yok",
 } as const;
 
 /**
@@ -393,7 +408,9 @@ export function programDegisimi(
 export type EkipDegisimi =
   | { ekip: string; durum: "iki_donem"; yetkinlikler: YetkinlikDegisimi[] }
   /** Yalnızca bir dönemde sonucu olan ekip: değişim yok, neden yazılır. */
-  | { ekip: string; durum: "tek_donem"; neden: string };
+  | { ekip: string; durum: "tek_donem"; neden: string }
+  /** Toplam dışındaki türde 360 ekip değeri vermiyor: "veri yok". */
+  | { ekip: string; durum: "tur_yok"; neden: string };
 
 /**
  * Ekip düzeyi (US-5.2.3): iki dönemde de sonucu olan ekipler, yetkinlik
@@ -444,8 +461,69 @@ export function ekipDegisimleri(
 }
 
 /**
+ * Ekip düzeyi, ekranda (US-5.2.3; PO K11): iki dönemde de sonucu olan ekipler, yetkinlik
+ * bazında 360'ın ekip ortalamasının değişimiyle. Yalnızca bir dönemde sonucu
+ * olan ekip ayrıca nedeniyle döner. Bir ekibin bir dönemde sonucu var
+ * sayılır: o dönemde ekibin katılımcı puanı (herhangi bir türde) ya da 360
+ * ekip değeri varsa. Katılımcı, her dönemde o dönemki ekibine sayılır.
+ */
+export function ekipDegisimleri360(
+  kayitlar: readonly PuanKaydi[],
+  ekipPuanlari: readonly EkipPuanKaydi[],
+  secim: KarsilastirmaSecimi,
+  degerlendirici: Degerlendirici = "genel",
+): EkipDegisimi[] {
+  if (secim.durum !== "secili") return [];
+  const ekipleri = (donem: string) =>
+    new Set([
+      ...kayitlar.filter((k) => k.donem === donem).map((k) => k.ekip),
+      ...ekipPuanlari.filter((k) => k.donem === donem).map((k) => k.ekip),
+    ]);
+  const a = ekipleri(secim.baslangic.anahtar);
+  const b = ekipleri(secim.karsilastirma.anahtar);
+  const ortalamalar = (donem: string, ekip: string) =>
+    new Map(
+      ekipPuanlari
+        .filter((k) => k.donem === donem && k.ekip === ekip)
+        .map((k) => [k.yetkinlik, k.puan]),
+    );
+  return [...new Set([...a, ...b])].sort(tr).map((ekip): EkipDegisimi => {
+    if (!a.has(ekip)) {
+      return {
+        ekip,
+        durum: "tek_donem",
+        neden: KARSILASTIRMA_METINLERI.ekipTekDonem(secim.karsilastirma.ad),
+      };
+    }
+    if (!b.has(ekip)) {
+      return {
+        ekip,
+        durum: "tek_donem",
+        neden: KARSILASTIRMA_METINLERI.ekipTekDonem(secim.baslangic.ad),
+      };
+    }
+    if (degerlendirici !== "genel") {
+      return {
+        ekip,
+        durum: "tur_yok",
+        neden: KARSILASTIRMA_METINLERI.ekipTurYok,
+      };
+    }
+    return {
+      ekip,
+      durum: "iki_donem",
+      yetkinlikler: ortalamaDegisimleri(
+        ortalamalar(secim.baslangic.anahtar, ekip),
+        ortalamalar(secim.karsilastirma.anahtar, ekip),
+        secim,
+      ),
+    };
+  });
+}
+
+/**
  * Ekipleri seçilen yetkinlikteki değişime göre sıralar (büyükten küçüğe);
- * değişimi olmayan ve tek dönemli ekipler sonda, ad sırasıyla.
+ * değişimi olmayan, tek dönemli ve türü olmayan ekipler sonda, ad sırasıyla.
  */
 export function yetkinligeGoreSirala(
   ekipler: readonly EkipDegisimi[],
@@ -463,4 +541,35 @@ export function yetkinligeGoreSirala(
     if ((fx === null) !== (fy === null)) return fx === null ? 1 : -1;
     return tr(x.ekip, y.ekip);
   });
+}
+
+/* ------------------------------------------- Dönemlerin sırayla sonucu */
+
+export interface DonemSirasiSatiri {
+  yetkinlik: string;
+  /** Dönemlerle aynı sırada; puanı yoksa null. */
+  degerler: (number | null)[];
+}
+
+/**
+ * Seçilen dönemler ve aradakiler eskiden yeniye: her yetkinlikte program
+ * değeri (katılımcı ortalaması). Ardışık olmayan seçimde aradaki dönemlerin
+ * sonucunu sırayla göstermek için; değişim yine seçilen iki dönem
+ * arasındadır.
+ */
+export function donemSirasi(
+  kayitlar: readonly PuanKaydi[],
+  donemler: readonly DonemSecenegi[],
+  degerlendirici: Degerlendirici = "genel",
+): DonemSirasiSatiri[] {
+  const ortalamalar = donemler.map((d) =>
+    yetkinlikOrtalamalari(donemKayitlari(kayitlar, d.anahtar, degerlendirici)),
+  );
+  const yetkinlikler = [
+    ...new Set(ortalamalar.flatMap((o) => [...o.keys()])),
+  ].sort(tr);
+  return yetkinlikler.map((yetkinlik) => ({
+    yetkinlik,
+    degerler: ortalamalar.map((o) => o.get(yetkinlik) ?? null),
+  }));
 }

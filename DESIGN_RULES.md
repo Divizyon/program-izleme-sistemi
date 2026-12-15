@@ -1,9 +1,11 @@
 # Divizyon — Tasarım Kuralları (DESIGN_RULES)
 
-> Sürüm: 1.2 · Tarih: 10 Aralık 2026 (1.1: 9 Aralık 2026 · 1.0: 5 Aralık 2026)
+> Sürüm: 1.3 · Tarih: 14 Aralık 2026 (1.2: 10 Aralık 2026 · 1.1: 9 Aralık 2026 · 1.0: 5 Aralık 2026)
+> 1.3 değişikliği: Ana sayfa panosu ve panelin yeni tasarımı (CU-z8r3febqpk). "Her yerde 3px" yerine köşe ölçeği (§7: 3px iç öğe, 12px kontrol, 16px kart, 24px pano kartı, hap düğme/input/rozet); hareket kuralları (§7.1, `prefers-reduced-motion` zorunlu); Gündüz'de beyaz sayfa zemini ve krem yan menü / tablo başlık şeridi (`krem`, §3.3); buton, input ve tablo başlığı yeni görünümüyle (§8). Kaynak: Beyza'nın tasarımı; TL kararı 14 Aralık 2026 (DESIGN_RULES tasarıma göre güncellenir).
 > 1.2 değişikliği: Çok serili grafikler için sekiz renkli grafik serisi paleti eklendi (§3.2, ölçümler §5.2, kullanım §8). Kaynak: T-32.1 (ekiplerin haftalık devam karşılaştırması); TL onayı 10 Aralık 2026, belge sahibinin (Niyazi) onayı PR'da.
 > 1.1 değişikliği: Gece modu, Gündüz'ün renk kodlarından türetildi. Marka, buton ve durum renkleri iki modda birebir aynı; yazı tipleri aynı (bkz. §3.1).
 > Kaynak: Tema Seçici (v20) üzerinde ekipçe alınan son kararlar.
+> Belge sahibi: Beyza Varıcı (frontend; TL kararı 14 Aralık 2026). 1.0–1.2'nin sahibi Niyazi'ydi.
 > Bu dosya, arayüzde kullanılacak renk, yazı tipi, şekil ve bileşen kurallarının **tek doğru kaynağıdır**. Kararlar değişirse önce bu dosya güncellenir.
 
 ---
@@ -22,6 +24,9 @@
 | Erişilebilirlik hedefi | WCAG 2.2 AA |
 | Gündüz buton kontrastı | **C: Olduğu gibi bırakıldı** (buton/sayfa 1.71:1). Gerekirse sonra A veya B'ye geçilir, bkz. §5.3 |
 | Grafik serisi renkleri | **Sekiz renk**, iki modda aynı kod; iki modda da kart ve sayfada ≥ 3:1 (§3.2) |
+| Köşe | **Ölçek** (1.3): 3px iç öğe, 12px kontrol ve liste satırı, 16px kart, 24px pano kartı, hap (tam yuvarlak) düğme, input, rozet ve nokta (§7) |
+| Hareket | Kısa ve yumuşak (200–300 ms, `ease-out`); hareketi azaltma tercihinde animasyon yok (§7.1) |
+| Gündüz zemin | Sayfa beyaz (`card`) + çok hafif, yavaş kayan marka/krem lekeleri; yan menü ve tablo başlık şeridi `krem` (§3.3) |
 
 ---
 
@@ -41,7 +46,8 @@
 | page | `--color-page` | `#fffcf8` | `#141414` | Sayfa arka planı |
 | panel | `--color-panel` | `#f4f0e9` | `#1a1917` | Yan menü, üst bar |
 | card | `--color-card` | `#ffffff` | `#201f1c` | Kart, tablo, liste zemini |
-| muted | `--color-muted` | `#eeeae0` | `#2a2925` | Soluk dolgu, input zemini, satır hover |
+| muted | `--color-muted` | `#eeeae0` | `#2a2925` | Soluk dolgu, ikincil buton, hover zemini |
+| krem | `--color-krem` | `#f5ebd7` | `#2a2925` (geçici, `muted` ile aynı) | Gündüz yan menü, tablo başlık şeridi (§3.3) |
 | accent | `--color-accent` | `#bcb4a4` | `#474741` | Çizgiler, ayırıcılar (dekoratif) |
 | text | `--color-text` | `#141414` | `#fffcf8` | Ana metin, başlıklar |
 | text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiketler, açıklamalar |
@@ -98,6 +104,13 @@ Birden çok seriyi (ör. ekipleri) aynı grafikte ayırmak için. Tek serili gra
 - Durum renkleri (success, warning, danger) ve marka rengi seri rengi olarak kullanılmaz: durum renkleri iyi/kötü anlamı taşır, `brand` Gündüz'de 3:1'i sağlamaz.
 - Seri renkleri metin rengi olarak kullanılmaz; seri adı `text` renginde yazılır.
 
+### 3.3 Zemin, yan menü ve krem (1.3)
+
+- **Gündüz sayfa zemini** `card` (beyaz). Üstünde çok hafif, yavaş kayan marka (%14) ve `krem` lekeleri durur (yalnız dekor, `body::before`; hareketi azaltma tercihinde durur). Gece'de zemin `page` (`#141414`), lekeler marka %6.
+- **Yan menü** Gündüz'de `krem`, Gece'de `panel`. Aktif öğe `--nav-active-bg` (marka %16) + `text`. Kapalı grup başlığının hover'ı marka renginden metalik geçiş (`metalik-turuncu`), yazı `btnText`; geniş zemin sayılmaz, yalnız başlık düğmesi kadardır.
+- **Tablo başlık şeridi** `krem` zemin, uçları 12px yuvarlak (§7, §8).
+- `krem` metin zemini olarak ölçüldü (§5.2). Gece karşılığı henüz seçilmedi; seçilene kadar `muted` ile aynıdır (§13 #4).
+
 ---
 
 ## 4. Renk kullanım kuralları
@@ -142,6 +155,8 @@ Birden çok seriyi (ör. ekipleri) aynı grafikte ayırmak için. Tek serili gra
 | warning / card | 2.61 | 6.31 | ⚠ Gündüz: sadece nokta/ton |
 | danger / card | 2.78 | 5.94 | ⚠ Gündüz: sadece nokta/ton |
 | accent / card | 2.06 | 1.76 | ⚠ sadece dekoratif çizgi |
+| text / krem | 15.57 | 14.23 | ✅ (Gece: krem = muted) |
+| text2 / krem | 7.90 | 7.07 | ✅ (Gece: krem = muted) |
 | chart1 / card | 3.35 | 4.93 | ✅ grafik serisi (metin dışı) |
 | chart1 / page | 3.27 | 5.51 | ✅ grafik serisi (metin dışı) |
 | chart2 / card | 4.14 | 3.98 | ✅ grafik serisi (metin dışı) |
@@ -209,7 +224,9 @@ Kurallar:
 
 ```css
 .site[data-style="atlassian"] {
-  --r-card: 3px; --r-btn: 3px; --r-input: 3px; --r-badge: 3px; --r-nav: 3px;
+  /* 1.3: köşe ölçeği (tablo aşağıda) */
+  --r-inner: 3px; --r-control: 12px; --r-card: 16px; --r-board: 24px;
+  --r-btn: 9999px; --r-input: 9999px; --r-badge: 9999px; --r-nav: 12px;
   --card-bg: var(--color-card);
   --card-border: 1px solid var(--line);
   --card-shadow: 0 1px 1px rgba(9,30,66,.25), 0 0 1px rgba(9,30,66,.31);
@@ -226,35 +243,58 @@ Kurallar:
 
 | Konu | Kural |
 | --- | --- |
-| Köşe yarıçapı | Her yerde **3px**. Hap şeklinde (pill) buton kullanılmaz. |
-| Boşluk | 8px tabanlı ızgara. Kart iç boşluğu ve kartlar arası **16px**. |
-| Gölge | Sadece kartlarda, yukarıdaki hafif çift gölge. |
-| Kenarlık | 1px `--line`. Input'ta 2px. |
+| Köşe yarıçapı | Ölçekten seçilir (aşağıda). Ölçek dışı köşe (ör. 32px) ve keyfi değer yazılmaz. |
+| Boşluk | 8px tabanlı ızgara. Kart iç boşluğu 16–20px, kartlar arası **16–20px**. |
+| Gölge | Kartlarda hafif çift gölge; açılır liste ve menülerde yüzen gölge. |
+| Kenarlık | 1px `--line` (kart, input, açılır düğme). |
+
+**Köşe ölçeği (1.3)**
+
+| Adım | Değer | Nerede |
+| --- | --- | --- |
+| İç öğe | 3px | Küçük iç parçalar: ipucu oku, renk örneği, çubuk ucu, tablo hücresi |
+| Kontrol | 12px | Menü öğesi ve grup başlığı, açılır liste satırı, tablo başlık şeridinin uçları, grafik sütununun üstü |
+| Kart | 16px | Kart, panel, açılır liste kutusu, kart biçimli düğme |
+| Pano kartı | 24px | Yalnızca ana sayfa panosunun kartları ve iskeletleri |
+| Hap | tam yuvarlak | Düğme, input, açılır seçim düğmesi, sekme/kısayol grubu ve seçim tuşu, rozet, sayaç, durum noktası, avatar |
+
+### 7.1 Hareket (1.3)
+
+| Konu | Kural |
+| --- | --- |
+| Süre | Renk ve hover 200 ms; kayan öğe (seçim tuşu, vurgu, çubuk) 300 ms; giriş animasyonu 400 ms (`belir`), oran çubuğu 800 ms (`dolum`). |
+| Eğri | `ease-out` (giriş animasyonlarında `cubic-bezier(0.22, 1, 0.36, 1)`, token'da). |
+| Ne canlanır | Yalnız değişen özellik: `transition-colors`, `transition-transform` ya da özellik listesi (`transition-[translate,background-color]`). Süre ve eğri hazır sınıflardan; keyfi süre yazılmaz. |
+| Hover | Düğme en çok 1–2px yükselir ya da hafifçe büyür (öne çıkma, globals.css); kardeşleri hafifçe küçülür. Kenar menüsünde ve pasif düğmede yok. |
+| Hareketi azaltma | `prefers-reduced-motion: reduce` tercihinde animasyon oynamaz: animasyon sınıfı yalnız `motion-safe:animate-*` ile yazılır; geçişlerde `motion-reduce:transition-none`; globals.css'teki hareketler `no-preference` sorgusu içindedir. |
+| Animasyon anlam taşımaz | Bilgi animasyon bitmeden de okunur; animasyon kapalıyken ekran aynı bilgiyi verir. |
 
 ---
 
 ## 8. Bileşenler
 
 **Buton**
-- Birincil: `btn` zemin, `btnText` yazı, 32px yükseklik, 12px yatay boşluk, 3px köşe.
-- İkincil: `muted` zemin, `text` yazı.
+- Birincil: `btn` zemin, `btnText` yazı, hap köşe, 40px yükseklik (yoğun alanda 36px), 16–20px yatay boşluk, kart gölgesi; hover'da `btnHover` ve 1px yükselme.
+- İkincil: `card` ya da `muted` zemin, 1px `--line`, `text` yazı, hap köşe.
 - Ekranda tek bir birincil buton olur (örn. "Yeni kayıt").
 - İkon butonlar 36px. Sistem yalnızca masaüstü için; mobil sürüm yok.
 
-**Input / arama**
-- Zemin `muted`, 2px `--line` kenarlık, 3px köşe.
+**Input / arama / açılır seçim**
+- Zemin `card`, 1px `--line` kenarlık, hap köşe, 40px yükseklik; hover'da `muted`.
+- Açılır seçim (yerel `<select>` yerine): düğme `role="combobox"`, liste `role="listbox"`; klavye (Aşağı/Yukarı, Home/End, Enter/Boşluk, Esc, Tab, harfle atlama); form içinde değer gizli alanla gönderilir.
 - Odakta kenarlık `--color-focus`.
 - Her input'un görünür bir etiketi veya `aria-label`'ı olur.
 
 **Kart**
-- `card` zemin, 1px `--line` kenarlık, Atlassian gölgesi, 16px iç boşluk.
+- `card` zemin, 1px `--line` kenarlık, Atlassian gölgesi, 16px köşe, 16–20px iç boşluk.
+- Ana sayfa pano kartı 24px köşe; başlık, sağ üstte ayrıntı sayfasına giden yuvarlak ok.
 - Başlık H2 (Montserrat 16/600).
 
 **Tablo**
 - Satır yüksekliği 40px, hücre yatay boşluğu 8px.
-- Başlık satırı 12px/600, `text2` rengi, alt sınır 2px `--line`.
+- Başlık satırı `krem` şerit, uçları 12px yuvarlak, Montserrat 14/600 (`text`).
 - İlk sütun tek satır (`white-space: nowrap`).
-- Satır hover: `muted`.
+- Satır hover: marka %6 tonu; ilk hücrenin solunda marka renkli ince çubuk belirir (hareketi azaltmada yalnız renk).
 
 **Liste** (örn. "Son günlük kayıtları")
 - Satırlar `--line` ile ayrılır. Birincil bilgi `text`, zaman/meta `text2`.
@@ -263,7 +303,7 @@ Kurallar:
 - Durum renginde nokta + %16 tonlu zemin + `text` renginde etiket.
 
 **Yan menü**
-- Zemin `panel`. Aktif öğe: `--nav-active-bg` (marka %16) ve `text` renginde yazı.
+- Zemin Gündüz'de `krem`, Gece'de `panel` (§3.3). Aktif öğe: `--nav-active-bg` (marka %16) ve `text` renginde yazı. Daraltılabilir; dar hâlde yalnız grup ikonları (ikonlar `aria-label`'lı).
 
 **KPI kartı**
 - Etiket `text2` 12–13px, değer Montserrat 30/500.
@@ -325,6 +365,7 @@ Kurallar:
 | 1 | Gündüz buton / sayfa kontrastı 1.71:1 | ✅ Karar: C, olduğu gibi bırakıldı (9 Aralık 2026). Gerekirse A/B'ye geçilir (§5.3) |
 | 2 | Gündüz `btnHover` = `btn` | ✅ Karar: hover iki modda `#e9a441` (9 Aralık 2026) |
 | 3 | İkon buton boyutu 36px | ✅ Karar: 36px kalır; sistemin mobil sürümü olmayacak (9 Aralık 2026) |
+| 4 | `krem`'in Gece karşılığı | Açık: şimdilik `muted` (`#2a2925`); seçilince §3, §5.2 güncellenir |
 
 ---
 

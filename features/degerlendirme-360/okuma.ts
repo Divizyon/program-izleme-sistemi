@@ -47,6 +47,10 @@ import {
   type YetkinlikPuani,
 } from "./ek-gorunumler";
 import {
+  karsilastirmaGirdisiKur,
+  type KarsilastirmaVerisi,
+} from "./karsilastirma-girdisi";
+import {
   donemSonuclari,
   sonucBloklariniKur,
   type DonemSonucBloklari,
@@ -380,6 +384,12 @@ export interface Degerlendirme360Verisi {
    * katılımcı toplamları gitmez (1–2 kişilik ekipte kişinin puanını açar; K11).
    */
   programEkipSonuclari: Record<string, DonemSonuclari>;
+  /**
+   * E5-T04: iki dönem karşılaştırmasının girdisi (katılımcı × yetkinlik
+   * puanları, 360'ın ekip ortalamaları). Kişi düzeyi yetkisi yoksa null:
+   * katılımcı puanı istemciye gitmez.
+   */
+  karsilastirma: KarsilastirmaVerisi | null;
   /** Son yayımlanan dönem ve yayım tarihi; yayımlanmış dönem yoksa null. */
   sonYayimlanan: SonYayimlanan | null;
   /** Yalnızca Direktörlük; diğer rollerde null (gösterilmez). */
@@ -1088,12 +1098,26 @@ export async function degerlendirmeyiOku(
     ]),
   );
 
+  const karsilastirma = kisiDuzeyi
+    ? karsilastirmaGirdisiKur({
+        sonuclar: eslesenSonuclar
+          .map(({ veri }) => veri)
+          .filter((v) => gosterilir(v) && donemler.has(v.period_id)),
+        turler: eslesenTurler.map(({ veri }) => veri),
+        secenekler,
+        akranSayimi,
+        kisiAdi: adi,
+        yetkinlikAdi: (id) => adlar.yetkinlik(id),
+      })
+    : null;
+
   return {
     durum: 200,
     veri: {
       donemler: zenginDonemler,
       donemSecenekleri: secenekler,
       programEkipSonuclari,
+      karsilastirma,
       sonYayimlanan: sonYayimlanan(zenginDonemler),
       iliskiler: sonIliskiler,
       kisiDuzeyiGosteriliyor: kisiDuzeyi,
