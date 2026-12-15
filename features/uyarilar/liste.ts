@@ -18,6 +18,8 @@ export const KONU_TURLERI = {
   ekip: "Ekip",
   katilimci: "Katılımcı",
   etkinlik: "Etkinlik",
+  // E6-T12 "Ürün hedefinin gerisinde" (divizyon-veri#266).
+  program: "Program",
 } as const;
 export type KonuTuru = keyof typeof KONU_TURLERI;
 
@@ -292,10 +294,11 @@ export function degerEsikMetni(u: Pick<Uyari, "deger" | "esik">): string {
 
 /**
  * Kaynak ekrana bağlantı. Kayıt göreli yol tutar (`/` ile başlar); başka
- * siteye giden (`//`, `/\`) ya da biçimi bozuk yol bağlantı olmaz.
+ * siteye giden (`//`) ya da ters bölü veya boşluk içeren yol bağlantı olmaz
+ * (tarayıcı sekme ve satır sonunu silince `/\t/x` → `//x` olur).
  */
 export function kaynakBaglantisi(yol: string): string | null {
-  if (!yol.startsWith("/") || yol.startsWith("//") || yol.startsWith("/\\")) {
+  if (!yol.startsWith("/") || yol.startsWith("//") || /[\s\\]/.test(yol)) {
     return null;
   }
   return yol;

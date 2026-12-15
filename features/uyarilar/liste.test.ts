@@ -255,7 +255,7 @@ describe("suzmeCoz", () => {
   });
 
   it("boş ve bilinmeyen değerler süzmez", () => {
-    expect(suzmeCoz({ tur: " ", konu: "program", karar: "toString" })).toEqual({
+    expect(suzmeCoz({ tur: " ", konu: "sprint", karar: "toString" })).toEqual({
       tur: null,
       ekip: null,
       konu: null,
@@ -367,6 +367,9 @@ describe("metinler", () => {
     expect(kaynakBaglantisi("//kotu.example")).toBeNull();
     expect(kaynakBaglantisi("/\\kotu.example")).toBeNull();
     expect(kaynakBaglantisi("https://kotu.example")).toBeNull();
+    expect(kaynakBaglantisi("/\t/kotu.example")).toBeNull();
+    expect(kaynakBaglantisi("/\n/kotu.example")).toBeNull();
+    expect(kaynakBaglantisi("/a\\b")).toBeNull();
   });
 });
 
