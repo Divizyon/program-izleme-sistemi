@@ -136,7 +136,7 @@ export async function KartDetayiEkrani({
               style={{ animationDelay: "0ms" }}
               className="kart relative flex flex-col items-start gap-2 border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
             >
-              <dt className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+              <dt className="font-heading text-heading-sm text-muted-foreground">
                 Durum
               </dt>
               <dd className="font-heading text-heading-md text-foreground">
@@ -147,7 +147,7 @@ export async function KartDetayiEkrani({
               style={{ animationDelay: "60ms" }}
               className="kart relative flex flex-col items-start gap-2 border border-border bg-card p-3.5 shadow-card motion-safe:animate-belir"
             >
-              <dt className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+              <dt className="font-heading text-heading-sm text-muted-foreground">
                 {detay.tarihEtiketi}
               </dt>
               <dd className="flex flex-wrap items-center gap-2 font-heading text-heading-md text-foreground tabular-nums">

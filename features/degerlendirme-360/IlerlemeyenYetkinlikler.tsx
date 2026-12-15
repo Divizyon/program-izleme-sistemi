@@ -214,7 +214,7 @@ function OzetKarti({
       style={{ animationDelay: `${sira * 60}ms` }}
       className="kart relative isolate flex flex-col items-start gap-2 border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
     >
-      <span className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+      <span className="font-heading text-heading-sm text-muted-foreground">
         {etiket}
       </span>
       <span className="font-heading text-heading-lg text-foreground tabular-nums">

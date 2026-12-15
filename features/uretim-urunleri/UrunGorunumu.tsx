@@ -115,7 +115,7 @@ export function UrunGorunumu({
                       : "border-border bg-card hover:bg-muted"
                   }`}
                 >
-                  <span className="bg-brand px-2.5 py-0.5 font-heading text-heading-sm text-primary-foreground">
+                  <span className="font-heading text-heading-sm text-muted-foreground">
                     {s.ad}
                   </span>
                   <span className="font-heading text-heading-lg text-foreground tabular-nums">
