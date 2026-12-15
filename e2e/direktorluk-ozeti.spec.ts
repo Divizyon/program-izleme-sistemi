@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test";
+
+// Direktörlük özeti (E8-T01, IZL-US8.1.1).
+//
+// Oturumsuz erişimin girişe yönlenmesi her zaman çalışır. Direktör hesabıyla
+// yapılan kontroller, giriş testleri gibi hesap bilgisi ortam değişkeniyle
+// verilmezse atlanır (parolalar repoya yazılmaz):
+//   E2E_DIREKTOR_EPOSTA / E2E_DIREKTOR_PAROLA
+
+const GIRIS_SURESI = 20_000;
+
+const direktor = {
+  eposta: process.env.E2E_DIREKTOR_EPOSTA,
+  parola: process.env.E2E_DIREKTOR_PAROLA,
+};
+
+const KARTLAR = ["Katılım", "Üretim", "Gelişim", "Destek", "Ürün hedefi"];
+
+test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async ({
+  page,
+}) => {
+  await page.goto("/ozet");
+
+  await expect(page).toHaveURL(/\/giris\?sonra=%2Fozet$/);
+  await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
+});
+
+test.describe("direktör hesabıyla", () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test("1366 px'te üst bilgi ve beş kart alanı kaydırmasız görünür", async ({
+    page,
+  }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/giris?sonra=%2Fozet");
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill(direktor.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+
+    await expect(page).toHaveURL(/\/ozet$/, { timeout: GIRIS_SURESI });
+    await expect(
+      page.getByRole("heading", { name: "Direktörlük özeti", level: 1 }),
+    ).toBeVisible();
+
+    // Üst bilgi: dönem adı, tarih aralığı, en eski veri.
+    await expect(page.getByText("En eski veri")).toBeVisible();
+    for (const bilgi of ["donem", "aralik", "en-eski-veri"]) {
+      await expect(
+        page.locator(`[data-ozet-bilgi="${bilgi}"]`),
+      ).not.toBeEmpty();
+    }
+
+    // Beş kart alanı başlığıyla görünür, sırayla.
+    for (const baslik of KARTLAR) {
+      await expect(
+        page.getByRole("heading", { name: baslik, level: 2 }),
+      ).toBeVisible();
+    }
+    await expect(page.locator("[data-ozet-karti]")).toHaveCount(5);
+
+    // Sayfa dikey kaydırma gerektirmez; her kart pencerenin içinde.
+    const olcu = await page.evaluate(() => ({
+      kaydirma: document.documentElement.scrollHeight,
+      pencere: window.innerHeight,
+    }));
+    expect(olcu.kaydirma).toBeLessThanOrEqual(olcu.pencere);
+
+    const disarida = await page
+      .locator("[data-ozet-karti]")
+      .evaluateAll(
+        (kartlar, yukseklik) =>
+          kartlar.filter((k) => k.getBoundingClientRect().bottom > yukseklik)
+            .length,
+        olcu.pencere,
+      );
+    expect(disarida).toBe(0);
+
+    // Sayfanın hiçbir yerinde (menü ve üst çubuk dahil) kişi adı ya da
+    // e-posta yok: giriş yapan kullanıcının e-postası bile.
+    const metin = await page.locator("body").innerText();
+    expect(metin).not.toContain(direktor.eposta!);
+    expect(metin).not.toMatch(/\S+@\S+\.\S+/);
+  });
+});

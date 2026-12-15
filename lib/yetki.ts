@@ -45,6 +45,15 @@ export interface EkranTanimi {
  * kişi bazlı uyarı içermez; içeren her ekran "bireysel"dir.
  */
 export const EKRANLAR = {
+  // Direktörlük özeti (E8-T01, IZL-US8.1.1): dönem üst bilgisi ve beş kart
+  // alanı; kişi adı, e-posta, bireysel puan ya da kişi bazlı kayıt yok.
+  // (`direktorluk_ozeti` US-23'ün toplu katılım ekranıdır; bu ondan ayrıdır.)
+  ozet: {
+    story: "IZL-US8.1.1",
+    ad: "Direktörlük özeti",
+    veri: "toplu",
+    adres: "/ozet",
+  },
   ekip_ozeti: {
     story: "US-20",
     ad: "Ekip özet tablosu",
