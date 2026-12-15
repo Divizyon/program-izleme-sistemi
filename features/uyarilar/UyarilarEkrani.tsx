@@ -1,7 +1,12 @@
 import Link from "next/link";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
+import { Ikon } from "@/components/Ikon";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
 
@@ -17,6 +22,7 @@ import {
   KAPANMA_NEDENLERI,
   KARAR_DURUMLARI,
   kaynakBaglantisi,
+  konuAdi,
   KONU_TURLERI,
   suz,
   suzmeCoz,
@@ -34,8 +40,15 @@ const DURUM_METINLERI = {
   403: "403 Yetkisiz Erişim",
 } as const;
 
-const secimSinifi =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
+const KART =
+  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+
+const ETIKET =
+  "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
+
+// Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 
 type Parametre = string | string[] | undefined;
 
@@ -44,7 +57,9 @@ type Parametre = string | string[] | undefined;
  * uygulama içindedir. Açılışta ve "Yenile"de E7-T01'in hesaplaması çalışır,
  * sonra kayıt okunur. Açık uyarılar en yeniden eskiye; kapananlar kapanma
  * zamanıyla "Geçmiş uyarılar"da. Süzme (tür, ekip, konu türü, karar durumu)
- * iki listeye de uygulanır.
+ * iki listeye de uygulanır. Katılımcı uyarısında kişinin adı görünür; bunun
+ * için açılış başına bir erişim kaydı yazılır, yazılamazsa adlar gizlenir
+ * (PO Sıla Ergezen, 15 Aralık).
  */
 export async function UyarilarEkrani(
   parametreler: Record<keyof Suzme, Parametre>,
@@ -55,6 +70,12 @@ export async function UyarilarEkrani(
     bagimliliklar: {
       hesapla: (kullaniciId) => uyarilariYenile({ kullaniciId }),
       oku: uyariVerisiniOku,
+      erisimKaydiYaz: (kullaniciId) =>
+        erisimKaydiDeposu.ekleAcilis({
+          kullaniciId,
+          ekran: "uyarilar",
+          zaman: new Date(),
+        }),
     },
   });
 
@@ -71,19 +92,19 @@ export async function UyarilarEkrani(
     );
   }
 
-  const { veri, hesaplandi } = sonuc;
+  const { veri, hesaplandi, adlarGizlendi } = sonuc;
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-heading-lg">Uyarılar</h1>
-          <p className="text-body-md text-muted-foreground">
-            Program boyunca dikkat isteyen durumlar. Sayfa açılınca ve
-            “Yenile”ye basılınca yeniden hesaplanır.
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-1">
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-start justify-between gap-3 motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Uyarılar"
+          aciklama={[
+            "Program boyunca dikkat isteyen durumlar: ekip, katılımcı ve etkinlik uyarıları.",
+            "Sayfa açılınca ve “Yenile”ye basılınca yeniden hesaplanır. Bildirim yalnızca uygulama içindedir.",
+          ]}
+        />
+        <div className="flex flex-col items-end gap-1.5">
           <YenileDugmesi />
           <p className="text-body-sm text-muted-foreground">
             Son hesaplama:{" "}
@@ -102,9 +123,14 @@ export async function UyarilarEkrani(
           gösteriliyor.
         </p>
       )}
+      {adlarGizlendi && (
+        <p role="status" className="text-body-sm text-foreground nokta-warning">
+          Erişim kaydı yazılamadığı için katılımcı adları gösterilmiyor.
+        </p>
+      )}
 
       {veri === null ? (
-        <section className="rounded-md border border-border bg-card p-4 shadow-card">
+        <section className={KART}>
           <p className="text-body-md text-muted-foreground">
             Uyarılar okunamadı.
           </p>
@@ -142,19 +168,19 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
         </ul>
       )}
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+      <section aria-label="Filtreler" className={KART}>
         <Suzgec
           turler={turler}
           ekipler={ekipSecenekleri(uyarilar, veri.ekipAdlari)}
           suzme={suzme}
         />
+      </section>
 
-        <h2 className="font-heading text-heading-md">
-          Açık uyarılar{" "}
-          <span className="text-muted-foreground tabular-nums">
-            ({acik.length})
-          </span>
-        </h2>
+      <section
+        style={{ animationDelay: "60ms" }}
+        className={`flex flex-col gap-4 ${KART}`}
+      >
+        <BolumBasligi baslik="Açık uyarılar" sayi={acik.length} />
         {acik.length === 0 ? (
           <p className="text-body-md text-muted-foreground">
             {uyarilar.some((u) => u.kapanma === null)
@@ -162,37 +188,42 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
               : "Açık uyarı yok."}
           </p>
         ) : (
-          <UyariTablosu
-            uyarilar={acik}
-            turler={turler}
-            ekipAdlari={veri.ekipAdlari}
-            gecmis={false}
-          />
+          <UyariTablosu uyarilar={acik} turler={turler} veri={veri} />
         )}
       </section>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-        <h2 className="font-heading text-heading-md">
-          Geçmiş uyarılar{" "}
-          <span className="text-muted-foreground tabular-nums">
-            ({gecmis.length})
-          </span>
-        </h2>
+      <section
+        style={{ animationDelay: "120ms" }}
+        className={`flex flex-col gap-4 ${KART}`}
+      >
+        <BolumBasligi baslik="Geçmiş uyarılar" sayi={gecmis.length} />
         {gecmis.length === 0 ? (
           <p className="text-body-md text-muted-foreground">
             Kapanan uyarı yok.
           </p>
         ) : (
-          <UyariTablosu
-            uyarilar={gecmis}
-            turler={turler}
-            ekipAdlari={veri.ekipAdlari}
-            gecmis
-          />
+          <UyariTablosu uyarilar={gecmis} turler={turler} veri={veri} gecmis />
         )}
       </section>
     </>
   );
+}
+
+function BolumBasligi({ baslik, sayi }: { baslik: string; sayi: number }) {
+  return (
+    <h2 className="flex items-center gap-2 font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-primary">
+      {baslik}
+      <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium text-muted-foreground tabular-nums">
+        {sayi}
+      </span>
+    </h2>
+  );
+}
+
+function secenekler(
+  liste: readonly { deger: string; etiket: string }[],
+): { deger: string; etiket: string }[] {
+  return [{ deger: "", etiket: "Hepsi" }, ...liste];
 }
 
 function Suzgec({
@@ -206,71 +237,64 @@ function Suzgec({
 }) {
   return (
     <FiltreFormu className="flex flex-wrap items-end gap-3" role="search">
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label className={ETIKET}>
         Uyarı türü
-        <select
+        <AcilirSecim
           name="tur"
-          defaultValue={suzme.tur ?? ""}
-          className={secimSinifi}
-        >
-          <option value="">Hepsi</option>
-          {turler.map((t) => (
-            <option key={t.anahtar} value={t.anahtar}>
-              {t.ad}
-            </option>
-          ))}
-        </select>
+          varsayilan={suzme.tur ?? ""}
+          className="min-w-44"
+          secenekler={secenekler(
+            turler.map((t) => ({ deger: t.anahtar, etiket: t.ad })),
+          )}
+        />
       </label>
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label className={ETIKET}>
         Ekip
-        <select
+        <AcilirSecim
           name="ekip"
-          defaultValue={suzme.ekip ?? ""}
-          className={secimSinifi}
-        >
-          <option value="">Hepsi</option>
-          {ekipler.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.ad}
-            </option>
-          ))}
-        </select>
+          varsayilan={suzme.ekip ?? ""}
+          className="min-w-44"
+          secenekler={secenekler(
+            ekipler.map((e) => ({ deger: e.id, etiket: e.ad })),
+          )}
+        />
       </label>
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label className={ETIKET}>
         Konu türü
-        <select
+        <AcilirSecim
           name="konu"
-          defaultValue={suzme.konu ?? ""}
-          className={secimSinifi}
-        >
-          <option value="">Hepsi</option>
-          {Object.entries(KONU_TURLERI).map(([anahtar, ad]) => (
-            <option key={anahtar} value={anahtar}>
-              {ad}
-            </option>
-          ))}
-        </select>
+          varsayilan={suzme.konu ?? ""}
+          className="min-w-36"
+          secenekler={secenekler(
+            Object.entries(KONU_TURLERI).map(([deger, etiket]) => ({
+              deger,
+              etiket,
+            })),
+          )}
+        />
       </label>
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label className={ETIKET}>
         Karar durumu
-        <select
+        <AcilirSecim
           name="karar"
-          defaultValue={suzme.karar ?? ""}
-          className={secimSinifi}
-        >
-          <option value="">Hepsi</option>
-          {Object.entries(KARAR_DURUMLARI).map(([anahtar, ad]) => (
-            <option key={anahtar} value={anahtar}>
-              {ad}
-            </option>
-          ))}
-        </select>
+          varsayilan={suzme.karar ?? ""}
+          className="min-w-36"
+          secenekler={secenekler(
+            Object.entries(KARAR_DURUMLARI).map(([deger, etiket]) => ({
+              deger,
+              etiket,
+            })),
+          )}
+        />
       </label>
       <button
         type="submit"
-        className="inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md font-medium text-primary-foreground hover:bg-primary-hover"
+        className="group/suz inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
       >
         Süz
+        <span className="transition-transform duration-200 ease-out group-hover/suz:translate-x-0.5 motion-reduce:transition-none">
+          <Ikon ad="ok" />
+        </span>
       </button>
     </FiltreFormu>
   );
@@ -279,94 +303,116 @@ function Suzgec({
 function UyariTablosu({
   uyarilar,
   turler,
-  ekipAdlari,
-  gecmis,
+  veri,
+  gecmis = false,
 }: {
   uyarilar: readonly Uyari[];
   turler: readonly UyariTuru[];
-  ekipAdlari: ReadonlyMap<string, string>;
-  gecmis: boolean;
+  veri: UyariVerisi;
+  gecmis?: boolean;
 }) {
   return (
-    <table className="w-full text-left text-body-md">
-      <thead className="text-label text-muted-foreground">
-        <tr className="border-b border-border">
-          <th scope="col" className="px-3 py-2">
-            Tür
-          </th>
-          <th scope="col" className="px-3 py-2">
-            Konu
-          </th>
-          <th scope="col" className="px-3 py-2">
-            Ekip
-          </th>
-          <th scope="col" className="px-3 py-2">
-            Açıklama
-          </th>
-          <th scope="col" className="px-3 py-2">
-            Değer / eşik
-          </th>
-          <th scope="col" className="px-3 py-2">
-            Açılma
-          </th>
-          {gecmis && (
-            <th scope="col" className="px-3 py-2">
-              Kapanma
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+        <thead>
+          <tr className="bg-krem">
+            <th scope="col" className={BASLIK}>
+              Tür
             </th>
-          )}
-          <th scope="col" className="px-3 py-2">
-            Karar
-          </th>
-          <th scope="col" className="px-3 py-2">
-            <span className="sr-only">Kaynak ekran</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {uyarilar.map((u) => {
-          const baglanti = kaynakBaglantisi(u.kaynak);
-          return (
-            <tr key={u.id} className="border-b border-border hover:bg-muted">
-              <td className="px-3 py-2">{turAdi(turler, u.tur)}</td>
-              <td className="px-3 py-2">{KONU_TURLERI[u.konuTuru]}</td>
-              <td className="px-3 py-2">
-                {u.ekip ? ekipAdi(ekipAdlari, u.ekip) : "—"}
-              </td>
-              <td className="px-3 py-2">{u.aciklama}</td>
-              <td className="px-3 py-2 tabular-nums">{degerEsikMetni(u)}</td>
-              <td className="px-3 py-2 tabular-nums">
-                {formatTarihSaat(u.acilma)}
-              </td>
-              {gecmis && (
-                <td className="px-3 py-2">
-                  <span className="tabular-nums">
-                    {u.kapanma ? formatTarihSaat(u.kapanma) : "—"}
+            <th scope="col" className={BASLIK}>
+              Konu
+            </th>
+            <th scope="col" className={BASLIK}>
+              Ekip
+            </th>
+            <th scope="col" className={BASLIK}>
+              Açıklama
+            </th>
+            <th scope="col" className={BASLIK}>
+              Değer / eşik
+            </th>
+            <th scope="col" className={BASLIK}>
+              Açılma
+            </th>
+            {gecmis && (
+              <th scope="col" className={BASLIK}>
+                Kapanma
+              </th>
+            )}
+            <th scope="col" className={BASLIK}>
+              Karar
+            </th>
+            <th scope="col" className={BASLIK}>
+              <span className="sr-only">Kaynak ekran</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {uyarilar.map((u, i) => {
+            const baglanti = kaynakBaglantisi(u.kaynak);
+            const ad = konuAdi(u, veri);
+            return (
+              <tr
+                key={u.id}
+                style={{ animationDelay: `${120 + Math.min(i, 20) * 45}ms` }}
+                className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
+              >
+                <td className={ILK_HUCRE}>
+                  <span className={`flex ${ILK_HUCRE_ICERIK}`}>
+                    {turAdi(turler, u.tur)}
                   </span>
-                  {u.kapanmaNedeni && (
-                    <span className="block text-body-sm text-muted-foreground">
-                      {KAPANMA_NEDENLERI[u.kapanmaNedeni]}
+                </td>
+                <td>
+                  <span className="flex flex-col">
+                    <span className="text-body-sm text-muted-foreground">
+                      {KONU_TURLERI[u.konuTuru]}
                     </span>
+                    {ad && <span className="font-medium">{ad}</span>}
+                  </span>
+                </td>
+                <td>{u.ekip ? ekipAdi(veri.ekipAdlari, u.ekip) : "—"}</td>
+                <td>{u.aciklama}</td>
+                <td className="whitespace-nowrap tabular-nums">
+                  {degerEsikMetni(u)}
+                </td>
+                <td className="whitespace-nowrap tabular-nums text-muted-foreground">
+                  {formatTarihSaat(u.acilma)}
+                </td>
+                {gecmis && (
+                  <td>
+                    <span className="whitespace-nowrap tabular-nums text-muted-foreground">
+                      {u.kapanma ? formatTarihSaat(u.kapanma) : "—"}
+                    </span>
+                    {u.kapanmaNedeni && (
+                      <span className="block text-body-sm text-muted-foreground">
+                        {KAPANMA_NEDENLERI[u.kapanmaNedeni]}
+                      </span>
+                    )}
+                  </td>
+                )}
+                <td>
+                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                    {KARAR_DURUMLARI[u.kararDurumu]}
+                  </span>
+                </td>
+                <td>
+                  {baglanti ? (
+                    <Link
+                      href={baglanti}
+                      prefetch={false}
+                      className="font-medium whitespace-nowrap text-foreground underline decoration-primary"
+                    >
+                      Kaynağa git
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
                   )}
                 </td>
-              )}
-              <td className="px-3 py-2">{KARAR_DURUMLARI[u.kararDurumu]}</td>
-              <td className="px-3 py-2">
-                {baglanti ? (
-                  <Link
-                    href={baglanti}
-                    prefetch={false}
-                    className="text-body-md font-medium text-foreground underline decoration-primary"
-                  >
-                    Kaynağa git
-                  </Link>
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                )}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

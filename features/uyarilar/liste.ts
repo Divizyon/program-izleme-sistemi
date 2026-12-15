@@ -9,8 +9,9 @@ import { formatTarihSaat } from "@/lib/tarih";
 // Ekranda yalnızca kayıttaki alanlar görünür: tür, konu türü, ekip,
 // açıklama (metni kuralın epici verir; kişi adı, talep içeriği, Günlük kaydı,
 // akran eşiği altındaki puan yazılmaz), değer ve eşik, zamanlar, karar
-// durumu. Konunun kimliği (katılımcı, etkinlik) ekranda yazılmaz; kaynak
-// ekrana bağlantıyla açılır. Ekip kayıtta kimlikle (squad_ref =
+// durumu. Katılımcı uyarısında kişinin adı görünür (PO Sıla Ergezen,
+// 15 Aralık); her açılışta erişim kaydına tek satır yazılır, yazılamazsa ad
+// gösterilmez. Etkinliğin kimliği yazılmaz; kaynak ekrana bağlantıyla açılır. Ekip kayıtta kimlikle (squad_ref =
 // ortak.squads.id) tutulur; adı ortak.squads'tan okunur.
 
 export const KONU_TURLERI = {
@@ -105,12 +106,18 @@ export interface UyariVerisi {
   sonBasarili: ReadonlyMap<string, Date | null>;
   /** Ekip kimliği → ad (ortak.squads); okunamazsa boş. */
   ekipAdlari: ReadonlyMap<string, string>;
+  /**
+   * Katılımcı kimliği → ad (ortak.users). Erişim kaydı yazılamadıysa ya da
+   * adlar okunamadıysa boş: ad yerine yalnız ekip görünür (PO, 15 Aralık).
+   */
+  kisiAdlari: ReadonlyMap<string, string>;
 }
 
 /** uyarilariOku'nun "tamam" sonucundan ekranın verisi. */
 export function uyariVerisiOlustur(
   sonuc: Extract<UyariOkumaSonucu, { durum: "tamam" }>,
   ekipAdlari: ReadonlyMap<string, string>,
+  kisiAdlari: ReadonlyMap<string, string> = new Map(),
 ): UyariVerisi {
   const uyarilar = [...sonuc.acik, ...sonuc.gecmis]
     .map(okunandanUyari)
@@ -134,7 +141,33 @@ export function uyariVerisiOlustur(
       ]),
     ),
     ekipAdlari,
+    kisiAdlari,
   };
+}
+
+/** Katılımcı uyarılarının konu kimlikleri (adları okunacak kişiler), tekil. */
+export function katilimciKimlikleri(
+  sonuc: Extract<UyariOkumaSonucu, { durum: "tamam" }>,
+): string[] {
+  const kimlikler = new Set<string>();
+  for (const u of [...sonuc.acik, ...sonuc.gecmis]) {
+    if (u.konu.tur === "katilimci") kimlikler.add(u.konu.id);
+  }
+  return [...kimlikler];
+}
+
+/**
+ * Uyarının konusunun ekranda yazılan adı: katılımcıda kişinin adı, ekipte
+ * ekibin adı. Etkinlikte ya da adı gösterilemeyen katılımcıda null (ekranda
+ * yalnız konu türü ve ekip görünür).
+ */
+export function konuAdi(
+  u: Pick<Uyari, "konuTuru" | "konuId">,
+  veri: Pick<UyariVerisi, "ekipAdlari" | "kisiAdlari">,
+): string | null {
+  if (u.konuTuru === "katilimci") return veri.kisiAdlari.get(u.konuId) ?? null;
+  if (u.konuTuru === "ekip") return ekipAdi(veri.ekipAdlari, u.konuId);
+  return null;
 }
 
 // --- Süzme ------------------------------------------------------------------

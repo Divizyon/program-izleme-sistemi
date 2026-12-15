@@ -10,7 +10,9 @@ import {
   gecmisUyarilar,
   hesaplanamadiMetni,
   hesaplanamayanTurler,
+  katilimciKimlikleri,
   kaynakBaglantisi,
+  konuAdi,
   okunandanUyari,
   suz,
   suzmeCoz,
@@ -154,6 +156,23 @@ describe("uyariVerisiOlustur", () => {
       "2026-12-14T12:05:00.000Z",
     );
     expect(veri.ekipAdlari.get("12")).toBe("Çınar");
+    expect(veri.kisiAdlari.size).toBe(0);
+  });
+
+  it("katılımcı adları verilirse veriye geçer", () => {
+    const veri = uyariVerisiOlustur(
+      {
+        durum: "tamam",
+        acik: [],
+        gecmis: [],
+        turler: [],
+        sonHesaplama: null,
+        sonBasarili: {},
+      },
+      new Map(),
+      new Map([["u-1", "Ayşe Yılmaz"]]),
+    );
+    expect(veri.kisiAdlari.get("u-1")).toBe("Ayşe Yılmaz");
   });
 
   it("hiç hesaplama yoksa son hesaplama boş", () => {
@@ -170,6 +189,51 @@ describe("uyariVerisiOlustur", () => {
     );
     expect(veri.sonHesaplama).toBeNull();
     expect(veri.sonBasarili.size).toBe(0);
+  });
+});
+
+describe("katilimciKimlikleri", () => {
+  it("açık ve geçmişteki katılımcı uyarılarının kimlikleri, tekil", () => {
+    const katilimci = (id: string, kisi: string): OkunanUyari => ({
+      ...OKUNAN,
+      id,
+      konu: { tur: "katilimci", id: kisi },
+    });
+    expect(
+      katilimciKimlikleri({
+        durum: "tamam",
+        acik: [katilimci("1", "u-1"), OKUNAN, katilimci("2", "u-2")],
+        gecmis: [katilimci("3", "u-1")],
+        turler: [],
+        sonHesaplama: null,
+        sonBasarili: {},
+      }),
+    ).toEqual(["u-1", "u-2"]);
+  });
+});
+
+describe("konuAdi", () => {
+  const veri = {
+    ekipAdlari: new Map([["12", "Çınar"]]),
+    kisiAdlari: new Map([["u-1", "Ayşe Yılmaz"]]),
+  };
+
+  it("katılımcıda kişinin adı; adı yoksa null", () => {
+    expect(konuAdi({ konuTuru: "katilimci", konuId: "u-1" }, veri)).toBe(
+      "Ayşe Yılmaz",
+    );
+    expect(konuAdi({ konuTuru: "katilimci", konuId: "u-9" }, veri)).toBeNull();
+    expect(
+      konuAdi(
+        { konuTuru: "katilimci", konuId: "u-1" },
+        { ...veri, kisiAdlari: new Map() },
+      ),
+    ).toBeNull();
+  });
+
+  it("ekipte ekibin adı; etkinlikte null", () => {
+    expect(konuAdi({ konuTuru: "ekip", konuId: "12" }, veri)).toBe("Çınar");
+    expect(konuAdi({ konuTuru: "etkinlik", konuId: "5" }, veri)).toBeNull();
   });
 });
 
