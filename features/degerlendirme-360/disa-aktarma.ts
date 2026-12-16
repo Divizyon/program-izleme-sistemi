@@ -323,7 +323,11 @@ function envanterBolumleri(
 
 const DEGISIM_BASLIGI = "Dönemler arası değişim";
 
-/** Değişim hücresi: [başlangıç, karşılaştırma, değişim, yön]; yoksa neden. */
+/**
+ * Değişim hücresi: [başlangıç, karşılaştırma, değişim, yön]; yoksa neden.
+ * Değişim Program İzleme'nin ortalamalarından çıkar: ekrandaki gibi iki
+ * ondalık ve işaretli (ortalamaBicimi; Selçuk, #249 incelemesi).
+ */
 function degisimHucreleri(h: DegisimHucresi | undefined): Hucre[] {
   if (h === undefined)
     return [null, null, DISA_AKTARMA_METINLERI.veriYok, null];
@@ -331,7 +335,7 @@ function degisimHucreleri(h: DegisimHucresi | undefined): Hucre[] {
   return [
     puanMetni(h.degisim.baslangic),
     puanMetni(h.degisim.karsilastirma),
-    farkBicimi.format(h.degisim.fark),
+    ortalamaBicimi.format(h.degisim.fark),
     YON_GORUNUMU[h.degisim.yon].metin,
   ];
 }
@@ -428,7 +432,9 @@ function degisimBolumleri(
               e.ekip,
               y.yetkinlik,
               ...degisimHucreleri(y.hucre),
-              ph?.durum === "var" ? farkBicimi.format(ph.degisim.fark) : null,
+              ph?.durum === "var"
+                ? ortalamaBicimi.format(ph.degisim.fark)
+                : null,
             ];
           }),
     ),

@@ -427,6 +427,40 @@ describe("dönemler arası değişim (E5-T08 takip, E5-T04)", () => {
     expect(b.at(-1)).toContain("İlerlemeyen yetkinlikler");
   });
 
+  it("değişim ekrandaki gibi iki ondalığa yuvarlanır (3,6667 → 3: -0,67)", () => {
+    const veri = {
+      secenekler: SECENEKLER.slice(0, 2),
+      kayitlar: [
+        kayit("s2", "A", 4),
+        kayit("s2", "B", 4),
+        kayit("s2", "C", 3),
+        kayit("s3", "A", 3),
+        kayit("s3", "B", 3),
+        kayit("s3", "C", 3),
+      ],
+      ekipPuanlari: [
+        { donem: "s2", ekip: "Kuzey", yetkinlik: "İletişim", puan: 3.6667 },
+        { donem: "s3", ekip: "Kuzey", yetkinlik: "İletişim", puan: 3 },
+      ],
+    };
+    const bolumler = disaAktarmaBolumleri(
+      girdi({ degisim: { veri, secim: secili(1, 0), tur: "genel" } }),
+    );
+    const program = bolumler.find((b) =>
+      b.baslik.startsWith("Dönemler arası değişim · program"),
+    );
+    expect(program?.satirlar[0]?.[3]).toBe("-0,67");
+    const ekip = bolumler.find((b) =>
+      b.baslik.startsWith("Dönemler arası değişim · ekip"),
+    );
+    // Ekip değişimi ve program değişimi sütunu da iki ondalık.
+    expect(ekip?.satirlar[0]?.[4]).toBe("-0,67");
+    expect(ekip?.satirlar[0]?.[6]).toBe("-0,67");
+    expect(
+      csvMetni(girdi({ degisim: { veri, secim: secili(1, 0), tur: "genel" } })),
+    ).not.toContain("0,6666");
+  });
+
   it("ardışık olmayan seçimde aradaki dönemler sırayla yazar", () => {
     const sira = disaAktarmaBolumleri(
       girdi({ degisim: { veri: VERI, secim: secili(2, 0), tur: "genel" } }),
