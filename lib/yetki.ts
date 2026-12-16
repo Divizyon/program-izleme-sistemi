@@ -54,6 +54,15 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/ozet",
   },
+  // Raporlar (E9-T01, US-9.1.1): aylık gösterge raporu, sprint özeti ve
+  // rapor arşivi; toplu, kişi adı ve kişi düzeyi sonuç yok (US-9.1.3,
+  // US-9.2.2).
+  raporlar: {
+    story: "US-9.1.1",
+    ad: "Raporlar",
+    veri: "toplu",
+    adres: "/raporlar",
+  },
   ekip_ozeti: {
     story: "US-20",
     ad: "Ekip özet tablosu",
