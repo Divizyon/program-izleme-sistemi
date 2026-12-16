@@ -20,7 +20,7 @@ const KART =
   "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-foreground";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
@@ -212,7 +212,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-siyah group-hover/satir:text-page-acik"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                           >
                             {ekipAdi(e.ekip).charAt(0).toLocaleUpperCase("tr")}
                           </span>

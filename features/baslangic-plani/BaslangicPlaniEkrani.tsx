@@ -38,7 +38,7 @@ const KART =
   "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-foreground";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 

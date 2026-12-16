@@ -67,7 +67,7 @@ function Dugme({
       onClick={onClick}
       className={`inline-flex min-h-8 items-center px-4 py-1 text-body-sm font-medium transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
         secili
-          ? "bg-siyah font-semibold text-page-acik shadow-card"
+          ? "bg-secili font-semibold text-secili-yazi shadow-card"
           : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
       }`}
     >
@@ -264,7 +264,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
     >
       <h2
         id="ilerlemeyen-baslik"
-        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground"
+        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
       >
         {M.baslik}
       </h2>

@@ -125,7 +125,7 @@ export async function ErisimKayitlariEkrani({
         <div className="flex items-center gap-3">
           <button
             type="submit"
-            className="h-10 rounded-full bg-siyah ps-4 pe-5 font-medium text-page-acik shadow-card hover:bg-siyah-2"
+            className="h-10 rounded-full bg-secili ps-4 pe-5 font-medium text-secili-yazi shadow-card hover:bg-secili-2"
           >
             Süz
           </button>
@@ -227,7 +227,7 @@ export async function ErisimKayitlariEkrani({
 
 // Yuvarlak siyah ileri / geri düğmesi (deneme/ui-ux).
 const YUVARLAK =
-  "inline-flex size-9 items-center justify-center rounded-full bg-siyah text-page-acik transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-siyah-2 motion-reduce:transition-none";
+  "inline-flex size-9 items-center justify-center rounded-full bg-secili text-secili-yazi transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-secili-2 motion-reduce:transition-none";
 
 function Sayfalama({
   adres,

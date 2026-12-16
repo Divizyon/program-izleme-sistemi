@@ -32,7 +32,7 @@ export async function SprintRozeti() {
           />
         </span>
       </div>
-      <span className="flex h-8 items-center bg-siyah px-3 text-body-sm font-semibold whitespace-nowrap text-page-acik">
+      <span className="flex h-8 items-center bg-secili px-3 text-body-sm font-semibold whitespace-nowrap text-secili-yazi">
         {sprintKalanMetni(sprint, bugun)}
       </span>
     </div>

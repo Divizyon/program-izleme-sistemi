@@ -153,7 +153,7 @@ export function EtkinlikGorunumu({
         <AcilirFiltre
           sol={
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
+              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
                 Filtreler
               </h2>
               <SeciliFiltreler
@@ -195,7 +195,7 @@ export function EtkinlikGorunumu({
               onClick={() => setGorunum(anahtar)}
               className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
                 gorunum === anahtar
-                  ? "bg-siyah font-semibold text-page-acik shadow-card"
+                  ? "bg-secili font-semibold text-secili-yazi shadow-card"
                   : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
               }`}
             >

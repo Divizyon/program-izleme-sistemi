@@ -577,7 +577,7 @@ export function EkipKarsilastirmaGrafigi({
         >
           <h2
             id="ekip-siralamasi"
-            className="inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground"
+            className="inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
           >
             Ekip sıralaması · {siralama.hafta.no}. hafta
           </h2>

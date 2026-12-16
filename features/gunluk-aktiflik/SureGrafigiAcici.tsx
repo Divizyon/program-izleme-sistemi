@@ -49,7 +49,7 @@ export function SureGrafigiDugmesi({ children }: { children: ReactNode }) {
       aria-controls={panelId}
       className={`ms-auto inline-flex items-center gap-1 px-2 py-1 text-right font-heading text-label transition-colors duration-200 ease-out motion-reduce:transition-none ${
         acik
-          ? "bg-siyah text-page-acik"
+          ? "bg-secili text-secili-yazi"
           : "border border-border bg-card text-foreground hover:bg-muted"
       }`}
     >

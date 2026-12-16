@@ -166,7 +166,7 @@ export async function UrunDetayiEkrani({
             >
               <h2
                 id="olgunluk-gecmisi"
-                className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground"
+                className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
               >
                 {M.baslik}
               </h2>

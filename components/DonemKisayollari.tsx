@@ -52,7 +52,7 @@ export function DonemKisayollari({
             aria-current={k.secili ? "true" : undefined}
             className={
               k.secili
-                ? `${TEMEL} bg-siyah font-semibold text-page-acik shadow-card`
+                ? `${TEMEL} bg-secili font-semibold text-secili-yazi shadow-card`
                 : `${TEMEL} text-muted-foreground hover:bg-card/60 hover:text-foreground`
             }
           >

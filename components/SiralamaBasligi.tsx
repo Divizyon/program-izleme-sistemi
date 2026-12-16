@@ -86,7 +86,7 @@ export function SiralamaBasligi({
           aria-hidden="true"
           className={`inline-flex size-7 items-center text-body-sm leading-none justify-center transition-[background-color,color,translate] duration-200 ease-out group-hover/sirala:-translate-y-px motion-reduce:transition-none ${
             mevcut
-              ? "bg-siyah text-page-acik group-hover/sirala:bg-siyah-2"
+              ? "bg-secili text-secili-yazi group-hover/sirala:bg-secili-2"
               : "bg-card text-muted-foreground group-hover/sirala:bg-muted-hover group-hover/sirala:text-foreground"
           }`}
         >

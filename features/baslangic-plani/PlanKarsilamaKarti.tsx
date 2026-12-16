@@ -22,7 +22,7 @@ export function PlanKarsilamaKarti({
       aria-label="Plan karşılama oranı"
       className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
         Plan karşılama oranı · {gunMetni}
       </h2>
 

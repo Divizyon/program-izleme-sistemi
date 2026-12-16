@@ -25,7 +25,7 @@ const SECILI =
 
 export function KayanSecim({
   as: Etiket = "nav",
-  tusSinifi = "bg-siyah shadow-card",
+  tusSinifi = "bg-secili shadow-card",
   className = "",
   children,
   ...geri

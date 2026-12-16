@@ -166,7 +166,7 @@ export async function KartDetayiEkrani({
           </dl>
 
           <section style={{ animationDelay: "120ms" }} className={KART}>
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
               Hikâye ve kabul kriterleri
             </h2>
             <AciklamaBolumu aciklama={aciklama} />

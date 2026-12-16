@@ -208,7 +208,7 @@ export async function PlanOzetiEkrani({
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-siyah group-hover/satir:text-page-acik"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                           >
                             {projeAdi(p.ekip).charAt(0).toLocaleUpperCase("tr")}
                           </span>
@@ -281,7 +281,7 @@ export async function PlanOzetiEkrani({
       {secili && (
         <section id="kart-listesi" className={KART}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
               {projeAdi(secili.ekip)} · {secili.sprint.ad} ·{" "}
               {sayiAdi(secili.tur)} ({secili.kartlar.length})
             </h2>

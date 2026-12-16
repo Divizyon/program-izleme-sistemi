@@ -45,7 +45,7 @@ const BASLIK =
   "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`;
 const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi";
 
 /** Satırlar sırayla belirir; uzun tablolarda gecikme 20. satırda durur. */
 function satirGecikmesi(i: number) {
@@ -386,7 +386,7 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-siyah group-hover/satir:text-page-acik"
+                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                           >
                             {e.ad.charAt(0).toLocaleUpperCase("tr")}
                           </span>

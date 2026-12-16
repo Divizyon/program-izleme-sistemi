@@ -41,6 +41,13 @@
   --color-siyah: #141414;
   --color-siyah-2: #474741;
   --color-page-acik: #fffcf8;
+  /* deneme/ui-ux (16 Aralık): seçili durum, satır hover kutusu, sayfalama ve
+     başlık çizgisi gündüz siyah; gecede marka sarısı (koyu zeminde siyah
+     kaybolur). Gece değerleri [data-mode="gece"] bloğunda. */
+  --color-secili: var(--color-siyah);
+  --color-secili-2: var(--color-siyah-2);
+  --color-secili-yazi: var(--color-page-acik);
+  --color-baslik-cizgi: var(--color-siyah);
   /* deneme/ui-ux (15 Aralık): Petrol mavisi. Yalnız küçük eylem noktaları:
      ana sayfa düğmeleri, olumlu durum (pano içinde success yerine), çubuk.
      Üstünde yazı petrol-metin (6:1). Kart zemini ya da geniş alan olmaz.
@@ -259,9 +266,15 @@
   --color-page: #141414;
   --color-panel: #1a1917;
   --color-card: #201f1c;
-  --color-muted: #2a2925;
-  /* Gece karşılığı henüz seçilmedi; şimdilik muted ile aynı. */
-  --color-krem: #2a2925;
+  /* deneme/ui-ux (16 Aralık): gri dolgular kart zemininden belirgin ayrılsın
+     (eskiden #2a2925, karttan zor seçiliyordu). */
+  --color-muted: #36352f;
+  --color-krem: #36352f;
+  --color-gri-dolgu: #44433c;
+  --color-secili: var(--color-brand);
+  --color-secili-2: color-mix(in srgb, var(--color-brand) 80%, white);
+  --color-secili-yazi: var(--color-siyah);
+  --color-baslik-cizgi: var(--color-brand);
   /* Gece kenar menüsü eskisi gibi panel renginde. */
   --color-sidebar: var(--color-panel);
   /* Gündüzde gri; gecede DESIGN_RULES §7 marka %16. */
@@ -814,8 +827,22 @@
   --color-border: color-mix(in srgb, white 12%, transparent);
   --kart-isik: var(--color-brand);
   --parilti-rengi: var(--color-brand);
+  --color-baslik-cizgi: var(--color-brand);
 
   color: var(--color-foreground);
+}
+
+/* deneme/ui-ux (16 Aralık): gecede açık mavi (buz) yüzeyler koyu zeminde
+ * soluk kalıyordu; aynı yerlerde daha yoğun ton. */
+[data-mode="gece"] .bg-buz\/20,
+[data-mode="gece"] .hover\:bg-buz\/20:hover {
+  background-color: color-mix(in oklab, var(--color-buz) 34%, transparent);
+}
+[data-mode="gece"] .bg-buz\/30 {
+  background-color: color-mix(in oklab, var(--color-buz) 45%, transparent);
+}
+[data-mode="gece"] .group\/gun:hover .group-hover\/gun\:fill-buz\/20 {
+  fill: color-mix(in oklab, var(--color-buz) 30%, transparent);
 }
 
 /* Metalik siyah zemin: kenar menüsü ve Dikkat gerektirenler kartı. Koyu

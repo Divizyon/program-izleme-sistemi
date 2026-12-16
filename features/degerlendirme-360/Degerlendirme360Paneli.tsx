@@ -79,7 +79,7 @@ const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
 const KART =
   "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 const H2 =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi";
 const H3 = "font-heading text-heading-sm text-foreground";
 
 function Tablo({ children }: { children: ReactNode }) {
