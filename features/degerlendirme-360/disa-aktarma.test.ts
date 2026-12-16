@@ -331,3 +331,163 @@ describe("csvHucresi ve dosyaAdi", () => {
     );
   });
 });
+
+describe("dönemler arası değişim (E5-T08 takip, E5-T04)", () => {
+  const kayit = (
+    donem: string,
+    katilimciAdi: string,
+    puan: number,
+    ekip = "Kuzey",
+  ) => ({
+    donem,
+    katilimciId: katilimciAdi,
+    katilimciAdi,
+    ekip,
+    yetkinlik: "İletişim",
+    degerlendirici: "genel" as const,
+    puan,
+    akranEsigiAltinda: false,
+  });
+  const SECENEKLER = [
+    { anahtar: "s3", ad: "Sprint 3" },
+    { anahtar: "s2", ad: "Sprint 2" },
+    { anahtar: "s1", ad: "Sprint 1" },
+  ];
+  const VERI = {
+    secenekler: SECENEKLER,
+    kayitlar: [
+      kayit("s1", "Veli Tan", 2),
+      kayit("s2", "Veli Tan", 3),
+      kayit("s3", "Veli Tan", 3.5),
+      kayit("s3", "Can Er", 4, "Güney"),
+    ],
+    ekipPuanlari: [
+      { donem: "s1", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.2 },
+      { donem: "s2", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.6 },
+      { donem: "s3", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.9 },
+      { donem: "s3", ekip: "Güney", yetkinlik: "İletişim", puan: 4 },
+    ],
+  };
+  const secili = (b: number, k: number) => ({
+    durum: "secili" as const,
+    baslangic: SECENEKLER[b],
+    karsilastirma: SECENEKLER[k],
+  });
+  const basliklar = (g: DisaAktarmaGirdisi) =>
+    disaAktarmaBolumleri(g).map((b) => b.baslik);
+
+  it("bölüm ekranda yoksa dosyada da yok", () => {
+    expect(basliklar(girdi()).some((b) => b.includes("Dönemler arası"))).toBe(
+      false,
+    );
+    expect(
+      basliklar(girdi({ degisim: null })).some((b) =>
+        b.includes("Dönemler arası"),
+      ),
+    ).toBe(false);
+  });
+
+  it("ekranda seçili iki dönemi ve türü izler; program ve ekip değişimi yön yazısıyla", () => {
+    const g = girdi({
+      degisim: { veri: VERI, secim: secili(1, 0), tur: "genel" },
+    });
+    const bolumler = disaAktarmaBolumleri(g);
+    const program = bolumler.find((b) =>
+      b.baslik.startsWith(
+        "Dönemler arası değişim · program · Sprint 2 → Sprint 3",
+      ),
+    );
+    expect(program?.notlar[0]).toContain("Değerlendirici türü: Toplam");
+    // Program: katılımcı ortalaması 3 → 3,75 (Sprint 3'te iki katılımcı).
+    expect(program?.satirlar).toEqual([
+      ["İletişim", "3 / 5", "3,8 / 5", "+0,75", "Artış"],
+    ]);
+    const ekip = bolumler.find((b) =>
+      b.baslik.startsWith("Dönemler arası değişim · ekip"),
+    );
+    // Kuzey: 360'ın ekip değeri 2,6 → 2,9; yanında program değişimi.
+    expect(ekip?.satirlar).toContainEqual([
+      "Kuzey",
+      "İletişim",
+      "2,6 / 5",
+      "2,9 / 5",
+      "+0,3",
+      "Artış",
+      "+0,75",
+    ]);
+    // Güney yalnız Sprint 3'te: değişim yok, nedeni yazar.
+    expect(ekip?.satirlar.find((s) => s[0] === "Güney")?.[4]).toContain(
+      "Yalnızca",
+    );
+    // Değişim bölümleri envanterden sonra, işaretlerden önce.
+    const b = basliklar(g);
+    expect(b.findIndex((x) => x.includes("Dönemler arası"))).toBeGreaterThan(
+      b.findIndex((x) => x.startsWith("Envanter")),
+    );
+    expect(b.at(-1)).toContain("İlerlemeyen yetkinlikler");
+  });
+
+  it("değişim ekrandaki gibi iki ondalığa yuvarlanır (3,6667 → 3: -0,67)", () => {
+    const veri = {
+      secenekler: SECENEKLER.slice(0, 2),
+      kayitlar: [
+        kayit("s2", "A", 4),
+        kayit("s2", "B", 4),
+        kayit("s2", "C", 3),
+        kayit("s3", "A", 3),
+        kayit("s3", "B", 3),
+        kayit("s3", "C", 3),
+      ],
+      ekipPuanlari: [
+        { donem: "s2", ekip: "Kuzey", yetkinlik: "İletişim", puan: 3.6667 },
+        { donem: "s3", ekip: "Kuzey", yetkinlik: "İletişim", puan: 3 },
+      ],
+    };
+    const bolumler = disaAktarmaBolumleri(
+      girdi({ degisim: { veri, secim: secili(1, 0), tur: "genel" } }),
+    );
+    const program = bolumler.find((b) =>
+      b.baslik.startsWith("Dönemler arası değişim · program"),
+    );
+    expect(program?.satirlar[0]?.[3]).toBe("-0,67");
+    const ekip = bolumler.find((b) =>
+      b.baslik.startsWith("Dönemler arası değişim · ekip"),
+    );
+    // Ekip değişimi ve program değişimi sütunu da iki ondalık.
+    expect(ekip?.satirlar[0]?.[4]).toBe("-0,67");
+    expect(ekip?.satirlar[0]?.[6]).toBe("-0,67");
+    expect(
+      csvMetni(girdi({ degisim: { veri, secim: secili(1, 0), tur: "genel" } })),
+    ).not.toContain("0,6666");
+  });
+
+  it("ardışık olmayan seçimde aradaki dönemler sırayla yazar", () => {
+    const sira = disaAktarmaBolumleri(
+      girdi({ degisim: { veri: VERI, secim: secili(2, 0), tur: "genel" } }),
+    ).find((b) => b.baslik.includes("dönemler sırayla"));
+    expect(sira?.sutunlar).toEqual([
+      "Yetkinlik",
+      "Sprint 1",
+      "Sprint 2",
+      "Sprint 3",
+    ]);
+  });
+
+  it("tek dönem varsa karşılaştırmanın yapılamayacağını yazar", () => {
+    const bolum = disaAktarmaBolumleri(
+      girdi({
+        degisim: { veri: VERI, secim: { durum: "tek_donem" }, tur: "genel" },
+      }),
+    ).find((b) => b.baslik === "Dönemler arası değişim");
+    expect(bolum?.notlar[0]).toContain("Sonucu olan tek dönem var");
+  });
+
+  it("kişi adı ve katılımcı düzeyi değişim dosyaya girmez", () => {
+    const csv = csvMetni(
+      girdi({ degisim: { veri: VERI, secim: secili(1, 0), tur: "genel" } }),
+    );
+    expect(csv).toContain("Dönemler arası değişim");
+    expect(csv).not.toContain("Veli Tan");
+    expect(csv).not.toContain("Can Er");
+  });
+});

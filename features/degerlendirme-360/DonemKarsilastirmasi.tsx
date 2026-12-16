@@ -13,7 +13,6 @@ import {
   katilimciDegisimleri,
   programDegisimi,
   secimiDegistir,
-  varsayilanSecim,
   yetkinligeGoreSirala,
   YON_GORUNUMU,
   type Degerlendirici,
@@ -40,13 +39,24 @@ const farkBicimi = new Intl.NumberFormat("tr-TR", {
  * yalnız kişi düzeyi yetkisinde kurulur (okuma.ts); hesap
  * lib/donem-karsilastirma.ts'te. Dönem ya da tür değişince her şey
  * istemcide yeniden hesaplanır (yeni okuma yok).
+ *
+ * Seçili iki dönem ve değerlendirici türü paneldedir (E5-T08 takip): CSV ve
+ * PDF ekrandaki karşılaştırmayı izler. Açılış seçimi `varsayilanSecim`.
  */
-export function DonemKarsilastirmasi({ veri }: { veri: KarsilastirmaVerisi }) {
-  const [secim, setSecim] = useState<KarsilastirmaSecimi>(() =>
-    varsayilanSecim(veri.secenekler),
-  );
+export function DonemKarsilastirmasi({
+  veri,
+  secim,
+  tur,
+  secimDegisti,
+  turDegisti,
+}: {
+  veri: KarsilastirmaVerisi;
+  secim: KarsilastirmaSecimi;
+  tur: Degerlendirici;
+  secimDegisti: (secim: KarsilastirmaSecimi) => void;
+  turDegisti: (tur: Degerlendirici) => void;
+}) {
   const [hata, setHata] = useState<string | null>(null);
-  const [tur, setTur] = useState<Degerlendirici>("genel");
 
   if (secim.durum !== "secili") {
     return (
@@ -60,7 +70,7 @@ export function DonemKarsilastirmasi({ veri }: { veri: KarsilastirmaVerisi }) {
 
   function degistir(hangisi: "baslangic" | "karsilastirma", anahtar: string) {
     const sonuc = secimiDegistir(secim, hangisi, anahtar, veri.secenekler);
-    setSecim(sonuc.secim);
+    secimDegisti(sonuc.secim);
     setHata(sonuc.hata);
   }
 
@@ -92,7 +102,7 @@ export function DonemKarsilastirmasi({ veri }: { veri: KarsilastirmaVerisi }) {
           Değerlendirici türü
           <select
             value={tur}
-            onChange={(e) => setTur(e.target.value as Degerlendirici)}
+            onChange={(e) => turDegisti(e.target.value as Degerlendirici)}
             className={SECIM_KUTUSU}
           >
             {DEGERLENDIRICILER.map((d) => (
