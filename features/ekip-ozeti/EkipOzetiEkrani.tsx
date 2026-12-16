@@ -115,7 +115,6 @@ export async function EkipOzetiEkrani({
           ) : (
             <OzetTablosu
               filtre={filtre}
-              esik={esik}
               satirlar={
                 // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
                 filtre.siralama

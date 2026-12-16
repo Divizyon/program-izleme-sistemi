@@ -54,6 +54,9 @@
      yanında üçüncü renk (aşağıda "Ana sayfa paleti"). Üstünde yazı açık
      (page-acik, 4,6:1). Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
   --color-fume: #64748b;
+  /* deneme/ui-ux (16 Aralık): Kritik etiketinin zemini; dikkat çeken
+     parlak kırmızı. Üstünde yazı ve işaret page-acik (4,7:1). */
+  --color-kritik-zemin: #e60000;
   /* deneme/ui-ux (16 Aralık): ana sayfada soluk dolgu, tablo şeridi ve
      seçili menü; açık gri. Üstünde yazı siyah. */
   --color-gri-dolgu: #e6e6e8;

@@ -31,13 +31,10 @@ const BASLIK =
 export function OzetTablosu({
   satirlar,
   filtre,
-  esik,
 }: {
   satirlar: readonly DurumluEkipOzetiSatiri[];
   /** Verilirse "Ortalama Devam" başlığı sıralanabilir (T-29.1). */
   filtre?: OrtakFiltre;
-  /** Kritik eşik; verilirse Kritik çubuğu eşiğin altına indikçe koyulaşır. */
-  esik?: number;
 }) {
   if (satirlar.length === 0) {
     return <p className="text-body-md text-muted-foreground">{BOS_MESAJI}</p>;
@@ -106,12 +103,7 @@ export function OzetTablosu({
       </td>
       <td className="px-4 py-3 text-right tabular-nums">{s.katilimciSayisi}</td>
       <td className="px-4 py-3">
-        <OranHucresi
-          oran={s.oran}
-          metin={s.oranMetni}
-          durum={s.durum}
-          esik={esik}
-        />
+        <OranHucresi oran={s.oran} metin={s.oranMetni} durum={s.durum} />
       </td>
       <td className="px-4 py-3">
         <DurumEtiketiRozeti durum={s.durum} />
@@ -148,45 +140,30 @@ export function OzetTablosu({
 }
 
 const CUBUK_RENGI: Record<Durum, string> = {
-  kritik: "bg-destructive",
+  // Kritik etiketiyle aynı parlak kırmızı (deneme/ui-ux, 16 Aralık).
+  kritik: "bg-kritik-zemin",
   sinirda: "bg-warning",
   normal: "bg-success",
 };
 
-// Kritik çubuk eşiğin bu kadar puan altında en koyu tonuna ulaşır; en koyu
-// ton, kırmızının siyahla en fazla bu oranda karışımıdır. Yalnızca görsel;
-// sınıflandırma değişmez (durum lib/durum.ts'ten gelir).
-const KOYULASMA_ARALIGI = 30;
-const EN_FAZLA_KOYULUK = 60;
-
-function kritikKoyulugu(oran: number, esik: number | undefined): number {
-  if (esik === undefined) return 0;
-  const fark = Math.max(0, esik - oran);
-  return Math.round(Math.min(1, fark / KOYULASMA_ARALIGI) * EN_FAZLA_KOYULUK);
-}
-
 /**
  * Yüzde ve yanında soldan dolan ince çubuk. Çubuğun rengi durumu izler:
- * Normal yeşil, Sınırda sarı, Kritik kırmızı; Kritik eşikten uzaklaştıkça
- * koyulaşır. Durum her zaman Durum sütununda yazılı; renk tek başına anlam
+ * Normal yeşil, Sınırda sarı, Kritik kırmızı (hepsi tek ton). Durum her zaman Durum sütununda yazılı; renk tek başına anlam
  * taşımaz.
  */
 function OranHucresi({
   oran,
   metin,
   durum,
-  esik,
 }: {
   oran: number | null;
   metin: string;
   durum: Durum | null;
-  esik?: number;
 }) {
   if (oran === null) {
     return <span className="text-muted-foreground tabular-nums">{metin}</span>;
   }
   const genislik = Math.max(0, Math.min(100, oran));
-  const koyuluk = durum === "kritik" ? kritikKoyulugu(oran, esik) : 0;
   return (
     <span className="flex min-w-32 items-center gap-3">
       <span className="w-14 shrink-0 font-medium tabular-nums">{metin}</span>
@@ -196,12 +173,7 @@ function OranHucresi({
       >
         <span
           className={`block h-full origin-left motion-safe:animate-dolum ${durum ? CUBUK_RENGI[durum] : "bg-primary"}`}
-          style={{
-            width: `${genislik}%`,
-            ...(koyuluk > 0 && {
-              backgroundColor: `color-mix(in srgb, var(--color-destructive), black ${koyuluk}%)`,
-            }),
-          }}
+          style={{ width: `${genislik}%` }}
         />
       </span>
     </span>
