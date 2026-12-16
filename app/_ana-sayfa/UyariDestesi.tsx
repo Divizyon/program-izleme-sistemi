@@ -110,7 +110,7 @@ export function UyariDestesi({
               }}
               className={`col-start-1 row-start-1 flex origin-top flex-col gap-3 rounded-md p-4 transition-[transform,opacity,background-color,color,box-shadow] duration-500 ease-out motion-reduce:transition-none ${
                 onde
-                  ? "cursor-pointer bg-siyah yuzey-siyah shadow-lg"
+                  ? "cursor-pointer deste-onde shadow-lg"
                   : "border border-border bg-card text-foreground shadow-md"
               } ${gidiyor ? "motion-safe:animate-deste-arkaya" : ""}`}
             >
