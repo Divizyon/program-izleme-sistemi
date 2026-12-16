@@ -53,7 +53,24 @@ Sıra soldan sağa, yukarıdan aşağıya (`OZET_KARTLARI`):
 4. Destek
 5. Ürün hedefi
 
-Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte kartların içeriği, verisi, hata durumları ve kart başına güncellik **yoktur**; her alan başlığıyla ve "İçerik sonraki adımda bağlanacak." yer tutucusuyla durur. Sonraki işler tek bir yere dokunur: `DirektorlukOzetiEkrani.tsx` içindeki `KART_ICERIKLERI`'ne kendi kartının içeriğini ekler; alan, başlık ve sıra `ozet.ts`'tedir. Kart bileşeni (`OzetKarti`) başlık ve tek bir içerik yuvası (`children`) verir.
+Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların içeriği, verisi, hata durumları ve kart başına güncellik **yoktur**; her alan başlığıyla ve "İçerik sonraki adımda bağlanacak." yer tutucusuyla durur. Sonraki işler tek bir yere dokunur: `DirektorlukOzetiEkrani.tsx` içindeki `KART_ICERIKLERI`'ne kendi kartının içeriğini ekler; alan, başlık ve sıra `ozet.ts`'tedir. Kart bileşeni (`OzetKarti`) başlık ve tek bir içerik yuvası (`children`) verir.
+
+## Destek kartı (E8-T04 · IZL-US8.1.4)
+
+- **Task:** [CU-z8r3fec3g8 · 164 · E8-T04](https://app.clickup.com/t/z8r3fec3g8) · **Bağımlılık:** E8-T01, T-18.7 (Closed).
+- **Gösterilen:** ortalama ilk yanıt süresi (büyük değer, `yanitSuresiMetni`) ve etiketi "ortalama ilk yanıt süresi". Yanıtlanan talep yoksa değer "—" ve "Yanıtlanan talep yok."; hiç talep yoksa "Henüz talep yok". Okuma hatasında "Destek talepleri okunamadı.", izin yoksa "Bu kartı görme yetkiniz yok.", görünüm yoksa "Talep verisi henüz bağlı değil." Ayrıntılı hata ve güncellik E8-T06'nın işidir.
+- **Kod:** hesap [`lib/talep-yanit-ortalamasi.ts`](../../lib/talep-yanit-ortalamasi.ts) (`talepYanitOzeti`, saf; kapsam `OZET_TALEP_KAPSAMI` tek sabit) · kart modeli `features/direktorluk-ozeti/destek-karti.ts` · bileşen `DestekKarti.tsx` · okuma `veri.ts` (`gunlukTalepVerisiniGetir`, program ve kaynak okumalarıyla `Promise.all` içinde).
+- **Kural (yeni değil, T-18.7'nin ortak hesabı):** yanıt durumu ve süresi okumadaki `yanitDurumu` ve `yanitSuresiMs` alanlarıdır, yeniden hesaplanmaz.
+  - `cancelled` talep hiçbir sayıya girmez.
+  - Yanıtlandı = ilk yanıt dolu; durum bu ayrımda kullanılmaz. Bekleyen = ilk yanıt boş.
+  - `open` ya da `claimed` talebin ilk yanıtı **yoksa** bekleyen sayılır ve süreye girmez (tamamlanma koşulu 3).
+  - `open` ya da `claimed` talebin ilk yanıtı **varsa** (üstlenip yazışılmış ya da yeniden açılmış) yanıtlanmıştır. Kartın "open ve claimed bekleyen sayılır" cümlesi bu durumu ayrıca anmaz; E6-T08 (kart 149) aynı cümleyi T-18.7 kuralıyla uyguladı ve TL QA'dan geçti ([Ekip talep özeti](ekip-talep-ozeti.md)); burada da aynısı yapıldı. Testte adıyla yazılıdır.
+  - `answered` ve `closed`: ilk yanıtı varsa yanıtlanmış. Yeniden açılan talepte ilk yanıt esastır.
+  - Ortalama = yanıtlananların süresinin ortalaması; süresi null olan girmez.
+- **Kapsam:** Öneri ve Destek birlikte (tür grubu olan bütün talepler; `other` ve tanımsız tür okumada düşer), programın başından bugüne. Gerekçe: kart 149 "tüm talep türleri tek toplamda" ve "Epic 8 özeti aynı değeri kullanır" diyor; 127'nin varsayılanı da ikisi birlikte.
+- **Dashboard farkı:** Dashboard'daki "Destek yanıt süresi" kartı (deneme/ui-ux) yalnız Destek türünü sayıyor; bu kart Öneri ve Destek'i birlikte sayar. İki yerdeki değer bu yüzden farklı çıkabilir. Dashboard'a dokunulmadı.
+- **Tek hesap (PO ve TL Selçuk, 16 Aralık):** sayım ve ortalama `lib/talep-yanit-ortalamasi.ts` · `talepSayilariniHesapla`'dadır. 127 (`talep-sayilari.ts`, Dashboard kartı dahil), 149 (`talep-ozeti.ts`) ve bu kart aynı fonksiyonu çağırır; üçüncü bir kopya yoktur. Davranış değişmedi, yalnız hesap tek yere toplandı; 127 ve 149'un mevcut testleri değişmeden geçer. Tür kapsamı (`OZET_TALEP_KAPSAMI`) fonksiyonun dışında, çağıranda kalır. Eski not: ortak metrikler aynı hesaptan okunmalı. 127 (`features/gunluk-aktiflik/talep-sayilari.ts`) ve 149 (`features/program-ilerlemesi/talep-ozeti.ts`) ortalamayı kendi içinde, aynı kuralla hesaplıyor; yeni `talepYanitOzeti`ye geçirmek bu işin kapsamı dışında bırakıldı (karar bekliyor). Üçü de T-18.7 alanlarından aynı sonucu verir; birim test elle hesapla eşitliği doğrular.
+- **Talep içeriği yok:** karta yalnız süre metni gider. Talep başlığı, açıklaması, mesajı, talep sahibi ve tür kodu modele girmez; `destek-karti.test.ts` model anahtarlarını ve değerini denetler. Talep okuması zaten bu alanları seçmez (`TALEP_OKUMA_SUTUNLARI`).
 
 ## Sayfa düzeni (AC-3)
 

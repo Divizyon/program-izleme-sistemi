@@ -2,6 +2,7 @@ import { gunEkle, haftaAraligi, type Gun } from "@/lib/devam";
 import type { TurGrubu } from "@/lib/gunluk-talep";
 import type { GunlukTalepVerisi } from "@/lib/gunluk-talep-okuma";
 import type { TarihFiltresi } from "@/lib/ortak-filtre";
+import { talepSayilariniHesapla } from "@/lib/talep-yanit-ortalamasi";
 
 // Talep sayıları ve yanıt süresi · E4-T03 (US-5, AC-05.1–05.9)
 //
@@ -63,24 +64,11 @@ function sayilanlar(
   return talepler.filter((t) => t.durum !== "cancelled");
 }
 
+/** Sayım ve ortalama tek hesaptan (lib/talep-yanit-ortalamasi.ts). */
 export function talepSayilari(
   talepler: readonly GunlukTalepVerisi[],
 ): TalepSayilari {
-  const liste = sayilanlar(talepler);
-  const sureler = liste
-    .filter((t) => t.yanitDurumu === "yanitlandi")
-    .map((t) => t.yanitSuresiMs)
-    .filter((s): s is number => s !== null);
-  const yanitlanan = liste.filter((t) => t.yanitDurumu === "yanitlandi").length;
-  return {
-    gelen: liste.length,
-    yanitlanan,
-    bekleyen: liste.length - yanitlanan,
-    ortalamaYanitMs:
-      sureler.length === 0
-        ? null
-        : sureler.reduce((a, b) => a + b, 0) / sureler.length,
-  };
+  return talepSayilariniHesapla(talepler);
 }
 
 /**
