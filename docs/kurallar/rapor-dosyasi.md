@@ -17,7 +17,7 @@ Dosyanın içeriği biçimden bağımsız kurulur. Excel ve PDF aynı modelden (
 
 - **Excel:** gerçek `.xlsx`, `exceljs` ile. Hücreler metindir; `=` ile başlayan değer formül olarak çalışmaz.
 - **PDF:** sunucuda kodla, `pdf-lib` ile (E9-T06 dosyayı arşive kaydedeceği için yazdırma penceresi yetmez). Türkçe karakterler için Geist yazı tipi (SIL OFL 1.1, `geist` paketi) gömülür; yalnız kullanılan harfler girer. A4 dikey; sığmayan tablo yeni sayfada sütun başlıklarıyla sürer.
-- **Raporu alan:** `ortak.users` · `name + surname`, oturumdaki kullanıcının kimliğiyle, kullanıcının oturumuyla (RLS). Ad okunamazsa dosya üretilmez.
+- **Raporu alan:** `ortak.users` · `name + surname`, oturumdaki kullanıcının kimliğiyle, kullanıcının oturumuyla (RLS). Ad okunamazsa dosya üretilmez; satır var ama ad boşsa "Adı girilmemiş kişi" yazılır.
 - `exceljs`'in getirdiği `unzipper` (yüksek önem açığı, yalnız `.xlsx` okurken kullanılır) `package.json` · `overrides` ile düzeltilmiş 0.12.5'e sabitlendi; `npm audit --audit-level=high` temiz.
 
 ## İndirme

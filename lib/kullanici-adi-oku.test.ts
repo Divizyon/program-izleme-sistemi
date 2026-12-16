@@ -21,7 +21,8 @@ vi.mock("@/lib/supabase/sunucu", () => ({
   sunucuIstemcisi: async () => zincir(),
 }));
 
-const { adSoyad, kullaniciAdiniOku } = await import("./kullanici-adi-oku");
+const { ADI_GIRILMEMIS, adSoyad, kullaniciAdiniOku } =
+  await import("./kullanici-adi-oku");
 
 describe("kullaniciAdiniOku (E9-T05)", () => {
   beforeEach(() => {
@@ -44,6 +45,11 @@ describe("kullaniciAdiniOku (E9-T05)", () => {
     expect(await kullaniciAdiniOku("k-1")).toBeNull();
     sonuc = { data: null, error: { message: "x" } };
     expect(await kullaniciAdiniOku("k-1")).toBeNull();
+  });
+
+  it("satır var ama ad boşsa 'Adı girilmemiş kişi' (dosya yine üretilir)", async () => {
+    sonuc = { data: { name: " ", surname: null }, error: null };
+    expect(await kullaniciAdiniOku("k-1")).toBe(ADI_GIRILMEMIS);
   });
 });
 
