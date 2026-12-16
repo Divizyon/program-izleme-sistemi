@@ -147,10 +147,7 @@ export function TalepGrafigi({
       {gorunum === "sayi" && (
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           <li className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-            <span
-              aria-hidden="true"
-              className="inline-block size-3 bg-chart-1"
-            />
+            <span aria-hidden="true" className="inline-block size-3 bg-brand" />
             {M.gelen}
           </li>
           <li className="flex items-center gap-2 text-body-sm font-medium text-foreground">
@@ -192,7 +189,7 @@ export function TalepGrafigi({
                     width={cubuk}
                     height={ySayi(0) - ySayi(h.gelen)}
                     rx={Math.min(3, cubuk / 4)}
-                    className="fill-chart-1"
+                    className="fill-brand"
                   >
                     <title>{`${formatGun(h.baslangic)} haftası · ${M.gelen}: ${h.gelen}`}</title>
                   </rect>
