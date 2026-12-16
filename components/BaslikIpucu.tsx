@@ -62,7 +62,7 @@ export function BaslikIpucu({
       <div
         id={kimlik}
         role="tooltip"
-        className={`invisible absolute z-30 w-80 bg-secili p-3.5 text-body-sm text-secili-yazi opacity-0 shadow-md transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/ipucu:visible group-focus-within/ipucu:opacity-100 group-hover/ipucu:visible group-hover/ipucu:opacity-100 motion-reduce:transition-none ${KUTU_YERI[duzey]}`}
+        className={`invisible absolute z-30 w-80 rounded-md bg-secili p-3.5 text-body-sm text-secili-yazi opacity-0 shadow-md transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/ipucu:visible group-focus-within/ipucu:opacity-100 group-hover/ipucu:visible group-hover/ipucu:opacity-100 motion-reduce:transition-none ${KUTU_YERI[duzey]}`}
       >
         {/* Kutunun başlığa bakan ucu */}
         <span

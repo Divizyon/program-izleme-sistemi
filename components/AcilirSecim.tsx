@@ -279,7 +279,7 @@ export function AcilirSecim({
             {...{ [ACILIR_SECIM_LISTESI]: "" }}
             data-acik="true"
             style={konum}
-            className="acilir-secim-liste z-50 border border-border bg-card p-1 shadow-lg"
+            className="acilir-secim-liste z-50 overflow-hidden rounded-md border border-border bg-card p-1 shadow-lg"
           >
             <div
               id={`${kimlik}-liste`}

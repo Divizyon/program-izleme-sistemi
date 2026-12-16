@@ -529,7 +529,7 @@ export function EkipKarsilastirmaGrafigi({
               aria-hidden="true"
               // Kompakt (ana sayfa): kutu grafiğin içinde, sağ altta kalır; yan
               // karta taşmaz.
-              className={`pointer-events-none absolute right-0 z-10 min-w-48 border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir ${
+              className={`pointer-events-none absolute right-0 z-10 min-w-48 rounded-md border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir ${
                 kompakt ? "" : "2xl:right-auto 2xl:left-full 2xl:ms-11"
               }`}
               style={{ top: `${KUTU_UST}%` }}

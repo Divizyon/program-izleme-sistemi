@@ -108,7 +108,7 @@ export function AcilirFiltre({
             id={kimlik}
             inert={!acik}
             data-acik={acik}
-            className={`absolute end-0 top-full z-30 mt-2 flex max-h-128 w-80 max-w-dvw origin-top-right flex-col overflow-y-auto border border-border bg-card p-2 shadow-lg transition-[opacity,scale,visibility] ease-out motion-reduce:transition-none ${
+            className={`absolute end-0 top-full z-30 mt-2 flex max-h-128 w-80 max-w-dvw origin-top-right flex-col overflow-y-auto rounded-md border border-border bg-card p-2 shadow-lg transition-[opacity,scale,visibility] ease-out motion-reduce:transition-none ${
               acik
                 ? "visible scale-100 opacity-100 duration-200"
                 : "invisible scale-95 opacity-0 duration-150"
