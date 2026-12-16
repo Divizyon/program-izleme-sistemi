@@ -15,10 +15,10 @@ const SATIR =
 function Sayilar({ satir }: { satir: SprintCiktisiSatiri }) {
   return (
     <span className="flex items-center gap-2 text-body-sm">
-      <span className="rounded-full bg-muted px-2.5 py-0.5 text-foreground tabular-nums">
+      <span className="rounded-md bg-muted px-2.5 py-0.5 text-foreground tabular-nums">
         {M.yayimlanmis}: {satir.yayimlanmis}
       </span>
-      <span className="rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground tabular-nums">
+      <span className="rounded-md bg-muted px-2.5 py-0.5 text-muted-foreground tabular-nums">
         {M.arsivlenmis}: {satir.arsivlenmis}
       </span>
     </span>
@@ -60,7 +60,7 @@ export function SprintCiktisiBolumu({
   return (
     <section
       aria-labelledby="sprint-ciktisi"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className="flex flex-col gap-4 rounded-md border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
       <h2
         id="sprint-ciktisi"
@@ -75,7 +75,7 @@ export function SprintCiktisiBolumu({
           {satirlar.map((s) => (
             <li
               key={s.sprintId ?? "bilinmiyor"}
-              className="rounded-xl border border-border"
+              className="rounded-md border border-border"
             >
               {s.urunler.length === 0 ? (
                 <div className={SATIR}>
@@ -87,7 +87,7 @@ export function SprintCiktisiBolumu({
               ) : (
                 <details className="group/sprint">
                   <summary
-                    className={`${SATIR} cursor-pointer list-none rounded-xl transition-colors duration-200 ease-out hover:bg-muted motion-reduce:transition-none [&::-webkit-details-marker]:hidden`}
+                    className={`${SATIR} cursor-pointer list-none rounded-md transition-colors duration-200 ease-out hover:bg-muted motion-reduce:transition-none [&::-webkit-details-marker]:hidden`}
                   >
                     <span className="flex items-center gap-2 text-body-md font-medium text-foreground">
                       <span className="transition-transform duration-200 ease-out group-open/sprint:rotate-180 motion-reduce:transition-none">
