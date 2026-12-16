@@ -46,11 +46,13 @@ const UYARILAR = {
  * her katılımcı için erişim kaydı yazılır.
  */
 
+// Tablo yatay kaydırma olmadan ekrana sığar (deneme/ui-ux): başlıklar
+// gerekirse iki satıra iner, hücre boşlukları dar.
 // Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (krem bant, büyük ve
 // koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
 // yerine geçer.
 const BASLIK =
-  "border-b-0 px-4 py-3 font-heading text-heading-sm whitespace-nowrap text-foreground";
+  "border-b-0 px-2.5 py-3 align-bottom font-heading text-heading-sm text-foreground";
 
 /** Ad ve soyadın baş harfleri (ör. "Ayşe Yılmaz" → "AY"). */
 function basHarfler(ad: string): string {
@@ -199,7 +201,7 @@ export async function KatilimciListesiEkrani({
               {kritikBosMetni}
             </p>
           ) : (
-            <div className="-mx-1 overflow-x-auto px-1">
+            <div className="-mx-1 px-1">
               <SiralanabilirTablo
                 filtre={filtre}
                 className="w-full border-separate border-spacing-0 text-left text-body-md"
@@ -244,14 +246,14 @@ export async function KatilimciListesiEkrani({
                   satir: (
                     <tr
                       style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-                      className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-4 [&>td]:py-3`}
+                      className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-2.5 [&>td]:py-3`}
                     >
-                      <td className={ILK_HUCRE}>
+                      <td className={`whitespace-normal ${ILK_HUCRE}`}>
                         {/* Etkinlik bazlı katılım detayı (T-22.1). */}
                         <Link
                           prefetch={false}
                           href={`/katilim/katilimcilar/${s.id}`}
-                          className={`group/ad flex items-center gap-3 font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
+                          className={`group/ad flex items-center gap-2.5 font-medium text-foreground ${ILK_HUCRE_ICERIK}`}
                         >
                           <span
                             aria-hidden="true"
