@@ -11,6 +11,14 @@
 //   - İlk yükleme hatasında (önceki veri yoksa) sayılar "—" görünür.
 // Bileşen: components/OrtakYenileme.tsx. Kural belgesi:
 // docs/kurallar/ortak-yenileme.md.
+// Günlük, Marketplace ve 360° okumalarının uyarı metinleri: lib/kaynak-uyarisi.ts
+// (E4-T07).
+
+import {
+  KAYNAK_ULASILAMIYOR,
+  type OkunanKaynak,
+  VERI_YOK,
+} from "@/lib/kaynak-uyarisi";
 
 export const YENILEME_METINLERI = {
   sonBasarili: "Son başarılı güncelleme",
@@ -40,12 +48,16 @@ export interface YenilemeGorunumu {
 export function yenilemeGorunumu(
   hata: boolean,
   oncekiVar: boolean,
-  /** Kaynağın adı (ör. "Dijital Günlük"); verilirse hata metni kaynağı söyler (T-13.1). */
-  kaynak?: string,
+  /**
+   * Okunan kaynak (T-13.1, E4-T07); verilirse uyarı kaynağı söyler:
+   * "Dijital Günlük'e şu an ulaşılamıyor." Hiç başarılı okuma yoksa
+   * "Veri yok." eklenir.
+   */
+  kaynak?: OkunanKaynak,
 ): YenilemeGorunumu {
   if (!hata) return { icerik: "guncel", uyari: null };
   const hataMetni = kaynak
-    ? `${kaynak} verisi alınamadı.`
+    ? KAYNAK_ULASILAMIYOR[kaynak]
     : YENILEME_METINLERI.hata;
   if (oncekiVar) {
     return {
@@ -55,7 +67,9 @@ export function yenilemeGorunumu(
   }
   return {
     icerik: "bos",
-    uyari: `${hataMetni} ${YENILEME_METINLERI.ilkYuklemeHatasi}`,
+    uyari: `${hataMetni} ${
+      kaynak ? `${VERI_YOK}.` : YENILEME_METINLERI.ilkYuklemeHatasi
+    }`,
   };
 }
 

@@ -31,6 +31,7 @@ import type { AdresParametreleri } from "@/lib/ortak-filtre";
 import { gelisimDonemleriniGetir } from "@/lib/supabase/gelisim-deposu";
 import { oturumuOku } from "@/lib/oturum";
 import {
+  ekipDetayiBaglantisi,
   ekipSutunlari,
   katilimBaglantisi,
   uretimBaglantisi,
@@ -50,9 +51,9 @@ import {
   programIlerlemesi,
   SPRINT_PARAMETRESI,
   sprintMetni,
-} from "./liste";
+} from "@/lib/program-ilerlemesi-secimi";
 import { TalepOzeti } from "./TalepOzeti";
-import { programIlerlemesiVerisiniOku } from "./veri";
+import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 
 /** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
@@ -385,7 +386,17 @@ export async function ProgramIlerlemesiEkrani({
                                 {e.ad.charAt(0).toLocaleUpperCase("tr")}
                               </span>
                               <span className="font-medium whitespace-nowrap text-foreground">
-                                {e.ad}
+                                {/* E6-T04: ekip açılınca üyeler ve 360 puanları. */}
+                                {sprint ? (
+                                  <Link
+                                    href={ekipDetayiBaglantisi(e, sprint)}
+                                    className={BAGLANTI}
+                                  >
+                                    {e.ad}
+                                  </Link>
+                                ) : (
+                                  e.ad
+                                )}
                               </span>
                             </span>
                           </th>

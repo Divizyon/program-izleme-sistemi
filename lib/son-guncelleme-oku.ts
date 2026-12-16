@@ -53,7 +53,7 @@ export async function sonBasariliGuncellemeyiOku(
     let sorgu = supabase
       .schema("izleme")
       .from("import_log")
-      .select("finished_at, started_at, result")
+      .select("finished_at, started_at, result, rejected")
       .eq("source", kaynak)
       .in("result", [...SAYILAN_SONUCLAR]);
     const modlar = SAYILAN_MODLAR[kaynak];

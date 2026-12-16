@@ -6,8 +6,11 @@ import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
+import { KAYNAK_ULASILAMIYOR, VERI_YOK } from "@/lib/kaynak-uyarisi";
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { DisaAktarmaDugmeleri } from "./DisaAktarmaDugmeleri";
+import { DonemKarsilastirmasi } from "./DonemKarsilastirmasi";
 import { EnvanterIlerlemesi } from "./EnvanterIlerlemesi";
 import { degerlendirmeyiYenile } from "./actions";
 import {
@@ -47,7 +50,8 @@ const puanYaz = (p: number | null) => (p === null ? "—" : puanBicimi.format(p)
 const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
   401: "Oturumunuz sona ermiş. Yeniden giriş yapın.",
   403: "403 Yetkisiz Erişim",
-  502: "360° sonuçları okunamadı. Son okunan veri gösteriliyor.",
+  // E4-T07: ortak uyarı alanının metni.
+  502: `${KAYNAK_ULASILAMIYOR.degerlendirme} Son okunan veri gösteriliyor.`,
   503: "Erişim kaydı yazılamadığı için yeni veri gösterilemiyor. Son okunan veri gösteriliyor.",
 };
 
@@ -190,6 +194,30 @@ export function Degerlendirme360Paneli({
             >
               {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
             </p>
+            {/* E5-T08: seçili dönemin ekip ve program sonuçları; kişi düzeyi girmez. */}
+            <div className="ml-auto pb-1">
+              <DisaAktarmaDugmeleri
+                girdi={{
+                  donemAdi: secenek.ad,
+                  tarihAraligi: tarihAraligiMetni(secenek),
+                  donemSonuclari: programEkip,
+                  envanter: veri.envanter,
+                  sprintId:
+                    seciliVeri?.donemler.find((d) => d.sprintId !== null)
+                      ?.sprintId ?? null,
+                  ilerleme:
+                    ilerleme === null
+                      ? null
+                      : {
+                          donemler: karsilastirmaDonemleri(
+                            veri.donemSecenekleri,
+                            secenek.anahtar,
+                          ),
+                          isaretler: ilerleme.isaretler,
+                        },
+                }}
+              />
+            </div>
           </div>
         )}
       </div>
@@ -216,8 +244,16 @@ export function Degerlendirme360Paneli({
           )}
         </>
       ) : (
-        // Hiç başarılı okuma yoksa (F4.4) "veri yok".
-        <p className="text-body-md text-muted-foreground">360° verisi yok.</p>
+        // Hiç başarılı okuma yoksa (F4.4, E4-T07) ortak "Veri yok".
+        <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>
+      )}
+
+      {/* E5-T04: kendi iki dönem seçicisi var; üstteki dönem seçicisinden bağımsız. */}
+      {veri?.karsilastirma && (
+        <DonemKarsilastirmasi
+          key={veri.karsilastirma.secenekler.map((s) => s.anahtar).join("|")}
+          veri={veri.karsilastirma}
+        />
       )}
 
       {/* E5-T07: seçili dönem ve öncesindeki işaretler; dönem değişince görünüm sıfırlanır. */}

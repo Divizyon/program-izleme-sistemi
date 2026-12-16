@@ -76,6 +76,31 @@ describe("satır doğrulama", () => {
   });
 });
 
+// E5-T09 koşul 4: Program İlerlemesi'nde gelişim durumu yalnızca ekip ve program
+// düzeyinde, kişi adı olmadan görünür. Satır şeması kişi alanlarını geçirmez.
+describe("kişi verisi gelişim sütununa giremez (E5-T09, koşul 4)", () => {
+  it("satırda kişi ya da değerlendirici alanı gelse bile okunan satıra geçmez", () => {
+    const [s] = dogrulanmis(
+      satir({
+        participant_id: "44444444-4444-4444-8444-444444444444",
+        ratee_id: "55555555-5555-4555-8555-555555555555",
+        name: "Ali Demir",
+        email: "ali@ornek.test",
+        self_awareness_label: "Yüksek",
+      }),
+    );
+    expect(Object.keys(s).sort()).toEqual([
+      "period_id",
+      "published_at",
+      "result_status",
+      "sprint_average_score",
+      "sprint_id",
+      "team_id",
+    ]);
+    expect(JSON.stringify(s)).not.toMatch(/Ali|ornek\.test|Yüksek/);
+  });
+});
+
 describe("ekip ortalamaları", () => {
   it("seçili sprintte her ekibin ortalaması 360'ın verdiğiyle birebir aynı", () => {
     const o = gelisimOrtalamalari(

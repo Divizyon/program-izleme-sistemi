@@ -17,6 +17,8 @@ import {
 // docs/kurallar/rol-ve-ekran-yetkileri.md'deki matrisin birebir kopyası.
 // Matris değişirse önce belge, sonra bu tablo değişir.
 const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
+  ozet: { direktor: true },
+  erisim_kayitlari: { direktor: true },
   ekip_ozeti: { direktor: true },
   katilimci_listesi: { direktor: true },
   katilimci_detayi: { direktor: true },
@@ -33,6 +35,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   katilimci_haftalik_degisim: { direktor: true },
   ekip_listesi: { direktor: true },
   program_ilerlemesi: { direktor: true },
+  ekip_360_detayi: { direktor: true },
   tamamlanan_isler: { direktor: true },
   plan_ozeti: { direktor: true },
   ilk_guncel_plan: { direktor: true },
@@ -43,6 +46,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   kaynak_durumu: { direktor: true },
   degerlendirme_360: { direktor: true },
   ilerleme_esikleri: { direktor: true },
+  uyarilar: { direktor: true },
 };
 
 const ekranlar = Object.keys(EKRANLAR) as Ekran[];
@@ -136,6 +140,7 @@ describe("ekranBul", () => {
     ["/degerlendirme/esikler", "ilerleme_esikleri"],
     ["/program/tamamlanan", "tamamlanan_isler"],
     ["/program/urun-hedefi", "urun_hedefi"],
+    ["/uyarilar", "uyarilar"],
     ["/program/urun-hedefi?donem=3", "urun_hedefi"],
   ] as const)("%s → %s", (adres, ekran) => {
     expect(ekranBul(adres)).toBe(ekran);

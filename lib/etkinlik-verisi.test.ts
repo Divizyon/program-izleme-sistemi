@@ -38,8 +38,16 @@ const basarili: KaynakGecmisi = {
 const hicYok: KaynakGecmisi = { durum: "tamam", son: null, sonBasarili: null };
 
 const lumaTamam = (
-  kayitlar: [string, { sayi: number; adlar: string[] } | null][],
-): LumaOkumaSonucu => ({ durum: "tamam", kayitlar: new Map(kayitlar) });
+  kayitlar: [string, { sayi: number; adlar: string[] }][],
+): LumaOkumaSonucu => ({
+  durum: "tamam",
+  kayitlar: new Map(
+    kayitlar.map(([id, k]) => [
+      id,
+      { ...k, kullaniciIdleri: [], eslesmeyenAdlar: [] },
+    ]),
+  ),
+});
 
 describe("etkinlikVerisi", () => {
   it("liste Günlük'ten gelir; Luma'da karşılığı olan sayı, olmayan 'Kayıt yok' alır", () => {
@@ -54,10 +62,7 @@ describe("etkinlikVerisi", () => {
           ["1", { katilan: 2, eslesmeyen: 1, katilanEkipleri: [] }],
         ]),
       },
-      luma: lumaTamam([
-        ["1", { sayi: 3, adlar: ["Ali", "Can", "Ece"] }],
-        ["2", null],
-      ]),
+      luma: lumaTamam([["1", { sayi: 3, adlar: ["Ali", "Can", "Ece"] }]]),
       gecmis: { gunluk: basarili, luma: basarili },
     });
     expect(veri.durum).toBe("liste");
@@ -73,7 +78,13 @@ describe("etkinlikVerisi", () => {
         bitisSaati: "17:00",
         baslangicAni: "2026-12-07T06:00:00Z",
         bitisAni: "2026-12-07T14:00:00Z",
-        kayit: { durum: "var", sayi: 3, adlar: ["Ali", "Can", "Ece"] },
+        kayit: {
+          durum: "var",
+          sayi: 3,
+          adlar: ["Ali", "Can", "Ece"],
+          kullaniciIdleri: [],
+          eslesmeyenAdlar: [],
+        },
         katilim: { katilan: 2, eslesmeyen: 1, katilanEkipleri: [] },
       },
       expect.objectContaining({
@@ -91,7 +102,7 @@ describe("etkinlikVerisi", () => {
         durum: "tamam",
         etkinlikler: [etkinlik({ baslik: null, tur: null, bitis: null })],
       },
-      luma: lumaTamam([["1", null]]),
+      luma: lumaTamam([]),
       gecmis: { gunluk: basarili, luma: basarili },
     });
     expect(veri.satirlar?.[0]).toMatchObject({
@@ -137,7 +148,7 @@ describe("etkinlikVerisi", () => {
     expect(veri.satirlar?.[0].kayit).toEqual({ durum: "bilinmiyor" });
   });
 
-  it("Günlük güncellenemezse satır verilmez (ekran son başarılı veriyi tutar) ve uyarı çıkar", () => {
+  it("Günlük güncellenemezse satır verilmez; uyarı ortak alanda olduğu için burada tekrar yazılmaz", () => {
     const veri = etkinlikVerisi({
       gunluk: { durum: "hata" },
       luma: lumaTamam([]),
@@ -145,15 +156,14 @@ describe("etkinlikVerisi", () => {
     });
     expect(veri.durum).toBe("guncellenemedi");
     expect(veri.satirlar).toBeNull();
-    expect(veri.uyarilar).toEqual([
-      "Etkinlik verisi güncellenemedi: Dijital Günlük. Son başarılı güncelleme: 11.12.2026 10:00.",
-    ]);
+    // Ortak uyarı alanı (E4-T07) "Dijital Günlük'e şu an ulaşılamıyor." der.
+    expect(veri.uyarilar).toEqual([]);
   });
 
   it("veri hiç alınmadıysa 'Etkinlik verisi henüz alınmadı'; boş liste verilmez", () => {
     const veri = etkinlikVerisi({
       gunluk: { durum: "gorunum_yok" },
-      luma: { durum: "kaynak_yok" },
+      luma: { durum: "hata" },
       gecmis: { gunluk: hicYok, luma: hicYok },
     });
     expect(veri.durum).toBe("henuz_alinmadi");
@@ -217,5 +227,32 @@ describe("gecmiseOkumayiEkle (Performans 2 ve 4)", () => {
     expect(gecmiseOkumayiEkle(okunamadi, { sonuc: "success", bitis: AN })).toBe(
       okunamadi,
     );
+  });
+
+  it("Luma'nın son güncellemesi son başarılı aktarımdır; reddedilen dosya saymaz (E10-T06)", () => {
+    const veri = etkinlikVerisi({
+      gunluk: { durum: "tamam", etkinlikler: [] },
+      luma: lumaTamam([]),
+      gecmis: {
+        gunluk: basarili,
+        luma: {
+          durum: "tamam",
+          son: {
+            started_at: "2026-12-12T07:00:00Z",
+            finished_at: "2026-12-12T07:00:01Z",
+            result: "failed",
+          },
+          sonBasarili: {
+            started_at: "2026-12-11T07:00:00Z",
+            finished_at: "2026-12-11T07:00:05Z",
+            result: "success",
+          },
+        },
+      },
+    });
+    expect(veri.kaynaklar[0]).toMatchObject({
+      kaynak: "luma",
+      sonGuncellemeMetni: "11.12.2026 10:00",
+    });
   });
 });

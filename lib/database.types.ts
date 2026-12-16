@@ -274,6 +274,71 @@ export type Database = {
         };
         Relationships: [];
       };
+      luma_events: {
+        Row: {
+          event_id: number;
+          linked_at: string;
+          luma_event_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          event_id: number;
+          linked_at?: string;
+          luma_event_id: string;
+        };
+        Update: {
+          event_id?: number;
+          linked_at?: string;
+          luma_event_id?: string;
+        };
+        Relationships: [];
+      };
+      luma_registrations: {
+        Row: {
+          approval_status: string;
+          checked_in_at: string | null;
+          email: string | null;
+          first_name: string | null;
+          guest_id: string;
+          import_id: string;
+          last_name: string | null;
+          luma_event_id: string;
+          name: string | null;
+          registered_at: string | null;
+          ticket_name: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          approval_status: string;
+          checked_in_at?: string | null;
+          email?: string | null;
+          first_name?: string | null;
+          guest_id: string;
+          import_id: string;
+          last_name?: string | null;
+          luma_event_id: string;
+          name?: string | null;
+          registered_at?: string | null;
+          ticket_name?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          approval_status?: string;
+          checked_in_at?: string | null;
+          email?: string | null;
+          first_name?: string | null;
+          guest_id?: string;
+          import_id?: string;
+          last_name?: string | null;
+          luma_event_id?: string;
+          name?: string | null;
+          registered_at?: string | null;
+          ticket_name?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       participant_access_log: {
         Row: {
           accessed_at: string;
@@ -885,6 +950,16 @@ export type Database = {
       gunluk_record_id: {
         Args: { p_program_day: string; p_user_id: string };
         Returns: string;
+      };
+      import_luma_registrations: {
+        Args: {
+          p_errors?: Json;
+          p_event_id: number;
+          p_luma_event_id: string | null;
+          p_rejected?: number;
+          p_rows: Json;
+        };
+        Returns: Json;
       };
       mark_unmatched_matched: {
         Args: { p_field: string; p_source: string; p_source_record_id: string };

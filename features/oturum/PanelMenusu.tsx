@@ -108,8 +108,8 @@ export function PanelMenusu({
               <li key={grup.baslik}>
                 <button
                   type="button"
-                  aria-label={grup.baslik}
-                  title={grup.baslik}
+                  aria-label={grupEtiketi(grup)}
+                  title={grupEtiketi(grup)}
                   onClick={() => {
                     setSecilenGrup(grup.baslik);
                     genislet();
@@ -171,6 +171,11 @@ function GrupBolumu({
   // Odak: fare ya da klavye altındaki öğe; yoksa bu gruptaki aktif öğe.
   const odak = fare ?? (aktifiIcerir ? aktif : null);
   const odakSirasi = grup.ogeler.findIndex((o) => o.ekran === odak);
+  // Kapalı başlıkta gösterilen sayaç (ör. açık uyarı sayısı): yalnız sayı
+  // olan rozet; "Açık uyarı yok" gibi metin grup açılınca öğede görünür.
+  const sayacRozeti = grup.ogeler
+    .map((o) => o.rozet)
+    .find((r) => r !== undefined && /^\d+$/.test(r));
 
   return (
     <li className="flex flex-col">
@@ -194,6 +199,9 @@ function GrupBolumu({
           <MenuIkonu baslik={grup.baslik} />
         </span>
         <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
+        {!acik && sayacRozeti !== undefined ? (
+          <Rozet metin={sayacRozeti} />
+        ) : null}
         {aktifiIcerir && !acik ? (
           <span
             aria-hidden="true"
@@ -280,7 +288,7 @@ function GrupBolumu({
                     onFocus={() => setFare(oge.ekran)}
                     onBlur={() => setFare(null)}
                     onClick={mobilKapat}
-                    className={`flex h-9 items-center truncate px-3 transition-colors ${
+                    className={`flex h-9 items-center justify-between gap-2 px-3 transition-colors ${
                       oge.alt ? "ms-5 text-body-sm" : "text-body-md"
                     } duration-150 motion-reduce:transition-none ${
                       secili
@@ -290,7 +298,8 @@ function GrupBolumu({
                           : "text-muted-foreground"
                     }`}
                   >
-                    {oge.ad}
+                    <span className="truncate">{oge.ad}</span>
+                    {oge.rozet !== undefined && <Rozet metin={oge.rozet} />}
                   </Link>
                 </li>
               );
@@ -299,5 +308,27 @@ function GrupBolumu({
         </div>
       </div>
     </li>
+  );
+}
+
+/** Dar menüde ikonun etiketi; sayaç varsa yanında (ör. "Uyarılar · 3"). */
+function grupEtiketi(grup: MenuGrubu): string {
+  const sayac = grup.ogeler
+    .map((o) => o.rozet)
+    .find((r) => r !== undefined && /^\d+$/.test(r));
+  return sayac === undefined ? grup.baslik : `${grup.baslik} · ${sayac}`;
+}
+
+/** Menü öğesinin yanındaki sayaç / kısa bilgi (hap köşe, §7). */
+function Rozet({ metin }: { metin: string }) {
+  const sayi = /^\d+$/.test(metin);
+  return (
+    <span
+      className={`shrink-0 rounded-full px-2 py-0.5 text-label font-medium whitespace-nowrap tabular-nums ${
+        sayi ? "bg-primary/16 text-foreground" : "text-muted-foreground"
+      }`}
+    >
+      {metin}
+    </span>
   );
 }

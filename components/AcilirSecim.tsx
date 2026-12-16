@@ -224,7 +224,8 @@ export function AcilirSecim({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={acik}
-        aria-controls={`${kimlik}-liste`}
+        aria-controls={acik ? `${kimlik}-liste` : undefined}
+        aria-required={required || undefined}
         aria-activedescendant={
           acik && etkin !== null ? `${kimlik}-${etkin}` : undefined
         }

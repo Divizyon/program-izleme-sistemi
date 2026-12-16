@@ -21,6 +21,7 @@ describe("okumaSonucunuKaydet · istek içinde (Performans 2)", () => {
     expect(buIstektekiOkuma("marketplace")).toEqual({
       sonuc: "success",
       bitis,
+      reddedilen: 0,
     });
     expect(buIstektekiOkuma("degerlendirme")).toBeNull();
   });
@@ -33,8 +34,21 @@ describe("okumaSonucunuKaydet · istek içinde (Performans 2)", () => {
     expect(buIstektekiOkuma("gunluk")).toEqual({
       sonuc: "partial",
       bitis: gec,
+      reddedilen: 0,
     });
     okumaSonucunuKaydet("gunluk", "failed", erken);
-    expect(buIstektekiOkuma("gunluk")).toEqual({ sonuc: "failed", bitis: gec });
+    expect(buIstektekiOkuma("gunluk")).toEqual({
+      sonuc: "failed",
+      bitis: gec,
+      reddedilen: 0,
+    });
+  });
+
+  it("alınamayan kayıtlar kaynak başına toplanır; öteki kaynağa geçmez (E4-T07)", () => {
+    const bitis = new Date("2026-12-14T07:31:00Z");
+    okumaSonucunuKaydet("degerlendirme", "partial", bitis, 2);
+    okumaSonucunuKaydet("degerlendirme", "partial", bitis, 3);
+    expect(buIstektekiOkuma("degerlendirme")?.reddedilen).toBe(5);
+    expect(buIstektekiOkuma("marketplace")?.reddedilen).toBe(0);
   });
 });

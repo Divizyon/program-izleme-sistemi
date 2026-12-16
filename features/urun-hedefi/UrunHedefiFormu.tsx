@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { Ikon } from "@/components/Ikon";
-import { URUN_HEDEFI_EN_AZ, type UrunHedefi } from "@/lib/urun-hedefi";
+import { URUN_HEDEFI_ARALIGI, type UrunHedefi } from "@/lib/urun-hedefi";
 
 import { urunHedefiniKaydetEylemi } from "./actions";
 import type { KaydetSonucu } from "./kaydet";
@@ -20,10 +20,11 @@ const BASLANGIC: KaydetSonucu = { durum: "bos" };
  * boşaltıp uyarıyı göstermeden gönderirdi (kritik eşik formuyla aynı).
  */
 export function UrunHedefiFormu({
-  donemId,
+  programAnahtari,
   mevcut,
 }: {
-  donemId: number;
+  /** Program döneminin anahtarı: zincirin ilk iterasyonu. */
+  programAnahtari: number;
   mevcut: UrunHedefi | null;
 }) {
   const [sonuc, eylem, bekliyor] = useActionState(
@@ -40,13 +41,13 @@ export function UrunHedefiFormu({
 
   return (
     <form action={eylem} className="flex flex-col gap-3">
-      <input type="hidden" name="donem" value={donemId} />
+      <input type="hidden" name="program" value={programAnahtari} />
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
           Ürün hedefi (adet)
           <input
             // Kayıttan sonra alan yeni değerle açılsın.
-            key={`${donemId}-${sonuc.durum}-${varsayilanDeger}`}
+            key={`${programAnahtari}-${sonuc.durum}-${varsayilanDeger}`}
             name="hedef"
             type="text"
             inputMode="numeric"
@@ -67,7 +68,7 @@ export function UrunHedefiFormu({
         </button>
       </div>
       <p id="hedef-aciklama" className="text-body-sm text-muted-foreground">
-        {URUN_HEDEFI_EN_AZ} veya daha büyük bir tam sayı.
+        {URUN_HEDEFI_ARALIGI} bir tam sayı.
       </p>
       <div id="hedef-uyari" aria-live="polite">
         {uyari !== null && (

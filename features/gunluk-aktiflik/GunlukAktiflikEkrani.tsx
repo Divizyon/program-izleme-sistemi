@@ -115,7 +115,7 @@ export async function GunlukAktiflikEkrani({
         <OrtakYenileme
           hata={veri.durum === "hata"}
           sonGuncelleme={sonGuncelleme}
-          kaynak="Dijital Günlük"
+          kaynak="gunluk"
           bos={<IlkYuklemeHatasi metin="Günlük aktiflik oranları" />}
         >
           {veri.durum === "hata" ? null : veri.durum === "yetkisiz" ? (

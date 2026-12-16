@@ -5,7 +5,7 @@ import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 import { SAYI_YOK } from "@/lib/yenileme";
 
-import type { EkipSatiri } from "./liste";
+import type { EkipSatiri } from "@/lib/program-ilerlemesi-secimi";
 import { ekipTalepOzeti, TALEP_OZETI_METINLERI as M } from "./talep-ozeti";
 import { talepleriOku } from "./talep-veri";
 

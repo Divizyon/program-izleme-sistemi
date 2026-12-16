@@ -320,7 +320,7 @@ export async function katilimiOku(
     const bitis = simdi();
     const sonuc =
       reddedilen === 0 ? "success" : satirlar.length > 0 ? "partial" : "failed";
-    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis);
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis, reddedilen);
     await loguDene(GUNLUK_KAYNAGI, () =>
       b.logYaz({
         baslangic,

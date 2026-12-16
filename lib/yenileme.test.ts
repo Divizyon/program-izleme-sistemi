@@ -26,13 +26,30 @@ describe("ortak yenileme (T-52.2)", () => {
     });
   });
 
-  it("kaynak adı verilirse hata metni kaynağı söyler (T-13.1)", () => {
-    expect(yenilemeGorunumu(true, true, "Dijital Günlük").uyari).toBe(
-      "Dijital Günlük verisi alınamadı. Önceki veri gösteriliyor.",
+  it("kaynak verilirse uyarı kaynağa ulaşılamadığını söyler (T-13.1, E4-T07)", () => {
+    expect(yenilemeGorunumu(true, true, "gunluk").uyari).toBe(
+      "Dijital Günlük'e şu an ulaşılamıyor. Önceki veri gösteriliyor.",
     );
-    expect(yenilemeGorunumu(true, false, "Dijital Günlük").uyari).toBe(
-      "Dijital Günlük verisi alınamadı. Sayılar gösterilemiyor.",
+    expect(yenilemeGorunumu(true, true, "marketplace").uyari).toBe(
+      "Marketplace'e şu an ulaşılamıyor. Önceki veri gösteriliyor.",
     );
+    expect(yenilemeGorunumu(true, true, "degerlendirme").uyari).toBe(
+      "360° Değerlendirme'ye şu an ulaşılamıyor. Önceki veri gösteriliyor.",
+    );
+  });
+
+  it("kaynakta hiç başarılı okuma yoksa 'Veri yok.' (E4-T07)", () => {
+    expect(yenilemeGorunumu(true, false, "gunluk")).toEqual({
+      icerik: "bos",
+      uyari: "Dijital Günlük'e şu an ulaşılamıyor. Veri yok.",
+    });
+  });
+
+  it("okuma başarılı olunca kaynak uyarısı kalkar (E4-T07)", () => {
+    expect(yenilemeGorunumu(false, true, "marketplace")).toEqual({
+      icerik: "guncel",
+      uyari: null,
+    });
   });
 
   it("ilk yükleme hatasında boş hali (sayılar '—') gösterilir", () => {

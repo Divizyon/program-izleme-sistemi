@@ -281,7 +281,7 @@ export async function gelisimDonemleriniOku(
     const bitis = simdi();
     const sonuc =
       reddedilen === 0 ? "success" : satirlar.length > 0 ? "partial" : "failed";
-    okumaSonucunuKaydet(GELISIM_KAYNAGI, sonuc, bitis);
+    okumaSonucunuKaydet(GELISIM_KAYNAGI, sonuc, bitis, reddedilen);
     await loguDene(GELISIM_KAYNAGI, () =>
       b.logYaz({
         baslangic,
