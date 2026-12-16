@@ -110,7 +110,7 @@ export async function HaftalikGrafikEkrani({
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
-          kaynak="Dijital Günlük"
+          kaynak="gunluk"
           bos={<IlkYuklemeHatasi metin="Ortalama devam" />}
         >
           {veri === null ? null : !veriVar ? (

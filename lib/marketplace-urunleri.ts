@@ -502,7 +502,7 @@ export async function marketplaceUrunleriniOku(
     const bitis = simdi();
     const sonuc =
       reddedilen === 0 ? "success" : satirlar.length > 0 ? "partial" : "failed";
-    okumaSonucunuKaydet(MARKETPLACE_KAYNAGI, sonuc, bitis);
+    okumaSonucunuKaydet(MARKETPLACE_KAYNAGI, sonuc, bitis, reddedilen);
     await loguDene(MARKETPLACE_KAYNAGI, () =>
       b.logYaz({
         baslangic,

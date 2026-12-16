@@ -115,7 +115,7 @@ export async function UrunDetayiEkrani({
       <OrtakYenileme
         hata={veri.durum === "hata"}
         sonGuncelleme={sonGuncelleme}
-        kaynak="Marketplace"
+        kaynak="marketplace"
         bos={<IlkYuklemeHatasi metin="Ürün" />}
       >
         {veri.durum === "gorunum_yok" ? (

@@ -6,6 +6,11 @@ import { useState, useTransition, type ReactNode } from "react";
 import { Ikon } from "@/components/Ikon";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import type { ClickUpUyarisi } from "@/lib/clickup-guncelleme-uyarisi";
+import {
+  alinamayanKayitMetni,
+  type OkunanKaynak,
+  SON_BASARILI_YOK,
+} from "@/lib/kaynak-uyarisi";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
 import {
   korunanIcerik,
@@ -42,6 +47,11 @@ function YenileIkonu({ donuyor }: { donuyor: boolean }) {
  * `kaynakUyarisi` yalnızca ClickUp verisi gösteren ekranlarda verilir
  * (E4-T08): son ClickUp senkronu başarısızsa ya da kısmiyse uyarı çıkar ve
  * genel kısmi metninin yerini alır. Verilmezse davranış değişmez.
+ *
+ * `kaynak` Günlük, Marketplace ve 360° görünümlerinde verilir (E4-T07):
+ * başarısız okumada "<kaynak> şu an ulaşılamıyor.", hiç başarılı okuma
+ * yoksa "Veri yok." ve son başarılı güncelleme "—"; kısmi okumada
+ * "x kayıt alınamadı." (metinler lib/kaynak-uyarisi.ts).
  */
 export function OrtakYenileme({
   hata,
@@ -51,8 +61,8 @@ export function OrtakYenileme({
   kaynak,
   kaynakUyarisi,
 }: {
-  /** Hata metninde geçen kaynak adı (ör. "Dijital Günlük", T-13.1). */
-  kaynak?: string;
+  /** Okunan kaynak (T-13.1, E4-T07); uyarı metinleri kaynağı söyler. */
+  kaynak?: OkunanKaynak;
   hata: boolean;
   sonGuncelleme: SonGuncellemeVerisi;
   children: ReactNode | null;
@@ -70,20 +80,33 @@ export function OrtakYenileme({
 
   const gorunum = yenilemeGorunumu(hata, korunan !== null, kaynak);
   const yenile = () => baslat(() => router.refresh());
+  // Kaynak görünümlerinde hiç başarılı okuma yoksa zaman yerine "—" (E4-T07).
+  const sonBasarili =
+    kaynak && sonGuncelleme.durum === "yok"
+      ? { durum: "yok" as const, metin: SON_BASARILI_YOK }
+      : sonGuncelleme;
+  const kismiMetni =
+    sonGuncelleme.durum === "var" && sonGuncelleme.sonuc === "partial"
+      ? ((kaynak
+          ? alinamayanKayitMetni(sonGuncelleme.alinamayan ?? null)
+          : null) ?? YENILEME_METINLERI.kismi)
+      : null;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <SonGuncellemeBilgisi
-            bilgi={sonGuncelleme}
+            bilgi={sonBasarili}
             etiket={YENILEME_METINLERI.sonBasarili}
           />
           {kaynakUyarisi === undefined
-            ? sonGuncelleme.durum === "var" &&
-              sonGuncelleme.sonuc === "partial" && (
-                <p className="text-body-sm text-foreground nokta-warning">
-                  {YENILEME_METINLERI.kismi}
+            ? kismiMetni && (
+                <p
+                  role="status"
+                  className="text-body-sm text-foreground nokta-warning"
+                >
+                  {kismiMetni}
                 </p>
               )
             : kaynakUyarisi.tur !== "yok" && (

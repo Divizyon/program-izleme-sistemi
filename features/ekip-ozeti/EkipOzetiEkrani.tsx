@@ -105,7 +105,7 @@ export async function EkipOzetiEkrani({
         <OrtakYenileme
           hata={kritik === null}
           sonGuncelleme={sonGuncelleme}
-          kaynak={"Dijital Günlük"}
+          kaynak="gunluk"
           bos={<IlkYuklemeHatasi metin="Ekiplerin ortalama devamı" />}
         >
           {kritik === null ? null : kritik.bosMetni !== null ? (
