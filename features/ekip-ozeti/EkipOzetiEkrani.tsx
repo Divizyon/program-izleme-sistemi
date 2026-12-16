@@ -5,7 +5,9 @@ import { Ikon } from "@/components/Ikon";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { OzeteDon } from "@/components/OzeteDon";
 import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
+import { guvenliGeriAdresi, GERI_PARAMETRESI } from "@/lib/geri-adresi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { ortakFiltreyiOku, type AdresParametreleri } from "@/lib/ortak-filtre";
@@ -69,6 +71,7 @@ export async function EkipOzetiEkrani({
 
   return (
     <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ekip özeti"

@@ -3,6 +3,8 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import { OzeteDon } from "@/components/OzeteDon";
+import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun } from "@/lib/tarih";
 import { hedefMetni, programDonemiAdi } from "@/lib/urun-hedefi";
@@ -30,8 +32,11 @@ const BOLUM_BASLIGI = `${ORTAK_BOLUM_BASLIGI} flex-wrap gap-y-1`;
  */
 export async function UrunHedefiEkrani({
   program: programParametresi,
+  geri,
 }: {
   program: string | string[] | undefined;
+  /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
+  geri?: string | string[];
 }) {
   const erisim = urunHedefiErisimi(await oturumuOku());
 
@@ -57,6 +62,7 @@ export async function UrunHedefiEkrani({
 
   return (
     <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ürün hedefi"
