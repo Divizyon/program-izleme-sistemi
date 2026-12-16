@@ -100,7 +100,7 @@ function IsaretSatiri({
 }) {
   return (
     <tr
-      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${secili ? "bg-primary/6" : ""}`}
+      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${secili ? "bg-buz/20" : ""}`}
     >
       <th scope="row" className={`text-left font-normal ${ILK_HUCRE}`}>
         <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
@@ -212,7 +212,7 @@ function OzetKarti({
       type="button"
       onClick={ac}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="kart relative isolate flex flex-col items-start gap-2 border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand/5 before:to-brand/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
+      className="kart relative isolate flex flex-col items-start gap-2 border border-border bg-card p-3.5 text-left shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-buz/5 before:to-buz/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
     >
       <span className="font-heading text-heading-sm text-muted-foreground">
         {etiket}

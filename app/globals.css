@@ -20,14 +20,15 @@
   --color-page: #fffcf8;
   --color-panel: #f4f0e9;
   --color-card: #ffffff;
-  /* deneme/ui-ux (15 Aralık): eski bej (#eeeae0) yerine ana sayfadaki soluk
-     sarı (marka %14 + beyaz): bölümlü seçici zemini, arama kutusu, baş harf
-     kutusu, ikincil düğme. Gece değeri aşağıda değişmedi. */
-  --color-muted: color-mix(in srgb, var(--color-brand) 14%, white);
-  /* deneme/ui-ux: tablo başlık şeridi, kenar menüsü ve üst şerit. Eskiden
-     Milky Cream (#f5ebd7); 15 Aralık'ta ana sayfadaki açık sarıyla aynı:
-     marka %24 + beyaz. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
-  --color-krem: color-mix(in srgb, var(--color-brand) 24%, white);
+  /* deneme/ui-ux (16 Aralık): soluk dolgu bütün sayfalarda açık gri
+     (gri-dolgu, #e6e6e8); önce bej, sonra soluk sarıydı. Bölümlü seçici
+     zemini, arama kutusu, baş harf kutusu, ikincil düğme. Gece değeri aşağıda
+     değişmedi. */
+  --color-muted: var(--color-gri-dolgu);
+  /* deneme/ui-ux: tablo başlık şeridi. Eskiden Milky Cream (#f5ebd7), sonra
+     açık sarı; 16 Aralık'tan beri bütün sayfalarda açık gri (gri-dolgu).
+     Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-krem: var(--color-gri-dolgu);
   /* deneme/ui-ux: Riviera Blue. Koyu vurgu yüzeyi (açık menü başlığı, ipucu,
      baş harf kutusu, seçili seçenek), başlık yazısı ve zemin ağı. Üstündeki
      yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
@@ -60,6 +61,10 @@
   /* deneme/ui-ux (16 Aralık): ana sayfada soluk dolgu, tablo şeridi ve
      seçili menü; açık gri. Üstünde yazı siyah. */
   --color-gri-dolgu: #e6e6e8;
+  /* deneme/ui-ux (16 Aralık): Buz Mavisi. Yalnız soluk hover ve seçili satır
+     tonlarında (%5–30 saydam): satır hover'ı, kart hover geçişi. Eskiden
+     marka turuncusunun saydam tonuydu. */
+  --color-buz: #8ccfff;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -106,8 +111,9 @@
     var(--color-text) 6%,
     var(--color-muted)
   );
-  /* Yan menüde aktif öğe: marka %16 (§7 --nav-active-bg) */
-  --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  /* Yan menüde aktif öğe. DESIGN_RULES §7: marka %16; deneme/ui-ux (16
+     Aralık) açık gri (gri-dolgu). */
+  --color-nav-active: var(--color-gri-dolgu);
 
   /* Durum renkleri metin olarak kullanılmaz (§4): yalnızca nokta ve %16 tonlu
      zemin. Etiket yazısı text-foreground. */
@@ -250,6 +256,8 @@
   --color-krem: #2a2925;
   /* Gece kenar menüsü eskisi gibi panel renginde. */
   --color-sidebar: var(--color-panel);
+  /* Gündüzde gri; gecede DESIGN_RULES §7 marka %16. */
+  --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;

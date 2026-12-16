@@ -627,7 +627,7 @@ export function EkipKarsilastirmaGrafigi({
                           sec();
                         }
                       }}
-                      className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-primary/10" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
+                      className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-buz/30" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
                     >
                       <th
                         scope="row"

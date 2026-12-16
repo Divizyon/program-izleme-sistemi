@@ -41,7 +41,7 @@ const BASLIK =
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
 const GRUP_SATIRI =
-  "transition-colors duration-200 ease-out group-hover/satir:bg-primary/6 motion-reduce:transition-none";
+  "transition-colors duration-200 ease-out group-hover/satir:bg-buz/20 motion-reduce:transition-none";
 
 const BAGLANTI_SINIFI =
   "text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";

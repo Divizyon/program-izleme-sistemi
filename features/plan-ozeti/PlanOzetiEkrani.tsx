@@ -309,7 +309,7 @@ export async function PlanOzetiEkrani({
               {secili.kartlar.map((k) => (
                 <li
                   key={k.id}
-                  className="flex flex-col gap-0.5 border border-border px-4 py-3 transition-colors duration-200 hover:bg-primary/6 motion-reduce:transition-none"
+                  className="flex flex-col gap-0.5 border border-border px-4 py-3 transition-colors duration-200 hover:bg-buz/20 motion-reduce:transition-none"
                 >
                   <a
                     href={clickupKartAdresi(k.id)}
