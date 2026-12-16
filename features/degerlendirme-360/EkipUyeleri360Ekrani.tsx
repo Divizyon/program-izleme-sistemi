@@ -1,9 +1,12 @@
 import Link from "next/link";
 
+import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { oturumuOku } from "@/lib/oturum";
+import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 
 import { ekipDetayiBasligi, ekipUyeleriBagimliliklari } from "./depo";
+import { ekipUyarilari } from "./ekip-uyarilari";
 import {
   EKIP_DETAYI_METINLERI as M,
   EKIP_PUAN_ALANLARI,
@@ -101,12 +104,16 @@ export async function EkipUyeleri360Ekrani({
     );
   }
 
-  const sonuc = await ekipUyeleriniOku({
-    oturum,
-    sprintId,
-    ekipId,
-    ...ekipUyeleriBagimliliklari,
-  });
+  // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder.
+  const [sonuc, uyariOkumasi] = await Promise.all([
+    ekipUyeleriniOku({
+      oturum,
+      sprintId,
+      ekipId,
+      ...ekipUyeleriBagimliliklari,
+    }),
+    uyarilariOku({ ekipRef: String(ekipId) }),
+  ]);
   if (sonuc.durum === 401 || sonuc.durum === 403 || sonuc.durum === 503) {
     return <Uyari metin={UYARILAR[sonuc.durum]} />;
   }
@@ -132,6 +139,10 @@ export async function EkipUyeleri360Ekrani({
           </p>
         )}
       </header>
+
+      {uyariOkumasi.durum === "tamam" && (
+        <EkipUyarilariBolumu uyari={ekipUyarilari(uyariOkumasi.acik, ekipId)} />
+      )}
 
       <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
         {veri === null ? (
@@ -160,6 +171,24 @@ export async function EkipUyeleri360Ekrani({
         )}
       </section>
     </main>
+  );
+}
+
+function EkipUyarilariBolumu({
+  uyari,
+}: {
+  uyari: ReturnType<typeof ekipUyarilari>;
+}) {
+  return (
+    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+      <h2 className="text-heading-md">Açık uyarılar</h2>
+      <AcikUyarilar uyarilar={uyari.ekibin} />
+      {uyari.katilimciSayisi > 0 && (
+        <Link href={uyari.uyarilarAdresi} className={`w-fit ${BAGLANTI}`}>
+          Bu ekipte {uyari.katilimciSayisi} katılımcı uyarısı var
+        </Link>
+      )}
+    </section>
   );
 }
 
