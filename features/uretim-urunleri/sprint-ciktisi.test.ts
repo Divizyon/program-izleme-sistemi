@@ -174,4 +174,15 @@ describe("sprintCiktisi", () => {
     const satirlar = sprintCiktisi([], [S2]);
     expect(satirlar[0]?.etiket).toBe("Sprint 2 · 08.12.2026 – 21.12.2026");
   });
+
+  it("başlamamış sprinti ürünü yoksa göstermez, ürünü varsa gösterir", () => {
+    const bos = sprintCiktisi([], [S1, S2, S3], "2026-12-17");
+    expect(bos.map((s) => s.sprintId)).toEqual(["1", "2"]);
+    const dolu = sprintCiktisi(
+      [urun({ sprintId: 3 })],
+      [S1, S2, S3],
+      "2026-12-17",
+    );
+    expect(dolu.map((s) => s.sprintId)).toEqual(["1", "2", "3"]);
+  });
 });

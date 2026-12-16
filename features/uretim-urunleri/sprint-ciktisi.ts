@@ -5,6 +5,8 @@ import {
   type UrunDurumu,
 } from "@/lib/marketplace-urunleri";
 
+import type { Gun } from "@/lib/devam";
+
 import { sprintEtiketi, type SprintBilgisi } from "./urunler";
 
 // Üretim görünümü: sprint bazında ürün çıktısı · E4-T05 (US-8: AC-08.1–08.4)
@@ -22,6 +24,8 @@ import { sprintEtiketi, type SprintBilgisi } from "./urunler";
 // - Geçmiş dönem ürünü bu sayılara girmez (ürün listesinde ayrıca görünür;
 //   burada yer almaz).
 // - Ekip üyeleri taşınmaz: bölüm kişi verisi göstermez.
+// - Henüz başlamamış sprint, ürünü yoksa gösterilmez (PO Sıla Aktaş,
+//   17 Aralık).
 
 export const SPRINT_CIKTISI_METINLERI = {
   baslik: "Sprint bazında ürün çıktısı",
@@ -77,6 +81,7 @@ function ekle(satir: SprintCiktisiSatiri, u: MarketplaceUrunu): void {
 export function sprintCiktisi(
   urunler: readonly MarketplaceUrunu[],
   sprintler: readonly SprintBilgisi[],
+  bugun?: Gun,
 ): SprintCiktisiSatiri[] {
   const sirali = [...sprintler].sort(
     (a, b) =>
@@ -99,7 +104,14 @@ export function sprintCiktisi(
     ekle(satir ?? bilinmiyor, u);
   }
 
-  const sonuc = [...satirlar.values()];
+  const baslamamis = new Set(
+    bugun === undefined
+      ? []
+      : sirali.filter((s) => s.baslangic > bugun).map((s) => s.id),
+  );
+  const sonuc = [...satirlar.values()].filter(
+    (s) => s.urunler.length > 0 || !baslamamis.has(s.sprintId ?? ""),
+  );
   if (bilinmiyor.urunler.length > 0) sonuc.push(bilinmiyor);
   for (const s of sonuc) {
     s.urunler.sort(

@@ -8,6 +8,7 @@ import type { MarketplaceOkumaSonucu } from "@/lib/marketplace-urunleri";
 import { marketplaceUrunleriniGetir } from "@/lib/supabase/marketplace-deposu";
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+import { istanbulGunu } from "@/lib/devam";
 
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
 import {
@@ -127,7 +128,11 @@ export async function uretimUrunleriniOku(
     durum: "tamam",
     urunler: sonuc.urunler.map((u) => urunSatiri(u, harita, adlar)),
     sprintler,
-    sprintCiktisi: sprintCiktisi(sonuc.urunler, sprintler),
+    sprintCiktisi: sprintCiktisi(
+      sonuc.urunler,
+      sprintler,
+      istanbulGunu(new Date()),
+    ),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };
