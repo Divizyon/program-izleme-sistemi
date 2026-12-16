@@ -887,9 +887,10 @@
 
 /* Kart başlığının yanındaki ok: beyaz ve sarı kartta siyah zemin + sarı ok,
  * siyah kartta sarı zemin + siyah ok. */
+/* deneme/ui-ux (16 Aralık): siyah düğmede ok beyaz (eskiden sarı). */
 .pano-ok {
   background-color: var(--color-siyah);
-  color: var(--color-brand);
+  color: var(--color-page-acik);
 }
 .pano-ok:hover {
   background-color: var(--color-siyah-2);

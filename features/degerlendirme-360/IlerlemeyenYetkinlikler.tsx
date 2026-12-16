@@ -67,7 +67,7 @@ function Dugme({
       onClick={onClick}
       className={`inline-flex min-h-8 items-center px-4 py-1 text-body-sm font-medium transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
         secili
-          ? "bg-card font-semibold text-foreground shadow-card"
+          ? "bg-siyah font-semibold text-page-acik shadow-card"
           : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
       }`}
     >

@@ -195,7 +195,7 @@ export function EtkinlikGorunumu({
               onClick={() => setGorunum(anahtar)}
               className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
                 gorunum === anahtar
-                  ? "bg-card font-semibold text-foreground shadow-card"
+                  ? "bg-siyah font-semibold text-page-acik shadow-card"
                   : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
               }`}
             >

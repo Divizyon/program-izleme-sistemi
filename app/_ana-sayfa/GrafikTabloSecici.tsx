@@ -52,7 +52,7 @@ export function GrafikTabloSecici({
               onClick={() => setSecili(deger)}
               className={`h-8 px-4 text-body-sm font-medium transition-colors duration-200 ease-out motion-reduce:transition-none ${
                 acik
-                  ? "bg-card text-foreground shadow-card"
+                  ? "bg-siyah text-page-acik shadow-card"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
