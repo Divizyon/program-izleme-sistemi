@@ -44,8 +44,9 @@ const BASLIK =
   "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
-const GRUP_SATIRI =
-  "transition-colors duration-200 ease-out group-hover/satir:bg-buz/20 motion-reduce:transition-none";
+// Bu tabloda satır hover zemini yok (deneme/ui-ux): genel tbody tr:hover
+// zemini de kapatılır.
+const GRUP_SATIRI = "hover:bg-transparent";
 
 const BAGLANTI_SINIFI =
   "text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
@@ -321,7 +322,7 @@ export async function BaslangicPlaniEkrani({
                               kartlar "Kartları görüntüle" ile açılır. Detay ekranı
                               (T-54.2) gelene kadar kart ClickUp'ta açılır. */}
                             <details className="group/detay">
-                              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none">
+                              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 border border-border bg-card px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:border-foreground motion-reduce:transition-none">
                                 Kartları görüntüle ({g.kartSayisi})
                                 <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
                                   <Ikon ad="asagi" className="size-3.5" />
