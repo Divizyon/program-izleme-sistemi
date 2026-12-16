@@ -29,11 +29,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
-import {
-  ETIKET_METINLERI,
-  mentorMetni,
-  type KritikEtiketi,
-} from "@/lib/kritik-devamsizlik";
+import { ETIKET_METINLERI, mentorMetni } from "@/lib/kritik-devamsizlik";
 
 import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
@@ -49,25 +45,6 @@ const UYARILAR = {
  * Direktörlük dışındaki hesaplara ekran hiç render edilmez. Listede görünen
  * her katılımcı için erişim kaydı yazılır.
  */
-/**
- * Uyarı etiketleri (T-27.1). Metin her zaman yazılı; durum rengi yalnızca
- * ikonda ve tonlu zeminde, yazı text rengindedir (DESIGN_RULES §4, §8 ".state").
- */
-const UYARI_GORUNUMU: Record<
-  KritikEtiketi,
-  { zemin: string; ikonRengi: string; ikon: string }
-> = {
-  kritik_devamsizlik: {
-    zemin: "bg-destructive-subtle",
-    ikonRengi: "text-destructive",
-    ikon: "▼",
-  },
-  kayit_eksik: {
-    zemin: "bg-warning-subtle",
-    ikonRengi: "text-warning",
-    ikon: "!",
-  },
-};
 
 // Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (krem bant, büyük ve
 // koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
@@ -83,20 +60,6 @@ function basHarfler(ad: string): string {
     .slice(0, 2)
     .map((p) => p.charAt(0).toLocaleUpperCase("tr"))
     .join("");
-}
-
-function UyariRozeti({ etiket }: { etiket: KritikEtiketi }) {
-  const g = UYARI_GORUNUMU[etiket];
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
-    >
-      <span aria-hidden="true" className={g.ikonRengi}>
-        {g.ikon}
-      </span>
-      {ETIKET_METINLERI[etiket]}
-    </span>
-  );
 }
 
 export async function KatilimciListesiEkrani({
@@ -271,9 +234,6 @@ export async function KatilimciListesiEkrani({
                       <th scope="col" className={`${BASLIK} text-right`}>
                         Haftalık Değişim
                       </th>
-                      <th scope="col" className={BASLIK}>
-                        Uyarı
-                      </th>
                     </tr>
                   </thead>
                 }
@@ -324,7 +284,18 @@ export async function KatilimciListesiEkrani({
                       </td>
                       <td>
                         {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
-                        <DurumEtiketiRozeti durum={s.durum} />
+                        {/* Ayrı Uyarı sütunu kaldırıldı (deneme/ui-ux): Kritik
+                            Devamsızlık zaten Kritik durumuyla aynı kuraldan
+                            gelir; durumdan farklı bilgi olan Kayıt eksik
+                            burada, durumun altında gösterilir. */}
+                        <span className="flex flex-col items-start gap-1">
+                          <DurumEtiketiRozeti durum={s.durum} />
+                          {s.etiketler.includes("kayit_eksik") && (
+                            <span className="inline-flex items-center text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning">
+                              {ETIKET_METINLERI.kayit_eksik}
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td
                         className={
@@ -339,17 +310,6 @@ export async function KatilimciListesiEkrani({
                           </span>
                         )}
                         <span className="tabular-nums">{s.degisimMetni}</span>
-                      </td>
-                      <td>
-                        {s.etiketler.length === 0 ? (
-                          <span className="text-muted-foreground">—</span>
-                        ) : (
-                          <span className="flex flex-wrap gap-1">
-                            {s.etiketler.map((e) => (
-                              <UyariRozeti key={e} etiket={e} />
-                            ))}
-                          </span>
-                        )}
                       </td>
                     </tr>
                   ),
