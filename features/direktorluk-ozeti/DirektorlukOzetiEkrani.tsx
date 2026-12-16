@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
 
+import { DestekKarti } from "./DestekKarti";
 import { direktorlukOzetiErisimi } from "./erisim";
+import { destekKarti } from "./destek-karti";
 import { OzetKarti } from "./OzetKarti";
 import { EN_ESKI_VERI_ETIKETI, ozetModeli, type OzetKartKodu } from "./ozet";
 import { ozetVerisiniOku } from "./veri";
@@ -39,8 +41,13 @@ export async function DirektorlukOzetiEkrani() {
     );
   }
 
-  const { program, kaynaklar } = await ozetVerisiniOku();
+  const { program, kaynaklar, destek } = await ozetVerisiniOku();
   const { ustBilgi, kartlar } = ozetModeli(program, kaynaklar);
+  // Verisi okumadan gelen kartların içeriği (E8-T04: Destek).
+  const icerikler: Partial<Record<OzetKartKodu, ReactNode>> = {
+    ...KART_ICERIKLERI,
+    destek: <DestekKarti model={destekKarti(destek)} />,
+  };
 
   return (
     <main className={SAYFA}>
@@ -76,7 +83,7 @@ export async function DirektorlukOzetiEkrani() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {kartlar.map((kart) => (
           <OzetKarti key={kart.kod} kod={kart.kod} baslik={kart.baslik}>
-            {KART_ICERIKLERI[kart.kod]}
+            {icerikler[kart.kod]}
           </OzetKarti>
         ))}
       </div>
