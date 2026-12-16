@@ -2,7 +2,10 @@ import { Suspense } from "react";
 
 import { PanelAnaSayfasi } from "@/features/oturum/PanelAnaSayfasi";
 
-// Panel oturuma bağlı; istek anında Suspense içinde çizilir.
+import { AnaSayfaPanosu } from "./_ana-sayfa/AnaSayfaPanosu";
+
+// Panel oturuma bağlı; istek anında Suspense içinde çizilir. Pano yalnızca
+// rol kontrolünden geçen hesaba çizilir; her kart kendi Suspense'inde.
 export default function Home() {
   return (
     <Suspense
@@ -12,7 +15,9 @@ export default function Home() {
         </main>
       }
     >
-      <PanelAnaSayfasi />
+      <PanelAnaSayfasi>
+        <AnaSayfaPanosu />
+      </PanelAnaSayfasi>
     </Suspense>
   );
 }

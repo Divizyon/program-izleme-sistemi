@@ -1,7 +1,8 @@
 import { istanbulGunu, type Gun } from "@/lib/devam";
+import { talepSayilariniHesapla } from "@/lib/talep-yanit-ortalamasi";
 import { yanitDurumu, yanitSuresiMs } from "@/lib/yanit-suresi";
 
-import type { EkipSatiri } from "./liste";
+import type { EkipSatiri } from "@/lib/program-ilerlemesi-secimi";
 
 // Ekip bazında talep özeti · E6-T08 (F6.3 AC-02, AC-03, AC-04, AC-05)
 //
@@ -74,23 +75,23 @@ export function ekipTalepOzeti(
 
   return ekipler.map((e) => {
     const g = gruplar.get(e.id) ?? [];
-    const sureler = g
-      // Ortak hesap (T-18.7, lib/yanit-suresi.ts); 127 ile aynı.
-      .map((t) => yanitSuresiMs(t.acilma, t.ilkYanit))
-      .filter((s): s is number => s !== null);
-    const yanitlanan = g.filter(
-      (t) => yanitDurumu(t.ilkYanit) === "yanitlandi",
-    ).length;
+    // Sayım ve ortalama tek hesaptan (lib/talep-yanit-ortalamasi.ts).
+    const { gelen, yanitlanan, bekleyen, ortalamaYanitMs } =
+      talepSayilariniHesapla(
+        g.map((t) => ({
+          durum: t.durum,
+          // Ortak hesap (T-18.7, lib/yanit-suresi.ts); 127 ile aynı.
+          yanitDurumu: yanitDurumu(t.ilkYanit),
+          yanitSuresiMs: yanitSuresiMs(t.acilma, t.ilkYanit),
+        })),
+      );
     return {
       ekipId: e.id,
       ekipAdi: e.ad,
-      toplam: g.length,
+      toplam: gelen,
       yanitlanan,
-      bekleyen: g.length - yanitlanan,
-      ortalamaYanitMs:
-        sureler.length === 0
-          ? null
-          : sureler.reduce((a, b) => a + b, 0) / sureler.length,
+      bekleyen,
+      ortalamaYanitMs,
     };
   });
 }

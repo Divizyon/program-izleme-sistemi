@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { gecerliEsikKayitlardan } from "@/lib/esik-yeniden-hesap";
 import type { KritikEsik } from "@/lib/kritik-esik";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -10,13 +12,13 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
  * Yalnızca en son satır istenir; seçim kuralı gecerliEsikKayitlardan'da (T-25.2).
  *
  * Durum etiketi gösteren her ekran (US-26–29) eşiği buradan alır. Her istekte
- * okunur, önbelleğe alınmaz: eşik değişince bir sonraki çizimde etiketler
- * yeni değerle hesaplanır.
+ * okunur; cache() yalnız aynı istekteki çağrıları birleştirir (istekler arası
+ * önbellek yok): eşik değişince bir sonraki çizimde etiketler yeni değerle hesaplanır.
  *
  * Satır yoksa ya da okunamazsa (yetki, ağ, veritabanı hatası) varsayılan döner;
  * hesaplar hiçbir zaman eşiksiz kalmaz (docs/kurallar/kritik-esik.md).
  */
-export async function kritikEsigiOku(): Promise<KritikEsik> {
+export const kritikEsigiOku = cache(async (): Promise<KritikEsik> => {
   const supabase = await sunucuIstemcisi();
   const { data, error } = await supabase
     .schema("izleme")
@@ -27,4 +29,4 @@ export async function kritikEsigiOku(): Promise<KritikEsik> {
     .order("id", { ascending: false })
     .limit(1);
   return gecerliEsikKayitlardan(error || !data ? [] : data);
-}
+});

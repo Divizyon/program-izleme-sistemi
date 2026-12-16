@@ -1,3 +1,4 @@
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { oturumuOku } from "@/lib/oturum";
@@ -62,20 +63,21 @@ export async function UretimUrunleriEkrani() {
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">Ürünler</h1>
-        <p className="text-body-md text-muted-foreground">
-          Marketplace&apos;te yayımlanan ürünler, ekip ve sprint bilgisiyle.
-          Arşivlenmiş ürünler &quot;Arşivlendi&quot; filtresiyle görünür;
-          taslaklar gösterilmez.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="Ürünler"
+          aciklama={[
+            "Marketplace'te yayımlanan ürünler, ekip ve sprint bilgisiyle.",
+            'Arşivlenmiş ürünler "Arşivlendi" filtresiyle görünür; taslaklar gösterilmez.',
+          ]}
+        />
       </header>
 
       <OrtakYenileme
         hata={veri.durum === "hata"}
         sonGuncelleme={sonGuncelleme}
-        kaynak="Marketplace"
+        kaynak="marketplace"
         bos={<IlkYuklemeHatasi metin="Ürünler" />}
       >
         {veri.durum === "gorunum_yok" ? (

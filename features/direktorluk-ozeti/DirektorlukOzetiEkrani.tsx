@@ -1,0 +1,91 @@
+import type { ReactNode } from "react";
+
+import { oturumuOku } from "@/lib/oturum";
+
+import { DestekKarti } from "./DestekKarti";
+import { direktorlukOzetiErisimi } from "./erisim";
+import { destekKarti } from "./destek-karti";
+import { OzetKarti } from "./OzetKarti";
+import { EN_ESKI_VERI_ETIKETI, ozetModeli, type OzetKartKodu } from "./ozet";
+import { ozetVerisiniOku } from "./veri";
+
+/**
+ * Kartların içerikleri. Sonraki işler kendi kartının içeriğini buraya ekler
+ * (E8-T02 katılım ve üretim, E8-T03 gelişim, E8-T04 destek, E8-T05 ürün
+ * hedefi); boş kalan kart alanı başlığıyla yer tutucu olarak görünür.
+ */
+const KART_ICERIKLERI: Partial<Record<OzetKartKodu, ReactNode>> = {};
+
+/**
+ * Direktörlük özeti (E8-T01 · IZL-US8.1.1). Rol sunucuda kontrol edilir;
+ * yetkisi olmayan role ekran ve veri hiç render edilmez. Ekrana yalnızca dönem
+ * bilgisi ve kart başlıkları gider; kişi adı, e-posta ya da kişi bazlı kayıt
+ * yoktur.
+ */
+export async function DirektorlukOzetiEkrani() {
+  const erisim = direktorlukOzetiErisimi(await oturumuOku());
+
+  if (erisim !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
+          {erisim === 401
+            ? "Bu ekranı görmek için giriş yapın."
+            : "403 Yetkisiz Erişim"}
+        </p>
+      </main>
+    );
+  }
+
+  const { program, kaynaklar, destek } = await ozetVerisiniOku();
+  const { ustBilgi, kartlar } = ozetModeli(program, kaynaklar);
+  // Verisi okumadan gelen kartların içeriği (E8-T04: Destek).
+  const icerikler: Partial<Record<OzetKartKodu, ReactNode>> = {
+    ...KART_ICERIKLERI,
+    destek: <DestekKarti model={destekKarti(destek)} />,
+  };
+
+  return (
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="flex flex-col gap-3">
+        <h1 className="font-heading text-heading-lg">Direktörlük özeti</h1>
+        <dl
+          aria-label="Özet bilgisi"
+          className="flex flex-wrap gap-x-8 gap-y-2 text-body-md"
+        >
+          <div className="flex flex-col">
+            <dt className="text-label text-muted-foreground">Dönem</dt>
+            <dd data-ozet-bilgi="donem" className="text-foreground">
+              {ustBilgi.donemAdi}
+            </dd>
+          </div>
+          <div className="flex flex-col">
+            <dt className="text-label text-muted-foreground">Tarih aralığı</dt>
+            <dd data-ozet-bilgi="aralik" className="text-foreground">
+              {ustBilgi.tarihAraligi}
+            </dd>
+          </div>
+          <div className="flex flex-col">
+            <dt className="text-label text-muted-foreground">
+              {EN_ESKI_VERI_ETIKETI}
+            </dt>
+            <dd data-ozet-bilgi="en-eski-veri" className="text-foreground">
+              {ustBilgi.enEskiVeri}
+            </dd>
+          </div>
+        </dl>
+      </header>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {kartlar.map((kart) => (
+          <OzetKarti key={kart.kod} kod={kart.kod} baslik={kart.baslik}>
+            {icerikler[kart.kod]}
+          </OzetKarti>
+        ))}
+      </div>
+    </main>
+  );
+}

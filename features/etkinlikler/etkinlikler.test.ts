@@ -127,10 +127,17 @@ describe("tür", () => {
   it("tarayıcıya kayıt olanların adları gitmez, yalnızca sayısı gider (T10.3)", () => {
     const e = ekranEtkinligi(
       satir("9", "2026-12-20", "10:00", "11:00", {
-        kayit: { durum: "var", sayi: 2, adlar: ["Ali", "Ece"] },
+        kayit: {
+          durum: "var",
+          sayi: 2,
+          adlar: ["Ali", "Ece"],
+          kullaniciIdleri: ["u1"],
+          eslesmeyenAdlar: ["Ece"],
+        },
       }),
     );
     expect(JSON.stringify(e)).not.toContain("Ali");
+    expect(JSON.stringify(e)).not.toContain("u1");
     expect(e.kayit).toEqual({ durum: "var", sayi: 2 });
   });
 
@@ -349,7 +356,13 @@ describe("ozetEtkinligi (E10-T05)", () => {
 
   it("ertesi gün 23:59'a kadar kesinleşmez, sonra kesinleşir", () => {
     const k = e({
-      kayit: { durum: "var", sayi: 10, adlar: [] },
+      kayit: {
+        durum: "var",
+        sayi: 10,
+        adlar: [],
+        kullaniciIdleri: [],
+        eslesmeyenAdlar: [],
+      },
       katilim: { katilan: 1, eslesmeyen: 0, katilanEkipleri: ["4"] },
     });
     expect(ozetEtkinligi(k, tr("2026-12-08T23:00:00")).kesinlesti).toBe(false);
@@ -369,8 +382,18 @@ describe("ozetEtkinligi (E10-T05)", () => {
     expect(ozetEtkinligi(e({ tur: "Teknik Atölye" }), simdi).sprint).toBe(true);
     expect(ozetEtkinligi(e(), simdi).kayit).toBeNull();
     expect(
-      ozetEtkinligi(e({ kayit: { durum: "var", sayi: 0, adlar: [] } }), simdi)
-        .kayit,
+      ozetEtkinligi(
+        e({
+          kayit: {
+            durum: "var",
+            sayi: 0,
+            adlar: [],
+            kullaniciIdleri: [],
+            eslesmeyenAdlar: [],
+          },
+        }),
+        simdi,
+      ).kayit,
     ).toBeNull();
   });
 });

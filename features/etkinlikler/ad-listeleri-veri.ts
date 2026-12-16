@@ -5,13 +5,14 @@ import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import { adListeleriniKur, type AdListeleri } from "./ad-listeleri";
+import { etkinlikDurumu } from "./etkinlikler";
 
 // Etkinlik ad listelerinin verisi · E10-T04. Sunucuda kalır: adlar yalnızca
 // ad-listeleri-erisim.ts'in kontrolünden ve erişim kaydından sonra
 // tarayıcıya gider.
 //
 // Kayıt olanlar T10.1'in tek giriş noktasından (etkinlikVerisiniOku: Luma
-// adları) gelir. Katılanlar Günlük katılımından, adlar ortak.users'tan
+// CSV'lerinden adlar ve e-postayla eşleşen kişiler, E10-T06) gelir. Katılanlar Günlük katılımından, adlar ortak.users'tan
 // (kullanıcının oturumuyla, RLS). Günlük iki yerde okunur (etkinlikVerisiniOku
 // ve burada): kişi satırları T10.1'in modelinde yok (PR açıklamasında açık soru).
 
@@ -57,14 +58,20 @@ export async function adListeleriVerisiniOku(
           .filter((s) => s.event_id === etkinlikId)
           .map((s) => ({ kullaniciId: s.user_id, durum: s.status }))
       : null;
+  // Kayıt olanlardan e-postayla eşleşenlerin adları da ortak listeden
+  // (karşılaştırma listeleri, E10-T06).
   const adlar = await adlariOku([
-    ...new Set((katilimlar ?? []).map((k) => k.kullaniciId)),
+    ...new Set([
+      ...(katilimlar ?? []).map((k) => k.kullaniciId),
+      ...(satir.kayit.durum === "var" ? satir.kayit.kullaniciIdleri : []),
+    ]),
   ]);
 
   return {
     durum: "tamam",
     listeler: adListeleriniKur({
       tur: satir.tur,
+      gerceklesti: etkinlikDurumu(satir, new Date()) === "gerceklesti",
       kayit: satir.kayit,
       katilimlar,
       adlar,

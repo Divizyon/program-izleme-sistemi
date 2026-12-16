@@ -1,4 +1,4 @@
-import type { YetkinlikIsareti } from "@/lib/ilerleme-isareti";
+import type { IsaretTuru, YetkinlikIsareti } from "@/lib/ilerleme-isareti";
 
 // "Birden fazla dönem ilerleme yok" uyarısının kural fonksiyonu · E7-T03
 // (AC-01.6). Kural: docs/kurallar/donemlik-ilerleme-uyarisi.md.
@@ -11,8 +11,9 @@ import type { YetkinlikIsareti } from "@/lib/ilerleme-isareti";
 // "İlerleme yok" yeniden hesaplanmaz: E5-T06'nın dönem bazında işaretleri
 // (`YetkinlikIsareti`) okunur. Seri, E5-T07'nin "ardışık dönem" kuralıyla
 // sayılır: aynı konu (katılımcı ya da ekip) ve aynı yetkinlik için son
-// dönemden geriye kesintisiz "ilerleme yok" dönemleri. İşaretsiz ya da
-// "geriledi" olan dönem seriyi keser. Program düzeyi uyarı üretmez.
+// dönemden geriye kesintisiz "ilerleme yok" ya da "geriledi" dönemleri
+// (PO, 14.12: "geriledi" de seriye sayılır, seriyi kesmez). Yalnız işaretsiz
+// dönem seriyi keser. Program düzeyi uyarı üretmez.
 //
 // Bir konu için tek uyarı (E7-T01: aynı konu ve tür için ikinci uyarı
 // açılmaz): eşiği geçen yetkinlikler açıklamada sayılır, değer en uzun seridir.
@@ -33,13 +34,14 @@ export type UyariKonuTuru = "katilimci" | "ekip";
 
 /**
  * Kural fonksiyonunun döndürdüğü süren durum. Alanlar E7-T01'in kayıt
- * alanlarıdır (tür, konu, kısa açıklama, değer, eşik, kaynak ekran); kayıt
- * tipi E7-T01'de kesinleşince ona uydurulur.
+ * alanlarıdır (tür, konu, kısa açıklama, değer, eşik, kaynak ekran). Kayıt
+ * tipine (lib/uyari.ts) çeviri, ekip adının kimliğe çevrilmesiyle birlikte
+ * lib/uyari-donemlik-ilerleme.ts'te.
  */
 export interface UyariDurumu {
   tur: typeof DONEMLIK_ILERLEME_YOK;
   konuTuru: UyariKonuTuru;
-  /** Katılımcıda kişi kimliği; ekipte şimdilik ekip adı (E5-T06 varsayımı). */
+  /** Katılımcıda kişi kimliği; ekipte ekip adı (adaptör kimliğe çevirir). */
   konuId: string;
   konuAdi: string;
   /** Katılımcının ekibi; ekip uyarısında ekibin kendisi. */
@@ -65,6 +67,12 @@ export interface DonemlikIlerlemeGirdisi {
   donemSayisi: number;
 }
 
+/** Seriye sayılan işaretler: "geriledi" de sayılır (PO, 14.12). */
+const SERIYE_SAYILAN: ReadonlySet<IsaretTuru> = new Set<IsaretTuru>([
+  "ilerleme_yok",
+  "geriledi",
+]);
+
 const tr = new Intl.Collator("tr", { sensitivity: "base" });
 
 /** Geçerli dönem sayısı: tam sayı ve en az 1, değilse varsayılan. */
@@ -77,7 +85,7 @@ export function donemlikIlerlemeYokAciklamasi(
   yetkinlikler: readonly { ad: string; donem: number }[],
 ): string {
   const liste = yetkinlikler.map((y) => `${y.ad} (${y.donem} dönem)`);
-  return `En az ${esik} dönemdir üst üste ilerleme yok: ${liste.join(", ")}`;
+  return `En az ${esik} dönemdir üst üste ilerleme yok ya da geriledi: ${liste.join(", ")}`;
 }
 
 interface Konu {
@@ -108,8 +116,8 @@ function konuBul(i: YetkinlikIsareti): Konu | null {
 }
 
 /**
- * Güncel dönemde, en az `donemSayisi` dönemdir üst üste "ilerleme yok" olan
- * katılımcı ve ekipler. Tür kapalıysa ya da dönem yoksa boş.
+ * Güncel dönemde, en az `donemSayisi` dönemdir üst üste "ilerleme yok" ya da
+ * "geriledi" olan katılımcı ve ekipler. Tür kapalıysa ya da dönem yoksa boş.
  */
 export function donemlikIlerlemeYokDurumlari(
   g: DonemlikIlerlemeGirdisi,
@@ -119,7 +127,7 @@ export function donemlikIlerlemeYokDurumlari(
   const sira = new Map(g.donemler.map((d, i) => [d, i]));
   const son = g.donemler.length - 1;
 
-  // konu → yetkinlik → "ilerleme yok" işaretli dönem sıraları
+  // konu → yetkinlik → seriye sayılan işaretli dönem sıraları
   const konular = new Map<
     string,
     {
@@ -128,7 +136,7 @@ export function donemlikIlerlemeYokDurumlari(
     }
   >();
   for (const i of g.isaretler) {
-    if (i.tur !== "ilerleme_yok") continue;
+    if (!SERIYE_SAYILAN.has(i.tur)) continue;
     const s = sira.get(i.donem);
     if (s === undefined) continue;
     const konu = konuBul(i);

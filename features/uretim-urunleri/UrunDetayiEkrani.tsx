@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Ikon } from "@/components/Ikon";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { oturumuOku } from "@/lib/oturum";
@@ -50,10 +51,11 @@ function OlgunlukGecmisi({
   }
   return (
     <ol className="flex flex-col">
-      {satirlar.map((s) => (
+      {satirlar.map((s, i) => (
         <li
           key={s.id}
-          className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border py-2"
+          style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
+          className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-3 ps-5 before:absolute before:start-0 before:top-1/2 before:size-2.5 before:-translate-y-1/2 before:rounded-full before:bg-primary last:border-b-0 motion-safe:animate-belir"
         >
           <span className="w-24 text-body-sm text-muted-foreground tabular-nums">
             {s.tarihMetni}
@@ -67,7 +69,7 @@ function OlgunlukGecmisi({
           {s.tahmini && (
             <span
               title={M.tahminiAciklama}
-              className="rounded-sm bg-muted px-2 py-0.5 text-body-sm text-foreground"
+              className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-foreground"
             >
               {M.tahmini}
               <span className="sr-only">. {M.tahminiAciklama}</span>
@@ -102,10 +104,10 @@ export async function UrunDetayiEkrani({
   if (veri.durum === "yetkisiz") return <Uyari metin="403 Yetkisiz Erişim" />;
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
+    <main className="flex flex-1 flex-col gap-5 p-6">
       <Link
         href="/uretim"
-        className="text-body-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-muted-foreground transition-[translate,background-color,color] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:text-foreground motion-reduce:transition-none"
       >
         ← Ürünler
       </Link>
@@ -113,7 +115,7 @@ export async function UrunDetayiEkrani({
       <OrtakYenileme
         hata={veri.durum === "hata"}
         sonGuncelleme={sonGuncelleme}
-        kaynak="Marketplace"
+        kaynak="marketplace"
         bos={<IlkYuklemeHatasi metin="Ürün" />}
       >
         {veri.durum === "gorunum_yok" ? (
@@ -125,22 +127,30 @@ export async function UrunDetayiEkrani({
             Ürün bulunamadı. Ürün listesinden bir ürün seçin.
           </p>
         ) : veri.durum === "tamam" ? (
-          <div className="flex flex-col gap-4">
-            <header className="flex flex-col gap-1">
-              <h1 className="font-heading text-heading-lg">{veri.urun.ad}</h1>
-              <p className="text-body-md text-muted-foreground">
-                Güncel seviye: {veri.urun.olgunlukAdi}
+          <div className="flex flex-col gap-5">
+            <header className="flex flex-col gap-3 motion-safe:animate-belir">
+              <h1 className="font-heading text-heading-lg text-foreground">
+                {veri.urun.ad}
+              </h1>
+              <p className="flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm">
+                  Güncel seviye:{" "}
+                  <span className="font-medium text-foreground">
+                    {veri.urun.olgunlukAdi}
+                  </span>
+                </span>
                 {veri.urun.baglanti && (
                   <>
-                    {" · "}
+                    <span aria-hidden="true">·</span>
                     <a
                       href={veri.urun.baglanti}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
                     >
                       Marketplace sayfası
                       <span className="sr-only"> (yeni sekmede)</span>
+                      <Ikon ad="ok" className="size-3.5" />
                     </a>
                   </>
                 )}
@@ -148,9 +158,12 @@ export async function UrunDetayiEkrani({
             </header>
             <section
               aria-labelledby="olgunluk-gecmisi"
-              className="flex flex-col gap-2 rounded-md border border-border bg-card p-4"
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
             >
-              <h2 id="olgunluk-gecmisi" className="text-heading-md">
+              <h2
+                id="olgunluk-gecmisi"
+                className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+              >
                 {M.baslik}
               </h2>
               <OlgunlukGecmisi gecmis={veri.gecmis} />

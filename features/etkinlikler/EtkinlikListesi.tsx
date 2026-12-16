@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+
 import { DurumRozeti } from "./DurumRozeti";
 import {
   etkinlikDurumu,
@@ -48,7 +50,7 @@ export function EtkinlikListesi({
   }, [hedef]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {gruplar.map((g) => (
         <section
           key={g.baslangic}
@@ -58,17 +60,20 @@ export function EtkinlikListesi({
         >
           <h3
             id={`hafta-baslik-${g.baslangic}`}
-            className="border-b-2 border-border pb-1 text-label font-semibold text-muted-foreground tabular-nums"
+            className="flex flex-wrap items-center gap-2 rounded-xl bg-krem px-3 py-2.5 font-heading text-heading-sm text-foreground tabular-nums"
           >
             Hafta: {g.baslik}
             {g.baslangic === hedef && g.baslangic <= bugun && (
-              <span className="ml-2 text-foreground">· Bu hafta</span>
+              <span className="rounded-full bg-brand px-2.5 py-0.5 font-sans text-body-sm font-medium text-primary-foreground">
+                {/* Nokta yalnızca ekran okuyucuda; görünürde çip ayırır. */}
+                <span className="sr-only">· </span>Bu hafta
+              </span>
             )}
           </h3>
           {/* Sabit sütunlar 39rem; ad sütunu en az 13rem kalsın diye tablo
               52rem'den daralmaz, kart darsa yatay kaydırılır (#188 QA). */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-208 table-fixed text-body-md">
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="w-full min-w-208 table-fixed border-separate border-spacing-0 text-left text-body-md">
               <caption className="sr-only">
                 {g.baslik} haftasının etkinlikleri
               </caption>
@@ -96,38 +101,42 @@ export function EtkinlikListesi({
                   return (
                     <tr
                       key={e.id}
-                      className={`h-10 border-b border-border ${
-                        secili ? "bg-nav-active" : "hover:bg-muted"
+                      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${
+                        secili ? "bg-nav-active" : ""
                       }`}
                     >
                       <th
                         scope="row"
-                        className="px-2 py-1 text-left align-top font-normal break-words"
+                        className={`text-left align-top font-normal break-words ${ILK_HUCRE}`}
                       >
-                        <button
-                          type="button"
-                          onClick={() => sec(e.id)}
-                          aria-pressed={secili}
-                          className="text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                        <span
+                          className={`flex flex-col gap-1 ${ILK_HUCRE_ICERIK}`}
                         >
-                          {e.ad}
-                        </button>
-                        {satirEki && (
-                          <div className="text-muted-foreground">
-                            {satirEki(e)}
-                          </div>
-                        )}
+                          <button
+                            type="button"
+                            onClick={() => sec(e.id)}
+                            aria-pressed={secili}
+                            className="w-fit rounded-lg text-left font-medium text-foreground underline-offset-4 hover:underline hover:decoration-primary hover:decoration-2"
+                          >
+                            {e.ad}
+                          </button>
+                          {satirEki && (
+                            <span className="block text-muted-foreground">
+                              {satirEki(e)}
+                            </span>
+                          )}
+                        </span>
                       </th>
-                      <td className="px-2 break-words text-muted-foreground">
+                      <td className="break-words text-muted-foreground">
                         {e.turAdi}
                       </td>
-                      <td className="px-2 whitespace-nowrap tabular-nums">
+                      <td className="whitespace-nowrap tabular-nums">
                         {e.tarihMetni} {e.baslangicSaati}
                       </td>
-                      <td className="px-2 whitespace-nowrap tabular-nums">
+                      <td className="whitespace-nowrap tabular-nums">
                         {e.tarihMetni} {e.bitisSaati}
                       </td>
-                      <td className="px-2 text-right">
+                      <td className="text-right">
                         <DurumRozeti durum={etkinlikDurumu(e, simdi)} />
                       </td>
                     </tr>

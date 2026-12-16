@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { SayacKarti } from "@/components/SayacKarti";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import {
   KATILIMCI_DETAYI_METINLERI as M,
@@ -34,11 +38,23 @@ function hucreYaz(h: PuanHucresi): string {
   return h.tur === "yok" ? "—" : puanBicimi.format(h.deger);
 }
 
-const TABLO = "w-full text-left text-body-md";
-const BASLIK = "py-2 pr-4 text-label text-muted-foreground";
-const HUCRE = "py-2 pr-4";
-const ALT_BASLIK = "text-label text-muted-foreground";
-const ACIKLAMA = "text-body-md text-muted-foreground";
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+const BASLIK =
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const HUCRE = "border-b border-border px-3 py-3";
+const ILK = `${HUCRE} ${ILK_HUCRE}`;
+const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
+const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
+const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
+const ACIKLAMA = "text-body-sm text-muted-foreground";
+
+function Tablo({ children }: { children: ReactNode }) {
+  return (
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className={TABLO}>{children}</table>
+    </div>
+  );
+}
 
 /**
  * Gelişim görünümünde katılımcı detayı (E5-T03). Seçili dönemin
@@ -60,25 +76,25 @@ export function KatilimciDetayi({
   const detay = id === null ? null : katilimciDetayi(donemler, iliskiler, id);
 
   return (
-    <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
-      <h2 className="text-heading-md">{M.baslik}</h2>
+    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+        {M.baslik}
+      </h2>
       {secenekler.length === 0 || id === null ? (
         <p className={ACIKLAMA}>{M.katilimciYok}</p>
       ) : (
         <>
           <label className="flex w-fit flex-col gap-1 text-label text-muted-foreground">
             Katılımcı
-            <select
-              value={id}
-              onChange={(e) => setSeciliId(e.target.value)}
-              className="min-w-72 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
-            >
-              {secenekler.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.ekip ? `${s.ad} · ${s.ekip}` : s.ad}
-                </option>
-              ))}
-            </select>
+            <AcilirSecim
+              deger={id}
+              degisince={(d) => setSeciliId(d)}
+              className="min-w-72"
+              secenekler={secenekler.map((s) => ({
+                deger: s.id,
+                etiket: s.ekip ? `${s.ad} · ${s.ekip}` : s.ad,
+              }))}
+            />
           </label>
           {detay && <Detay detay={detay} />}
         </>
@@ -90,21 +106,23 @@ export function KatilimciDetayi({
 export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
   return (
     <div className="flex flex-col gap-6" aria-live="polite">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <h3 className={ALT_BASLIK}>Değerlendirici türüne göre puanlar</h3>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-          {detay.turPuanlari.map((t) => (
-            <div key={t.ad} className="flex flex-col gap-1">
-              <dt className={ALT_BASLIK}>{t.ad}</dt>
-              <dd className="text-body-md tabular-nums">{hucreYaz(t.puan)}</dd>
-            </div>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {detay.turPuanlari.map((t, i) => (
+            <SayacKarti
+              key={t.ad}
+              sira={i}
+              etiket={t.ad}
+              deger={hucreYaz(t.puan)}
+            />
           ))}
         </dl>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <h3 className={ALT_BASLIK}>Genel dönem puanı</h3>
-        <p className="text-heading-md tabular-nums">
+        <p className="font-heading text-display text-foreground tabular-nums">
           {hucreYaz(detay.genelPuan)}
         </p>
         {detay.akranEsigiAltinda && (
@@ -116,14 +134,14 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <h3 className={ALT_BASLIK}>Yetkinlik puanları</h3>
         {detay.yetkinlikPuanlari.length === 0 ? (
           <p className={ACIKLAMA}>Kayıt yok.</p>
         ) : (
-          <table className={TABLO}>
+          <Tablo>
             <thead>
-              <tr>
+              <tr className="bg-krem">
                 {["Yetkinlik", "Puan", "Seviye"].map((b) => (
                   <th key={b} scope="col" className={BASLIK}>
                     {b}
@@ -133,14 +151,16 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
             </thead>
             <tbody>
               {detay.yetkinlikPuanlari.map((s) => (
-                <tr key={s.yetkinlik} className="border-t border-border">
-                  <td className={HUCRE}>{s.yetkinlik}</td>
+                <tr key={s.yetkinlik} className={SATIR_SINIFI}>
+                  <td className={ILK}>
+                    <span className={ILK_ICERIK}>{s.yetkinlik}</span>
+                  </td>
                   <td className={`${HUCRE} tabular-nums`}>{puanYaz(s.puan)}</td>
                   <td className={HUCRE}>{s.seviye}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Tablo>
         )}
       </div>
 
@@ -153,15 +173,15 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
         />
       )}
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <h3 className={ALT_BASLIK}>Açık uçlu cevaplar</h3>
         {detay.metinler.length === 0 ? (
           <p className={ACIKLAMA}>Kayıt yok.</p>
         ) : (
           <>
-            <table className={TABLO}>
+            <Tablo>
               <thead>
-                <tr>
+                <tr className="bg-krem">
                   {["Değerlendirici", "Yetkinlik", "Soru", "Cevap"].map((b) => (
                     <th key={b} scope="col" className={BASLIK}>
                       {b}
@@ -171,8 +191,10 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
               </thead>
               <tbody>
                 {detay.metinler.map((m, n) => (
-                  <tr key={n} className="border-t border-border align-top">
-                    <td className={HUCRE}>{m.rol}</td>
+                  <tr key={n} className={`${SATIR_SINIFI} align-top`}>
+                    <td className={ILK}>
+                      <span className={ILK_ICERIK}>{m.rol}</span>
+                    </td>
                     <td className={HUCRE}>{m.yetkinlik}</td>
                     <td className={HUCRE}>{m.soru}</td>
                     <td className={`${HUCRE} whitespace-pre-wrap`}>
@@ -181,7 +203,7 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Tablo>
             <p className={ACIKLAMA}>
               Cevaplar puana, değişime ve ilerleme hesaplarına girmez.
             </p>
@@ -194,15 +216,15 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
 
 function OzAlgi({ detay }: { detay: KatilimciDetayiVerisi }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <h3 className={ALT_BASLIK}>Öz algı</h3>
       {detay.ozAlgi.length === 0 ? (
         <p className={ACIKLAMA}>Kayıt yok.</p>
       ) : (
         <>
-          <table className={TABLO}>
+          <Tablo>
             <thead>
-              <tr>
+              <tr className="bg-krem">
                 {[
                   "Yetkinlik",
                   "Öz puan",
@@ -218,8 +240,10 @@ function OzAlgi({ detay }: { detay: KatilimciDetayiVerisi }) {
             </thead>
             <tbody>
               {detay.ozAlgi.map((s) => (
-                <tr key={s.yetkinlik} className="border-t border-border">
-                  <td className={HUCRE}>{s.yetkinlik}</td>
+                <tr key={s.yetkinlik} className={SATIR_SINIFI}>
+                  <td className={ILK}>
+                    <span className={ILK_ICERIK}>{s.yetkinlik}</span>
+                  </td>
                   <td className={`${HUCRE} tabular-nums`}>{puanYaz(s.oz)}</td>
                   <td className={`${HUCRE} tabular-nums`}>
                     {puanYaz(s.digerleri)}
@@ -233,7 +257,7 @@ function OzAlgi({ detay }: { detay: KatilimciDetayiVerisi }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Tablo>
           <p className={ACIKLAMA}>
             Diğerleri: akran (ekip arkadaşı), mentor ve program yürütücüsü.
             Etiket 360&apos;ta hesaplanır: fark öz puan lehine 1,0 ya da daha
@@ -255,15 +279,15 @@ function KimKime({
   degerlendirenler: NonNullable<KatilimciDetayiVerisi["degerlendirenler"]>;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <h3 className={ALT_BASLIK}>Kim kime hangi puanı verdi</h3>
       {degerlendirenler.length === 0 ? (
         <p className={ACIKLAMA}>Kayıt yok.</p>
       ) : (
         <>
-          <table className={TABLO}>
+          <Tablo>
             <thead>
-              <tr>
+              <tr className="bg-krem">
                 {["Yetkinlik", "Değerlendiren", "Tür", "Puan"].map((b) => (
                   <th key={b} scope="col" className={BASLIK}>
                     {b}
@@ -274,11 +298,12 @@ function KimKime({
             <tbody>
               {kimKime.flatMap((y) =>
                 y.satirlar.map((s, n) => (
-                  <tr
-                    key={`${y.yetkinlik}-${n}`}
-                    className="border-t border-border"
-                  >
-                    <td className={HUCRE}>{n === 0 ? y.yetkinlik : ""}</td>
+                  <tr key={`${y.yetkinlik}-${n}`} className={SATIR_SINIFI}>
+                    <td className={ILK}>
+                      <span className={ILK_ICERIK}>
+                        {n === 0 ? y.yetkinlik : ""}
+                      </span>
+                    </td>
                     <td className={HUCRE}>{s.degerlendiren}</td>
                     <td className={HUCRE}>{s.tur}</td>
                     <td className={`${HUCRE} tabular-nums`}>
@@ -288,8 +313,12 @@ function KimKime({
                 )),
               )}
               {degerlendirenler.map((d, n) => (
-                <tr key={`ortalama-${n}`} className="border-t border-border">
-                  <td className={HUCRE}>{n === 0 ? "Ortalama" : ""}</td>
+                <tr key={`ortalama-${n}`} className={SATIR_SINIFI}>
+                  <td className={ILK}>
+                    <span className={ILK_ICERIK}>
+                      {n === 0 ? "Ortalama" : ""}
+                    </span>
+                  </td>
                   <td className={HUCRE}>{d.degerlendiren}</td>
                   <td className={HUCRE}>{d.tur}</td>
                   <td className={`${HUCRE} tabular-nums`}>
@@ -298,7 +327,7 @@ function KimKime({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Tablo>
           <p className={ACIKLAMA}>
             Yalnız Direktörlük görür. Akran eşiği bu tabloda uygulanmaz.
             Değerlendirici kimliği ve puanı ekip ve program görünümlerinde yer

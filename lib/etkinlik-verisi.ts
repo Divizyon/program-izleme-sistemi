@@ -9,7 +9,7 @@ import { formatGun, formatSaat, formatTarihSaat } from "@/lib/tarih";
 //
 // Etkinlik ekranlarının (T10.2–T10.5) okuyacağı tek model: etkinlik listesi
 // Dijital Günlük'ten, kayıt sayısı Luma'dan; her kaynağın son güncellemesi
-// ayrı. Veri kopyalanmaz (K4): her yenilemede iki kaynak da okunur. Son
+// ayrı. Günlük kopyalanmaz (K4); Luma CSV'leri izleme'de saklanır (E10-T06). Son
 // başarılı veriyi ekranda tutmak ekranın işidir (lib/yenileme.ts ·
 // korunanIcerik); bu model güncellenemeyen kaynağı ve o kaynağın son başarılı
 // güncelleme zamanını verir. Okuma: lib/etkinlik-verisi-oku.ts (server-only).
@@ -80,7 +80,7 @@ export type GunlukOkumasi =
   | { durum: "hata" };
 
 export type KayitBilgisi =
-  | { durum: "var"; sayi: number; adlar: string[] }
+  | ({ durum: "var" } & LumaKayitlari)
   /** Luma'da karşılığı yok. */
   | { durum: "kayit_yok"; metin: string }
   /** Luma okunamadı ya da hiç alınmadı; kaynak uyarısı açıklar. */
@@ -146,9 +146,9 @@ function zamanMetni(satir: SonGuncellemeSatiri | null): string | null {
 
 function kayitBilgisi(luma: LumaOkumaSonucu, etkinlikId: string): KayitBilgisi {
   if (luma.durum !== "tamam") return { durum: "bilinmiyor" };
-  const kayit: LumaKayitlari | null | undefined = luma.kayitlar.get(etkinlikId);
+  const kayit = luma.kayitlar.get(etkinlikId);
   if (!kayit) return { durum: "kayit_yok", metin: ETKINLIK_METINLERI.kayitYok };
-  return { durum: "var", sayi: kayit.sayi, adlar: kayit.adlar };
+  return { durum: "var", ...kayit };
 }
 
 /** Günlük etkinliğini ekran satırına çevirir; eksik alan "Belirtilmemiş". */
@@ -200,7 +200,9 @@ function hicAlinmadi(okunabildi: boolean, gecmis: KaynakGecmisi): boolean {
  * - Liste yalnızca Günlük etkinlikleridir, gün ve başlangıç sırasıyla.
  * - Luma'da karşılığı olmayan etkinlikte "Kayıt yok".
  * - Güncellenemeyen kaynak için "Etkinlik verisi güncellenemedi" uyarısı,
- *   kaynağın adı ve son başarılı güncellemesinin zamanıyla.
+ *   kaynağın adı ve son başarılı güncellemesinin zamanıyla. Günlük için bu
+ *   uyarı yazılmaz: ekranın ortak uyarı alanı (OrtakYenileme, E4-T07) aynı
+ *   şeyi "Dijital Günlük'e şu an ulaşılamıyor." ile söyler.
  * - Günlük verisi hiç alınmadıysa "Etkinlik verisi henüz alınmadı".
  */
 export function etkinlikVerisi(girdi: {
@@ -215,7 +217,12 @@ export function etkinlikVerisi(girdi: {
   for (const { kaynak, ad } of ETKINLIK_KAYNAKLARI) {
     const okunabildi = okundu(kaynak, gunluk, luma);
     const g = gecmis[kaynak];
-    const son = g.durum === "tamam" ? zamanMetni(g.son) : null;
+    // Luma'nın güncelliği son başarılı CSV aktarımıdır; reddedilen dosya
+    // (failed) veriyi değiştirmez (E10-T06).
+    const son =
+      g.durum === "tamam"
+        ? zamanMetni(kaynak === "luma" ? g.sonBasarili : g.son)
+        : null;
     kaynaklar.push({
       kaynak,
       ad,
@@ -227,6 +234,8 @@ export function etkinlikVerisi(girdi: {
       uyarilar.push(`${ETKINLIK_METINLERI.henuzAlinmadi}: ${ad}.`);
       continue;
     }
+    // Günlük hatası ortak uyarı alanında (E4-T07); burada tekrar yazılmaz.
+    if (kaynak === "gunluk") continue;
     const sonBasarili = g.durum === "tamam" ? zamanMetni(g.sonBasarili) : null;
     uyarilar.push(
       `${ETKINLIK_METINLERI.guncellenemedi}: ${ad}. ` +

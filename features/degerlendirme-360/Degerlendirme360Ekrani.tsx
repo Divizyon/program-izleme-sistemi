@@ -1,3 +1,5 @@
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -45,23 +47,22 @@ export async function Degerlendirme360Ekrani() {
   });
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">
-          360° değerlendirme sonuçları
-        </h1>
-        <p className="text-body-md text-muted-foreground">
-          Yalnızca yayımlanmış dönemler gösterilir. Dönem seçicide her sprint
-          bir kez görünür; o sprintin bütün ekip dönemleri birlikte gelir.
-          Sonuçlar 360° Değerlendirme uygulamasından okunur, Program
-          İzleme&apos;ye kopyalanmaz; son hali için Yenile düğmesine basın.
-        </p>
+    <main className="flex flex-1 flex-col gap-5 p-6">
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu
+          baslik="360° değerlendirme sonuçları"
+          aciklama={[
+            "Yalnızca yayımlanmış dönemler gösterilir.",
+            "Dönem seçicide her sprint bir kez görünür; o sprintin bütün ekip dönemleri birlikte gelir.",
+            "Sonuçlar 360° Değerlendirme uygulamasından okunur, Program İzleme'ye kopyalanmaz; son hali için Yenile düğmesine basın.",
+          ]}
+        />
       </header>
       <Degerlendirme360Paneli
         ilkVeri={sonuc.durum === 200 ? sonuc.veri : null}
         ilkHata={
           sonuc.durum === 502
-            ? "360° sonuçları okunamadı. Yenile'yi deneyin."
+            ? `${KAYNAK_ULASILAMIYOR.degerlendirme} Yenile'yi deneyin.`
             : null
         }
         ilerleme={ilerleme}
