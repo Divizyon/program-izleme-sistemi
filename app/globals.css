@@ -50,13 +50,13 @@
   /* Marka turuncusu (Pantone 1505 C Pumpkin): grafik çizgisi ve metalik
      kenar menüsü. Üstünde yazı siyah (7,4:1). */
   --color-turuncu: #fd7304;
-  /* deneme/ui-ux (15 Aralık): ana sayfa paleti. Yalnız ana sayfada, gündüz
-     modunda token'ların yerine geçer (aşağıda "Ana sayfa paleti"). */
-  --color-marigold: #e59d2c;
-  --color-buff: #f3d58d;
-  --color-pearl: #ebddc5;
-  --color-police: #2e4365;
-  --color-citrine: #8a3b08;
+  /* deneme/ui-ux (16 Aralık): Füme Mavi. Ana sayfada siyah ve sarının
+     yanında üçüncü renk (aşağıda "Ana sayfa paleti"). Üstünde yazı açık
+     (page-acik, 4,6:1). Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-fume: #64748b;
+  /* deneme/ui-ux (16 Aralık): ana sayfada soluk dolgu, tablo şeridi ve
+     seçili menü; açık gri. Üstünde yazı siyah. */
+  --color-gri-dolgu: #e6e6e8;
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -674,72 +674,62 @@
   );
 }
 
-/* ---- Ana sayfa paleti (deneme/ui-ux, 15 Aralık): Marigold, Buff, Pearl,
- * Police Blue, Citrine Brown. Ana sayfa açıkken (body içinde .pano-renk
- * varken) ve yalnız gündüz modunda; kenar menüsü ve üst şerit dahil bütün
- * ekranın token'larını değiştirir. Öbür sayfalar ve gece modu eskisi gibi.
- *   Zemin, menü, üst şerit · düz beyaz; kartlar çerçeve ve gölgeyle ayrılır
- *   Koyu kartlar, başlıklar, olumlu durum · Police Blue
- *   Marka, düğmeler, çubuklar · Marigold (üstünde yazı Police Blue)
- *   Soluk dolgu, tablo şeridi, seçili menü · Buff'ın açık tonları
- *   Geride / kritik, vurgu noktası · Citrine Brown */
-:root:not([data-mode="gece"]) body:has(.pano-renk) {
-  --color-brand: var(--color-marigold);
-  --color-btn: var(--color-marigold);
-  --color-btn-hover: color-mix(
-    in srgb,
-    var(--color-marigold) 82%,
-    var(--color-citrine)
-  );
-  --color-btn-text: var(--color-police);
-  --color-primary: var(--color-btn);
-  --color-primary-hover: var(--color-btn-hover);
-  --color-primary-foreground: var(--color-btn-text);
-
-  --color-siyah: var(--color-police);
-  --color-siyah-2: color-mix(in srgb, var(--color-police) 78%, white);
-  --color-turuncu: var(--color-citrine);
-  --color-petrol: var(--color-marigold);
-  --color-petrol-hover: var(--color-btn-hover);
-  --color-petrol-metin: var(--color-police);
-  --pano-olumlu: var(--color-police);
-
+/* ---- Sayfa zemini (deneme/ui-ux, 16 Aralık): gündüzde bütün sayfalarda
+ * ana sayfadaki gibi düz beyaz (card); kenar menüsü ve üst şerit de aynı.
+ * Gece modu eskisi gibi. */
+:root:not([data-mode="gece"]) body {
   --color-page: var(--color-card);
   --color-background: var(--color-page);
   --color-sidebar: var(--color-page);
-  --color-muted: color-mix(in srgb, var(--color-pearl) 70%, white);
-  --color-muted-hover: var(--color-pearl);
-  --color-krem: color-mix(in srgb, var(--color-buff) 55%, white);
-  --color-nav-active: color-mix(in srgb, var(--color-buff) 75%, transparent);
-  --color-baslik: var(--color-police);
-
-  --color-danger: var(--color-citrine);
-  --color-destructive: var(--color-citrine);
-  --color-destructive-subtle: color-mix(
-    in srgb,
-    var(--color-citrine) 14%,
-    transparent
-  );
-  --color-chart-1: var(--color-citrine);
-  --color-chart-2: var(--color-police);
 }
-/* Police Blue kartların içinde: olumlu Buff, kritik açık Citrine; koyu
- * zeminde okunur kalsınlar. */
+
+/* ---- Ana sayfa paleti (deneme/ui-ux, 16 Aralık): DESIGN_RULES'taki siyah
+ * (text) ve Divizyon sarısı (brand), yanında Füme Mavi. Ana sayfa açıkken
+ * (body içinde .pano-renk varken) ve yalnız gündüz modunda; kenar menüsü ve
+ * üst şerit dahil bütün ekranın token'larını değiştirir. Öbür sayfalar ve
+ * gece modu eskisi gibi.
+ *   Zemin, menü, üst şerit · düz beyaz (bütün sayfalarda, yukarıda)
+ *   Koyu kartlar, başlıklar · siyah
+ *   Marka, düğmeler, çubuklar · sarı (üstünde yazı siyah)
+ *   Soluk dolgu, tablo şeridi, seçili menü · gri-dolgu (#e6e6e8)
+ *   Olumlu durum, ikincil düğmeler, grafikte ikinci seri · Füme Mavi
+ *   Geride / kritik · danger (kırmızı) */
+:root:not([data-mode="gece"]) body:has(.pano-renk) {
+  --color-petrol: var(--color-fume);
+  --color-petrol-hover: color-mix(in srgb, var(--color-fume) 82%, black);
+  --color-petrol-metin: var(--color-page-acik);
+  --pano-olumlu: var(--color-fume);
+
+  --color-muted: var(--color-gri-dolgu);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-gri-dolgu) 92%,
+    var(--color-siyah)
+  );
+  --color-krem: var(--color-gri-dolgu);
+  --color-nav-active: var(--color-gri-dolgu);
+  --color-baslik: var(--color-siyah);
+
+  --color-chart-2: var(--color-fume);
+}
+/* .pano-renk kendi soluk dolgusunu tanımladığı için (yukarıda, iki mod)
+ * gündüzde pano içinde de gri-dolgu geçerli olsun. */
+:root:not([data-mode="gece"]) .pano-renk {
+  --color-muted: var(--color-gri-dolgu);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-gri-dolgu) 92%,
+    var(--color-siyah)
+  );
+  --color-krem: var(--color-gri-dolgu);
+}
+/* Siyah kartların içinde olumlu durum Füme Mavi'nin açık tonu; koyu zeminde
+ * okunur kalsın. */
 :root:not([data-mode="gece"]) body:has(.pano-renk) .yuzey-siyah {
-  --color-success: var(--color-buff);
+  --color-success: color-mix(in srgb, var(--color-fume) 55%, white);
   --color-success-subtle: color-mix(
     in srgb,
-    var(--color-buff) 18%,
-    transparent
-  );
-  --color-destructive: color-mix(
-    in srgb,
-    var(--color-citrine) 45%,
-    var(--color-marigold)
-  );
-  --color-destructive-subtle: color-mix(
-    in srgb,
-    var(--color-marigold) 18%,
+    var(--color-fume) 30%,
     transparent
   );
 }
