@@ -13,6 +13,8 @@ import {
   VERI_YOK,
   ayAdi,
   ayDevamNotu,
+  baslangicNotu,
+  baslangicNotuMetni,
   sprintDevamNotu,
   veriOlmayanUyarisi,
   type DevamNotu,
@@ -24,8 +26,8 @@ import {
 // Ekran yalnızca içeriği gönderir: aylık raporda seçilen göstergeler, sprint
 // özetinde özetin bölümleri ve ekip satırları. Üst bilgi ve notlar sunucuda
 // kurulur: program adı, alınma anı, verinin tarihi, raporu alan Direktör,
-// "Ay tamamlanmadı", "Sprint devam ediyor" ve veri olmayan göstergeler
-// uyarısı (E9-T01 kuralları). Değeri gelmeyen gösterge "Veri yok" olur.
+// "Ay tamamlanmadı", ilk ayın "Veri 20 Kasım'dan itibaren" notu, "Sprint
+// devam ediyor" ve veri olmayan göstergeler uyarısı (E9-T01 kuralları). Değeri gelmeyen gösterge "Veri yok" olur.
 
 const metin = (en: number) => z.string().trim().min(1).max(en);
 const AY_DESENI = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -85,6 +87,8 @@ export type RaporIstegi = z.infer<typeof raporIstegiSemasi>;
 export interface SunucuBilgisi {
   simdi: Date;
   veriTarihi: Date | null;
+  /** Verinin toplanmaya başladığı gün (E9-T01); bilinmiyorsa null. */
+  veriBaslangici: Gun | null;
   /** Raporu alan Direktör ("Ad Soyad"). */
   direktorAdi: string;
   /** Program dönemleri (ortak.iterations). */
@@ -139,6 +143,7 @@ export function raporDosyasiModeli(
       .filter((g) => g.deger === null)
       .map((g) => g.ad);
     const uyari = veriOlmayanUyarisi(veriYok);
+    const baslangic = baslangicNotu(istek.ay, s.veriBaslangici, s.simdi);
     return {
       durum: "tamam",
       dosya: aylikRaporDosyasi({
@@ -159,6 +164,8 @@ export function raporDosyasiModeli(
         })),
         notlar: [
           ...devamMetni(ayDevamNotu(istek.ay, s.simdi, s.veriTarihi)),
+          // Verinin ay ortasında başladığı ilk ay (ekrandaki notla aynı).
+          ...(baslangic ? [baslangicNotuMetni(baslangic)] : []),
           ...(uyari ? [uyari] : []),
         ],
       }),

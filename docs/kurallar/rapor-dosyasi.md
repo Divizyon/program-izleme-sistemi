@@ -22,7 +22,7 @@ Dosyanın içeriği biçimden bağımsız kurulur. Excel ve PDF aynı modelden (
 
 ## İndirme
 
-- Ekran içeriği gönderir (aylık: seçilen göstergeler, değeri yoksa `null`; sprint: özetin bölümleri ve ekip satırları). Üst bilgi ve notlar sunucuda kurulur: program, alınma anı, verinin tarihi, raporu alan, "Ay tamamlanmadı", "Sprint devam ediyor", veri yok uyarısı.
+- Ekran içeriği gönderir (aylık: seçilen göstergeler, değeri yoksa `null`; sprint: özetin bölümleri ve ekip satırları). Üst bilgi ve notlar sunucuda kurulur: program, alınma anı, verinin tarihi, raporu alan, "Ay tamamlanmadı", ilk ayın başlangıç notu (ekrandakiyle aynı metin, `baslangicNotuMetni`), "Sprint devam ediyor", veri yok uyarısı.
 - Biçim (Excel ya da PDF) seçilmeden istek atılmaz; düğme "Önce dosya biçimini seçin." der.
 - Hazırlanırken düğme pasif ve "Hazırlanıyor"; art arda tıklama ikinci istek açmaz.
 - Dosya oluşturulamazsa "Dosya oluşturulamadı. Lütfen yeniden deneyin." Arşiv kaydı (E9-T06) ancak dosya üretildikten sonra eklenebilir.
@@ -31,12 +31,12 @@ Dosyanın içeriği biçimden bağımsız kurulur. Excel ve PDF aynı modelden (
 
 ## Dosyaya girenler
 
-| Bölüm     | Aylık gösterge raporu                                                                                                         | Sprint özeti                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Üst bilgi | Program, Rapor türü, **Ay**, Alınma tarihi ve saati, Verinin son güncellenme zamanı, Raporu alan                              | Aynı; **Sprint**: ad ve tarih aralığı ("Sprint 4 (07.12.2026 – 20.12.2026)")                         |
-| Notlar    | "Ay tamamlanmadı · Verinin tarihi: …", veri olmayan göstergeler uyarısı (E9-T01)                                              | "Sprint devam ediyor · Verinin tarihi: …" (E9-T01)                                                   |
-| Tablolar  | Göstergeler: Gösterge, Değer, Birim, Kaynak, Ay; **yalnız seçilenler**, ekrandaki sırayla. Değeri olmayan gösterge "Veri yok" | Özetin bütün bölümleri (Gösterge, Değer), sonra Ekip kırılımı: Ekip, Planlanan, Tamamlanan, Bekleyen |
-| Dosya adı | `aylik-gosterge-raporu-2026-12.xlsx` / `.pdf`                                                                                 | `sprint-ozeti-sprint-4.xlsx` / `.pdf`                                                                |
+| Bölüm     | Aylık gösterge raporu                                                                                                                               | Sprint özeti                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Üst bilgi | Program, Rapor türü, **Ay**, Alınma tarihi ve saati, Verinin son güncellenme zamanı, Raporu alan                                                    | Aynı; **Sprint**: ad ve tarih aralığı ("Sprint 4 (07.12.2026 – 20.12.2026)")                         |
+| Notlar    | "Ay tamamlanmadı · Verinin tarihi: …", ilk ayda "Veri 20 Kasım'dan itibaren · Kapsanan tarih aralığı: …", veri olmayan göstergeler uyarısı (E9-T01) | "Sprint devam ediyor · Verinin tarihi: …" (E9-T01)                                                   |
+| Tablolar  | Göstergeler: Gösterge, Değer, Birim, Kaynak, Ay; **yalnız seçilenler**, ekrandaki sırayla. Değeri olmayan gösterge "Veri yok"                       | Özetin bütün bölümleri (Gösterge, Değer), sonra Ekip kırılımı: Ekip, Planlanan, Tamamlanan, Bekleyen |
+| Dosya adı | `aylik-gosterge-raporu-2026-12.xlsx` / `.pdf`                                                                                                       | `sprint-ozeti-sprint-4.xlsx` / `.pdf`                                                                |
 
 ## Kurallar
 

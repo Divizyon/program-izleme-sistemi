@@ -7,6 +7,7 @@ import {
   raporIstegiSemasi,
   raporProgramAdi,
   type RaporIstegi,
+  type SunucuBilgisi,
 } from "./dosya";
 
 const tr = (s: string) => new Date(`${s}+03:00`);
@@ -26,9 +27,10 @@ const programlar = [
   },
 ];
 
-const sunucu = {
+const sunucu: SunucuBilgisi = {
   simdi: tr("2026-12-17T10:00:00"),
   veriTarihi: tr("2026-12-17T09:15:00"),
+  veriBaslangici: null,
   direktorAdi: "Örnek Direktör",
   programlar,
 };
@@ -102,6 +104,26 @@ describe("aylık rapor modeli", () => {
     expect(tamam({ ...aylik, ay: "2026-11" }).notlar).toEqual([
       "Şu göstergeler için veri yok: Talep sayısı.",
     ]);
+  });
+
+  it("verinin başladığı ilk ayda başlangıç notu (ekrandakiyle aynı metin)", () => {
+    const s = { ...sunucu, veriBaslangici: "2026-11-20" };
+    expect(tamam({ ...aylik, ay: "2026-11" }, s).notlar).toEqual([
+      "Veri 20 Kasım'dan itibaren · Kapsanan tarih aralığı: 20–30 Kasım 2026",
+      "Şu göstergeler için veri yok: Talep sayısı.",
+    ]);
+    // Süren ilk ay: devam notu, sonra başlangıç notu (bugüne kadar).
+    expect(
+      tamam(aylik, { ...sunucu, veriBaslangici: "2026-12-02" }).notlar,
+    ).toEqual([
+      "Ay tamamlanmadı · Verinin tarihi: 17.12.2026 09:15",
+      "Veri 2 Aralık'tan itibaren · Kapsanan tarih aralığı: 2–17 Aralık 2026",
+      "Şu göstergeler için veri yok: Talep sayısı.",
+    ]);
+    // Sonraki aylarda not yok.
+    expect(tamam(aylik, s).notlar).not.toContainEqual(
+      expect.stringContaining("itibaren"),
+    );
   });
 
   it("gelecekteki ay geçersiz", () => {

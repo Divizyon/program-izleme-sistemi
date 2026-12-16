@@ -85,17 +85,20 @@ async function programlariOku(): Promise<Program[]> {
 
 export interface RaporDosyasiVerisi {
   veriTarihi: Date | null;
+  veriBaslangici: Gun | null;
   programlar: Program[];
 }
 
 /**
- * Rapor dosyasının üst bilgisi için (E9-T05): verinin tarihi ve program
- * dönemleri, kullanıcının oturumuyla ve aynı anda.
+ * Rapor dosyasının üst bilgisi ve notları için (E9-T05): verinin tarihi,
+ * verinin başladığı gün ve program dönemleri, kullanıcının oturumuyla ve
+ * aynı anda.
  */
 export async function raporDosyasiVerisiniOku(): Promise<RaporDosyasiVerisi> {
-  const [veriTarihi, programlar] = await Promise.all([
+  const [veriTarihi, veriBaslangici, programlar] = await Promise.all([
     veriTarihiniOku(),
+    veriBaslanginiOku(),
     programlariOku(),
   ]);
-  return { veriTarihi, programlar };
+  return { veriTarihi, veriBaslangici, programlar };
 }
