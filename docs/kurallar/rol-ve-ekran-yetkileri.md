@@ -46,6 +46,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Ekran                                    | Story       | Veri     | Direktörlük | Rolü yok |
 | ---------------------------------------- | ----------- | -------- | :---------: | :------: |
 | Direktörlük özeti                        | IZL-US8.1.1 | Toplu    |      ✓      |    ✗     |
+| Raporlar                                 | US-9.1.1    | Toplu    |      ✓      |    ✗     |
 | Ekip özet tablosu                        | US-20       | Toplu    |      ✓      |    ✗     |
 | Katılımcı devam listesi                  | US-21       | Bireysel |      ✓      |    ✗     |
 | Katılımcının etkinlik detayı             | US-22       | Bireysel |      ✓      |    ✗     |
@@ -96,6 +97,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 
 | Ekran                           | Adres                           |
 | ------------------------------- | ------------------------------- |
+| Raporlar                        | `/raporlar`                     |
 | Ekip özet tablosu               | `/katilim`                      |
 | Katılımcı devam listesi         | `/katilim/katilimcilar`         |
 | Katılımcı detayı                | `/katilim/katilimcilar/[id]`    |
