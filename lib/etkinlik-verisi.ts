@@ -200,7 +200,9 @@ function hicAlinmadi(okunabildi: boolean, gecmis: KaynakGecmisi): boolean {
  * - Liste yalnızca Günlük etkinlikleridir, gün ve başlangıç sırasıyla.
  * - Luma'da karşılığı olmayan etkinlikte "Kayıt yok".
  * - Güncellenemeyen kaynak için "Etkinlik verisi güncellenemedi" uyarısı,
- *   kaynağın adı ve son başarılı güncellemesinin zamanıyla.
+ *   kaynağın adı ve son başarılı güncellemesinin zamanıyla. Günlük için bu
+ *   uyarı yazılmaz: ekranın ortak uyarı alanı (OrtakYenileme, E4-T07) aynı
+ *   şeyi "Dijital Günlük'e şu an ulaşılamıyor." ile söyler.
  * - Günlük verisi hiç alınmadıysa "Etkinlik verisi henüz alınmadı".
  */
 export function etkinlikVerisi(girdi: {
@@ -232,6 +234,8 @@ export function etkinlikVerisi(girdi: {
       uyarilar.push(`${ETKINLIK_METINLERI.henuzAlinmadi}: ${ad}.`);
       continue;
     }
+    // Günlük hatası ortak uyarı alanında (E4-T07); burada tekrar yazılmaz.
+    if (kaynak === "gunluk") continue;
     const sonBasarili = g.durum === "tamam" ? zamanMetni(g.sonBasarili) : null;
     uyarilar.push(
       `${ETKINLIK_METINLERI.guncellenemedi}: ${ad}. ` +
