@@ -20,6 +20,18 @@ const IC_AG_ADRESLERI = [
 const nextConfig: NextConfig = {
   allowedDevOrigins: IC_AG_ADRESLERI,
   cacheComponents: true,
+  // exceljs (E9-T05) paketlenmeden Node require ile yüklenir: alt paketi
+  // unzipper, yalnız .xlsx okurken ve isteğe bağlı olarak @aws-sdk/client-s3
+  // ister; paketleyici bunu çözemez. Rapor yalnız .xlsx yazar.
+  serverExternalPackages: ["exceljs"],
+  // Rapor PDF'i (E9-T05) Türkçe karakterler için Geist yazı tipini gömer;
+  // dosyalar fs ile okunduğu için sunucu paketine elle eklenir.
+  outputFileTracingIncludes: {
+    "/raporlar/dosya": [
+      "./node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf",
+      "./node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf",
+    ],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

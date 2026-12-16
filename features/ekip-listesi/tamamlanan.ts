@@ -8,7 +8,9 @@ import {
   aktifSprint,
   programinEkipleri,
   SPRINT_SECIMI_VARSAYILAN,
+  TUM_EKIPLER,
   type EkipListesiGirdisi,
+  type IsinEkibi,
   type SprintSecimi,
 } from "./liste";
 
@@ -35,6 +37,8 @@ export interface TamamlananIs {
   kapanisZamani: string | null;
   /** Ekranda (tr-TR, Europe/Istanbul): "8 Aralık 2026" ya da "Kapanış tarihi yok". */
   kapanisTarihiMetni: string;
+  /** Yalnız ekip seçilmeden açılan listede (bütün ekipler) dolu. */
+  ekip?: IsinEkibi;
 }
 
 export interface TamamlananListesi {
@@ -127,5 +131,50 @@ export function tamamlananIsler(
         : kapsam.length > 0
           ? HENUZ_TAMAMLANAN_YOK
           : SPRINTTE_KART_YOK,
+  };
+}
+
+/**
+ * Ekip seçilmeden açılınca (deneme/ui-ux: menüden açılan sayfa) programın
+ * bütün ekiplerinin tamamlanan işleri; her iş ekibiyle. Ekip başına liste
+ * yukarıdaki kuralla kurulur, burada yalnız birleştirilir; sıralama aynı
+ * (en son kapanan üstte).
+ */
+export function tumEkiplerinTamamlananIsleri(
+  girdi: EkipListesiGirdisi,
+  programId: number,
+  sprintSecimi: SprintSecimi = SPRINT_SECIMI_VARSAYILAN,
+): TamamlananListesi {
+  const sprint =
+    sprintSecimi.tur === "sprint"
+      ? sprintSecimi.sprint
+      : aktifSprint(girdi, programId);
+  if (!sprint) {
+    return {
+      ekipAdi: TUM_EKIPLER,
+      sprintAdi: null,
+      isler: [],
+      bosMetni: AKTIF_SPRINT_YOK,
+    };
+  }
+  const isler = programinEkipleri(girdi, programId)
+    .flatMap((e) =>
+      (
+        tamamlananIsler(girdi, programId, e.anahtar, sprintSecimi)?.isler ?? []
+      ).map((is) => ({ ...is, ekip: { anahtar: e.anahtar, ad: e.ad } })),
+    )
+    .sort((a, b) => {
+      const am = zamanDegeri(a.kapanisZamani);
+      const bm = zamanDegeri(b.kapanisZamani);
+      if (am !== null && bm !== null) return bm - am;
+      if (am !== null) return -1;
+      if (bm !== null) return 1;
+      return 0;
+    });
+  return {
+    ekipAdi: TUM_EKIPLER,
+    sprintAdi: sprint.ad,
+    isler,
+    bosMetni: isler.length > 0 ? null : HENUZ_TAMAMLANAN_YOK,
   };
 }

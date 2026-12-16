@@ -1,8 +1,8 @@
 import { SAYI_YOK } from "@/lib/yenileme";
+import { TABLO_BASLIK } from "@/components/tablo";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Tamamlanan / Bekleyen listelerinde ilk yükleme hatası (önceki veri yok):

@@ -37,9 +37,10 @@ Oran = o gün kayıt bırakan katılımcı sayısı ÷ o gün programa başlamı
 ## Zaman içinde (US-3)
 
 - Oran program günlerine göre grafikle gösterilir. Varsayılan aralık programın başından bugüne; ortak filtredeki tarih aralığı grafiği de daraltır.
-- Program geneli ve bir ekip aynı grafikte karşılaştırılır (`?karsilastir=<ekip>`; tek ekip seçiliyse o ekip).
+- Program geneli ve seçilen ekipler aynı grafikte karşılaştırılır (`?karsilastir=<ekip>&karsilastir=…`; birden çok ekip seçilebilir; adreste ekip yoksa ve tek ekip seçiliyse o ekip). Görev "program geneli ve bir ekip" diyor; birden çok ekip tasarım kararıyla eklendi _(PO onayı bekliyor)_.
 
 ## Açık sorular
 
 1. **Programa başlama günü:** Ortak Veri'de katılımcının programa başlangıç tarihi alanı yok; ilk ekip üyeliği günü kullanıldı. Ayrı bir alan gelecekse yalnızca `baslangicGunu()` değişir.
 2. **Devre dışı katılımcının geçmişi:** Devre dışı katılımcı bütün günlerden çıkarıldı. Devre dışı kaldığı güne kadar sayılması isteniyorsa `is_active_changed_at` ile yapılabilir.
+3. **Grafikte birden çok ekip:** Görev metni "program geneli ve bir ekip" diyor; kullanıcı (tasarım) bunu "karşılaştırma yapılabilsin" olarak yorumladı ve çoklu seçim eklendi. PO onaylamazsa `gorunum.ts`'te ilk ekip alınır.

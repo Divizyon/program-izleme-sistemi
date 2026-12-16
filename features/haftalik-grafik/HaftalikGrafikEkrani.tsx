@@ -15,6 +15,7 @@ import { HaftalikGrafik } from "./HaftalikGrafik";
 import type { DevamGorunumu } from "./gorunum";
 import { SprintGrafigi } from "./SprintGrafigi";
 import { grafikVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 const GORUNUMLER: { anahtar: DevamGorunumu; ad: string; adres: string }[] = [
   { anahtar: "hafta", ad: "Haftalık", adres: EKRANLAR.haftalik_grafik.adres },
@@ -29,7 +30,7 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
   return (
     <KayanSecim
       aria-label="Devam görünümü"
-      className="inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1 motion-safe:animate-belir"
+      className="inline-flex w-fit items-center gap-1 bg-muted p-1 motion-safe:animate-belir"
     >
       {GORUNUMLER.map(({ anahtar, ad, adres }) => {
         const secili = anahtar === aktif;
@@ -39,9 +40,9 @@ function GorunumSecici({ aktif }: { aktif: DevamGorunumu }) {
             href={adres}
             prefetch={false}
             aria-current={secili ? "page" : undefined}
-            className={`inline-flex h-8 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
+            className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
               secili
-                ? "bg-card font-semibold text-foreground shadow-card"
+                ? "bg-secili font-semibold text-secili-yazi shadow-card"
                 : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
             }`}
           >
@@ -91,7 +92,7 @@ export async function HaftalikGrafikEkrani({
       : sprintler.some((n) => n.oran !== null);
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik={gorunum === "hafta" ? "Haftalık devam" : "Sprint bazlı devam"}
@@ -106,7 +107,7 @@ export async function HaftalikGrafikEkrani({
 
       <GorunumSecici aktif={gorunum} />
 
-      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-5`}>
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}

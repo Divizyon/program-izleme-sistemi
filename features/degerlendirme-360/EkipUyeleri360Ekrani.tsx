@@ -1,9 +1,12 @@
 import Link from "next/link";
 
+import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { oturumuOku } from "@/lib/oturum";
+import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 
 import { ekipDetayiBasligi, ekipUyeleriBagimliliklari } from "./depo";
+import { ekipUyarilari } from "./ekip-uyarilari";
 import {
   EKIP_DETAYI_METINLERI as M,
   EKIP_PUAN_ALANLARI,
@@ -14,6 +17,10 @@ import {
   type EkipUyesi360,
   type SeviyeRolu,
 } from "./ekip-uyeleri";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { Ikon } from "@/components/Ikon";
+import { ILK_HUCRE, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -28,10 +35,10 @@ const puanBicimi = new Intl.NumberFormat("tr-TR", {
 });
 
 const BOS = "—";
-const BASLIK = "px-3 py-2 text-label text-muted-foreground";
-const HUCRE = "px-3 py-2";
+const BASLIK = TABLO_BASLIK;
+const HUCRE = "border-b border-border px-3 py-3 font-medium text-foreground";
 const BAGLANTI =
-  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 const SEVIYE_ROL_LISTESI = Object.keys(SEVIYE_ROLLERI) as SeviyeRolu[];
 
 /** Adresteki kimlik: pozitif tam sayı değilse null. */
@@ -90,7 +97,7 @@ export async function EkipUyeleri360Ekrani({
     if (erisim === 401) return <Uyari metin={UYARILAR[401]} />;
     if (erisim !== 200) return <Uyari metin={UYARILAR[403]} />;
     return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
+      <main className={SAYFA}>
         <p className="text-body-md text-muted-foreground">
           Sprint seçilmedi.{" "}
           <Link href={geri} className={BAGLANTI}>
@@ -101,12 +108,16 @@ export async function EkipUyeleri360Ekrani({
     );
   }
 
-  const sonuc = await ekipUyeleriniOku({
-    oturum,
-    sprintId,
-    ekipId,
-    ...ekipUyeleriBagimliliklari,
-  });
+  // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder.
+  const [sonuc, uyariOkumasi] = await Promise.all([
+    ekipUyeleriniOku({
+      oturum,
+      sprintId,
+      ekipId,
+      ...ekipUyeleriBagimliliklari,
+    }),
+    uyarilariOku({ ekipRef: String(ekipId) }),
+  ]);
   if (sonuc.durum === 401 || sonuc.durum === 403 || sonuc.durum === 503) {
     return <Uyari metin={UYARILAR[sonuc.durum]} />;
   }
@@ -118,7 +129,7 @@ export async function EkipUyeleri360Ekrani({
   }));
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-1">
         <Link href={geri} className={`w-fit text-body-sm ${BAGLANTI}`}>
           Program İlerlemesi
@@ -133,7 +144,11 @@ export async function EkipUyeleri360Ekrani({
         )}
       </header>
 
-      <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+      {uyariOkumasi.durum === "tamam" && (
+        <EkipUyarilariBolumu uyari={ekipUyarilari(uyariOkumasi.acik, ekipId)} />
+      )}
+
+      <section className={`${KUTU} flex flex-col gap-4`}>
         {veri === null ? (
           <p role="alert" className="text-body-md text-foreground">
             360° sonuçları okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -163,14 +178,32 @@ export async function EkipUyeleri360Ekrani({
   );
 }
 
+function EkipUyarilariBolumu({
+  uyari,
+}: {
+  uyari: ReturnType<typeof ekipUyarilari>;
+}) {
+  return (
+    <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+      <h2 className="text-heading-md">Açık uyarılar</h2>
+      <AcikUyarilar uyarilar={uyari.ekibin} />
+      {uyari.katilimciSayisi > 0 && (
+        <Link href={uyari.uyarilarAdresi} className={`w-fit ${BAGLANTI}`}>
+          Bu ekipte {uyari.katilimciSayisi} katılımcı uyarısı var
+        </Link>
+      )}
+    </section>
+  );
+}
+
 function PuanTablosu({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
   return (
-    <table className="w-full text-left text-body-md">
+    <table className="w-full border-separate border-spacing-0 text-left text-body-md">
       <caption className="sr-only">
         Ekip üyelerinin değerlendirici rolüne göre 360° puanları
       </caption>
       <thead>
-        <tr className="border-b border-border">
+        <tr className="bg-krem">
           <th scope="col" className={BASLIK}>
             Üye
           </th>
@@ -183,8 +216,8 @@ function PuanTablosu({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
       </thead>
       <tbody>
         {uyeler.map((u) => (
-          <tr key={u.katilimciId} className="border-b border-border">
-            <th scope="row" className={`${HUCRE} font-normal`}>
+          <tr key={u.katilimciId} className={SATIR}>
+            <th scope="row" className={`${HUCRE} ${ILK_HUCRE}`}>
               {u.ad}
             </th>
             {EKIP_PUAN_ALANLARI.map((alan) => {
@@ -205,26 +238,30 @@ function PuanTablosu({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
 function SeviyeListesi({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-heading-md">Rol bazlı seviye</h2>
+      <h2 className={BOLUM_BASLIGI}>Rol bazlı seviye</h2>
       <p className="text-body-sm text-muted-foreground">{M.seviyeNotu}</p>
       <ul className="flex flex-col gap-2">
         {uyeler.map((u) => (
           <li key={u.katilimciId}>
-            <details>
-              <summary className="cursor-pointer text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
+            <details className="group/uye">
+              <summary className={AC_KAPA_OZET}>
                 {u.ad}
+                <Ikon
+                  ad="asagi"
+                  className="size-3.5 transition-transform duration-200 group-open/uye:rotate-180 motion-reduce:transition-none"
+                />
               </summary>
               {u.yetkinlikler.length === 0 ? (
-                <p className="mt-2 text-body-sm text-muted-foreground">
+                <p className="mt-3 text-body-sm text-muted-foreground">
                   360° bu üye için rol seviyesi vermedi.
                 </p>
               ) : (
-                <table className="mt-2 w-full text-left text-body-md">
+                <table className="mt-3 w-full border-separate border-spacing-0 text-left text-body-md">
                   <caption className="sr-only">
                     {u.ad}: yetkinlik ve role göre seviye
                   </caption>
                   <thead>
-                    <tr className="border-b border-border">
+                    <tr className="bg-krem">
                       <th scope="col" className={BASLIK}>
                         Yetkinlik
                       </th>
@@ -237,11 +274,8 @@ function SeviyeListesi({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
                   </thead>
                   <tbody>
                     {u.yetkinlikler.map((y) => (
-                      <tr
-                        key={y.yetkinlikId}
-                        className="border-b border-border"
-                      >
-                        <th scope="row" className={`${HUCRE} font-normal`}>
+                      <tr key={y.yetkinlikId} className={SATIR}>
+                        <th scope="row" className={`${HUCRE} ${ILK_HUCRE}`}>
                           {y.yetkinlik}
                         </th>
                         {SEVIYE_ROL_LISTESI.map((rol) => (

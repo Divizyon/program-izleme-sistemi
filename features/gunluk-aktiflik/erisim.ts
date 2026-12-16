@@ -12,3 +12,8 @@ import {
 export function gunlukAktiflikErisimi(oturum: Oturum): ErisimDurumu {
   return erisimDurumu(oturum, EKRANLAR.gunluk_aktiflik.adres);
 }
+
+/** Talepler sekmesi (/katilim/gunluk/talepler); aynı kural, kendi adresi. */
+export function gunlukTaleplerErisimi(oturum: Oturum): ErisimDurumu {
+  return erisimDurumu(oturum, EKRANLAR.gunluk_talepler.adres);
+}

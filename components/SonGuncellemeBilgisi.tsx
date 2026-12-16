@@ -4,12 +4,10 @@ import type {
 } from "@/lib/son-guncelleme";
 
 const SONUC_SINIFI: Record<GuncellemeSonucu, string> = {
-  success:
-    "inline-flex items-center rounded-full bg-success-subtle px-2.5 py-0.5 text-label text-foreground nokta-success",
-  partial:
-    "inline-flex items-center rounded-full bg-warning-subtle px-2.5 py-0.5 text-label text-foreground nokta-warning",
+  success: "inline-flex items-center text-label text-foreground nokta-success",
+  partial: "inline-flex items-center text-label text-foreground nokta-warning",
   failed:
-    "inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-label text-foreground nokta-destructive",
+    "inline-flex items-center text-label text-foreground nokta-destructive",
 };
 
 /**

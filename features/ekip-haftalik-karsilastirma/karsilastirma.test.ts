@@ -23,6 +23,7 @@ import {
   secimiDegistir,
   SERI_RENKLERI,
   serileriCiz,
+  seriRengi,
   seriStili,
   ucEtiketleri,
 } from "./grafik";
@@ -64,7 +65,7 @@ describe("erişim", () => {
 describe("renk ve desen", () => {
   it("ilk sekiz ekip ayrı renk alır; desen de komşu ekipler arasında değişir", () => {
     const stiller = Array.from({ length: 8 }, (_, i) => seriStili(i));
-    expect(new Set(stiller.map((s) => s.renk.cizgi)).size).toBe(
+    expect(new Set(stiller.map((s) => s.renk.deger)).size).toBe(
       SERI_RENKLERI.length,
     );
     for (let i = 1; i < stiller.length; i++) {
@@ -80,10 +81,22 @@ describe("renk ve desen", () => {
     ]);
     const gizli = gorunurluguDegistir(new Set(), "2");
     const gorunenler = cizimler.filter((c) => !gizli.has(c.ekip.id));
-    expect(gorunenler.map((c) => c.stil.renk.cizgi)).toEqual([
-      "stroke-chart-1",
-      "stroke-chart-3",
+    expect(gorunenler.map((c) => c.stil.renk.deger)).toEqual([
+      "var(--color-chart-1)",
+      "var(--color-chart-3)",
     ]);
+  });
+});
+
+describe("sekizden fazla ekip", () => {
+  it("dokuzuncu ekipten sonra da her ekip ayrı renk alır, renk sıradan gelir", () => {
+    const renkler = Array.from(
+      { length: 30 },
+      (_, i) => seriStili(i).renk.deger,
+    );
+    expect(new Set(renkler).size).toBe(30);
+    expect(seriRengi(12)).toEqual(seriRengi(12));
+    expect(seriStili(12).renk.cizgi).toContain("seri-ton");
   });
 });
 
@@ -224,8 +237,8 @@ describe("ekran içeriği", () => {
 
   it("her ekip ayrı renk ve adla çiziliyor; lejantta gizleme kutusu var", () => {
     const html = render(girdi);
-    expect(html).toContain("stroke-chart-1");
-    expect(html).toContain("stroke-chart-2");
+    expect(html).toContain("--seri:var(--color-chart-1)");
+    expect(html).toContain("--seri:var(--color-chart-2)");
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toContain("Ekip A");
     expect(html).toContain("Ekip B");

@@ -2,15 +2,12 @@
 
 import { useActionState } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { LUMA_CSV_EN_BUYUK_BAYT } from "@/lib/luma";
 
 import { lumaCsvsiniAktarEylemi } from "./actions";
 import type { AktarSonucu } from "./aktar";
-
-const ALAN =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
-const DUGME =
-  "inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium disabled:opacity-60";
+import { DUGME_BIRINCIL } from "@/components/gorunum";
 
 /** Ekranda gösterilen en çok satır hatası; fazlası sayıyla yazılır. */
 const EN_COK_SATIR_HATASI = 20;
@@ -40,10 +37,15 @@ export function LumaAktarimFormu({
   );
 
   return (
-    <details className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-      <summary className="cursor-pointer text-body-md font-medium text-foreground">
+    // Her zaman açık kutu (deneme/ui-ux, 16 Aralık): katlanmaz.
+    <section
+      aria-label="Luma kayıtlarını içe aktar"
+      className="flex h-full w-full flex-col gap-3 rounded-md border border-border bg-card p-5 shadow-card"
+    >
+      {/* tasarim-kurallari-yoksay: İçe aktar kutusunun büyük başlığı (istisna, DESIGN_RULES §13). */}
+      <h2 className="flex items-center gap-2 font-heading text-heading-lg text-foreground before:h-6 before:w-1 before:bg-baslik-cizgi">
         İçe aktar · Luma kayıtları (CSV)
-      </summary>
+      </h2>
       {etkinlikler.length === 0 ? (
         <p className="mt-3 text-body-md text-muted-foreground">
           Seçilecek etkinlik yok. Luma etkinliğinin önce ortak etkinlik
@@ -51,20 +53,23 @@ export function LumaAktarimFormu({
         </p>
       ) : (
         <form action={eylem} className="mt-3 flex flex-col gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Etkinlik
-              <select name="etkinlik" required defaultValue="" className={ALAN}>
-                <option value="" disabled>
-                  Etkinlik seçin
-                </option>
-                {etkinlikler.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.etiket}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className="flex flex-col items-start gap-3">
+            {/* Sitenin açılır seçimi (tikli liste); tarayıcı listesi yerine
+                (deneme/ui-ux, 16 Aralık). Değer gizli alanla gönderilir. */}
+            <div className="flex w-full flex-col gap-1">
+              <span className="text-label text-muted-foreground">Etkinlik</span>
+              <AcilirSecim
+                name="etkinlik"
+                required
+                aria-label="Etkinlik"
+                yerTutucu="Etkinlik seçin"
+                className="w-full"
+                secenekler={etkinlikler.map((e) => ({
+                  deger: e.id,
+                  etiket: e.etiket,
+                }))}
+              />
+            </div>
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
               Luma CSV dosyası
               <input
@@ -72,10 +77,14 @@ export function LumaAktarimFormu({
                 type="file"
                 accept=".csv,text/csv"
                 required
-                className="text-body-md text-foreground"
+                className="w-full text-body-md text-foreground"
               />
             </label>
-            <button type="submit" disabled={bekliyor} className={DUGME}>
+            <button
+              type="submit"
+              disabled={bekliyor}
+              className={DUGME_BIRINCIL}
+            >
               {bekliyor ? "Aktarılıyor…" : "İçe aktar"}
             </button>
           </div>
@@ -88,7 +97,7 @@ export function LumaAktarimFormu({
           <AktarimSonucu sonuc={sonuc} />
         </form>
       )}
-    </details>
+    </section>
   );
 }
 

@@ -20,7 +20,7 @@ import {
 //   ?ekip=<ad>&ekip=…        ortak filtre; seçilince göstergeler o ekiplere daralır
 //   ?baslangic=…&bitis=…     ortak filtre; varsayılan Tüm Program (başından bugüne)
 //   ?gun=YYYY-AA-GG          ekip tablosunun günü; varsayılan son gerçekleşmiş program günü
-//   ?karsilastir=<ad>        grafikte program geneliyle karşılaştırılan ekip
+//   ?karsilastir=<ad>&…      grafikte program geneliyle karşılaştırılan ekipler (birden çok)
 
 export interface Ekip {
   id: string;
@@ -63,7 +63,8 @@ export interface Gorunum {
   ekipSatirlari: EkipSatiri[];
   /** Ortalamanın aralığı (gösterim için). */
   aralik: { baslangic: Gun; bitis: Gun } | null;
-  karsilastirilan: string | null;
+  /** Grafikte program geneliyle karşılaştırılan ekipler, ekip sırasıyla. */
+  karsilastirilanlar: string[];
   grafik: GrafikSerisi[];
 }
 
@@ -135,13 +136,19 @@ export function gorunumuKur(
             : null,
         }));
 
-  const istenenKarsilastirma = tek(parametreler[KARSILASTIR_PARAMETRESI]);
-  const karsilastirilan =
-    istenenKarsilastirma && adaGore.has(istenenKarsilastirma)
-      ? istenenKarsilastirma
+  // Birden çok ekip karşılaştırılabilir (deneme/ui-ux, 16 Aralık; görev
+  // "program geneli ve bir ekip" diyor, PO'ya soruldu). Bilinmeyen ad yok
+  // sayılır; adreste hiç ekip yoksa ve tek ekip seçiliyse o ekip.
+  const istenenKarsilastirma = new Set(
+    ([] as string[]).concat(parametreler[KARSILASTIR_PARAMETRESI] ?? []),
+  );
+  const istenenler = ekipAdlari.filter((ad) => istenenKarsilastirma.has(ad));
+  const karsilastirilanlar =
+    istenenler.length > 0
+      ? istenenler
       : filtre.ekipler.length === 1
-        ? filtre.ekipler[0]
-        : null;
+        ? [filtre.ekipler[0]]
+        : [];
 
   const seri = (ad: string, oranlar: OranGunu[]): GrafikSerisi => ({
     ad,
@@ -150,13 +157,8 @@ export function gorunumuKur(
       .map((g) => ({ gun: g.gun, oran: g.oran })),
   });
   const grafik = [seri("Program geneli", gunlukOranlar(girdi))];
-  if (karsilastirilan) {
-    grafik.push(
-      seri(
-        karsilastirilan,
-        gunlukOranlar(girdi, new Set([adaGore.get(karsilastirilan)!.id])),
-      ),
-    );
+  for (const ad of karsilastirilanlar) {
+    grafik.push(seri(ad, gunlukOranlar(girdi, new Set([adaGore.get(ad)!.id]))));
   }
 
   return {
@@ -168,7 +170,7 @@ export function gorunumuKur(
     seciliGun,
     ekipSatirlari,
     aralik,
-    karsilastirilan,
+    karsilastirilanlar,
     grafik,
   };
 }

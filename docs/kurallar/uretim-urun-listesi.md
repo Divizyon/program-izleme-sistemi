@@ -28,6 +28,17 @@
 - Dört seviyenin toplamı sayılan ürün sayısına eşittir. Seviyesi boş ürün varsa ayrıca yazılır (bkz. açık soru).
 - Filtre değişince dağılım da değişir. Seviyeye tıklayınca liste o seviyeye süzülür; aynı seviyeye yeniden tıklayınca süzme kalkar.
 
+## Sprint bazında ürün çıktısı (US-8 · E4-T05)
+
+- **Task:** [CU-z8r3feb6nc · 129 · E4-T05 · Üretim görünümünde sprint bazında ürün çıktısını göster](https://app.clickup.com/t/z8r3feb6nc) · **AC:** AC-08.1–08.4
+- **Kod:** [`features/uretim-urunleri/sprint-ciktisi.ts`](../../features/uretim-urunleri/sprint-ciktisi.ts) (saf) · veri aynı okumadan (`veri.ts`), yeni okuma yok.
+- Ürün listesinin altında ayrı bölüm. Listenin filtrelerinden bağımsızdır: bütün yayımlanmış ve arşivlenmiş ürünlerden hesaplanır.
+- Her sprint için yayımlanmış ve arşivlenmiş ürün sayısı ayrı yazılır. Sprintler başlangıç gününe göre sıralıdır.
+- Hiç ürünü olmayan sprint de listelenir; sayıları 0 görünür (Beyza, 12 Aralık).
+- Sprint satırı açılınca o sprintin ürünleri ada göre listelenir (ad, Marketplace bağlantısı, yayın durumu). Ekip üyeleri gösterilmez.
+- Kaynağı Sprint case olan ama sprinti ortak listede bulunmayan (ya da boş olan) ürün **"Sprint bilinmiyor"** grubuna girer; grup yalnızca içinde ürün varsa en sonda görünür.
+- Kaynağı Sprint case olmayan ürün ve geçmiş dönem ürünü sprint çıktısına girmez.
+
 ## Kararlar
 
 - **Seviyesi boş ürün:** Görünüm olgunluk seviyesini boş verebilir (şema izin veriyor). Böyle bir ürün listede "Belirtilmemiş" görünür, sayılan ürünlere girer, dört seviyenin hiçbirine girmez; dağılımın altında "Olgunluk seviyesi belirtilmemiş N ürün" diye ayrıca yazılır. Böylece dört seviye + belirtilmemiş = sayılan ürün.

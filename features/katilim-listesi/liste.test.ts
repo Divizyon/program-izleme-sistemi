@@ -51,7 +51,6 @@ function girdi(
     etkinlikler: ETKINLIKLER,
     kayitlar,
     bugun: "2026-12-04",
-    sprintler: [],
   };
 }
 
@@ -235,7 +234,6 @@ describe("haftalık değişim (T-31.1)", () => {
     etkinlikler: HAFTA_ETKINLIKLERI,
     kayitlar,
     bugun: "2026-12-09",
-    sprintler: [],
   });
   const baslangic = "2026-11-23";
 

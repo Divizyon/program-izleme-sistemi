@@ -9,7 +9,7 @@ import { kararNotuKaydetEylemi } from "./actions";
 import type { KararNotuSonucu } from "./karar-notu";
 
 const ALAN =
-  "min-h-24 w-72 max-w-full rounded-xl border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:border-ring";
+  "min-h-24 w-72 max-w-full rounded-md border border-border bg-card px-3 py-2 text-body-md text-foreground focus-visible:border-ring";
 
 const BASLANGIC: KararNotuSonucu = { durum: "bos" };
 
@@ -61,7 +61,7 @@ export function KararNotuFormu({
           <button
             type="submit"
             disabled={bekliyor}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-brand ps-3.5 pe-4 text-body-sm font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:translate-y-0 disabled:opacity-60 motion-reduce:transition-none"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-brand ps-3.5 pe-4 text-body-sm font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:translate-y-0 disabled:opacity-60 motion-reduce:transition-none"
           >
             <Ikon ad={bekliyor ? "yenile" : "tik"} className="size-4" />
             {bekliyor ? "Kaydediliyor…" : "Kaydet"}

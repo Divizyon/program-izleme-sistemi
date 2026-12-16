@@ -10,7 +10,7 @@ import { seciciSinirlari, type ProgramSiniri } from "@/lib/tarih-araligi";
 import { Ikon } from "./Ikon";
 
 const ALAN =
-  "h-9 w-full rounded-xl border border-border bg-muted px-3 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card";
+  "h-9 w-full border border-border bg-muted px-3 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card";
 
 /**
  * Tarih aralığı seçici (T-36.1). Bir GET formunun içinde kullanılır:
@@ -58,7 +58,7 @@ export function TarihAraligiSecici({
         aria-expanded={acik}
         aria-controls={kimlik}
         onClick={() => setAcik((a) => !a)}
-        className="flex h-9 w-full items-center gap-2 rounded-xl px-3 text-left text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none"
+        className="flex h-9 w-full items-center gap-2 px-3 text-left text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none"
       >
         <span className="text-muted-foreground">
           <Ikon ad="takvim" />

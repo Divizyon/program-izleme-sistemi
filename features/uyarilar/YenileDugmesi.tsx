@@ -8,7 +8,7 @@ import { Ikon } from "@/components/Ikon";
 // Ortak yenileme düğmesinin görünümü (components/OrtakYenileme.tsx, 1.3):
 // ikincil hap düğme, ikon fare üstündeyken yarım tur, yenilenirken sürekli döner.
 const DUGME_SINIFI =
-  "group/yenile inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
+  "group/yenile inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
 
 /**
  * "Yenile" (E7-T04): sayfayı sunucudan yeniden ister. Sunucu ekranı her

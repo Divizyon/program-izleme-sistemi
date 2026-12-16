@@ -1,4 +1,5 @@
-// Tasarım kuralları denetimi (T-0.13). DESIGN_RULES.md'nin koda dökülebilen kurallarını arar.
+// Tasarım kuralları denetimi (T-0.13). DESIGN_RULES.md'nin (2.0, 16 Aralık 2026) koda
+// dökülebilen kurallarını arar.
 //
 // İki yoldan çalışır:
 // - Claude Code hook'u (.claude/settings.json, PostToolUse · Edit|Write|MultiEdit): Claude bir
@@ -63,6 +64,29 @@ const HAZIR_RENKLER =
 const RENK_ONEKLERI =
   "bg|text|border|border-[trblxy]|ring|ring-offset|fill|stroke|outline|decoration|divide|from|via|to|shadow|placeholder|caret|accent";
 
+const ORTAK_TANIMLAR: { desen: RegExp; bulunan: string; mesaj: string }[] = [
+  {
+    desen: /^(?=.*(?<![\w-])bg-secili(?![\w-]))(?=.*(?<![\w-])h-10(?![\w-]))/,
+    bulunan: "bg-secili … h-10",
+    mesaj:
+      "Ana düğme elle yazılmaz: className={DUGME_BIRINCIL} (components/gorunum.ts). Yerleşim sınıfları yanına eklenir.",
+  },
+  {
+    desen:
+      /(?<![\w-])kart border border-border bg-card p-5 shadow-card(?![\w-])/,
+    bulunan: "kart border … shadow-card",
+    mesaj:
+      "Kutu elle yazılmaz: className={`${KUTU} …`} (components/gorunum.ts).",
+  },
+  {
+    desen:
+      /(?<![\w-])before:w-1(?![\w-]).*before:bg-baslik-cizgi|before:bg-baslik-cizgi.*(?<![\w-])before:w-1(?![\w-])/,
+    bulunan: "before:… bg-baslik-cizgi",
+    mesaj:
+      "Bölüm başlığı elle yazılmaz: className={BOLUM_BASLIGI} (components/gorunum.ts).",
+  },
+];
+
 export const SATIR_KURALLARI: SatirKurali[] = [
   {
     kural: "ham-renk",
@@ -79,7 +103,7 @@ export const SATIR_KURALLARI: SatirKurali[] = [
     seviye: "hata",
     desen: /(?<![\w-])(?:rgba?|hsla?|oklch|oklab|hwb)\(/g,
     mesaj:
-      "Renk fonksiyonu yazılmaz; token kullan. Yeni renk gerekiyorsa önce DESIGN_RULES.md'ye öner (§9).",
+      "Renk fonksiyonu yazılmaz; token kullan. Yeni renk gerekiyorsa önce DESIGN_RULES.md §3.3'e işe göre adlı token öner.",
   },
   {
     kural: "keyfi-deger",
@@ -114,11 +138,38 @@ export const SATIR_KURALLARI: SatirKurali[] = [
     kural: "kose",
     seviye: "hata",
     desen: new RegExp(
-      String.raw`${SOL}(?:[a-z0-9-]+:)*rounded(?:-[trblse]{1,2})?-(?:[4-9]xl)${SAG}`,
+      String.raw`${SOL}(?:[a-z0-9-]+:)*rounded(?:-[trblse]{1,2})?-(?:xl|[2-9]xl)${SAG}`,
       "g",
     ),
     mesaj:
-      "Köşe ölçeği dışında: 3px (rounded-xs/sm/md/lg, küçük iç öğe), 12px (rounded-xl, kontrol ve liste satırı), 16px (rounded-2xl, kart), 24px (rounded-3xl, pano kartı), rounded-full (hap düğme, input, rozet, nokta). Daha büyük köşe yok (DESIGN_RULES §7).",
+      "Köşe her yerde 7px: köşe yazma (button ve sekmeler globals.css'ten alır) ya da rounded-md yaz. rounded-xl ve üstü yok (DESIGN_RULES 2.0 §7).",
+  },
+  {
+    kural: "kose",
+    seviye: "hata",
+    desen: new RegExp(
+      String.raw`${SOL}((?:[a-z0-9-]+:)*)rounded(?:-[trblse]{1,2})?-full${SAG}`,
+      "g",
+    ),
+    mesaj:
+      "Tam yuvarlak köşe yalnız durum noktası, madde işareti ve avatarda; düğme, girdi, rozet ve kutu 7px (rounded-md ya da köşe yazma) (DESIGN_RULES 2.0 §7).",
+    // before:/after: ile çizilen madde işareti ve küçük nokta (size-1 … size-3)
+    // tam yuvarlak olabilir.
+    atla: (e, satirlar, i) =>
+      /(?:^|:)(?:before|after):$/.test(`:${e[1] ?? ""}`) ||
+      /(?<![\w-])size-(?:0\.5|1|1\.5|2|2\.5|3)(?![\w-])/.test(
+        satirlar[i] ?? "",
+      ),
+  },
+  {
+    kural: "buz-tonu",
+    seviye: "hata",
+    desen: new RegExp(
+      String.raw`${SOL}(?:[a-z0-9-/]+:)*(?:bg|fill|stroke|border|ring)-buz\/\d+${SAG}`,
+      "g",
+    ),
+    mesaj:
+      "Buz Mavisi'nin saydam tonu elle yazılmaz; işe göre adlı token'ı kullan: üzerine gelme bg-uzerine / fill-uzerine, açık mavi etiket bg-etiket-zemin (DESIGN_RULES 2.0 §3.3).",
   },
   {
     kural: "hareket-azaltma",
@@ -262,20 +313,22 @@ export function denetle(metin: string, goreliYol = ""): Bulgu[] {
       });
     }
 
-    // Ekranda tek birincil buton olur (§8). Aynı dosyada birden fazlası varsa uyar.
-    const birincil = [
-      ...metin.matchAll(
-        /(?<![\w-])bg-primary(?![\w-])[^"'`]*?(?<![\w-])h-8(?![\w-])|(?<![\w-])h-8(?![\w-])[^"'`]*?(?<![\w-])bg-primary(?![\w-])/g,
-      ),
-    ];
-    if (birincil.length > 1) {
-      bulgular.push({
-        satir: satirNo(metin, birincil[1]!.index ?? 0),
-        kural: "tek-birincil-buton",
-        seviye: "uyari",
-        bulunan: `${birincil.length} birincil buton`,
-        mesaj:
-          "Bir ekranda tek birincil buton olur; diğerleri ikincil (bg-muted text-foreground hover:bg-muted-hover). Aynı anda görünmüyorlarsa sorun yok (DESIGN_RULES §8).",
+    // Ortak tanımlar elle yazılmaz (DESIGN_RULES 2.0 §12): ana düğme, kutu ve
+    // bölüm başlığı components/gorunum.ts'ten gelir. Tanım dosyası hariç.
+    if (!/components\/gorunum\.ts$/.test(goreliYol.split(sep).join("/"))) {
+      ORTAK_TANIMLAR.forEach((o) => {
+        for (const e of metin.matchAll(/(["'`])([^"'`]*)\1/g)) {
+          if (!o.desen.test(e[2] ?? "")) continue;
+          const satir = satirNo(metin, e.index ?? 0);
+          if (yoksayildiMi(satirlar, satir - 1)) continue;
+          bulgular.push({
+            satir,
+            kural: "ortak-tanim",
+            seviye: "uyari",
+            bulunan: o.bulunan,
+            mesaj: o.mesaj,
+          });
+        }
       });
     }
   }

@@ -8,6 +8,7 @@ import { EKRANLAR } from "@/lib/yetki";
 
 import { kritikEsikErisimi } from "./erisim";
 import { KritikEsikFormu } from "./KritikEsikFormu";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /**
  * Kritik eşik ekranı (T-25.1 · US-25). Rol sunucuda kontrol edilir; yetkisi
@@ -35,7 +36,7 @@ export async function KritikEsikEkrani() {
   const esik = await kritikEsigiOku();
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Kritik eşik"
@@ -47,7 +48,7 @@ export async function KritikEsikEkrani() {
         />
         <Link
           href={EKRANLAR.ekip_ozeti.adres}
-          className="group/git inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card ps-4 pe-3 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+          className="group/git inline-flex h-9 items-center gap-2 border border-border bg-card ps-4 pe-3 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
         >
           Ekip özetine git
           <span className="transition-transform duration-200 ease-out group-hover/git:translate-x-0.5 motion-reduce:transition-none">
@@ -56,7 +57,7 @@ export async function KritikEsikEkrani() {
         </Link>
       </header>
 
-      <section className="flex max-w-2xl flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex max-w-2xl flex-col gap-5`}>
         <p className="flex flex-col gap-1">
           <span className="text-body-sm text-muted-foreground">
             Geçerli eşik:

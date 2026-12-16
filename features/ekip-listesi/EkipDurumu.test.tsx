@@ -18,7 +18,7 @@ describe("GerideGostergesi (T-49.1 · AC-49.1)", () => {
     expect(html).toContain('aria-label="Geride ekip göstergesi"');
     expect(html).toContain("Geride ekip");
     expect(html).toContain(">1<");
-    expect(html).toContain("bg-destructive-subtle");
+    expect(html).toContain("nokta-destructive");
     expect(html).toContain("nokta-destructive");
   });
 
@@ -34,7 +34,7 @@ describe("GerideGostergesi (T-49.1 · AC-49.1)", () => {
 
     expect(html).toContain("Geride ekip");
     expect(html).toContain(">0<");
-    expect(html).not.toContain("bg-destructive-subtle");
+    expect(html).not.toContain("nokta-destructive");
   });
 });
 
@@ -54,7 +54,7 @@ describe("EkipDurumuHucresi (T-49.1 · AC-49.2)", () => {
     );
 
     expect(html).toContain("Geride");
-    expect(html).toContain("bg-destructive-subtle");
+    expect(html).toContain("nokta-destructive");
     expect(html).toContain("nokta-destructive");
     expect(html).toContain("En uzun gecikme: 5 gün");
     expect(html).toContain("Gecikmiş (2)");
@@ -73,7 +73,7 @@ describe("EkipDurumuHucresi (T-49.1 · AC-49.2)", () => {
     );
 
     expect(html).toContain("Veri eksik");
-    expect(html).toContain("bg-warning-subtle");
+    expect(html).toContain("nokta-warning");
     expect(html).not.toContain("Geride");
   });
 });

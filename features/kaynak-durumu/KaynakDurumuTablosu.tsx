@@ -1,20 +1,23 @@
 import type { GuncellemeSonucu } from "@/lib/son-guncelleme";
 import type { KaynakDurumu } from "@/lib/kaynak-durumu";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
-const ROZET =
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm text-foreground";
+const ROZET = "inline-flex items-center text-body-sm text-foreground";
 
 const SONUC_SINIFI: Record<GuncellemeSonucu, string> = {
-  success: `${ROZET} bg-success-subtle nokta-success`,
-  partial: `${ROZET} bg-warning-subtle nokta-warning`,
-  failed: `${ROZET} bg-destructive-subtle nokta-destructive`,
+  success: `${ROZET} nokta-success`,
+  partial: `${ROZET} nokta-warning`,
+  failed: `${ROZET} nokta-destructive`,
 };
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Dört kaynağın son güncellemesi ve sonucu (T-12.3). Her kaynak ayrı satırda;

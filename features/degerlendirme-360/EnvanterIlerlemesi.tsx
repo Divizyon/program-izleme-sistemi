@@ -2,9 +2,16 @@
 
 import { useState, type ReactNode } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { Ikon } from "@/components/Ikon";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   type EnvanterIterasyonu,
@@ -14,16 +21,15 @@ import {
   type Yon,
   YON_METINLERI,
 } from "@/lib/envanter-ilerlemesi";
+import { ALT_BASLIK, KUTU } from "@/components/gorunum";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const SAYI = `${HUCRE} tabular-nums`;
 const ILK = `${HUCRE} ${ILK_HUCRE} font-medium text-foreground`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
-const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 function Tablo({ children }: { children: ReactNode }) {
   return (
@@ -57,18 +63,18 @@ const YON_ISARETI: Readonly<Record<Yon, string>> = {
   degisim_yok: "→",
 };
 
-/** Yönün tonlu zemini; anlamı her zaman ok ve metin taşır. */
+/** Yönün noktası (zemin yok); anlamı her zaman ok ve metin taşır. */
 const YON_ZEMINI: Readonly<Record<Yon, string>> = {
-  artis: "bg-success-subtle",
-  azalis: "bg-destructive-subtle",
-  degisim_yok: "bg-muted",
+  artis: "nokta-success",
+  azalis: "nokta-destructive",
+  degisim_yok: "",
 };
 
 function YonEtiketi({ yon }: { yon: Yon | null }) {
   if (yon === null) return <span>—</span>;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${YON_ZEMINI[yon]}`}
+      className={`inline-flex items-center gap-1 text-body-sm whitespace-nowrap text-foreground ${YON_ZEMINI[yon]}`}
     >
       <span aria-hidden="true">{YON_ISARETI[yon]}</span>
       {YON_METINLERI[yon]}
@@ -90,7 +96,7 @@ export function EnvanterIlerlemesi({
   sprintId: string | null;
 }) {
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+    <section className={`${KUTU} flex flex-col gap-5`}>
       <BaslikIpucu
         duzey={2}
         baslik="Envanter ilerlemesi"
@@ -140,7 +146,7 @@ function Icerik({
   }
   return (
     <div className="flex flex-col gap-6">
-      <p className="w-fit rounded-full bg-krem px-3 py-1 text-body-md text-foreground">
+      <p className="w-fit bg-krem px-3 py-1 text-body-md text-foreground">
         <span className="text-muted-foreground">İterasyon:</span> {secili.ad}
       </p>
       <ProgramTablosu iterasyon={secili} />
@@ -369,18 +375,52 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
   return (
     <section className="flex flex-col gap-3">
       <h3 className={ALT_BASLIK}>İterasyonlar sırayla</h3>
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
-        Düzey
-        <AcilirSecim
-          deger={duzeyAnahtari(secili)}
-          degisince={(d) => setAnahtar(d)}
-          className="w-fit"
-          secenekler={duzeyler.map((d) => ({
-            deger: duzeyAnahtari(d.duzey),
-            etiket: d.etiket,
-          }))}
-        />
-      </label>
+      {/* Düzey filtresi (deneme/ui-ux, ortak filtre kavramı): seçim hemen
+          uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
+      <form
+        key={duzeyAnahtari(secili)}
+        // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+        onChange={(e) => e.currentTarget.requestSubmit()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const d = new FormData(e.currentTarget).get("duzey");
+          if (typeof d === "string") setAnahtar(d);
+        }}
+      >
+        <AcilirFiltre
+          etkinSayisi={secili.tur === "program" ? 0 : 1}
+          sol={
+            <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+              Gösterilen:{" "}
+              <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
+                {duzeyler.find(
+                  (d) => duzeyAnahtari(d.duzey) === duzeyAnahtari(secili),
+                )?.etiket ?? "Program"}
+              </span>
+            </p>
+          }
+        >
+          <div className="flex flex-col gap-2 divide-y divide-border">
+            <fieldset className="flex flex-col gap-2 pb-2">
+              <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                Düzey
+                <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                  {duzeyler.length} seçenek
+                </span>
+              </legend>
+              <TekliSecimListesi
+                name="duzey"
+                secili={duzeyAnahtari(secili)}
+                secenekler={duzeyler.map((d) => ({
+                  deger: duzeyAnahtari(d.duzey),
+                  etiket: d.etiket,
+                }))}
+              />
+            </fieldset>
+          </div>
+        </AcilirFiltre>
+      </form>
       {yetkinlikler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
           Bu iterasyonlarda envanter sonucu yok.

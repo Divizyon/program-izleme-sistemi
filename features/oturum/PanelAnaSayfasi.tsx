@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import { oturumuOku } from "@/lib/oturum";
 import { programIzlemeyeGirebilir } from "@/lib/yetki";
 
 import { CikisButonu } from "./CikisButonu";
+import { SAYFA } from "@/components/gorunum";
 
 /**
  * Panelin giriş sayfası. Rol sunucuda kontrol edilir: rolü olmayan hesaba
@@ -15,7 +17,14 @@ import { CikisButonu } from "./CikisButonu";
  * yalnızca rol kontrolünden geçen hesaba çizilir. Özellikler birbirini içe
  * aktaramadığı için pano burada değil, app/_ana-sayfa'da kurulur.
  */
-export async function PanelAnaSayfasi({ children }: { children?: ReactNode }) {
+export async function PanelAnaSayfasi({
+  children,
+  baslikSag,
+}: {
+  children?: ReactNode;
+  /** Üst şeritte başlığın sağında (ör. aktif sprint rozeti); app/'ten gelir. */
+  baslikSag?: ReactNode;
+}) {
   const oturum = await oturumuOku();
 
   if (oturum === null) {
@@ -28,7 +37,7 @@ export async function PanelAnaSayfasi({ children }: { children?: ReactNode }) {
           Bu ekranı görmek için{" "}
           <Link
             href="/giris"
-            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
           >
             giriş yapın
           </Link>
@@ -53,13 +62,24 @@ export async function PanelAnaSayfasi({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1 motion-safe:animate-belir">
-        <h1 className="font-heading text-heading-lg">Program İzleme Sistemi</h1>
-        <p className="text-body-md text-muted-foreground">
-          Direktörlük olarak giriş yaptınız.
-        </p>
-      </header>
+    <main className={SAYFA}>
+      {/* Başlık ve sağındaki öğe (ör. sprint rozeti) üst şeritte
+          (deneme/ui-ux); pano doğrudan en üstten başlar. */}
+      <UstSeritBasligi>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
+          <div className="flex min-w-0 items-baseline gap-3">
+            <h1 className="truncate font-heading text-heading-sm text-foreground">
+              Program İzleme Sistemi
+            </h1>
+            <p className="hidden truncate text-body-sm text-muted-foreground sm:block">
+              Direktörlük olarak giriş yaptınız.
+            </p>
+          </div>
+          {baslikSag && (
+            <div className="hidden shrink-0 md:block">{baslikSag}</div>
+          )}
+        </div>
+      </UstSeritBasligi>
       {children}
     </main>
   );

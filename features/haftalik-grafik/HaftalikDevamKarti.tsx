@@ -1,19 +1,11 @@
 import { PanoKarti, PanoMesaji } from "@/components/PanoKarti";
-import {
-  formatDegisim,
-  haftalikDegisim,
-  YON_IKONLARI,
-  type DegisimSonucu,
-} from "@/lib/degisim";
+import { formatDegisim, YON_IKONLARI, type DegisimSonucu } from "@/lib/degisim";
 import { formatOran } from "@/lib/devam";
-import { haftalikDevam, type HaftaNoktasi } from "@/lib/haftalik-devam";
-import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
-import { oturumuOku } from "@/lib/oturum";
+import type { HaftaNoktasi } from "@/lib/haftalik-devam";
 import { formatKisaGun } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
 
-import { haftalikGrafikErisimi } from "./erisim";
-import { grafikVerisiniOku } from "./veri";
+import { anaSayfaHaftalikDevam } from "./ana-sayfa";
 
 // Grafiğin çizim alanı (SVG birimi). Çizgiler ve alan bu ölçekte çizilir;
 // noktalar ve etiketler HTML'de yüzdeyle konumlanır, çizim esnerken bozulmaz.
@@ -31,18 +23,8 @@ const ETIKET_SAYISI = 5;
  * kritik eşik çizgisi. Yalnızca toplam oranlar; kişi bazlı veri yok.
  */
 export async function HaftalikDevamKarti({ sira = 0 }: { sira?: number }) {
-  if (haftalikGrafikErisimi(await oturumuOku()) !== 200) return null;
-
-  const [veri, esik] = await Promise.all([
-    grafikVerisiniOku(),
-    kritikEsigiOku(),
-  ]);
-  const noktalar = veri ? haftalikDevam(veri) : [];
-  const biten = noktalar.filter((n) => !n.devamEdiyor);
-  const son = biten.at(-1) ?? null;
-  const onceki = biten.at(-2) ?? null;
-  const degisim = haftalikDegisim(son?.oran ?? null, onceki?.oran ?? null);
-  const veriVar = noktalar.some((n) => n.oran !== null);
+  const veri = await anaSayfaHaftalikDevam();
+  if (veri.durum === "yetkisiz") return null;
 
   return (
     <PanoKarti
@@ -51,27 +33,27 @@ export async function HaftalikDevamKarti({ sira = 0 }: { sira?: number }) {
       adresAdi="Haftalık devam"
       sira={sira}
     >
-      {veri === null ? (
+      {veri.durum === "hata" ? (
         <PanoMesaji hata>Devam verisi alınamadı.</PanoMesaji>
-      ) : !veriVar ? (
+      ) : !veri.veriVar ? (
         <PanoMesaji>Henüz devam verisi yok.</PanoMesaji>
       ) : (
         <>
           <div className="flex flex-col gap-1">
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-heading text-display text-foreground tabular-nums">
-                {formatOran(son?.oran ?? null)}
+                {formatOran(veri.son?.oran ?? null)}
               </span>
-              <DegisimRozeti degisim={degisim} />
+              <DegisimRozeti degisim={veri.degisim} />
             </p>
-            {son && (
+            {veri.son && (
               <p className="text-body-sm text-muted-foreground">
-                Son biten hafta · {formatKisaGun(son.baslangic)} –{" "}
-                {formatKisaGun(son.bitis)}
+                Son biten hafta · {formatKisaGun(veri.son.baslangic)} –{" "}
+                {formatKisaGun(veri.son.bitis)}
               </p>
             )}
           </div>
-          <Grafik noktalar={noktalar} esik={esik} />
+          <Grafik noktalar={veri.noktalar} esik={veri.esik} />
         </>
       )}
     </PanoKarti>
@@ -82,13 +64,13 @@ function DegisimRozeti({ degisim }: { degisim: DegisimSonucu | null }) {
   if (degisim === null) return null;
   const zemin =
     degisim.yon === "artis"
-      ? "bg-success-subtle"
+      ? "nokta-success"
       : degisim.yon === "dusus"
-        ? "bg-destructive-subtle"
-        : "bg-muted";
+        ? "nokta-destructive"
+        : "";
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm text-foreground ${zemin}`}
+      className={`inline-flex items-center gap-1 text-body-sm text-foreground ${zemin}`}
     >
       <span aria-hidden="true">{YON_IKONLARI[degisim.yon]}</span>
       {formatDegisim(degisim)}
@@ -149,7 +131,7 @@ function Grafik({
               <stop
                 offset="0%"
                 stopColor="var(--color-brand)"
-                stopOpacity="0.55"
+                stopOpacity="0.6"
               />
               <stop
                 offset="100%"
@@ -162,7 +144,7 @@ function Grafik({
           <path
             d={ana}
             fill="none"
-            stroke="var(--color-btn-hover)"
+            stroke="var(--color-brand)"
             strokeWidth="2.5"
             vectorEffect="non-scaling-stroke"
           />
@@ -170,7 +152,7 @@ function Grafik({
             <path
               d={`M${x(sonBiten.i, adet)},${y(sonBiten.oran)} L${x(suren.i, adet)},${y(suren.oran)}`}
               fill="none"
-              stroke="var(--color-btn-hover)"
+              stroke="var(--color-brand)"
               strokeWidth="2"
               strokeDasharray="5 5"
               vectorEffect="non-scaling-stroke"
@@ -202,9 +184,9 @@ function Grafik({
             <span
               key={nokta.no}
               title={`${nokta.no}. hafta · ${formatKisaGun(nokta.baslangic)}: ${formatOran(n.oran)}${n.devamEdiyor ? " (sürüyor)" : ""}`}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card ${
-                sonMu ? "size-3.5 bg-foreground" : "size-2 bg-primary-hover"
-              } ${n.devamEdiyor ? "bg-card ring-2 ring-primary-hover" : ""}`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 border-2 border-card ${
+                sonMu ? "size-3.5 bg-brand" : "size-2 bg-brand"
+              } ${n.devamEdiyor ? "bg-card ring-2 ring-brand" : ""}`}
               style={{
                 left: `${(x(n.i, adet) / G) * 100}%`,
                 top: `${(y(n.oran) / Y) * 100}%`,

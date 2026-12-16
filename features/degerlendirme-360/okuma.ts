@@ -412,12 +412,25 @@ export interface Degerlendirme360Verisi {
 }
 
 export type OkumaSonucu =
-  | { durum: 200; veri: Degerlendirme360Verisi }
+  | {
+      durum: 200;
+      veri: Degerlendirme360Verisi;
+      /**
+       * E5-T07: yetkinlik adı → kimlik (360 sonuç satırlarından). İşaretleme
+       * yetkinliği adla alır, eşikler kimlikle saklanır; ikisini bu bağlar.
+       */
+      yetkinlikKimlikleri: ReadonlyMap<string, string>;
+    }
   /**
    * 401 oturum yok · 403 rol ya da izin yetmiyor · 502 görünümler ya da kişi
    * listesi okunamadı · 503 erişim kaydı yazılamadı (veri gösterilmez)
    */
   | { durum: 401 | 403 | 502 | 503 };
+
+/** "Yenile"nin istemciye döndürdüğü sonuç: işaretleme girdisi olmadan. */
+export type YenilemeSonucu =
+  | { durum: 200; veri: Degerlendirme360Verisi }
+  | { durum: Exclude<OkumaSonucu["durum"], 200> };
 
 /** Kullanıcının oturumuyla ortak.has_permission sonuçları. */
 export interface Izinler {
@@ -1113,6 +1126,9 @@ export async function degerlendirmeyiOku(
 
   return {
     durum: 200,
+    yetkinlikKimlikleri: new Map(
+      [...yetkinlikAdlari].map(([kimlik, ad]) => [ad, kimlik]),
+    ),
     veri: {
       donemler: zenginDonemler,
       donemSecenekleri: secenekler,
