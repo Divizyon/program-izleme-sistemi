@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
-
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
-import { Ikon } from "@/components/Ikon";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import {
   KatlanirTekliSecim,
   TekliSecimListesi,
@@ -142,22 +140,6 @@ function GizliAlanlar({ sorgu }: { sorgu: string }) {
 }
 
 /** Açılır filtrenin altındaki Sıfırla / Göster satırı. */
-function GosterSatiri({ sifirla }: { sifirla?: ReactNode }) {
-  return (
-    <div className="flex items-center justify-end gap-2 border-t border-border px-1 pt-2">
-      {sifirla}
-      <button
-        type="submit"
-        className="group/goster inline-flex h-9 items-center justify-center gap-2 bg-brand ps-4 pe-3.5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
-      >
-        Göster
-        <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-          <Ikon ad="ok" />
-        </span>
-      </button>
-    </div>
-  );
-}
 
 /**
  * Grafiğin filtresi (deneme/ui-ux): "Zaman içinde" başlığının sağında

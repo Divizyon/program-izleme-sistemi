@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
 import { Ikon } from "@/components/Ikon";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
 
@@ -161,8 +162,22 @@ export function UrunGorunumu({
               : 1)
           }
         >
-          <div className="flex flex-col divide-y divide-border">
-            <fieldset className="flex flex-col pb-3">
+          {/* Filtre istemcide uygulanır; form yalnızca "Göster" içindir:
+              katlanır listelerdeki seçimi okur, sayfa gitmez. */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const secim = new FormData(e.currentTarget);
+              setFiltre({
+                ...filtre,
+                sprintId: String(secim.get("sprint") ?? "") || null,
+                olgunluk: (String(secim.get("olgunluk") ?? "") ||
+                  null) as OlgunlukSeviyesi | null,
+              });
+            }}
+            className="flex flex-col gap-2 divide-y divide-border"
+          >
+            <fieldset className="flex flex-col pb-2">
               <legend className={LISTE_BASLIGI}>Yayın durumu</legend>
               {DURUM_SECENEKLERI.map(([kod, ad], i) => (
                 <SecimSatiri
@@ -180,48 +195,41 @@ export function UrunGorunumu({
                 </SecimSatiri>
               ))}
             </fieldset>
-            <label className="flex flex-col gap-2 py-3">
-              <span className={LISTE_BASLIGI}>Sprint</span>
-              <span className="px-3">
-                <AcilirSecim
-                  deger={filtre.sprintId ?? ""}
-                  degisince={(d) =>
-                    setFiltre({ ...filtre, sprintId: d || null })
-                  }
-                  secenekler={[
-                    { deger: "", etiket: "Tüm sprintler" },
-                    ...sprintSecenek.map((s) => ({
-                      deger: s.id,
-                      etiket: sprintEtiketi(s),
-                    })),
-                  ]}
-                  className="w-full"
-                />
-              </span>
-            </label>
-            <label className="flex flex-col gap-2 pt-3">
-              <span className={LISTE_BASLIGI}>Olgunluk seviyesi</span>
-              <span className="px-3">
-                <AcilirSecim
-                  deger={filtre.olgunluk ?? ""}
-                  degisince={(d) =>
-                    setFiltre({
-                      ...filtre,
-                      olgunluk: (d || null) as OlgunlukSeviyesi | null,
-                    })
-                  }
-                  secenekler={[
-                    { deger: "", etiket: "Tüm seviyeler" },
-                    ...OLGUNLUK_SEVIYELERI.map((s) => ({
-                      deger: s.kod,
-                      etiket: s.ad,
-                    })),
-                  ]}
-                  className="w-full"
-                />
-              </span>
-            </label>
-          </div>
+            {/* Sprint ve olgunluk katlanır tikli listede; seçim "Göster"
+                ile uygulanır. Anahtar, filtre dışarıdan değişince
+                (seviye kartı, Filtreleri temizle) listeyi yeniden kurar. */}
+            <KatlanirTekliSecim
+              key={`sprint:${filtre.sprintId ?? ""}`}
+              baslik="Sprint"
+              ikon="takvim"
+              sira={DURUM_SECENEKLERI.length + 1}
+              name="sprint"
+              secili={filtre.sprintId ?? ""}
+              secenekler={[
+                { deger: "", etiket: "Tüm sprintler" },
+                ...sprintSecenek.map((s) => ({
+                  deger: s.id,
+                  etiket: sprintEtiketi(s),
+                })),
+              ]}
+            />
+            <KatlanirTekliSecim
+              key={`olgunluk:${filtre.olgunluk ?? ""}`}
+              baslik="Olgunluk seviyesi"
+              ikon="sirala"
+              sira={DURUM_SECENEKLERI.length + 2}
+              name="olgunluk"
+              secili={filtre.olgunluk ?? ""}
+              secenekler={[
+                { deger: "", etiket: "Tüm seviyeler" },
+                ...OLGUNLUK_SEVIYELERI.map((s) => ({
+                  deger: s.kod,
+                  etiket: s.ad,
+                })),
+              ]}
+            />
+            <GosterSatiri />
+          </form>
         </AcilirFiltre>
       </section>
 

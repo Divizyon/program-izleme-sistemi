@@ -175,6 +175,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/program/ilerleme/ekip/[id]",
   },
+  // Bekleyen işler listesi (T-55.1): bir ekibin açık kartları; kişi yok.
+  // Menüde Ekipler'in alt başlığı (deneme/ui-ux); yetkisi Ekipler'le aynı
+  // (toplu veri, sayfa ekipListesiErisimi ile kontrol edilir).
+  bekleyen_isler: {
+    story: "US-55",
+    ad: "Bekleyen işler",
+    veri: "toplu",
+    adres: "/program/bekleyen",
+  },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.
   tamamlanan_isler: {

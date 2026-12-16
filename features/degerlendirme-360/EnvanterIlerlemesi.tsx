@@ -2,8 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
+import { Ikon } from "@/components/Ikon";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import {
@@ -369,18 +372,51 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
   return (
     <section className="flex flex-col gap-3">
       <h3 className={ALT_BASLIK}>İterasyonlar sırayla</h3>
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
-        Düzey
-        <AcilirSecim
-          deger={duzeyAnahtari(secili)}
-          degisince={(d) => setAnahtar(d)}
-          className="w-fit"
-          secenekler={duzeyler.map((d) => ({
-            deger: duzeyAnahtari(d.duzey),
-            etiket: d.etiket,
-          }))}
-        />
-      </label>
+      {/* Düzey filtresi (deneme/ui-ux, ortak filtre kavramı): seçim "Göster"
+          ile uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
+      <form
+        key={duzeyAnahtari(secili)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const d = new FormData(e.currentTarget).get("duzey");
+          if (typeof d === "string") setAnahtar(d);
+        }}
+      >
+        <AcilirFiltre
+          etkinSayisi={secili.tur === "program" ? 0 : 1}
+          sol={
+            <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+              Gösterilen:{" "}
+              <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
+                {duzeyler.find(
+                  (d) => duzeyAnahtari(d.duzey) === duzeyAnahtari(secili),
+                )?.etiket ?? "Program"}
+              </span>
+            </p>
+          }
+        >
+          <div className="flex flex-col gap-2 divide-y divide-border">
+            <fieldset className="flex flex-col gap-2 pb-2">
+              <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                Düzey
+                <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                  {duzeyler.length} seçenek
+                </span>
+              </legend>
+              <TekliSecimListesi
+                name="duzey"
+                secili={duzeyAnahtari(secili)}
+                secenekler={duzeyler.map((d) => ({
+                  deger: duzeyAnahtari(d.duzey),
+                  etiket: d.etiket,
+                }))}
+              />
+            </fieldset>
+            <GosterSatiri />
+          </div>
+        </AcilirFiltre>
+      </form>
       {yetkinlikler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
           Bu iterasyonlarda envanter sonucu yok.

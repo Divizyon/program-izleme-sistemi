@@ -15,8 +15,9 @@ import {
 //
 // Listede yalnızca sayfası olan ve parametresiz açılan ekranlar var:
 //   - [id] gibi parametreli ekranlar (katılımcı detayı) listeden açılır.
-//   - Bekleyen işler ve gecikmiş kartlar (/program/bekleyen, /program/gecikmis)
-//     bir ekip için açılır; ekip listesindeki satırlardan ulaşılır.
+//   - Gecikmiş kartlar (/program/gecikmis) bir ekip için açılır; ekip
+//     listesindeki satırlardan ulaşılır. Bekleyen işler (deneme/ui-ux) menüde
+//     Ekipler'in alt başlığı; ekipsiz açılınca ekip seçilir.
 //   - Sayfası henüz olmayan ekranlar (kritik devamsızlık, haftalık değişim)
 //     sayfaları gelince eklenir. panel-menusu.test.ts sayfası olup menüde
 //     olmayan ekranı yakalar.
@@ -53,6 +54,8 @@ export const ALT_SEKMELER: Readonly<Partial<Record<Ekran, Ekran>>> = {
  */
 export const MENU_ALT_OGELERI: ReadonlySet<Ekran> = new Set<Ekran>([
   "gunluk_talepler",
+  "tamamlanan_isler",
+  "bekleyen_isler",
 ]);
 
 /** Grup → [ekran, kısa ad]; sıra menüdeki sırayla aynı. */
@@ -95,6 +98,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["program_ilerlemesi", "Program İlerlemesi"],
       ["ekip_listesi", "Ekipler"],
       ["tamamlanan_isler", "Tamamlanan işler"],
+      ["bekleyen_isler", "Bekleyen işler"],
       ["plan_ozeti", "Plan ve gerçekleşme"],
       ["baslangic_plani", "Başlangıç planı"],
       ["kapanis_sonucu", "Sprint sonucu"],

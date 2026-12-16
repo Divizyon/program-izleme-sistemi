@@ -2,8 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { GosterSatiri } from "@/components/GosterSatiri";
+import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import {
@@ -56,6 +59,13 @@ function Tablo({ children }: { children: ReactNode }) {
   );
 }
 
+function katilimciEtiketi(
+  s: { ad: string; ekip: string | null } | undefined,
+): string {
+  if (!s) return "—";
+  return s.ekip ? `${s.ad} · ${s.ekip}` : s.ad;
+}
+
 /**
  * Gelişim görünümünde katılımcı detayı (E5-T03). Seçili dönemin
  * katılımcılarından biri seçilir; puanlar, öz algı, kim kime (yalnız
@@ -84,18 +94,52 @@ export function KatilimciDetayi({
         <p className={ACIKLAMA}>{M.katilimciYok}</p>
       ) : (
         <>
-          <label className="flex w-fit flex-col gap-1 text-label text-muted-foreground">
-            Katılımcı
-            <AcilirSecim
-              deger={id}
-              degisince={(d) => setSeciliId(d)}
-              className="min-w-72"
-              secenekler={secenekler.map((s) => ({
-                deger: s.id,
-                etiket: s.ekip ? `${s.ad} · ${s.ekip}` : s.ad,
-              }))}
-            />
-          </label>
+          {/* Katılımcı filtresi (deneme/ui-ux, ortak filtre kavramı): seçim
+              "Göster" ile uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
+          <form
+            key={id}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = new FormData(e.currentTarget).get("katilimci");
+              if (typeof d === "string") setSeciliId(d);
+            }}
+          >
+            <AcilirFiltre
+              etkinSayisi={id === secenekler[0].id ? 0 : 1}
+              sol={
+                <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                  Gösterilen:{" "}
+                  <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                    <Ikon
+                      ad="ekip"
+                      className="size-3.5 text-muted-foreground"
+                    />
+                    {katilimciEtiketi(secenekler.find((s) => s.id === id))}
+                  </span>
+                </p>
+              }
+            >
+              <div className="flex flex-col gap-2 divide-y divide-border">
+                <fieldset className="flex flex-col gap-2 pb-2">
+                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                    Katılımcı
+                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                      {secenekler.length} katılımcı
+                    </span>
+                  </legend>
+                  <TekliSecimListesi
+                    name="katilimci"
+                    secili={id}
+                    secenekler={secenekler.map((s) => ({
+                      deger: s.id,
+                      etiket: katilimciEtiketi(s),
+                    }))}
+                  />
+                </fieldset>
+                <GosterSatiri />
+              </div>
+            </AcilirFiltre>
+          </form>
           {detay && <Detay detay={detay} />}
         </>
       )}

@@ -1,7 +1,9 @@
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { Ikon } from "@/components/Ikon";
+import { FiltreFormu } from "@/components/FiltreFormu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { SayacKarti } from "@/components/SayacKarti";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
@@ -95,10 +97,10 @@ export async function TalepBolumu({
         <p className="text-body-md text-muted-foreground">{M.veriYok}</p>
       ) : (
         <>
-          <TurSecimi parametreler={parametreler} secili={tur} />
-
           <div className="flex flex-col gap-3">
-            <h3 className={ALT_BASLIK}>{M.toplam}</h3>
+            {/* Talep türü filtresi "Toplam" başlığının sağında (deneme/ui-ux,
+                ortak filtre kavramı); seçim bölümün tamamına uygulanır. */}
+            <TurSecimi parametreler={parametreler} secili={tur} />
             <Sayilar s={gorunum.toplam} />
           </div>
 
@@ -201,8 +203,10 @@ function Sayilar({ s }: { s: TalepSayilari }) {
 }
 
 /**
- * Tür seçimi kendi formunda; ekranın öteki filtreleri gizli alanlarla
- * korunur, yalnızca talep türü değişir.
+ * Tür seçimi kendi formunda (deneme/ui-ux): "Toplam" başlığının sağında
+ * "Filtrele" düğmesi; açılan kutuda talep türü tikli listesi, altta "Göster".
+ * Ekranın öteki filtreleri gizli alanlarla korunur, yalnızca talep türü
+ * değişir.
  */
 function TurSecimi({
   parametreler,
@@ -216,31 +220,36 @@ function TurSecimi({
       ? []
       : (Array.isArray(deger) ? deger : [deger]).map((d) => [ad, d] as const),
   );
+  const secenekler = TALEP_TURU_SECENEKLERI.map((s) => ({
+    deger: s.deger,
+    etiket: s.ad,
+  }));
   return (
-    <form method="get" className="flex flex-wrap items-end gap-3">
-      {korunan.map(([ad, d], i) => (
-        <input key={`${ad}-${i}`} type="hidden" name={ad} value={d} />
-      ))}
-      <label className="flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground">
-        Talep türü
-        <AcilirSecim
-          name={TALEP_TURU_PARAMETRESI}
-          varsayilan={secili ?? ""}
-          secenekler={TALEP_TURU_SECENEKLERI.map((s) => ({
-            deger: s.deger,
-            etiket: s.ad,
-          }))}
-        />
-      </label>
-      <button
-        type="submit"
-        className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+    <FiltreFormu>
+      <AcilirFiltre
+        etkinSayisi={secili === null ? 0 : 1}
+        sol={<h3 className={ALT_BASLIK}>{M.toplam}</h3>}
       >
-        Göster
-        <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-          <Ikon ad="ok" />
-        </span>
-      </button>
-    </form>
+        {korunan.map(([ad, d], i) => (
+          <input key={`${ad}-${i}`} type="hidden" name={ad} value={d} />
+        ))}
+        <div className="flex flex-col gap-2 divide-y divide-border">
+          <fieldset className="flex flex-col gap-2 pb-2">
+            <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+              Talep türü
+              <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                {secenekler.find((s) => s.deger === (secili ?? ""))?.etiket}
+              </span>
+            </legend>
+            <TekliSecimListesi
+              name={TALEP_TURU_PARAMETRESI}
+              secili={secili ?? ""}
+              secenekler={secenekler}
+            />
+          </fieldset>
+          <GosterSatiri />
+        </div>
+      </AcilirFiltre>
+    </FiltreFormu>
   );
 }

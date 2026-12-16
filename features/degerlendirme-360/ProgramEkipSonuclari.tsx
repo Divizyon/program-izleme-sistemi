@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
+import { Ikon } from "@/components/Ikon";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import {
@@ -38,11 +41,10 @@ export function ProgramEkipSonuclari({
 }) {
   const [tur, setTur] = useState<SonucTuru>("toplam");
   const [seciliEkip, setSeciliEkip] = useState<string | null>(null);
+  const varsayilanEkip =
+    sonuc?.ekipler.find((e) => e.sonucVar) ?? sonuc?.ekipler[0] ?? null;
   const ekip =
-    sonuc?.ekipler.find((e) => e.ekip === seciliEkip) ??
-    sonuc?.ekipler.find((e) => e.sonucVar) ??
-    sonuc?.ekipler[0] ??
-    null;
+    sonuc?.ekipler.find((e) => e.ekip === seciliEkip) ?? varsayilanEkip;
   const ekipTuruGelmiyor = tur !== "toplam";
 
   if (sonuc === null || sonuc.ekipler.length === 0) {
@@ -70,30 +72,69 @@ export function ProgramEkipSonuclari({
         ]}
       />
 
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="flex flex-col gap-1 text-label text-muted-foreground">
-          Değerlendirici türü
-          <AcilirSecim
-            deger={tur}
-            degisince={(d) => setTur(d as SonucTuru)}
-            secenekler={SONUC_TURLERI.map((t) => ({
-              deger: t,
-              etiket: SONUC_TURU_ADLARI[t],
-            }))}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-label text-muted-foreground">
-          Ekip
-          <AcilirSecim
-            deger={ekip?.ekip ?? ""}
-            degisince={(d) => setSeciliEkip(d)}
-            secenekler={sonuc.ekipler.map((e) => ({
-              deger: e.ekip,
-              etiket: e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`,
-            }))}
-          />
-        </label>
-      </div>
+      {/* Filtre (deneme/ui-ux, ortak filtre kavramı): değerlendirici türü ve
+          ekip tek "Filtrele" kutusunda; seçim "Göster" ile uygulanır. Sayfa
+          içi durumdur, adrese yazılmaz. */}
+      <form
+        key={`${tur}|${ekip?.ekip ?? ""}`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const veri = new FormData(e.currentTarget);
+          const yeniTur = veri.get("tur");
+          const yeniEkip = veri.get("ekip");
+          if (
+            typeof yeniTur === "string" &&
+            (SONUC_TURLERI as readonly string[]).includes(yeniTur)
+          ) {
+            setTur(yeniTur as SonucTuru);
+          }
+          if (typeof yeniEkip === "string") setSeciliEkip(yeniEkip);
+        }}
+      >
+        <AcilirFiltre
+          etkinSayisi={
+            (tur !== "toplam" ? 1 : 0) +
+            (ekip && ekip.ekip !== varsayilanEkip?.ekip ? 1 : 0)
+          }
+          sol={
+            <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+              Gösterilen:{" "}
+              <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                {SONUC_TURU_ADLARI[tur]}
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
+                {ekip?.ekip ?? "—"}
+              </span>
+            </p>
+          }
+        >
+          <div className="flex flex-col gap-2 divide-y divide-border">
+            <KatlanirTekliSecim
+              baslik="Değerlendirici türü"
+              ikon="filtre"
+              name="tur"
+              secili={tur}
+              secenekler={SONUC_TURLERI.map((t) => ({
+                deger: t,
+                etiket: SONUC_TURU_ADLARI[t],
+              }))}
+            />
+            <KatlanirTekliSecim
+              baslik="Ekip"
+              ikon="ekip"
+              sira={1}
+              name="ekip"
+              secili={ekip?.ekip ?? ""}
+              secenekler={sonuc.ekipler.map((e) => ({
+                deger: e.ekip,
+                etiket: e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`,
+              }))}
+            />
+            <GosterSatiri />
+          </div>
+        </AcilirFiltre>
+      </form>
 
       {ekipTuruGelmiyor && (
         <p role="status" className="text-body-md text-muted-foreground">

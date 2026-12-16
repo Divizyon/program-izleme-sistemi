@@ -1,7 +1,9 @@
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { KAPANIS_DURUM_METINLERI } from "@/lib/sprint-kapanis";
@@ -102,27 +104,51 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
       </header>
 
       {veri.durum === "tamam" && veri.kapanmislar.length > 0 && (
-        <FiltreFormu className="flex flex-wrap items-end gap-3 motion-safe:animate-belir">
-          <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-            Kapanmış sprint
-            <AcilirSecim
-              name="sprint"
-              varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
-              secenekler={veri.kapanmislar.map((s) => ({
-                deger: String(s.id),
-                etiket: s.ad,
-              }))}
-            />
-          </label>
-          <button
-            type="submit"
-            className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+        // Filtre (deneme/ui-ux, ortak filtre kavramı): "Filtrele" kutusunda
+        // kapanmış sprint listesi; "Göster" adrese ?sprint= yazar.
+        <FiltreFormu className="motion-safe:animate-belir">
+          <AcilirFiltre
+            // Varsayılan: son kapanan sprint (kapanmisSprintSec).
+            etkinSayisi={
+              veri.sprint &&
+              veri.sprint.id !==
+                veri.kapanmislar[veri.kapanmislar.length - 1].id
+                ? 1
+                : 0
+            }
+            sol={
+              <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                Gösterilen:{" "}
+                <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                  <Ikon
+                    ad="takvim"
+                    className="size-3.5 text-muted-foreground"
+                  />
+                  {veri.sprint ? veri.sprint.ad : "—"}
+                </span>
+              </p>
+            }
           >
-            Göster
-            <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-              <Ikon ad="ok" />
-            </span>
-          </button>
+            <div className="flex flex-col gap-2 divide-y divide-border">
+              <fieldset className="flex flex-col gap-2 pb-2">
+                <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                  Kapanmış sprint
+                  <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                    {veri.kapanmislar.length} sprint
+                  </span>
+                </legend>
+                <TekliSecimListesi
+                  name="sprint"
+                  secili={veri.sprint ? String(veri.sprint.id) : ""}
+                  secenekler={veri.kapanmislar.map((s) => ({
+                    deger: String(s.id),
+                    etiket: s.ad,
+                  }))}
+                />
+              </fieldset>
+              <GosterSatiri />
+            </div>
+          </AcilirFiltre>
         </FiltreFormu>
       )}
 
@@ -196,12 +222,12 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
                         </span>
                       </td>
                       <td className="text-right tabular-nums">
-                        <span className="inline-flex min-w-8 justify-center bg-success-subtle px-2.5 py-0.5 text-body-sm text-foreground">
+                        <span className="text-body-sm text-foreground">
                           {e.tamamlanan}
                         </span>
                       </td>
                       <td className="text-right tabular-nums">
-                        <span className="inline-flex min-w-8 justify-center bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground">
+                        <span className="text-body-sm text-foreground">
                           {e.bekleyen}
                         </span>
                       </td>

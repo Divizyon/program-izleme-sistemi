@@ -81,7 +81,7 @@ describe("aktifOge", () => {
 
   it("tam adres ve altındaki sayfalar", () => {
     expect(aktifOge(gruplar, "/program")).toBe("ekip_listesi");
-    expect(aktifOge(gruplar, "/program/bekleyen")).toBe("ekip_listesi");
+    expect(aktifOge(gruplar, "/program/bekleyen")).toBe("bekleyen_isler");
     expect(aktifOge(gruplar, "/program/tamamlanan")).toBe("tamamlanan_isler");
     expect(aktifOge(gruplar, "/program/ilerleme")).toBe("program_ilerlemesi");
     expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(

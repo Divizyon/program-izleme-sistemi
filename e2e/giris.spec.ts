@@ -98,6 +98,8 @@ test.describe("dev hesaplarıyla", () => {
       ["Haftalık devam", "/katilim/haftalik"],
       ["Günlük aktifliği", "/katilim/gunluk"],
       ["Talepler", "/katilim/gunluk/talepler"],
+      ["Tamamlanan işler", "/program/tamamlanan"],
+      ["Bekleyen işler", "/program/bekleyen"],
       ["Başlangıç planı", "/program/plan"],
       ["Sprint sonucu", "/program/kapanis"],
       ["Değerlendirme sonuçları", "/degerlendirme"],

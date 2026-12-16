@@ -65,6 +65,10 @@
      tonlarında (%5–30 saydam): satır hover'ı, kart hover geçişi. Eskiden
      marka turuncusunun saydam tonuydu. */
   --color-buz: #8ccfff;
+  /* deneme/ui-ux (16 Aralık): ClickUp mor (#7B68EE), yalnız "ClickUp'ta aç"
+     bağlantısında. Zemin soluk ton; yazı okunsun diye koyulaştırılmış tonu. */
+  --color-clickup: #7b68ee;
+  --color-clickup-metin: color-mix(in srgb, var(--color-clickup) 70%, black);
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -260,6 +264,8 @@
   --color-sidebar: var(--color-panel);
   /* Gündüzde gri; gecede DESIGN_RULES §7 marka %16. */
   --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  /* Gece: ClickUp mor yazısı koyu zeminde açık tonla okunur. */
+  --color-clickup-metin: color-mix(in srgb, var(--color-clickup) 60%, white);
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;
@@ -987,23 +993,13 @@ main > header:first-child {
   z-index: 3;
 }
 
-/* ---- Kaydırma: kartlar ekrana girerken alttan yükselir; sayfa başlığı
- * çıkarken yavaşça geride kalır; zemin lekeleri sayfayla yavaş kayar
+/* ---- Kaydırma (kartların kaydırınca soluktan netleşmesi deneme/ui-ux'ta
+ * kaldırıldı; kartlar her zaman net): sayfa başlığı çıkarken yavaşça geride kalır; zemin lekeleri sayfayla yavaş kayar
  * (parallax). Yalnızca kaydırmaya bağlı animasyonu destekleyen
  * tarayıcılarda; dolgu "backwards": ekrana tam girince etki kalkar, kart
  * kalıcı katman olmaz. ---- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    main .kart {
-      animation:
-        belir 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
-        kaydirma-gorun linear backwards;
-      animation-timeline: auto, view();
-      animation-range:
-        normal,
-        entry 0% entry 90%;
-    }
-
     main > header:first-child {
       animation: baslik-geri linear backwards;
       animation-timeline: view();
@@ -1016,14 +1012,6 @@ main > header:first-child {
         zemin-paralaks linear both;
       animation-timeline: auto, scroll(root);
     }
-  }
-}
-
-@keyframes kaydirma-gorun {
-  from {
-    translate: 0 3rem;
-    scale: 0.96;
-    opacity: 0.2;
   }
 }
 

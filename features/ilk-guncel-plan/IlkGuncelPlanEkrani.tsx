@@ -1,13 +1,17 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
 import type { IlkGuncelKart, Kapsam } from "@/lib/ilk-guncel-plan";
+import { istanbulGunu } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
+import { sprintSec } from "@/lib/program-secimi";
 import { formatGun, formatTarih } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
 
@@ -141,32 +145,45 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         <PlanSekmeleri aktif="ilk_guncel" />
 
         {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-          <FiltreFormu className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-              Sprint
-              <AcilirSecim
-                name="sprint"
-                varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
-                secenekler={[
-                  ...(!veri.sprint
-                    ? [{ deger: "", etiket: "Sprint seçin" }]
-                    : []),
-                  ...veri.sprintler.map((s) => ({
-                    deger: String(s.id),
-                    etiket: s.ad,
-                  })),
-                ]}
-              />
-            </label>
-            <button
-              type="submit"
-              className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+          // Filtre (deneme/ui-ux, ortak filtre kavramı): "Filtrele" kutusunda
+          // sprint listesi; "Göster" adrese ?sprint= yazar.
+          <FiltreFormu>
+            <AcilirFiltre
+              etkinSayisi={
+                veri.sprint &&
+                veri.sprint.id !==
+                  sprintSec(veri.sprintler, undefined, istanbulGunu(new Date()))
+                    ?.id
+                  ? 1
+                  : 0
+              }
+              sol={null}
             >
-              Göster
-              <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                <Ikon ad="ok" />
-              </span>
-            </button>
+              <div className="flex flex-col gap-2 divide-y divide-border">
+                <fieldset className="flex flex-col gap-2 pb-2">
+                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                    Sprint
+                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                      {veri.sprintler.length} sprint
+                    </span>
+                  </legend>
+                  <TekliSecimListesi
+                    name="sprint"
+                    secili={veri.sprint ? String(veri.sprint.id) : ""}
+                    secenekler={[
+                      ...(!veri.sprint
+                        ? [{ deger: "", etiket: "Sprint seçin" }]
+                        : []),
+                      ...veri.sprintler.map((s) => ({
+                        deger: String(s.id),
+                        etiket: s.ad,
+                      })),
+                    ]}
+                  />
+                </fieldset>
+                <GosterSatiri />
+              </div>
+            </AcilirFiltre>
           </FiltreFormu>
         )}
       </div>
@@ -255,7 +272,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                       </td>
                       <td className="text-right tabular-nums">
                         <span
-                          className={`inline-flex min-w-8 justify-center px-2.5 py-0.5 text-body-sm ${g.degisenSayisi > 0 ? "bg-warning-subtle text-foreground" : "bg-muted text-muted-foreground"}`}
+                          className={`text-body-sm ${g.degisenSayisi > 0 ? "text-foreground" : "text-muted-foreground"}`}
                         >
                           {g.degisenSayisi}
                         </span>

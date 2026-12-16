@@ -106,7 +106,7 @@ export async function TalepOzeti({
                   <td className="text-right tabular-nums">{e.yanitlanan}</td>
                   <td className="text-right tabular-nums">
                     {e.bekleyen > 0 ? (
-                      <span className="inline-flex items-center bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground">
+                      <span className="inline-flex items-center text-body-sm text-foreground">
                         {e.bekleyen}
                       </span>
                     ) : (

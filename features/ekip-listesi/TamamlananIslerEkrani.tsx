@@ -1,8 +1,6 @@
 import { UstSeritBasligi } from "@/components/UstSeritBasligi";
-import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
 import { KartArama } from "@/components/KartArama";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
@@ -25,11 +23,12 @@ import {
   SPRINT_SECIMI_VARSAYILAN,
   sprintSecimiOku,
 } from "./liste";
+import { EkipFiltresi } from "./EkipFiltresi";
 import { FiltreKaldir } from "./FiltreKaldir";
 import { ListeGecisi } from "./ListeGecisi";
 import { ListeIlkYuklemeHatasi } from "./ListeIlkYuklemeHatasi";
-import { listeSayilari } from "./sayilar";
-import { tamamlananIsler } from "./tamamlanan";
+import { listeSayilari, tumEkiplerinSayilari } from "./sayilar";
+import { tamamlananIsler, tumEkiplerinTamamlananIsleri } from "./tamamlanan";
 import { TamamlananIslerTablosu } from "./TamamlananIslerTablosu";
 import { ekipListesiVerisiniOku } from "./veri";
 
@@ -84,14 +83,20 @@ export async function TamamlananIslerEkrani({
     veri && secili
       ? sprintSecimiOku(sprint, veri, secili.id)
       : SPRINT_SECIMI_VARSAYILAN;
-  const ekipDegeri = typeof ekip === "string" ? ekip : undefined;
+  // Filtrede "Tüm ekipler" boş değer gönderir (ekip=).
+  const ekipDegeri = typeof ekip === "string" && ekip !== "" ? ekip : undefined;
+  // Ekip seçilmediyse bütün ekiplerin işleri (deneme/ui-ux).
   const liste =
-    veri && secili && ekipDegeri
-      ? tamamlananIsler(veri, secili.id, ekipDegeri, sprintSecimi)
+    veri && secili
+      ? ekipDegeri
+        ? tamamlananIsler(veri, secili.id, ekipDegeri, sprintSecimi)
+        : tumEkiplerinTamamlananIsleri(veri, secili.id, sprintSecimi)
       : null;
   const sayilar =
-    veri && secili && ekipDegeri
-      ? listeSayilari(veri, secili.id, ekipDegeri, sprintSecimi)
+    veri && secili
+      ? ekipDegeri
+        ? listeSayilari(veri, secili.id, ekipDegeri, sprintSecimi)
+        : tumEkiplerinSayilari(veri, secili.id, sprintSecimi)
       : null;
   const sprintSorgusu =
     sprintSecimi.tur === "sprint"
@@ -154,87 +159,65 @@ export async function TamamlananIslerEkrani({
       >
         {veri === null ? null : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <ListeGecisi
-                aktif="tamamlanan"
-                programId={secili?.id ?? null}
-                ekip={ekipDegeri}
+            {secili ? (
+              <EkipFiltresi
+                programId={secili.id}
                 sprintId={
                   sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
                 }
-                sayilar={sayilar}
-              />
-
-              <FiltreKaldir
-                sekme="tamamlanan"
-                programId={secili?.id ?? null}
-                ekip={ekipDegeri}
-                ekipAdi={liste?.ekipAdi}
-                sprintId={
-                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.id : null
+                ekipler={ekipler}
+                secili={ekipDegeri}
+                sol={
+                  <ListeGecisi
+                    aktif="tamamlanan"
+                    programId={secili?.id ?? null}
+                    ekip={ekipDegeri}
+                    sprintId={
+                      sprintSecimi.tur === "sprint"
+                        ? sprintSecimi.sprint.id
+                        : null
+                    }
+                    sayilar={sayilar}
+                  />
                 }
-                sprintAdi={
-                  sprintSecimi.tur === "sprint" ? sprintSecimi.sprint.ad : null
+                sag={
+                  <FiltreKaldir
+                    sekme="tamamlanan"
+                    programId={secili?.id ?? null}
+                    ekip={ekipDegeri}
+                    ekipAdi={liste?.ekipAdi}
+                    sprintId={
+                      sprintSecimi.tur === "sprint"
+                        ? sprintSecimi.sprint.id
+                        : null
+                    }
+                    sprintAdi={
+                      sprintSecimi.tur === "sprint"
+                        ? sprintSecimi.sprint.ad
+                        : null
+                    }
+                  />
                 }
               />
-            </div>
+            ) : null}
 
             <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
               {liste === null ? (
-                ekipler.length > 0 && secili && !ekipDegeri ? (
-                  <FiltreFormu className="flex flex-wrap items-end gap-3">
-                    <input
-                      type="hidden"
-                      name="program"
-                      value={String(secili.id)}
-                    />
-                    {sprintSecimi.tur === "sprint" && (
-                      <input
-                        type="hidden"
-                        name={SPRINT_PARAMETRESI}
-                        value={String(sprintSecimi.sprint.id)}
-                      />
-                    )}
-                    <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-                      Ekip
-                      <AcilirSecim
-                        name="ekip"
-                        varsayilan=""
-                        required
-                        yerTutucu="Ekip seçin"
-                        secenekler={ekipler.map((e) => ({
-                          deger: e.anahtar,
-                          etiket: e.ad,
-                        }))}
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
-                    >
-                      Göster
-                      <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                        <Ikon ad="ok" />
-                      </span>
-                    </button>
-                  </FiltreFormu>
-                ) : (
-                  <p className="text-body-md text-muted-foreground">
-                    Ekip bulunamadı. Ekip listesinden bir ekip seçin.
-                  </p>
-                )
+                <p className="text-body-md text-muted-foreground">
+                  Ekip bulunamadı. Filtreden bir ekip seçin.
+                </p>
               ) : liste.bosMetni !== null ? (
                 <p className="text-body-md text-muted-foreground">
                   {liste.bosMetni}
                 </p>
               ) : (
                 <>
-                  {secili && ekipDegeri && (
+                  {secili && (
                     <KartArama
                       arama={arama.arama}
                       korunan={{
                         program: String(secili.id),
-                        ekip: ekipDegeri,
+                        ...(ekipDegeri ? { ekip: ekipDegeri } : {}),
                         ...(sprintSecimi.tur === "sprint"
                           ? {
                               [SPRINT_PARAMETRESI]: String(
@@ -262,7 +245,11 @@ export async function TamamlananIslerEkrani({
                         kartDetayiAdresi(kartId, {
                           liste: "tamamlanan",
                           programId: secili?.id ?? null,
-                          ekip: ekipDegeri,
+                          // Bütün ekiplerde detay, işin kendi ekibiyle açılır.
+                          ekip:
+                            ekipDegeri ??
+                            arama.eslesen.find((is) => is.id === kartId)?.ekip
+                              ?.anahtar,
                           sprintId:
                             sprintSecimi.tur === "sprint"
                               ? sprintSecimi.sprint.id

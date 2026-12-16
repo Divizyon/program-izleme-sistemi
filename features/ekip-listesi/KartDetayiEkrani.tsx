@@ -104,15 +104,15 @@ export async function KartDetayiEkrani({
         </UstSeritBasligi>
         {detay && (
           <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-            <span className="inline-flex items-center bg-muted px-2.5 py-0.5 font-mono">
+            <span className="inline-flex items-center bg-buz/30 px-2.5 py-0.5 font-mono">
               {detay.id}
             </span>
-            <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1.5 bg-buz/30 px-2.5 py-0.5">
               <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
               {detay.ekipAdi}
             </span>
             {detay.sprintAdi && (
-              <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
+              <span className="inline-flex items-center gap-1.5 bg-buz/30 px-2.5 py-0.5">
                 <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
                 {detay.sprintAdi}
               </span>
@@ -205,7 +205,7 @@ function AciklamaBolumu({
               <dt className="font-heading text-heading-sm text-foreground">
                 Hikâye
               </dt>
-              <dd className="bg-krem px-3.5 py-2.5 text-foreground">
+              <dd className="bg-buz/30 px-3.5 py-2.5 text-foreground">
                 {aciklama.hikaye}
               </dd>
             </>
@@ -239,7 +239,7 @@ function AciklamaBolumu({
                 className={
                   k.karsilandi
                     ? "inline-flex shrink-0 items-center text-body-sm font-medium text-foreground nokta-success"
-                    : "inline-flex shrink-0 items-center bg-muted px-2.5 py-0.5 text-body-sm font-medium text-foreground"
+                    : "inline-flex shrink-0 items-center bg-buz/30 px-2.5 py-0.5 text-body-sm font-medium text-foreground"
                 }
               >
                 {k.karsilandi ? "Karşılandı" : "Bekliyor"}
@@ -251,13 +251,13 @@ function AciklamaBolumu({
       )}
 
       <details className="group/detay text-body-md">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-2 border border-border bg-card px-4 py-1.5 font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-2 border border-border bg-card px-4 py-1.5 font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-buz/20 motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
           Açıklamanın tamamı
           <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
             <Ikon ad="asagi" className="size-3.5" />
           </span>
         </summary>
-        <p className="mt-3 bg-muted p-4 whitespace-pre-wrap text-muted-foreground">
+        <p className="mt-3 border border-border bg-card p-4 whitespace-pre-wrap text-foreground">
           {aciklama.metin}
         </p>
       </details>

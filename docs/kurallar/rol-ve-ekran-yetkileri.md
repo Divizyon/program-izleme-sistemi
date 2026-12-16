@@ -110,6 +110,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Ürün detayı                      | `/uretim/[id]`                  |
 | Katılımcı haftalık değişimi      | `/katilim/degisim/katilimcilar` |
 | Ekip listesi                     | `/program`                      |
+| Bekleyen işler (Ekipler altı)    | `/program/bekleyen`             |
 | Program İlerlemesi               | `/program/ilerleme`             |
 | Sprint plan / gerçekleşme özeti  | `/program/ozet`                 |
 | İlk ve güncel plan               | `/program/ozet/plan-degisimi`   |

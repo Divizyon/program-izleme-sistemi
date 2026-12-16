@@ -1,6 +1,8 @@
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun } from "@/lib/tarih";
 import { hedefMetni, programDonemiAdi } from "@/lib/urun-hedefi";
@@ -45,6 +47,9 @@ export async function UrunHedefiEkrani({
   }
 
   const veri = await urunHedefiVerisiniOku(programParametresi);
+  // Adreste dönem seçildiyse "Filtrele" rozetinde sayılır (açılışta bugünkü dönem).
+  const programSecildi =
+    typeof programParametresi === "string" && programParametresi !== "";
 
   return (
     <main className="flex flex-1 flex-col gap-5 p-6">
@@ -71,30 +76,44 @@ export async function UrunHedefiEkrani({
       ) : (
         <>
           {veri.programlar.length > 1 && (
-            <form
-              method="get"
-              className="flex flex-wrap items-end gap-3 motion-safe:animate-belir"
-            >
-              <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-                Program dönemi
-                <AcilirSecim
-                  name="program"
-                  varsayilan={String(veri.program.anahtar)}
-                  secenekler={veri.programlar.map((p) => ({
-                    deger: String(p.anahtar),
-                    etiket: programDonemiAdi(p),
-                  }))}
-                />
-              </label>
-              <button
-                type="submit"
-                className="group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+            // Program dönemi seçimi ortak filtre kavramında (deneme/ui-ux):
+            // "Filtrele" kutusunda tikli liste, altta Göster.
+            <form method="get" className="motion-safe:animate-belir">
+              <AcilirFiltre
+                etkinSayisi={programSecildi ? 1 : 0}
+                sol={
+                  <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                    Gösterilen:{" "}
+                    <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                      <Ikon
+                        ad="takvim"
+                        className="size-3.5 text-muted-foreground"
+                      />
+                      {programDonemiAdi(veri.program)}
+                    </span>
+                  </p>
+                }
               >
-                Göster
-                <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                  <Ikon ad="ok" />
-                </span>
-              </button>
+                <div className="flex flex-col gap-2">
+                  <fieldset className="flex flex-col gap-2">
+                    <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                      Program dönemi
+                      <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                        {veri.programlar.length} dönem
+                      </span>
+                    </legend>
+                    <TekliSecimListesi
+                      name="program"
+                      secili={String(veri.program.anahtar)}
+                      secenekler={veri.programlar.map((p) => ({
+                        deger: String(p.anahtar),
+                        etiket: programDonemiAdi(p),
+                      }))}
+                    />
+                  </fieldset>
+                  <GosterSatiri />
+                </div>
+              </AcilirFiltre>
             </form>
           )}
 
