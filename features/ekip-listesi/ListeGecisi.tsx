@@ -60,7 +60,7 @@ export function ListeGecisi({
   return (
     <KayanSecim
       aria-label="İş listesi geçişi"
-      tusSinifi="bg-buz/50 shadow-card"
+      tusSinifi="bg-siyah shadow-card"
       className="inline-flex w-fit items-center gap-1 bg-muted p-1 motion-safe:animate-belir"
     >
       {SEKMELER.map(({ anahtar, ad }) => {
@@ -72,7 +72,7 @@ export function ListeGecisi({
             aria-current={secili ? "page" : undefined}
             className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
               secili
-                ? "bg-buz/50 font-semibold text-foreground shadow-card"
+                ? "bg-siyah font-semibold text-page-acik shadow-card"
                 : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
             }`}
           >

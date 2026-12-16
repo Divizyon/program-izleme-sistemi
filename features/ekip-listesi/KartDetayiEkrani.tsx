@@ -103,16 +103,16 @@ export async function KartDetayiEkrani({
           </h1>
         </UstSeritBasligi>
         {detay && (
-          <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-            <span className="inline-flex items-center bg-buz/30 px-2.5 py-0.5 font-mono">
+          <p className="flex flex-wrap items-center gap-4 text-body-sm text-foreground">
+            <span className="inline-flex items-center font-mono">
               {detay.id}
             </span>
-            <span className="inline-flex items-center gap-1.5 bg-buz/30 px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1.5">
               <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
               {detay.ekipAdi}
             </span>
             {detay.sprintAdi && (
-              <span className="inline-flex items-center gap-1.5 bg-buz/30 px-2.5 py-0.5">
+              <span className="inline-flex items-center gap-1.5">
                 <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
                 {detay.sprintAdi}
               </span>
@@ -205,9 +205,7 @@ function AciklamaBolumu({
               <dt className="font-heading text-heading-sm text-foreground">
                 Hikâye
               </dt>
-              <dd className="bg-buz/30 px-3.5 py-2.5 text-foreground">
-                {aciklama.hikaye}
-              </dd>
+              <dd className="text-foreground">{aciklama.hikaye}</dd>
             </>
           )}
           {aciklama.acler && (

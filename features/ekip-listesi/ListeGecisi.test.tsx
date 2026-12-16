@@ -58,7 +58,7 @@ describe("ListeGecisi", () => {
     expect(aktifBaglanti).toContain(
       'href="/program/tamamlanan?program=1&amp;ekip=izleme&amp;sprint=10"',
     );
-    expect(aktifBaglanti).toContain("bg-buz/50");
+    expect(aktifBaglanti).toContain("bg-siyah");
     expect(html).toContain(
       'href="/program/bekleyen?program=1&amp;ekip=izleme&amp;sprint=10"',
     );
