@@ -12,7 +12,6 @@ import { ekipKisaltmasi, sprintKalanMetni } from "./metinler";
 
 const SUTUN_RENGI: Partial<Record<EkipDurumuTuru, string>> = {
   geride: "bg-destructive",
-  planinda: "bg-success",
 };
 
 type Ilerleme = Extract<

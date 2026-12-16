@@ -97,96 +97,98 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
             ) : ekipOzeti.satirlar.length === 0 ? (
               <PanoMesaji>Henüz ekip yok.</PanoMesaji>
             ) : (
-              <div className="-mx-1 overflow-x-auto px-1">
-                <table className="w-full border-separate border-spacing-0 text-left text-body-md">
-                  <thead>
-                    <tr className="bg-krem">
-                      <th scope="col" className={BASLIK}>
-                        Ekip
-                      </th>
-                      <th scope="col" className={BASLIK}>
-                        Katılım
-                      </th>
-                      <th scope="col" className={BASLIK}>
-                        Bu hafta / geçen
-                      </th>
-                      <th scope="col" className={BASLIK}>
-                        Sprint işleri
-                        {sprintAdi && (
-                          <span className="ms-1 font-sans text-label text-muted-foreground">
-                            · {sprintAdi}
-                          </span>
-                        )}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tablodakiler.map((s, i) => {
-                      const u = uretim.get(s.ekipId) ?? null;
-                      return (
-                        <tr
-                          key={s.ekipId}
-                          style={{ animationDelay: `${120 + i * 45}ms` }}
-                          className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-2`}
-                        >
-                          <td className={ILK_HUCRE}>
-                            <span
-                              className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
-                              >
-                                {ekipKisaltmasi(s.ad)}
-                              </span>
-                              <span className="flex min-w-0 flex-col">
-                                <span className="font-medium whitespace-nowrap text-foreground">
-                                  {s.ad}
-                                </span>
-                                <span className="text-body-sm whitespace-nowrap text-muted-foreground">
-                                  {s.mentorMetni === "—"
-                                    ? "Mentor atanmamış"
-                                    : s.mentorMetni}
-                                </span>
-                              </span>
+              <>
+                <div className="-mx-1 overflow-x-auto px-1">
+                  <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+                    <thead>
+                      <tr className="bg-krem">
+                        <th scope="col" className={BASLIK}>
+                          Ekip
+                        </th>
+                        <th scope="col" className={BASLIK}>
+                          Katılım
+                        </th>
+                        <th scope="col" className={BASLIK}>
+                          Bu hafta / geçen
+                        </th>
+                        <th scope="col" className={BASLIK}>
+                          Sprint işleri
+                          {sprintAdi && (
+                            <span className="ms-1 font-sans text-label text-muted-foreground">
+                              · {sprintAdi}
                             </span>
-                          </td>
-                          <td>
-                            <span className="flex items-center gap-2 whitespace-nowrap">
-                              <span className="font-medium tabular-nums">
-                                {s.oranMetni}
-                              </span>
-                              <DurumEtiketiRozeti durum={s.durum} />
-                            </span>
-                          </td>
-                          <td>
-                            {s.degisim === null ? (
-                              <span className="text-muted-foreground">
-                                {s.degisimMetni}
-                              </span>
-                            ) : (
+                          )}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tablodakiler.map((s, i) => {
+                        const u = uretim.get(s.ekipId) ?? null;
+                        return (
+                          <tr
+                            key={s.ekipId}
+                            style={{ animationDelay: `${120 + i * 45}ms` }}
+                            className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-2`}
+                          >
+                            <td className={ILK_HUCRE}>
                               <span
-                                className={`inline-flex items-center gap-1 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                                className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
                               >
-                                {s.degisimIkonu && (
-                                  <span aria-hidden="true">
-                                    {s.degisimIkonu}
+                                <span
+                                  aria-hidden="true"
+                                  className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
+                                >
+                                  {ekipKisaltmasi(s.ad)}
+                                </span>
+                                <span className="flex min-w-0 flex-col">
+                                  <span className="font-medium text-foreground">
+                                    {s.ad}
                                   </span>
-                                )}
-                                <span className="tabular-nums">
+                                  <span className="text-body-sm text-muted-foreground">
+                                    {s.mentorMetni === "—"
+                                      ? "Mentor atanmamış"
+                                      : s.mentorMetni}
+                                  </span>
+                                </span>
+                              </span>
+                            </td>
+                            <td>
+                              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
+                                <span className="font-medium tabular-nums">
+                                  {s.oranMetni}
+                                </span>
+                                <DurumEtiketiRozeti durum={s.durum} />
+                              </span>
+                            </td>
+                            <td>
+                              {s.degisim === null ? (
+                                <span className="text-muted-foreground">
                                   {s.degisimMetni}
                                 </span>
-                              </span>
-                            )}
-                          </td>
-                          <td className="min-w-44">
-                            <UretimHucresiGorunumu uretim={u} />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                              ) : (
+                                <span
+                                  className={`inline-flex items-center gap-1 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                                >
+                                  {s.degisimIkonu && (
+                                    <span aria-hidden="true">
+                                      {s.degisimIkonu}
+                                    </span>
+                                  )}
+                                  <span className="tabular-nums">
+                                    {s.degisimMetni}
+                                  </span>
+                                </span>
+                              )}
+                            </td>
+                            <td className="min-w-36">
+                              <UretimHucresiGorunumu uretim={u} />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
                 {altListe.length > 0 && (
                   <details className="group/verisiz mt-4">
                     <summary className={AC_KAPA_OZET}>
@@ -200,7 +202,7 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
                       {altListe.map((s) => (
                         <li
                           key={s.ekipId}
-                          className="flex items-center gap-2 bg-muted px-3 py-2 text-body-sm text-foreground"
+                          className="flex min-w-0 max-w-full items-center gap-2 bg-muted px-3 py-2 text-body-sm text-foreground"
                         >
                           <span
                             aria-hidden="true"
@@ -214,7 +216,7 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
                     </ul>
                   </details>
                 )}
-              </div>
+              </>
             )}
           </>
         }
@@ -247,7 +249,7 @@ function UretimHucresiGorunumu({ uretim }: { uretim: UretimHucresi | null }) {
       </span>
       <span aria-hidden="true" className="h-1.5 overflow-hidden bg-muted">
         <span
-          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : uretim.ekipDurumu?.durum === "planinda" ? "bg-success" : "cubuk-marka"}`}
+          className={`block h-full origin-left motion-safe:animate-dolum ${geride ? "bg-destructive" : "cubuk-marka"}`}
           style={{
             width: `${toplam === 0 ? 0 : (tamamlanan / toplam) * 100}%`,
           }}

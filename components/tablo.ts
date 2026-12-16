@@ -22,14 +22,15 @@ export const ILK_HUCRE_ICERIK =
 /**
  * Tablo başlık hücresi · ortak tanım (deneme/ui-ux, 16 Aralık). Bütün
  * tablolar buradan alır; boşluk iki seviye:
- * - TABLO_BASLIK: normal; başlık tek satırda.
+ * - TABLO_BASLIK: normal; yer yetmezse başlık iki satıra iner (tablo yana
+ *   taşmasın diye, 16 Aralık), alta hizalanır.
  * - TABLO_BASLIK_SIKI: çok sütunlu ya da dar tablolar; başlık gerekirse iki
  *   satıra iner, alta hizalanır.
  * Başlık satırının gri zemini ve 7px köşeleri globals.css'te
  * (thead > tr.bg-krem): <tr className="bg-krem"> yeterli.
  */
 export const TABLO_BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+  "border-b-0 px-3 py-2.5 align-bottom font-heading text-heading-sm text-foreground";
 
 export const TABLO_BASLIK_SIKI =
   "border-b-0 px-2.5 py-3 align-bottom font-heading text-heading-sm text-foreground";

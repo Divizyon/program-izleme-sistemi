@@ -201,7 +201,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 - Seçilebilir (süzen) kutu: üzerine gelince `uzerine`; seçiliyken `secili` zemin, `secili-yazi` yazı.
 
 **Tablo** (`components/tablo.ts`)
-- Başlık satırı `<tr className="bg-krem">`: gri şerit, uçları 7px; başlık hücresi `TABLO_BASLIK` (Montserrat 14/600, tek satır) ya da çok sütunlu dar tabloda `TABLO_BASLIK_SIKI` (iki satıra inebilir, alta hizalı).
+- Başlık satırı `<tr className="bg-krem">`: gri şerit, uçları 7px; başlık hücresi `TABLO_BASLIK` (Montserrat 14/600; yer yetmezse iki satıra iner, alta hizalı) ya da çok sütunlu dar tabloda daha sıkı `TABLO_BASLIK_SIKI`.
 - Satır `SATIR`: üzerine gelince `uzerine`; ilk hücre `ILK_HUCRE`: solunda `secili` renkli çubuk uzar, içerik hafifçe sağa kayar.
 - Tablo önce sığdırılır: sütunlar daralır, başlık gerekirse iki satıra iner (`TABLO_BASLIK_SIKI`). Yana kaydırma yalnız sütun sayısı veriyle büyüyen tablolarda kalır (ör. haftalar).
 

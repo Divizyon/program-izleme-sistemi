@@ -348,12 +348,12 @@ function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
                   <span className="sr-only">Sprint yok</span>
                 )}
               </td>
-              <td className="whitespace-nowrap">{u.olgunlukAdi}</td>
-              <td className="whitespace-nowrap">{u.kaynakAdi}</td>
+              <td>{u.olgunlukAdi}</td>
+              <td>{u.kaynakAdi}</td>
               <td className="whitespace-nowrap tabular-nums">
                 {u.ilkYayinMetni}
               </td>
-              <td className="whitespace-nowrap">{u.durumAdi}</td>
+              <td>{u.durumAdi}</td>
             </tr>
           ))}
         </tbody>

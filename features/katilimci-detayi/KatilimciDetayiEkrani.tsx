@@ -3,7 +3,12 @@ import Link from "next/link";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
@@ -24,8 +29,7 @@ const KART = `${KUTU} flex min-w-0 flex-col gap-4`;
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 // globals.css'teki thead taban stilinin yerine geçer.
-const TABLO_BASLIK =
-  "border-b-0 whitespace-nowrap px-2.5 py-2 font-heading text-heading-sm text-foreground";
+const TABLO_BASLIK = TABLO_BASLIK_SIKI;
 
 const TABLO_HUCRE = "border-b border-border px-2.5 py-2";
 

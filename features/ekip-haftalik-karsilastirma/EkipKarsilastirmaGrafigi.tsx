@@ -593,7 +593,7 @@ export function EkipKarsilastirmaGrafigi({
             o ekip öne çıkar.
           </p>
           <div className="-mx-1 overflow-x-auto px-1">
-            <table className="w-full min-w-2xl border-separate border-spacing-0 text-left text-body-md">
+            <table className="w-full border-separate border-spacing-0 text-left text-body-md">
               <thead>
                 <tr className="bg-krem">
                   <th scope="col" className={TABLO_BASLIK}>
