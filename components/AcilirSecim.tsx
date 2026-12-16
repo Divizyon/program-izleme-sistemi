@@ -150,12 +150,21 @@ export function AcilirSecim({
     return () => document.removeEventListener("pointerdown", disari, true);
   }, [acik]);
 
-  // Etkin satır görünür kalsın (klavyeyle gezerken).
+  // Etkin satır görünür kalsın (klavyeyle gezerken). Yalnızca listenin
+  // kendisi kaydırılır: scrollIntoView sayfayı da kaydırıyordu; liste henüz
+  // yerine oturmadan sayfanın sonunda durduğu için açılınca sayfa en alta
+  // atlıyordu.
   useEffect(() => {
     if (!acik || etkin === null) return;
-    document
-      .getElementById(`${kimlik}-${etkin}`)
-      ?.scrollIntoView({ block: "nearest" });
+    const satir = document.getElementById(`${kimlik}-${etkin}`);
+    const kutu = document.getElementById(`${kimlik}-liste`);
+    if (!satir || !kutu) return;
+    const ust = satir.offsetTop;
+    const alt = ust + satir.offsetHeight;
+    if (ust < kutu.scrollTop) kutu.scrollTop = ust;
+    else if (alt > kutu.scrollTop + kutu.clientHeight) {
+      kutu.scrollTop = alt - kutu.clientHeight;
+    }
   }, [acik, etkin, kimlik]);
 
   const git = (i: number, yon: 1 | -1) => {

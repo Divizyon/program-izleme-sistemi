@@ -36,7 +36,7 @@ export async function PanelAnaSayfasi({
           Bu ekranı görmek için{" "}
           <Link
             href="/giris"
-            className="text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
           >
             giriş yapın
           </Link>

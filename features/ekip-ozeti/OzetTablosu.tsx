@@ -180,10 +180,12 @@ function OranHucresi({
   );
 }
 
-const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
-  artis: "bg-success-subtle nokta-success",
-  dusus: "bg-destructive-subtle nokta-destructive",
-  degismedi: "bg-muted",
+// Değişim ve eğilim yazılarının arkasında zemin yok; yalnızca renkli nokta
+// (deneme/ui-ux, 16 Aralık).
+const DEGISIM_NOKTASI: Record<DegisimYonu, string> = {
+  artis: "nokta-success",
+  dusus: "nokta-destructive",
+  degismedi: "",
 };
 
 function DegisimHucresi({ satir: s }: { satir: DurumluEkipOzetiSatiri }) {
@@ -195,7 +197,7 @@ function DegisimHucresi({ satir: s }: { satir: DurumluEkipOzetiSatiri }) {
         </span>
       ) : (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 text-body-sm text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+          className={`inline-flex items-center text-body-sm text-foreground ${DEGISIM_NOKTASI[s.degisim.yon]}`}
         >
           {s.degisimIkonu && (
             <span aria-hidden="true" className="me-1">
@@ -207,7 +209,7 @@ function DegisimHucresi({ satir: s }: { satir: DurumluEkipOzetiSatiri }) {
       )}
       {s.surekliDususMetni && (
         <span className="flex flex-col items-end gap-0.5 text-body-sm">
-          <span className="inline-flex items-center bg-warning-subtle px-2.5 py-0.5 text-label text-foreground nokta-warning">
+          <span className="inline-flex items-center text-label text-foreground nokta-warning">
             {SUREKLI_DUSUS_ETIKETI}
           </span>
           <span className="tabular-nums text-muted-foreground">

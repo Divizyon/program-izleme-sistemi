@@ -79,7 +79,7 @@ function Dugme({
 function TurRozeti({ i }: { i: Isaret }) {
   return (
     <span
-      className={`inline-flex px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${i.tur === "geriledi" ? "bg-destructive-subtle nokta-destructive" : "bg-warning-subtle nokta-warning"}`}
+      className={`inline-flex text-body-sm whitespace-nowrap text-foreground ${i.tur === "geriledi" ? "nokta-destructive" : "nokta-warning"}`}
     >
       {ISARET_ADLARI[i.tur]}
     </span>
@@ -108,7 +108,7 @@ function IsaretSatiri({
             type="button"
             onClick={sec}
             aria-pressed={secili}
-            className="text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="text-left font-medium text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
           >
             {ad}
           </button>
@@ -479,7 +479,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                         <button
                           type="button"
                           onClick={() => setKatilimciId(k.katilimciId)}
-                          className="text-left font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                          className="text-left font-medium text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
                         >
                           {k.katilimciAdi}
                         </button>{" "}
@@ -522,7 +522,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
                       <>
                         {sayi(k.degisim)}
                         {k.esikAltinda && (
-                          <span className="ms-2 bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-warning">
+                          <span className="ms-2 text-body-sm text-foreground nokta-warning">
                             {M.esikAltinda}
                           </span>
                         )}

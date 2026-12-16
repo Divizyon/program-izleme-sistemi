@@ -105,11 +105,11 @@ export function KatilimDetayi({
         )}
       </dl>
       {g.eslesmeyen > 0 && (
-        <p className="bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
+        <p className="text-body-sm text-foreground nokta-warning">
           {M.eslesmedi(g.eslesmeyen)} ·{" "}
           <Link
             href={ESLESMEYEN_KAYITLAR_ADRESI}
-            className="underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
           >
             {M.eslesmeyenlereGit}
           </Link>

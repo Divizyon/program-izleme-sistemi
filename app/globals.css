@@ -74,7 +74,9 @@
   --color-btn-text: #161616;
   --color-success: #4faf76;
   --color-warning: #ca974c;
-  --color-danger: #ff6b6b;
+  /* DESIGN_RULES: #ff6b6b. deneme/ui-ux (16 Aralık): pembe durduğu için bir
+     ton daha kırmızı; Kritik zemininden (#e60000) açık. */
+  --color-danger: #f03e3e;
 
   /* ---------- Grafik serisi paleti: DESIGN_RULES §3.2 ----------
    * Çok serili grafiklerde (ör. ekip karşılaştırması, T-32.1) her seriye bir

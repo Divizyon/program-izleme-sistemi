@@ -18,9 +18,9 @@ const BASLIK =
   "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
 
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
-  artis: "bg-success-subtle",
-  dusus: "bg-destructive-subtle",
-  degismedi: "bg-muted",
+  artis: "nokta-success",
+  dusus: "nokta-destructive",
+  degismedi: "",
 };
 
 /**
@@ -161,7 +161,7 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
                               </span>
                             ) : (
                               <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                                className={`inline-flex items-center gap-1 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                               >
                                 {s.degisimIkonu && (
                                   <span aria-hidden="true">

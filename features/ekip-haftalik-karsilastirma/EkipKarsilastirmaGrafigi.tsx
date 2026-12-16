@@ -30,11 +30,11 @@ import { ekipSiralamasi } from "./ozet";
 // alt yarısı.
 const KUTU_UST = 54;
 
-// Değişim rozetinin zemini ve noktası (ekip özetiyle aynı).
+// Değişim yazısının noktası; arkasında zemin yok (ekip özetiyle aynı).
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
-  artis: "bg-success-subtle nokta-success",
-  dusus: "bg-destructive-subtle nokta-destructive",
-  degismedi: "bg-muted",
+  artis: "nokta-success",
+  dusus: "nokta-destructive",
+  degismedi: "",
 };
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
@@ -244,7 +244,7 @@ export function EkipKarsilastirmaGrafigi({
           <button
             type="button"
             onClick={() => setGizli(new Set())}
-            className="self-start text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="self-start text-body-sm text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
           >
             Bütün ekipleri göster
           </button>
@@ -650,7 +650,7 @@ export function EkipKarsilastirmaGrafigi({
                           <span className="text-muted-foreground">—</span>
                         ) : (
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                            className={`inline-flex items-center text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                           >
                             <span aria-hidden="true" className="me-1">
                               {YON_IKONLARI[s.degisim.yon]}

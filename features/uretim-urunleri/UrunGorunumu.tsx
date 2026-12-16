@@ -127,7 +127,7 @@ export function UrunGorunumu({
           })}
         </ul>
         {dagilim.seviyesiz > 0 && (
-          <p className="w-fit bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning">
+          <p className="w-fit text-body-sm text-foreground nokta-warning">
             Olgunluk seviyesi belirtilmemiş {dagilim.seviyesiz} ürün dört
             seviyenin hiçbirinde sayılmadı.
           </p>
@@ -286,7 +286,7 @@ function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
                       href={u.baglanti}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                      className="font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
                     >
                       {u.ad}
                       <span className="sr-only">

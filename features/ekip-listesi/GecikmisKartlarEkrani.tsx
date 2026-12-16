@@ -103,7 +103,7 @@ export async function GecikmisKartlarEkrani({
                 {sonuc.sprint.ad}
               </span>
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 ${sonuc.kartlar.length > 0 ? "bg-destructive-subtle nokta-destructive" : "bg-muted"}`}
+                className={`inline-flex items-center gap-1 ${sonuc.kartlar.length > 0 ? "nokta-destructive" : ""}`}
               >
                 <span className="font-heading text-heading-sm tabular-nums">
                   {sonuc.kartlar.length}
@@ -151,7 +151,7 @@ export async function GecikmisKartlarEkrani({
                               href={k.adres}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                              className="font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
                             >
                               {k.id}
                               <span className="sr-only">
@@ -167,7 +167,7 @@ export async function GecikmisKartlarEkrani({
                         </td>
                         <td className="w-px whitespace-nowrap text-right">
                           {k.gecikmeMetni && (
-                            <span className="inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground tabular-nums nokta-destructive">
+                            <span className="inline-flex items-center text-body-sm font-medium text-foreground tabular-nums nokta-destructive">
                               {k.gecikmeMetni}
                             </span>
                           )}

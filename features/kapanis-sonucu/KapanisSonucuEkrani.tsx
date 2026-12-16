@@ -278,7 +278,7 @@ function Bolum({
                         href={clickupKartAdresi(k.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                        className="text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
                       >
                         {k.ad}
                       </a>

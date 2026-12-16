@@ -300,7 +300,7 @@ export async function KatilimciListesiEkrani({
                             {basHarfler(s.ad)}
                           </span>
                           <span className="flex min-w-0 flex-col">
-                            <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-primary group-hover/ad:decoration-2">
+                            <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-gri-dolgu group-hover/ad:decoration-2">
                               {s.ad}
                             </span>
                             {/* Mentor ayrı sütun değil, adın altında. */}

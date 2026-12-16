@@ -116,7 +116,7 @@ export function EtkinlikListesi({
                             type="button"
                             onClick={() => sec(e.id)}
                             aria-pressed={secili}
-                            className="w-fit text-left font-medium text-foreground underline-offset-4 hover:underline hover:decoration-primary hover:decoration-2"
+                            className="w-fit text-left font-medium text-foreground underline-offset-4 hover:underline hover:decoration-gri-dolgu hover:decoration-2"
                           >
                             {e.ad}
                           </button>

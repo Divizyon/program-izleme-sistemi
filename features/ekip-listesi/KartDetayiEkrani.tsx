@@ -157,7 +157,7 @@ export async function KartDetayiEkrani({
               <dd className="flex flex-wrap items-center gap-2 font-heading text-heading-md text-foreground tabular-nums">
                 {detay.tarihMetni}
                 {detay.gecikmis && (
-                  <span className="inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 font-sans text-body-sm font-medium text-foreground nokta-destructive">
+                  <span className="inline-flex items-center font-sans text-body-sm font-medium text-foreground nokta-destructive">
                     {GECIKMIS}
                   </span>
                 )}
@@ -238,7 +238,7 @@ function AciklamaBolumu({
               <span
                 className={
                   k.karsilandi
-                    ? "inline-flex shrink-0 items-center bg-success-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground nokta-success"
+                    ? "inline-flex shrink-0 items-center text-body-sm font-medium text-foreground nokta-success"
                     : "inline-flex shrink-0 items-center bg-muted px-2.5 py-0.5 text-body-sm font-medium text-foreground"
                 }
               >

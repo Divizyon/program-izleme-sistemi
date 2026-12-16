@@ -6,9 +6,9 @@ import {
 } from "@/lib/degisim";
 
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
-  artis: "bg-success-subtle",
-  dusus: "bg-destructive-subtle",
-  degismedi: "bg-muted",
+  artis: "nokta-success",
+  dusus: "nokta-destructive",
+  degismedi: "",
 };
 
 export interface DevamTablosuSatiri {
@@ -73,7 +73,7 @@ export function DevamTablosu({
                 {s.degisim !== undefined &&
                   (s.degisim ? (
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-label text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                      className={`inline-flex items-center gap-1 text-label text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                     >
                       <span aria-hidden="true">
                         {YON_IKONLARI[s.degisim.yon]}

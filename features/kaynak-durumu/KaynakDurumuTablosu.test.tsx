@@ -39,7 +39,7 @@ describe("KaynakDurumuTablosu (T-12.3)", () => {
     expect(html).toContain("Durum okunamadı");
     expect(html).toContain("09.12.2026 09:02");
     expect(html).toContain("Başarısız");
-    expect(html).toContain("bg-destructive-subtle");
+    expect(html).toContain("nokta-destructive");
   });
 
   it("'Şimdi aktar' düğmesi ve 24 saat uyarısı yok", () => {

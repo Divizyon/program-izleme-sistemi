@@ -70,7 +70,7 @@ export async function EtkinliklerEkrani() {
             {veri.uyarilar.map((u) => (
               <li
                 key={u}
-                className="w-fit bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
+                className="w-fit text-body-sm text-foreground nokta-warning"
               >
                 {u}
               </li>

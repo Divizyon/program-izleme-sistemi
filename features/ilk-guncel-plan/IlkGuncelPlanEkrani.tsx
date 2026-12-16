@@ -31,7 +31,7 @@ const GRUP_SATIRI =
   "transition-colors duration-200 ease-out group-hover/satir:bg-buz/20 motion-reduce:transition-none";
 
 const BAGLANTI_SINIFI =
-  "text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -47,7 +47,7 @@ export function guncelTarihMetni(kart: IlkGuncelKart): string {
 }
 
 const ROZET =
-  "ml-2 inline-flex items-center px-2.5 py-0.5 text-body-sm font-normal text-foreground";
+  "ml-2 inline-flex items-center text-body-sm font-normal text-foreground";
 
 /** Sonradan eklenip kapanan kartın rozeti (T-44.2). */
 export const EK_KAPSAMDAN_TESLIM = "Ek kapsamdan teslim";
@@ -63,11 +63,11 @@ export const KAPSAM_ROZETI: Record<
 > = {
   "sonradan-eklendi": {
     metin: "Sonradan eklendi",
-    sinif: "bg-muted nokta-notr",
+    sinif: "nokta-notr",
   },
   "kapsamdan-cikarildi": {
     metin: "Kapsamdan çıkarıldı",
-    sinif: "bg-destructive-subtle nokta-destructive",
+    sinif: "nokta-destructive",
   },
 };
 
@@ -291,9 +291,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                                   {ekipAdi(k.ekip)} · ilk plan {gun(k.ilkTarih)}{" "}
                                   · güncel plan {guncelTarihMetni(k)}
                                   {k.degisti && (
-                                    <span
-                                      className={`${ROZET} bg-warning-subtle nokta-warning`}
-                                    >
+                                    <span className={`${ROZET} nokta-warning`}>
                                       Değişti
                                     </span>
                                   )}
@@ -305,9 +303,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                                     </span>
                                   )}
                                   {k.ekKapsamdanTeslim && (
-                                    <span
-                                      className={`${ROZET} bg-success-subtle nokta-success`}
-                                    >
+                                    <span className={`${ROZET} nokta-success`}>
                                       {EK_KAPSAMDAN_TESLIM}
                                     </span>
                                   )}

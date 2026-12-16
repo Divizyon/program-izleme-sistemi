@@ -267,7 +267,7 @@ export async function BekleyenIslerEkrani({
                                         : null,
                                     ara: arama.arama,
                                   })}
-                                  className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                                  className="font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
                                 >
                                   {is.baslik}
                                 </Link>
@@ -285,7 +285,7 @@ export async function BekleyenIslerEkrani({
                                     {is.hedefTarihMetni}
                                   </span>
                                   {is.gecikmis && (
-                                    <span className="inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium text-foreground nokta-destructive">
+                                    <span className="inline-flex items-center text-body-sm font-medium text-foreground nokta-destructive">
                                       {GECIKMIS}
                                     </span>
                                   )}

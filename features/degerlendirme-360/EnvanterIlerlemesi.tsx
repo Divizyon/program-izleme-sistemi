@@ -57,18 +57,18 @@ const YON_ISARETI: Readonly<Record<Yon, string>> = {
   degisim_yok: "→",
 };
 
-/** Yönün tonlu zemini; anlamı her zaman ok ve metin taşır. */
+/** Yönün noktası (zemin yok); anlamı her zaman ok ve metin taşır. */
 const YON_ZEMINI: Readonly<Record<Yon, string>> = {
-  artis: "bg-success-subtle",
-  azalis: "bg-destructive-subtle",
-  degisim_yok: "bg-muted",
+  artis: "nokta-success",
+  azalis: "nokta-destructive",
+  degisim_yok: "",
 };
 
 function YonEtiketi({ yon }: { yon: Yon | null }) {
   if (yon === null) return <span>—</span>;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${YON_ZEMINI[yon]}`}
+      className={`inline-flex items-center gap-1 text-body-sm whitespace-nowrap text-foreground ${YON_ZEMINI[yon]}`}
     >
       <span aria-hidden="true">{YON_ISARETI[yon]}</span>
       {YON_METINLERI[yon]}

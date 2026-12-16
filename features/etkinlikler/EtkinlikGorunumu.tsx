@@ -129,7 +129,7 @@ export function EtkinlikGorunumu({
               : "border-border bg-card hover:bg-muted"
           }`}
         >
-          <span className="bg-warning-subtle px-2.5 py-0.5 font-heading text-heading-sm text-foreground nokta-warning">
+          <span className="font-heading text-heading-sm text-foreground nokta-warning">
             {OZET_METINLERI.dusukKatilimli}
           </span>
           <span className="font-heading text-heading-lg text-foreground tabular-nums">

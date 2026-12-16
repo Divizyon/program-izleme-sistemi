@@ -9,11 +9,11 @@ import {
 
 const DURUM_ROZET_SINIFI: Record<EkipDurumu["durum"], string> = {
   geride:
-    "inline-flex items-center bg-destructive-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-destructive",
+    "inline-flex items-center text-body-sm font-medium whitespace-nowrap text-foreground nokta-destructive",
   veri_eksik:
-    "inline-flex items-center bg-warning-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning",
+    "inline-flex items-center text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning",
   planinda:
-    "inline-flex items-center bg-success-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-success",
+    "inline-flex items-center text-body-sm font-medium whitespace-nowrap text-foreground nokta-success",
   sprintte_kart_yok: "text-muted-foreground",
   aktif_sprint_yok: "text-muted-foreground",
 };
@@ -70,7 +70,7 @@ export function EkipDurumuHucresi({
               <Link
                 prefetch={false}
                 href={g.adres}
-                className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                className="font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
               >
                 {g.baslik} ({g.kartlar.length})
               </Link>

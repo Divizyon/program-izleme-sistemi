@@ -22,7 +22,7 @@ import { planOzetiVerisiniOku } from "./veri";
 type Parametre = string | string[] | undefined;
 
 const BAGLANTI_SINIFI =
-  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
 const KART =
   "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
@@ -39,7 +39,7 @@ const SATIR_HUCRELERI =
 
 // Tablodaki sayı: tıklanınca o sayının epic'leri listelenir.
 const SAYI_BAGLANTISI =
-  "inline-flex h-8 min-w-9 items-center justify-center px-2.5 font-heading text-heading-sm text-foreground tabular-nums underline decoration-primary underline-offset-2 transition-[background-color,color] duration-200 ease-out hover:bg-brand hover:text-primary-foreground hover:no-underline motion-reduce:transition-none";
+  "inline-flex h-8 min-w-9 items-center justify-center px-2.5 font-heading text-heading-sm text-foreground tabular-nums underline decoration-gri-dolgu underline-offset-2 transition-[background-color,color] duration-200 ease-out hover:bg-brand hover:text-primary-foreground hover:no-underline motion-reduce:transition-none";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 

@@ -31,7 +31,7 @@ const BOS = "—";
 const BASLIK = "px-3 py-2 text-label text-muted-foreground";
 const HUCRE = "px-3 py-2";
 const BAGLANTI =
-  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 const SEVIYE_ROL_LISTESI = Object.keys(SEVIYE_ROLLERI) as SeviyeRolu[];
 
 /** Adresteki kimlik: pozitif tam sayı değilse null. */
@@ -211,7 +211,7 @@ function SeviyeListesi({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
         {uyeler.map((u) => (
           <li key={u.katilimciId}>
             <details>
-              <summary className="cursor-pointer text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2">
+              <summary className="cursor-pointer text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2">
                 {u.ad}
               </summary>
               {u.yetkinlikler.length === 0 ? (

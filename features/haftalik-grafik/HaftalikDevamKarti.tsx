@@ -64,13 +64,13 @@ function DegisimRozeti({ degisim }: { degisim: DegisimSonucu | null }) {
   if (degisim === null) return null;
   const zemin =
     degisim.yon === "artis"
-      ? "bg-success-subtle"
+      ? "nokta-success"
       : degisim.yon === "dusus"
-        ? "bg-destructive-subtle"
-        : "bg-muted";
+        ? "nokta-destructive"
+        : "";
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm text-foreground ${zemin}`}
+      className={`inline-flex items-center gap-1 text-body-sm text-foreground ${zemin}`}
     >
       <span aria-hidden="true">{YON_IKONLARI[degisim.yon]}</span>
       {formatDegisim(degisim)}

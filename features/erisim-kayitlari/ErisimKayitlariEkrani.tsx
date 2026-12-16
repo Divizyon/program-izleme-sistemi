@@ -34,7 +34,7 @@ const ALAN =
 const BASLIK =
   "border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
 const BAGLANTI =
-  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
 /**
  * Erişim kayıtları (E5-T09 · US-5.5.3). Rol sunucuda kontrol edilir; yetkisi

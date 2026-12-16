@@ -44,7 +44,7 @@ const GRUP_SATIRI =
   "transition-colors duration-200 ease-out group-hover/satir:bg-buz/20 motion-reduce:transition-none";
 
 const BAGLANTI_SINIFI =
-  "text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 

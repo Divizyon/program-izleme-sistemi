@@ -175,7 +175,7 @@ export function EtkinlikTakvimi({
                           onClick={() =>
                             setAcikGunler((s) => new Set(s).add(h.gun))
                           }
-                          className="mt-1 px-1.5 text-body-sm font-medium text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+                          className="mt-1 px-1.5 text-body-sm font-medium text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
                         >
                           {M.dahaFazla(kalan)}
                         </button>

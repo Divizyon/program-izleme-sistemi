@@ -65,7 +65,7 @@ const ALAN =
 
 // Tablodaki iş sayısı bağlantısı: tonlu zeminde küçük hap.
 const SAYI_BAGLANTISI =
-  "inline-flex min-w-9 items-center justify-center px-2.5 py-0.5 font-medium text-foreground underline decoration-primary underline-offset-4 transition-transform duration-200 ease-out hover:-translate-y-px hover:decoration-2 motion-reduce:transition-none";
+  "inline-flex min-w-9 items-center justify-center px-2.5 py-0.5 font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 transition-transform duration-200 ease-out hover:-translate-y-px hover:decoration-2 motion-reduce:transition-none";
 
 /**
  * Ekip listesi ve aktif sprintleri ekranı (T-46.1, US-46). Rol sunucuda kontrol

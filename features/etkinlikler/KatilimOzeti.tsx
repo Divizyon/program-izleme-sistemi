@@ -15,7 +15,7 @@ import { yuzdeMetni } from "@/lib/etkinlik-katilimi";
 /** "Düşük katılım" etiketi (DESIGN_RULES §8 durum rozeti: tonlu zemin + nokta + yazı). */
 export function DusukKatilimEtiketi() {
   return (
-    <span className="inline-flex w-fit items-center gap-1 bg-warning-subtle px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning">
+    <span className="inline-flex w-fit items-center gap-1 text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning">
       {M.dusukKatilim}
     </span>
   );

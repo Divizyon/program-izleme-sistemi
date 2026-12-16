@@ -29,9 +29,9 @@ const KUCULME = 0.045;
 const ARKAYA_MS = 560;
 
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
-  artis: "bg-success-subtle",
-  dusus: "bg-destructive-subtle",
-  degismedi: "bg-muted",
+  artis: "nokta-success",
+  dusus: "nokta-destructive",
+  degismedi: "",
 };
 
 /**
@@ -118,7 +118,7 @@ export function UyariDestesi({
                 <h3 className="font-heading text-heading-sm text-foreground">
                   {k.baslik}
                 </h3>
-                <span className="shrink-0 bg-muted px-2.5 py-0.5 text-label text-foreground nokta-destructive">
+                <span className="shrink-0 text-label text-foreground nokta-destructive">
                   {k.etiket}
                 </span>
               </header>
@@ -133,10 +133,8 @@ export function UyariDestesi({
                     </span>
                     {k.devam.degisim && (
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-body-sm text-foreground ${
-                          onde
-                            ? "bg-muted"
-                            : DEGISIM_ZEMINI[k.devam.degisim.yon]
+                        className={`inline-flex items-center gap-1 text-body-sm text-foreground ${
+                          onde ? "" : DEGISIM_ZEMINI[k.devam.degisim.yon]
                         }`}
                       >
                         {k.devam.degisim.ikon && (

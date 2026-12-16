@@ -33,7 +33,7 @@ export async function SprintIsleriKarti({ sira = 0 }: { sira?: number }) {
       sira={sira}
       sag={
         gecikmis > 0 ? (
-          <span className="bg-destructive-subtle px-2.5 py-0.5 text-body-sm text-foreground tabular-nums nokta-destructive">
+          <span className="text-body-sm text-foreground tabular-nums nokta-destructive">
             {gecikmis} gecikmiş kart
           </span>
         ) : null

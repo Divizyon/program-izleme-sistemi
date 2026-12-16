@@ -400,7 +400,7 @@ function UyariTablosu({
                     <Link
                       href={baglanti}
                       prefetch={false}
-                      className="font-medium whitespace-nowrap text-foreground underline decoration-primary"
+                      className="font-medium whitespace-nowrap text-foreground underline decoration-gri-dolgu"
                     >
                       Kaynağa git
                     </Link>

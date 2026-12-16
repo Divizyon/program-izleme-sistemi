@@ -109,7 +109,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
                   />
                 </dl>
                 {veri.dusukKatilimli > 0 && (
-                  <p className="w-fit bg-warning-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-warning">
+                  <p className="w-fit text-body-sm text-foreground nokta-warning">
                     {veri.dusukKatilimli} düşük katılımlı etkinlik (%
                     {DUSUK_KATILIM_ESIGI} altı)
                   </p>
