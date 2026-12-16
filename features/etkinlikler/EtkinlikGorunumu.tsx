@@ -147,15 +147,13 @@ export function EtkinlikGorunumu({
         <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
       </div>
 
-      <section className="kart flex flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
-        {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda; seçili
-            filtrelerin çipleri her zaman görünür. */}
+      {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda; seçili
+          filtrelerin çipleri her zaman görünür. Ayrı "Filtreler" kutusu ve
+          başlığı yok, düğme yeter (deneme/ui-ux, 16 Aralık). */}
+      <div aria-label="Filtreler" role="region">
         <AcilirFiltre
           sol={
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-                Filtreler
-              </h2>
               <SeciliFiltreler
                 filtre={filtre}
                 sprintler={sprintler}
@@ -173,7 +171,7 @@ export function EtkinlikGorunumu({
             degisti={setFiltre}
           />
         </AcilirFiltre>
-      </section>
+      </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         <KayanSecim

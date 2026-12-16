@@ -2,13 +2,12 @@
 
 import { useActionState } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { LUMA_CSV_EN_BUYUK_BAYT } from "@/lib/luma";
 
 import { lumaCsvsiniAktarEylemi } from "./actions";
 import type { AktarSonucu } from "./aktar";
 
-const ALAN =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
 const DUGME =
   "inline-flex h-8 items-center justify-center rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover font-medium disabled:opacity-60";
 
@@ -52,19 +51,22 @@ export function LumaAktarimFormu({
       ) : (
         <form action={eylem} className="mt-3 flex flex-col gap-3">
           <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Etkinlik
-              <select name="etkinlik" required defaultValue="" className={ALAN}>
-                <option value="" disabled>
-                  Etkinlik seçin
-                </option>
-                {etkinlikler.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.etiket}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {/* Sitenin açılır seçimi (tikli liste); tarayıcı listesi yerine
+                (deneme/ui-ux, 16 Aralık). Değer gizli alanla gönderilir. */}
+            <div className="flex flex-col gap-1">
+              <span className="text-label text-muted-foreground">Etkinlik</span>
+              <AcilirSecim
+                name="etkinlik"
+                required
+                aria-label="Etkinlik"
+                yerTutucu="Etkinlik seçin"
+                className="w-md max-w-full"
+                secenekler={etkinlikler.map((e) => ({
+                  deger: e.id,
+                  etiket: e.etiket,
+                }))}
+              />
+            </div>
             <label className="flex flex-col gap-1 text-label text-muted-foreground">
               Luma CSV dosyası
               <input
