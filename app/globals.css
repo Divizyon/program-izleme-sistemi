@@ -350,6 +350,13 @@
 }
 
 @layer base {
+  /* fieldset varsayılan olarak içeriğinden dar olamaz (min-inline-size:
+     min-content); filtre kutusunda uzun seçenek adı kutuyu taşırıyordu
+     (deneme/ui-ux). */
+  fieldset {
+    min-inline-size: 0;
+  }
+
   /* deneme/ui-ux (15 Aralık): düğmelerin köşesi kutularla aynı (7px):
      <button>, sekmeler, düğme gibi görünen bağlantılar (inline-flex ve sabit
      yükseklik), kartların ok düğmesi ve bölümlü seçiciler (kutusu ve kayan

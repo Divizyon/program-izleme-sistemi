@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Ikon } from "@/components/Ikon";
+
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { EKRANLAR } from "@/lib/yetki";
@@ -123,7 +125,7 @@ export async function ErisimKayitlariEkrani({
         <div className="flex items-center gap-3">
           <button
             type="submit"
-            className="h-10 rounded-full bg-primary ps-4 pe-5 font-medium text-primary-foreground shadow-card hover:bg-primary-hover"
+            className="h-10 rounded-full bg-siyah ps-4 pe-5 font-medium text-page-acik shadow-card hover:bg-siyah-2"
           >
             Süz
           </button>
@@ -151,11 +153,20 @@ export async function ErisimKayitlariEkrani({
           aria-label="Erişim kayıtları listesi"
           className="flex flex-col gap-3"
         >
-          <p className="text-body-md text-muted-foreground">
-            {sonuc.toplam} kayıt · {suzgecOzeti(suzgec)} · en yeni üstte
-            {sonuc.aramaKesildi &&
-              " · arama çok sayıda katılımcıyla eşleşti, ilk eşleşenler gösteriliyor; aramayı daraltın"}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-body-md text-muted-foreground">
+              {sonuc.toplam} kayıt · {suzgecOzeti(suzgec)} · en yeni üstte
+              {sonuc.aramaKesildi &&
+                " · arama çok sayıda katılımcıyla eşleşti, ilk eşleşenler gösteriliyor; aramayı daraltın"}
+            </p>
+            {/* Sayfalama tablonun hem üstünde hem altında (deneme/ui-ux). */}
+            <Sayfalama
+              adres={adres}
+              suzgec={suzgec}
+              toplam={sonuc.toplam}
+              konum="üst"
+            />
+          </div>
 
           {sonuc.satirlar.length === 0 ? (
             <p className="text-body-md text-muted-foreground">
@@ -200,45 +211,82 @@ export async function ErisimKayitlariEkrani({
             </div>
           )}
 
-          <Sayfalama adres={adres} suzgec={suzgec} toplam={sonuc.toplam} />
+          <div className="flex justify-end">
+            <Sayfalama
+              adres={adres}
+              suzgec={suzgec}
+              toplam={sonuc.toplam}
+              konum="alt"
+            />
+          </div>
         </section>
       )}
     </main>
   );
 }
 
+// Yuvarlak siyah ileri / geri düğmesi (deneme/ui-ux).
+const YUVARLAK =
+  "inline-flex size-9 items-center justify-center rounded-full bg-siyah text-page-acik transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-siyah-2 motion-reduce:transition-none";
+
 function Sayfalama({
   adres,
   suzgec,
   toplam,
+  konum,
 }: {
   adres: string;
   suzgec: ReturnType<typeof suzgeciOku>;
   toplam: number;
+  /** Tablonun üstü ya da altı; iki gezinme alanı ayrı adlandırılır. */
+  konum: "üst" | "alt";
 }) {
   const son = sayfaSayisi(toplam);
   if (son <= 1) return null;
+  const dugme = (yon: "onceki" | "sonraki") => {
+    const hedef = yon === "onceki" ? suzgec.sayfa - 1 : suzgec.sayfa + 1;
+    const ad = yon === "onceki" ? "Önceki" : "Sonraki";
+    const ok = (
+      <Ikon
+        ad="ok"
+        className={`size-4 ${yon === "onceki" ? "rotate-180" : ""}`}
+      />
+    );
+    // Uçta düğme görünür kalır ama soluk ve tıklanmaz.
+    if (hedef < 1 || hedef > son) {
+      return (
+        <span
+          aria-disabled="true"
+          title={`${ad} sayfa yok`}
+          className={`${YUVARLAK} cursor-not-allowed opacity-30`}
+        >
+          {ok}
+          <span className="sr-only">{ad}</span>
+        </span>
+      );
+    }
+    return (
+      <Link
+        href={`${adres}${sorguMetni(suzgec, hedef)}`}
+        title={`${ad} sayfa`}
+        className={YUVARLAK}
+      >
+        {ok}
+        <span className="sr-only">{ad}</span>
+      </Link>
+    );
+  };
   return (
-    <nav aria-label="Sayfalar" className="flex items-center gap-4 text-body-md">
-      {suzgec.sayfa > 1 && (
-        <Link
-          href={`${adres}${sorguMetni(suzgec, suzgec.sayfa - 1)}`}
-          className={BAGLANTI}
-        >
-          Önceki
-        </Link>
-      )}
+    <nav
+      aria-label={`Sayfalar (${konum})`}
+      className="flex items-center gap-3 text-body-md"
+    >
+      {dugme("onceki")}
       <span className="text-muted-foreground tabular-nums">
-        Sayfa {suzgec.sayfa} / {son} · sayfada en çok {SAYFA_BOYUTU} kayıt
+        Sayfa {suzgec.sayfa} / {son}
+        {konum === "alt" && ` · sayfada en çok ${SAYFA_BOYUTU} kayıt`}
       </span>
-      {suzgec.sayfa < son && (
-        <Link
-          href={`${adres}${sorguMetni(suzgec, suzgec.sayfa + 1)}`}
-          className={BAGLANTI}
-        >
-          Sonraki
-        </Link>
-      )}
+      {dugme("sonraki")}
     </nav>
   );
 }

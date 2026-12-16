@@ -31,6 +31,9 @@ type Parametre = string | string[] | undefined;
 const SECIM_SINIFI =
   "h-9 w-full border border-border bg-muted px-3 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card";
 
+/** Liste kartlarında ilk görünen kart sayısı (deneme/ui-ux). */
+const ILK_GORUNEN = 3;
+
 const KART =
   "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
@@ -228,37 +231,14 @@ export async function BaslangicPlaniEkrani({
               <p className="text-body-sm text-muted-foreground">
                 Plan kaydı: {formatTarih(gorunum.kayit.kayitZamani)}
               </p>
-              <PlanKarsilamaKarti
-                sonuc={karsilama}
-                secilenGun={veri.haftaGunu}
-              />
-              {ozet.durum === "var" && (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Bolum
-                    sira={0}
-                    baslik={`Seçilen hafta · ${gun(ozet.hafta.baslangic)} – ${gun(ozet.hafta.bitis)}`}
-                    bolum={ozet.hafta}
-                    ekipAdi={ekipAdi}
-                  />
-                  <Bolum
-                    sira={1}
-                    baslik={`Bugüne kadar · ${gun(ozet.buguneKadar.bitis)}`}
-                    bolum={ozet.buguneKadar}
-                    ekipAdi={ekipAdi}
-                  />
-                  {ozet.tarihiEksik.length > 0 && (
-                    <Kutu sira={2}>
-                      <h2 className={BOLUM_BASLIGI}>
-                        Teslim tarihi eksik ({ozet.tarihiEksik.length})
-                      </h2>
-                      <KartListesi
-                        kartlar={ozet.tarihiEksik}
-                        ekipAdi={ekipAdi}
-                      />
-                    </Kutu>
-                  )}
-                </div>
-              )}
+              {/* Oran kartı ekranın tamamına yayılmaz (deneme/ui-ux); altında
+                  Teslim durumu tablosu, liste kartları tablonun altında. */}
+              <div className="md:max-w-xl">
+                <PlanKarsilamaKarti
+                  sonuc={karsilama}
+                  secilenGun={veri.haftaGunu}
+                />
+              </div>
 
               <Kutu>
                 <h2 className={BOLUM_BASLIGI}>Teslim durumu</h2>
@@ -362,6 +342,38 @@ export async function BaslangicPlaniEkrani({
                   </table>
                 </div>
               </Kutu>
+
+              {/* Liste kartları tablonun altında, ekranı eşit iki sütunda
+                  kaplar (deneme/ui-ux). */}
+              <div className="grid items-start gap-4 md:grid-cols-2">
+                {ozet.durum === "var" && (
+                  <>
+                    <Bolum
+                      sira={0}
+                      baslik={`Seçilen hafta · ${gun(ozet.hafta.baslangic)} – ${gun(ozet.hafta.bitis)}`}
+                      bolum={ozet.hafta}
+                      ekipAdi={ekipAdi}
+                    />
+                    <Bolum
+                      sira={1}
+                      baslik={`Bugüne kadar · ${gun(ozet.buguneKadar.bitis)}`}
+                      bolum={ozet.buguneKadar}
+                      ekipAdi={ekipAdi}
+                    />
+                    {ozet.tarihiEksik.length > 0 && (
+                      <Kutu sira={2}>
+                        <h2 className={BOLUM_BASLIGI}>
+                          Teslim tarihi eksik ({ozet.tarihiEksik.length})
+                        </h2>
+                        <KartListesi
+                          kartlar={ozet.tarihiEksik}
+                          ekipAdi={ekipAdi}
+                        />
+                      </Kutu>
+                    )}
+                  </>
+                )}
+              </div>
             </>
           );
         })()
@@ -425,13 +437,38 @@ function KartListesi({
   kartlar: readonly PlanEpigi[];
   ekipAdi: (ekip: string | null) => string;
 }) {
+  const satir = (k: PlanEpigi) => (
+    <li key={k.id} className="text-foreground">
+      {k.ad} · {ekipAdi(k.ekip)} · {gun(k.ilkTeslimTarihi)}
+    </li>
+  );
+  const ilk = kartlar.slice(0, ILK_GORUNEN);
+  const kalan = kartlar.slice(ILK_GORUNEN);
   return (
-    <ul className="flex flex-col gap-1.5 border-s-2 border-border ps-4 text-body-md">
-      {kartlar.map((k) => (
-        <li key={k.id} className="text-foreground">
-          {k.ad} · {ekipAdi(k.ekip)} · {gun(k.ilkTeslimTarihi)}
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1.5 border-s-2 border-border ps-4 text-body-md">
+        {ilk.map(satir)}
+      </ul>
+      {/* İlk üç kart görünür; kalanı "Daha fazla göster" ile açılır
+          (deneme/ui-ux). JavaScript gerektirmez. Düğme listenin altında
+          kalsın diye özet en sona dizilir. */}
+      {kalan.length > 0 && (
+        <details className="group flex flex-col gap-1.5">
+          <summary className="order-last inline-flex w-fit cursor-pointer list-none items-center gap-1.5 border border-border bg-card px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:border-foreground motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">
+              Daha fazla göster ({kalan.length})
+            </span>
+            <span className="hidden group-open:inline">Daha az göster</span>
+            <Ikon
+              ad="asagi"
+              className="size-3.5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            />
+          </summary>
+          <ul className="flex flex-col gap-1.5 border-s-2 border-border ps-4 text-body-md">
+            {kalan.map(satir)}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
