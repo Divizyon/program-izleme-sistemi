@@ -13,7 +13,7 @@
 | Envanter ilerlemesi sırayla            | E5-T05         | Var (program ve ekip düzeyi)                   |
 | "İlerleme yok" / "Geriledi" işaretleri | E5-T06, E5-T07 | Var (program ve ekip düzeyi)                   |
 | Program ve ekip dönem sonuçları        | E5-T02         | Var (program: toplam ve her tür; ekip: toplam) |
-| Dönemler arası değişim                 | E5-T04         | E5-T04 ekrana gelince eklenecek                |
+| Dönemler arası değişim                 | E5-T04         | Var (program ve ekip düzeyi; takip PR'ı)       |
 
 ## Kurallar
 
@@ -21,6 +21,7 @@
 - **Biçim (AC-3):** CSV ve PDF. CSV: Ayırıcı `;` (Excel'in Türkçe ayarında ondalık ayırıcı virgül), UTF-8 BOM, CRLF. Sayılar tr-TR: ortalamalar iki ondalık ve işaretli (`+0,04`), 360'ın verdiği değerler olduğu gibi.
   Formül koruması: `=`, `+`, `-`, `@`, sekme ya da CR ile başlayan metin hücresinin başına `'` eklenir (yetkinlik ve ekip adları 360'ta serbest metin); sayılar ve işaretli sayı metinleri (`+0,04`) hariç.
 - **PDF:** tarayıcının yazdırma penceresiyle alınır (Selçuk, 13 Aralık); "PDF indir" yazdırma penceresini açar, hedef "PDF olarak kaydet". Basılan şey sayfa değil, CSV ile aynı bölümlerden kurulan yazdırma raporudur. Rapor body'nin doğrudan çocuğudur ve `app/globals.css` yazdırırken body'deki geri kalan her şeyi gizler; Ctrl+P ile yazdırmada da ekrandaki kişi düzeyi tablolar kâğıda çıkmaz. Yazdırırken sayfa gündüz moduna alınır, bitince geri döner.
+- **Dönemler arası değişim (E5-T04):** ekrandaki iki dönem karşılaştırmasında seçili başlangıç ve karşılaştırma dönemi ile değerlendirici türü dosyaya da girer; bu seçim panelde tutulur (`Degerlendirme360Paneli`). Program: her yetkinlikte iki dönemin değeri, değişim (karşılaştırma − başlangıç) ve yön yazısı ("Artış", "Azalış", "Değişim yok"). Ardışık olmayan seçimde aradaki dönemler sırayla ayrı tabloda. Ekip: 360'ın hazır ekip değerleri, yanında program değişimi; yalnız bir dönemde sonucu olan ekip için neden yazar. Tek dönem varsa "karşılaştırma yapılamaz" notu. Karşılaştırma bölümü ekranda yoksa (kişi düzeyi yetkisi yok) dosyada da yoktur. Katılımcı düzeyindeki değişim kişi düzeyi sonuçtur, girmez.
 - **Dönem sonuçları:** ekranla aynı değerler ve aynı yazım ("3,8 / 5", puan yoksa "veri yok"). Ekipte yalnız toplam: türe göre ekip sonucu 360'tan gelmiyor (E5-T02 kararı). Sonucu olmayan ekip "sonuç yok".
 - **Başlık (AC-4):** dönem adı, tarih aralığı, dışa aktarma tarihi (Türkiye saati), ölçek.
 - **Ölçek (AC-5):** bütün puanlar ve farklar 1–5 ölçeğinde (`pizle_360_agirlik_v1`, 360'ta sabit). Farklı ölçekte değer olmadığı için yan yana gelme sorunu yok; 360 dönem başına ölçek tutmaya başlarsa bölümler ölçeğe göre ayrılmalı.
@@ -30,4 +31,5 @@
 
 ## Açık
 
-- **Bölüm içi filtreler:** "Program ve ekip sonuçları"ndaki tür ve ekip seçimi, "İlerlemeyen yetkinlikler"deki sekme ve tür filtresi ve envanterdeki düzey seçimi dosyayı daraltmıyor; dosyada program, bütün ekipler ve bütün türler var. Daraltma istenirse bu seçimlerin panele taşınması gerekir.
+- **Bölüm içi filtreler:** iki dönem karşılaştırmasındaki ekip sıralaması (seçilen yetkinliğe göre) dosyaya taşınmadı; dosyada ekipler ada göre sıralı.
+- **Diğer bölüm içi filtreler:** "Program ve ekip sonuçları"ndaki tür ve ekip seçimi, "İlerlemeyen yetkinlikler"deki sekme ve tür filtresi ve envanterdeki düzey seçimi dosyayı daraltmıyor; dosyada program, bütün ekipler ve bütün türler var. Daraltma istenirse bu seçimlerin panele taşınması gerekir.

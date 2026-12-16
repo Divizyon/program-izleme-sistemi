@@ -3,10 +3,25 @@ import { describe, expect, it } from "vitest";
 
 import {
   KARSILASTIRMA_METINLERI as M,
+  varsayilanSecim,
   type PuanKaydi,
 } from "@/lib/donem-karsilastirma";
 
 import { DonemKarsilastirmasi } from "./DonemKarsilastirmasi";
+import type { KarsilastirmaVerisi } from "./karsilastirma-girdisi";
+
+/** Açılış hâli: seçim paneldedir; açılışta varsayılan seçim ve "Toplam". */
+function Acilis({ veri }: { veri: KarsilastirmaVerisi }) {
+  return (
+    <DonemKarsilastirmasi
+      veri={veri}
+      secim={varsayilanSecim(veri.secenekler)}
+      tur="genel"
+      secimDegisti={() => {}}
+      turDegisti={() => {}}
+    />
+  );
+}
 
 const kayit = (donem: string, puan: number): PuanKaydi => ({
   donem,
@@ -28,7 +43,7 @@ const SECENEKLER = [
 describe("İki dönem karşılaştırması ekranı (E5-T04)", () => {
   it("tek dönem varsa karşılaştırmanın yapılamayacağını yazar", () => {
     const html = renderToStaticMarkup(
-      <DonemKarsilastirmasi
+      <Acilis
         veri={{
           secenekler: [SECENEKLER[0]],
           kayitlar: [kayit("s3", 3)],
@@ -41,7 +56,7 @@ describe("İki dönem karşılaştırması ekranı (E5-T04)", () => {
 
   it("açılışta son iki ardışık dönem seçili; değişim yön yazısıyla", () => {
     const html = renderToStaticMarkup(
-      <DonemKarsilastirmasi
+      <Acilis
         veri={{
           secenekler: SECENEKLER,
           kayitlar: [kayit("s2", 3), kayit("s3", 3.5), kayit("s1", 2)],

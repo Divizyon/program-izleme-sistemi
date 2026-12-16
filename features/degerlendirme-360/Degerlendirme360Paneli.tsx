@@ -6,6 +6,11 @@ import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
+import {
+  varsayilanSecim,
+  type Degerlendirici,
+  type KarsilastirmaSecimi,
+} from "@/lib/donem-karsilastirma";
 import { KAYNAK_ULASILAMIYOR, VERI_YOK } from "@/lib/kaynak-uyarisi";
 import { formatTarihSaat } from "@/lib/tarih";
 
@@ -122,6 +127,25 @@ export function Degerlendirme360Paneli({
             : secilenDonemler(veri.iliskiler, secenek),
       }
     : null;
+  // E5-T04: iki dönem karşılaştırmasının seçimi; CSV/PDF de bunu izler
+  // (E5-T08 takip). Yenile seçenekleri değiştirirse açılış seçimine dönülür.
+  const karsilastirmaAnahtari =
+    veri?.karsilastirma?.secenekler.map((s) => s.anahtar).join("|") ?? "";
+  const [karsilastirmaDurumu, setKarsilastirmaDurumu] = useState<{
+    anahtar: string;
+    secim: KarsilastirmaSecimi;
+    tur: Degerlendirici;
+  } | null>(null);
+  const karsilastirma = veri?.karsilastirma
+    ? karsilastirmaDurumu?.anahtar === karsilastirmaAnahtari
+      ? karsilastirmaDurumu
+      : {
+          anahtar: karsilastirmaAnahtari,
+          secim: varsayilanSecim(veri.karsilastirma.secenekler),
+          tur: "genel" as const,
+        }
+    : null;
+
   // E5-T02: sunucuda seçenek başına hesaplanmış sonuç (okuma.ts).
   const programEkip =
     veri && secenek
@@ -215,6 +239,15 @@ export function Degerlendirme360Paneli({
                           ),
                           isaretler: ilerleme.isaretler,
                         },
+                  // E5-T04 bölümü ekranda yoksa (kişi düzeyi yetkisi yok) dosyada da yok.
+                  degisim:
+                    veri.karsilastirma && karsilastirma
+                      ? {
+                          veri: veri.karsilastirma,
+                          secim: karsilastirma.secim,
+                          tur: karsilastirma.tur,
+                        }
+                      : null,
                 }}
               />
             </div>
@@ -249,10 +282,18 @@ export function Degerlendirme360Paneli({
       )}
 
       {/* E5-T04: kendi iki dönem seçicisi var; üstteki dönem seçicisinden bağımsız. */}
-      {veri?.karsilastirma && (
+      {veri?.karsilastirma && karsilastirma && (
         <DonemKarsilastirmasi
-          key={veri.karsilastirma.secenekler.map((s) => s.anahtar).join("|")}
+          key={karsilastirmaAnahtari}
           veri={veri.karsilastirma}
+          secim={karsilastirma.secim}
+          tur={karsilastirma.tur}
+          secimDegisti={(secim) =>
+            setKarsilastirmaDurumu({ ...karsilastirma, secim })
+          }
+          turDegisti={(tur) =>
+            setKarsilastirmaDurumu({ ...karsilastirma, tur })
+          }
         />
       )}
 

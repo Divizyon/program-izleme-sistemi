@@ -1,4 +1,18 @@
+import {
+  aradakiDonemler,
+  DEGERLENDIRICILER,
+  donemSirasi,
+  ekipDegisimleri360,
+  KARSILASTIRMA_METINLERI,
+  programDegisimi,
+  YON_GORUNUMU,
+  type Degerlendirici,
+  type DegisimHucresi,
+  type KarsilastirmaSecimi,
+} from "@/lib/donem-karsilastirma";
 import { formatTarihSaat } from "@/lib/tarih";
+
+import type { KarsilastirmaVerisi } from "./karsilastirma-girdisi";
 
 import {
   genelSatirAdi,
@@ -36,8 +50,10 @@ import {
 //
 // Dosyaya giren bölümler, ekrandaki sırayla: program ve ekip dönem sonuçları
 // (E5-T02), envanter ilerlemesi (E5-T05), "İlerleme yok" / "Geriledi"
-// işaretleri (E5-T06, E5-T07). Dönemler arası değişim (E5-T04) ekrana gelince
-// eklenecek. Aynı bölümler CSV'ye ve yazdırma raporuna (PDF) girer.
+// işaretleri (E5-T06, E5-T07) ve dönemler arası değişim (E5-T04, takip PR'ı:
+// program ve ekip düzeyi; ekranda seçili iki dönem ve değerlendirici türü).
+// Katılımcı düzeyindeki değişim kişi düzeyi sonuçtur, girmez. Aynı bölümler
+// CSV'ye ve yazdırma raporuna (PDF) girer.
 
 /** Bütün puan ve farkların ölçeği (pizle_360_agirlik_v1: 1–5, sabit). */
 export const OLCEK = { min: 1, max: 5 } as const;
@@ -77,6 +93,16 @@ export interface DisaAktarmaGirdisi {
   ilerleme: {
     donemler: readonly string[];
     isaretler: readonly YetkinlikIsareti[];
+  } | null;
+  /**
+   * İki dönem karşılaştırması (E5-T04): ekranda seçili iki dönem ve
+   * değerlendirici türü. Bölüm ekranda yoksa (kişi düzeyi yetkisi yok) null
+   * ya da verilmez; dosyada da yer almaz.
+   */
+  degisim?: {
+    veri: KarsilastirmaVerisi;
+    secim: KarsilastirmaSecimi;
+    tur: Degerlendirici;
   } | null;
 }
 
@@ -293,6 +319,124 @@ function envanterBolumleri(
   ];
 }
 
+/* ------------------------------------------------- Dönemler arası değişim */
+
+const DEGISIM_BASLIGI = "Dönemler arası değişim";
+
+/** Değişim hücresi: [başlangıç, karşılaştırma, değişim, yön]; yoksa neden. */
+function degisimHucreleri(h: DegisimHucresi | undefined): Hucre[] {
+  if (h === undefined)
+    return [null, null, DISA_AKTARMA_METINLERI.veriYok, null];
+  if (h.durum === "yok") return [null, null, h.neden, null];
+  return [
+    puanMetni(h.degisim.baslangic),
+    puanMetni(h.degisim.karsilastirma),
+    farkBicimi.format(h.degisim.fark),
+    YON_GORUNUMU[h.degisim.yon].metin,
+  ];
+}
+
+function degisimBolumleri(
+  d: DisaAktarmaGirdisi["degisim"],
+): DisaAktarmaBolumu[] {
+  if (!d) return [];
+  const { veri, secim, tur } = d;
+  if (secim.durum !== "secili") {
+    return [
+      {
+        baslik: DEGISIM_BASLIGI,
+        notlar: [
+          secim.durum === "tek_donem"
+            ? KARSILASTIRMA_METINLERI.tekDonem
+            : KARSILASTIRMA_METINLERI.donemYok,
+        ],
+        sutunlar: [],
+        satirlar: [],
+      },
+    ];
+  }
+  const b = secim.baslangic.ad;
+  const k = secim.karsilastirma.ad;
+  const turAdi = DEGERLENDIRICILER.find((x) => x.kod === tur)?.ad ?? tur;
+  const program = programDegisimi(veri.kayitlar, secim, tur);
+  const programHucresi = new Map(program.map((p) => [p.yetkinlik, p.hucre]));
+
+  const programBolumu: DisaAktarmaBolumu = {
+    baslik: `${DEGISIM_BASLIGI} · program · ${b} → ${k}`,
+    notlar: [
+      `Başlangıç dönemi: ${b}. Karşılaştırma dönemi: ${k}. Değerlendirici türü: ${turAdi}.`,
+      "Değişim, 360°'ın iki dönem için verdiği değerlerin farkıdır (karşılaştırma − başlangıç); yeniden hesaplanmaz. Program değeri, o dönemde puanı gösterilebilen katılımcıların ortalamasıdır.",
+      ...(program.length === 0 ? ["Bu türde iki dönemde de puan yok."] : []),
+    ],
+    sutunlar:
+      program.length === 0
+        ? []
+        : [
+            "Yetkinlik",
+            `Başlangıç (${b})`,
+            `Karşılaştırma (${k})`,
+            "Değişim",
+            "Yön",
+          ],
+    satirlar: program.map((p) => [p.yetkinlik, ...degisimHucreleri(p.hucre)]),
+  };
+
+  // Ardışık olmayan seçimde aradaki dönemler sırayla (ekrandaki tablo).
+  const aradakiler = aradakiDonemler(veri.secenekler, secim);
+  const donemler = [secim.baslangic, ...aradakiler, secim.karsilastirma];
+  const siraBolumu: DisaAktarmaBolumu[] =
+    aradakiler.length === 0
+      ? []
+      : [
+          {
+            baslik: `${DEGISIM_BASLIGI} · program · dönemler sırayla`,
+            notlar: ["Değişim yine seçilen iki dönem arasındadır."],
+            sutunlar: ["Yetkinlik", ...donemler.map((x) => x.ad)],
+            satirlar: donemSirasi(veri.kayitlar, donemler, tur).map((s) => [
+              s.yetkinlik,
+              ...s.degerler.map((v) => puanMetni(v)),
+            ]),
+          },
+        ];
+
+  const ekipler = ekipDegisimleri360(
+    veri.kayitlar,
+    veri.ekipPuanlari,
+    secim,
+    tur,
+  );
+  const ekipBolumu: DisaAktarmaBolumu = {
+    baslik: `${DEGISIM_BASLIGI} · ekip · ${b} → ${k}`,
+    notlar: [
+      "Ekip değerleri 360°'tan hazır gelir. Yalnızca iki dönemde de sonucu olan ekiplerin değişimi yazar.",
+    ],
+    sutunlar: [
+      "Ekip",
+      "Yetkinlik",
+      `Başlangıç (${b})`,
+      `Karşılaştırma (${k})`,
+      "Değişim",
+      "Yön",
+      "Program değişimi",
+    ],
+    satirlar: ekipler.flatMap((e) =>
+      e.durum !== "iki_donem"
+        ? [[e.ekip, "—", null, null, e.neden, null, null]]
+        : e.yetkinlikler.map((y) => {
+            const ph = programHucresi.get(y.yetkinlik);
+            return [
+              e.ekip,
+              y.yetkinlik,
+              ...degisimHucreleri(y.hucre),
+              ph?.durum === "var" ? farkBicimi.format(ph.degisim.fark) : null,
+            ];
+          }),
+    ),
+  };
+
+  return [programBolumu, ...siraBolumu, ekipBolumu];
+}
+
 /* ----------------------------------------------------------- İşaretler */
 
 function isaretSirasi(a: Isaret, b: Isaret): number {
@@ -362,6 +506,7 @@ export function disaAktarmaBolumleri(
   return [
     ...donemSonucBolumleri(g.donemSonuclari),
     ...envanterBolumleri(g.envanter, g.sprintId),
+    ...degisimBolumleri(g.degisim),
     isaretBolumu(g.ilerleme),
   ];
 }
