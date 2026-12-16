@@ -41,7 +41,7 @@ PO kararı (Ayşegül, 14 Aralık): üstte, kartlardaki kaynakların **en eski**
 - Hiçbir kaynağa ulaşılamazsa **"Veri alınamadı"**.
 - Ulaşılan kaynakların hiçbirinin güncelleme kaydı yoksa "Henüz güncelleme kaydı yok" (ortak yenileme metni). Kaydı olmayan kaynak, diğerlerinin en eskisini değiştirmez.
 - Program ve kaynak okumaları aynı anda yapılır (`Promise.all`).
-- Kart başına güncellik ve 360°'ta "sonucun içeriğinin en son değiştiği an" E8-T06'nın işidir. Kartlar kendi okumalarıyla bağlanınca kaynak zamanı oradan verilebilir: hesap `enEskiVeri` (kaynak başına ulaşıldı/ulaşılamadı ve zaman) girdiyi nereden aldığına bağlı değildir.
+- Kart başına güncellik aşağıda ("Kart durumları", E8-T06). Üstteki en eski veri şimdilik kaynakların import_log zamanından hesaplanır; bir kart kendi zamanını verince (360°'ta sonucun içeriğinin en son değiştiği an) en eski veriye de o girmeli. Hesap `enEskiVeri` girdiyi nereden aldığına bağlı değildir; bağlama o kartın işinde yapılır.
 
 ## Kart alanları ve sırası
 
@@ -53,7 +53,31 @@ Sıra soldan sağa, yukarıdan aşağıya (`OZET_KARTLARI`):
 4. Destek
 5. Ürün hedefi
 
-Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların içeriği, verisi, hata durumları ve kart başına güncellik **yoktur**; her alan başlığıyla ve "İçerik sonraki adımda bağlanacak." yer tutucusuyla durur. Sonraki işler tek bir yere dokunur: `DirektorlukOzetiEkrani.tsx` içindeki `KART_ICERIKLERI`'ne kendi kartının içeriğini ekler; alan, başlık ve sıra `ozet.ts`'tedir. Kart bileşeni (`OzetKarti`) başlık ve tek bir içerik yuvası (`children`) verir.
+Katılım ve Üretim ayrı iki karttır (E8-T02). E8-T01'de kartların içeriği ve verisi **yoktur** (hata durumları ve kart başına güncellik E8-T06'da eklendi, yukarıda); her alan başlığıyla ve "İçerik sonraki adımda bağlanacak." yer tutucusuyla durur. Sonraki işler tek bir yere dokunur: `DirektorlukOzetiEkrani.tsx` içindeki `KART_ICERIKLERI`'ne kendi kartının içeriğini ekler; alan, başlık ve sıra `ozet.ts`'tedir. Kart bileşeni (`OzetKarti`) başlık ve tek bir içerik yuvası (`children`) verir.
+
+## Kart durumları (E8-T06)
+
+- **Task:** [CU-z8r3fec3ga · 166 · E8-T06 · Kartlara veri güncelliği ve hata durumlarını ekle](https://app.clickup.com/t/z8r3fec3ga) · **Story:** IZL-US8.1.6 · **AC:** AC-1…AC-5
+- **Kod:** `kart-durumu.ts` (kural), `OzetKarti.tsx` (görünüm; E4'ün `components/OrtakYenileme` bileşeni), `veri.ts` (son başarılı okumalar) · testler `kart-durumu.test.ts`, `OzetKarti.test.tsx`
+
+Her kart kendi kaynağına (yukarıdaki tablo) göre üç durumdan birindedir. Bir kartın durumu yalnızca kendi kaynağından ve kendi okumasından gelir; bir kaynak kapandığında yalnızca o kaynağın kartları hata gösterir, diğerleri çalışır (AC-1).
+
+| Durum  | Ne zaman                                                                                                                                   | Kartta                                                                                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hata   | Kaynağa ulaşılamadı (import_log okunamadı ya da son çalışma `failed`; "En eski veri" ile aynı kural) ya da kartın kendi okuması hata verdi | Veri yok: 0 da, önceden alınmış veri de gösterilmez (AC-2). E4'ün ortak hata satırı ve "Tekrar dene". Son başarılı güncelleme import_log'daki son başarılı okumadan; hiç yoksa "—". |
+| Boş    | Kaynakta henüz veri yok: import_log'da kaydı yok, ya da kartın kendi okuması boş döndü                                                     | E4'ün ortak "Veri yok" metni (`lib/kaynak-uyarisi.ts` · `VERI_YOK`; hata değil, AC-3). Son başarılı güncelleme "—".                                                                 |
+| İçerik | Diğer her durum                                                                                                                            | Kartın içeriği (E8-T02…T05); bağlanmamışsa yer tutucu.                                                                                                                              |
+
+Selçuk'un kararları (16 Aralık):
+
+- **Hata metni ve düğme:** E8 kendi metnini ya da düğmesini yazmaz. Kart, E4'ün `OrtakYenileme` bileşenini kullanır: normalde "Yenile", hatadan sonra "Tekrar dene". Metinler E4-T07'nin ortak uyarı alanındandır: "Dijital Günlük'e / Marketplace'e / 360° Değerlendirme'ye şu an ulaşılamıyor. Veri yok." ClickUp kartı (Üretim) için genel metin: "Veri alınamadı. Sayılar gösterilemiyor." Kartta `oncekiVeriyiTut={false}` verilir: başarısız bir yenilemeden sonra da önceki veri görünmez.
+- **Son başarılı güncelleme:** hata durumunda da yazar; import_log'daki son `success`/`partial` satırından gelir (`sonBasariliGuncellemeyiOku`). Hiç başarılı okuma yoksa "—".
+- **Boş durum:** "Veri yok", mevcut ekranlarla aynı ortak sabit. E4'te değişirse kartlar da değişir.
+- **Kısmi başarılı çalışma:** kartta içerik gösterilir; yanında "Bazı kayıtlar alınamadı." çıkar (T-52.2 kararı; sayı verilmez).
+- **Kaynak o an güncelleniyor** (son çalışmanın sonucu henüz yok): kart boş sayılmaz, içerik gösterilir; zaman bu okumadan bilinmediği için "—".
+- **Son güncelleme zamanı (AC-5):** Türkiye saatiyle GG.AA.YYYY SS:DD. Kart kendi okumasında zaman verirse o geçer: 360°'ta sonucun içeriğinin en son değiştiği an (kart tanımı) E8-T03'ün okumasından gelir.
+- **Yenile / Tekrar dene (AC-4):** sayfayı sunucudan yeniden ister (`router.refresh`); bağlantı geldiyse veri ek işlem gerekmeden görünür.
+- **Kartların bağlanması:** bir kart kendi verisini okuyunca sonucunu `DirektorlukOzetiEkrani.tsx` · `KART_OKUMALARI`'na verir (`hata`, `bos` ya da `var`, isteğe bağlı `zaman`). Verilmeyen kartın durumu kaynağının import_log'undan çıkar.
 
 ## Katılım ve Üretim kartları (E8-T02 · IZL-US8.1.2)
 
@@ -92,7 +116,7 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların i
 ## Destek kartı (E8-T04 · IZL-US8.1.4)
 
 - **Task:** [CU-z8r3fec3g8 · 164 · E8-T04](https://app.clickup.com/t/z8r3fec3g8) · **Bağımlılık:** E8-T01, T-18.7 (Closed).
-- **Gösterilen:** ortalama ilk yanıt süresi (büyük değer, `yanitSuresiMetni`) ve etiketi "ortalama ilk yanıt süresi". Yanıtlanan talep yoksa değer "—" ve "Yanıtlanan talep yok."; hiç talep yoksa "Henüz talep yok". Okuma hatasında "Destek talepleri okunamadı.", izin yoksa "Bu kartı görme yetkiniz yok.", görünüm yoksa "Talep verisi henüz bağlı değil." Ayrıntılı hata ve güncellik E8-T06'nın işidir.
+- **Gösterilen:** ortalama ilk yanıt süresi (büyük değer, `yanitSuresiMetni`) ve etiketi "ortalama ilk yanıt süresi". Yanıtlanan talep yoksa değer "—" ve "Yanıtlanan talep yok."; hiç talep yoksa "Henüz talep yok". Okuma hatasında "Destek talepleri okunamadı.", izin yoksa "Bu kartı görme yetkiniz yok.", görünüm yoksa "Talep verisi henüz bağlı değil." Hata ve güncellik E8-T06 ile bağlandı (aşağıda).
 - **Kod:** hesap [`lib/talep-yanit-ortalamasi.ts`](../../lib/talep-yanit-ortalamasi.ts) (`talepYanitOzeti`, saf; kapsam `OZET_TALEP_KAPSAMI` tek sabit) · kart modeli `features/direktorluk-ozeti/destek-karti.ts` · bileşen `DestekKarti.tsx` · okuma `veri.ts` (`gunlukTalepVerisiniGetir`, program ve kaynak okumalarıyla `Promise.all` içinde).
 - **Kural (yeni değil, T-18.7'nin ortak hesabı):** yanıt durumu ve süresi okumadaki `yanitDurumu` ve `yanitSuresiMs` alanlarıdır, yeniden hesaplanmaz.
   - `cancelled` talep hiçbir sayıya girmez.
@@ -105,6 +129,7 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların i
 - **Dashboard farkı:** Dashboard'daki "Destek yanıt süresi" kartı (deneme/ui-ux) yalnız Destek türünü sayıyor; bu kart Öneri ve Destek'i birlikte sayar. İki yerdeki değer bu yüzden farklı çıkabilir. Dashboard'a dokunulmadı.
 - **Tek hesap (PO ve TL Selçuk, 16 Aralık):** sayım ve ortalama `lib/talep-yanit-ortalamasi.ts` · `talepSayilariniHesapla`'dadır. 127 (`talep-sayilari.ts`, Dashboard kartı dahil), 149 (`talep-ozeti.ts`) ve bu kart aynı fonksiyonu çağırır; üçüncü bir kopya yoktur. Davranış değişmedi, yalnız hesap tek yere toplandı; 127 ve 149'un mevcut testleri değişmeden geçer. Tür kapsamı (`OZET_TALEP_KAPSAMI`) fonksiyonun dışında, çağıranda kalır. Eski not: ortak metrikler aynı hesaptan okunmalı. 127 (`features/gunluk-aktiflik/talep-sayilari.ts`) ve 149 (`features/program-ilerlemesi/talep-ozeti.ts`) ortalamayı kendi içinde, aynı kuralla hesaplıyor; yeni `talepYanitOzeti`ye geçirmek bu işin kapsamı dışında bırakıldı (karar bekliyor). Üçü de T-18.7 alanlarından aynı sonucu verir; birim test elle hesapla eşitliği doğrular.
 - **Talep içeriği yok:** karta yalnız süre metni gider. Talep başlığı, açıklaması, mesajı, talep sahibi ve tür kodu modele girmez; `destek-karti.test.ts` model anahtarlarını ve değerini denetler. Talep okuması zaten bu alanları seçmez (`TALEP_OKUMA_SUTUNLARI`).
+- **Kart durumu (E8-T06):** Destek okuması hata verirse kart ortak hata görünümünü gösterir (Günlük'e ulaşılamıyor, son başarılı güncelleme, "Tekrar dene"); okuma başarılıysa içerik ve yukarıdaki metinler kalır. Yetki ya da görünüm yoksa durum import_log'dan çıkar (`destek-karti.ts` · `destekKartOkumasi`).
 
 ## Ayrıntıya geçiş (E8-T10 · IZL-US8.3.1)
 
@@ -161,7 +186,7 @@ Beşinin adresine de `geri=/ozet` eklenir. Yollar `lib/yetki.ts` `EKRANLAR` adre
 
 ## Bu işte olmayanlar
 
-- Kartların içeriği ve verisi (E8-T02…T05), kartlara veri güncelliği ve hata durumları (E8-T06).
+- Kartların içeriği ve verisi (E8-T02…T05).
 - Veritabanı, izin ya da rol değişikliği.
 
 ## Kararlar

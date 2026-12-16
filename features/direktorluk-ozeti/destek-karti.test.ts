@@ -6,6 +6,7 @@ import {
   DESTEK_ETIKETI,
   DESTEK_METINLERI,
   destekKarti,
+  destekKartOkumasi,
   type DestekOkumasi,
 } from "./destek-karti";
 
@@ -100,5 +101,28 @@ describe("destekKarti (E8-T04)", () => {
       "etiket",
       "not",
     ]);
+  });
+});
+
+describe("destekKartOkumasi · E8-T06 kart durumu", () => {
+  it("okuma hata verirse kart ortak hata görünümüne geçiyor", () => {
+    expect(destekKartOkumasi({ durum: "hata" })).toEqual({
+      destek: { durum: "hata" },
+    });
+    expect(destekKartOkumasi({ durum: "hata", mesaj: "x" })).toEqual({
+      destek: { durum: "hata" },
+    });
+  });
+
+  it("okuma başarılıysa içerik gösteriliyor; talep yoksa da E8-T04'ün metni kalıyor", () => {
+    expect(destekKartOkumasi(tamam([]))).toEqual({ destek: { durum: "var" } });
+    expect(destekKartOkumasi(tamam([talep(2)]))).toEqual({
+      destek: { durum: "var" },
+    });
+  });
+
+  it("yetki ya da görünüm yoksa katkı yok; durum import_log'dan çıkıyor", () => {
+    expect(destekKartOkumasi({ durum: "yetkisiz" })).toEqual({});
+    expect(destekKartOkumasi({ durum: "gorunum_yok" })).toEqual({});
   });
 });
