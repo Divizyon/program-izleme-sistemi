@@ -9,10 +9,13 @@ import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
+import { kararBekleyenAcikSayisi } from "@/lib/uyari-karar";
 
 import { uyarilaraEris } from "./erisim";
+import { KararNotuFormu } from "./KararNotuFormu";
 import {
   acikUyarilar,
+  kararNotuBilgisi,
   degerEsikMetni,
   ekipAdi,
   ekipSecenekleri,
@@ -147,6 +150,9 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
   const suzulmus = suz(uyarilar, suzme);
   const acik = acikUyarilar(suzulmus);
   const gecmis = gecmisUyarilar(suzulmus);
+  // Karar alınmamış açık uyarı sayısı (AC-09.3): süzmeden bağımsız, bütün
+  // açık uyarılar üzerinden.
+  const kararBekleyen = kararBekleyenAcikSayisi(uyarilar);
   const hesaplanamayan = hesaplanamayanTurler(
     turler,
     veri.sonHesaplama,
@@ -180,7 +186,15 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
         style={{ animationDelay: "60ms" }}
         className={`flex flex-col gap-4 ${KART}`}
       >
-        <BolumBasligi baslik="Açık uyarılar" sayi={acik.length} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <BolumBasligi baslik="Açık uyarılar" sayi={acik.length} />
+          <p data-karar-bekleyen className="text-body-sm text-muted-foreground">
+            Karar alınmamış açık uyarı:{" "}
+            <span className="font-medium text-foreground tabular-nums">
+              {kararBekleyen}
+            </span>
+          </p>
+        </div>
         {acik.length === 0 ? (
           <p className="text-body-md text-muted-foreground">
             {uyarilar.some((u) => u.kapanma === null)
@@ -390,9 +404,28 @@ function UyariTablosu({
                     )}
                   </td>
                 )}
-                <td>
-                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
-                    {KARAR_DURUMLARI[u.kararDurumu]}
+                <td className="min-w-56 align-top">
+                  <span className="flex flex-col items-start gap-1.5">
+                    <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                      {KARAR_DURUMLARI[u.kararDurumu]}
+                    </span>
+                    {u.kararNotu && (
+                      <span className="flex flex-col gap-0.5">
+                        <span
+                          data-karar-notu={u.id}
+                          className="text-body-sm whitespace-pre-line text-foreground"
+                        >
+                          {u.kararNotu.metin}
+                        </span>
+                        <span className="text-body-sm text-muted-foreground">
+                          {kararNotuBilgisi(u.kararNotu, veri.notYazanAdlari)}
+                        </span>
+                      </span>
+                    )}
+                    <KararNotuFormu
+                      uyariId={u.id}
+                      mevcut={u.kararNotu?.metin ?? null}
+                    />
                   </span>
                 </td>
                 <td>

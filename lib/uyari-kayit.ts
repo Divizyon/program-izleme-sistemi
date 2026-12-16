@@ -257,14 +257,28 @@ export async function uyarilariYenileVeKaydet(
 
 /* ------------------------------------------------------------ Okuma */
 
-/** Okunan uyarı: kayıt ve karar durumu (E7-T07; decision_status). */
+/** Karar notu (E7-T07): yalnız son hali ve son düzenleme bilgisi. */
+export interface KararNotu {
+  metin: string;
+  /** En son ekleyen ya da düzenleyen: ortak.users(id). */
+  yazanId: string | null;
+  /** Son eklenme / düzenlenme zamanı (ISO). */
+  zaman: string;
+}
+
+/** Okunan uyarı: kayıt, karar durumu ve karar notu (E7-T07). */
 export type OkunanUyari = KayitliUyari & {
   kararDurumu: "pending" | "decided";
+  /** Notu yoksa null. */
+  kararNotu: KararNotu | null;
 };
 
-/** Okumadaki satır: kayıt satırı ve karar durumu. */
+/** Okumadaki satır: kayıt satırı, karar durumu ve karar notu. */
 export type OkunanUyariSatiri = UyariSatiri & {
   decision_status: string | null;
+  decision_note?: string | null;
+  decision_note_by?: string | null;
+  decision_note_at?: string | null;
 };
 
 /** E7-T05 (detaylar) için isteğe bağlı süzme. */
@@ -317,9 +331,18 @@ export type UyariOkumaSonucu =
 function okunanUyari(s: OkunanUyariSatiri): OkunanUyari | null {
   const u = satirdanUyari(s);
   if (!u) return null;
+  const metin = s.decision_note?.trim();
   return {
     ...u,
     kararDurumu: s.decision_status === "decided" ? "decided" : "pending",
+    kararNotu:
+      metin && s.decision_note_at
+        ? {
+            metin,
+            yazanId: s.decision_note_by ?? null,
+            zaman: s.decision_note_at,
+          }
+        : null,
   };
 }
 
