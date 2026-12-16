@@ -1,4 +1,3 @@
-import { SayacKarti } from "@/components/SayacKarti";
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import {
   ekipKirilimi,
@@ -42,7 +41,7 @@ export function KatilimOzeti({
     <section
       aria-label="Katılım özeti"
       aria-live="polite"
-      className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className="kart flex w-full flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir sm:w-96"
     >
       <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
         Katılım özeti
@@ -51,32 +50,32 @@ export function KatilimOzeti({
       {!t.gerceklesenVar ? (
         <p className="text-body-md text-muted-foreground">{M.gerceklesenYok}</p>
       ) : (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <SayacKarti
-            sira={0}
-            etiket={M.toplamKatilan}
-            deger={String(t.toplamKatilan)}
-          />
-          <SayacKarti
-            sira={1}
-            etiket={M.sprintKatilan}
-            deger={String(t.sprintKatilan)}
-          />
-          <SayacKarti
-            sira={2}
-            etiket={M.sprintDisiKatilan}
-            deger={String(t.sprintDisiKatilan)}
-          />
-          <SayacKarti
-            sira={3}
-            etiket={`${M.toplamKayit} (sprint dışı)`}
-            deger={t.genelOran === null ? "—" : String(t.sprintDisiKayit)}
-          />
-          <SayacKarti
-            sira={4}
-            etiket={M.genelOran}
-            deger={t.genelOran === null ? "—" : yuzdeMetni(t.genelOran)}
-          />
+        // Madde madde liste (deneme/ui-ux, 16 Aralık): etiket solda,
+        // sayı sağda koyu.
+        <dl className="flex flex-col">
+          {[
+            [M.toplamKatilan, String(t.toplamKatilan)],
+            [M.sprintKatilan, String(t.sprintKatilan)],
+            [M.sprintDisiKatilan, String(t.sprintDisiKatilan)],
+            [
+              `${M.toplamKayit} (sprint dışı)`,
+              t.genelOran === null ? "—" : String(t.sprintDisiKayit),
+            ],
+            [M.genelOran, t.genelOran === null ? "—" : yuzdeMetni(t.genelOran)],
+          ].map(([etiket, deger]) => (
+            <div
+              key={etiket}
+              className="flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-b-0"
+            >
+              <dt className="flex items-center gap-2.5 text-body-md text-foreground before:size-1.5 before:shrink-0 before:rounded-full before:bg-baslik-cizgi">
+                {etiket}
+              </dt>
+              <dd className="font-heading text-heading-md font-bold text-foreground tabular-nums">
+                {" "}
+                {deger}
+              </dd>
+            </div>
+          ))}
         </dl>
       )}
 

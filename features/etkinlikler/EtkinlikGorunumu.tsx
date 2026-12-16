@@ -100,52 +100,52 @@ export function EtkinlikGorunumu({
 
   return (
     <div className="flex flex-col gap-5">
-      <section
-        aria-label="Plan özeti"
-        aria-live="polite"
-        className="flex flex-wrap items-stretch gap-3"
-      >
-        <OzetKarti sira={0} etiket="Planlanan" deger={String(ozet.planlanan)} />
-        <OzetKarti
-          sira={1}
-          etiket="Gerçekleşen"
-          deger={String(ozet.gerceklesen)}
-        />
-        {ozet.uyumYuzdesi !== null && (
-          <OzetKarti
-            sira={2}
-            etiket="Plan uyumu"
-            deger={`%${ozet.uyumYuzdesi}`}
-          />
-        )}
-        <button
-          type="button"
-          aria-pressed={sadeceDusuk}
-          onClick={() => setSadeceDusuk((d) => !d)}
-          style={{ animationDelay: "180ms" }}
-          className={`kart flex min-w-40 flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
-            sadeceDusuk
-              ? "border-primary bg-nav-active"
-              : "border-border bg-card hover:bg-muted"
-          }`}
+      {/* Plan özeti (solda) ve Katılım özeti (sağda) yan yana
+          (deneme/ui-ux, 16 Aralık). */}
+      <div className="flex flex-wrap items-start gap-5">
+        <section
+          aria-label="Plan özeti"
+          aria-live="polite"
+          className="flex flex-col items-start gap-3"
         >
-          <span className="font-heading text-heading-sm text-foreground nokta-warning">
-            {OZET_METINLERI.dusukKatilimli}
-          </span>
-          <span className="font-heading text-heading-lg text-foreground tabular-nums">
-            {dusukIdler.size}
-          </span>
-          <span className="text-body-sm text-muted-foreground">
-            {sadeceDusuk ? "Tümünü göster" : "Yalnızca bunları göster"}
-          </span>
-        </button>
-        {planOzetiEki}
-        <p className="self-end text-body-sm text-muted-foreground">
-          {OZET_METINLERI.esik(DUSUK_KATILIM_ESIGI)}
-        </p>
-      </section>
+          <PlanOzetiKutusu
+            ogeler={[
+              { etiket: "Planlanan", deger: String(ozet.planlanan) },
+              { etiket: "Gerçekleşen", deger: String(ozet.gerceklesen) },
+              ...(ozet.uyumYuzdesi !== null
+                ? [{ etiket: "Plan uyumu", deger: `%${ozet.uyumYuzdesi}` }]
+                : []),
+            ]}
+          />
+          <button
+            type="button"
+            aria-pressed={sadeceDusuk}
+            onClick={() => setSadeceDusuk((d) => !d)}
+            style={{ animationDelay: "180ms" }}
+            className={`kart flex min-w-40 flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
+              sadeceDusuk
+                ? "border-primary bg-nav-active"
+                : "border-border bg-card hover:bg-muted"
+            }`}
+          >
+            <span className="font-heading text-heading-sm text-foreground nokta-warning">
+              {OZET_METINLERI.dusukKatilimli}
+            </span>
+            <span className="font-heading text-heading-lg text-foreground tabular-nums">
+              {dusukIdler.size}
+            </span>
+            <span className="text-body-sm text-muted-foreground">
+              {sadeceDusuk ? "Tümünü göster" : "Yalnızca bunları göster"}
+            </span>
+          </button>
+          {planOzetiEki}
+          <p className="text-body-sm text-muted-foreground">
+            {OZET_METINLERI.esik(DUSUK_KATILIM_ESIGI)}
+          </p>
+        </section>
 
-      <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
+        <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
+      </div>
 
       <section className="kart flex flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
         {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda; seçili
@@ -260,26 +260,33 @@ export function EtkinlikGorunumu({
 
 // SayacKarti ile aynı görünüm; <dl> dışında (yanında düğme var) kullanıldığı
 // için dt/dd yerine span.
-function OzetKarti({
-  sira,
-  etiket,
-  deger,
+// Planlanan, Gerçekleşen ve Plan uyumu tek kutuda madde madde; Katılım
+// özetiyle aynı görünüm (deneme/ui-ux, 16 Aralık).
+function PlanOzetiKutusu({
+  ogeler,
 }: {
-  sira: number;
-  etiket: string;
-  deger: string;
+  ogeler: { etiket: string; deger: string }[];
 }) {
   return (
-    <div
-      style={{ animationDelay: `${sira * 60}ms` }}
-      className="kart relative isolate flex min-w-36 flex-col items-start gap-2 border border-border bg-card p-3.5 shadow-card transition-[translate,box-shadow] duration-200 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-buz/5 before:to-buz/25 before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:-translate-y-0.5 hover:shadow-md hover:before:opacity-100 motion-safe:animate-belir motion-reduce:transition-none motion-reduce:before:transition-none"
-    >
-      <span className="font-heading text-heading-sm text-muted-foreground">
-        {etiket}
-      </span>
-      <span className="font-heading text-heading-lg text-foreground tabular-nums">
-        {deger}
-      </span>
+    <div className="kart flex w-full flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir sm:w-72">
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
+        Plan özeti
+      </h2>
+      <dl className="flex flex-col">
+        {ogeler.map((o) => (
+          <div
+            key={o.etiket}
+            className="flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-b-0"
+          >
+            <dt className="flex items-center gap-2.5 text-body-md text-foreground before:size-1.5 before:shrink-0 before:rounded-full before:bg-baslik-cizgi">
+              {o.etiket}
+            </dt>
+            <dd className="font-heading text-heading-md font-bold text-foreground tabular-nums">
+              {o.deger}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
