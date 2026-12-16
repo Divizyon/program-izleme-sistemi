@@ -5,6 +5,7 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { Ikon } from "@/components/Ikon";
 import { oturumuOku } from "@/lib/oturum";
+import { baslangicNotuMetni } from "@/lib/rapor-kurallari";
 
 import { raporlarErisimi } from "./erisim";
 import {
@@ -163,8 +164,7 @@ function AylikBolum({ model }: { model: RaporlarModeli }) {
           data-rapor-not="veri-baslangici"
           className="text-body-sm text-muted-foreground"
         >
-          {aylik.baslangic.not} · Kapsanan tarih aralığı:{" "}
-          {aylik.baslangic.aralik}
+          {baslangicNotuMetni(aylik.baslangic)}
         </p>
       )}
       <p className="text-body-md text-muted-foreground">{BOLUM_ICERIGI_YOK}</p>

@@ -10,6 +10,7 @@ import {
   ayDevamNotu,
   ayinIcindeMi,
   baslangicNotu,
+  baslangicNotuMetni,
   gostergeMetni,
   raporAylari,
   raporVeriTarihi,
@@ -241,5 +242,18 @@ describe("raporun verisinin tarihi", () => {
       ])?.toISOString(),
     ).toBe("2026-12-16T15:00:00.000Z");
     expect(raporVeriTarihi([null, null])).toBeNull();
+  });
+});
+
+describe("baslangicNotuMetni", () => {
+  it("not ve kapsanan aralık tek satırda", () => {
+    expect(
+      baslangicNotuMetni({
+        not: "Veri 20 Kasım'dan itibaren",
+        aralik: "20–30 Kasım 2026",
+      }),
+    ).toBe(
+      "Veri 20 Kasım'dan itibaren · Kapsanan tarih aralığı: 20–30 Kasım 2026",
+    );
   });
 });

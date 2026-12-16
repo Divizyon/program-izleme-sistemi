@@ -24,6 +24,7 @@ function bagimliliklar(
     direktorAdiniOku: vi.fn(async () => "Örnek Direktör"),
     sunucuVerisiniOku: vi.fn(async () => ({
       veriTarihi: null,
+      veriBaslangici: null,
       programlar: [],
     })),
     uret: vi.fn(async (dosya, bicim) => ({
@@ -66,6 +67,21 @@ describe("raporDosyasiIstegi (E9-T05)", () => {
     expect(b.uret).toHaveBeenCalledTimes(1);
     const [dosya] = vi.mocked(b.uret).mock.calls[0]!;
     expect(dosya.ustBilgi).toContainEqual(["Raporu alan", "Örnek Direktör"]);
+  });
+
+  it("verinin başladığı gün sunucudan okunur ve ilk ayın notuna girer", async () => {
+    const b = bagimliliklar({
+      sunucuVerisiniOku: vi.fn(async () => ({
+        veriTarihi: null,
+        veriBaslangici: "2026-11-20",
+        programlar: [],
+      })),
+    });
+    await raporDosyasiIstegi(b);
+    const [dosya] = vi.mocked(b.uret).mock.calls[0]!;
+    expect(dosya.notlar).toContain(
+      "Veri 20 Kasım'dan itibaren · Kapsanan tarih aralığı: 20–30 Kasım 2026",
+    );
   });
 
   it("raporu alanın adı okunamazsa dosya üretilmez, hata mesajı döner", async () => {

@@ -280,6 +280,14 @@ export function baslangicNotu(
   };
 }
 
+/**
+ * Başlangıç notunun tek satırlık metni; ekranda ve rapor dosyasında aynı:
+ * "Veri 20 Kasım'dan itibaren · Kapsanan tarih aralığı: 20–30 Kasım 2026".
+ */
+export function baslangicNotuMetni(n: BaslangicNotu): string {
+  return `${n.not} · Kapsanan tarih aralığı: ${n.aralik}`;
+}
+
 /** import_log satırından kullanılan alanlar. */
 export interface GuncellemeSatiri {
   finished_at: string | null;

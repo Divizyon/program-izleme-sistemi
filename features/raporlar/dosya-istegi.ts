@@ -1,3 +1,4 @@
+import type { Gun } from "@/lib/devam";
 import type { Program } from "@/lib/program-secimi";
 import type { DosyaBicimi, RaporDosyasi } from "@/lib/rapor-dosyasi";
 import type { Oturum } from "@/lib/yetki";
@@ -28,6 +29,7 @@ export interface DosyaIstegiBagimliliklari {
   direktorAdiniOku(kullaniciId: string): Promise<string | null>;
   sunucuVerisiniOku(): Promise<{
     veriTarihi: Date | null;
+    veriBaslangici: Gun | null;
     programlar: Program[];
   }>;
   uret(dosya: RaporDosyasi, bicim: DosyaBicimi): Promise<UretilenDosya>;
@@ -65,6 +67,7 @@ export async function raporDosyasiIstegi(
     const model = raporDosyasiModeli(istek.data, {
       simdi: b.simdi,
       veriTarihi: veri.veriTarihi,
+      veriBaslangici: veri.veriBaslangici,
       direktorAdi,
       programlar: veri.programlar,
     });
