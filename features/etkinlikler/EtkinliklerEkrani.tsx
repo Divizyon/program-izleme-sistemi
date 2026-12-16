@@ -52,12 +52,9 @@ export async function EtkinliklerEkrani() {
             "Planlanan bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye saatidir.",
           ]}
         />
-        <ul className="flex flex-wrap gap-2 text-body-sm text-muted-foreground">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-body-sm text-muted-foreground">
           {veri.kaynaklar.map((k) => (
-            <li
-              key={k.kaynak}
-              className="inline-flex items-center gap-1 bg-muted px-2.5 py-0.5"
-            >
+            <li key={k.kaynak} className="inline-flex items-center gap-1">
               {k.ad}:{" "}
               <span className="text-foreground tabular-nums">
                 {k.sonGuncellemeMetni}
