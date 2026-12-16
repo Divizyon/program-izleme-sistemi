@@ -10,6 +10,7 @@ import {
   SPRINTTE_UYARI_YOK,
   seciliSprint,
   sprintOzeti,
+  sprintDevamOrani,
   sprintOzetiBolumleri,
   sprintSecenekleri,
   sprintUyarilari,
@@ -103,6 +104,7 @@ function ozet(
     uretim: uretim(kartlar),
     planDegisikligi: null,
     uyarilar: [],
+    devamOrani: null,
     simdi: SIMDI,
     veriTarihi: SIMDI,
     ...ek,
@@ -219,11 +221,14 @@ describe("sprintOzeti", () => {
     expect(bul(ozet(S4))).toEqual([["Plan değişikliği", VERI_YOK]]);
   });
 
-  it("devam oranı henüz bağlı değil: Veri yok", () => {
-    const b = sprintOzetiBolumleri(tamam(ozet(S4)));
-    expect(b.find((x) => x.baslik === "Devam")?.satirlar).toEqual([
-      ["Devam oranı", VERI_YOK],
+  it("devam oranı yüzde olarak; okunamadıysa Veri yok", () => {
+    const bul = (o: SprintOzeti) =>
+      sprintOzetiBolumleri(tamam(o)).find((x) => x.baslik === "Devam")
+        ?.satirlar;
+    expect(bul(ozet(S4, [], { devamOrani: 75 }))).toEqual([
+      ["Devam oranı", "%75,0"],
     ]);
+    expect(bul(ozet(S4))).toEqual([["Devam oranı", VERI_YOK]]);
   });
 });
 
@@ -261,5 +266,58 @@ describe("uyarılar", () => {
       ["Karar alınmadı", "1"],
     ]);
     expect(JSON.stringify(dolu)).not.toContain("Açıklama");
+  });
+});
+
+describe("sprintDevamOrani", () => {
+  const uyelikler = [
+    {
+      squad_id: 1,
+      user_id: "k1",
+      member_role: "participant",
+      joined_on: "2026-11-01",
+      left_on: null,
+    },
+    {
+      squad_id: 1,
+      user_id: "k2",
+      member_role: "participant",
+      joined_on: "2026-11-01",
+      left_on: null,
+    },
+    {
+      squad_id: 1,
+      user_id: "m1",
+      member_role: "mentor",
+      joined_on: "2026-11-01",
+      left_on: null,
+    },
+  ];
+  const devam = {
+    bugun: "2026-12-17",
+    etkinlikler: [
+      { id: "e1", gun: "2026-12-01", senkronBasarili: true }, // S3
+      { id: "e2", gun: "2026-12-08", senkronBasarili: true }, // S4
+      { id: "e3", gun: "2026-12-15", senkronBasarili: true }, // S4
+    ],
+    kayitlar: [
+      { katilimciId: "k1", etkinlikId: "e1", durum: "absent" as const },
+      { katilimciId: "k2", etkinlikId: "e1", durum: "absent" as const },
+      { katilimciId: "k1", etkinlikId: "e2", durum: "attended" as const },
+      { katilimciId: "k2", etkinlikId: "e2", durum: "online" as const },
+      { katilimciId: "k1", etkinlikId: "e3", durum: "attended" as const },
+      { katilimciId: "k2", etkinlikId: "e3", durum: "absent" as const },
+      { katilimciId: "m1", etkinlikId: "e3", durum: "absent" as const },
+    ],
+  };
+
+  it("yalnızca sprint tarihlerindeki etkinlikler; mentor sayılmaz", () => {
+    // S4: e2 (2/2) + e3 (1/2) = 3/4; e1 sprint dışında.
+    expect(sprintDevamOrani(uyelikler, devam, S4)).toBe(75);
+    expect(sprintDevamOrani(uyelikler, devam, S3)).toBe(0);
+  });
+
+  it("sprintte etkinlik yoksa null", () => {
+    expect(sprintDevamOrani(uyelikler, devam, S5)).toBeNull();
   });
 });

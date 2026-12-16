@@ -1,4 +1,12 @@
-import { formatOran, istanbulGunu, oranHesapla, type Gun } from "@/lib/devam";
+import {
+  ekipEtkinlikDevami,
+  formatOran,
+  istanbulGunu,
+  oranHesapla,
+  type EtkinlikDevamGirdisi,
+  type Gun,
+} from "@/lib/devam";
+import { ekipKatilimcilari, type EkipUyeligi } from "@/lib/ekip-devam-girdisi";
 import { ekipDurumu } from "@/lib/ekip-durumu";
 import {
   ekipListesi,
@@ -27,7 +35,9 @@ import type { OkunanUyari } from "@/lib/uyari-kayit";
 //   - Plan değişikliği: ilk ve güncel plan (T-44.2) sayıları; plan kaydı
 //     yoksa "Veri yok".
 //   - Uyarılar (E7): sprint tarihleri içinde ilk görülen uyarılar.
-//   - Devam oranı: sprint tarihleriyle E2 kuralı henüz bağlanmadı; "Veri yok".
+//   - Devam oranı: Katılım ekranının hesabı (ekip özeti, E2: ekipKatilimcilari
+//     + ekipEtkinlikDevami), yalnızca sprint tarihleri içindeki etkinliklerle;
+//     program geneli = Katıldı toplamı / payda toplamı.
 
 export const SPRINT_SECIN = "Özeti görmek için bir sprint seçin.";
 export const SPRINT_BASLAMADI = "Sprint henüz başlamadı";
@@ -95,6 +105,34 @@ export function sprintUyarilari(
   };
 }
 
+/**
+ * Sprint tarihleri içindeki etkinliklerle program geneli devam oranı (E2
+ * kuralı, Katılım ekranıyla aynı girdi). Sayılan etkinlik yoksa null.
+ */
+export function sprintDevamOrani(
+  uyelikler: readonly EkipUyeligi[],
+  devam: EtkinlikDevamGirdisi,
+  sprint: Pick<Sprint, "baslangic" | "bitis">,
+): number | null {
+  const sprintteki: EtkinlikDevamGirdisi = {
+    ...devam,
+    etkinlikler: devam.etkinlikler.filter(
+      (e) => sprint.baslangic <= e.gun && e.gun <= sprint.bitis,
+    ),
+  };
+  let katildi = 0;
+  let payda = 0;
+  for (const uyeler of ekipKatilimcilari(uyelikler, devam.bugun).values()) {
+    const sonuc = ekipEtkinlikDevami(
+      uyeler.map((u) => ({ ...u, aktif: true })),
+      sprintteki,
+    );
+    katildi += sonuc.katildi;
+    payda += sonuc.payda;
+  }
+  return oranHesapla(katildi, payda);
+}
+
 export interface EkipIsSatiri {
   ad: string;
   planlanan: number;
@@ -116,6 +154,8 @@ export type SprintOzeti =
       /** Tamamlanan ÷ planlanan; planlanan yoksa null (gösterilmez). */
       planUyumu: number | null;
       gerideEkipler: string[];
+      /** Okunamadıysa ya da sayılan etkinlik yoksa null ("Veri yok"). */
+      devamOrani: number | null;
       /** Plan kaydı yoksa null ("Veri yok"). */
       planDegisikligi: { eklenen: number; cikarilan: number } | null;
       /** Uyarı izni ya da okuması yoksa null ("Veri yok"). */
@@ -129,6 +169,7 @@ export interface SprintOzetiGirdisi {
   uretim: EkipListesiGirdisi | null;
   planDegisikligi: { eklenen: number; cikarilan: number } | null;
   uyarilar: readonly OkunanUyari[] | null;
+  devamOrani: number | null;
   simdi: Date;
   veriTarihi: Date | null;
 }
@@ -185,6 +226,7 @@ export function sprintOzeti(g: SprintOzetiGirdisi): SprintOzeti {
     bekleyen: topla("bekleyen"),
     planUyumu: planlanan === 0 ? null : oranHesapla(tamamlanan, planlanan),
     gerideEkipler,
+    devamOrani: g.devamOrani,
     planDegisikligi: g.planDegisikligi,
     uyarilar: g.uyarilar ? sprintUyarilari(g.uyarilar, sprint) : null,
     ekipler,
@@ -223,7 +265,15 @@ export function sprintOzetiBolumleri(
           ? [["Geride kalan ekipler", GERIDE_EKIP_YOK]]
           : o.gerideEkipler.map((ad) => ["Geride kalan ekip", ad]),
     },
-    { baslik: "Devam", satirlar: [["Devam oranı", VERI_YOK]] },
+    {
+      baslik: "Devam",
+      satirlar: [
+        [
+          "Devam oranı",
+          o.devamOrani === null ? VERI_YOK : formatOran(o.devamOrani),
+        ],
+      ],
+    },
     {
       baslik: "Uyarılar",
       satirlar:
