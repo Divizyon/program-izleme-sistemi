@@ -816,9 +816,22 @@
       color-mix(in srgb, var(--color-btn-hover) 80%, transparent);
 }
 
+/* Uyarı destesinin öndeki kartı (PO, 17 Aralık): gündüz beyaz ve gölgeli, gece
+ * siyah yüzey (aşağıdaki .yuzey-siyah). */
+.deste-onde {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+}
+[data-mode="gece"] .deste-onde {
+  border-color: transparent;
+  background-color: var(--color-siyah);
+}
+
 /* Dikkat gerektirenler: metalik siyah (kenar menüsüyle aynı yüzey), yazılar
  * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi, kart ışığı). İçteki satırlar yarı saydam açık katman. */
-.yuzey-siyah {
+.yuzey-siyah,
+[data-mode="gece"] .deste-onde {
   --color-foreground: var(--color-page-acik);
   --color-baslik: var(--color-page-acik);
   --color-muted-foreground: color-mix(
