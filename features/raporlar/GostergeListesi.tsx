@@ -85,7 +85,7 @@ export function GostergeListesi({
                   />
                   <span className="font-medium">{x.ad}</span>
                   <span
-                    className={`tabular-nums ${x.veriYok ? "text-muted-foreground" : ""}`}
+                    className={`tabular-nums ${x.okuma.durum === "yok" ? "text-muted-foreground" : ""}`}
                   >
                     {x.deger}
                   </span>

@@ -27,3 +27,8 @@
 - Kapsam seçilen takvim ayıdır: ayın 1'i ile son günü (dahil) arasındaki etkinlikler (etkinlik günü Türkiye günüdür). İçinde bulunulan ayda bugünden sonraki etkinlikler sayılmaz.
 - Ayda sayılan etkinlik yoksa ya da katılım okunamadıysa (görünüm yok, izin yok, hata) "Veri yok".
 - Okuma Katılım ekranıyla aynı kaynaklardan: `ortak.squad_members`, `ortak.iterations`, `ortak.events`, `gunlukKatiliminiOku` (izin ve `service_role` orada). Kişi düzeyi kayıtlar sunucuda program toplamına iner; ekrana yalnız oran gider.
+
+## E9-T01 ile uyum (Niyazi, 16 Aralık)
+
+- Değer tipi E9-T01'in `lib/rapor-kurallari.ts` · `GostergeOkumasi`'yla aynı biçimdedir (`{ durum: "var", deger }` · `{ durum: "yok" }`; değer biçimlenmiş metin). #258 merge olunca tanım ve `gostergeMetni` oradan içe aktarılır, buradaki kopyalar silinir.
+- Liste `RaporlarEkrani.tsx` · `AylikBolum`'e bu PR'a eklenecek bir commit'le bağlanır (#258 merge olduktan sonra). Ay adresten `?ay=2026-12` olarak okunur; ay seçilmeden bölüm çizilmez. Veri olmayan göstergelerin uyarısı E9-T01'in `veriOlmayanUyarisi`'dır.

@@ -44,32 +44,35 @@ export const AYLIK_GOSTERGELER = [
 ] as const satisfies readonly GostergeTanimi[];
 
 /**
- * Bir göstergenin seçilen aydaki değeri. Kaynaktan veri gelmezse "Veri yok"
- * (E9-T01'in ortak kuralı: boş bırakılmaz, 0 yazılmaz).
+ * Bir göstergenin seçilen aydaki okuması: okunduysa ekrandaki metni, veri
+ * gelmediyse yok. E9-T01'in `lib/rapor-kurallari.ts` · GostergeOkumasi ile
+ * aynı biçim (#258); o merge olunca bu tanım oradan içe aktarılır.
  */
-export type GostergeDegeri =
-  { durum: "deger"; deger: number } | { durum: "veri_yok" };
+export type GostergeOkumasi =
+  { durum: "var"; deger: string } | { durum: "yok" };
 
-/** Ortak "Veri yok" metni (E4-T07, lib/kaynak-uyarisi.ts). */
-export const VERI_YOK_METNI = VERI_YOK;
+/** Göstergenin metni; veri yoksa ortak "Veri yok" (boş ya da 0 değil). */
+export function gostergeMetni(okuma: GostergeOkumasi): string {
+  return okuma.durum === "var" ? okuma.deger : VERI_YOK;
+}
 
 export const EN_AZ_BIR_GOSTERGE = "En az bir gösterge seçin";
 
-/** Değerin ekrandaki yazısı; birim ayrıca yazılır. */
-export function degerMetni(birim: GostergeBirimi, d: GostergeDegeri): string {
-  if (d.durum === "veri_yok") return VERI_YOK_METNI;
-  if (birim === "yuzde") return formatOran(d.deger);
-  return new Intl.NumberFormat("tr-TR").format(d.deger);
+/** Sayının ekrandaki yazısı birime göre: yüzde "%80,0", adet "1.200". */
+export function sayiMetni(birim: GostergeBirimi, deger: number): string {
+  return birim === "yuzde"
+    ? formatOran(deger)
+    : new Intl.NumberFormat("tr-TR").format(deger);
 }
 
 export interface ListeGostergesi {
   kod: string;
   ad: string;
+  okuma: GostergeOkumasi;
   /** "%80,0", "12" ya da "Veri yok" */
   deger: string;
   /** "%", "adet" */
   birim: string;
-  veriYok: boolean;
 }
 
 export interface GostergeGrubuModeli {
@@ -85,7 +88,7 @@ export interface GostergeGrubuModeli {
  */
 export function gostergeListesi(
   tanimlar: readonly GostergeTanimi[],
-  degerler: Readonly<Record<string, GostergeDegeri | undefined>>,
+  okumalar: Readonly<Record<string, GostergeOkumasi | undefined>>,
 ): GostergeGrubuModeli[] {
   const gruplar: GostergeGrubuModeli[] = [];
   for (const [grup, ad] of Object.entries(GOSTERGE_GRUPLARI) as [
@@ -95,13 +98,13 @@ export function gostergeListesi(
     const gostergeler = tanimlar
       .filter((t) => t.grup === grup)
       .map((t): ListeGostergesi => {
-        const d = degerler[t.kod] ?? { durum: "veri_yok" };
+        const okuma: GostergeOkumasi = okumalar[t.kod] ?? { durum: "yok" };
         return {
           kod: t.kod,
           ad: t.ad,
-          deger: degerMetni(t.birim, d),
+          okuma,
+          deger: gostergeMetni(okuma),
           birim: GOSTERGE_BIRIMLERI[t.birim],
-          veriYok: d.durum === "veri_yok",
         };
       });
     if (gostergeler.length > 0) gruplar.push({ grup, ad, gostergeler });

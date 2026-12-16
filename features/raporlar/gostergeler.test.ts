@@ -7,6 +7,7 @@ import {
   disariAlinabilir,
   EN_AZ_BIR_GOSTERGE,
   gostergeListesi,
+  sayiMetni,
   secimiDegistir,
   tumKodlar,
   type GostergeTanimi,
@@ -16,7 +17,7 @@ describe("gostergeListesi · E9-T02", () => {
   it("devam oranı ad, değer ve birimle Katılım grubunda", () => {
     expect(
       gostergeListesi(AYLIK_GOSTERGELER, {
-        devam_orani: { durum: "deger", deger: (4 / 6) * 100 },
+        devam_orani: { durum: "var", deger: sayiMetni("yuzde", (4 / 6) * 100) },
       }),
     ).toEqual([
       {
@@ -26,9 +27,9 @@ describe("gostergeListesi · E9-T02", () => {
           {
             kod: "devam_orani",
             ad: "Devam oranı",
+            okuma: { durum: "var", deger: "%66,7" },
             deger: "%66,7",
             birim: "%",
-            veriYok: false,
           },
         ],
       },
@@ -37,11 +38,11 @@ describe("gostergeListesi · E9-T02", () => {
 
   it("veri gelmeyen gösterge ortak 'Veri yok' metniyle; 0 ya da boş değil", () => {
     const [grup] = gostergeListesi(AYLIK_GOSTERGELER, {
-      devam_orani: { durum: "veri_yok" },
+      devam_orani: { durum: "yok" },
     });
     expect(grup.gostergeler[0]).toMatchObject({
       deger: VERI_YOK,
-      veriYok: true,
+      okuma: { durum: "yok" },
     });
     // Değeri hiç okunmamış gösterge de "Veri yok".
     expect(gostergeListesi(AYLIK_GOSTERGELER, {})[0].gostergeler[0].deger).toBe(
@@ -61,8 +62,8 @@ describe("gostergeListesi · E9-T02", () => {
       },
     ];
     const liste = gostergeListesi(tanimlar, {
-      urun: { durum: "deger", deger: 1200 },
-      devam_orani: { durum: "deger", deger: 80 },
+      urun: { durum: "var", deger: sayiMetni("adet", 1200) },
+      devam_orani: { durum: "var", deger: "%80,0" },
     });
     expect(liste.map((g) => g.ad)).toEqual([
       "Katılım",

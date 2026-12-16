@@ -14,7 +14,8 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import {
   AYLIK_GOSTERGELER,
-  type GostergeDegeri,
+  sayiMetni,
+  type GostergeOkumasi,
   type GostergeTanimi,
 } from "./gostergeler";
 
@@ -28,11 +29,11 @@ import {
 // (lib/aylik-devam.ts). Kişi düzeyi kayıtlar sunucuda program toplamına iner;
 // ekrana yalnızca oran gider.
 
-type Okuyucu = (ay: Ay) => Promise<GostergeDegeri>;
+type Okuyucu = (ay: Ay) => Promise<GostergeOkumasi>;
 
-const VERI_YOK: GostergeDegeri = { durum: "veri_yok" };
+const YOK: GostergeOkumasi = { durum: "yok" };
 
-async function devamOraniniOku(ay: Ay): Promise<GostergeDegeri> {
+async function devamOraniniOku(ay: Ay): Promise<GostergeOkumasi> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
   const [uyelikler, programlar, olaylar, katilim] = await Promise.all([
@@ -43,9 +44,9 @@ async function devamOraniniOku(ay: Ay): Promise<GostergeDegeri> {
     ortak.from("events").select("id, iteration_id"),
     gunlukKatiliminiOku(),
   ]);
-  if (uyelikler.error || programlar.error || olaylar.error) return VERI_YOK;
+  if (uyelikler.error || programlar.error || olaylar.error) return YOK;
   // Görünüm yoksa ya da izin yoksa veri gelmemiştir: "Veri yok".
-  if (katilim.durum !== "tamam") return VERI_YOK;
+  if (katilim.durum !== "tamam") return YOK;
 
   const kapsam = programKapsami(
     programlar.data.map(iterasyondanProgram),
@@ -56,11 +57,13 @@ async function devamOraniniOku(ay: Ay): Promise<GostergeDegeri> {
     bugun,
     programEtkinlikleri(kapsam, olaylar.data),
   );
-  if (devam === null) return VERI_YOK;
+  if (devam === null) return YOK;
 
   const { oran } = aylikProgramDevami(uyelikler.data, devam, ay);
   // Ayda sayılan etkinlik yoksa oran yoktur; 0 yazılmaz.
-  return oran === null ? VERI_YOK : { durum: "deger", deger: oran };
+  return oran === null
+    ? YOK
+    : { durum: "var", deger: sayiMetni("yuzde", oran) };
 }
 
 /**
@@ -78,13 +81,11 @@ export const GOSTERGE_OKUYUCULARI: Readonly<Record<string, Okuyucu>> = {
 export async function aylikGostergeleriOku(
   ay: Ay,
   tanimlar: readonly GostergeTanimi[] = AYLIK_GOSTERGELER,
-): Promise<Record<string, GostergeDegeri>> {
+): Promise<Record<string, GostergeOkumasi>> {
   const sonuclar = await Promise.all(
     tanimlar.map(async (t) => {
       const okuyucu = GOSTERGE_OKUYUCULARI[t.kod];
-      const deger = okuyucu
-        ? await okuyucu(ay).catch(() => VERI_YOK)
-        : VERI_YOK;
+      const deger = okuyucu ? await okuyucu(ay).catch(() => YOK) : YOK;
       return [t.kod, deger] as const;
     }),
   );

@@ -8,7 +8,7 @@ const eylem = async () => {};
 
 describe("GostergeListesi · E9-T02", () => {
   const gruplar = gostergeListesi(AYLIK_GOSTERGELER, {
-    devam_orani: { durum: "deger", deger: 80 },
+    devam_orani: { durum: "var", deger: "%80,0" },
   });
   const html = renderToStaticMarkup(
     <GostergeListesi gruplar={gruplar} eylem={eylem} />,
