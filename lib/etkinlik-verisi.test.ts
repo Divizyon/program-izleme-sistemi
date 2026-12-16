@@ -148,7 +148,7 @@ describe("etkinlikVerisi", () => {
     expect(veri.satirlar?.[0].kayit).toEqual({ durum: "bilinmiyor" });
   });
 
-  it("Günlük güncellenemezse satır verilmez (ekran son başarılı veriyi tutar) ve uyarı çıkar", () => {
+  it("Günlük güncellenemezse satır verilmez; uyarı ortak alanda olduğu için burada tekrar yazılmaz", () => {
     const veri = etkinlikVerisi({
       gunluk: { durum: "hata" },
       luma: lumaTamam([]),
@@ -156,9 +156,8 @@ describe("etkinlikVerisi", () => {
     });
     expect(veri.durum).toBe("guncellenemedi");
     expect(veri.satirlar).toBeNull();
-    expect(veri.uyarilar).toEqual([
-      "Etkinlik verisi güncellenemedi: Dijital Günlük. Son başarılı güncelleme: 11.12.2026 10:00.",
-    ]);
+    // Ortak uyarı alanı (E4-T07) "Dijital Günlük'e şu an ulaşılamıyor." der.
+    expect(veri.uyarilar).toEqual([]);
   });
 
   it("veri hiç alınmadıysa 'Etkinlik verisi henüz alınmadı'; boş liste verilmez", () => {
