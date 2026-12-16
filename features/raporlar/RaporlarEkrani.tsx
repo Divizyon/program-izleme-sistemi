@@ -19,7 +19,7 @@ import { raporlarVerisiniOku } from "./veri";
 export const BOLUM_ICERIGI_YOK = "İçerik sonraki adımda bağlanacak.";
 
 const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "flex flex-col gap-4 rounded-md border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 /**
  * Raporlar (E9-T01 · US-9.1.1, US-9.1.4). Rol sunucuda kontrol edilir;
@@ -119,7 +119,7 @@ function AySecici({ model }: { model: RaporlarModeli }) {
       <button
         type="submit"
         disabled={!model.secilebilirAyVar}
-        className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+        className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
       >
         Göster
         <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">

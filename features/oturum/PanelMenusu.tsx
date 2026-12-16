@@ -19,11 +19,25 @@ const GIRINTI = 40;
 const GOVDE = 14;
 const KIVRIM = 10;
 const DAL_SONU = GIRINTI - 8;
+// Alt sekme öğesi (ör. Talepler): dalı gövdeden değil, üstündeki öğenin
+// altından iner ve sağa kıvrılır. Öğe ALT_GIRINTI kadar içeriden başlar.
+const ALT_GIRINTI = 20;
+const ALT_X = GIRINTI + 6;
+const ALT_KIVRIM = 6;
+const ALT_SON = GIRINTI + ALT_GIRINTI - 2;
 
 const satirOrtasi = (k: number) => k * SATIR + SATIR / 2;
 /** Gövdeden k. satıra kıvrılan dal. */
 const dal = (k: number) =>
   `M ${GOVDE} ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
+/** Üst öğenin altından k. satırdaki alt sekmeye inen kısa dal. */
+const altDal = (k: number) =>
+  `M ${ALT_X} ${k * SATIR} V ${satirOrtasi(k) - ALT_KIVRIM} A ${ALT_KIVRIM} ${ALT_KIVRIM} 0 0 0 ${ALT_X + ALT_KIVRIM} ${satirOrtasi(k)} H ${ALT_SON}`;
+const altDalBoyu =
+  SATIR / 2 -
+  ALT_KIVRIM +
+  (Math.PI * ALT_KIVRIM) / 2 +
+  (ALT_SON - ALT_X - ALT_KIVRIM);
 /** Gövdenin tepesinden k. satıra uzanan vurgu yolu. */
 const uzanim = (k: number) =>
   `M ${GOVDE} 0 V ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
@@ -32,12 +46,21 @@ const uzanimBoyu = (k: number) =>
   KIVRIM +
   (Math.PI * KIVRIM) / 2 +
   (DAL_SONU - GOVDE - KIVRIM);
+/** Vurgu yolu: alt sekmede önce üst öğeye, oradan alt dala. */
+const vurguYolu = (k: number, alt?: boolean) =>
+  alt ? `${uzanim(k - 1)} ${altDal(k)}` : uzanim(k);
+const vurguBoyu = (k: number, alt?: boolean) =>
+  alt ? uzanimBoyu(k - 1) + altDalBoyu : uzanimBoyu(k);
 
 // Kapalı başlıkların hover'ı: metalik turuncu katman (globals.css
 // `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
 // birincil buton yazısı rengine döner.
 const METALIK_HOVER =
-  "relative isolate before:absolute before:inset-0 before:-z-10 before:rounded-xl before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
+  "relative isolate before:absolute before:inset-0 before:-z-10 before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
+
+// Açık / aktif başlık: hover'daki metalik turuncu kalıcı olur.
+const METALIK_ACIK =
+  "relative isolate text-primary-foreground before:absolute before:inset-0 before:-z-10 before:metalik-turuncu";
 
 /**
  * Panel menüsünün görünümü (T-0.7). Aktif öğe dışarıdan verilir; açık grup
@@ -91,9 +114,9 @@ export function PanelMenusu({
                     setSecilenGrup(grup.baslik);
                     genislet();
                   }}
-                  className={`flex size-10 items-center justify-center rounded-xl transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                  className={`flex size-10 items-center justify-center transition-colors duration-200 ease-out motion-reduce:transition-none ${
                     aktifiIcerir
-                      ? "bg-foreground text-background"
+                      ? METALIK_ACIK
                       : `text-muted-foreground ${METALIK_HOVER}`
                   }`}
                 >
@@ -161,17 +184,15 @@ function GrupBolumu({
         aria-expanded={acik}
         aria-controls={listeKimligi}
         onClick={degistir}
-        className={`group/baslik flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left font-heading text-heading-sm transition-colors duration-200 ease-out motion-reduce:transition-none ${
-          acik
-            ? "bg-foreground text-background"
-            : `text-foreground ${METALIK_HOVER}`
+        className={`group/baslik flex h-10 w-full items-center gap-3 px-3 text-left font-heading text-heading-sm transition-colors duration-200 ease-out motion-reduce:transition-none ${
+          acik ? METALIK_ACIK : `text-foreground ${METALIK_HOVER}`
         }`}
       >
         {/* Fare üstündeyken ikon hafifçe sağa kayar. */}
         <span
           className={`transition-[color,translate] duration-200 ease-out motion-reduce:transition-none ${
             acik
-              ? "text-background"
+              ? "text-primary-foreground"
               : "text-muted-foreground group-hover/baslik:translate-x-0.5 group-hover/baslik:text-primary-foreground"
           }`}
         >
@@ -184,13 +205,13 @@ function GrupBolumu({
         {aktifiIcerir && !acik ? (
           <span
             aria-hidden="true"
-            className="size-1.5 shrink-0 rounded-full bg-primary transition-colors duration-200 group-hover/baslik:bg-primary-foreground"
+            className="size-1.5 shrink-0 bg-primary transition-colors duration-200 group-hover/baslik:bg-primary-foreground"
           />
         ) : null}
         <Ikon
           className={`size-4 transition-[color,rotate] duration-200 ease-out motion-reduce:transition-none ${
             acik
-              ? "rotate-90 text-background"
+              ? "rotate-90 text-primary-foreground"
               : "text-muted-foreground group-hover/baslik:text-primary-foreground"
           }`}
         >
@@ -231,17 +252,22 @@ function GrupBolumu({
                 d={`M ${GOVDE} 0 V ${satirOrtasi(grup.ogeler.length - 1) - KIVRIM}`}
               />
               {grup.ogeler.map((oge, k) => (
-                <path key={oge.ekran} className="stroke-border" d={dal(k)} />
+                <path
+                  key={oge.ekran}
+                  className="stroke-border"
+                  d={oge.alt ? altDal(k) : dal(k)}
+                />
               ))}
               {grup.ogeler.map((oge, k) => (
                 <path
                   key={oge.ekran}
                   className="stroke-primary transition-[stroke-dashoffset] duration-400 ease-out motion-reduce:transition-none"
                   strokeWidth={2}
-                  d={uzanim(k)}
+                  d={vurguYolu(k, oge.alt)}
                   style={{
-                    strokeDasharray: uzanimBoyu(k),
-                    strokeDashoffset: k === odakSirasi ? 0 : uzanimBoyu(k),
+                    strokeDasharray: vurguBoyu(k, oge.alt),
+                    strokeDashoffset:
+                      k === odakSirasi ? 0 : vurguBoyu(k, oge.alt),
                   }}
                 />
               ))}
@@ -262,7 +288,9 @@ function GrupBolumu({
                     onFocus={() => setFare(oge.ekran)}
                     onBlur={() => setFare(null)}
                     onClick={mobilKapat}
-                    className={`flex h-9 items-center justify-between gap-2 rounded-xl px-3 text-body-md transition-colors duration-150 motion-reduce:transition-none ${
+                    className={`flex h-9 items-center justify-between gap-2 px-3 transition-colors ${
+                      oge.alt ? "ms-5 text-body-sm" : "text-body-md"
+                    } duration-150 motion-reduce:transition-none ${
                       secili
                         ? "bg-nav-active font-semibold text-foreground"
                         : odakta
@@ -296,7 +324,7 @@ function Rozet({ metin }: { metin: string }) {
   const sayi = /^\d+$/.test(metin);
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-label font-medium whitespace-nowrap tabular-nums ${
+      className={`shrink-0 rounded-md px-2 py-0.5 text-label font-medium whitespace-nowrap tabular-nums ${
         sayi ? "bg-primary/16 text-foreground" : "text-muted-foreground"
       }`}
     >

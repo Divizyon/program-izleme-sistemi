@@ -1,11 +1,18 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import {
   donemSprintHaritasi,
   ekipGelisimIsaretleri,
@@ -57,6 +64,7 @@ import { HedefGerceklesenBolumu } from "./HedefGerceklesenBolumu";
 import { hedefGerceklesenVerisiniOku } from "./hedef-veri";
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
@@ -64,15 +72,16 @@ export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
 /** Dikkat sütunu (E6-T05): işaret ve nedeni (hangi sütun). */
 export const DIKKAT_SUTUNU = "Dikkat";
 
+// Bağlantıların altı yalnızca üzerine gelince (ya da klavyeyle odaklanınca)
+// çizilir (deneme/ui-ux, 16 Aralık).
 const BAGLANTI =
-  "rounded-sm text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
+  "text-foreground decoration-gri-dolgu underline-offset-4 hover:underline hover:decoration-2 focus-visible:underline";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak (Ekip özeti
 // tablosuyla aynı). globals.css'teki thead taban stilinin yerine geçer.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Katılım ve Üretim hücreleri (E6-T02). Kaynak yoksa yalnızca o hücrede
@@ -252,7 +261,7 @@ export async function ProgramIlerlemesiEkrani({
     : [];
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Program İlerlemesi"
@@ -262,7 +271,7 @@ export async function ProgramIlerlemesiEkrani({
         />
       </header>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         {ilerleme === null ? (
           <p role="alert" className="text-body-md text-foreground">
             Veri alınamadı. Sayfayı yenileyip tekrar deneyin.
@@ -273,10 +282,57 @@ export async function ProgramIlerlemesiEkrani({
           </p>
         ) : (
           <>
-            <div className="flex flex-wrap items-end justify-between gap-3">
+            {ilerleme.sprintler.length > 0 ? (
+              <FiltreFormu>
+                <AcilirFiltre
+                  etkinSayisi={ilerleme.aktifSprintMi ? 0 : 1}
+                  sol={
+                    <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                      Gösterilen:{" "}
+                      <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
+                        <Ikon
+                          ad="takvim"
+                          className="size-3.5 text-muted-foreground"
+                        />
+                        {ilerleme.sprint
+                          ? `${sprintMetni(ilerleme.sprint)}${ilerleme.aktifSprintMi ? " (aktif sprint)" : ""}`
+                          : AKTIF_SPRINT_YOK}
+                      </span>
+                    </p>
+                  }
+                >
+                  <div className="flex flex-col gap-2">
+                    <fieldset className="flex flex-col gap-2">
+                      <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                        Sprint
+                        <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                          {ilerleme.sprintler.length} sprint
+                        </span>
+                      </legend>
+                      <TekliSecimListesi
+                        name={SPRINT_PARAMETRESI}
+                        secili={
+                          ilerleme.sprint ? String(ilerleme.sprint.id) : ""
+                        }
+                        secenekler={[
+                          ...(ilerleme.sprint === null
+                            ? [{ deger: "", etiket: AKTIF_SPRINT_YOK }]
+                            : []),
+                          ...ilerleme.sprintler.map((s) => ({
+                            deger: String(s.id),
+                            etiket: sprintMetni(s),
+                          })),
+                        ]}
+                      />
+                    </fieldset>
+                    <GosterSatiri />
+                  </div>
+                </AcilirFiltre>
+              </FiltreFormu>
+            ) : (
               <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                 Gösterilen:{" "}
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                   <Ikon
                     ad="takvim"
                     className="size-3.5 text-muted-foreground"
@@ -286,38 +342,7 @@ export async function ProgramIlerlemesiEkrani({
                     : AKTIF_SPRINT_YOK}
                 </span>
               </p>
-              {ilerleme.sprintler.length > 0 && (
-                <FiltreFormu className="flex flex-wrap items-end gap-2">
-                  <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-                    Sprint
-                    <AcilirSecim
-                      name={SPRINT_PARAMETRESI}
-                      varsayilan={
-                        ilerleme.sprint ? String(ilerleme.sprint.id) : ""
-                      }
-                      secenekler={[
-                        ...(ilerleme.sprint === null
-                          ? [{ deger: "", etiket: AKTIF_SPRINT_YOK }]
-                          : []),
-                        ...ilerleme.sprintler.map((s) => ({
-                          deger: String(s.id),
-                          etiket: sprintMetni(s),
-                        })),
-                      ]}
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
-                  >
-                    Göster
-                    <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                      <Ikon ad="ok" />
-                    </span>
-                  </button>
-                </FiltreFormu>
-              )}
-            </div>
+            )}
 
             {ilerleme.satirlar.length === 0 ? (
               <p className="text-body-md text-muted-foreground">
@@ -384,7 +409,7 @@ export async function ProgramIlerlemesiEkrani({
                             >
                               <span
                                 aria-hidden="true"
-                                className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                                className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                               >
                                 {e.ad.charAt(0).toLocaleUpperCase("tr")}
                               </span>
@@ -509,7 +534,7 @@ function DikkatHucresi({ nedenler }: { nedenler: readonly DikkatNedeni[] }) {
       {nedenler.map((n) => (
         <li
           key={n.sutun}
-          className="inline-flex items-center rounded-full bg-destructive-subtle px-2.5 py-0.5 text-body-sm text-foreground nokta-destructive"
+          className="inline-flex items-center text-body-sm text-foreground nokta-destructive"
         >
           {n.metin}
         </li>

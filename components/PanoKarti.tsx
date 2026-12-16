@@ -1,19 +1,28 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BolunmusMetin } from "./BolunmusMetin";
 import { Ikon } from "./Ikon";
 
+const YUZEY = {
+  duz: "cerceve-pano bg-card text-foreground",
+  sprint: "metal-yuzey yuzey-sprint",
+  siyah: "metal-yuzey metalik-siyah yuzey-siyah",
+} as const;
+
 /**
- * Ana sayfa (pano) kartı (deneme/ui-ux). Beyaz, yuvarlak köşeli kart; sağ
- * üstte kartın ayrıntılı sayfasına giden yuvarlak ok. `vurgulu` kart marka
- * turuncusunun geçişli zeminiyle öne çıkar (Sprint özeti, Uyarılar).
+ * Ana sayfa (pano) kartı (deneme/ui-ux). Beyaz, kare köşeli, ince
+ * çerçeveli kart; sağ üstte kartın ayrıntılı sayfasına giden ok. `yuzey`:
+ * "sprint" metalik Divizyon sarısı, siyah yazılı (Sprint özeti); "siyah"
+ * metalik siyah, sarı vurgulu (Dikkat gerektirenler).
+ * İçindeki renkler globals.css · .yuzey-* ile zemine uyar.
  */
 export function PanoKarti({
   baslik,
   adres,
   adresAdi,
   sag,
-  vurgulu = false,
+  yuzey = "duz",
   sira = 0,
   className = "",
   children,
@@ -25,7 +34,7 @@ export function PanoKarti({
   adresAdi?: string;
   /** Başlığın sağında, okun solunda (ör. rozet). */
   sag?: ReactNode;
-  vurgulu?: boolean;
+  yuzey?: keyof typeof YUZEY;
   /** Kartlar sırayla belirir (sira × 60 ms). */
   sira?: number;
   className?: string;
@@ -35,25 +44,19 @@ export function PanoKarti({
     <section
       aria-label={baslik}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className={`relative flex min-w-0 flex-col gap-4 rounded-3xl p-5 shadow-card motion-safe:animate-belir ${
-        vurgulu
-          ? "bg-linear-to-br from-brand via-brand to-primary-hover text-primary-foreground"
-          : "border border-border bg-card text-foreground"
-      } ${className}`}
+      className={`kart relative flex min-w-0 flex-col gap-3 p-4 motion-safe:animate-belir ${YUZEY[yuzey]} ${className}`}
     >
       <header className="flex items-start justify-between gap-3">
-        <h2 className="font-heading text-heading-md">{baslik}</h2>
+        <h2 className="font-heading text-heading-md text-baslik">
+          <BolunmusMetin metin={baslik} gecikmeMs={sira * 60 + 120} />
+        </h2>
         <div className="flex shrink-0 items-center gap-2">
           {sag}
           {adres && (
             <Link
               href={adres}
               prefetch={false}
-              className={`group/git inline-flex size-8 items-center justify-center rounded-full transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none ${
-                vurgulu
-                  ? "bg-card/80 text-foreground hover:bg-card"
-                  : "bg-muted text-foreground hover:bg-muted-hover"
-              }`}
+              className="group/git pano-ok inline-flex size-8 items-center justify-center transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none"
             >
               <Ikon
                 ad="ok"
@@ -91,20 +94,24 @@ export function PanoMesaji({
   );
 }
 
+const ISKELET_ZEMINI = {
+  duz: "cerceve-pano bg-card",
+  sprint: "bg-brand",
+  siyah: "metalik-siyah",
+} as const;
+
 /** Kart yüklenirken yerini tutan iskelet (Suspense). */
 export function PanoIskeleti({
   yukseklik = "h-48",
-  vurgulu = false,
+  yuzey = "duz",
 }: {
   yukseklik?: "h-32" | "h-48" | "h-64" | "h-80";
-  vurgulu?: boolean;
+  yuzey?: keyof typeof ISKELET_ZEMINI;
 }) {
   return (
     <div
       aria-hidden="true"
-      className={`${yukseklik} rounded-3xl motion-safe:animate-pulse ${
-        vurgulu ? "bg-brand/40" : "border border-border bg-card"
-      }`}
+      className={`${yukseklik} motion-safe:animate-pulse ${ISKELET_ZEMINI[yuzey]}`}
     />
   );
 }

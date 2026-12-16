@@ -1,14 +1,22 @@
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { eslesmeyenKayitlaraEris } from "./erisim";
 import { ALANLAR, KAYNAKLAR, suzmeCoz } from "./liste";
 import { eslesmeyenKayitlariOku } from "./veri";
+import { DUGME_BIRINCIL, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -16,12 +24,33 @@ const UYARILAR = {
   503: "Erişim kaydı yazılamadığı için liste gösterilemiyor.",
 } as const;
 
-const ETIKET =
-  "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
+// Filtre kutusundaki tikli listeler; boş değer "Hepsi" (süzme yok).
+const KAYNAK_SECENEKLERI = [
+  { deger: "", etiket: "Hepsi" },
+  ...Object.entries(KAYNAKLAR).map(([anahtar, ad]) => ({
+    deger: anahtar,
+    etiket: ad,
+  })),
+];
+const ALAN_SECENEKLERI = [
+  { deger: "", etiket: "Hepsi" },
+  ...Object.entries(ALANLAR).map(([anahtar, ad]) => ({
+    deger: anahtar,
+    etiket: ad,
+  })),
+];
+
+/** Seçenek değerinin adı; boşsa ya da bilinmiyorsa "Tüm …". */
+function secenekAdi(
+  secenekler: readonly { deger: string; etiket: string }[],
+  deger: string | null | undefined,
+  tumu: string,
+): string {
+  return (deger && secenekler.find((s) => s.deger === deger)?.etiket) || tumu;
+}
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Eşleşmeyen kayıtlar ekranı (T-17.2, US-17). Yalnızca gösterir: eşleştirme,
@@ -58,9 +87,15 @@ export async function EslesmeyenKayitlarEkrani({
   }
 
   const { veriVar, satirlar } = sonuc;
+  const kaynakAdi = secenekAdi(
+    KAYNAK_SECENEKLERI,
+    suzme.kaynak,
+    "Tüm kaynaklar",
+  );
+  const alanAdi = secenekAdi(ALAN_SECENEKLERI, suzme.alan, "Tüm alanlar");
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Eşleşmeyen kayıtlar"
@@ -71,56 +106,58 @@ export async function EslesmeyenKayitlarEkrani({
         />
       </header>
 
-      <section
-        aria-label="Filtreler"
-        className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
-      >
-        <FiltreFormu className="flex flex-wrap items-end gap-3">
-          <label className={ETIKET}>
-            Kaynak
-            <AcilirSecim
-              name="kaynak"
-              varsayilan={suzme.kaynak ?? ""}
-              className="min-w-44"
-              secenekler={[
-                { deger: "", etiket: "Hepsi" },
-                ...Object.entries(KAYNAKLAR).map(([anahtar, ad]) => ({
-                  deger: anahtar,
-                  etiket: ad,
-                })),
-              ]}
-            />
-          </label>
-          <label className={ETIKET}>
-            Alan
-            <AcilirSecim
-              name="alan"
-              varsayilan={suzme.alan ?? ""}
-              className="min-w-44"
-              secenekler={[
-                { deger: "", etiket: "Hepsi" },
-                ...Object.entries(ALANLAR).map(([anahtar, ad]) => ({
-                  deger: anahtar,
-                  etiket: ad,
-                })),
-              ]}
-            />
-          </label>
-          <button
-            type="submit"
-            className="group/suz inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+      <section aria-label="Filtreler" className={KUTU}>
+        {/* Ortak filtre kavramı (deneme/ui-ux): Kaynak ve Alan "Filtrele"
+            kutusunda tikli liste; "Süz" kutunun dışında da görünür kalır. */}
+        <FiltreFormu>
+          <AcilirFiltre
+            etkinSayisi={(suzme.kaynak ? 1 : 0) + (suzme.alan ? 1 : 0)}
+            sol={
+              <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                Gösterilen:{" "}
+                <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
+                  <Ikon
+                    ad="filtre"
+                    className="size-3.5 text-muted-foreground"
+                  />
+                  {`${kaynakAdi} · ${alanAdi}`}
+                </span>
+              </p>
+            }
+            sag={
+              <button type="submit" className={`${DUGME_BIRINCIL} group/suz`}>
+                Süz
+                <span className="transition-transform duration-200 ease-out group-hover/suz:translate-x-0.5 motion-reduce:transition-none">
+                  <Ikon ad="ok" />
+                </span>
+              </button>
+            }
           >
-            Süz
-            <span className="transition-transform duration-200 ease-out group-hover/suz:translate-x-0.5 motion-reduce:transition-none">
-              <Ikon ad="ok" />
-            </span>
-          </button>
+            <div className="flex flex-col gap-2 divide-y divide-border">
+              <KatlanirTekliSecim
+                baslik="Kaynak"
+                ikon="filtre"
+                name="kaynak"
+                secili={suzme.kaynak ?? ""}
+                secenekler={KAYNAK_SECENEKLERI}
+              />
+              <KatlanirTekliSecim
+                baslik="Alan"
+                ikon="ayar"
+                sira={1}
+                name="alan"
+                secili={suzme.alan ?? ""}
+                secenekler={ALAN_SECENEKLERI}
+              />
+              <GosterSatiri />
+            </div>
+          </AcilirFiltre>
         </FiltreFormu>
       </section>
 
       <section
         style={{ animationDelay: "60ms" }}
-        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+        className={`${KUTU} flex flex-col gap-4`}
       >
         {!veriVar ? (
           <p className="text-body-md text-muted-foreground">
@@ -168,7 +205,7 @@ export async function EslesmeyenKayitlarEkrani({
                       <span
                         className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
                       >
-                        <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                        <span className="inline-flex items-center bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
                           {s.kaynak}
                         </span>
                       </span>

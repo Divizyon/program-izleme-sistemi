@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ekipKisaltmasi, sprintKalanMetni } from "./metinler";
+import { ekipKisaltmasi, sprintGecenPayi, sprintKalanMetni } from "./metinler";
 
 const SPRINT = { baslangic: "2026-12-07", bitis: "2026-12-20" };
 
@@ -17,6 +17,19 @@ describe("sprintKalanMetni", () => {
   it("sprint dışında: başlamadı / bitti", () => {
     expect(sprintKalanMetni(SPRINT, "2026-12-06")).toBe("başlamadı");
     expect(sprintKalanMetni(SPRINT, "2026-12-21")).toBe("bitti");
+  });
+});
+
+describe("sprintGecenPayi", () => {
+  it("başlamadan 0, bitiş gününden sonra 1", () => {
+    expect(sprintGecenPayi(SPRINT, "2026-12-06")).toBe(0);
+    expect(sprintGecenPayi(SPRINT, "2026-12-20")).toBe(1);
+    expect(sprintGecenPayi(SPRINT, "2026-12-25")).toBe(1);
+  });
+
+  it("aradaki gün geçen süre / toplam süre", () => {
+    expect(sprintGecenPayi(SPRINT, "2026-12-07")).toBe(0);
+    expect(sprintGecenPayi(SPRINT, "2026-12-14")).toBeCloseTo(7 / 13);
   });
 });
 

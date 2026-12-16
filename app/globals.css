@@ -20,10 +20,65 @@
   --color-page: #fffcf8;
   --color-panel: #f4f0e9;
   --color-card: #ffffff;
-  --color-muted: #eeeae0;
-  /* deneme/ui-ux: tablo başlık şeridi (Milky Cream). Tasarım kesinleşince
-     DESIGN.md ve DESIGN_RULES.md'ye işlenecek. */
-  --color-krem: #f5ebd7;
+  /* deneme/ui-ux (16 Aralık): soluk dolgu bütün sayfalarda açık gri
+     (gri-dolgu, #e6e6e8); önce bej, sonra soluk sarıydı. Bölümlü seçici
+     zemini, arama kutusu, baş harf kutusu, ikincil düğme. Gece değeri aşağıda
+     değişmedi. */
+  --color-muted: var(--color-gri-dolgu);
+  /* deneme/ui-ux: tablo başlık şeridi. Eskiden Milky Cream (#f5ebd7), sonra
+     açık sarı; 16 Aralık'tan beri bütün sayfalarda açık gri (gri-dolgu).
+     Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-krem: var(--color-gri-dolgu);
+  /* deneme/ui-ux (16 Aralık): işe göre adlı mavi zeminler. Rengi değiştirmek
+     için yalnız burası ve gece bloğundaki karşılığı değişir.
+     uzerine: tablo satırı, seçilebilir kutu ve grafik gününün üzerine
+     gelince; etiket-zemin: açık mavi bilgi etiketi. */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 20%, transparent);
+  --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 30%, transparent);
+  /* deneme/ui-ux (15 Aralık): ana sayfa ve kenar menüsü yalnız Divizyon
+     sarısı ile siyah. siyah = DESIGN_RULES text (#141414), siyah-2 = text2
+     (#474741), page-acik = gündüz page (#fffcf8); üçü de iki modda sabit
+     (metalik siyah yüzey ve üstündeki açık yazı). */
+  --color-siyah: #141414;
+  --color-siyah-2: #474741;
+  --color-page-acik: #fffcf8;
+  /* deneme/ui-ux (16 Aralık): seçili durum, satır hover kutusu, sayfalama ve
+     başlık çizgisi gündüz siyah; gecede marka sarısı (koyu zeminde siyah
+     kaybolur). Gece değerleri [data-mode="gece"] bloğunda. */
+  --color-secili: var(--color-siyah);
+  --color-secili-2: var(--color-siyah-2);
+  --color-secili-yazi: var(--color-page-acik);
+  --color-baslik-cizgi: var(--color-siyah);
+  /* deneme/ui-ux (15 Aralık): Petrol mavisi. Yalnız küçük eylem noktaları:
+     ana sayfa düğmeleri, olumlu durum (pano içinde success yerine), çubuk.
+     Üstünde yazı petrol-metin (6:1). Kart zemini ya da geniş alan olmaz.
+     Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-petrol: #356b70;
+  --color-petrol-hover: #2b585c;
+  --color-petrol-metin: #fffcf8;
+  /* Marka turuncusu (Pantone 1505 C Pumpkin): grafik çizgisi ve metalik
+     kenar menüsü. Üstünde yazı siyah (7,4:1). */
+  --color-turuncu: #fd7304;
+  /* deneme/ui-ux (16 Aralık): Füme Mavi. Ana sayfada siyah ve sarının
+     yanında üçüncü renk (aşağıda "Ana sayfa paleti"). Üstünde yazı açık
+     (page-acik, 4,6:1). Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-fume: #64748b;
+  /* deneme/ui-ux (16 Aralık): Kritik etiketinin, çubuğunun ve noktasının
+     zemini. #e60000'ın birkaç ton açığı, doygunluğu korunmuş (pastel değil);
+     #cf3a2e solgun bulundu. Üstünde yazı ve işaret page-acik (yaklaşık
+     3,9:1; etiket yazısı kalın). */
+  --color-kritik-zemin: #f52a2a;
+  /* deneme/ui-ux (16 Aralık): ana sayfada soluk dolgu, tablo şeridi ve
+     seçili menü; açık gri. Üstünde yazı siyah. */
+  --color-gri-dolgu: #e6e6e8;
+  /* deneme/ui-ux (16 Aralık): Buz Mavisi. Yalnız soluk hover ve seçili satır
+     tonlarında (%5–30 saydam): satır hover'ı, kart hover geçişi. Eskiden
+     marka turuncusunun saydam tonuydu. */
+  --color-buz: #8ccfff;
+  /* deneme/ui-ux (16 Aralık): ClickUp mor (#7B68EE), yalnız "ClickUp'ta aç"
+     bağlantısında. Zemin soluk ton; yazı okunsun diye koyulaştırılmış tonu. */
+  --color-clickup: #7b68ee;
+  --color-clickup-metin: color-mix(in srgb, var(--color-clickup) 70%, black);
   --color-accent: #bcb4a4;
   --color-text: #141414;
   --color-text-2: #474741;
@@ -33,7 +88,9 @@
   --color-btn-text: #161616;
   --color-success: #4faf76;
   --color-warning: #ca974c;
-  --color-danger: #ff6b6b;
+  /* DESIGN_RULES: #ff6b6b. deneme/ui-ux (16 Aralık): sitedeki bütün
+     kırmızılar tek ton, Kritik zemini (#f52a2a) ile aynı. */
+  --color-danger: var(--color-kritik-zemin);
 
   /* ---------- Grafik serisi paleti: DESIGN_RULES §3.2 ----------
    * Çok serili grafiklerde (ör. ekip karşılaştırması, T-32.1) her seriye bir
@@ -51,8 +108,11 @@
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
   /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
-  --color-sidebar: var(--color-krem);
+  --color-sidebar: var(--color-page);
   --color-foreground: var(--color-text);
+  /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
+  /* Başlık ve tablo başlığı yazısı: gündüz siyah (16 Aralık; lacivert kalktı). */
+  --color-baslik: var(--color-text);
   --color-muted-foreground: var(--color-text-2);
   /* Sayfa bandı, kart zemini gibi geniş alanlarda kullanılmaz (§4). */
   --color-primary: var(--color-btn);
@@ -68,8 +128,9 @@
     var(--color-text) 6%,
     var(--color-muted)
   );
-  /* Yan menüde aktif öğe: marka %16 (§7 --nav-active-bg) */
-  --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  /* Yan menüde aktif öğe. DESIGN_RULES §7: marka %16; deneme/ui-ux (16
+     Aralık) açık gri (gri-dolgu). */
+  --color-nav-active: var(--color-gri-dolgu);
 
   /* Durum renkleri metin olarak kullanılmaz (§4): yalnızca nokta ve %16 tonlu
      zemin. Etiket yazısı text-foreground. */
@@ -118,10 +179,12 @@
   --text-label--line-height: 1.4;
   --text-label--font-weight: 500;
 
-  /* ---------- Köşe yarıçapı: her yerde 3px (§7) ---------- */
-  --radius-sm: 3px;
-  --radius-md: 3px;
-  --radius-lg: 3px;
+  /* ---------- Köşe yarıçapı (§7) ----------
+     deneme/ui-ux (15 Aralık): kutular (kartlar) 7px; DESIGN_RULES'taki 3px
+     tasarım kesinleşince güncellenecek. */
+  --radius-sm: 7px;
+  --radius-md: 7px;
+  --radius-lg: 7px;
 
   /* ---------- Gölge: yalnızca kartlarda, Atlassian çift gölgesi (§7) ---------- */
   --shadow-card: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
@@ -140,6 +203,10 @@
   --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   /* parilti: zemindeki geçiş soldan sağa yavaşça kayar (ana sayfa kartları). */
   --animate-parilti: parilti 3s ease-in-out infinite alternate;
+  /* deste-arkaya: kart destesinde öndeki kart aşağı kayar, destenin arkasına
+     geçer ve son yerine yükselir (ana sayfa, kritik ekipler). Bitişte kartın
+     kendi transform'u (inline) geçerli olur. */
+  --animate-deste-arkaya: deste-arkaya 560ms cubic-bezier(0.22, 1, 0.36, 1);
 
   @keyframes belir {
     from {
@@ -151,6 +218,23 @@
   @keyframes dolum {
     from {
       transform: scaleX(0);
+    }
+  }
+
+  @keyframes deste-arkaya {
+    0% {
+      transform: translateY(0) scale(1);
+      z-index: 60;
+    }
+    45% {
+      transform: translateY(55%) rotate(-2deg) scale(0.97);
+      z-index: 60;
+    }
+    55% {
+      z-index: 0;
+    }
+    100% {
+      z-index: 0;
     }
   }
 
@@ -184,14 +268,29 @@
   --color-page: #141414;
   --color-panel: #1a1917;
   --color-card: #201f1c;
-  --color-muted: #2a2925;
-  /* Gece karşılığı henüz seçilmedi; şimdilik muted ile aynı. */
-  --color-krem: #2a2925;
+  /* deneme/ui-ux (16 Aralık): gri dolgular kart zemininden belirgin ayrılsın
+     (eskiden #2a2925, karttan zor seçiliyordu). */
+  --color-muted: #36352f;
+  --color-krem: #36352f;
+  --color-gri-dolgu: #44433c;
+  --color-secili: var(--color-brand);
+  --color-secili-2: color-mix(in srgb, var(--color-brand) 80%, white);
+  --color-secili-yazi: var(--color-siyah);
+  --color-baslik-cizgi: var(--color-brand);
+  /* Koyu zeminde etiket zemini daha yoğun. Üzerine gelme zemini %22: gri
+     yazı (text-2) üstünde 4.76:1 kalsın (TL, PR #261; %34'te 3.46:1'di). */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 22%, transparent);
+  --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 45%, transparent);
   /* Gece kenar menüsü eskisi gibi panel renginde. */
   --color-sidebar: var(--color-panel);
+  /* Gündüzde gri; gecede DESIGN_RULES §7 marka %16. */
+  --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  /* Gece: ClickUp mor yazısı koyu zeminde açık tonla okunur. */
+  --color-clickup-metin: color-mix(in srgb, var(--color-clickup) 60%, white);
   --color-accent: #474741;
   --color-text: #fffcf8;
   --color-text-2: #bcb4a4;
+  --color-baslik: var(--color-text);
 }
 
 /* Durum rozeti ve durum noktası (§8 ".state"): durum renginde nokta +
@@ -272,11 +371,34 @@
 }
 
 @layer base {
-  /* deneme/ui-ux: gündüz zemini beyaz; üstünde yavaş kayan, çok hafif
-     turuncu ve krem lekeler (body::before). Gecede zemin eskisi gibi. */
+  /* fieldset varsayılan olarak içeriğinden dar olamaz (min-inline-size:
+     min-content); filtre kutusunda uzun seçenek adı kutuyu taşırıyordu
+     (deneme/ui-ux). */
+  fieldset {
+    min-inline-size: 0;
+  }
+
+  /* deneme/ui-ux (15 Aralık): düğmelerin köşesi kutularla aynı (7px):
+     <button>, sekmeler, düğme gibi görünen bağlantılar (inline-flex ve sabit
+     yükseklik), kartların ok düğmesi ve bölümlü seçiciler (kutusu ve kayan
+     beyaz seçim tuşu dahil). Base katmanında: bir bileşen
+     rounded-* ile kendi köşesini yazarsa o geçerli olur. */
+  button,
+  [role="tab"],
+  [role="tablist"],
+  a.inline-flex:is(.h-8, .h-9, .h-10, .h-11),
+  .pano-ok,
+  .kayan-secim,
+  .kayan-secim > [data-kayan-tus] {
+    border-radius: var(--radius-md);
+  }
+
+  /* deneme/ui-ux: gündüz zemini düz sayfa rengi (#fffcf8); kenar menüsü ve
+     üst şerit de aynı renk (15 Aralık). Kayan renk lekeleri (body::before)
+     yalnız gecede. */
   body {
     --zemin-ton: 14%;
-    background-color: var(--color-card);
+    background-color: var(--color-page);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body-md);
@@ -287,7 +409,7 @@
     background-color: var(--color-background);
   }
 
-  body::before {
+  [data-mode="gece"] body::before {
     content: "";
     position: fixed;
     inset: -25%;
@@ -314,8 +436,12 @@
         color-mix(in srgb, var(--color-krem) 60%, transparent) 0%,
         transparent 34%
       );
-    animation: zemin-kayma 40s ease-in-out infinite alternate;
     will-change: transform;
+  }
+
+  /* Lekeler yalnız giriş ekranında kayar; öbür sayfalarda durağan. */
+  [data-mode="gece"] body:has(main[data-giris])::before {
+    animation: zemin-kayma 40s ease-in-out infinite alternate;
   }
 
   /* Sayfa zeminindeki renk lekelerinin yavaş kayması (deneme/ui-ux). */
@@ -375,20 +501,22 @@
 
 /* Öne çıkma (deneme/ui-ux; React Bits "JellyRadio"daki büyüme / küçülme
  * fikri, zıplamasız): üzerine gelinen düğme hafifçe büyüyüp öne çıkar, aynı
- * gruptaki (kardeş) düğmeler hafifçe küçülür. Kartlar (.one-cikan-kart ve
- * kart biçimli düğmeler) daha az büyür. Kenar menüsü (aside) ve pasif
+ * gruptaki (kardeş) düğmeler hafifçe küçülür. Kartlar hareket etmez. Kenar menüsü (aside) ve pasif
  * düğmeler hariç; dokunmatik ekranda ve hareketi azaltma tercihinde yok.
  *
  * Katmansız (unlayered) yazıldı: Tailwind'in transition-* yardımcıları
  * katman içinde olduğu için `scale` geçişini silerdi. Burada geçiş listesi
  * yardımcıların canlandırdığı özellikleri de içerir. */
+/* Düğme gibi görünen bağlantı ve özet (summary): zemini ya da çerçevesi olan.
+ * Köşeler kare olduğundan (deneme/ui-ux) artık rounded-full ile seçilmez. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(
     button:not(:disabled),
     [role="button"],
-    a.rounded-full,
-    summary.rounded-full,
-    .one-cikan-kart
+    a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border),
+    summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border),
+    .one-cikan-kart,
+    .kart
   ):not(aside *, .kayan-secim *) {
     transition-property:
       color, background-color, border-color, box-shadow, opacity, translate,
@@ -400,42 +528,537 @@
   /* Kardeşler: grupta biri öne çıkınca ötekiler küçülür. */
   :has(
       > :is(
-          button:not(:disabled),
+          button:not(:disabled, .kart),
           [role="button"],
-          a.rounded-full,
-          summary.rounded-full
+          a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+          summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
         ):not(aside *, .kayan-secim *):hover
     )
     > :is(
-      button:not(:disabled),
+      button:not(:disabled, .kart),
       [role="button"],
-      a.rounded-full,
-      summary.rounded-full
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+      summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
     ):not(:hover) {
     scale: 0.95;
-  }
-  :has(> .one-cikan-kart:hover, > button.rounded-2xl:not(:disabled):hover)
-    > :is(.one-cikan-kart, button.rounded-2xl:not(:disabled)):not(:hover) {
-    scale: 0.98;
   }
 
   /* Öne çıkan: büyür, kardeşlerinin üstünde durur (flex / grid öğesinde
    * z-index konumlandırma gerektirmez). */
   :is(
-      button:not(:disabled),
+      button:not(:disabled, .kart),
       [role="button"],
-      a.rounded-full,
-      summary.rounded-full
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+      summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
     ):not(aside *, .kayan-secim *):hover {
     scale: 1.06;
     z-index: 1;
   }
-  :is(.one-cikan-kart, button.rounded-2xl:not(:disabled)):not(
+
+  /* Basınca: düğme hafifçe içe göçer (tıklama geri bildirimi). */
+  :is(
+      button:not(:disabled, .kart),
+      [role="button"],
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart)
+    ):not(aside *):active {
+    scale: 0.96;
+    transition-duration: 90ms;
+  }
+}
+
+/* ======================================================================
+ * Etkileşim dili (deneme/ui-ux, 14 Aralık): kare köşe, Riviera Blue derinlik,
+ * marka turuncusu ışık. JavaScript tarafı components/EtkilesimKatmani.tsx:
+ * zemin ağı (canvas) ve imlecin kart üzerindeki yeri (--mx / --my). Hepsi
+ * hareketi azaltma tercihinde kapanır.
+ * ====================================================================== */
+
+/* ---- Kart: imleci izleyen ışık çerçevesi ve derinlik gölgesi ---- */
+.kart {
+  position: relative;
+}
+/* Kutuların köşesi (deneme/ui-ux, 15 Aralık): bütün kartlar ve ana sayfanın
+ * çerçeveli kutuları 7px; kart ışığı çerçevesi de aynı köşeyi izler. */
+.kart,
+.cerceve-pano {
+  border-radius: var(--radius-md);
+}
+.kart::after {
+  border-radius: inherit;
+}
+/* İçinde açılır liste (AcilirFiltre) açık olan kart öne çıkar. Kartlar
+ * kaydırma animasyonuyla ayrı katman olduğu için listenin z-index'i kartın
+ * dışına geçmez; kart öne alınmazsa sonraki kart listenin üstünü örter. */
+.kart:has([data-acik="true"]) {
+  z-index: 20;
+}
+.kart::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  padding: 1px;
+  background: radial-gradient(
+    18rem circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 75%, transparent) 0%,
+    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 25%, transparent)
+      40%,
+    transparent 72%
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* deneme/ui-ux (16 Aralık): üzerine gelince sarı ışık çerçevesi kapalı
+     (kullanıcı kararı); .kart::after hep opacity 0. Gölge kalır. */
+  .kart:hover {
+    box-shadow:
+      0 18px 40px -22px color-mix(in srgb, var(--color-siyah) 30%, transparent),
+      0 2px 6px -2px color-mix(in srgb, var(--color-siyah) 12%, transparent);
+  }
+}
+
+/* Kutular üzerine gelince yerinden oynamaz (kullanıcı kararı): eğilme,
+ * büyüme ve yükselme yok; yalnızca ışık çerçevesi ve gölge değişir. */
+:is(.kart, .one-cikan-kart):hover {
+  translate: none;
+  scale: none;
+}
+
+/* ---- Birincil düğme: üzerine gelince ışık süzülür, alttan turuncu parlar ---- */
+:is(button, a):is(.bg-brand, .bg-primary):not(aside *) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(button, a):is(.bg-brand, .bg-primary):not(aside *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-page-acik) 55%, transparent) 50%,
+    transparent 70%
+  );
+  translate: -110% 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(button, a):is(.bg-brand, .bg-primary):not(aside *)::after {
+    transition: translate 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(button, a):is(.bg-brand, .bg-primary):not(aside *, :disabled):hover {
+    box-shadow: 0 10px 24px -10px
+      color-mix(in srgb, var(--color-btn-hover) 85%, transparent);
+  }
+  :is(button, a):is(.bg-brand, .bg-primary):not(
       aside *,
-      .kayan-secim *
-    ):hover {
-    scale: 1.03;
-    z-index: 1;
+      :disabled
+    ):hover::after {
+    translate: 110% 0;
+  }
+}
+
+/* ---- Metal yüzeyler (ana sayfa; sarı ve siyah) ----
+ * İçindeki token'lar yüzeye göre yeniden tanımlanır; içerideki
+ * text-foreground, bg-muted, bg-card, border-border … kendiliğinden uyar.
+ * --kart-isik: imleci izleyen çerçeve ışığının rengi (.kart::after).
+ * Arada bir yüzeyden yumuşak, çapraz bir parıltı geçer (::before). */
+.metal-yuzey {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.metal-yuzey::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in srgb, var(--parilti-rengi, white) 14%, transparent) 50%,
+    transparent 60%
+  );
+  translate: -100% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .metal-yuzey::before {
+    animation: metal-parilti 10s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+}
+
+/* ---- Ana sayfa renkleri (deneme/ui-ux, 15 Aralık): yalnız Divizyon
+ * sarısı (brand) ve siyah. Pano (.pano-renk) içinde soluk dolgular ve tablo
+ * şeridi sarının açık tonu, başlıklar siyah. Gündüz ve gecede kart zeminiyle
+ * karıştığı için iki modda da uyar. */
+.pano-renk {
+  --color-baslik: var(--color-foreground);
+  --color-muted: color-mix(in srgb, var(--color-brand) 14%, var(--color-card));
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-brand) 26%,
+    var(--color-card)
+  );
+  --color-krem: color-mix(in srgb, var(--color-brand) 24%, var(--color-card));
+  /* Ana sayfada olumlu durum (Normal, Planında, sorun yok) petrol mavisi;
+     kırmızıdan açıklıkla da ayrılır. */
+  --color-success: var(--pano-olumlu, var(--color-petrol));
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--pano-olumlu, var(--color-petrol)) 14%,
+    transparent
+  );
+}
+
+/* ---- Sayfa zemini (deneme/ui-ux, 16 Aralık): gündüzde bütün sayfalarda
+ * ana sayfadaki gibi düz beyaz (card); kenar menüsü ve üst şerit de aynı.
+ * Gece modu eskisi gibi. */
+:root:not([data-mode="gece"]) body {
+  --color-page: var(--color-card);
+  --color-background: var(--color-page);
+  --color-sidebar: var(--color-page);
+}
+
+/* ---- Ana sayfa paleti (deneme/ui-ux, 16 Aralık): DESIGN_RULES'taki siyah
+ * (text) ve Divizyon sarısı (brand), yanında Füme Mavi. Ana sayfa açıkken
+ * (body içinde .pano-renk varken) ve yalnız gündüz modunda; kenar menüsü ve
+ * üst şerit dahil bütün ekranın token'larını değiştirir. Öbür sayfalar ve
+ * gece modu eskisi gibi.
+ *   Zemin, menü, üst şerit · düz beyaz (bütün sayfalarda, yukarıda)
+ *   Koyu kartlar, başlıklar · siyah
+ *   Marka, düğmeler, çubuklar · sarı (üstünde yazı siyah)
+ *   Soluk dolgu, tablo şeridi, seçili menü · gri-dolgu (#e6e6e8)
+ *   Olumlu durum, ikincil düğmeler, grafikte ikinci seri · Füme Mavi
+ *   Geride / kritik · danger (kırmızı) */
+:root:not([data-mode="gece"]) body:has(.pano-renk) {
+  --color-petrol: var(--color-fume);
+  --color-petrol-hover: color-mix(in srgb, var(--color-fume) 82%, black);
+  --color-petrol-metin: var(--color-page-acik);
+  --pano-olumlu: var(--color-fume);
+
+  --color-muted: var(--color-gri-dolgu);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-gri-dolgu) 92%,
+    var(--color-siyah)
+  );
+  --color-krem: var(--color-gri-dolgu);
+  --color-nav-active: var(--color-gri-dolgu);
+  --color-baslik: var(--color-siyah);
+
+  --color-chart-2: var(--color-fume);
+}
+/* .pano-renk kendi soluk dolgusunu tanımladığı için (yukarıda, iki mod)
+ * gündüzde pano içinde de gri-dolgu geçerli olsun. */
+:root:not([data-mode="gece"]) .pano-renk {
+  --color-muted: var(--color-gri-dolgu);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-gri-dolgu) 92%,
+    var(--color-siyah)
+  );
+  --color-krem: var(--color-gri-dolgu);
+}
+/* Siyah kartların içinde olumlu durum Füme Mavi'nin açık tonu; koyu zeminde
+ * okunur kalsın. */
+:root:not([data-mode="gece"]) body:has(.pano-renk) .yuzey-siyah {
+  --color-success: color-mix(in srgb, var(--color-fume) 55%, white);
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-fume) 30%,
+    transparent
+  );
+}
+
+/* Sprint kartı: metalik Divizyon sarısı. Sol üstte açık parlama, sağ altta
+ * bir ton koyu sarı (btn-hover); yazılar siyah. Düğme siyah, yazısı açık
+ * (marka rengi yazı rengi olmaz, DESIGN_RULES §4). */
+.yuzey-sprint {
+  --color-foreground: var(--color-siyah);
+  --color-baslik: var(--color-siyah);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-siyah) 78%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 35%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 55%, transparent);
+  --color-card: color-mix(in srgb, white 28%, transparent);
+  --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
+  --kart-isik: var(--color-siyah);
+
+  color: var(--color-foreground);
+  background-color: var(--color-brand);
+  background-image:
+    radial-gradient(
+      90% 70% at 0% 0%,
+      color-mix(in srgb, white 38%, transparent) 0%,
+      transparent 65%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-brand) 80%, white) 0%,
+      var(--color-brand) 45%,
+      var(--color-btn-hover) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 60%, transparent),
+    0 14px 30px -20px
+      color-mix(in srgb, var(--color-btn-hover) 80%, transparent);
+}
+
+/* Dikkat gerektirenler: metalik siyah (kenar menüsüyle aynı yüzey), yazılar
+ * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi, kart ışığı). İçteki satırlar yarı saydam açık katman. */
+.yuzey-siyah {
+  --color-foreground: var(--color-page-acik);
+  --color-baslik: var(--color-page-acik);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-page-acik) 70%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 9%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 15%, transparent);
+  --color-card: color-mix(in srgb, white 5%, transparent);
+  --color-border: color-mix(in srgb, white 12%, transparent);
+  --kart-isik: var(--color-brand);
+  --parilti-rengi: var(--color-brand);
+  --color-baslik-cizgi: var(--color-brand);
+
+  color: var(--color-foreground);
+}
+
+/* Metalik siyah zemin: kenar menüsü ve Dikkat gerektirenler kartı. Koyu
+ * gövdede çapraz, çok hafif açık bir parlama ve üstte ince ışık çizgisi. */
+@utility metalik-siyah {
+  background-color: var(--color-siyah);
+  background-image:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, white 9%, transparent) 0%,
+      transparent 28%,
+      transparent 62%,
+      color-mix(in srgb, white 5%, transparent) 80%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-siyah-2) -60%,
+      var(--color-siyah) 45%,
+      var(--color-siyah) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+}
+
+/* Metalik turuncu (Pumpkin) zemin: kenar menüsü. Üstte açık parlama, altta
+ * bir ton koyu turuncu, çapraz yumuşak ışık ve üstte ince ışık çizgisi. */
+@utility metalik-pumpkin {
+  background-color: var(--color-turuncu);
+  background-image:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, white 22%, transparent) 0%,
+      transparent 30%,
+      transparent 60%,
+      color-mix(in srgb, white 10%, transparent) 78%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-turuncu) 82%, white) 0%,
+      var(--color-turuncu) 40%,
+      color-mix(in srgb, var(--color-turuncu) 86%, var(--color-siyah)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 40%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--color-siyah) 12%, transparent);
+}
+
+/* Kenar menüsü: metalik turuncu. Zemin turuncu olduğu için yazılar siyah;
+ * açık ve üzerine gelinen başlık metalik siyah, yazısı açık (primary-
+ * foreground). Dallanan çizgide vurgu siyah (primary). */
+.kenar-metal {
+  --color-foreground: var(--color-siyah);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-siyah) 74%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 20%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 30%, transparent);
+  --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
+  --color-nav-active: color-mix(in srgb, var(--color-siyah) 14%, transparent);
+  --color-primary: var(--color-siyah);
+  --color-primary-foreground: var(--color-page-acik);
+
+  color: var(--color-foreground);
+}
+
+/* Ana sayfa beyaz kartlarının ince çerçevesi ve gölgesi. */
+.cerceve-pano {
+  border: 1px solid color-mix(in srgb, var(--color-siyah) 10%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-siyah) 8%, transparent);
+}
+[data-mode="gece"] .cerceve-pano {
+  border-color: var(--line);
+}
+
+/* Kart başlığının yanındaki ok: beyaz ve sarı kartta siyah zemin + sarı ok,
+ * siyah kartta sarı zemin + siyah ok. */
+/* deneme/ui-ux (16 Aralık): siyah düğmede ok beyaz (eskiden sarı). */
+.pano-ok {
+  background-color: var(--color-siyah);
+  color: var(--color-page-acik);
+}
+.pano-ok:hover {
+  background-color: var(--color-siyah-2);
+}
+.yuzey-siyah .pano-ok {
+  background-color: var(--color-brand);
+  color: var(--color-siyah);
+}
+.yuzey-siyah .pano-ok:hover {
+  background-color: var(--color-btn-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.yuzey-sprint, .yuzey-siyah, .cerceve-pano).kart:hover {
+    box-shadow: 0 20px 40px -24px
+      color-mix(in srgb, var(--color-siyah) 55%, transparent);
+  }
+}
+
+/* Grafik çubukları: koyu sarıdan (btn-hover) sarıya. Yatay çubukta soldan
+ * sağa, dikey çubukta alttan üste. */
+@utility cubuk-marka {
+  background-image: linear-gradient(
+    to right,
+    var(--color-btn-hover),
+    var(--color-brand)
+  );
+}
+@utility cubuk-marka-dikey {
+  background-image: linear-gradient(
+    to top,
+    var(--color-btn-hover),
+    var(--color-brand)
+  );
+}
+
+@keyframes metal-parilti {
+  0% {
+    translate: -100% 0;
+  }
+  32%,
+  100% {
+    translate: 100% 0;
+  }
+}
+
+/* ---- Tablo başlığı: gri şeritte başlık rengi (gündüz siyah) ---- */
+.bg-krem :is(th, td) {
+  color: var(--color-baslik);
+}
+
+/* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ---- */
+.ust-serit {
+  position: relative;
+}
+.ust-serit::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-turuncu),
+    var(--color-brand) 45%,
+    transparent 85%
+  );
+  background-size: 200% 100%;
+  animation: parilti 9s ease-in-out infinite alternate;
+}
+
+/* ---- Bölünmüş başlık (components/BolunmusMetin.tsx): kelimeler alttan,
+ * maskenin içinden sırayla yükselir. ---- */
+.kelime-kap {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+  vertical-align: bottom;
+}
+.kelime {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kelime {
+    animation: kelime-yuksel 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--k, 0) * 55ms + var(--gecikme, 0ms));
+  }
+}
+@keyframes kelime-yuksel {
+  from {
+    translate: 0 105%;
+    rotate: 4deg;
+    opacity: 0;
+  }
+}
+
+/* Sayfa başlığı kartların üstünde durur: ipucu kutusu aşağı taşarsa
+ * kartların altında kalmaz (başlık kaydırmada katman olur). */
+main > header:first-child {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---- Kaydırma (kartların kaydırınca soluktan netleşmesi deneme/ui-ux'ta
+ * kaldırıldı; kartlar her zaman net): sayfa başlığı çıkarken yavaşça geride kalır; zemin lekeleri sayfayla yavaş kayar
+ * (parallax). Yalnızca kaydırmaya bağlı animasyonu destekleyen
+ * tarayıcılarda; dolgu "backwards": ekrana tam girince etki kalkar, kart
+ * kalıcı katman olmaz. ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > header:first-child {
+      animation: baslik-geri linear backwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    body::before {
+      animation:
+        zemin-kayma 40s ease-in-out infinite alternate,
+        zemin-paralaks linear both;
+      animation-timeline: auto, scroll(root);
+    }
+  }
+}
+
+@keyframes baslik-geri {
+  to {
+    translate: 0 40%;
+    opacity: 0;
+  }
+}
+
+@keyframes zemin-paralaks {
+  to {
+    translate: 0 -10%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ust-serit::after {
+    animation: none;
   }
 }
 
@@ -503,4 +1126,44 @@
   body:has(> [data-yazdirma-raporu]) > :not([data-yazdirma-raporu]) {
     display: none;
   }
+}
+
+/* Tablo başlık satırı (deneme/ui-ux, 16 Aralık): gri zemin hücrelerde,
+ * satırın iki ucunda 7px köşe (kutularla aynı). Satıra bg-krem yazmak
+ * yeterli; zemin satırdan hücrelere taşınır ki köşe görünsün. */
+thead > tr.bg-krem {
+  background-color: transparent;
+}
+thead > tr.bg-krem > th {
+  background-color: var(--color-krem);
+}
+thead > tr.bg-krem > th:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+thead > tr.bg-krem > th:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+/* Grafik serisi: paletin 8 rengini aşan ekiplerin rengi (deneme/ui-ux,
+ * 16 Aralık). Bileşen yalnız ton açısını verir (--seri-ton, derece); parlaklık
+ * ve doygunluk burada sabit, gece biraz açık. Bkz. ekip-haftalik-karsilastirma/grafik.ts. */
+.seri-ton {
+  --seri: oklch(0.6 0.15 calc(var(--seri-ton) * 1deg));
+}
+[data-mode="gece"] .seri-ton {
+  --seri: oklch(0.72 0.14 calc(var(--seri-ton) * 1deg));
+}
+
+/* Logo (KenarMenuKabugu): beyaz zeminli PNG. Gündüz "multiply" ile zemine
+ * karışır; gecede renkler ters çevrilip tonu döndürülür (turuncu kalır) ve
+ * "screen" ile koyu zemine karışır. Mod farkı bileşende dark: ile değil burada
+ * (TL, PR #261). */
+.logo-karisim {
+  mix-blend-mode: multiply;
+}
+[data-mode="gece"] .logo-karisim {
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg);
 }

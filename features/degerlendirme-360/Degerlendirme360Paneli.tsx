@@ -2,9 +2,15 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   varsayilanSecim,
@@ -45,6 +51,12 @@ import {
   type OkumaSonucu,
   type SeviyeSatiri,
 } from "./okuma";
+import {
+  ALT_BASLIK,
+  BOLUM_BASLIGI,
+  DUGME_BIRINCIL,
+  KUTU,
+} from "@/components/gorunum";
 
 // 360'ın verdiği değer olduğu gibi gösterilir (yuvarlanmaz, PO 7 Aralık).
 const puanBicimi = new Intl.NumberFormat("tr-TR", {
@@ -73,17 +85,14 @@ const GORUNUM_ADLARI: Record<Gorunum, string> = {
 // Tablolar öteki sayfalarla aynı görünümde: krem başlık şeridi, alt çizgili
 // satırlar ve hover'da öne çıkan ilk hücre (components/tablo.ts).
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const ILK = `${HUCRE} ${ILK_HUCRE}`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
-const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
-const H2 =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary";
-const H3 = "font-heading text-heading-sm text-foreground";
+const KART = KUTU;
+const H2 = BOLUM_BASLIGI;
+const H3 = ALT_BASLIK;
 
 function Tablo({ children }: { children: ReactNode }) {
   return (
@@ -177,7 +186,7 @@ export function Degerlendirme360Paneli({
             type="button"
             onClick={yenile}
             disabled={yenileniyor}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+            className={DUGME_BIRINCIL}
           >
             <span
               className={yenileniyor ? "motion-safe:animate-spin" : undefined}
@@ -192,66 +201,105 @@ export function Degerlendirme360Paneli({
             </p>
           )}
           {veri && (
-            <p className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
+            <p className="bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
               {sonYayimlananMetni(veri.sonYayimlanan)}
             </p>
           )}
         </div>
 
         {veri && veri.donemSecenekleri.length > 0 && secenek && (
-          <div className="flex flex-wrap items-end gap-4">
-            <label className="flex flex-col gap-1 text-label text-muted-foreground">
-              Dönem
-              <AcilirSecim
-                deger={secenek.anahtar}
-                degisince={(d) => setSeciliAnahtar(d)}
-                className="min-w-72"
-                secenekler={veri.donemSecenekleri.map((s) => ({
-                  deger: s.anahtar,
-                  etiket: s.ad,
-                }))}
-              />
-            </label>
-            <p
-              className="pb-2.5 text-body-md text-muted-foreground tabular-nums"
-              aria-live="polite"
+          // Dönem filtresi (deneme/ui-ux, ortak filtre kavramı): "Filtrele"
+          // kutusunda dönem listesi; seçim hemen uygulanır. Adrese
+          // yazılmaz, sayfa içi durumdur; form seçili döneme göre yeniden
+          // kurulur (Yenile sonrası seçim değişirse tik de değişir).
+          <form
+            key={secenek.anahtar}
+            // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+            onChange={(e) => e.currentTarget.requestSubmit()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = new FormData(e.currentTarget).get("donem");
+              if (typeof d === "string") setSeciliAnahtar(d);
+            }}
+          >
+            <AcilirFiltre
+              etkinSayisi={
+                secenek.anahtar === veri.donemSecenekleri[0].anahtar ? 0 : 1
+              }
+              sol={
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                    Gösterilen:{" "}
+                    <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                      <Ikon
+                        ad="takvim"
+                        className="size-3.5 text-muted-foreground"
+                      />
+                      {secenek.ad}
+                    </span>
+                  </p>
+                  <p
+                    className="text-body-md text-muted-foreground tabular-nums"
+                    aria-live="polite"
+                  >
+                    {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
+                  </p>
+                </div>
+              }
+              sag={
+                // E5-T08: seçili dönemin ekip ve program sonuçları; kişi düzeyi girmez.
+                <DisaAktarmaDugmeleri
+                  girdi={{
+                    donemAdi: secenek.ad,
+                    tarihAraligi: tarihAraligiMetni(secenek),
+                    donemSonuclari: programEkip,
+                    envanter: veri.envanter,
+                    sprintId:
+                      seciliVeri?.donemler.find((d) => d.sprintId !== null)
+                        ?.sprintId ?? null,
+                    ilerleme:
+                      ilerleme === null
+                        ? null
+                        : {
+                            donemler: karsilastirmaDonemleri(
+                              veri.donemSecenekleri,
+                              secenek.anahtar,
+                            ),
+                            isaretler: ilerleme.isaretler,
+                          },
+                    // E5-T04 bölümü ekranda yoksa (kişi düzeyi yetkisi yok) dosyada da yok.
+                    degisim:
+                      veri.karsilastirma && karsilastirma
+                        ? {
+                            veri: veri.karsilastirma,
+                            secim: karsilastirma.secim,
+                            tur: karsilastirma.tur,
+                          }
+                        : null,
+                  }}
+                />
+              }
             >
-              {tarihAraligiMetni(secenek) ?? "Tarih aralığı bilinmiyor"}
-            </p>
-            {/* E5-T08: seçili dönemin ekip ve program sonuçları; kişi düzeyi girmez. */}
-            <div className="ml-auto pb-1">
-              <DisaAktarmaDugmeleri
-                girdi={{
-                  donemAdi: secenek.ad,
-                  tarihAraligi: tarihAraligiMetni(secenek),
-                  donemSonuclari: programEkip,
-                  envanter: veri.envanter,
-                  sprintId:
-                    seciliVeri?.donemler.find((d) => d.sprintId !== null)
-                      ?.sprintId ?? null,
-                  ilerleme:
-                    ilerleme === null
-                      ? null
-                      : {
-                          donemler: karsilastirmaDonemleri(
-                            veri.donemSecenekleri,
-                            secenek.anahtar,
-                          ),
-                          isaretler: ilerleme.isaretler,
-                        },
-                  // E5-T04 bölümü ekranda yoksa (kişi düzeyi yetkisi yok) dosyada da yok.
-                  degisim:
-                    veri.karsilastirma && karsilastirma
-                      ? {
-                          veri: veri.karsilastirma,
-                          secim: karsilastirma.secim,
-                          tur: karsilastirma.tur,
-                        }
-                      : null,
-                }}
-              />
-            </div>
-          </div>
+              <div className="flex flex-col gap-2 divide-y divide-border">
+                <fieldset className="flex flex-col gap-2 pb-2">
+                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                    Dönem
+                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                      {veri.donemSecenekleri.length} seçenek
+                    </span>
+                  </legend>
+                  <TekliSecimListesi
+                    name="donem"
+                    secili={secenek.anahtar}
+                    secenekler={veri.donemSecenekleri.map((s) => ({
+                      deger: s.anahtar,
+                      etiket: s.ad,
+                    }))}
+                  />
+                </fieldset>
+              </div>
+            </AcilirFiltre>
+          </form>
         )}
       </div>
 

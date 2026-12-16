@@ -1,13 +1,10 @@
 import { PanoKarti, PanoMesaji } from "@/components/PanoKarti";
-import { ORTAK_FILTRE_VARSAYILAN } from "@/lib/ortak-filtre";
-import { oturumuOku } from "@/lib/oturum";
-import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { formatKisaGun } from "@/lib/tarih";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 import { EKRANLAR } from "@/lib/yetki";
 
-import { gunlukAktiflikErisimi } from "./erisim";
-import { TALEP_TURU_PARAMETRESI, talepGorunumu } from "./talep-sayilari";
+import { anaSayfaDestekTalepleri } from "./ana-sayfa";
+import { TALEP_TURU_PARAMETRESI } from "./talep-sayilari";
 
 /** Küçük grafikte gösterilen son hafta sayısı. */
 const HAFTA_SAYISI = 8;
@@ -20,14 +17,9 @@ const HAFTA_SAYISI = 8;
  * içeriği ve sahibi gösterilmez.
  */
 export async function DestekYanitKarti({ sira = 0 }: { sira?: number }) {
-  if (gunlukAktiflikErisimi(await oturumuOku()) !== 200) return null;
-
-  const okuma = await gunlukTalepVerisiniGetir();
+  const okuma = await anaSayfaDestekTalepleri();
   if (okuma.durum === "yetkisiz") return null;
-  const gorunum =
-    okuma.durum === "tamam"
-      ? talepGorunumu(okuma, "destek", ORTAK_FILTRE_VARSAYILAN.tarih)
-      : null;
+  const gorunum = okuma.durum === "tamam" ? okuma.gorunum : null;
   // Son haftalar eskiden yeniye; yanıtı olmayan haftanın sütunu boş kalır.
   const haftalar = gorunum
     ? gorunum.haftalar.slice(0, HAFTA_SAYISI).reverse()
@@ -78,8 +70,10 @@ export async function DestekYanitKarti({ sira = 0 }: { sira?: number }) {
                         height: `${Math.max(((h.ortalamaYanitMs ?? 0) / enUzun) * 100, h.ortalamaYanitMs === null ? 0 : 6)}%`,
                         animationDelay: `${i * 40}ms`,
                       }}
-                      className={`block w-full rounded-t-md motion-safe:animate-belir ${
-                        i === haftalar.length - 1 ? "bg-brand" : "bg-brand/40"
+                      className={`block w-full motion-safe:animate-belir ${
+                        i === haftalar.length - 1
+                          ? "cubuk-marka-dikey"
+                          : "cubuk-marka-dikey opacity-40"
                       }`}
                     />
                   </li>
@@ -107,7 +101,7 @@ function Rozet({
 }) {
   return (
     <div
-      className={`flex items-center gap-1.5 rounded-full px-3 py-1 ${
+      className={`flex items-center gap-1.5 px-3 py-1 ${
         vurgu ? "bg-warning-subtle" : "bg-muted"
       }`}
     >

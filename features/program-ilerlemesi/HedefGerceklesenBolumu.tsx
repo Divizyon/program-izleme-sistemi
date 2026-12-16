@@ -23,7 +23,7 @@ export function HedefGerceklesenBolumu({
     <section
       aria-labelledby="urun-hedefi-baslik"
       style={{ animationDelay: "120ms" }}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className="flex flex-col gap-4 rounded-md border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
@@ -41,7 +41,7 @@ export function HedefGerceklesenBolumu({
           )}
         </div>
         {veri.durum === "tamam" && veri.sonGuncelleme && (
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-body-sm text-muted-foreground">
             <Ikon ad="yenile" className="size-3.5" />
             Son güncelleme:{" "}
             <span className="text-foreground tabular-nums">
@@ -103,10 +103,10 @@ function Icerik({
           aria-valuenow={yuzde}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="h-2 w-full overflow-hidden rounded-full bg-muted"
+          className="h-2 w-full overflow-hidden rounded-md bg-muted"
         >
           <div
-            className="h-full origin-left rounded-full bg-brand motion-safe:animate-dolum"
+            className="h-full origin-left rounded-md bg-brand motion-safe:animate-dolum"
             style={{ width: `${Math.min(100, Math.max(0, yuzde))}%` }}
           />
         </div>

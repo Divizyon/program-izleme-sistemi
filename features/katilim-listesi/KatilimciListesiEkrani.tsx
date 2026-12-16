@@ -23,20 +23,22 @@ import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
-import {
-  ETIKET_METINLERI,
-  mentorMetni,
-  type KritikEtiketi,
-} from "@/lib/kritik-devamsizlik";
+import { ETIKET_METINLERI, mentorMetni } from "@/lib/kritik-devamsizlik";
 
 import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
+import { DUGME_BIRINCIL, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -49,31 +51,13 @@ const UYARILAR = {
  * Direktörlük dışındaki hesaplara ekran hiç render edilmez. Listede görünen
  * her katılımcı için erişim kaydı yazılır.
  */
-/**
- * Uyarı etiketleri (T-27.1). Metin her zaman yazılı; durum rengi yalnızca
- * ikonda ve tonlu zeminde, yazı text rengindedir (DESIGN_RULES §4, §8 ".state").
- */
-const UYARI_GORUNUMU: Record<
-  KritikEtiketi,
-  { zemin: string; ikonRengi: string; ikon: string }
-> = {
-  kritik_devamsizlik: {
-    zemin: "bg-destructive-subtle",
-    ikonRengi: "text-destructive",
-    ikon: "▼",
-  },
-  kayit_eksik: {
-    zemin: "bg-warning-subtle",
-    ikonRengi: "text-warning",
-    ikon: "!",
-  },
-};
 
+// Tablo yatay kaydırma olmadan ekrana sığar (deneme/ui-ux): başlıklar
+// gerekirse iki satıra iner, hücre boşlukları dar.
 // Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (krem bant, büyük ve
 // koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
 // yerine geçer.
-const BASLIK =
-  "border-b-0 px-4 py-3 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK_SIKI;
 
 /** Ad ve soyadın baş harfleri (ör. "Ayşe Yılmaz" → "AY"). */
 function basHarfler(ad: string): string {
@@ -83,20 +67,6 @@ function basHarfler(ad: string): string {
     .slice(0, 2)
     .map((p) => p.charAt(0).toLocaleUpperCase("tr"))
     .join("");
-}
-
-function UyariRozeti({ etiket }: { etiket: KritikEtiketi }) {
-  const g = UYARI_GORUNUMU[etiket];
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm font-medium text-foreground ${g.zemin}`}
-    >
-      <span aria-hidden="true" className={g.ikonRengi}>
-        {g.ikon}
-      </span>
-      {ETIKET_METINLERI[etiket]}
-    </span>
-  );
 }
 
 export async function KatilimciListesiEkrani({
@@ -144,7 +114,7 @@ export async function KatilimciListesiEkrani({
   const etkinFiltre = (filtre.ekipler.length > 0 ? 1 : 0) + (ozelTarih ? 1 : 0);
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Katılımcı devam listesi"
@@ -158,10 +128,7 @@ export async function KatilimciListesiEkrani({
 
       {/* Filtreler: dönem kısayolları ve kritik filtresi her zaman görünür;
           ekip ve tarih seçimi "Filtrele" ile açılan kutuda. */}
-      <section
-        aria-label="Filtreler"
-        className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
-      >
+      <section aria-label="Filtreler" className={KUTU}>
         <AcilirFiltre
           sol={<DonemKisayollari filtre={filtre} girdi={kisayol} />}
           sag={<KritikFiltresiDugmesi filtre={filtre} />}
@@ -194,7 +161,7 @@ export async function KatilimciListesiEkrani({
               />
               <button
                 type="submit"
-                className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-primary ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
+                className={`${DUGME_BIRINCIL} group/goster`}
               >
                 Göster
                 <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -206,7 +173,7 @@ export async function KatilimciListesiEkrani({
         </AcilirFiltre>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         {veriDurumu === "gorunum_yok" && (
           <p className="text-body-sm text-muted-foreground">
             Dijital Günlük katılım görünümü henüz yok; oranlar &quot;—&quot;
@@ -236,7 +203,7 @@ export async function KatilimciListesiEkrani({
               {kritikBosMetni}
             </p>
           ) : (
-            <div className="-mx-1 overflow-x-auto px-1">
+            <div className="-mx-1 px-1">
               <SiralanabilirTablo
                 filtre={filtre}
                 className="w-full border-separate border-spacing-0 text-left text-body-md"
@@ -271,12 +238,6 @@ export async function KatilimciListesiEkrani({
                       <th scope="col" className={`${BASLIK} text-right`}>
                         Haftalık Değişim
                       </th>
-                      <th scope="col" className={BASLIK}>
-                        Uyarı
-                      </th>
-                      <th scope="col" className={BASLIK}>
-                        Mentor
-                      </th>
                     </tr>
                   </thead>
                 }
@@ -287,23 +248,30 @@ export async function KatilimciListesiEkrani({
                   satir: (
                     <tr
                       style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-                      className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-4 [&>td]:py-3`}
+                      className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-2.5 [&>td]:py-3`}
                     >
-                      <td className={ILK_HUCRE}>
+                      <td className={`whitespace-normal ${ILK_HUCRE}`}>
                         {/* Etkinlik bazlı katılım detayı (T-22.1). */}
                         <Link
                           prefetch={false}
                           href={`/katilim/katilimcilar/${s.id}`}
-                          className={`group/ad flex items-center gap-3 rounded-lg font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
+                          className={`group/ad flex items-center gap-2.5 font-medium text-foreground ${ILK_HUCRE_ICERIK}`}
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                           >
                             {basHarfler(s.ad)}
                           </span>
-                          <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-primary group-hover/ad:decoration-2">
-                            {s.ad}
+                          <span className="flex min-w-0 flex-col">
+                            <span className="underline-offset-4 group-hover/ad:underline group-hover/ad:decoration-gri-dolgu group-hover/ad:decoration-2">
+                              {s.ad}
+                            </span>
+                            {/* Mentor ayrı sütun değil, adın altında. */}
+                            <span className="text-body-sm font-normal text-muted-foreground">
+                              <span className="sr-only">Mentor: </span>
+                              {mentorMetni(s)}
+                            </span>
                           </span>
                         </Link>
                       </td>
@@ -320,7 +288,18 @@ export async function KatilimciListesiEkrani({
                       </td>
                       <td>
                         {/* Dönem oranına göre (T-26.0, T-27.1); tarih aralığından bağımsız. */}
-                        <DurumEtiketiRozeti durum={s.durum} />
+                        {/* Ayrı Uyarı sütunu kaldırıldı (deneme/ui-ux): Kritik
+                            Devamsızlık zaten Kritik durumuyla aynı kuraldan
+                            gelir; durumdan farklı bilgi olan Kayıt eksik
+                            burada, durumun altında gösterilir. */}
+                        <span className="flex flex-col items-start gap-1">
+                          <DurumEtiketiRozeti durum={s.durum} />
+                          {s.etiketler.includes("kayit_eksik") && (
+                            <span className="inline-flex items-center text-body-sm font-medium whitespace-nowrap text-foreground nokta-warning">
+                              {ETIKET_METINLERI.kayit_eksik}
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td
                         className={
@@ -335,20 +314,6 @@ export async function KatilimciListesiEkrani({
                           </span>
                         )}
                         <span className="tabular-nums">{s.degisimMetni}</span>
-                      </td>
-                      <td>
-                        {s.etiketler.length === 0 ? (
-                          <span className="text-muted-foreground">—</span>
-                        ) : (
-                          <span className="flex flex-wrap gap-1">
-                            {s.etiketler.map((e) => (
-                              <UyariRozeti key={e} etiket={e} />
-                            ))}
-                          </span>
-                        )}
-                      </td>
-                      <td className="text-muted-foreground">
-                        {mentorMetni(s)}
                       </td>
                     </tr>
                   ),

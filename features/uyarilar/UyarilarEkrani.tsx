@@ -1,10 +1,17 @@
 import Link from "next/link";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
-import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { SifirlamaBaglantisi } from "@/components/FiltreleriSifirla";
+import { GosterSatiri } from "@/components/GosterSatiri";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
@@ -34,21 +41,17 @@ import {
 } from "./liste";
 import { uyariVerisiniOku } from "./veri";
 import { YenileDugmesi } from "./YenileDugmesi";
+import { BOLUM_BASLIGI, SAYFA, KUTU } from "@/components/gorunum";
 
 const DURUM_METINLERI = {
   401: "Bu ekranı görmek için giriş yapın.",
   403: "403 Yetkisiz Erişim",
 } as const;
 
-const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
-
-const ETIKET =
-  "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
+const KART = KUTU;
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 type Parametre = string | string[] | undefined;
 
@@ -95,7 +98,7 @@ export async function UyarilarEkrani(
   const { veri, hesaplandi, adlarGizlendi } = sonuc;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-start justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Uyarılar"
@@ -168,7 +171,7 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
         </ul>
       )}
 
-      <section aria-label="Filtreler" className={KART}>
+      <section aria-label="Filtreler" className="motion-safe:animate-belir">
         <Suzgec
           turler={turler}
           ekipler={ekipSecenekleri(uyarilar, veri.ekipAdlari)}
@@ -211,9 +214,9 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
 
 function BolumBasligi({ baslik, sayi }: { baslik: string; sayi: number }) {
   return (
-    <h2 className="flex items-center gap-2 font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-primary">
+    <h2 className={BOLUM_BASLIGI}>
       {baslik}
-      <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium text-muted-foreground tabular-nums">
+      <span className="text-body-sm font-medium text-muted-foreground tabular-nums">
         {sayi}
       </span>
     </h2>
@@ -226,6 +229,12 @@ function secenekler(
   return [{ deger: "", etiket: "Hepsi" }, ...liste];
 }
 
+/**
+ * Süzme (deneme/ui-ux, ortak filtre kavramı): "Filtrele" düğmesi; açılan
+ * kutuda tür, ekip, konu türü ve karar durumu katlanır tikli listeler, altta
+ * "Göster"; seçim varsa solunda "Filtreleri Sıfırla". Adres parametreleri (tur, ekip, konu, karar) ve "Hepsi" (boş
+ * değer) eskisi gibidir.
+ */
 function Suzgec({
   turler,
   ekipler,
@@ -235,67 +244,104 @@ function Suzgec({
   ekipler: readonly { id: string; ad: string }[];
   suzme: Suzme;
 }) {
+  const turSecenekleri = secenekler(
+    turler.map((t) => ({ deger: t.anahtar, etiket: t.ad })),
+  );
+  const ekipListesi = secenekler(
+    ekipler.map((e) => ({ deger: e.id, etiket: e.ad })),
+  );
+  const konuSecenekleri = secenekler(
+    Object.entries(KONU_TURLERI).map(([deger, etiket]) => ({
+      deger,
+      etiket,
+    })),
+  );
+  const kararSecenekleri = secenekler(
+    Object.entries(KARAR_DURUMLARI).map(([deger, etiket]) => ({
+      deger,
+      etiket,
+    })),
+  );
+
+  // Gösterilen: yalnızca etkin seçimler; hiçbiri yoksa bütün uyarılar.
+  const etkinler = (
+    [
+      [suzme.tur, turSecenekleri],
+      [suzme.ekip, ekipListesi],
+      [suzme.konu, konuSecenekleri],
+      [suzme.karar, kararSecenekleri],
+    ] as const
+  ).flatMap(([deger, liste]) =>
+    deger === null
+      ? []
+      : [liste.find((s) => s.deger === deger)?.etiket ?? deger],
+  );
+
   return (
-    <FiltreFormu className="flex flex-wrap items-end gap-3" role="search">
-      <label className={ETIKET}>
-        Uyarı türü
-        <AcilirSecim
-          name="tur"
-          varsayilan={suzme.tur ?? ""}
-          className="min-w-44"
-          secenekler={secenekler(
-            turler.map((t) => ({ deger: t.anahtar, etiket: t.ad })),
-          )}
-        />
-      </label>
-      <label className={ETIKET}>
-        Ekip
-        <AcilirSecim
-          name="ekip"
-          varsayilan={suzme.ekip ?? ""}
-          className="min-w-44"
-          secenekler={secenekler(
-            ekipler.map((e) => ({ deger: e.id, etiket: e.ad })),
-          )}
-        />
-      </label>
-      <label className={ETIKET}>
-        Konu türü
-        <AcilirSecim
-          name="konu"
-          varsayilan={suzme.konu ?? ""}
-          className="min-w-36"
-          secenekler={secenekler(
-            Object.entries(KONU_TURLERI).map(([deger, etiket]) => ({
-              deger,
-              etiket,
-            })),
-          )}
-        />
-      </label>
-      <label className={ETIKET}>
-        Karar durumu
-        <AcilirSecim
-          name="karar"
-          varsayilan={suzme.karar ?? ""}
-          className="min-w-36"
-          secenekler={secenekler(
-            Object.entries(KARAR_DURUMLARI).map(([deger, etiket]) => ({
-              deger,
-              etiket,
-            })),
-          )}
-        />
-      </label>
-      <button
-        type="submit"
-        className="group/suz inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
+    <FiltreFormu role="search">
+      <AcilirFiltre
+        etkinSayisi={etkinler.length}
+        sol={
+          <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+            Gösterilen:{" "}
+            {etkinler.length === 0 ? (
+              <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
+                Bütün uyarılar
+              </span>
+            ) : (
+              etkinler.map((etiket, i) => (
+                <span
+                  key={`${i}-${etiket}`}
+                  className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground"
+                >
+                  {etiket}
+                </span>
+              ))
+            )}
+          </p>
+        }
       >
-        Süz
-        <span className="transition-transform duration-200 ease-out group-hover/suz:translate-x-0.5 motion-reduce:transition-none">
-          <Ikon ad="ok" />
-        </span>
-      </button>
+        <div className="flex flex-col gap-2 divide-y divide-border">
+          <KatlanirTekliSecim
+            baslik="Uyarı türü"
+            ikon="bilgi"
+            sira={0}
+            name="tur"
+            secili={suzme.tur ?? ""}
+            secenekler={turSecenekleri}
+          />
+          <KatlanirTekliSecim
+            baslik="Ekip"
+            ikon="ekip"
+            sira={1}
+            name="ekip"
+            secili={suzme.ekip ?? ""}
+            secenekler={ekipListesi}
+          />
+          <KatlanirTekliSecim
+            baslik="Konu türü"
+            ikon="filtre"
+            sira={2}
+            name="konu"
+            secili={suzme.konu ?? ""}
+            secenekler={konuSecenekleri}
+          />
+          <KatlanirTekliSecim
+            baslik="Karar durumu"
+            ikon="tik"
+            sira={3}
+            name="karar"
+            secili={suzme.karar ?? ""}
+            secenekler={kararSecenekleri}
+          />
+          {/* Sıfırlama (TL, PR #261): seçim varsa bütün uyarılara döner. */}
+          <GosterSatiri
+            sifirla={
+              etkinler.length > 0 ? <SifirlamaBaglantisi href="?" /> : undefined
+            }
+          />
+        </div>
+      </AcilirFiltre>
     </FiltreFormu>
   );
 }
@@ -391,7 +437,7 @@ function UyariTablosu({
                   </td>
                 )}
                 <td>
-                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                  <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
                     {KARAR_DURUMLARI[u.kararDurumu]}
                   </span>
                 </td>
@@ -400,7 +446,7 @@ function UyariTablosu({
                     <Link
                       href={baglanti}
                       prefetch={false}
-                      className="font-medium whitespace-nowrap text-foreground underline decoration-primary"
+                      className="font-medium whitespace-nowrap text-foreground underline decoration-gri-dolgu"
                     >
                       Kaynağa git
                     </Link>

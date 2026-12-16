@@ -11,7 +11,7 @@ describe("DurumEtiketiRozeti", () => {
     const kritik = render("kritik");
     expect(kritik).toContain("Kritik");
     expect(kritik).toContain("▼");
-    expect(kritik).toContain("bg-destructive-subtle");
+    expect(kritik).toContain("bg-kritik-zemin");
 
     expect(render("sinirda")).toContain("Sınırda");
     expect(render("sinirda")).toContain("bg-warning-subtle");
@@ -19,12 +19,16 @@ describe("DurumEtiketiRozeti", () => {
     expect(render("normal")).toContain("bg-success-subtle");
   });
 
-  it("durum rengi yazıda değil, yalnızca ikonda (DESIGN_RULES §4)", () => {
+  it("Sınırda ve Normal'de durum rengi yazıda değil, yalnızca ikonda (DESIGN_RULES §4)", () => {
+    const sinirda = render("sinirda");
+    expect(sinirda).toMatch(/class="[^"]*text-foreground[^"]*"/);
+    expect(sinirda).toContain('<span aria-hidden="true" class="text-warning">');
+  });
+
+  it("Kritik parlak kırmızı dolu zeminde, yazı ve işaret siyah (4.5:1 üstü)", () => {
     const kritik = render("kritik");
-    expect(kritik).toMatch(/class="[^"]*text-foreground[^"]*"/);
-    expect(kritik).toContain(
-      '<span aria-hidden="true" class="text-destructive">',
-    );
+    expect(kritik).toMatch(/class="[^"]*bg-kritik-zemin text-siyah[^"]*"/);
+    expect(kritik).toContain('<span aria-hidden="true" class="text-siyah">');
   });
 
   it("ikon ekran okuyucudan gizli; anlamı metin taşır", () => {

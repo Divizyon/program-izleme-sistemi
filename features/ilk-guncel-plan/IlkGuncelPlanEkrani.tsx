@@ -1,37 +1,42 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
 import type { IlkGuncelKart, Kapsam } from "@/lib/ilk-guncel-plan";
+import { istanbulGunu } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
+import { sprintSec } from "@/lib/program-secimi";
 import { formatGun, formatTarih } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
 
 import { ilkGuncelPlanErisimi } from "./erisim";
 import { ekranGorunumu } from "./gorunum";
 import { ilkGuncelPlanVerisiniOku } from "./veri";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
-const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
-const GRUP_SATIRI =
-  "transition-colors duration-200 ease-out group-hover/satir:bg-primary/6 motion-reduce:transition-none";
+// Bu tabloda satır hover'ı yok (deneme/ui-ux): genel tbody tr:hover zemini de
+// kapatılır.
+const GRUP_SATIRI = "hover:bg-transparent";
 
 const BAGLANTI_SINIFI =
-  "text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -47,7 +52,7 @@ export function guncelTarihMetni(kart: IlkGuncelKart): string {
 }
 
 const ROZET =
-  "ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm font-normal text-foreground";
+  "ml-2 inline-flex items-center text-body-sm font-normal text-foreground";
 
 /** Sonradan eklenip kapanan kartın rozeti (T-44.2). */
 export const EK_KAPSAMDAN_TESLIM = "Ek kapsamdan teslim";
@@ -63,11 +68,11 @@ export const KAPSAM_ROZETI: Record<
 > = {
   "sonradan-eklendi": {
     metin: "Sonradan eklendi",
-    sinif: "bg-muted nokta-notr",
+    sinif: "nokta-notr",
   },
   "kapsamdan-cikarildi": {
     metin: "Kapsamdan çıkarıldı",
-    sinif: "bg-destructive-subtle nokta-destructive",
+    sinif: "nokta-destructive",
   },
 };
 
@@ -119,7 +124,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Plan ve gerçekleşme"
@@ -128,7 +133,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
           ]}
         />
         {veri.durum === "tamam" && veri.sprint && (
-          <p className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
+          <p className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
             <Ikon ad="takvim" className="size-4" />
             {veri.program ? `${veri.program.ad} · ` : ""}
             {veri.sprint.ad} · {formatGun(veri.sprint.baslangic)} –{" "}
@@ -141,32 +146,45 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         <PlanSekmeleri aktif="ilk_guncel" />
 
         {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-          <FiltreFormu className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-              Sprint
-              <AcilirSecim
-                name="sprint"
-                varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
-                secenekler={[
-                  ...(!veri.sprint
-                    ? [{ deger: "", etiket: "Sprint seçin" }]
-                    : []),
-                  ...veri.sprintler.map((s) => ({
-                    deger: String(s.id),
-                    etiket: s.ad,
-                  })),
-                ]}
-              />
-            </label>
-            <button
-              type="submit"
-              className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+          // Filtre (deneme/ui-ux, ortak filtre kavramı): "Filtrele" kutusunda
+          // sprint listesi; "Göster" adrese ?sprint= yazar.
+          <FiltreFormu>
+            <AcilirFiltre
+              etkinSayisi={
+                veri.sprint &&
+                veri.sprint.id !==
+                  sprintSec(veri.sprintler, undefined, istanbulGunu(new Date()))
+                    ?.id
+                  ? 1
+                  : 0
+              }
+              sol={null}
             >
-              Göster
-              <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                <Ikon ad="ok" />
-              </span>
-            </button>
+              <div className="flex flex-col gap-2 divide-y divide-border">
+                <fieldset className="flex flex-col gap-2 pb-2">
+                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                    Sprint
+                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                      {veri.sprintler.length} sprint
+                    </span>
+                  </legend>
+                  <TekliSecimListesi
+                    name="sprint"
+                    secili={veri.sprint ? String(veri.sprint.id) : ""}
+                    secenekler={[
+                      ...(!veri.sprint
+                        ? [{ deger: "", etiket: "Sprint seçin" }]
+                        : []),
+                      ...veri.sprintler.map((s) => ({
+                        deger: String(s.id),
+                        etiket: s.ad,
+                      })),
+                    ]}
+                  />
+                </fieldset>
+                <GosterSatiri />
+              </div>
+            </AcilirFiltre>
           </FiltreFormu>
         )}
       </div>
@@ -255,7 +273,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                       </td>
                       <td className="text-right tabular-nums">
                         <span
-                          className={`inline-flex min-w-8 justify-center rounded-full px-2.5 py-0.5 text-body-sm ${g.degisenSayisi > 0 ? "bg-warning-subtle text-foreground" : "bg-muted text-muted-foreground"}`}
+                          className={`text-body-sm ${g.degisenSayisi > 0 ? "text-foreground" : "text-muted-foreground"}`}
                         >
                           {g.degisenSayisi}
                         </span>
@@ -269,7 +287,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                         {/* Plan ekranındaki düzen: epic satırı, altında kartlar.
                           Kart ClickUp'ta açılır (T-54.2 gelene kadar). */}
                         <details className="group/detay">
-                          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none">
+                          <summary className={AC_KAPA_OZET}>
                             Kartları görüntüle ({g.kartSayisi})
                             <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
                               <Ikon ad="asagi" className="size-3.5" />
@@ -291,9 +309,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                                   {ekipAdi(k.ekip)} · ilk plan {gun(k.ilkTarih)}{" "}
                                   · güncel plan {guncelTarihMetni(k)}
                                   {k.degisti && (
-                                    <span
-                                      className={`${ROZET} bg-warning-subtle nokta-warning`}
-                                    >
+                                    <span className={`${ROZET} nokta-warning`}>
                                       Değişti
                                     </span>
                                   )}
@@ -305,9 +321,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                                     </span>
                                   )}
                                   {k.ekKapsamdanTeslim && (
-                                    <span
-                                      className={`${ROZET} bg-success-subtle nokta-success`}
-                                    >
+                                    <span className={`${ROZET} nokta-success`}>
                                       {EK_KAPSAMDAN_TESLIM}
                                     </span>
                                   )}
@@ -328,7 +342,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
 
       <Link
         href={EKRANLAR.plan_ozeti.adres}
-        className="inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+        className="inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
       >
         ← Plan ve gerçekleşme özetine dön
       </Link>

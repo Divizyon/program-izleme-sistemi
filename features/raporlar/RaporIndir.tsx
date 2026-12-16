@@ -24,7 +24,7 @@ export type RaporIcerigi = RaporIstegi extends infer I
   : never;
 
 const DUGME =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand px-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand px-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
 
 /**
  * Rapor dosyasını indirme (E9-T05 · US-9.1.3, US-9.2.3). Önce biçim seçilir;

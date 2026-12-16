@@ -32,7 +32,7 @@ export function AcikUyarilar({
       {uyarilar.map((u) => (
         <li
           key={u.id}
-          className="flex flex-col gap-1 rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
+          className="flex flex-col gap-1 rounded-md bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
         >
           <span className="font-medium">{turAdi(u.tur)}</span>
           <span>{u.aciklama}</span>

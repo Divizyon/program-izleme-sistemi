@@ -8,6 +8,7 @@ import { destekKarti } from "./destek-karti";
 import { OzetKarti } from "./OzetKarti";
 import { EN_ESKI_VERI_ETIKETI, ozetModeli, type OzetKartKodu } from "./ozet";
 import { ozetVerisiniOku } from "./veri";
+import { SAYFA } from "@/components/gorunum";
 
 /**
  * Kartların içerikleri. Sonraki işler kendi kartının içeriğini buraya ekler
@@ -49,7 +50,7 @@ export async function DirektorlukOzetiEkrani() {
   };
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-3">
         <h1 className="font-heading text-heading-lg">Direktörlük özeti</h1>
         <dl

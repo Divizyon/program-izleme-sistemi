@@ -5,11 +5,10 @@ import type { ListeSekmesi } from "./ListeGecisi";
 //
 // Tamamlanan / Bekleyen ekranında seçili ekip ve sprint filtreleri tek tek ya
 // da birlikte kaldırılabilir:
-// - Ekip kaldırılınca seçili sprint korunur ve o sprinte katılan bütün ekipler
-//   ekip listesinde görünür.
+// - Ekip kaldırılınca seçili sprint korunur ve aynı listede bütün ekiplerin
+//   işleri görünür (deneme/ui-ux: önceden ekip listesine dönülürdü).
 // - Sprint kaldırılınca seçili ekip korunur ve ekibin aktif sprinti görünür.
-// - İkisi de temizlenince seçili programın "Aktif sprintler · Tüm ekipler"
-//   görünümüne dönülür.
+// - İkisi de temizlenince aynı listede aktif sprint · bütün ekipler görünür.
 
 export interface FiltreKaldirmaGirdisi {
   /** Bu ekranın listesi: sprint kaldırılınca aynı listede kalınır. */
@@ -54,8 +53,8 @@ export function filtreKaldirmaAdresleri({
   if (programId !== null) temizle.set("program", String(programId));
 
   return {
-    ekipKaldir: adres("/program", ekipKaldir),
+    ekipKaldir: adres(listeYolu, ekipKaldir),
     sprintKaldir: adres(listeYolu, sprintKaldir),
-    temizle: adres("/program", temizle),
+    temizle: adres(listeYolu, temizle),
   };
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { KART_ICERIGI_YOK, type OzetKartKodu } from "./ozet";
+import { KUTU } from "@/components/gorunum";
 
 /**
  * Özet kart alanı: başlık ve tek bir içerik yuvası. İçerik verilmezse alan
@@ -21,7 +22,7 @@ export function OzetKarti({
     <section
       aria-labelledby={baslikKimligi}
       data-ozet-karti={kod}
-      className="flex min-h-40 flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+      className={`${KUTU} flex min-h-40 flex-col gap-3`}
     >
       <h2
         id={baslikKimligi}

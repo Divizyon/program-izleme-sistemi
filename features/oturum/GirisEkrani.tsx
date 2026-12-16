@@ -10,8 +10,8 @@ export async function GirisEkrani({
   const { sonra } = await searchParams;
 
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <section className="flex w-full max-w-sm flex-col gap-6 rounded-md border border-border bg-card p-4 shadow-card">
+    <main data-giris className="flex flex-1 items-center justify-center p-6">
+      <section className="flex w-full max-w-sm flex-col gap-6 border border-border bg-card p-4 shadow-card">
         <header className="flex flex-col gap-1">
           <span className="font-heading text-heading-md text-foreground">
             Divizyon

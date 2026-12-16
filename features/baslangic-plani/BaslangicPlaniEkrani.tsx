@@ -1,13 +1,16 @@
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
 
 import { planOzeti, type PlanBolumu } from "@/lib/baslangic-plani-ozeti";
 import { oturumuOku } from "@/lib/oturum";
+import { sprintSec } from "@/lib/program-secimi";
 import {
   planEpicleri,
   planiEpicKartlarinaSuz,
@@ -21,30 +24,32 @@ import { baslangicPlaniErisimi } from "./erisim";
 import { ekranGorunumu, MESAJLAR } from "./gorunum";
 import { PlanKarsilamaKarti } from "./PlanKarsilamaKarti";
 import { planEkraniVerisiniOku } from "./veri";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
+// Filtre kutusundaki tarih alanı (TarihAraligiSecici ile aynı görünüm).
 const SECIM_SINIFI =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground focus-visible:border-ring";
+  "h-9 w-full border border-border bg-muted px-3 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card";
 
-const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+/** Liste kartlarında ilk görünen kart sayısı (deneme/ui-ux). */
+const ILK_GORUNEN = 3;
 
-const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:rounded-full before:bg-primary";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
-const GRUP_SATIRI =
-  "transition-colors duration-200 ease-out group-hover/satir:bg-primary/6 motion-reduce:transition-none";
+// Bu tabloda satır hover zemini yok (deneme/ui-ux): genel tbody tr:hover
+// zemini de kapatılır.
+const GRUP_SATIRI = "hover:bg-transparent";
 
 const BAGLANTI_SINIFI =
-  "text-body-md text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-body-md text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -103,7 +108,7 @@ export async function BaslangicPlaniEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Başlangıç planı"
@@ -112,7 +117,7 @@ export async function BaslangicPlaniEkrani({
           ]}
         />
         {veri.durum === "tamam" && veri.sprint && (
-          <p className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
+          <p className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
             <Ikon ad="takvim" className="size-4" />
             {veri.sprint.ad} · {formatGun(veri.sprint.baslangic)} –{" "}
             {formatGun(veri.sprint.bitis)}
@@ -121,45 +126,71 @@ export async function BaslangicPlaniEkrani({
       </header>
 
       {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-        <section
-          aria-label="Filtreler"
-          className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
-        >
-          <FiltreFormu className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-              Sprint
-              <AcilirSecim
-                name="sprint"
-                varsayilan={veri.sprint ? String(veri.sprint.id) : ""}
-                secenekler={[
-                  ...(!veri.sprint
-                    ? [{ deger: "", etiket: "Sprint seçin" }]
-                    : []),
-                  ...veri.sprintler.map((s) => ({
-                    deger: String(s.id),
-                    etiket: s.ad,
-                  })),
-                ]}
-              />
-            </label>
-            <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-              Tarih (hafta ve karşılama oranı)
-              <input
-                type="date"
-                name="hafta"
-                defaultValue={veri.haftaGunu}
-                className={`${SECIM_SINIFI} tabular-nums`}
-              />
-            </label>
-            <button
-              type="submit"
-              className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+        // Filtre (deneme/ui-ux, ortak filtre kavramı): "Filtrele" kutusunda
+        // sprint listesi ve tarih; "Göster" adrese ?sprint= ve ?hafta= yazar.
+        <section aria-label="Filtreler" className="motion-safe:animate-belir">
+          <FiltreFormu>
+            <AcilirFiltre
+              etkinSayisi={
+                (veri.sprint &&
+                veri.sprint.id !==
+                  sprintSec(veri.sprintler, undefined, veri.bugun)?.id
+                  ? 1
+                  : 0) + (veri.haftaGunu !== veri.bugun ? 1 : 0)
+              }
+              sol={
+                <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                  Gösterilen:{" "}
+                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
+                    <Ikon
+                      ad="takvim"
+                      className="size-3.5 text-muted-foreground"
+                    />
+                    {veri.sprint ? veri.sprint.ad : "Sprint seçilmedi"}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground tabular-nums">
+                    {formatGun(veri.haftaGunu)}
+                  </span>
+                </p>
+              }
             >
-              Göster
-              <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                <Ikon ad="ok" />
-              </span>
-            </button>
+              <div className="flex flex-col gap-2 divide-y divide-border">
+                <fieldset className="flex flex-col gap-2 pb-2">
+                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                    Sprint
+                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                      {veri.sprintler.length} sprint
+                    </span>
+                  </legend>
+                  <TekliSecimListesi
+                    name="sprint"
+                    secili={veri.sprint ? String(veri.sprint.id) : ""}
+                    secenekler={[
+                      ...(!veri.sprint
+                        ? [{ deger: "", etiket: "Sprint seçin" }]
+                        : []),
+                      ...veri.sprintler.map((s) => ({
+                        deger: String(s.id),
+                        etiket: s.ad,
+                      })),
+                    ]}
+                  />
+                </fieldset>
+                <div className="pt-2 pb-2">
+                  <label className="flex flex-col gap-1 px-3 text-label text-muted-foreground">
+                    Tarih (hafta ve karşılama oranı)
+                    <input
+                      type="date"
+                      lang="tr"
+                      name="hafta"
+                      defaultValue={veri.haftaGunu}
+                      className={SECIM_SINIFI}
+                    />
+                  </label>
+                </div>
+                <GosterSatiri />
+              </div>
+            </AcilirFiltre>
           </FiltreFormu>
         </section>
       )}
@@ -197,37 +228,14 @@ export async function BaslangicPlaniEkrani({
               <p className="text-body-sm text-muted-foreground">
                 Plan kaydı: {formatTarih(gorunum.kayit.kayitZamani)}
               </p>
-              <PlanKarsilamaKarti
-                sonuc={karsilama}
-                secilenGun={veri.haftaGunu}
-              />
-              {ozet.durum === "var" && (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Bolum
-                    sira={0}
-                    baslik={`Seçilen hafta · ${gun(ozet.hafta.baslangic)} – ${gun(ozet.hafta.bitis)}`}
-                    bolum={ozet.hafta}
-                    ekipAdi={ekipAdi}
-                  />
-                  <Bolum
-                    sira={1}
-                    baslik={`Bugüne kadar · ${gun(ozet.buguneKadar.bitis)}`}
-                    bolum={ozet.buguneKadar}
-                    ekipAdi={ekipAdi}
-                  />
-                  {ozet.tarihiEksik.length > 0 && (
-                    <Kutu sira={2}>
-                      <h2 className={BOLUM_BASLIGI}>
-                        Teslim tarihi eksik ({ozet.tarihiEksik.length})
-                      </h2>
-                      <KartListesi
-                        kartlar={ozet.tarihiEksik}
-                        ekipAdi={ekipAdi}
-                      />
-                    </Kutu>
-                  )}
-                </div>
-              )}
+              {/* Oran kartı ekranın tamamına yayılmaz (deneme/ui-ux); altında
+                  Teslim durumu tablosu, liste kartları tablonun altında. */}
+              <div className="md:max-w-xl">
+                <PlanKarsilamaKarti
+                  sonuc={karsilama}
+                  secilenGun={veri.haftaGunu}
+                />
+              </div>
 
               <Kutu>
                 <h2 className={BOLUM_BASLIGI}>Teslim durumu</h2>
@@ -291,7 +299,7 @@ export async function BaslangicPlaniEkrani({
                               kartlar "Kartları görüntüle" ile açılır. Detay ekranı
                               (T-54.2) gelene kadar kart ClickUp'ta açılır. */}
                             <details className="group/detay">
-                              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none">
+                              <summary className={AC_KAPA_OZET}>
                                 Kartları görüntüle ({g.kartSayisi})
                                 <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
                                   <Ikon ad="asagi" className="size-3.5" />
@@ -331,6 +339,38 @@ export async function BaslangicPlaniEkrani({
                   </table>
                 </div>
               </Kutu>
+
+              {/* Liste kartları tablonun altında, ekranı eşit iki sütunda
+                  kaplar (deneme/ui-ux). */}
+              <div className="grid items-start gap-4 md:grid-cols-2">
+                {ozet.durum === "var" && (
+                  <>
+                    <Bolum
+                      sira={0}
+                      baslik={`Seçilen hafta · ${gun(ozet.hafta.baslangic)} – ${gun(ozet.hafta.bitis)}`}
+                      bolum={ozet.hafta}
+                      ekipAdi={ekipAdi}
+                    />
+                    <Bolum
+                      sira={1}
+                      baslik={`Bugüne kadar · ${gun(ozet.buguneKadar.bitis)}`}
+                      bolum={ozet.buguneKadar}
+                      ekipAdi={ekipAdi}
+                    />
+                    {ozet.tarihiEksik.length > 0 && (
+                      <Kutu sira={2}>
+                        <h2 className={BOLUM_BASLIGI}>
+                          Teslim tarihi eksik ({ozet.tarihiEksik.length})
+                        </h2>
+                        <KartListesi
+                          kartlar={ozet.tarihiEksik}
+                          ekipAdi={ekipAdi}
+                        />
+                      </Kutu>
+                    )}
+                  </>
+                )}
+              </div>
             </>
           );
         })()
@@ -338,7 +378,7 @@ export async function BaslangicPlaniEkrani({
 
       <Link
         href="/program"
-        className="inline-flex w-fit items-center gap-1.5 rounded-full py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+        className="inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
       >
         ← Ekip listesine dön
       </Link>
@@ -394,13 +434,38 @@ function KartListesi({
   kartlar: readonly PlanEpigi[];
   ekipAdi: (ekip: string | null) => string;
 }) {
+  const satir = (k: PlanEpigi) => (
+    <li key={k.id} className="text-foreground">
+      {k.ad} · {ekipAdi(k.ekip)} · {gun(k.ilkTeslimTarihi)}
+    </li>
+  );
+  const ilk = kartlar.slice(0, ILK_GORUNEN);
+  const kalan = kartlar.slice(ILK_GORUNEN);
   return (
-    <ul className="flex flex-col gap-1.5 border-s-2 border-border ps-4 text-body-md">
-      {kartlar.map((k) => (
-        <li key={k.id} className="text-foreground">
-          {k.ad} · {ekipAdi(k.ekip)} · {gun(k.ilkTeslimTarihi)}
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1.5 border-s-2 border-border ps-4 text-body-md">
+        {ilk.map(satir)}
+      </ul>
+      {/* İlk üç kart görünür; kalanı "Daha fazla göster" ile açılır
+          (deneme/ui-ux). JavaScript gerektirmez. Düğme listenin altında
+          kalsın diye özet en sona dizilir. */}
+      {kalan.length > 0 && (
+        <details className="group flex flex-col gap-1.5">
+          <summary className={`order-last ${AC_KAPA_OZET}`}>
+            <span className="group-open:hidden">
+              Daha fazla göster ({kalan.length})
+            </span>
+            <span className="hidden group-open:inline">Daha az göster</span>
+            <Ikon
+              ad="asagi"
+              className="size-3.5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            />
+          </summary>
+          <ul className="flex flex-col gap-1.5 border-s-2 border-border ps-4 text-body-md">
+            {kalan.map(satir)}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
