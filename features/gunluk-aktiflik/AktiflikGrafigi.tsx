@@ -16,21 +16,53 @@ const CERCEVE = {
 } as const;
 const Y_CIZGILERI = [0, 50, 100] as const;
 
-// Seri başına görünüm: renk tek başına ayırt edici olmasın diye ikinci seri
-// içi boş, kenarlı sütun (DESIGN_RULES §3.2, grafik serisi paleti).
-const STILLER = [
-  // İlk seri marka sarısı (deneme/ui-ux).
-  { sutun: "fill-brand", isaret: "bg-brand", kenar: undefined },
+// Seri başına görünüm (DESIGN_RULES §3.2). Program geneli marka sarısı;
+// karşılaştırılan ekipler grafik serisi paletinden sırayla (birden çok ekip
+// seçilebilir, deneme/ui-ux 16 Aralık). Paletin sarıya yakın ilk rengi
+// atlanır. İlk ekip eskisi gibi içi boş, kenarlı sütun; renk tek başına
+// ayırt edici değildir: ad lejantta ve gizli tabloda, değer sağdaki kutuda.
+type Stil = { sutun: string; isaret: string; kenar?: number };
+const PROGRAM: Stil = { sutun: "fill-brand", isaret: "bg-brand" };
+const EKIPLER: Stil[] = [
   {
     sutun: "fill-card stroke-chart-2",
     isaret: "border-2 border-chart-2",
     kenar: 1.5,
   },
-] as const;
+  { sutun: "fill-chart-3", isaret: "bg-chart-3" },
+  { sutun: "fill-chart-4", isaret: "bg-chart-4" },
+  { sutun: "fill-chart-5", isaret: "bg-chart-5" },
+  { sutun: "fill-chart-6", isaret: "bg-chart-6" },
+  { sutun: "fill-chart-7", isaret: "bg-chart-7" },
+  { sutun: "fill-chart-8", isaret: "bg-chart-8" },
+  { sutun: "fill-chart-2", isaret: "bg-chart-2" },
+  {
+    sutun: "fill-card stroke-chart-3",
+    isaret: "border-2 border-chart-3",
+    kenar: 1.5,
+  },
+  {
+    sutun: "fill-card stroke-chart-4",
+    isaret: "border-2 border-chart-4",
+    kenar: 1.5,
+  },
+  {
+    sutun: "fill-card stroke-chart-5",
+    isaret: "border-2 border-chart-5",
+    kenar: 1.5,
+  },
+  {
+    sutun: "fill-card stroke-chart-6",
+    isaret: "border-2 border-chart-6",
+    kenar: 1.5,
+  },
+];
+const stil = (i: number): Stil =>
+  i === 0 ? PROGRAM : EKIPLER[(i - 1) % EKIPLER.length];
 
 /**
  * Günlük aktiflik oranının program günlerine göre sütun grafiği (E4-T01,
- * US-3). Program geneli ve seçilen bir ekip yan yana sütunlarda. Sunucuda SVG
+ * US-3). Program geneli ve seçilen ekipler yan yana sütunlarda. Sunucuda SVG
  * olarak çizilir; sütunun üzerine gelince gün ve kesin oran görünür. Ekran
  * okuyucular için aynı veri gizli bir tabloda. Oranı olmayan gün sütun almaz.
  */
@@ -67,7 +99,7 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
             >
               <span
                 aria-hidden="true"
-                className={`inline-block size-2.5 ${STILLER[i].isaret}`}
+                className={`inline-block size-2.5 ${stil(i).isaret}`}
               />
               {seri.ad}
             </li>
@@ -130,16 +162,16 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
                   const oran = seri.noktalar[g]?.oran ?? null;
                   if (oran === null) return null;
                   const y = yKonumu(oran);
-                  const stil = STILLER[i];
+                  const s = stil(i);
                   return (
                     <rect
                       key={seri.ad}
-                      x={grupBasi + i * sutunGenisligi + (stil.kenar ?? 0) / 2}
+                      x={grupBasi + i * sutunGenisligi + (s.kenar ?? 0) / 2}
                       y={Math.min(y, taban - 1)}
-                      width={sutunGenisligi - (stil.kenar ?? 0) - 1}
+                      width={Math.max(1, sutunGenisligi - (s.kenar ?? 0) - 1)}
                       height={Math.max(1, taban - y)}
-                      className={stil.sutun}
-                      strokeWidth={stil.kenar}
+                      className={s.sutun}
+                      strokeWidth={s.kenar}
                     />
                   );
                 })}

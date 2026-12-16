@@ -112,6 +112,18 @@ describe("gorunumuKur", () => {
     expect(gorunumuKur(girdi, { karsilastir: "Yok" }).grafik).toHaveLength(1);
   });
 
+  it("birden çok ekip karşılaştırılabilir; seriler ekip sırasıyla", () => {
+    const g = gorunumuKur(girdi, {
+      karsilastir: ["Marketplace", "Yok", girdi.ekipler[0].ad],
+    });
+    const beklenen = [...girdi.ekipler]
+      .map((e) => e.ad)
+      .sort((a, b) => a.localeCompare(b, "tr"))
+      .filter((ad) => ad === "Marketplace" || ad === girdi.ekipler[0].ad);
+    expect(g.karsilastirilanlar).toEqual(beklenen);
+    expect(g.grafik.map((s) => s.ad)).toEqual(["Program geneli", ...beklenen]);
+  });
+
   it("program günü yoksa gün seçimi ve ekip tablosu boş", () => {
     const g = gorunumuKur({ ...girdi, programGunleri: [] }, {});
     expect(g.gunler).toEqual([]);

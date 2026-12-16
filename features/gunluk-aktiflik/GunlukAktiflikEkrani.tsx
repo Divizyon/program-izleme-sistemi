@@ -5,10 +5,7 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
 import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
 import { GosterSatiri } from "@/components/GosterSatiri";
-import {
-  KatlanirTekliSecim,
-  TekliSecimListesi,
-} from "@/components/TekliSecimListesi";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
@@ -31,6 +28,7 @@ import { formatGun } from "@/lib/tarih";
 import { programSiniri } from "@/lib/tarih-araligi";
 
 import { AktiflikGrafigi } from "./AktiflikGrafigi";
+import { KarsilastirmaSecimi } from "./KarsilastirmaSecimi";
 import { gunlukAktiflikErisimi } from "./erisim";
 import {
   type Gorunum,
@@ -156,27 +154,16 @@ function GrafikFiltresi({ gorunum }: { gorunum: Gorunum }) {
   return (
     <FiltreFormu>
       <AcilirFiltre
-        etkinSayisi={gorunum.karsilastirilan ? 1 : 0}
+        etkinSayisi={gorunum.karsilastirilanlar.length}
         sol={<h2 className={BOLUM_BASLIGI}>Zaman içinde</h2>}
       >
         <GizliAlanlar sorgu={`${ortakFiltreSorgusu(gorunum.filtre)}${gun}`} />
         <div className="flex flex-col gap-2 divide-y divide-border">
-          <fieldset className="flex flex-col gap-2 pb-2">
-            <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
-              Grafikte karşılaştır
-              <span className="font-sans text-body-sm font-normal text-muted-foreground">
-                {gorunum.karsilastirilan ? "1 ekip" : "Yalnız program"}
-              </span>
-            </legend>
-            <TekliSecimListesi
-              name={KARSILASTIR_PARAMETRESI}
-              secili={gorunum.karsilastirilan ?? ""}
-              secenekler={[
-                { deger: "", etiket: "Yalnızca program geneli" },
-                ...gorunum.ekipAdlari.map((ad) => ({ deger: ad, etiket: ad })),
-              ]}
-            />
-          </fieldset>
+          <KarsilastirmaSecimi
+            key={gorunum.karsilastirilanlar.join("|")}
+            secenekler={gorunum.ekipAdlari}
+            secili={gorunum.karsilastirilanlar}
+          />
           <GosterSatiri />
         </div>
       </AcilirFiltre>
@@ -202,13 +189,14 @@ function EkipFiltresi({ gorunum }: { gorunum: Gorunum }) {
         etkinSayisi={etkinSayisi}
         sol={<h2 className={BOLUM_BASLIGI}>Ekipler</h2>}
       >
-        {gorunum.karsilastirilan && (
+        {gorunum.karsilastirilanlar.map((ad) => (
           <input
+            key={ad}
             type="hidden"
             name={KARSILASTIR_PARAMETRESI}
-            value={gorunum.karsilastirilan}
+            value={ad}
           />
-        )}
+        ))}
         <GizliFiltreAlanlari filtre={filtre} />
         <div className="flex flex-col gap-2 divide-y divide-border">
           <KatlanirTekliSecim
