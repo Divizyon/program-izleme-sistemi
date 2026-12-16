@@ -25,12 +25,10 @@ describe("DurumEtiketiRozeti", () => {
     expect(sinirda).toContain('<span aria-hidden="true" class="text-warning">');
   });
 
-  it("Kritik parlak kırmızı dolu zeminde, yazı ve işaret açık", () => {
+  it("Kritik parlak kırmızı dolu zeminde, yazı ve işaret siyah (4.5:1 üstü)", () => {
     const kritik = render("kritik");
-    expect(kritik).toMatch(/class="[^"]*bg-kritik-zemin text-page-acik[^"]*"/);
-    expect(kritik).toContain(
-      '<span aria-hidden="true" class="text-page-acik">',
-    );
+    expect(kritik).toMatch(/class="[^"]*bg-kritik-zemin text-siyah[^"]*"/);
+    expect(kritik).toContain('<span aria-hidden="true" class="text-siyah">');
   });
 
   it("ikon ekran okuyucudan gizli; anlamı metin taşır", () => {

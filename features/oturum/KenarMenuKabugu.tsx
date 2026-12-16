@@ -120,7 +120,7 @@ export function KenarMenuKabugu({
               width={136}
               height={39}
               priority
-              className="h-7 w-auto mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180"
+              className="logo-karisim h-7 w-auto"
             />
             <span className="text-label text-muted-foreground">
               Program İzleme

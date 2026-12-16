@@ -93,7 +93,7 @@ Bileşenler bunları kullanır; değerleri yalnız `globals.css`'te, Gündüz ve
 | `secili-yazi` | `#fffcf8` | `siyah` | `secili` zemin üstündeki yazı ve ikon |
 | `baslik-cizgi` | `siyah` | `brand` | Bölüm başlığının solundaki çizgi |
 | `baslik` | `text` (siyah) | `text` | Başlık ve tablo başlığı yazısı; lacivert yok |
-| `uzerine` | `buz` %20 | `buz` %34 | Tablo satırı, seçilebilir kutu, grafik gününün üzerine gelince |
+| `uzerine` | `buz` %20 | `buz` %22 | Tablo satırı, seçilebilir kutu, grafik gününün üzerine gelince |
 | `etiket-zemin` | `buz` %30 | `buz` %45 | Açık mavi bilgi etiketi |
 | `muted` | `gri-dolgu` | `#36352f` | Soluk dolgu, ikincil düğme, girdi üzerine gelme |
 | `krem` | `gri-dolgu` | `#36352f` | Tablo başlık şeridi (ad geçmişten kaldı; rengi gri) |
@@ -127,11 +127,11 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | text2 / gri-dolgu (G), muted (N) | 7.50 | 5.98 | ✅ |
 | secili-yazi / secili | 18.01 | 10.51 | ✅ |
 | baslik-cizgi / card | 18.42 | 9.40 | ✅ |
-| text / uzerine | 16.61 | 6.95 | ✅ |
-| text2 / uzerine | 8.43 | **3.45** | ⚠ Gece: geçici hover zemini; bkz. §13 |
+| text / uzerine | 16.61 | 9.57 | ✅ |
+| text2 / uzerine | 8.43 | 4.76 | ✅ Gece `uzerine` %22 (TL, PR #261) |
 | text / etiket-zemin | 15.85 | 5.26 | ✅ |
 | danger / card | 4.00 | — | ✅ metin dışı |
-| page-acik / danger (Kritik etiketi) | 3.91 | 3.91 | ⚠ yazı kalın ve kısa; büyük metin eşiğine yakın |
+| siyah / danger (Kritik etiketi) | 4.60 | 4.60 | ✅ yazı siyah, iki modda aynı (TL, PR #261) |
 | fume / card | 4.76 | — | ✅ |
 | gri-dolgu / card | 1.25 | 1.34 | Dekoratif zemin; sınır taşımaz |
 | chart1–8 / card, page | ≥ 3.27 | ≥ 3.60 | ✅ (1.2 ölçümü) |
@@ -222,7 +222,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 - Hata ve eski veri işareti nokta + metindir (§4).
 
 **Durum rozeti**
-- Durum renginde nokta + %16 tonlu zemin + `text` yazı. Kritik etiketi `danger` zemin, `page-acik` kalın yazı.
+- Durum renginde nokta + %16 tonlu zemin + `text` yazı. Kritik etiketi `danger` zemin, `siyah` kalın yazı (iki modda aynı; 4.60:1).
 
 **Yan menü**
 - Gündüz `page`, Gece `panel`; seçili öğe `nav-active` + `text`. Kapalı grup başlığının üzerine gelince metalik turuncu geçiş (`metalik-turuncu`).
@@ -278,8 +278,8 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 
 | # | Konu | Durum |
 | --- | --- | --- |
-| 1 | Gece `text2` / `uzerine` 3.45:1 | Açık: hover geçici; gerekirse Gece `uzerine` %28'e indirilir |
-| 2 | Kritik etiketi yazısı 3.91:1 | Açık: yazı kalın ve kısa; TL'ye sorulacak |
+| 1 | Gece `text2` / `uzerine` 3.45:1 | ✅ Gece `uzerine` %22'ye indi: 4.76:1 (17 Aralık) |
+| 2 | Kritik etiketi yazısı 3.91:1 | ✅ Yazı siyah: 4.60:1 (17 Aralık) |
 | 3 | 360° ekranları | ✅ Ortak tanımlara geçti (16 Aralık) |
 | 4 | Plan tablolarında satır hover'ı yok | İstisna (bilerek) |
 | 5 | Başlangıç planında ilk 3 + "daha fazla" | İstisna (bilerek) |

@@ -16,7 +16,7 @@ const TEMEL =
  * bir bağlantıdır: tıklanınca adres değişir ve veri sunucuda hemen yeniden
  * okunur (tam sayfa yüklemesi olmadan, next/link, T-0.18), 'Uygula' gerekmez. Ekip, devam filtresi ve sıralama korunur;
  * sıralama tarayıcıda değiştiyse güncel hâli (T-0.16).
- * Seçilemeyen kısayol (aktif sprint yok, aralık program dışında) pasif görünür.
+ * Seçilemeyen kısayol (aralık program dışında) pasif görünür.
  *
  * Görünüm: muted zeminli tek bir hap içinde bölümlü seçim (segmented);
  * seçili kısayol beyaz, gölgeli bir "tuş" olarak öne çıkar.

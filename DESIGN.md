@@ -52,7 +52,7 @@ colors:
     secili: "#FAB758"
     seciliYazi: "#141414"
     baslikCizgi: "#FAB758"
-    uzerine: "buz %34"
+    uzerine: "buz %22"
     etiketZemin: "buz %45"
     success: "#4FAF76"
     warning: "#CA974C"

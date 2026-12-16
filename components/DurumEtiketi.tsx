@@ -4,16 +4,16 @@ import { durumEtiketi, type Durum, type DurumEtiketi } from "@/lib/durum";
 // bulunabilsin.
 // Sınırda ve Normal'de durum rengi yalnızca ikonda ve %16 tonlu zeminde;
 // yazı text rengindedir (DESIGN_RULES §4, §8 ".state"). Kritik dikkat
-// çeksin diye parlak kırmızı dolu zeminde, yazı ve işaret açık
-// (deneme/ui-ux, 16 Aralık).
+// çeksin diye parlak kırmızı dolu zeminde; yazı ve işaret siyah, iki modda
+// da aynı (4.60:1; beyaz yazı 3.91:1'di, TL PR #261).
 const ZEMIN: Record<DurumEtiketi["renk"], string> = {
-  destructive: "bg-kritik-zemin text-page-acik",
+  destructive: "bg-kritik-zemin text-siyah",
   warning: "bg-warning-subtle text-foreground",
   success: "bg-success-subtle text-foreground",
 };
 
 const IKON: Record<DurumEtiketi["renk"], string> = {
-  destructive: "text-page-acik",
+  destructive: "text-siyah",
   warning: "text-warning",
   success: "text-success",
 };

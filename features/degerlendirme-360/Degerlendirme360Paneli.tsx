@@ -3,7 +3,6 @@
 import { useState, useTransition, type ReactNode } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
-import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import {
@@ -210,11 +209,13 @@ export function Degerlendirme360Paneli({
 
         {veri && veri.donemSecenekleri.length > 0 && secenek && (
           // Dönem filtresi (deneme/ui-ux, ortak filtre kavramı): "Filtrele"
-          // kutusunda dönem listesi; seçim "Göster" ile uygulanır. Adrese
+          // kutusunda dönem listesi; seçim hemen uygulanır. Adrese
           // yazılmaz, sayfa içi durumdur; form seçili döneme göre yeniden
           // kurulur (Yenile sonrası seçim değişirse tik de değişir).
           <form
             key={secenek.anahtar}
+            // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+            onChange={(e) => e.currentTarget.requestSubmit()}
             onSubmit={(e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget).get("donem");
@@ -296,7 +297,6 @@ export function Degerlendirme360Paneli({
                     }))}
                   />
                 </fieldset>
-                <GosterSatiri />
               </div>
             </AcilirFiltre>
           </form>

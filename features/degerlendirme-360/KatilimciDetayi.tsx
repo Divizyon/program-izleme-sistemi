@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
-import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
@@ -97,9 +96,11 @@ export function KatilimciDetayi({
       ) : (
         <>
           {/* Katılımcı filtresi (deneme/ui-ux, ortak filtre kavramı): seçim
-              "Göster" ile uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
+              hemen uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
           <form
             key={id}
+            // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+            onChange={(e) => e.currentTarget.requestSubmit()}
             onSubmit={(e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget).get("katilimci");
@@ -138,7 +139,6 @@ export function KatilimciDetayi({
                     }))}
                   />
                 </fieldset>
-                <GosterSatiri />
               </div>
             </AcilirFiltre>
           </form>

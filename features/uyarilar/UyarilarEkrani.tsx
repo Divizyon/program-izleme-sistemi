@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
+import { SifirlamaBaglantisi } from "@/components/FiltreleriSifirla";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import {
@@ -231,7 +232,7 @@ function secenekler(
 /**
  * Süzme (deneme/ui-ux, ortak filtre kavramı): "Filtrele" düğmesi; açılan
  * kutuda tür, ekip, konu türü ve karar durumu katlanır tikli listeler, altta
- * "Göster". Adres parametreleri (tur, ekip, konu, karar) ve "Hepsi" (boş
+ * "Göster"; seçim varsa solunda "Filtreleri Sıfırla". Adres parametreleri (tur, ekip, konu, karar) ve "Hepsi" (boş
  * değer) eskisi gibidir.
  */
 function Suzgec({
@@ -333,7 +334,12 @@ function Suzgec({
             secili={suzme.karar ?? ""}
             secenekler={kararSecenekleri}
           />
-          <GosterSatiri />
+          {/* Sıfırlama (TL, PR #261): seçim varsa bütün uyarılara döner. */}
+          <GosterSatiri
+            sifirla={
+              etkinler.length > 0 ? <SifirlamaBaglantisi href="?" /> : undefined
+            }
+          />
         </div>
       </AcilirFiltre>
     </FiltreFormu>

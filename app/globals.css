@@ -277,8 +277,9 @@
   --color-secili-2: color-mix(in srgb, var(--color-brand) 80%, white);
   --color-secili-yazi: var(--color-siyah);
   --color-baslik-cizgi: var(--color-brand);
-  /* Koyu zeminde mavi zeminler daha yoğun. */
-  --color-uzerine: color-mix(in oklab, var(--color-buz) 34%, transparent);
+  /* Koyu zeminde etiket zemini daha yoğun. Üzerine gelme zemini %22: gri
+     yazı (text-2) üstünde 4.76:1 kalsın (TL, PR #261; %34'te 3.46:1'di). */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 22%, transparent);
   --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 45%, transparent);
   /* Gece kenar menüsü eskisi gibi panel renginde. */
   --color-sidebar: var(--color-panel);
@@ -1153,4 +1154,16 @@ thead > tr.bg-krem > th:last-child {
 }
 [data-mode="gece"] .seri-ton {
   --seri: oklch(0.72 0.14 calc(var(--seri-ton) * 1deg));
+}
+
+/* Logo (KenarMenuKabugu): beyaz zeminli PNG. Gündüz "multiply" ile zemine
+ * karışır; gecede renkler ters çevrilip tonu döndürülür (turuncu kalır) ve
+ * "screen" ile koyu zemine karışır. Mod farkı bileşende dark: ile değil burada
+ * (TL, PR #261). */
+.logo-karisim {
+  mix-blend-mode: multiply;
+}
+[data-mode="gece"] .logo-karisim {
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg);
 }

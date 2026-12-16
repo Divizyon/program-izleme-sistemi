@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import {
@@ -75,10 +74,12 @@ export function ProgramEkipSonuclari({
       />
 
       {/* Filtre (deneme/ui-ux, ortak filtre kavramı): değerlendirici türü ve
-          ekip tek "Filtrele" kutusunda; seçim "Göster" ile uygulanır. Sayfa
+          ekip tek "Filtrele" kutusunda; seçim hemen uygulanır. Sayfa
           içi durumdur, adrese yazılmaz. */}
       <form
         key={`${tur}|${ekip?.ekip ?? ""}`}
+        // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+        onChange={(e) => e.currentTarget.requestSubmit()}
         onSubmit={(e) => {
           e.preventDefault();
           const veri = new FormData(e.currentTarget);
@@ -133,7 +134,6 @@ export function ProgramEkipSonuclari({
                 etiket: e.sonucVar ? e.ekip : `${e.ekip} (${SONUC_YOK})`,
               }))}
             />
-            <GosterSatiri />
           </div>
         </AcilirFiltre>
       </form>

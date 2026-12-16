@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import {
@@ -376,10 +375,12 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
   return (
     <section className="flex flex-col gap-3">
       <h3 className={ALT_BASLIK}>İterasyonlar sırayla</h3>
-      {/* Düzey filtresi (deneme/ui-ux, ortak filtre kavramı): seçim "Göster"
-          ile uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
+      {/* Düzey filtresi (deneme/ui-ux, ortak filtre kavramı): seçim hemen
+          uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
       <form
         key={duzeyAnahtari(secili)}
+        // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+        onChange={(e) => e.currentTarget.requestSubmit()}
         onSubmit={(e) => {
           e.preventDefault();
           const d = new FormData(e.currentTarget).get("duzey");
@@ -417,7 +418,6 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
                 }))}
               />
             </fieldset>
-            <GosterSatiri />
           </div>
         </AcilirFiltre>
       </form>
