@@ -2,24 +2,28 @@
 
 - **Task:** [CU-z8r3feb6p4 · 152 · E6-T11 · Hedef–gerçekleşen ve ürün dağılımlarını göster](https://app.clickup.com/t/z8r3feb6p4)
 - **AC:** F6.4 AC-02, AC-03, AC-05
-- **Kod:** [`lib/urun-hedef-gerceklesen.ts`](../../lib/urun-hedef-gerceklesen.ts) (kurallar, saf) · testler: `lib/urun-hedef-gerceklesen.test.ts`
-- **Durum:** Hesap katmanı. Ekrana (Program İlerlemesi, E6-T01) bağlama E6-T01, E6-T09 (hedef) ve E6-T10 (gerçekleşen ürünler) birleşince yapılacak. `lib/` altında, çünkü ekranı başka bir özellik (E6-T01) kuruyor.
+- **Kod:** [`lib/urun-hedef-gerceklesen.ts`](../../lib/urun-hedef-gerceklesen.ts) (kurallar, saf) · [`features/program-ilerlemesi/hedef-veri.ts`](../../features/program-ilerlemesi/hedef-veri.ts) (okuma, sunucuda) · [`HedefGerceklesenBolumu.tsx`](../../features/program-ilerlemesi/HedefGerceklesenBolumu.tsx) (ekran) · testler yanlarında
+- **Ekran:** Program İlerlemesi (`/program/ilerleme`), Talep özetinin altında "Ürün hedefi" bölümü. Bütün program dönemi içindir; sayfadaki sprint seçimi bu bölümü değiştirmez.
 
 ## Girdi
 
-- **Hedef:** dönemin ürün hedefi (E6-T09 · `gecerliUrunHedefi`); girilmemişse `null`.
-- **Gerçekleşen ürünler:** E6-T10'un listesi; her ürünün sprinti, güncel Ürün Sahibi'nin ekibi ve olgunluk seviyesi. Hangi ürünün sayılacağı E6-T10'un kuralıdır.
-- **Kaynak:** Marketplace okunabildi mi.
+- **Program dönemi:** bugünkü program dönemi (`guncelProgramDonemi`; son iterasyonun bitişine kadar, Showcase sayılmaz).
+- **Hedef:** bu dönemin ürün hedefi (E6-T09 · `urunHedefiSatirlariniOku(donem.anahtar)` → `gecerliUrunHedefi`); girilmemişse `null`, okunamadıysa "Hedef okunamadı".
+- **Gerçekleşen ürünler:** E6-T10'un sayımı (`gerceklesenUrunSayimi`) bütün program dönemi için: ilk yayın tarihi dönemin başlangıç ve bitiş günleri arasına düşen yayımlanmış ürünler.
+- **Ekip dağılımı:** E6-T10'un ekip kuralı (`ekipDagilimi`): ürün üyelerinin bugünkü ekibi. Ürünler kişi verisi süzülmeden okunur (üye kimlikleri gerekli); kimlikler yalnızca sunucuda kullanılır, ekrana yalnızca sayılar gider. Kişi gösterilmediği için erişim kaydı (Kural 5) yazılmaz.
+- **Adlar:** `ortak.squads`, `ortak.sprints`.
 
 ## Kurallar
 
-| Konu              | Kural                                                                                                            |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Tamamlanma        | Gerçekleşen ÷ hedef, tam yüzdeye yuvarlanır; 100'ü aşabilir. Hedef yoksa yüzde gösterilmez.                      |
-| Hedef yok         | "Hedef girilmedi"; gerçekleşen sayı ve dağılımlar yine görünür.                                                  |
-| Veri yok          | Marketplace okunamazsa yalnızca bu bölüm "Veri yok" der; ekranın diğer bölümleri çalışır.                        |
-| Sprint dağılımı   | Sprint başlangıcı eskiden yeniye; sprinti bilinmeyen ürün "Sprint bilgisi yok" satırında.                        |
-| Ekip dağılımı     | Güncel Ürün Sahibi'nin ekibine göre (E6-T10), ekip adı sırasıyla; ekibi bilinmeyen "Ekip bilgisi yok" satırında. |
-| Olgunluk dağılımı | Demo · Beta · Yayında · Durduruldu her zaman (0 olsa da); boş seviye "Seviye belirtilmemiş" satırında.           |
-| Toplam            | Her dağılımın toplamı gerçekleşen ürün sayısına eşittir.                                                         |
-| Son güncelleme    | Ekranda Marketplace'in son güncellemesi (`sonGuncellemeyiOku("marketplace")`) gösterilir; bağlama işinde.        |
+| Konu              | Kural                                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tamamlanma        | Gerçekleşen ÷ hedef, tam yüzdeye yuvarlanır; 100'ü aşabilir (çubuk %100'de durur). Hedef yoksa yüzde gösterilmez.                                     |
+| Hedef yok         | "Hedef girilmedi"; gerçekleşen sayı ve dağılımlar yine görünür. Hedef okunamadıysa "Hedef okunamadı" (girilmedi sanılmasın).                          |
+| Veri yok          | Marketplace ya da ekip üyelikleri okunamazsa yalnızca bu bölüm "Veri yok" der; ekranın diğer bölümleri çalışır.                                       |
+| Program yok       | Bugün bir program dönemi yoksa "Bugün bir program dönemi yok."                                                                                        |
+| Sprint dağılımı   | Sprint başlangıcı eskiden yeniye; ardından "Eşleşmedi" (Sprint case, sprinti boş ya da ortak listede yok) ve "Sprint yok" (Sprint case olmayan ürün). |
+| Ekip dağılımı     | Ekipler adına göre; ardından "Bireysel" (Ekip projesi, Partner projesi), "Birden fazla ekip" ve "Ekibi belirlenemeyen" ayrı satırlarda.               |
+| Olgunluk dağılımı | Demo · Beta · Yayında · Durduruldu her zaman (0 olsa da); boş ya da bilinmeyen seviye "Belirtilmemiş".                                                |
+| Toplam            | Her dağılımın toplamı gerçekleşen ürün sayısına eşittir.                                                                                              |
+| Tarihsiz ürün     | Yayın tarihi boş ürün sayılmaz; bölümün altında kaç ürün olduğu yazılır (E6-T10, PO Ayşegül 13 Aralık).                                               |
+| Son güncelleme    | Marketplace'in son güncellemesi (`okumaGuncellemesi("marketplace")`); veri yoksa gösterilmez.                                                         |
