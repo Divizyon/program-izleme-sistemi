@@ -87,6 +87,11 @@ export interface BuIstektekiOkuma {
   sonuc: OkumaSonucu;
   /** Okumanın bittiği an (log satırının bitis'i). */
   bitis: Date;
+  /**
+   * Doğrulamadan geçmediği için alınamayan kayıt sayısı (import_log.rejected,
+   * E4-T07). Eşleşmeyen kayıtlar buna girmez; onlar okunur ve ayrıca yazılır.
+   */
+  reddedilen: number;
 }
 
 const SONUC_SIRASI: Record<OkumaSonucu, number> = {
@@ -100,8 +105,9 @@ const SONUC_SIRASI: Record<OkumaSonucu, number> = {
  * başına bir Map). Log satırı artık yanıttan sonra yazıldığı için ekran
  * "Son güncelleme"yi import_log'dan değil buradan alır (Selçuk, 13 Aralık):
  * okuma başarılıysa okuma anı. Aynı istekte aynı kaynaktan birden çok okuma
- * olursa en kötü sonuç ve en geç bitiş tutulur. İstek dışında (test) cache
- * kayıt tutmaz; okuma yok sayılır.
+ * olursa en kötü sonuç, en geç bitiş ve alınamayan kayıtların toplamı
+ * tutulur (ör. katılım ve talep okumaları ayrı görünümlerden). İstek dışında
+ * (test) cache kayıt tutmaz; okuma yok sayılır.
  */
 const istektekiOkumalar = cache(() => new Map<string, BuIstektekiOkuma>());
 
@@ -109,6 +115,7 @@ export function okumaSonucunuKaydet(
   kaynak: string,
   sonuc: OkumaSonucu,
   bitis: Date,
+  reddedilen = 0,
 ): void {
   const kayitlar = istektekiOkumalar();
   const onceki = kayitlar.get(kaynak);
@@ -118,6 +125,7 @@ export function okumaSonucunuKaydet(
         ? onceki.sonuc
         : sonuc,
     bitis: onceki && onceki.bitis > bitis ? onceki.bitis : bitis,
+    reddedilen: (onceki?.reddedilen ?? 0) + Math.max(0, reddedilen),
   });
 }
 

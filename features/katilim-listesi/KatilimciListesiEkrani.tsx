@@ -217,7 +217,7 @@ export async function KatilimciListesiEkrani({
         <OrtakYenileme
           hata={veriDurumu === "hata"}
           sonGuncelleme={sonGuncelleme}
-          kaynak="Dijital Günlük"
+          kaynak="gunluk"
           bos={<IlkYuklemeHatasi metin="Katılımcıların devam oranları" />}
         >
           {veriDurumu === "hata" ? null : veriDurumu === "yetkisiz" ? (

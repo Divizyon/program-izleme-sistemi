@@ -22,6 +22,8 @@ export interface SonGuncellemeSatiri {
   finished_at: string | null;
   started_at: string;
   result: string | null;
+  /** Alınamayan kayıt sayısı (import_log.rejected); kısmi okumada (E4-T07). */
+  rejected?: number | null;
 }
 
 export type SonGuncellemeVerisi =
@@ -32,6 +34,11 @@ export type SonGuncellemeVerisi =
       zamanMetni: string;
       sonuc: GuncellemeSonucu | null;
       sonucMetni: string | null;
+      /**
+       * Kısmi okumada alınamayan kayıt sayısı (E4-T07); bilinmiyorsa null ya
+       * da yok. Eşleşmeyen kayıtlar girmez.
+       */
+      alinamayan?: number | null;
     };
 
 function guncellemeSonucuMu(deger: string | null): deger is GuncellemeSonucu {
@@ -61,6 +68,15 @@ export function sonGuncellemeyiBicimle(
     zamanMetni,
     sonuc,
     sonucMetni: sonuc ? GUNCELLEME_SONUC_ADLARI[sonuc] : null,
+    // Yalnızca kısmi okumada (E4-T07); öteki sonuçlarda alan hiç yok.
+    ...(sonuc === "partial"
+      ? {
+          alinamayan:
+            typeof satir.rejected === "number"
+              ? Math.max(0, satir.rejected)
+              : null,
+        }
+      : {}),
   };
 }
 
@@ -68,6 +84,8 @@ export function sonGuncellemeyiBicimle(
 export interface OkumaOzeti {
   sonuc: "success" | "partial" | "failed";
   bitis: Date;
+  /** Alınamayan kayıt sayısı (E4-T07). */
+  reddedilen?: number;
 }
 
 /**
@@ -86,5 +104,6 @@ export function okumaAnindanGuncelleme(
     finished_at: an,
     started_at: an,
     result: okuma.sonuc,
+    rejected: okuma.reddedilen ?? null,
   });
 }

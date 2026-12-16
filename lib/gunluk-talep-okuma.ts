@@ -194,7 +194,7 @@ export async function gunlukTalepVerisiniOku(
       gecerliSatirSayisi(talepHam.length, durumHam.length, hatalar),
       hatalar,
     );
-    okumaSonucunuKaydet(GUNLUK_KAYNAGI, log.sonuc, log.bitis);
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, log.sonuc, log.bitis, log.reddedilen);
     await loguDene(GUNLUK_KAYNAGI, () => b.logYaz(log));
 
     return {

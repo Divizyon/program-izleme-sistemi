@@ -84,7 +84,7 @@ export async function EtkinliklerEkrani() {
       <OrtakYenileme
         hata={veri.veriDurumu === "guncellenemedi"}
         sonGuncelleme={sonGuncelleme}
-        kaynak="Dijital Günlük"
+        kaynak="gunluk"
         bos={<IlkYuklemeHatasi metin="Etkinlikler" />}
       >
         {veri.veriDurumu === "henuz_alinmadi" ? (

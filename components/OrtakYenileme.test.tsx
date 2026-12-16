@@ -139,3 +139,82 @@ describe("OrtakYenileme · ClickUp güncelleme uyarısı (E4-T08)", () => {
     expect(html).not.toContain("görev alınamadı");
   });
 });
+
+describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
+  const KISMI: SonGuncellemeVerisi = {
+    durum: "var",
+    zamanMetni: "16.12.2026 09:40",
+    sonuc: "partial",
+    sonucMetni: "Kısmi başarılı",
+    alinamayan: 3,
+  };
+
+  function kaynakla(
+    kaynak: "gunluk" | "marketplace" | "degerlendirme",
+    hata: boolean,
+    sonGuncelleme: SonGuncellemeVerisi,
+    icerik: string | null,
+  ) {
+    return renderToStaticMarkup(
+      <OrtakYenileme
+        hata={hata}
+        sonGuncelleme={sonGuncelleme}
+        kaynak={kaynak}
+        bos={<p>Toplam: —</p>}
+      >
+        {icerik === null ? null : <p>{icerik}</p>}
+      </OrtakYenileme>,
+    );
+  }
+
+  it("başarısız okumada her kaynak kendi uyarısını ve son başarılı zamanı gösterir", () => {
+    const gunluk = kaynakla("gunluk", true, GUNCELLEME, null);
+    expect(gunluk).toContain("Dijital Günlük&#x27;e şu an ulaşılamıyor.");
+    expect(gunluk).toContain("10.12.2026 02:05");
+    expect(gunluk).toContain("Tekrar dene");
+    expect(kaynakla("marketplace", true, GUNCELLEME, null)).toContain(
+      "Marketplace&#x27;e şu an ulaşılamıyor.",
+    );
+    expect(kaynakla("degerlendirme", true, GUNCELLEME, null)).toContain(
+      "360° Değerlendirme&#x27;ye şu an ulaşılamıyor.",
+    );
+  });
+
+  it("hiç başarılı okuma yoksa 'Veri yok' ve son başarılı güncelleme '—'", () => {
+    const html = kaynakla(
+      "gunluk",
+      true,
+      { durum: "yok", metin: "Henüz güncelleme kaydı yok" },
+      null,
+    );
+    expect(html).toContain("Veri yok.");
+    expect(html).toContain("Son başarılı güncelleme: —");
+    expect(html).not.toContain("Henüz güncelleme kaydı yok");
+  });
+
+  it("kısmi okumada 'x kayıt alınamadı.' yazar; sayı yoksa genel kısmi metni", () => {
+    const html = kaynakla("marketplace", false, KISMI, "Tablo");
+    expect(html).toContain("3 kayıt alınamadı.");
+    expect(html).not.toContain("Bazı kayıtlar alınamadı.");
+    expect(
+      kaynakla("marketplace", false, { ...KISMI, alinamayan: null }, "Tablo"),
+    ).toContain("Bazı kayıtlar alınamadı.");
+  });
+
+  it("okuma başarılı olunca uyarı kalkar, Yenile görünür", () => {
+    const html = kaynakla("gunluk", false, GUNCELLEME, "Tablo");
+    expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain("ulaşılamıyor");
+    expect(html).toContain("Yenile");
+    expect(html).toContain("Tablo");
+  });
+
+  it("bir kaynağın hatası öteki kaynağın görünümüne geçmez", () => {
+    // Günlük okunamıyor; aynı istekte Marketplace görünümü kendi sonucuyla çizilir.
+    const gunluk = kaynakla("gunluk", true, GUNCELLEME, null);
+    const uretim = kaynakla("marketplace", false, GUNCELLEME, "Ürünler");
+    expect(gunluk).toContain("ulaşılamıyor");
+    expect(uretim).not.toContain("ulaşılamıyor");
+    expect(uretim).toContain("Ürünler");
+  });
+});

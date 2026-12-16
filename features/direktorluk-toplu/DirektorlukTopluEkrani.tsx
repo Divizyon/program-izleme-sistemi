@@ -62,7 +62,7 @@ export async function DirektorlukTopluEkrani() {
       <OrtakYenileme
         hata={ozet === null}
         sonGuncelleme={sonGuncelleme}
-        kaynak="Dijital Günlük"
+        kaynak="gunluk"
         bos={<IlkYuklemeHatasi metin="Program ve squad ortalamaları" />}
       >
         {ozet === null ? null : <TopluOranlar ozet={ozet} />}

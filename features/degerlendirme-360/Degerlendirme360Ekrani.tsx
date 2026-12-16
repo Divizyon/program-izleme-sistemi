@@ -1,4 +1,5 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -61,7 +62,7 @@ export async function Degerlendirme360Ekrani() {
         ilkVeri={sonuc.durum === 200 ? sonuc.veri : null}
         ilkHata={
           sonuc.durum === 502
-            ? "360° sonuçları okunamadı. Yenile'yi deneyin."
+            ? `${KAYNAK_ULASILAMIYOR.degerlendirme} Yenile'yi deneyin.`
             : null
         }
         ilerleme={ilerleme}
