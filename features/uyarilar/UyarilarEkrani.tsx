@@ -10,6 +10,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
 
+import { AyarlarBolumu } from "./AyarlarBolumu";
 import { uyarilaraEris } from "./erisim";
 import {
   acikUyarilar,
@@ -138,6 +139,8 @@ export async function UyarilarEkrani(
       ) : (
         <Icerik veri={veri} suzme={suzme} />
       )}
+
+      <AyarlarBolumu />
     </main>
   );
 }
