@@ -76,8 +76,6 @@ export async function EtkinliklerEkrani() {
         )}
       </header>
 
-      <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
-
       <OrtakYenileme
         hata={veri.veriDurumu === "guncellenemedi"}
         sonGuncelleme={sonGuncelleme}
@@ -85,15 +83,21 @@ export async function EtkinliklerEkrani() {
         bos={<IlkYuklemeHatasi metin="Etkinlikler" />}
       >
         {veri.veriDurumu === "henuz_alinmadi" ? (
-          <p className="text-body-md text-muted-foreground">
-            {ETKINLIK_METINLERI.henuzAlinmadi}
-          </p>
-        ) : veri.etkinlikler === null ? null : (
+          <div className="flex flex-wrap items-start gap-5">
+            <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+            <p className="text-body-md text-muted-foreground">
+              {ETKINLIK_METINLERI.henuzAlinmadi}
+            </p>
+          </div>
+        ) : veri.etkinlikler === null ? (
+          <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+        ) : (
           <EtkinlikGorunumu
             etkinlikler={veri.etkinlikler}
             sprintler={veri.sprintler}
             ekipAdlari={veri.ekipAdlari}
             simdiIlk={simdi.toISOString()}
+            solEki={<LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />}
           />
         )}
       </OrtakYenileme>

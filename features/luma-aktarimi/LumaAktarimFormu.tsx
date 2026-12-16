@@ -39,10 +39,14 @@ export function LumaAktarimFormu({
   );
 
   return (
-    <details className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-      <summary className="cursor-pointer text-body-md font-medium text-foreground">
+    // Her zaman açık kutu (deneme/ui-ux, 16 Aralık): katlanmaz.
+    <section
+      aria-label="Luma kayıtlarını içe aktar"
+      className="flex h-full w-full flex-col gap-3 rounded-md border border-border bg-card p-5 shadow-card"
+    >
+      <h2 className="flex items-center gap-2 font-heading text-heading-lg text-foreground before:h-6 before:w-1 before:bg-baslik-cizgi">
         İçe aktar · Luma kayıtları (CSV)
-      </summary>
+      </h2>
       {etkinlikler.length === 0 ? (
         <p className="mt-3 text-body-md text-muted-foreground">
           Seçilecek etkinlik yok. Luma etkinliğinin önce ortak etkinlik
@@ -50,17 +54,17 @@ export function LumaAktarimFormu({
         </p>
       ) : (
         <form action={eylem} className="mt-3 flex flex-col gap-3">
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col items-start gap-3">
             {/* Sitenin açılır seçimi (tikli liste); tarayıcı listesi yerine
                 (deneme/ui-ux, 16 Aralık). Değer gizli alanla gönderilir. */}
-            <div className="flex flex-col gap-1">
+            <div className="flex w-full flex-col gap-1">
               <span className="text-label text-muted-foreground">Etkinlik</span>
               <AcilirSecim
                 name="etkinlik"
                 required
                 aria-label="Etkinlik"
                 yerTutucu="Etkinlik seçin"
-                className="w-md max-w-full"
+                className="w-full"
                 secenekler={etkinlikler.map((e) => ({
                   deger: e.id,
                   etiket: e.etiket,
@@ -74,7 +78,7 @@ export function LumaAktarimFormu({
                 type="file"
                 accept=".csv,text/csv"
                 required
-                className="text-body-md text-foreground"
+                className="w-full text-body-md text-foreground"
               />
             </label>
             <button type="submit" disabled={bekliyor} className={DUGME}>
@@ -90,7 +94,7 @@ export function LumaAktarimFormu({
           <AktarimSonucu sonuc={sonuc} />
         </form>
       )}
-    </details>
+    </section>
   );
 }
 

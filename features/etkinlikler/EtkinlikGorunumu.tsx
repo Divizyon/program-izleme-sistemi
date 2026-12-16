@@ -49,6 +49,7 @@ export function EtkinlikGorunumu({
   ekipAdlari = {},
   simdiIlk,
   planOzetiEki,
+  solEki,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
   sprintler: readonly SprintSecenegi[];
@@ -58,6 +59,8 @@ export function EtkinlikGorunumu({
   simdiIlk: string;
   /** T10.4: plan özeti alanındaki "Düşük katılımlı etkinlik" sayısı. */
   planOzetiEki?: ReactNode;
+  /** Özet sırasının en solundaki kutu (Luma içe aktarma; deneme/ui-ux). */
+  solEki?: ReactNode;
 }) {
   const [simdi, setSimdi] = useState(() => new Date(simdiIlk));
   useEffect(() => {
@@ -95,18 +98,26 @@ export function EtkinlikGorunumu({
     setFiltre(aySec(filtre, yon === "bugun" ? bugun : ayKaydir(ay, yon)));
 
   if (etkinlikler.length === 0) {
-    return <p className="text-body-md text-muted-foreground">{M.henuzYok}</p>;
+    return (
+      <div className="flex flex-wrap items-start gap-5">
+        {solEki}
+        <p className="text-body-md text-muted-foreground">{M.henuzYok}</p>
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col gap-5">
       {/* Plan özeti (solda) ve Katılım özeti (sağda) yan yana
           (deneme/ui-ux, 16 Aralık). */}
-      <div className="flex flex-wrap items-start gap-5">
+      {/* Üç sütun ekranın enini doldurur, İçe aktar biraz geniş; alt
+          kenarlar eşit (grid satırı uzar, kutular h-full). */}
+      <div className="grid items-stretch gap-5 lg:grid-cols-[1.3fr_1fr_1fr]">
+        {solEki}
         <section
           aria-label="Plan özeti"
           aria-live="polite"
-          className="flex flex-col items-start gap-3"
+          className="flex flex-col gap-3"
         >
           <PlanOzetiKutusu
             ogeler={[
@@ -122,7 +133,7 @@ export function EtkinlikGorunumu({
             aria-pressed={sadeceDusuk}
             onClick={() => setSadeceDusuk((d) => !d)}
             style={{ animationDelay: "180ms" }}
-            className={`kart flex min-w-40 flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
+            className={`kart flex w-full flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
               sadeceDusuk
                 ? "border-primary bg-nav-active"
                 : "border-border bg-card hover:bg-muted"
@@ -137,11 +148,11 @@ export function EtkinlikGorunumu({
             <span className="text-body-sm text-muted-foreground">
               {sadeceDusuk ? "Tümünü göster" : "Yalnızca bunları göster"}
             </span>
+            <span className="text-body-sm text-muted-foreground">
+              {OZET_METINLERI.esik(DUSUK_KATILIM_ESIGI)}
+            </span>
           </button>
           {planOzetiEki}
-          <p className="text-body-sm text-muted-foreground">
-            {OZET_METINLERI.esik(DUSUK_KATILIM_ESIGI)}
-          </p>
         </section>
 
         <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
@@ -266,7 +277,7 @@ function PlanOzetiKutusu({
   ogeler: { etiket: string; deger: string }[];
 }) {
   return (
-    <div className="kart flex w-full flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir sm:w-72">
+    <div className="kart flex w-full flex-1 flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
       <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
         Plan özeti
       </h2>

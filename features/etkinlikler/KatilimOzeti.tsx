@@ -41,7 +41,7 @@ export function KatilimOzeti({
     <section
       aria-label="Katılım özeti"
       aria-live="polite"
-      className="kart flex w-full flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir sm:w-96"
+      className="kart flex h-full w-full flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
     >
       <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
         Katılım özeti

@@ -113,7 +113,7 @@ export function UrunGorunumu({
                   className={`kart flex w-full flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none ${
                     secili
                       ? "border-primary bg-nav-active"
-                      : "border-border bg-card hover:bg-muted"
+                      : "border-border bg-card hover:bg-buz/20"
                   }`}
                 >
                   <span className="font-heading text-heading-sm text-muted-foreground">
@@ -135,14 +135,11 @@ export function UrunGorunumu({
         )}
       </section>
 
-      <section className={KART}>
-        {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda. */}
+      {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda. Ayrı "Filtreler"
+          kutusu ve başlığı yok, düğme yeter (deneme/ui-ux, 16 Aralık). */}
+      <div role="region" aria-label="Filtreler">
         <AcilirFiltre
-          sol={
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-              Filtreler
-            </h2>
-          }
+          sol={null}
           sag={
             !varsayilanda && (
               <button
@@ -231,7 +228,7 @@ export function UrunGorunumu({
             <GosterSatiri />
           </form>
         </AcilirFiltre>
-      </section>
+      </div>
 
       <section
         aria-label="Ürün listesi"
