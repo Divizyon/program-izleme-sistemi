@@ -20,6 +20,9 @@ import type { ProgramSiniri } from "./tarih-araligi";
 //          haftaya geçer.
 //   Son 2 Hafta: geçen haftanın Pazartesi'si – bu haftanın Pazar'ı.
 //   Aktif Sprint: programın bugünü kapsayan ortak sprinti (lib/aktif-sprint.ts).
+//   Aktif Sprint bu haftanın içinde kalıyorsa (ör. Pazartesi–Cuma sprinti)
+//   ayrıca gösterilmez: Bu Hafta ile aynı günleri kapsar, Bu Hafta'da
+//   birleşir (deneme/ui-ux, 16 Aralık). İki haftalık sprintte görünür.
 //   Program dışı: program dışındaki günler alınmaz; aralık program sınırına
 //   kırpılır (PO kararı, 7 Aralık 2026). Programla hiç kesişmeyen kısayol
 //   seçilemez.
@@ -105,7 +108,16 @@ export function donemKisayollari(
   filtre: OrtakFiltre,
   girdi: KisayolGirdisi,
 ): Kisayol[] {
-  return KISAYOLLAR.map(({ kod, ad }) => {
+  const buHafta = kisayolTarihi("bu-hafta", girdi);
+  const sprint = kisayolTarihi("aktif-sprint", girdi);
+  const sprintHaftaninIcinde =
+    buHafta?.tur === "aralik" &&
+    sprint?.tur === "aralik" &&
+    sprint.baslangic >= buHafta.baslangic &&
+    sprint.bitis <= buHafta.bitis;
+  return KISAYOLLAR.filter(
+    ({ kod }) => !(kod === "aktif-sprint" && sprintHaftaninIcinde),
+  ).map(({ kod, ad }) => {
     const tarih = kisayolTarihi(kod, girdi);
     return {
       kod,

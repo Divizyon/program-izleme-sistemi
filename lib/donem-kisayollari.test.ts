@@ -181,7 +181,20 @@ describe("donemKisayollari (AC-37.1)", () => {
     });
   });
 
-  it("beş kısayol, kartın sırasıyla", () => {
+  it("aktif sprint bu haftanın içindeyse ayrıca gösterilmiyor, Bu Hafta'da birleşiyor", () => {
+    const kodlar = donemKisayollari(oku({}), {
+      ...GIRDI,
+      aktifSprint: { baslangic: "2026-12-07", bitis: "2026-12-11" },
+    }).map((k) => k.kod);
+    expect(kodlar).toEqual([
+      "bu-hafta",
+      "gecen-hafta",
+      "son-2-hafta",
+      "tum-program",
+    ]);
+  });
+
+  it("beş kısayol, kartın sırasıyla (iki haftalık sprint)", () => {
     expect(donemKisayollari(oku({}), GIRDI).map((k) => k.ad)).toEqual([
       "Bu Hafta",
       "Geçen Hafta",

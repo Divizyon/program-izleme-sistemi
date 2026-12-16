@@ -13,6 +13,7 @@
 - **Geçen Hafta:** Bu haftadan bir önceki Pazartesi–Pazar.
 - **Son 2 Hafta:** Geçen haftanın Pazartesi'si – bu haftanın Pazar'ı (iki takvim haftası).
 - **Aktif Sprint:** Programın bugünü kapsayan ortak sprinti (`ortak.sprints`); birden çoksa en son başlayan (PO kararı, Sıla Aktaş, 7 Aralık 2026). Kural `lib/aktif-sprint.ts`'te; ekip listesi (T-48.1) de aynı fonksiyonu kullanır. Aktif sprint yoksa kısayol pasif.
+- **Bu Hafta ile birleşme (deneme/ui-ux, 16 Aralık; PO onayı bekliyor):** Aktif sprint bu haftanın (Pazartesi–Pazar) içinde kalıyorsa Aktif Sprint kısayolu gösterilmez; aynı günleri Bu Hafta kapsar. Sprint haftadan uzunsa (ör. iki haftalık) kısayol görünür.
 - **Program sınırı:** Program dışındaki günler alınmaz; kısayolun aralığı programın ilk ve son gününe kırpılır. Bu Hafta, Geçen Hafta, Son 2 Hafta ve Aktif Sprint için aynı kural geçerli (PO kararı, Sıla Aktaş, 7 Aralık 2026). Örnekler: program Cuma bitiyorsa Bu Hafta Pazartesi–Cuma; program geçen haftanın ortasında başladıysa Son 2 Hafta programın başladığı günden itibaren. Programla hiç kesişmeyen kısayol pasif.
 - **Uygula yok:** Kısayol bir bağlantıdır; tıklanınca adres değişir, veri sunucuda hemen yeniden okunur. Yalnızca tarih değişir; ekip, devam filtresi ve sıralama korunur.
 - **Seçili kısayol:** Şu anki tarih filtresi bir kısayolun aralığıyla aynıysa o kısayol seçili görünür (`aria-current`). Aynı aralığa düşen iki kısayol birlikte seçili görünebilir.
