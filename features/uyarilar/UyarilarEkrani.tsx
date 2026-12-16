@@ -209,7 +209,7 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
 
 function BolumBasligi({ baslik, sayi }: { baslik: string; sayi: number }) {
   return (
-    <h2 className="flex items-center gap-2 font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-primary">
+    <h2 className="flex items-center gap-2 font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-foreground">
       {baslik}
       <span className="text-body-sm font-medium text-muted-foreground tabular-nums">
         {sayi}

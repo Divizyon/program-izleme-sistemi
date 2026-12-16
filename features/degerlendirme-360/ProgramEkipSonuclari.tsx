@@ -50,7 +50,7 @@ export function ProgramEkipSonuclari({
   if (sonuc === null || sonuc.ekipler.length === 0) {
     return (
       <section className={`flex flex-col gap-3 ${KART}`}>
-        <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
+        <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
           Program ve ekip sonuçları
         </h2>
         <p className="text-body-md text-muted-foreground">

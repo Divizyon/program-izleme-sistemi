@@ -87,7 +87,7 @@ export function KatilimciDetayi({
 
   return (
     <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
+      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
         {M.baslik}
       </h2>
       {secenekler.length === 0 || id === null ? (

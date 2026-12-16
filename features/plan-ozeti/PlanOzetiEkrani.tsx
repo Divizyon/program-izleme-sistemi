@@ -281,7 +281,7 @@ export async function PlanOzetiEkrani({
       {secili && (
         <section id="kart-listesi" className={KART}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
               {projeAdi(secili.ekip)} · {secili.sprint.ad} ·{" "}
               {sayiAdi(secili.tur)} ({secili.kartlar.length})
             </h2>

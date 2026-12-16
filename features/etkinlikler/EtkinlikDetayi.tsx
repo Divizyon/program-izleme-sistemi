@@ -41,7 +41,7 @@ export function EtkinlikDetayi({
       <div className="flex items-start justify-between gap-3">
         <h2
           id={`etkinlik-detay-${etkinlik.id}`}
-          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-primary"
+          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-foreground"
         >
           {etkinlik.ad}
         </h2>

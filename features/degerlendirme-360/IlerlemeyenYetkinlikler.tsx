@@ -264,7 +264,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
     >
       <h2
         id="ilerlemeyen-baslik"
-        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
+        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground"
       >
         {M.baslik}
       </h2>

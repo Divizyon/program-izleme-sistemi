@@ -45,7 +45,7 @@ const BASLIK =
   "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`;
 const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground";
 
 /** Satırlar sırayla belirir; uzun tablolarda gecikme 20. satırda durur. */
 function satirGecikmesi(i: number) {

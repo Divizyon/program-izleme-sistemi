@@ -16,7 +16,7 @@ const KART =
   "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const BOLUM_BASLIGI =
-  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-primary";
+  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-foreground";
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;

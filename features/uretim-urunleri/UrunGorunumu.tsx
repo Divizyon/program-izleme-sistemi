@@ -79,7 +79,7 @@ export function UrunGorunumu({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="olgunluk-dagilimi"
-            className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
+            className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground"
           >
             Olgunluk dağılımı
           </h2>
@@ -139,7 +139,7 @@ export function UrunGorunumu({
         {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda. */}
         <AcilirFiltre
           sol={
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
+            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
               Filtreler
             </h2>
           }

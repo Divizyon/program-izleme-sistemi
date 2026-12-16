@@ -10,7 +10,7 @@ const KART =
 
 // Bölüm başlığı: solda marka renkli kısa çubuk (BaslikIpucu'nun h2'siyle aynı).
 const BOLUM_BASLIGI =
-  "inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary";
+  "inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground";
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 const TABLO_BASLIK =

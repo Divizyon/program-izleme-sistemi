@@ -153,7 +153,7 @@ export function EtkinlikGorunumu({
         <AcilirFiltre
           sol={
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary">
+              <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground">
                 Filtreler
               </h2>
               <SeciliFiltreler

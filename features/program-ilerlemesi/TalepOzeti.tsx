@@ -41,7 +41,7 @@ export async function TalepOzeti({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="talep-ozeti-baslik"
-          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-primary"
+          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-foreground"
         >
           {M.baslik}
         </h2>
