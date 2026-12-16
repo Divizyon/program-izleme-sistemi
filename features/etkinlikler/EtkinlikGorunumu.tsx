@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { KayanSecim } from "@/components/KayanSecim";
+import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { istanbulGunu } from "@/lib/devam";
 import {
@@ -10,6 +11,7 @@ import {
   dusukKatilimli,
   OZET_METINLERI,
 } from "@/lib/etkinlik-katilim-ozeti";
+import type { OkunanUyari } from "@/lib/uyari-kayit";
 
 import { AdListeleriPaneli } from "./AdListeleriPaneli";
 import { EtkinlikDetayi } from "./EtkinlikDetayi";
@@ -49,6 +51,7 @@ export function EtkinlikGorunumu({
   ekipAdlari = {},
   simdiIlk,
   planOzetiEki,
+  acikUyarilar,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
   sprintler: readonly SprintSecenegi[];
@@ -58,6 +61,8 @@ export function EtkinlikGorunumu({
   simdiIlk: string;
   /** T10.4: plan özeti alanındaki "Düşük katılımlı etkinlik" sayısı. */
   planOzetiEki?: ReactNode;
+  /** E7-T05: etkinlik kimliği → açık uyarılar; uyarı izni yoksa verilmez. */
+  acikUyarilar?: Readonly<Record<string, readonly OkunanUyari[]>>;
 }) {
   const [simdi, setSimdi] = useState(() => new Date(simdiIlk));
   useEffect(() => {
@@ -250,6 +255,11 @@ export function EtkinlikGorunumu({
             sayilar={<KatilimDetayi etkinlik={secili} simdi={simdi} />}
             adListeleri={
               <AdListeleriPaneli key={secili.id} etkinlikId={secili.id} />
+            }
+            uyarilar={
+              acikUyarilar && (
+                <AcikUyarilar uyarilar={acikUyarilar[secili.id] ?? []} />
+              )
             }
           />
         )}

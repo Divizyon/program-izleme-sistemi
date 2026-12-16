@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
@@ -7,6 +8,7 @@ import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { formatGun, formatTarihSaat } from "@/lib/tarih";
 
 import { katilimciDetayinaEris } from "./detay";
@@ -264,6 +266,9 @@ export async function KatilimciDetayiEkrani({
 }) {
   const { id } = await params;
   const okuma = aktiflikleBirlikteOku();
+  // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder;
+  // yalnızca erişim kaydı yazıldıktan sonra gösterilir.
+  const uyariSozu = uyarilariOku({ konu: { tur: "katilimci", id } });
   const sonuc = await katilimciDetayinaEris({
     oturum: await oturumuOku(),
     katilimciId: id,
@@ -285,7 +290,10 @@ export async function KatilimciDetayiEkrani({
   }
 
   const { veri } = sonuc.detay;
-  const aktiflik = await okuma.aktiflik();
+  const [aktiflik, uyariOkumasi] = await Promise.all([
+    okuma.aktiflik(),
+    uyariSozu,
+  ]);
   const detay =
     veri.durum === "tamam" || veri.durum === "gorunum_yok" ? veri.detay : null;
 
@@ -346,6 +354,15 @@ export async function KatilimciDetayiEkrani({
           )}
         </div>
       </header>
+
+      {uyariOkumasi.durum === "tamam" && (
+        <section className={KART}>
+          <h2 className="font-heading text-heading-md text-foreground">
+            Açık uyarılar
+          </h2>
+          <AcikUyarilar uyarilar={uyariOkumasi.acik} />
+        </section>
+      )}
 
       {/* Geniş ekranda iki kart yan yana: günlük kartı içeriği kadar dar,
           kalan genişlik etkinlik tablosunun. */}
