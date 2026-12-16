@@ -14,6 +14,12 @@ import {
 } from "./olgunluk-gecmisi";
 import { URETIM_METINLERI } from "./urunler";
 import { urunDetayiniOku, type UrunDetayiVerisi } from "./veri";
+import {
+  BOLUM_BASLIGI,
+  DUGME_BIRINCIL,
+  KUTU,
+  SAYFA,
+} from "@/components/gorunum";
 
 function Uyari({ metin }: { metin: string }) {
   return (
@@ -105,7 +111,7 @@ export async function UrunDetayiEkrani({
   if (veri.durum === "yetkisiz") return <Uyari metin="403 Yetkisiz Erişim" />;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <Link
         href="/uretim"
         className="inline-flex h-9 w-fit items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-muted-foreground transition-[translate,background-color,color] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:text-foreground motion-reduce:transition-none"
@@ -150,7 +156,7 @@ export async function UrunDetayiEkrani({
                       href={veri.urun.baglanti}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+                      className={DUGME_BIRINCIL}
                     >
                       Marketplace sayfası
                       <span className="sr-only"> (yeni sekmede)</span>
@@ -162,12 +168,9 @@ export async function UrunDetayiEkrani({
             </header>
             <section
               aria-labelledby="olgunluk-gecmisi"
-              className="kart flex flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+              className={`${KUTU} flex flex-col gap-3`}
             >
-              <h2
-                id="olgunluk-gecmisi"
-                className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
-              >
+              <h2 id="olgunluk-gecmisi" className={BOLUM_BASLIGI}>
                 {M.baslik}
               </h2>
               <OlgunlukGecmisi gecmis={veri.gecmis} />

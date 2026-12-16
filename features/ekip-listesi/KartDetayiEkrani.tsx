@@ -21,12 +21,13 @@ import {
 } from "./kart-detayi";
 import { seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku, kartAciklamasiniOku } from "./veri";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
 // Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
-const KART =
-  "kart flex min-w-0 flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex min-w-0 flex-col gap-4`;
 
 /**
  * Kart detayı (T-54.2, US-54, AC-54.3). Tamamlanan ve bekleyen işler
@@ -83,7 +84,7 @@ export async function KartDetayiEkrani({
     hamAciklama === "hata" ? "hata" : kartAciklamasiniAyristir(hamAciklama);
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <Link
         href={donusAdresi}
         className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
@@ -166,9 +167,7 @@ export async function KartDetayiEkrani({
           </dl>
 
           <section style={{ animationDelay: "120ms" }} className={KART}>
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-              Hikâye ve kabul kriterleri
-            </h2>
+            <h2 className={BOLUM_BASLIGI}>Hikâye ve kabul kriterleri</h2>
             <AciklamaBolumu aciklama={aciklama} />
           </section>
         </>
@@ -237,7 +236,7 @@ function AciklamaBolumu({
                 className={
                   k.karsilandi
                     ? "inline-flex shrink-0 items-center text-body-sm font-medium text-foreground nokta-success"
-                    : "inline-flex shrink-0 items-center bg-buz/30 px-2.5 py-0.5 text-body-sm font-medium text-foreground"
+                    : "inline-flex shrink-0 items-center bg-etiket-zemin px-2.5 py-0.5 text-body-sm font-medium text-foreground"
                 }
               >
                 {k.karsilandi ? "Karşılandı" : "Bekliyor"}
@@ -249,7 +248,7 @@ function AciklamaBolumu({
       )}
 
       <details className="group/detay text-body-md">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-2 border border-border bg-card px-4 py-1.5 font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-buz/20 motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+        <summary className={AC_KAPA_OZET}>
           Açıklamanın tamamı
           <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
             <Ikon ad="asagi" className="size-3.5" />

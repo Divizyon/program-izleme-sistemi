@@ -1,7 +1,12 @@
 import type { GuncellemeSonucu } from "@/lib/son-guncelleme";
 import type { KaynakDurumu } from "@/lib/kaynak-durumu";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 const ROZET = "inline-flex items-center text-body-sm text-foreground";
 
@@ -12,8 +17,7 @@ const SONUC_SINIFI: Record<GuncellemeSonucu, string> = {
 };
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Dört kaynağın son güncellemesi ve sonucu (T-12.3). Her kaynak ayrı satırda;

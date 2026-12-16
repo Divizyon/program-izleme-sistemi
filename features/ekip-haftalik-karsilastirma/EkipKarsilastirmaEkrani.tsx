@@ -6,6 +6,7 @@ import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { ekipKarsilastirmaErisimi } from "./erisim";
 import { KarsilastirmaIcerigi } from "./KarsilastirmaIcerigi";
 import { karsilastirmaVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /**
  * Ekiplerin haftalık devam karşılaştırması ekranı (T-32.1 · US-32). Rol
@@ -36,7 +37,7 @@ export async function EkipKarsilastirmaEkrani() {
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ekiplerin haftalık devamı"
@@ -48,7 +49,7 @@ export async function EkipKarsilastirmaEkrani() {
         <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
-      <section className="kart flex w-full max-w-4xl flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex w-full max-w-4xl flex-col gap-4`}>
         <KarsilastirmaIcerigi veri={veri} />
       </section>
     </main>

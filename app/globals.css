@@ -29,6 +29,12 @@
      açık sarı; 16 Aralık'tan beri bütün sayfalarda açık gri (gri-dolgu).
      Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
   --color-krem: var(--color-gri-dolgu);
+  /* deneme/ui-ux (16 Aralık): işe göre adlı mavi zeminler. Rengi değiştirmek
+     için yalnız burası ve gece bloğundaki karşılığı değişir.
+     uzerine: tablo satırı, seçilebilir kutu ve grafik gününün üzerine
+     gelince; etiket-zemin: açık mavi bilgi etiketi. */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 20%, transparent);
+  --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 30%, transparent);
   /* deneme/ui-ux: Riviera Blue. Koyu vurgu yüzeyi (açık menü başlığı, ipucu,
      baş harf kutusu, seçili seçenek), başlık yazısı ve zemin ağı. Üstündeki
      yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
@@ -275,6 +281,9 @@
   --color-secili-2: color-mix(in srgb, var(--color-brand) 80%, white);
   --color-secili-yazi: var(--color-siyah);
   --color-baslik-cizgi: var(--color-brand);
+  /* Koyu zeminde mavi zeminler daha yoğun. */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 34%, transparent);
+  --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 45%, transparent);
   /* Gece kenar menüsü eskisi gibi panel renginde. */
   --color-sidebar: var(--color-panel);
   /* Gündüzde gri; gecede DESIGN_RULES §7 marka %16. */
@@ -832,19 +841,6 @@
   color: var(--color-foreground);
 }
 
-/* deneme/ui-ux (16 Aralık): gecede açık mavi (buz) yüzeyler koyu zeminde
- * soluk kalıyordu; aynı yerlerde daha yoğun ton. */
-[data-mode="gece"] .bg-buz\/20,
-[data-mode="gece"] .hover\:bg-buz\/20:hover {
-  background-color: color-mix(in oklab, var(--color-buz) 34%, transparent);
-}
-[data-mode="gece"] .bg-buz\/30 {
-  background-color: color-mix(in oklab, var(--color-buz) 45%, transparent);
-}
-[data-mode="gece"] .group\/gun:hover .group-hover\/gun\:fill-buz\/20 {
-  fill: color-mix(in oklab, var(--color-buz) 30%, transparent);
-}
-
 /* Metalik siyah zemin: kenar menüsü ve Dikkat gerektirenler kartı. Koyu
  * gövdede çapraz, çok hafif açık bir parlama ve üstte ince ışık çizgisi. */
 @utility metalik-siyah {
@@ -1134,4 +1130,32 @@ main > header:first-child {
   body:has(> [data-yazdirma-raporu]) > :not([data-yazdirma-raporu]) {
     display: none;
   }
+}
+
+/* Tablo başlık satırı (deneme/ui-ux, 16 Aralık): gri zemin hücrelerde,
+ * satırın iki ucunda 7px köşe (kutularla aynı). Satıra bg-krem yazmak
+ * yeterli; zemin satırdan hücrelere taşınır ki köşe görünsün. */
+thead > tr.bg-krem {
+  background-color: transparent;
+}
+thead > tr.bg-krem > th {
+  background-color: var(--color-krem);
+}
+thead > tr.bg-krem > th:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+thead > tr.bg-krem > th:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+/* Grafik serisi: paletin 8 rengini aşan ekiplerin rengi (deneme/ui-ux,
+ * 16 Aralık). Bileşen yalnız ton açısını verir (--seri-ton, derece); parlaklık
+ * ve doygunluk burada sabit, gece biraz açık. Bkz. ekip-haftalik-karsilastirma/grafik.ts. */
+.seri-ton {
+  --seri: oklch(0.6 0.15 calc(var(--seri-ton) * 1deg));
+}
+[data-mode="gece"] .seri-ton {
+  --seri: oklch(0.72 0.14 calc(var(--seri-ton) * 1deg));
 }

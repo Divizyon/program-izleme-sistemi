@@ -1,7 +1,12 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import type { DegisimYonu } from "@/lib/degisim";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import type { Durum } from "@/lib/durum";
@@ -17,8 +22,7 @@ const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 // Başlık hücresi: büyük, koyu, Montserrat. Satır başlığı krem zeminli bir
 // bant; ilk ve son hücre yuvarlak köşeli. globals.css'teki thead taban
 // stilinin (12px, gri, alt çizgi) yerine geçer.
-const BASLIK =
-  "border-b-0 px-4 py-3 font-heading text-heading-sm text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı, ekip

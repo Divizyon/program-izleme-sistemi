@@ -1,5 +1,10 @@
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import type { Sprint } from "@/lib/program-secimi";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
@@ -8,10 +13,10 @@ import { SAYI_YOK } from "@/lib/yenileme";
 import type { EkipSatiri } from "@/lib/program-ilerlemesi-secimi";
 import { ekipTalepOzeti, TALEP_OZETI_METINLERI as M } from "./talep-ozeti";
 import { talepleriOku } from "./talep-veri";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Ekip bazında talep özeti (E6-T08 · F6.3 AC-02–05). Ekip tablosunun altında
@@ -36,17 +41,14 @@ export async function TalepOzeti({
     <section
       aria-labelledby="talep-ozeti-baslik"
       style={{ animationDelay: "60ms" }}
-      className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className={`${KUTU} flex flex-col gap-4`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2
-          id="talep-ozeti-baslik"
-          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
-        >
+        <h2 id="talep-ozeti-baslik" className={BOLUM_BASLIGI}>
           {M.baslik}
         </h2>
         {sonGuncelleme && (
-          <p className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 py-1 text-body-sm text-muted-foreground">
             <Ikon ad="yenile" className="size-3.5" />
             Son güncelleme:{" "}
             <span className="text-foreground tabular-nums">

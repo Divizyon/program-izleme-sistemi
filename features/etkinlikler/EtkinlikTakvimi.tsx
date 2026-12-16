@@ -15,6 +15,7 @@ import {
   HUCREDE_EN_COK,
   type EkranEtkinligi,
 } from "./etkinlikler";
+import { BOLUM_BASLIGI, DUGME_BIRINCIL } from "@/components/gorunum";
 
 const DUGME =
   "inline-flex h-9 items-center justify-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none";
@@ -51,10 +52,7 @@ export function EtkinlikTakvimi({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3
-          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
-          aria-live="polite"
-        >
+        <h3 className={BOLUM_BASLIGI} aria-live="polite">
           {ayBasligi(ay)}
         </h3>
         <div className="flex items-center gap-2">
@@ -70,7 +68,7 @@ export function EtkinlikTakvimi({
           </button>
           <button
             type="button"
-            className="inline-flex h-9 items-center justify-center bg-brand px-3.5 text-body-sm font-medium text-primary-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+            className={DUGME_BIRINCIL}
             onClick={() => ayDegistir("bugun")}
           >
             Bugün

@@ -8,7 +8,12 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
@@ -51,6 +56,7 @@ import {
   sprintSecimiOku,
 } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
@@ -60,8 +66,7 @@ const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 // başlığın ortasında; son sütun kenardan uzak (deneme/ui-ux, 16 Aralık).
 const SAYI_SUTUNU = "w-px text-center";
 const SON_SUTUN = "[&>td:last-child]:pe-6 [&>th:last-child]:pe-6";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 // Filtre alanı etiketi ve hap biçimli girdi.
 const ETIKET = "flex flex-col gap-1.5 text-label text-muted-foreground";
@@ -156,7 +161,7 @@ export async function EkipListesiEkrani({
     veri !== null && secili !== null && programSatirlari.length > 0;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ekipler"
@@ -167,16 +172,13 @@ export async function EkipListesiEkrani({
       </header>
 
       {secenekler.length > 0 && (
-        <section
-          aria-label="Filtreler"
-          className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
-        >
+        <section aria-label="Filtreler" className={KUTU}>
           <AcilirFiltre
             sol={
               kapsamVar ? (
                 <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                   Gösterilen:{" "}
-                  <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                     <Ikon
                       ad="takvim"
                       className="size-3.5 text-muted-foreground"
@@ -269,7 +271,7 @@ export async function EkipListesiEkrani({
         </section>
       )}
 
-      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}

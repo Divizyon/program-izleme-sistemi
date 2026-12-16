@@ -8,6 +8,7 @@ import { degerlendirme360Bagimliliklari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
 import { ilerlemeIsaretleriniOku } from "@/lib/ilerleme-isareti-oku";
 import { degerlendirmeyiOku } from "./okuma";
+import { SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -47,7 +48,7 @@ export async function Degerlendirme360Ekrani() {
   });
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="360° değerlendirme sonuçları"

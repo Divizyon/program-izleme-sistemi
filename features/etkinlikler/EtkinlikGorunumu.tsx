@@ -31,6 +31,7 @@ import {
 import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
 import { KatilimOzeti } from "./KatilimOzeti";
 import { KatilimDetayi, KatilimHucresi } from "./KatilimSayilari";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 type Gorunum = "liste" | "takvim";
 
@@ -135,7 +136,7 @@ export function EtkinlikGorunumu({
             style={{ animationDelay: "180ms" }}
             className={`kart flex w-full flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none ${
               sadeceDusuk
-                ? "border-primary bg-nav-active"
+                ? "border-secili bg-secili text-secili-yazi [&_span]:text-secili-yazi"
                 : "border-border bg-card hover:bg-muted"
             }`}
           >
@@ -224,7 +225,7 @@ export function EtkinlikGorunumu({
           aria-label={
             gorunum === "liste" ? "Etkinlik listesi" : "Etkinlik takvimi"
           }
-          className="kart flex min-w-0 flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+          className={`${KUTU} flex min-w-0 flex-col gap-3`}
         >
           {gorunum === "takvim" ? (
             <EtkinlikTakvimi
@@ -277,10 +278,8 @@ function PlanOzetiKutusu({
   ogeler: { etiket: string; deger: string }[];
 }) {
   return (
-    <div className="kart flex w-full flex-1 flex-col gap-3 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-        Plan özeti
-      </h2>
+    <div className={`${KUTU} flex w-full flex-1 flex-col gap-3`}>
+      <h2 className={BOLUM_BASLIGI}>Plan özeti</h2>
       <dl className="flex flex-col">
         {ogeler.map((o) => (
           <div

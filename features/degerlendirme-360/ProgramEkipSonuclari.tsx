@@ -7,7 +7,12 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   SONUC_TURLERI,
@@ -20,12 +25,11 @@ import {
   type Ortalama,
   type SonucTuru,
 } from "./donem-sonuclari";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
-const KART =
-  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = KUTU;
 
 /**
  * Program ve ekip dönem sonuçları (E5-T02). Sonuç seçilen dönem (E5-T01) için
@@ -50,9 +54,7 @@ export function ProgramEkipSonuclari({
   if (sonuc === null || sonuc.ekipler.length === 0) {
     return (
       <section className={`flex flex-col gap-3 ${KART}`}>
-        <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-          Program ve ekip sonuçları
-        </h2>
+        <h2 className={BOLUM_BASLIGI}>Program ve ekip sonuçları</h2>
         <p className="text-body-md text-muted-foreground">
           Bu dönemde değerlendirmeye katılan ekip yok.
         </p>

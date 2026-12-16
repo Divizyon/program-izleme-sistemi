@@ -23,7 +23,12 @@ import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
 import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 import { DEVAM_SIRALAMA_ALANI } from "@/lib/devam-siralamasi";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
@@ -33,6 +38,7 @@ import { ETIKET_METINLERI, mentorMetni } from "@/lib/kritik-devamsizlik";
 
 import { katilimciListesineEris } from "./erisim";
 import { listeVerisiniOku } from "./veri";
+import { DUGME_BIRINCIL, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -51,8 +57,7 @@ const UYARILAR = {
 // Başlık hücresi: Ekip özeti tablosuyla aynı tek şerit (krem bant, büyük ve
 // koyu Montserrat, uçları yuvarlak). globals.css'teki thead taban stilinin
 // yerine geçer.
-const BASLIK =
-  "border-b-0 px-2.5 py-3 align-bottom font-heading text-heading-sm text-foreground";
+const BASLIK = TABLO_BASLIK_SIKI;
 
 /** Ad ve soyadın baş harfleri (ör. "Ayşe Yılmaz" → "AY"). */
 function basHarfler(ad: string): string {
@@ -109,7 +114,7 @@ export async function KatilimciListesiEkrani({
   const etkinFiltre = (filtre.ekipler.length > 0 ? 1 : 0) + (ozelTarih ? 1 : 0);
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Katılımcı devam listesi"
@@ -123,10 +128,7 @@ export async function KatilimciListesiEkrani({
 
       {/* Filtreler: dönem kısayolları ve kritik filtresi her zaman görünür;
           ekip ve tarih seçimi "Filtrele" ile açılan kutuda. */}
-      <section
-        aria-label="Filtreler"
-        className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
-      >
+      <section aria-label="Filtreler" className={KUTU}>
         <AcilirFiltre
           sol={<DonemKisayollari filtre={filtre} girdi={kisayol} />}
           sag={<KritikFiltresiDugmesi filtre={filtre} />}
@@ -159,7 +161,7 @@ export async function KatilimciListesiEkrani({
               />
               <button
                 type="submit"
-                className="group/goster inline-flex h-9 items-center justify-center gap-2 bg-primary ps-4 pe-3 text-body-md font-medium text-primary-foreground shadow-card transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 motion-reduce:transition-none"
+                className={`${DUGME_BIRINCIL} group/goster`}
               >
                 Göster
                 <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
@@ -171,7 +173,7 @@ export async function KatilimciListesiEkrani({
         </AcilirFiltre>
       </section>
 
-      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         {veriDurumu === "gorunum_yok" && (
           <p className="text-body-sm text-muted-foreground">
             Dijital Günlük katılım görünümü henüz yok; oranlar &quot;—&quot;

@@ -25,6 +25,7 @@ import {
   seriStili,
 } from "./grafik";
 import { ekipSiralamasi } from "./ozet";
+import { BOLUM_BASLIGI } from "@/components/gorunum";
 
 // Hafta kutusunun üst kenarı, grafik yüksekliğinin yüzdesi olarak: grafiğin
 // alt yarısı.
@@ -80,6 +81,7 @@ function SeyirCizgisi({ seri, stil }: { seri: EkipSerisi; stil: SeriStili }) {
           strokeWidth={1.5}
           strokeLinejoin="round"
           strokeLinecap="round"
+          style={stil.renk.stil}
         />
       ))}
       {sonNokta && (
@@ -88,6 +90,7 @@ function SeyirCizgisi({ seri, stil }: { seri: EkipSerisi; stil: SeriStili }) {
           cy={sonNokta[1]}
           r={2.5}
           className={stil.renk.dolgu}
+          style={stil.renk.stil}
         />
       )}
     </svg>
@@ -111,6 +114,7 @@ function DesenOrnegi({
         y1="5"
         y2="5"
         className={cizgi}
+        style={stil.renk.stil}
         strokeWidth={2}
         strokeLinecap="round"
         strokeDasharray={stil.desen}
@@ -120,6 +124,7 @@ function DesenOrnegi({
         cy="5"
         r="3.5"
         className={`fill-card ${cizgi}`}
+        style={stil.renk.stil}
         strokeWidth={2}
       />
     </svg>
@@ -430,6 +435,7 @@ export function EkipKarsilastirmaGrafigi({
                           strokeLinejoin="round"
                           strokeLinecap="round"
                           strokeDasharray={stil.desen}
+                          style={stil.renk.stil}
                         />
                       ))}
                     </g>
@@ -454,6 +460,7 @@ export function EkipKarsilastirmaGrafigi({
                             strokeDasharray={
                               nokta.devamEdiyor ? "2 2" : undefined
                             }
+                            style={stil.renk.stil}
                           />
                         ),
                       )}
@@ -491,6 +498,7 @@ export function EkipKarsilastirmaGrafigi({
                         strokeWidth={2}
                         strokeLinecap="round"
                         strokeDasharray={e.stil.desen}
+                        style={e.stil.renk.stil}
                       />
                       <circle
                         cx={x0 + 13}
@@ -498,6 +506,7 @@ export function EkipKarsilastirmaGrafigi({
                         r={4}
                         className={`fill-card ${s ? "stroke-muted-foreground" : e.stil.renk.cizgi}`}
                         strokeWidth={2}
+                        style={e.stil.renk.stil}
                       />
                       <text
                         x={x0 + 36}
@@ -543,6 +552,7 @@ export function EkipKarsilastirmaGrafigi({
                     >
                       <span
                         className={`size-2.5 shrink-0 ${s.stil.renk.zemin}`}
+                        style={s.stil.renk.stil}
                       />
                       <span className="flex-1 pe-4 whitespace-nowrap">
                         {s.ad}
@@ -575,10 +585,7 @@ export function EkipKarsilastirmaGrafigi({
           aria-labelledby="ekip-siralamasi"
           className="mt-2 flex flex-col gap-3"
         >
-          <h2
-            id="ekip-siralamasi"
-            className="inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
-          >
+          <h2 id="ekip-siralamasi" className={BOLUM_BASLIGI}>
             Ekip sıralaması · {siralama.hafta.no}. hafta
           </h2>
           <p className="text-body-sm text-muted-foreground">
@@ -627,7 +634,7 @@ export function EkipKarsilastirmaGrafigi({
                           sec();
                         }
                       }}
-                      className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-buz/30" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
+                      className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-etiket-zemin" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
                     >
                       <th
                         scope="row"

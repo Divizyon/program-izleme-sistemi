@@ -1,12 +1,11 @@
 # Divizyon — Tasarım Kuralları (DESIGN_RULES)
 
-> Sürüm: 1.3 · Tarih: 14 Aralık 2026 (1.2: 10 Aralık 2026 · 1.1: 9 Aralık 2026 · 1.0: 5 Aralık 2026)
-> 1.3 değişikliği: Ana sayfa panosu ve panelin yeni tasarımı (CU-z8r3febqpk). "Her yerde 3px" yerine köşe ölçeği (§7: 3px iç öğe, 12px kontrol, 16px kart, 24px pano kartı, hap düğme/input/rozet); hareket kuralları (§7.1, `prefers-reduced-motion` zorunlu); Gündüz'de beyaz sayfa zemini ve krem yan menü / tablo başlık şeridi (`krem`, §3.3); buton, input ve tablo başlığı yeni görünümüyle (§8). Kaynak: Beyza'nın tasarımı; TL kararı 14 Aralık 2026 (DESIGN_RULES tasarıma göre güncellenir).
-> 1.2 değişikliği: Çok serili grafikler için sekiz renkli grafik serisi paleti eklendi (§3.2, ölçümler §5.2, kullanım §8). Kaynak: T-32.1 (ekiplerin haftalık devam karşılaştırması); TL onayı 10 Aralık 2026, belge sahibinin (Niyazi) onayı PR'da.
-> 1.1 değişikliği: Gece modu, Gündüz'ün renk kodlarından türetildi. Marka, buton ve durum renkleri iki modda birebir aynı; yazı tipleri aynı (bkz. §3.1).
-> Kaynak: Tema Seçici (v20) üzerinde ekipçe alınan son kararlar.
-> Belge sahibi: Beyza Varıcı (frontend; TL kararı 14 Aralık 2026). 1.0–1.2'nin sahibi Niyazi'ydi.
-> Bu dosya, arayüzde kullanılacak renk, yazı tipi, şekil ve bileşen kurallarının **tek doğru kaynağıdır**. Kararlar değişirse önce bu dosya güncellenir.
+> Sürüm: 2.0 · Tarih: 16 Aralık 2026 (1.3: 14 Aralık · 1.2: 10 Aralık · 1.1: 9 Aralık · 1.0: 5 Aralık 2026)
+> 2.0 değişikliği: Beyza'nın site geneli tasarımı (deneme/ui-ux dalı, 14–16 Aralık). Köşeler her yerde 7px; seçili ve ana düğme gündüz siyah, gece sarı; soluk dolgular açık gri; üzerine gelme ve vurgu zeminleri Buz Mavisi; tek serili grafik sarı; ortak kutu, başlık, düğme, tablo, aç/kapa, filtre ve açılır liste tanımları tek dosyada (§12). Renk ve yazı tipi kararları bağlayıcıdır; 1.3'teki köşe ölçeği, hap düğme ve krem şerit kalktı.
+> 1.3 değişikliği: Ana sayfa panosu ve panelin yeni tasarımı (CU-z8r3febqpk). 1.2: grafik serisi paleti. 1.1: Gece modu Gündüz'ün kodlarından türetildi.
+> Kaynak: Tema Seçici (v20) kararları + Beyza'nın tasarımı (TL kararı 14 Aralık 2026: DESIGN_RULES tasarıma göre güncellenir).
+> Belge sahibi: Beyza Varıcı (frontend). 1.0–1.2'nin sahibi Niyazi'ydi.
+> Bu dosya arayüzdeki renk, yazı tipi, şekil ve bileşen kurallarının **tek doğru kaynağıdır**. Kararlar değişirse önce bu dosya, sonra aynı PR'da [DESIGN.md](DESIGN.md), `app/globals.css` ve ortak tanım dosyaları (§12) güncellenir.
 
 ---
 
@@ -14,79 +13,58 @@
 
 | Konu | Karar |
 | --- | --- |
-| Tasarım stili | **Atlassian Design System** |
-| Renk paleti | **Divizyon** |
-| Varsayılan mod | **Gündüz** (açık tema) |
-| İkinci mod | Gece (koyu tema), desteklenir |
-| Gece modu renkleri | **Gündüz kodlarıyla aynı aile**: marka, buton ve durum renkleri aynı; metin ve zemin Gündüz'ün tersi (§3.1) |
-| Başlık yazı tipi | **Montserrat** |
-| Gövde yazı tipi | **Open Sans** |
+| Tasarım stili | Atlassian Design System temelli, Divizyon paleti |
+| Varsayılan mod | **Gündüz** (açık tema); Gece desteklenir |
+| Yazı tipleri | Başlık **Montserrat**, gövde **Open Sans** |
+| Köşe | **Her yerde 7px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
+| Seçili hâl ve ana düğme | Gündüz **siyah**, Gece **sarı** (`secili`); hepsi aynı yükseklikte, 40px (§8) |
+| Bölüm başlığı çizgisi | Gündüz siyah, Gece sarı (`baslik-cizgi`) |
+| Soluk dolgu | Açık gri (`gri-dolgu`): tablo başlık şeridi, ikincil düğme, seçili menü |
+| Üzerine gelme | Buz Mavisi'nin soluk tonu (`uzerine`): tablo satırı, seçilebilir kutu, grafik günü |
+| Grafik | Tek serili grafik **sarı** (`brand`); çok serili grafik kendi paletinde (§3.2) |
+| Filtre | Bütün filtreler tek yapıda: Filtrele düğmesi, açılan tikli liste, Göster satırı (§8) |
+| Boş durum | Kabul kriterinde ne yazıyorsa o; yalnız değer boşken "—" (§8) |
 | Erişilebilirlik hedefi | WCAG 2.2 AA |
-| Gündüz buton kontrastı | **C: Olduğu gibi bırakıldı** (buton/sayfa 1.71:1). Gerekirse sonra A veya B'ye geçilir, bkz. §5.3 |
-| Grafik serisi renkleri | **Sekiz renk**, iki modda aynı kod; iki modda da kart ve sayfada ≥ 3:1 (§3.2) |
-| Köşe | **Ölçek** (1.3): 3px iç öğe, 12px kontrol ve liste satırı, 16px kart, 24px pano kartı, hap (tam yuvarlak) düğme, input, rozet ve nokta (§7) |
 | Hareket | Kısa ve yumuşak (200–300 ms, `ease-out`); hareketi azaltma tercihinde animasyon yok (§7.1) |
-| Gündüz zemin | Sayfa beyaz (`card`) + çok hafif, yavaş kayan marka/krem lekeleri; yan menü ve tablo başlık şeridi `krem` (§3.3) |
 
 ---
 
 ## 2. Genel ilkeler
 
-1. **Hep token kullanılır.** Bileşenlerde sabit HEX yazılmaz. Renkler `var(--color-…)`, şekiller `var(--r-…)`, `var(--pad)` gibi değişkenlerden gelir.
-2. **Renk tek başına anlam taşımaz.** Durumlar (başarılı, uyarı, hata) her zaman bir metin veya ikonla birlikte gösterilir.
-3. **Marka rengi (turuncu) az kullanılır.** Birincil buton, aktif menü öğesi, grafik ve vurgularda kullanılır. Gövde metninde ve geniş alanlarda kullanılmaz.
-4. **Gündüz ve Gece aynı yapıdadır.** Mod değişince sadece renk tokenları değişir, yerleşim ve şekil aynı kalır.
+1. **Hep token ve ortak tanım kullanılır.** Bileşenlerde ham renk, köşeli parantezli keyfi değer ya da hazır Tailwind paleti yazılmaz. Kutu, başlık, düğme, tablo ve aç/kapa sınıfları ortak tanım dosyasından gelir (§12); sayfa kendi kopyasını yazmaz.
+2. **Renge yaptığı işe göre ad verilir.** Bileşen "siyah" ya da "buz %20" değil, "seçili", "üzerine gelme", "başlık çizgisi" der. Bir rengi değiştirmek için yalnız token'ın değeri değişir (`globals.css`, gündüz ve gece yan yana).
+3. **Renk tek başına anlam taşımaz.** Durumlar (başarılı, uyarı, hata) her zaman bir metin ya da ikonla birlikte gösterilir.
+4. **Gündüz ve Gece aynı yapıdadır.** Mod değişince yalnız renk token'ları değişir; bileşende `dark:` yazılmaz.
+5. **Görünüm veriyle değişmez.** Veri azalıp çoğaldığında, boş geldiğinde ya da hata verdiğinde aynı ortak tanımlar kullanılır; kutu içeriğe göre makul genişlikte durur, ekranı doldurmak için gerilmez (§7).
+6. **"Sadece bu sayfada" istisnaları** bilerek yapılır, kodda yorumla işaretlenir ve §13'te listelenir.
 
 ---
 
 ## 3. Renk tokenları
 
+### 3.1 Temel renkler
+
 | Token | CSS değişkeni | Gündüz | Gece | Kullanım |
 | --- | --- | --- | --- | --- |
-| page | `--color-page` | `#fffcf8` | `#141414` | Sayfa arka planı |
-| panel | `--color-panel` | `#f4f0e9` | `#1a1917` | Yan menü, üst bar |
-| card | `--color-card` | `#ffffff` | `#201f1c` | Kart, tablo, liste zemini |
-| muted | `--color-muted` | `#eeeae0` | `#2a2925` | Soluk dolgu, ikincil buton, hover zemini |
-| krem | `--color-krem` | `#f5ebd7` | `#2a2925` (geçici, `muted` ile aynı) | Gündüz yan menü, tablo başlık şeridi (§3.3) |
-| accent | `--color-accent` | `#bcb4a4` | `#474741` | Çizgiler, ayırıcılar (dekoratif) |
+| page | `--color-page` | `#fffcf8` | `#141414` | Sayfa zemini; Gündüz'de yan menü de bu renk |
+| panel | `--color-panel` | `#f4f0e9` | `#1a1917` | Gece yan menü |
+| card | `--color-card` | `#ffffff` | `#201f1c` | Kutu, tablo, liste, girdi zemini |
+| gri-dolgu | `--color-gri-dolgu` | `#e6e6e8` | `#44433c` | Soluk dolguların kaynağı |
 | text | `--color-text` | `#141414` | `#fffcf8` | Ana metin, başlıklar |
-| text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiketler, açıklamalar |
-| brand | `--color-brand` | `#fab758` | `#fab758` | Marka vurgusu, aktif menü, grafik |
-| btn | `--color-btn` | `#fab758` | `#fab758` | Birincil buton zemini |
-| btnHover | `--color-btn-hover` | `#e9a441` | `#e9a441` | Birincil buton hover |
-| btnText | `--color-btn-text` | `#161616` | `#161616` | Birincil buton yazısı |
+| text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiket, açıklama |
+| accent | `--color-accent` | `#bcb4a4` | `#474741` | Yalnız dekoratif çizgi |
+| brand | `--color-brand` | `#fab758` | `#fab758` | Marka sarısı: tek serili grafik, Gece seçili hâl, odak halkası |
+| siyah | `--color-siyah` | `#141414` | `#141414` | Gündüz seçili hâl, Gece seçili üstündeki yazı |
+| buz | `--color-buz` | `#8ccfff` | `#8ccfff` | Buz Mavisi; yalnız saydam tonlarıyla (§3.3) |
+| fume | `--color-fume` | `#64748b` | `#64748b` | Füme Mavi: ana sayfada üçüncü renk, ikincil seri |
+| turuncu | `--color-turuncu` | `#fd7304` | `#fd7304` | Marka turuncusu: metalik yüzeyler |
 | success | `--color-success` | `#4faf76` | `#4faf76` | Başarılı durum |
 | warning | `--color-warning` | `#ca974c` | `#ca974c` | Uyarı durumu |
-| danger | `--color-danger` | `#ff6b6b` | `#ff6b6b` | Hata, silme |
+| danger | `--color-danger` | `#f52a2a` | `#f52a2a` | Hata, kritik (sitedeki bütün kırmızılar tek ton; `kritik-zemin` ile aynı) |
 
-Türetilen tokenlar:
-
-```css
---line:  color-mix(in srgb, var(--color-text) 11%, transparent); /* kenarlık */
---color-focus: var(--color-brand);                                /* odak halkası */
-```
-
-> Hover rengi iki modda da `#e9a441`: buton üstüne gelince bir ton koyulaşır (karar: 9 Aralık 2026, §13 #2).
-
-### 3.1 Gece modu Gündüz'den nasıl türetildi
-
-Gece modunda yeni bir renk ailesi kullanılmaz; Gündüz'ün kodları kullanılır:
-
-| Gece token | Değer | Gündüz'deki karşılığı |
-| --- | --- | --- |
-| page | `#141414` | Gündüz `text` |
-| text | `#fffcf8` | Gündüz `page` |
-| text2 | `#bcb4a4` | Gündüz `accent` |
-| accent | `#474741` | Gündüz `text2` |
-| brand, btn, btnText, success, warning, danger | aynı | Gündüz ile birebir aynı |
-| panel, card, muted | `#1a1917`, `#201f1c`, `#2a2925` | Yeni: Gündüz zeminlerinin sıcak (bej) tonu koyulaştırıldı. Sayfadan karta doğru açılır: page < panel < card < muted |
-| btnHover | `#e9a441` | Gündüz ile aynı |
-
-- Yazı tipleri, boyutlar ve ağırlıklar iki modda aynıdır (§6).
+Türetilen: `--line` (`text` %11, kenarlık), `--color-focus` (`brand`, odak halkası).
 
 ### 3.2 Grafik serisi paleti
-
-Birden çok seriyi (ör. ekipleri) aynı grafikte ayırmak için. Tek serili grafikte §8'deki kural geçerlidir.
 
 | Token | CSS değişkeni | Gündüz ve Gece | Ad |
 | --- | --- | --- | --- |
@@ -99,232 +77,162 @@ Birden çok seriyi (ör. ekipleri) aynı grafikte ayırmak için. Tek serili gra
 | chart7 | `--color-chart-7` | `#a86a3c` | kahve |
 | chart8 | `--color-chart-8` | `#5f7a99` | gri-mavi |
 
-- Kodlar Gündüz ve Gece'de aynıdır. Hepsi iki modda da kart ve sayfa zemininde metin dışı öğe eşiğini (3:1) geçer; ölçümler §5.2'de.
-- Serilere sırayla verilir. Bir serinin rengi, başka bir seri gizlenince değişmez. Sekizden fazla seri olursa renkler başa döner; ayrımı desen sürdürür.
-- Durum renkleri (success, warning, danger) ve marka rengi seri rengi olarak kullanılmaz: durum renkleri iyi/kötü anlamı taşır, `brand` Gündüz'de 3:1'i sağlamaz.
-- Seri renkleri metin rengi olarak kullanılmaz; seri adı `text` renginde yazılır.
+- **Tek serili grafik sarıdır** (`brand`). Palet yalnız birden çok seriyi (ekipler, olgunluk seviyeleri, gelen/yanıtlanan) ayırmak içindir.
+- Serilere sırayla verilir; bir seri gizlenince ötekilerin rengi değişmez.
+- **Sekizden fazla seri:** ilk sekiz paletten; sonrakiler sıradan hesaplanan ton alır (renk çemberinde altın açı, ≈137,5°). Parlaklık ve doygunluk sabittir, Gece biraz açıktır (`globals.css` · `.seri-ton`). Renk seri sırasına bağlıdır, rastgele değildir.
+- Durum renkleri seri rengi olmaz. Seri rengi yazı rengi olmaz; seri adı `text` renginde yazılır.
 
-### 3.3 Zemin, yan menü ve krem (1.3)
+### 3.3 İşe göre adlı renkler (anlamsal token'lar)
 
-- **Gündüz sayfa zemini** `card` (beyaz). Üstünde çok hafif, yavaş kayan marka (%14) ve `krem` lekeleri durur (yalnız dekor, `body::before`; hareketi azaltma tercihinde durur). Gece'de zemin `page` (`#141414`), lekeler marka %6.
-- **Yan menü** Gündüz'de `krem`, Gece'de `panel`. Aktif öğe `--nav-active-bg` (marka %16) + `text`. Kapalı grup başlığının hover'ı marka renginden metalik geçiş (`metalik-turuncu`), yazı `btnText`; geniş zemin sayılmaz, yalnız başlık düğmesi kadardır.
-- **Tablo başlık şeridi** `krem` zemin, uçları 12px yuvarlak (§7, §8).
-- `krem` metin zemini olarak ölçüldü (§5.2). Gece karşılığı henüz seçilmedi; seçilene kadar `muted` ile aynıdır (§13 #4).
+Bileşenler bunları kullanır; değerleri yalnız `globals.css`'te, Gündüz ve Gece yan yana değişir.
+
+| Token | Gündüz | Gece | Nerede |
+| --- | --- | --- | --- |
+| `secili` | `siyah` | `brand` | Seçili kutu ve düğme, ana düğme zemini, tablo satırı çubuğu |
+| `secili-2` | `#474741` | `brand` + %20 beyaz | Ana düğme ve seçili öğenin üzerine gelme hâli |
+| `secili-yazi` | `#fffcf8` | `siyah` | `secili` zemin üstündeki yazı ve ikon |
+| `baslik-cizgi` | `siyah` | `brand` | Bölüm başlığının solundaki çizgi |
+| `uzerine` | `buz` %20 | `buz` %34 | Tablo satırı, seçilebilir kutu, grafik gününün üzerine gelince |
+| `etiket-zemin` | `buz` %30 | `buz` %45 | Açık mavi bilgi etiketi |
+| `muted` | `gri-dolgu` | `#36352f` | Soluk dolgu, ikincil düğme, girdi üzerine gelme |
+| `krem` | `gri-dolgu` | `#36352f` | Tablo başlık şeridi (ad geçmişten kaldı; rengi gri) |
+| `nav-active` | `gri-dolgu` | `brand` %16 | Yan menüde seçili öğe |
+
+- Kutunun üzerine gelince hafif mavi geçiş (`buz` %5 → %25) yalnız sayı kartlarındadır.
+- Yeni bir görev için renk gerekiyorsa önce bu tabloya yeni bir anlamsal token eklenir, ölçülür (§5), sonra kullanılır.
 
 ---
 
 ## 4. Renk kullanım kuralları
 
-- **Metin** sadece `text` veya `text2` ile yazılır. `text2`, başlık ya da birincil bilgi için kullanılmaz.
-- **Durum renkleri** (success, warning, danger) Gündüz'de beyaz zeminde 3:1'in altında kalıyor. Bu yüzden:
-  - Metin rengi olarak **kullanılmaz**.
-  - Sadece **nokta, ikon veya %16 tonlu zemin** olarak kullanılır. Etiket yazısı `text` rengindedir (`.state` rozeti bu şekilde çalışır).
-  - Gece'de aynı renkler koyu kartta 5.9–6.3:1 verir, yani metin olarak da okunur. Yine de iki mod aynı görünsün diye Gece'de de nokta/ton + `text` etiket kuralı uygulanır.
-- **accent**, sadece dekoratif çizgilerde kullanılır. Anlam taşıyan sınırlarda (input kenarı gibi) kullanılmaz; orada `--line` veya daha koyu bir kenarlık kullanılır.
-- **brand / btn** geniş zemin olarak kullanılmaz (sayfa bandı, kart zemini gibi).
+- **Metin** yalnız `text` ya da `text2` ile yazılır; `secili` zemin üstünde `secili-yazi`.
+- **Durum renkleri** yazı rengi olmaz: nokta, ikon ya da %16 tonlu zemin olarak kullanılır; etiket yazısı `text`. Hata ve eski veri işareti: başarılı yeşil nokta, eski/kısmi veri sarı nokta, güncellenemedi kırmızı nokta.
+- **Marka sarısı** geniş zemin olmaz; Gündüz'de yazı rengi olmaz.
+- **Tarih, son güncelleme ve bilgi yazılarının arkasında gri zemin olmaz**; yazı doğrudan kutunun beyazında durur.
+- Bağlantı alt çizgisi `gri-dolgu` (`decoration-gri-dolgu`).
 
 ---
 
 ## 5. Kontrast gereksinimleri
 
-### 5.1 Eşikler (WCAG 2.2 AA)
+Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı öğe (sınır, ikon, grafik) 3:1.
 
-| Öğe | En az |
-| --- | --- |
-| Normal metin | 4.5:1 |
-| Büyük metin (≥ 24px veya ≥ 18.66px kalın) | 3:1 |
-| Buton sınırı, odak halkası, ikon, grafik gibi metin dışı öğeler | 3:1 |
-
-### 5.2 Ölçülen değerler
+Ölçülen değerler (2.0, WCAG bağıl parlaklık; saydam tonlar kart zemini üstünde):
 
 | Çift | Gündüz | Gece | Durum |
 | --- | --- | --- | --- |
-| text / page | 18.01 | 18.01 | ✅ |
-| text2 / page | 9.14 | 8.95 | ✅ |
 | text / card | 18.42 | 16.11 | ✅ |
-| text2 / card | 9.35 | 8.01 | ✅ |
-| text / panel | 16.22 | 17.18 | ✅ |
-| text2 / panel | 8.23 | 8.54 | ✅ |
-| text / muted | 15.34 | 14.23 | ✅ |
-| text2 / muted | 7.78 | 7.07 | ✅ |
-| btnText / btn | 10.32 | 10.32 | ✅ |
-| btnText / btnHover | 8.49 | 8.49 | ✅ |
-| **btn / page** | **1.71** | 10.51 | ❌ Gündüz (bilerek kabul edildi, §5.3 karar C) |
-| brand / page | 1.71 | 10.51 | ⚠ Gündüz: sadece dekoratif |
-| success / card | 2.72 | 6.06 | ⚠ Gündüz: sadece nokta/ton |
-| warning / card | 2.61 | 6.31 | ⚠ Gündüz: sadece nokta/ton |
-| danger / card | 2.78 | 5.94 | ⚠ Gündüz: sadece nokta/ton |
-| accent / card | 2.06 | 1.76 | ⚠ sadece dekoratif çizgi |
-| text / krem | 15.57 | 14.23 | ✅ (Gece: krem = muted) |
-| text2 / krem | 7.90 | 7.07 | ✅ (Gece: krem = muted) |
-| chart1 / card | 3.35 | 4.93 | ✅ grafik serisi (metin dışı) |
-| chart1 / page | 3.27 | 5.51 | ✅ grafik serisi (metin dışı) |
-| chart2 / card | 4.14 | 3.98 | ✅ grafik serisi (metin dışı) |
-| chart2 / page | 4.04 | 4.45 | ✅ grafik serisi (metin dışı) |
-| chart3 / card | 4.58 | 3.60 | ✅ grafik serisi (metin dışı) |
-| chart3 / page | 4.48 | 4.02 | ✅ grafik serisi (metin dışı) |
-| chart4 / card | 3.47 | 4.75 | ✅ grafik serisi (metin dışı) |
-| chart4 / page | 3.40 | 5.31 | ✅ grafik serisi (metin dışı) |
-| chart5 / card | 4.02 | 4.10 | ✅ grafik serisi (metin dışı) |
-| chart5 / page | 3.93 | 4.58 | ✅ grafik serisi (metin dışı) |
-| chart6 / card | 3.59 | 4.59 | ✅ grafik serisi (metin dışı) |
-| chart6 / page | 3.51 | 5.13 | ✅ grafik serisi (metin dışı) |
-| chart7 / card | 4.38 | 3.76 | ✅ grafik serisi (metin dışı) |
-| chart7 / page | 4.28 | 4.20 | ✅ grafik serisi (metin dışı) |
-| chart8 / card | 4.44 | 3.71 | ✅ grafik serisi (metin dışı) |
-| chart8 / page | 4.34 | 4.15 | ✅ grafik serisi (metin dışı) |
-
-> Gece değerleri 1.1 paletiyle (§3) yeniden ölçüldü. Grafik serisi değerleri 1.2'de (§3.2) WCAG bağıl parlaklık formülüyle ölçüldü; en düşük değer 3.27 (chart1 / Gündüz page).
-
-### 5.3 Gündüz buton kontrastı: Karar C (olduğu gibi bırak)
-
-> **Karar (9 Aralık 2026):** Seçenek **C**. Buton `#fab758`, kenarlıksız kalır. Buton yazısı okunaklı (10.32:1); buton sınırı AA metin dışı kontrastı (3:1) sağlamaz. Gerekirse sonra A veya B'ye geçilir; ikisi de aşağıda hazır.
-
-Buton yazısı okunuyor (10.32:1), ama buton zemini sayfadan sadece **1.71:1** ayrışıyor. Buton sınırı yeterince belli değil. Seçenekler:
-
-| Seçenek | Değer | Buton / sayfa | Yazı | Not |
-| --- | --- | --- | --- | --- |
-| A. Koyu buton | btn `#b88842` | 3.09 ✅ | koyu `#161616` 5.72 ✅ | Turuncu biraz koyulaşır |
-| B. Kenarlık ekle | btn `#fab758` + `1px solid #b07d2e` | 3.53 ✅ (kenarlık) | 10.32 ✅ | Marka rengi korunur |
-| C. Olduğu gibi bırak | — | 1.71 ❌ | 10.32 ✅ | AA metin dışı kontrast sağlanmaz |
-
-> `#ca974c` (warning) kenarlık olarak yetmez: 2.55:1.
-
-Hover: iki modda `#e9a441` kullanılır (§3, §13 #2).
+| text / gri-dolgu (G), muted (N) | 14.78 | 12.03 | ✅ |
+| text2 / gri-dolgu (G), muted (N) | 7.50 | 5.98 | ✅ |
+| secili-yazi / secili | 18.01 | 10.51 | ✅ |
+| baslik-cizgi / card | 18.42 | 9.40 | ✅ |
+| text / uzerine | 16.61 | 6.95 | ✅ |
+| text2 / uzerine | 8.43 | **3.45** | ⚠ Gece: geçici hover zemini; bkz. §13 |
+| text / etiket-zemin | 15.85 | 5.26 | ✅ |
+| danger / card | 4.00 | — | ✅ metin dışı |
+| page-acik / danger (Kritik etiketi) | 3.91 | 3.91 | ⚠ yazı kalın ve kısa; büyük metin eşiğine yakın |
+| fume / card | 4.76 | — | ✅ |
+| gri-dolgu / card | 1.25 | 1.34 | Dekoratif zemin; sınır taşımaz |
+| chart1–8 / card, page | ≥ 3.27 | ≥ 3.60 | ✅ (1.2 ölçümü) |
 
 ---
 
 ## 6. Tipografi
 
-**Yazı tipleri** (Google Fonts, `display=swap`, Türkçe karakter desteği var):
+| Rol | Font | Boyut | Ağırlık | Satır | Sınıf |
+| --- | --- | --- | --- | --- | --- |
+| H1 (sayfa başlığı) | Montserrat | 24px | 500 | 1.25 | `text-heading-lg` |
+| H2 (bölüm başlığı) | Montserrat | 16px | 600 | 1.3 | `text-heading-md` |
+| Alt başlık, tablo başlığı | Montserrat | 14px | 600 | 1.3 | `text-heading-sm` |
+| KPI değeri | Montserrat | 30px | 500 | 1.1 | `text-display` |
+| Gövde, düğme | Open Sans | 14px | 400 (düğme 500) | 1.45 | `text-body-md` |
+| Küçük metin | Open Sans | 13px | 400 | 1.4 | `text-body-sm` |
+| Etiket | Open Sans | 12px | 500 | 1.4 | `text-label` |
 
-```css
---font-heading: "Montserrat", system-ui, sans-serif;
---font-body:    "Open Sans", system-ui, sans-serif;
-```
-
-| Rol | Font | Boyut | Ağırlık | Satır yüksekliği |
-| --- | --- | --- | --- | --- |
-| H1 (sayfa başlığı) | Montserrat | 24px | 500 | 1.25 |
-| H2 (bölüm/kart başlığı) | Montserrat | 16px | 600 | 1.3 |
-| KPI değeri | Montserrat | 30px | 500 | 1.1 |
-| Gövde | Open Sans | 14px | 400 | 1.45 |
-| Etiket / küçük metin | Open Sans | 12–13px | 400–600 | 1.4 |
-| Tablo başlığı | Open Sans | 12px | 600 | — |
-| Buton | Open Sans | 14px | 500 | — |
-
-Kurallar:
-- Başlıklarda Montserrat, diğer her yerde Open Sans.
-- 12px'ten küçük yazı kullanılmaz.
-- Tümü büyük harf (uppercase) sadece kısa etiketlerde, uzun metinde kullanılmaz.
+- Başlıklarda Montserrat, diğer her yerde Open Sans. 12px'ten küçük yazı yok. Büyük harf yalnız kısa etiketlerde.
 
 ---
 
-## 7. Atlassian şekil kuralları
-
-```css
-.site[data-style="atlassian"] {
-  /* 1.3: köşe ölçeği (tablo aşağıda) */
-  --r-inner: 3px; --r-control: 12px; --r-card: 16px; --r-board: 24px;
-  --r-btn: 9999px; --r-input: 9999px; --r-badge: 9999px; --r-nav: 12px;
-  --card-bg: var(--color-card);
-  --card-border: 1px solid var(--line);
-  --card-shadow: 0 1px 1px rgba(9,30,66,.25), 0 0 1px rgba(9,30,66,.31);
-  --pad: 16px; --gap: 16px;
-  --row-h: 40px; --cell-px: 8px;
-  --th-weight: 600; --th-size: 12px; --th-border: 2px solid var(--line);
-  --h1-size: 24px; --h1-weight: 500; --h2-size: 16px; --h2-weight: 600;
-  --btn-h: 32px; --btn-weight: 500; --btn-px: 12px;
-  --nav-active-bg: color-mix(in srgb, var(--color-brand) 16%, transparent);
-  --input-bg: var(--color-muted); --input-border: 2px solid var(--line);
-  --side-border: 1px solid var(--line);
-}
-```
+## 7. Şekil ve yerleşim
 
 | Konu | Kural |
 | --- | --- |
-| Köşe yarıçapı | Ölçekten seçilir (aşağıda). Ölçek dışı köşe (ör. 32px) ve keyfi değer yazılmaz. |
-| Boşluk | 8px tabanlı ızgara. Kart iç boşluğu 16–20px, kartlar arası **16–20px**. |
-| Gölge | Kartlarda hafif çift gölge; açılır liste ve menülerde yüzen gölge. |
-| Kenarlık | 1px `--line` (kart, input, açılır düğme). |
+| Köşe | **7px her yerde** (`rounded-sm` = `rounded-md` = `rounded-lg` = 7px): kutu, düğme, girdi, açılır liste, tablo başlık şeridinin uçları, rozet ve sayaç. `button`, sekme ve düğme gibi bağlantılar köşesini `globals.css`'ten alır. `rounded-xl` ve üstü yazılmaz. Tam yuvarlak (`rounded-full`) yalnız durum noktası, madde işareti ve avatar. |
+| Sayfa | Kenar boşluğu 24px, kutular arası **20px** (`SAYFA`: `p-6 gap-5`); bütün panel sayfalarında aynı. |
+| Kutu | `card` zemin, 1px `--line`, Atlassian gölgesi, 7px köşe, 20px iç boşluk, açılışta belirir (`KUTU`). |
+| Kutu genişliği | İçeriğe göre makul, sabit genişlik; tek kutu ekran enine gerilmez. Yan yana kutular ekranı oranlı doldurabilir, alt kenarları eşit olur. |
+| Gölge | Kutuda `shadow-card`; açılır liste ve menüde yüzen gölge (`shadow-md`). Kutu üzerine gelince parlama yok. |
+| Kenarlık | 1px `--line`. |
 
-**Köşe ölçeği (1.3)**
-
-| Adım | Değer | Nerede |
-| --- | --- | --- |
-| İç öğe | 3px | Küçük iç parçalar: ipucu oku, renk örneği, çubuk ucu, tablo hücresi |
-| Kontrol | 12px | Menü öğesi ve grup başlığı, açılır liste satırı, tablo başlık şeridinin uçları, grafik sütununun üstü |
-| Kart | 16px | Kart, panel, açılır liste kutusu, kart biçimli düğme |
-| Pano kartı | 24px | Yalnızca ana sayfa panosunun kartları ve iskeletleri |
-| Hap | tam yuvarlak | Düğme, input, açılır seçim düğmesi, sekme/kısayol grubu ve seçim tuşu, rozet, sayaç, durum noktası, avatar |
-
-### 7.1 Hareket (1.3)
+### 7.1 Hareket
 
 | Konu | Kural |
 | --- | --- |
-| Süre | Renk ve hover 200 ms; kayan öğe (seçim tuşu, vurgu, çubuk) 300 ms; giriş animasyonu 400 ms (`belir`), oran çubuğu 800 ms (`dolum`). |
-| Eğri | `ease-out` (giriş animasyonlarında `cubic-bezier(0.22, 1, 0.36, 1)`, token'da). |
-| Ne canlanır | Yalnız değişen özellik: `transition-colors`, `transition-transform` ya da özellik listesi (`transition-[translate,background-color]`). Süre ve eğri hazır sınıflardan; keyfi süre yazılmaz. |
-| Hover | Düğme en çok 1–2px yükselir ya da hafifçe büyür (öne çıkma, globals.css); kardeşleri hafifçe küçülür. Kenar menüsünde ve pasif düğmede yok. |
-| Hareketi azaltma | `prefers-reduced-motion: reduce` tercihinde animasyon oynamaz: animasyon sınıfı yalnız `motion-safe:animate-*` ile yazılır; geçişlerde `motion-reduce:transition-none`; globals.css'teki hareketler `no-preference` sorgusu içindedir. |
-| Animasyon anlam taşımaz | Bilgi animasyon bitmeden de okunur; animasyon kapalıyken ekran aynı bilgiyi verir. |
+| Süre | Renk ve hover 200 ms; kayan öğe 300 ms; giriş 400 ms (`belir`); oran çubuğu 800 ms (`dolum`). |
+| Eğri | `ease-out` (girişte `cubic-bezier(0.22, 1, 0.36, 1)`, token'da). |
+| Ne canlanır | Yalnız değişen özellik (`transition-colors`, `transition-transform`, `transition-[translate,background-color]`); keyfi süre yok. |
+| Hover | Düğme en çok 1px yükselir; tablo satırında soldan çubuk uzar, içerik 4px sağa kayar. |
+| Hareketi azaltma | Animasyon yalnız `motion-safe:animate-*`; geçişte `motion-reduce:transition-none`. |
+| Anlam | Bilgi animasyon bitmeden de okunur. |
 
 ---
 
 ## 8. Bileşenler
 
-**Buton**
-- Birincil: `btn` zemin, `btnText` yazı, hap köşe, 40px yükseklik (yoğun alanda 36px), 16–20px yatay boşluk, kart gölgesi; hover'da `btnHover` ve 1px yükselme.
-- İkincil: `card` ya da `muted` zemin, 1px `--line`, `text` yazı, hap köşe.
-- Ekranda tek bir birincil buton olur (örn. "Yeni kayıt").
-- İkon butonlar 36px. Sistem yalnızca masaüstü için; mobil sürüm yok.
+**Ana düğme** (`DUGME_BIRINCIL`)
+- `secili` zemin, `secili-yazi` yazı (Gündüz siyah, Gece sarı), 40px yükseklik, 7px köşe, 14/500, kart gölgesi; üzerine gelince `secili-2` ve 1px yükselme.
+- Bütün eylem düğmeleri (Göster, Kaydet, Süz, İçe aktar, CSV, Yazdır…) bu görünümdedir; ekranda birden çok olabilir.
 
-**Input / arama / açılır seçim**
-- Zemin `card`, 1px `--line` kenarlık, hap köşe, 40px yükseklik; hover'da `muted`.
-- Açılır seçim (yerel `<select>` yerine): düğme `role="combobox"`, liste `role="listbox"`; klavye (Aşağı/Yukarı, Home/End, Enter/Boşluk, Esc, Tab, harfle atlama); form içinde değer gizli alanla gönderilir.
-- Odakta kenarlık `--color-focus`.
-- Her input'un görünür bir etiketi veya `aria-label`'ı olur.
+**İkincil düğme ve ikon düğme**
+- `card` ya da `muted` zemin, 1px `--line`, `text` yazı, 7px köşe. İkon düğme 36px, `aria-label` zorunlu.
 
-**Kart**
-- `card` zemin, 1px `--line` kenarlık, Atlassian gölgesi, 16px köşe, 16–20px iç boşluk.
-- Ana sayfa pano kartı 24px köşe; başlık, sağ üstte ayrıntı sayfasına giden yuvarlak ok.
-- Başlık H2 (Montserrat 16/600).
+**Girdi ve açılır seçim**
+- Girdi (`GIRDI`): `card` zemin, 1px `--line`, 7px köşe, 40px; üzerine gelince `muted`; odakta kenar `--color-focus`.
+- Açılır seçim yerel `<select>` değil, `components/AcilirSecim.tsx`: `combobox` + `listbox`, tam klavye.
+- Her girdinin görünür etiketi ya da `aria-label`'ı olur.
 
-**Tablo**
-- Satır yüksekliği 40px, hücre yatay boşluğu 8px.
-- Başlık satırı `krem` şerit, uçları 12px yuvarlak, Montserrat 14/600 (`text`).
-- İlk sütun tek satır (`white-space: nowrap`).
-- Satır hover: marka %6 tonu; ilk hücrenin solunda marka renkli ince çubuk belirir (hareketi azaltmada yalnız renk).
+**Filtre**
+- Tek yapı: sağda "Filtrele" düğmesi (`components/AcilirFiltre.tsx`), açılınca küçük listede başlıklı tikli listeler ve katlanır satırlar, altta "Filtreleri Sıfırla" + "Göster" (`components/GosterSatiri.tsx`). Ayrı bir "Filtreler" kutusu açılmaz.
+- Filtre olarak açılır seçim kullanılmaz; açılır seçimin içinde ikinci açılır liste olmaz.
+- "Yalnızca Kritik Durumdakileri Göster" ayrı bir düğmedir (`KritikFiltresiDugmesi`); açıkken `secili`.
 
-**Liste** (örn. "Son günlük kayıtları")
-- Satırlar `--line` ile ayrılır. Birincil bilgi `text`, zaman/meta `text2`.
+**Kutu ve bölüm başlığı**
+- Kutu: `KUTU` (§7). Bölüm başlığı: `BOLUM_BASLIGI` (Montserrat 16/600, solunda 4×20px `baslik-cizgi`). Kutu içi alt başlık: `ALT_BASLIK` (14/600, çizgisiz).
+- Seçilebilir (süzen) kutu: üzerine gelince `uzerine`; seçiliyken `secili` zemin, `secili-yazi` yazı.
 
-**Durum rozeti (`.state`)**
-- Durum renginde nokta + %16 tonlu zemin + `text` renginde etiket.
+**Tablo** (`components/tablo.ts`)
+- Başlık satırı `<tr className="bg-krem">`: gri şerit, uçları 7px; başlık hücresi `TABLO_BASLIK` (Montserrat 14/600, tek satır) ya da çok sütunlu dar tabloda `TABLO_BASLIK_SIKI` (iki satıra inebilir, alta hizalı).
+- Satır `SATIR`: üzerine gelince `uzerine`; ilk hücre `ILK_HUCRE`: solunda `secili` renkli çubuk uzar, içerik hafifçe sağa kayar.
+- Tablo önce sığdırılır: sütunlar daralır, başlık gerekirse iki satıra iner (`TABLO_BASLIK_SIKI`). Yana kaydırma yalnız sütun sayısı veriyle büyüyen tablolarda kalır (ör. haftalar).
 
-**Yan menü**
-- Zemin Gündüz'de `krem`, Gece'de `panel` (§3.3). Aktif öğe: `--nav-active-bg` (marka %16) ve `text` renginde yazı. Daraltılabilir; dar hâlde yalnız grup ikonları (ikonlar `aria-label`'lı).
+**Aç/kapa** (`components/ac-kapa.ts` · `AC_KAPA_OZET`)
+- Beyaz zemin, ince çerçeve, 7px köşe, sağda aşağı ok (açılınca döner); üzerine gelince çerçeve koyulaşır.
 
-**KPI kartı**
-- Etiket `text2` 12–13px, değer Montserrat 30/500.
+**Sayı kartı** (`components/SayacKarti.tsx`)
+- Sayfadan sayfaya farklı olabilir (bilerek). Üzerine gelince hafif yükselir, zemine `buz` geçişi.
 
 **Grafik**
-- Çubuklar `brand`. Eksen ve ızgara `--line`. Değerler bir etiket veya tooltip ile de okunabilir olur.
-- Çok serili grafikte (ör. ekip karşılaştırması) her seri grafik serisi paletinden (§3.2) bir renk alır. Renk tek başına bilgi taşımaz (§2); her seri ayrıca:
-  - çizginin ucunda adıyla yazılır (`text` renginde),
-  - komşusundan farklı bir desenle çizilir (düz, kesik, noktalı, kesik-noktalı),
-  - noktanın ipucunda adıyla birlikte değerini gösterir,
-  - ekran okuyucu tablosunda yer alır.
+- Tek serili: `brand` (sarı). Çok serili: §3.2. Eksen ve ızgara `--line`.
+- Değer ipucu grafiğin üstüne binmez; yanındaki küçük kutuda, yalnız üzerine gelince görünür (ör. Günlük aktiflik). Yeni grafiklerde bu yol izlenir.
+- Renk tek başına bilgi taşımaz: seri adı çizgi ucunda ve lejantta yazar, komşu seri farklı desen alır, ekran okuyucu tablosunda yer alır.
+
+**Boş ve hata durumu**
+- Bölüm ya da tablo boşsa kabul kriterinde yazan metin gösterilir. Tek bir değer boşsa "—".
+- Hata ve eski veri işareti nokta + metindir (§4).
+
+**Durum rozeti**
+- Durum renginde nokta + %16 tonlu zemin + `text` yazı. Kritik etiketi `danger` zemin, `page-acik` kalın yazı.
+
+**Yan menü**
+- Gündüz `page`, Gece `panel`; seçili öğe `nav-active` + `text`. Kapalı grup başlığının üzerine gelince metalik turuncu geçiş (`metalik-turuncu`).
 
 ---
 
 ## 9. Erişilebilirlik
 
 - Odak: `outline: 2px solid var(--color-focus); outline-offset: 2px;`. Odak halkası kaldırılmaz.
-- Tüm etkileşimler klavye ile yapılabilir (Tab, Enter, Esc).
-- İkon butonlarda `aria-label` zorunlu.
-- Renk tek başına bilgi taşımaz (bkz. §2).
-- Kontrast eşikleri §5'teki gibidir. Yeni renk eklenirse ölçülüp tabloya yazılır.
+- Bütün etkileşimler klavyeyle yapılabilir. İkon düğmede `aria-label` zorunlu.
+- Renk tek başına bilgi taşımaz. Yeni renk eklenirse ölçülüp §5'e yazılır.
 
 ---
 
@@ -332,40 +240,50 @@ Kurallar:
 
 | Mod | Dosya |
 | --- | --- |
-| Gündüz (açık zemin) | `assets/divizyon-logo-dark.png` |
-| Gece (koyu zemin) | `assets/divizyon-logo.png` |
+| Gündüz | `assets/divizyon-logo-dark.png` |
+| Gece | `assets/divizyon-logo.png` |
 
-- Logo `.site[data-mode]` ile otomatik değişir.
-- Logo yeniden renklendirilmez, gerilmez, etrafında en az logo yüksekliğinin yarısı kadar boşluk bırakılır.
+Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarısı kadar boşluk bırakılır.
 
 ---
 
 ## 11. Gündüz / Gece davranışı
 
-- Varsayılan mod **Gündüz**. Kullanıcı üst bardaki ☀/☾ ile değiştirebilir.
-- Mod sadece renk tokenlarını değiştirir. Şekil, yazı ve yerleşim aynı kalır.
-- Gece renkleri Gündüz kodlarından türetilir (§3.1). Gündüz'de bir renk değişirse Gece karşılığı da aynı kurala göre güncellenir.
-- İnce ayarlar (override) **her mod için ayrı** saklanır: `{ light: {}, dark: {} }`. Bir modda yapılan değişiklik diğerini etkilemez.
+- Varsayılan Gündüz; üst bardaki ☀/☾ ile değişir.
+- Mod yalnız renk token'larını değiştirir. Şekil, yazı ve yerleşim aynı kalır.
+- Gündüz'de yapılan bir renk kararı Gece'de kötü durmamalı: anlamsal token'ın Gece değeri aynı PR'da ayarlanır (§3.3).
 
 ---
 
-## 12. Kod yapısı (kısa)
+## 12. Kod yapısı: tek kaynak dosyalar
 
-- Düz HTML/CSS/JS, build adımı yok.
-- Renkler `--color-*`, şekiller `.site[data-style="…"]` bloklarında.
-- Tema yönetimi Refactoring.Guru kalıplarıyla: Singleton + Observer (ThemeManager), Command (geri al/yinele), Memento (kaydet/vazgeç), Strategy (stiller), Facade, Adapter (localStorage), Factory Method.
-- Responsive: container query ile 980px ve 640px kırılım noktaları.
+| Ne | Dosya | İçerik |
+| --- | --- | --- |
+| Renk, yazı, köşe, gölge, hareket token'ları | `app/globals.css` (`@theme` ve `[data-mode="gece"]`) | §3, §6, §7 değerleri |
+| Sayfa, kutu, başlık, düğme, girdi | `components/gorunum.ts` | `SAYFA`, `KUTU`, `BOLUM_BASLIGI`, `ALT_BASLIK`, `DUGME_BIRINCIL`, `GIRDI` |
+| Tablo | `components/tablo.ts` | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `ILK_HUCRE`, `ILK_HUCRE_ICERIK` |
+| Aç/kapa | `components/ac-kapa.ts` | `AC_KAPA_OZET` |
+| Filtre | `components/AcilirFiltre.tsx`, `components/GosterSatiri.tsx` | §8 Filtre |
+| Açılır seçim | `components/AcilirSecim.tsx` | §8 |
+| Grafik serisi rengi | `features/ekip-haftalik-karsilastirma/grafik.ts` + `.seri-ton` | §3.2 |
+
+- Sayfalar bu tanımları kullanır; yerleşim sınıfları (flex, gap, genişlik) yanına eklenir: `` className={`${KUTU} flex flex-col gap-4`} ``.
+- Bir değer bu dosyalarda değişince bütün sitede değişir.
+- `npm run check:tasarim` bu kuralların koda dökülebilenlerini denetler (ham renk, keyfi değer, hazır palet, köşe, buz tonu, ortak tanımın elle yazılması, hareket azaltma, odak halkası, `dark:`, yazı boyutu ve rengi).
 
 ---
 
-## 13. Açık konular
+## 13. Açık konular ve istisnalar
 
 | # | Konu | Durum |
 | --- | --- | --- |
-| 1 | Gündüz buton / sayfa kontrastı 1.71:1 | ✅ Karar: C, olduğu gibi bırakıldı (9 Aralık 2026). Gerekirse A/B'ye geçilir (§5.3) |
-| 2 | Gündüz `btnHover` = `btn` | ✅ Karar: hover iki modda `#e9a441` (9 Aralık 2026) |
-| 3 | İkon buton boyutu 36px | ✅ Karar: 36px kalır; sistemin mobil sürümü olmayacak (9 Aralık 2026) |
-| 4 | `krem`'in Gece karşılığı | Açık: şimdilik `muted` (`#2a2925`); seçilince §3, §5.2 güncellenir |
+| 1 | Gece `text2` / `uzerine` 3.45:1 | Açık: hover geçici; gerekirse Gece `uzerine` %28'e indirilir |
+| 2 | Kritik etiketi yazısı 3.91:1 | Açık: yazı kalın ve kısa; TL'ye sorulacak |
+| 3 | 360° ekranları | ✅ Ortak tanımlara geçti (16 Aralık) |
+| 4 | Plan tablolarında satır hover'ı yok | İstisna (bilerek) |
+| 5 | Başlangıç planında ilk 3 + "daha fazla" | İstisna (bilerek) |
+| 6 | İçe aktar kutusunun büyük başlığı (24px) | İstisna (bilerek) |
+| 7 | Sayı kartlarının sayfaya göre farklı görünümü | İstisna (bilerek) |
 
 ---
 
@@ -375,4 +293,3 @@ Kurallar:
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/
 - Montserrat: https://fonts.google.com/specimen/Montserrat
 - Open Sans: https://fonts.google.com/specimen/Open+Sans
-- Refactoring.Guru Design Patterns: https://refactoring.guru/design-patterns

@@ -5,7 +5,12 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
@@ -35,18 +40,17 @@ import {
 } from "./liste";
 import { uyariVerisiniOku } from "./veri";
 import { YenileDugmesi } from "./YenileDugmesi";
+import { BOLUM_BASLIGI, SAYFA, KUTU } from "@/components/gorunum";
 
 const DURUM_METINLERI = {
   401: "Bu ekranı görmek için giriş yapın.",
   403: "403 Yetkisiz Erişim",
 } as const;
 
-const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = KUTU;
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 type Parametre = string | string[] | undefined;
 
@@ -93,7 +97,7 @@ export async function UyarilarEkrani(
   const { veri, hesaplandi, adlarGizlendi } = sonuc;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-start justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Uyarılar"
@@ -209,7 +213,7 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
 
 function BolumBasligi({ baslik, sayi }: { baslik: string; sayi: number }) {
   return (
-    <h2 className="flex items-center gap-2 font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-baslik-cizgi">
+    <h2 className={BOLUM_BASLIGI}>
       {baslik}
       <span className="text-body-sm font-medium text-muted-foreground tabular-nums">
         {sayi}
@@ -280,14 +284,14 @@ function Suzgec({
           <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
             Gösterilen:{" "}
             {etkinler.length === 0 ? (
-              <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+              <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                 Bütün uyarılar
               </span>
             ) : (
               etkinler.map((etiket, i) => (
                 <span
                   key={`${i}-${etiket}`}
-                  className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground"
+                  className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground"
                 >
                   {etiket}
                 </span>
@@ -427,7 +431,7 @@ function UyariTablosu({
                   </td>
                 )}
                 <td>
-                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                  <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
                     {KARAR_DURUMLARI[u.kararDurumu]}
                   </span>
                 </td>

@@ -1,4 +1,9 @@
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import {
   ekipKirilimi,
   katilimToplamlari,
@@ -6,6 +11,7 @@ import {
   type OzetEtkinligi,
 } from "@/lib/etkinlik-katilim-ozeti";
 import { yuzdeMetni } from "@/lib/etkinlik-katilimi";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 // Etkinlik katılım özeti (E10-T05 · US-10.2.2, US-10.2.4). Kurallar
 // lib/etkinlik-katilim-ozeti.ts'te; burada yalnızca çizilir. Değerler seçili
@@ -20,8 +26,7 @@ export function DusukKatilimEtiketi() {
   );
 }
 
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /** Toplamlar ve sprint etkinliklerinde ekip kırılımı. */
 export function KatilimOzeti({
@@ -41,11 +46,9 @@ export function KatilimOzeti({
     <section
       aria-label="Katılım özeti"
       aria-live="polite"
-      className="kart flex h-full w-full flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className={`${KUTU} flex h-full w-full flex-col gap-5`}
     >
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-        Katılım özeti
-      </h2>
+      <h2 className={BOLUM_BASLIGI}>Katılım özeti</h2>
 
       {!t.gerceklesenVar ? (
         <p className="text-body-md text-muted-foreground">{M.gerceklesenYok}</p>

@@ -4,7 +4,12 @@ import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import { Ikon } from "@/components/Ikon";
 import { KartArama } from "@/components/KartArama";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import {
   aramaOzeti,
   aramayiOku,
@@ -36,12 +41,12 @@ import { ListeGecisi } from "./ListeGecisi";
 import { ListeIlkYuklemeHatasi } from "./ListeIlkYuklemeHatasi";
 import { listeSayilari, tumEkiplerinSayilari } from "./sayilar";
 import { ekipListesiVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Bekleyen işler listesi (T-55.1, US-55). Ekip listesinin parçasıdır; aynı
@@ -120,7 +125,7 @@ export async function BekleyenIslerEkrani({
   const ekipli = ekipDegeri === undefined;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <Link
         href={geriAdres}
         className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
@@ -141,11 +146,11 @@ export async function BekleyenIslerEkrani({
         </UstSeritBasligi>
         {liste?.sprintAdi && (
           <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-            <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1.5 py-0.5">
               <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
               {liste.sprintAdi}
             </span>
-            <span className="inline-flex items-center gap-1 bg-krem px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1 py-0.5">
               <span className="font-heading text-heading-sm tabular-nums">
                 {liste.isler.length}
               </span>
@@ -212,7 +217,7 @@ export async function BekleyenIslerEkrani({
               />
             ) : null}
 
-            <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+            <section className={`${KUTU} flex flex-col gap-4`}>
               {liste === null ? (
                 <p className="text-body-md text-muted-foreground">
                   Ekip bulunamadı. Filtreden bir ekip seçin.

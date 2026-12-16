@@ -18,6 +18,7 @@ import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti } from "./ozet";
 import { OzetTablosu } from "./OzetTablosu";
 import { ekipOzetiVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /**
  * Ekip özet tablosu ekranı (T-20.1 · US-20). Rol sunucuda kontrol edilir;
@@ -67,7 +68,7 @@ export async function EkipOzetiEkrani({
         );
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ekip özeti"
@@ -98,7 +99,7 @@ export async function EkipOzetiEkrani({
         <DurumSayaclari satirlar={kritik.satirlar} />
       ) : null}
 
-      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         <div className="flex justify-end">
           <KritikFiltresiDugmesi filtre={filtre} />
         </div>

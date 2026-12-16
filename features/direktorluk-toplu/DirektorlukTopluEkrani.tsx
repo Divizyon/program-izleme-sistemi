@@ -13,6 +13,7 @@ import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { direktorlukTopluErisimi } from "./erisim";
 import { TopluOranlar } from "./TopluOranlar";
 import { topluSatirlariOku } from "./veri";
+import { SAYFA } from "@/components/gorunum";
 
 /**
  * Direktörlük toplu katılım ekranı (T-23.1 · US-23). Rol sunucuda kontrol
@@ -48,7 +49,7 @@ export async function DirektorlukTopluEkrani() {
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Toplu katılım"

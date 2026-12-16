@@ -2,17 +2,22 @@ import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipListesiErisimi } from "./erisim";
 import { ekipListesiAdresi, gecikmisKartlar } from "./gecikmis";
 import { seciliProgram } from "./liste";
 import { ekipListesiVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Geride ekibin gecikmiş kartları (T-51.1, US-51). Ekip listesinin verisini ve
@@ -61,7 +66,7 @@ export async function GecikmisKartlarEkrani({
   const ekipAdi = sonuc && sonuc.durum !== "ekip_yok" ? sonuc.ekip.ad : "Ekip";
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <Link
         href={geriAdresi}
         className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
@@ -82,7 +87,7 @@ export async function GecikmisKartlarEkrani({
         />
       </header>
 
-      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         {veri === null ? (
           <p className="text-body-md text-muted-foreground">
             Ekip ve sprint verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
@@ -98,7 +103,7 @@ export async function GecikmisKartlarEkrani({
         ) : (
           <>
             <p className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-              <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
+              <span className="inline-flex items-center gap-1.5 py-0.5">
                 <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
                 {sonuc.sprint.ad}
               </span>

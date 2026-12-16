@@ -124,7 +124,7 @@ export function AktiflikGrafigi({ seriler }: { seriler: GrafikSerisi[] }) {
                   y={ust}
                   width={dilim}
                   height={icYukseklik}
-                  className="fill-transparent group-hover/gun:fill-buz/20"
+                  className="fill-transparent group-hover/gun:fill-uzerine"
                 />
                 {seriler.map((seri, i) => {
                   const oran = seri.noktalar[g]?.oran ?? null;

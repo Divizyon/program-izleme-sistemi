@@ -4,7 +4,12 @@ import { useState } from "react";
 
 import { KayanSecim } from "@/components/KayanSecim";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   degerlendiriciKirilimi,
@@ -23,6 +28,7 @@ import {
   type Isaret,
   type TurFiltresi,
 } from "./ilerlemeyen-yetkinlikler";
+import { BOLUM_BASLIGI } from "@/components/gorunum";
 
 // İlerlemeyen yetkinlikler görünümü · E5-T07 (US-5.4.1–5.4.7). Kurallar
 // ilerlemeyen-yetkinlikler.ts'te. Veri E5-T06'nın işaretlerinden gelir; panel
@@ -42,8 +48,7 @@ const FILTRELER: [TurFiltresi, string][] = [
   ["geriledi", ISARET_ADLARI.geriledi],
 ];
 
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 const sayi = (n: number) =>
   n.toLocaleString("tr-TR", {
@@ -100,7 +105,7 @@ function IsaretSatiri({
 }) {
   return (
     <tr
-      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${secili ? "bg-buz/20" : ""}`}
+      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${secili ? "bg-uzerine" : ""}`}
     >
       <th scope="row" className={`text-left font-normal ${ILK_HUCRE}`}>
         <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
@@ -262,10 +267,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
       aria-labelledby="ilerlemeyen-baslik"
       className="flex flex-col gap-4"
     >
-      <h2
-        id="ilerlemeyen-baslik"
-        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
-      >
+      <h2 id="ilerlemeyen-baslik" className={BOLUM_BASLIGI}>
         {M.baslik}
       </h2>
 

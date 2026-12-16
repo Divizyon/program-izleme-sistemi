@@ -17,10 +17,10 @@ import {
   aktiflikDetayiniOku,
   detayVerisiniOku,
 } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 // Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
-const KART =
-  "kart flex min-w-0 flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex min-w-0 flex-col gap-4`;
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 // globals.css'teki thead taban stilinin yerine geçer.
@@ -299,7 +299,7 @@ export async function KatilimciDetayiEkrani({
     : null;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <Link
         href="/katilim/katilimcilar"
         className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
@@ -322,11 +322,11 @@ export async function KatilimciDetayiEkrani({
           <h1 className="font-heading text-heading-lg text-foreground">{ad}</h1>
           {detay && (
             <ul className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
-              <li className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
+              <li className="inline-flex items-center gap-1.5 py-0.5">
                 <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
                 {detay.ekip ?? "Ekibi yok"}
               </li>
-              <li className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5">
+              <li className="inline-flex items-center gap-1.5 py-0.5">
                 <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
                 <span>
                   <span className="text-muted-foreground">
@@ -338,7 +338,7 @@ export async function KatilimciDetayiEkrani({
                 </span>
               </li>
               {durumMetni && (
-                <li className="inline-flex items-center bg-muted px-2.5 py-0.5">
+                <li className="inline-flex items-center py-0.5">
                   {durumMetni}
                 </li>
               )}

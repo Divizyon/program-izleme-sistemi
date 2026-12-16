@@ -8,6 +8,7 @@ import { UstSeritBasligi } from "./UstSeritBasligi";
 const BASLIK_SINIFI = {
   // Sayfa başlığı üst şeritte (deneme/ui-ux): şeride sığacak boyda.
   1: "font-heading text-heading-sm",
+  // tasarim-kurallari-yoksay: BaslikIpucu kendi düzeyli başlığını kurar (ipucu kutusu başlığın yanında).
   2: "font-heading text-heading-md before:h-5 before:w-1 before:bg-baslik-cizgi",
 } as const;
 

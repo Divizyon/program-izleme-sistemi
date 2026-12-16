@@ -19,6 +19,8 @@ import {
 } from "./sorgu";
 import { goruntulemeyiKaydet } from "./kayit-yazimi";
 import { erisimKayitlariniOku } from "./veri";
+import { TABLO_BASLIK } from "@/components/tablo";
+import { DUGME_BIRINCIL, GIRDI, KUTU, SAYFA } from "@/components/gorunum";
 
 export const METINLER = {
   baslik: "Erişim kayıtları",
@@ -31,10 +33,8 @@ export const METINLER = {
   aramaEslesmedi: "Bu ada uyan katılımcı bulunamadı.",
 } as const;
 
-const ALAN =
-  "h-10 rounded-full border border-border bg-card px-4 text-body-md text-foreground focus-visible:border-ring";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const ALAN = GIRDI;
+const BASLIK = `${TABLO_BASLIK} text-left`;
 const BAGLANTI =
   "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
@@ -77,7 +77,7 @@ export async function ErisimKayitlariEkrani({
   const bugunGunu = bugun();
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-heading-lg">{METINLER.baslik}</h1>
         <p className="max-w-3xl text-body-md text-muted-foreground">
@@ -88,7 +88,7 @@ export async function ErisimKayitlariEkrani({
       <form
         method="get"
         action={adres}
-        className="flex flex-wrap items-end gap-4 rounded-2xl border border-border bg-card p-5 shadow-card"
+        className={`${KUTU} flex flex-wrap items-end gap-4`}
       >
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Başlangıç günü
@@ -123,10 +123,7 @@ export async function ErisimKayitlariEkrani({
           />
         </label>
         <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            className="h-10 rounded-full bg-secili ps-4 pe-5 font-medium text-secili-yazi shadow-card hover:bg-secili-2"
-          >
+          <button type="submit" className={DUGME_BIRINCIL}>
             Süz
           </button>
           <Link href={adres} className={BAGLANTI}>
@@ -227,7 +224,7 @@ export async function ErisimKayitlariEkrani({
 
 // Yuvarlak siyah ileri / geri düğmesi (deneme/ui-ux).
 const YUVARLAK =
-  "inline-flex size-9 items-center justify-center rounded-full bg-secili text-secili-yazi transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-secili-2 motion-reduce:transition-none";
+  "inline-flex size-9 items-center justify-center bg-secili text-secili-yazi transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-secili-2 motion-reduce:transition-none";
 
 function Sayfalama({
   adres,

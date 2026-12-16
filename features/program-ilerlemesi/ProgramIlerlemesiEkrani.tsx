@@ -7,7 +7,12 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import {
   donemSprintHaritasi,
   ekipGelisimIsaretleri,
@@ -56,6 +61,7 @@ import {
 } from "@/lib/program-ilerlemesi-secimi";
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
@@ -72,8 +78,7 @@ const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak (Ekip özeti
 // tablosuyla aynı). globals.css'teki thead taban stilinin yerine geçer.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Katılım ve Üretim hücreleri (E6-T02). Kaynak yoksa yalnızca o hücrede
@@ -253,7 +258,7 @@ export async function ProgramIlerlemesiEkrani({
     : [];
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Program İlerlemesi"
@@ -263,7 +268,7 @@ export async function ProgramIlerlemesiEkrani({
         />
       </header>
 
-      <section className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         {ilerleme === null ? (
           <p role="alert" className="text-body-md text-foreground">
             Veri alınamadı. Sayfayı yenileyip tekrar deneyin.
@@ -281,7 +286,7 @@ export async function ProgramIlerlemesiEkrani({
                   sol={
                     <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                       Gösterilen:{" "}
-                      <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                      <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                         <Ikon
                           ad="takvim"
                           className="size-3.5 text-muted-foreground"
@@ -324,7 +329,7 @@ export async function ProgramIlerlemesiEkrani({
             ) : (
               <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                 Gösterilen:{" "}
-                <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                   <Ikon
                     ad="takvim"
                     className="size-3.5 text-muted-foreground"

@@ -11,12 +11,16 @@ import { urunHedefiErisimi } from "./erisim";
 import { HedefGecmisiTablosu } from "./HedefGecmisiTablosu";
 import { UrunHedefiFormu } from "./UrunHedefiFormu";
 import { urunHedefiVerisiniOku } from "./veri";
+import {
+  KUTU,
+  SAYFA,
+  BOLUM_BASLIGI as ORTAK_BOLUM_BASLIGI,
+} from "@/components/gorunum";
 
-const KART =
-  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
-const BOLUM_BASLIGI =
-  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi";
+// Uzun başlık alt satıra inebilir (ortak başlık + flex-wrap).
+const BOLUM_BASLIGI = `${ORTAK_BOLUM_BASLIGI} flex-wrap gap-y-1`;
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;
@@ -52,7 +56,7 @@ export async function UrunHedefiEkrani({
     typeof programParametresi === "string" && programParametresi !== "";
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ürün hedefi"
@@ -84,7 +88,7 @@ export async function UrunHedefiEkrani({
                 sol={
                   <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                     Gösterilen:{" "}
-                    <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                    <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                       <Ikon
                         ad="takvim"
                         className="size-3.5 text-muted-foreground"

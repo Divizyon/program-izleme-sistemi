@@ -10,6 +10,7 @@ import {
   planlananZamanMetni,
   type EkranEtkinligi,
 } from "./etkinlikler";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 /**
  * Etkinlik detayı (US-10.1.1). Liste ve Takvim aynı paneli açar.
@@ -36,13 +37,10 @@ export function EtkinlikDetayi({
   return (
     <aside
       aria-labelledby={`etkinlik-detay-${etkinlik.id}`}
-      className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className={`${KUTU} flex flex-col gap-4`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h2
-          id={`etkinlik-detay-${etkinlik.id}`}
-          className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi"
-        >
+        <h2 id={`etkinlik-detay-${etkinlik.id}`} className={BOLUM_BASLIGI}>
           {etkinlik.ad}
         </h2>
         <button

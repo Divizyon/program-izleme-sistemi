@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { Ikon } from "@/components/Ikon";
 import { PanoKarti, PanoMesaji } from "@/components/PanoKarti";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 import { AnaSayfaEkipGrafigi } from "@/features/ekip-haftalik-karsilastirma/AnaSayfaGrafigi";
 import { anaSayfaEkipOzeti } from "@/features/ekip-ozeti/ana-sayfa";
 import { anaSayfaIlerlemesi } from "@/features/program-ilerlemesi/ana-sayfa";
@@ -13,9 +18,9 @@ import { EKRANLAR } from "@/lib/yetki";
 
 import { GrafikTabloSecici } from "./GrafikTabloSecici";
 import { ekipKisaltmasi } from "./metinler";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
 
-const BASLIK =
-  "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK_SIKI;
 
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
   artis: "nokta-success",
@@ -184,12 +189,12 @@ export async function EkiplerinDurumuKarti({ sira = 0 }: { sira?: number }) {
                 </table>
                 {altListe.length > 0 && (
                   <details className="group/verisiz mt-4">
-                    <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 border border-dashed border-border px-4 text-body-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
-                      <Ikon
-                        ad="ok"
-                        className="size-4 rotate-90 transition-transform duration-200 group-open/verisiz:-rotate-90 motion-reduce:transition-none"
-                      />
+                    <summary className={AC_KAPA_OZET}>
                       Verisi olmayan {altListe.length} ekip
+                      <Ikon
+                        ad="asagi"
+                        className="size-3.5 transition-transform duration-200 group-open/verisiz:rotate-180 motion-reduce:transition-none"
+                      />
                     </summary>
                     <ul className="mt-3 flex flex-wrap gap-2">
                       {altListe.map((s) => (

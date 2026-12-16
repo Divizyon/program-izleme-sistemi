@@ -7,7 +7,12 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   type EnvanterIterasyonu,
@@ -17,16 +22,15 @@ import {
   type Yon,
   YON_METINLERI,
 } from "@/lib/envanter-ilerlemesi";
+import { ALT_BASLIK, KUTU } from "@/components/gorunum";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const SAYI = `${HUCRE} tabular-nums`;
 const ILK = `${HUCRE} ${ILK_HUCRE} font-medium text-foreground`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
-const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 function Tablo({ children }: { children: ReactNode }) {
   return (
@@ -93,7 +97,7 @@ export function EnvanterIlerlemesi({
   sprintId: string | null;
 }) {
   return (
-    <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+    <section className={`${KUTU} flex flex-col gap-5`}>
       <BaslikIpucu
         duzey={2}
         baslik="Envanter ilerlemesi"

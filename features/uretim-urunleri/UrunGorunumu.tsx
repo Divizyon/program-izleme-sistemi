@@ -8,7 +8,12 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
 
 import { urunDetayiAdresi } from "./olgunluk-gecmisi";
@@ -26,12 +31,11 @@ import {
   type UrunFiltresi,
   type UrunSatiri,
 } from "./urunler";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
-const KART =
-  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = KUTU;
 
-const BASLIK =
-  "border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = `${TABLO_BASLIK} text-left`;
 
 const DURUM_SECENEKLERI = Object.entries(URUN_DURUMLARI) as [
   UrunDurumu,
@@ -77,14 +81,11 @@ export function UrunGorunumu({
         className={`flex flex-col gap-4 ${KART}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="olgunluk-dagilimi"
-            className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi"
-          >
+          <h2 id="olgunluk-dagilimi" className={BOLUM_BASLIGI}>
             Olgunluk dağılımı
           </h2>
           <p
-            className="bg-muted px-3 py-1 text-body-sm text-muted-foreground"
+            className="py-1 text-body-sm text-muted-foreground"
             aria-live="polite"
           >
             Sayılan ürün:{" "}
@@ -112,8 +113,8 @@ export function UrunGorunumu({
                   }`}
                   className={`kart flex w-full flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none ${
                     secili
-                      ? "border-primary bg-nav-active"
-                      : "border-border bg-card hover:bg-buz/20"
+                      ? "border-secili bg-secili text-secili-yazi [&_span]:text-secili-yazi"
+                      : "border-border bg-card hover:bg-uzerine"
                   }`}
                 >
                   <span className="font-heading text-heading-sm text-muted-foreground">

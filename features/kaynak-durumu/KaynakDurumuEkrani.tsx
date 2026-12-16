@@ -4,6 +4,7 @@ import { oturumuOku } from "@/lib/oturum";
 
 import { kaynakDurumuErisimi } from "./erisim";
 import { KaynakDurumuTablosu } from "./KaynakDurumuTablosu";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /**
  * Kaynak durumu ekranı (T-12.3 · US-12). Rol sunucuda kontrol edilir;
@@ -30,7 +31,7 @@ export async function KaynakDurumuEkrani() {
   const durumlar = await kaynakDurumlariniOku();
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Kaynak durumu"
@@ -41,7 +42,7 @@ export async function KaynakDurumuEkrani() {
         />
       </header>
 
-      <section className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={KUTU}>
         <KaynakDurumuTablosu durumlar={durumlar} />
       </section>
     </main>

@@ -6,7 +6,12 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import { KAYNAK_ULASILAMIYOR, VERI_YOK } from "@/lib/kaynak-uyarisi";
 import { formatTarihSaat } from "@/lib/tarih";
@@ -42,6 +47,12 @@ import {
   type OkumaSonucu,
   type SeviyeSatiri,
 } from "./okuma";
+import {
+  ALT_BASLIK,
+  BOLUM_BASLIGI,
+  DUGME_BIRINCIL,
+  KUTU,
+} from "@/components/gorunum";
 
 // 360'ın verdiği değer olduğu gibi gösterilir (yuvarlanmaz, PO 7 Aralık).
 const puanBicimi = new Intl.NumberFormat("tr-TR", {
@@ -70,17 +81,14 @@ const GORUNUM_ADLARI: Record<Gorunum, string> = {
 // Tablolar öteki sayfalarla aynı görünümde: krem başlık şeridi, alt çizgili
 // satırlar ve hover'da öne çıkan ilk hücre (components/tablo.ts).
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const ILK = `${HUCRE} ${ILK_HUCRE}`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
-const KART =
-  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
-const H2 =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi";
-const H3 = "font-heading text-heading-sm text-foreground";
+const KART = KUTU;
+const H2 = BOLUM_BASLIGI;
+const H3 = ALT_BASLIK;
 
 function Tablo({ children }: { children: ReactNode }) {
   return (
@@ -155,7 +163,7 @@ export function Degerlendirme360Paneli({
             type="button"
             onClick={yenile}
             disabled={yenileniyor}
-            className="inline-flex h-10 items-center justify-center gap-2 bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+            className={DUGME_BIRINCIL}
           >
             <span
               className={yenileniyor ? "motion-safe:animate-spin" : undefined}

@@ -7,7 +7,7 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
 import type { IlkGuncelKart, Kapsam } from "@/lib/ilk-guncel-plan";
 import { istanbulGunu } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
@@ -18,17 +18,17 @@ import { EKRANLAR } from "@/lib/yetki";
 import { ilkGuncelPlanErisimi } from "./erisim";
 import { ekranGorunumu } from "./gorunum";
 import { ilkGuncelPlanVerisiniOku } from "./veri";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
-const KART =
-  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
 // Bu tabloda satır hover'ı yok (deneme/ui-ux): genel tbody tr:hover zemini de
@@ -124,7 +124,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Plan ve gerçekleşme"
@@ -287,7 +287,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                         {/* Plan ekranındaki düzen: epic satırı, altında kartlar.
                           Kart ClickUp'ta açılır (T-54.2 gelene kadar). */}
                         <details className="group/detay">
-                          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 border border-border bg-card px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:border-foreground motion-reduce:transition-none">
+                          <summary className={AC_KAPA_OZET}>
                             Kartları görüntüle ({g.kartSayisi})
                             <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
                               <Ikon ad="asagi" className="size-3.5" />

@@ -3,7 +3,12 @@ import Link from "next/link";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_ADLARI, SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { formatGun } from "@/lib/tarih";
@@ -18,21 +23,20 @@ import {
 } from "./gorunum";
 import { TarihSecici } from "./TarihSecici";
 import { planOzetiVerisiniOku } from "./veri";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
 const BAGLANTI_SINIFI =
   "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
-const KART =
-  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak (globals.css thead taban stilinin
 // yerine geçer).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 const SATIR_HUCRELERI =
   "[&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3";
@@ -107,7 +111,7 @@ export async function PlanOzetiEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Plan ve gerçekleşme"
@@ -281,7 +285,7 @@ export async function PlanOzetiEkrani({
       {secili && (
         <section id="kart-listesi" className={KART}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
+            <h2 className={BOLUM_BASLIGI}>
               {projeAdi(secili.ekip)} · {secili.sprint.ad} ·{" "}
               {sayiAdi(secili.tur)} ({secili.kartlar.length})
             </h2>
@@ -309,7 +313,7 @@ export async function PlanOzetiEkrani({
               {secili.kartlar.map((k) => (
                 <li
                   key={k.id}
-                  className="flex flex-col gap-0.5 border border-border px-4 py-3 transition-colors duration-200 hover:bg-buz/20 motion-reduce:transition-none"
+                  className="flex flex-col gap-0.5 border border-border px-4 py-3 transition-colors duration-200 hover:bg-uzerine motion-reduce:transition-none"
                 >
                   <a
                     href={clickupKartAdresi(k.id)}

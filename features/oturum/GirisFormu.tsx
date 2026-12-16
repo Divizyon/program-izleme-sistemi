@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { girisYap } from "./actions";
+import { DUGME_BIRINCIL } from "@/components/gorunum";
 
 const ALAN =
   "border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
@@ -41,11 +42,7 @@ export function GirisFormu({ sonra }: { sonra: string }) {
           {sonuc.hata}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={gonderiliyor}
-        className="inline-flex h-8 items-center justify-center bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover disabled:opacity-50 font-medium"
-      >
+      <button type="submit" disabled={gonderiliyor} className={DUGME_BIRINCIL}>
         {gonderiliyor ? "Giriş yapılıyor…" : "Giriş yap"}
       </button>
     </form>

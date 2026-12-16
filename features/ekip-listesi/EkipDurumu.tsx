@@ -136,17 +136,14 @@ export function EkipDurumuOzeti({
   return (
     <dl className="flex flex-wrap gap-2 text-body-sm">
       {EKIP_DURUMU_SIRASI.map((d) => (
-        <div
-          key={d}
-          className="inline-flex items-center gap-2 bg-muted px-3 py-1"
-        >
+        <div key={d} className="inline-flex items-center gap-2 py-1">
           <dt className="text-muted-foreground">{EKIP_DURUMU_METINLERI[d]}</dt>
           <dd className="font-heading text-heading-sm text-foreground tabular-nums">
             {sayilar[d]}
           </dd>
         </div>
       ))}
-      <div className="inline-flex items-center gap-2 bg-krem px-3 py-1">
+      <div className="inline-flex items-center gap-2 py-1">
         <dt className="text-muted-foreground">Toplam ekip</dt>
         <dd className="font-heading text-heading-sm text-foreground tabular-nums">
           {durumlar.length}

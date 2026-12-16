@@ -7,7 +7,12 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   KATILIMCI_DETAYI_METINLERI as M,
@@ -17,6 +22,7 @@ import {
   type PuanHucresi,
 } from "./katilimci-detayi";
 import type { DonemGorunumu, IliskiGorunumu } from "./okuma";
+import { ALT_BASLIK, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 // 360'ın verdiği değer olduğu gibi gösterilir (yuvarlanmaz, PO 7 Aralık).
 const puanBicimi = new Intl.NumberFormat("tr-TR", {
@@ -42,13 +48,11 @@ function hucreYaz(h: PuanHucresi): string {
 }
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const ILK = `${HUCRE} ${ILK_HUCRE}`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
-const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 const ACIKLAMA = "text-body-sm text-muted-foreground";
 
 function Tablo({ children }: { children: ReactNode }) {
@@ -86,10 +90,8 @@ export function KatilimciDetayi({
   const detay = id === null ? null : katilimciDetayi(donemler, iliskiler, id);
 
   return (
-    <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi">
-        {M.baslik}
-      </h2>
+    <section className={`${KUTU} flex flex-col gap-5`}>
+      <h2 className={BOLUM_BASLIGI}>{M.baslik}</h2>
       {secenekler.length === 0 || id === null ? (
         <p className={ACIKLAMA}>{M.katilimciYok}</p>
       ) : (

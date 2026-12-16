@@ -1,9 +1,13 @@
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { formatTarihSaat } from "@/lib/tarih";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 import type { HedefDegisikligi } from "@/lib/urun-hedefi";
 
 /**

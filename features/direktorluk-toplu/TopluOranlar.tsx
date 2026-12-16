@@ -1,16 +1,14 @@
 import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import type { DirektorlukOzeti } from "@/lib/direktorluk-toplu";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 export const PROGRAM_BASLIGI = "Program Geneli Ortalama Devam";
 export const EKIP_BASLIGI = "Squad Bazlı Toplu Oranlar";
 
 // Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
-const KART =
-  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 // Bölüm başlığı: solda marka renkli kısa çubuk (BaslikIpucu'nun h2'siyle aynı).
-const BOLUM_BASLIGI =
-  "inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi";
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 const TABLO_BASLIK =

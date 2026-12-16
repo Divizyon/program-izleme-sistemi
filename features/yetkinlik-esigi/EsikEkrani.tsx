@@ -1,7 +1,12 @@
 import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { formatTarihSaat } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
@@ -10,11 +15,11 @@ import { esikMetni, VARSAYILAN_ILERLEME_ESIGI } from "@/lib/yetkinlik-esigi";
 import { esikEkraniErisimi } from "./erisim";
 import { EsikFormu } from "./EsikFormu";
 import { esikEkraniniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 // Başlık hücresi: öteki tablolarla aynı krem şerit (globals.css'teki thead
 // taban stilinin yerine geçer).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 function Uyari({ children }: { children: React.ReactNode }) {
   return (
@@ -47,7 +52,7 @@ export async function EsikEkrani() {
   const veri = await esikEkraniniOku();
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col items-start gap-3 motion-safe:animate-belir">
         <Link
           href={EKRANLAR.degerlendirme_360.adres}
@@ -77,7 +82,7 @@ export async function EsikEkrani() {
         </p>
       )}
       {veri.durum === "tamam" && veri.satirlar.length > 0 && (
-        <section className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+        <section className={KUTU}>
           <div className="-mx-1 overflow-x-auto px-1">
             <table className="w-full border-separate border-spacing-0 text-left text-body-md">
               <thead>

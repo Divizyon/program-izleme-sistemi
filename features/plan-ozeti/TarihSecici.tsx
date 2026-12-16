@@ -5,6 +5,7 @@ import { Ikon } from "@/components/Ikon";
 import type { Gun } from "@/lib/devam";
 import { formatGun } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
+import { DUGME_BIRINCIL } from "@/components/gorunum";
 
 const HAREKET =
   "transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none";
@@ -37,7 +38,7 @@ export function TarihSecici({
         </label>
         <button
           type="submit"
-          className={`group/goster inline-flex h-10 items-center justify-center gap-2 bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card hover:bg-primary-hover ${HAREKET}`}
+          className={`${DUGME_BIRINCIL} group/goster ${HAREKET}`}
         >
           Göster
           <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">

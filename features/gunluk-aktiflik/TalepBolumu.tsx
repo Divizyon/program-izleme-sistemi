@@ -4,7 +4,12 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { SayacKarti } from "@/components/SayacKarti";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { formatKisaGun, formatTarihSaat } from "@/lib/tarih";
@@ -24,13 +29,13 @@ import {
   talepTuruSecimi,
   type TalepSayilari,
 } from "./talep-sayilari";
+import { KUTU } from "@/components/gorunum";
 
 // Alt başlık (h3): küçük Montserrat.
 const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-2 py-2 align-bottom font-heading text-label text-foreground";
+const BASLIK = TABLO_BASLIK_SIKI;
 
 /**
  * Katılım görünümünde talep sayıları ve yanıt süresi (E4-T03 · US-5).
@@ -61,7 +66,7 @@ export async function TalepBolumu({
     <section
       aria-label={M.baslik}
       style={{ animationDelay: `${sira * 60}ms` }}
-      className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+      className={`${KUTU} flex flex-col gap-5`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         {baslikli ? (
@@ -70,7 +75,7 @@ export async function TalepBolumu({
           <span />
         )}
         {gorunum && (
-          <p className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 py-1 text-body-sm text-muted-foreground">
             {M.sonOkuma}:{" "}
             <span className="font-medium tabular-nums text-foreground">
               {formatTarihSaat(okumaAni)}

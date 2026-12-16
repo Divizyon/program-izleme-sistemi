@@ -324,7 +324,7 @@ function Rozet({ metin }: { metin: string }) {
   const sayi = /^\d+$/.test(metin);
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-label font-medium whitespace-nowrap tabular-nums ${
+      className={`shrink-0 rounded-md px-2 py-0.5 text-label font-medium whitespace-nowrap tabular-nums ${
         sayi ? "bg-primary/16 text-foreground" : "text-muted-foreground"
       }`}
     >

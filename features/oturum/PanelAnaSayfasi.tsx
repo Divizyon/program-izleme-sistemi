@@ -6,6 +6,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { programIzlemeyeGirebilir } from "@/lib/yetki";
 
 import { CikisButonu } from "./CikisButonu";
+import { SAYFA } from "@/components/gorunum";
 
 /**
  * Panelin giriş sayfası. Rol sunucuda kontrol edilir: rolü olmayan hesaba
@@ -61,7 +62,7 @@ export async function PanelAnaSayfasi({
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className={SAYFA}>
       {/* Başlık ve sağındaki öğe (ör. sprint rozeti) üst şeritte
           (deneme/ui-ux); pano doğrudan en üstten başlar. */}
       <UstSeritBasligi>

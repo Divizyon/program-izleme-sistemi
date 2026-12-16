@@ -5,6 +5,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { gunlukTaleplerErisimi } from "./erisim";
 import { TALEP_METINLERI as M } from "./talep-sayilari";
 import { TalepBolumu } from "./TalepBolumu";
+import { SAYFA } from "@/components/gorunum";
 
 /**
  * Günlük aktifliği'nin alt sekmesi: talep sayıları ve yanıt süresi (E4-T03 ·
@@ -33,7 +34,7 @@ export async function GunlukTaleplerEkrani({
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu baslik={M.baslik} aciklama={[M.aciklama]} />
       </header>

@@ -12,7 +12,12 @@ import {
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import {
   type AdresParametreleri,
@@ -34,18 +39,15 @@ import {
   KARSILASTIR_PARAMETRESI,
 } from "./gorunum";
 import { gunlukAktiflikVerisiniOku } from "./veri";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
-const KART =
-  "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = KUTU;
 
 // Tablo: krem başlık bandı, Montserrat başlıklar, uçları yuvarlak (Ekip özeti
 // tablosu). globals.css'teki thead taban stilinin yerine geçer.
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-sm";
-const BASLIK =
-  "border-b-0 px-3 py-2 font-heading text-label whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK_SIKI;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`;
-const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:bg-baslik-cizgi";
 
 /** Satırlar sırayla belirir; uzun tablolarda gecikme 20. satırda durur. */
 function satirGecikmesi(i: number) {
@@ -87,7 +89,7 @@ export async function GunlukAktiflikEkrani({
     veri.durum === "tamam" ? gorunumuKur(veri.girdi, parametreler) : null;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Günlük aktifliği"

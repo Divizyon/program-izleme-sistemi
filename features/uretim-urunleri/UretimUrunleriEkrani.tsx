@@ -9,6 +9,7 @@ import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
 import { UrunGorunumu } from "./UrunGorunumu";
 import { URETIM_METINLERI } from "./urunler";
 import { uretimUrunleriniOku } from "./veri";
+import { SAYFA } from "@/components/gorunum";
 
 const KAYIT_YAZILAMADI =
   "Erişim kaydı yazılamadığı için ürünler gösterilemiyor.";
@@ -63,7 +64,7 @@ export async function UretimUrunleriEkrani() {
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ürünler"

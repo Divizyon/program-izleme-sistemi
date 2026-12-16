@@ -4,13 +4,19 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { eslesmeyenKayitlaraEris } from "./erisim";
 import { ALANLAR, KAYNAKLAR, suzmeCoz } from "./liste";
 import { eslesmeyenKayitlariOku } from "./veri";
+import { DUGME_BIRINCIL, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -44,8 +50,7 @@ function secenekAdi(
 }
 
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 /**
  * Eşleşmeyen kayıtlar ekranı (T-17.2, US-17). Yalnızca gösterir: eşleştirme,
@@ -90,7 +95,7 @@ export async function EslesmeyenKayitlarEkrani({
   const alanAdi = secenekAdi(ALAN_SECENEKLERI, suzme.alan, "Tüm alanlar");
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Eşleşmeyen kayıtlar"
@@ -101,10 +106,7 @@ export async function EslesmeyenKayitlarEkrani({
         />
       </header>
 
-      <section
-        aria-label="Filtreler"
-        className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
-      >
+      <section aria-label="Filtreler" className={KUTU}>
         {/* Ortak filtre kavramı (deneme/ui-ux): Kaynak ve Alan "Filtrele"
             kutusunda tikli liste; "Süz" kutunun dışında da görünür kalır. */}
         <FiltreFormu>
@@ -113,7 +115,7 @@ export async function EslesmeyenKayitlarEkrani({
             sol={
               <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                 Gösterilen:{" "}
-                <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                   <Ikon
                     ad="filtre"
                     className="size-3.5 text-muted-foreground"
@@ -123,10 +125,7 @@ export async function EslesmeyenKayitlarEkrani({
               </p>
             }
             sag={
-              <button
-                type="submit"
-                className="group/suz inline-flex h-9 items-center justify-center gap-2 bg-brand ps-4 pe-3.5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
-              >
+              <button type="submit" className={`${DUGME_BIRINCIL} group/suz`}>
                 Süz
                 <span className="transition-transform duration-200 ease-out group-hover/suz:translate-x-0.5 motion-reduce:transition-none">
                   <Ikon ad="ok" />
@@ -158,7 +157,7 @@ export async function EslesmeyenKayitlarEkrani({
 
       <section
         style={{ animationDelay: "60ms" }}
-        className="kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir"
+        className={`${KUTU} flex flex-col gap-4`}
       >
         {!veriVar ? (
           <p className="text-body-md text-muted-foreground">

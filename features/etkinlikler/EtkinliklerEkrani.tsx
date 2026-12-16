@@ -10,6 +10,7 @@ import { LumaAktarimFormu } from "../luma-aktarimi/LumaAktarimFormu";
 import { etkinliklerErisimi } from "./erisim";
 import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
 import { etkinliklerVerisiniOku } from "./veri";
+import { SAYFA } from "@/components/gorunum";
 
 function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
   return (
@@ -43,7 +44,7 @@ export async function EtkinliklerEkrani() {
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Etkinlikler"

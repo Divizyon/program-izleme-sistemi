@@ -144,7 +144,7 @@ function Grafik({
           <path
             d={ana}
             fill="none"
-            stroke="var(--color-turuncu)"
+            stroke="var(--color-brand)"
             strokeWidth="2.5"
             vectorEffect="non-scaling-stroke"
           />
@@ -152,7 +152,7 @@ function Grafik({
             <path
               d={`M${x(sonBiten.i, adet)},${y(sonBiten.oran)} L${x(suren.i, adet)},${y(suren.oran)}`}
               fill="none"
-              stroke="var(--color-turuncu)"
+              stroke="var(--color-brand)"
               strokeWidth="2"
               strokeDasharray="5 5"
               vectorEffect="non-scaling-stroke"
@@ -185,8 +185,8 @@ function Grafik({
               key={nokta.no}
               title={`${nokta.no}. hafta · ${formatKisaGun(nokta.baslangic)}: ${formatOran(n.oran)}${n.devamEdiyor ? " (sürüyor)" : ""}`}
               className={`absolute -translate-x-1/2 -translate-y-1/2 border-2 border-card ${
-                sonMu ? "size-3.5 bg-turuncu" : "size-2 bg-brand"
-              } ${n.devamEdiyor ? "bg-card ring-2 ring-turuncu" : ""}`}
+                sonMu ? "size-3.5 bg-brand" : "size-2 bg-brand"
+              } ${n.devamEdiyor ? "bg-card ring-2 ring-brand" : ""}`}
               style={{
                 left: `${(x(n.i, adet) / G) * 100}%`,
                 top: `${(y(n.oran) / Y) * 100}%`,

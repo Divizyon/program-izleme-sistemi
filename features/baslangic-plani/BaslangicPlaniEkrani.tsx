@@ -6,7 +6,7 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK } from "@/components/tablo";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
 
 import { planOzeti, type PlanBolumu } from "@/lib/baslangic-plani-ozeti";
 import { oturumuOku } from "@/lib/oturum";
@@ -24,6 +24,8 @@ import { baslangicPlaniErisimi } from "./erisim";
 import { ekranGorunumu, MESAJLAR } from "./gorunum";
 import { PlanKarsilamaKarti } from "./PlanKarsilamaKarti";
 import { planEkraniVerisiniOku } from "./veri";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
@@ -34,17 +36,12 @@ const SECIM_SINIFI =
 /** Liste kartlarında ilk görünen kart sayısı (deneme/ui-ux). */
 const ILK_GORUNEN = 3;
 
-const KART =
-  "kart flex flex-col gap-4 border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
-
-const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground";
+const BASLIK = TABLO_BASLIK;
 
 // Epic satırı ve altındaki kart satırı birlikte vurgulanır (tbody grubu).
 // Bu tabloda satır hover zemini yok (deneme/ui-ux): genel tbody tr:hover
@@ -111,7 +108,7 @@ export async function BaslangicPlaniEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Başlangıç planı"
@@ -144,14 +141,14 @@ export async function BaslangicPlaniEkrani({
               sol={
                 <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
                   Gösterilen:{" "}
-                  <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
                     <Ikon
                       ad="takvim"
                       className="size-3.5 text-muted-foreground"
                     />
                     {veri.sprint ? veri.sprint.ad : "Sprint seçilmedi"}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground tabular-nums">
                     {formatGun(veri.haftaGunu)}
                   </span>
                 </p>
@@ -302,7 +299,7 @@ export async function BaslangicPlaniEkrani({
                               kartlar "Kartları görüntüle" ile açılır. Detay ekranı
                               (T-54.2) gelene kadar kart ClickUp'ta açılır. */}
                             <details className="group/detay">
-                              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 border border-border bg-card px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:border-foreground motion-reduce:transition-none">
+                              <summary className={AC_KAPA_OZET}>
                                 Kartları görüntüle ({g.kartSayisi})
                                 <span className="transition-transform duration-200 ease-out group-open/detay:rotate-180 motion-reduce:transition-none">
                                   <Ikon ad="asagi" className="size-3.5" />
@@ -454,7 +451,7 @@ function KartListesi({
           kalsın diye özet en sona dizilir. */}
       {kalan.length > 0 && (
         <details className="group flex flex-col gap-1.5">
-          <summary className="order-last inline-flex w-fit cursor-pointer list-none items-center gap-1.5 border border-border bg-card px-3 py-1 text-body-sm font-medium text-foreground transition-colors duration-200 hover:border-foreground motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+          <summary className={`order-last ${AC_KAPA_OZET}`}>
             <span className="group-open:hidden">
               Daha fazla göster ({kalan.length})
             </span>

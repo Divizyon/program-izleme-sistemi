@@ -15,6 +15,7 @@ import { HaftalikGrafik } from "./HaftalikGrafik";
 import type { DevamGorunumu } from "./gorunum";
 import { SprintGrafigi } from "./SprintGrafigi";
 import { grafikVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 const GORUNUMLER: { anahtar: DevamGorunumu; ad: string; adres: string }[] = [
   { anahtar: "hafta", ad: "Haftalık", adres: EKRANLAR.haftalik_grafik.adres },
@@ -91,7 +92,7 @@ export async function HaftalikGrafikEkrani({
       : sprintler.some((n) => n.oran !== null);
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik={gorunum === "hafta" ? "Haftalık devam" : "Sprint bazlı devam"}
@@ -106,7 +107,7 @@ export async function HaftalikGrafikEkrani({
 
       <GorunumSecici aktif={gorunum} />
 
-      <section className="kart flex flex-col gap-5 border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-5`}>
         <OrtakYenileme
           hata={veri === null}
           sonGuncelleme={sonGuncelleme}
