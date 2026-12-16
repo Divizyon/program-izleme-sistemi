@@ -62,7 +62,7 @@ const DEVAM: EtkinlikDevamGirdisi = {
 
 const KATILIM: KatilimOkumasi = {
   durum: "tamam",
-  // 3 numaralı ekibin katılımcısı yok: yine aktif ekip sayılır.
+  // 3 numaralı ekibin katılımcısı yok: aktif ekip sayılmaz (T-35.1).
   squadlar: [{ id: 1 }, { id: 2 }, { id: 3 }],
   uyelikler: UYELIKLER,
   devam: DEVAM,
@@ -94,7 +94,24 @@ describe("katilimKarti (E8-T02)", () => {
     expect(katilimKarti(KATILIM)).toEqual({
       durum: "deger",
       devam: "%66,7",
-      aktifEkip: "3",
+      aktifEkip: "2",
+    });
+  });
+
+  it("aktif ekip: bugün en az bir aktif katılımcısı olan ekip (T-35.1); yalnız mentoru ya da ayrılmış üyesi olan ekip sayılmaz", () => {
+    const okuma: KatilimOkumasi = {
+      ...KATILIM,
+      squadlar: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }],
+      uyelikler: [
+        ...UYELIKLER,
+        uye(4, "mentor-4", { member_role: "mentor" }),
+        uye(5, "ayrilan-5", { left_on: "2026-12-10" }),
+      ],
+    };
+    expect(katilimKarti(okuma)).toEqual({
+      durum: "deger",
+      devam: "%66,7",
+      aktifEkip: "2",
     });
   });
 
@@ -127,7 +144,7 @@ describe("katilimKarti (E8-T02)", () => {
         ...KATILIM,
         devam: { bugun: DEVAM.bugun, etkinlikler: [], kayitlar: [] },
       }),
-    ).toEqual({ durum: "deger", devam: "—", aktifEkip: "3" });
+    ).toEqual({ durum: "deger", devam: "—", aktifEkip: "2" });
   });
 
   it("okuma hatasında mesaj", () => {

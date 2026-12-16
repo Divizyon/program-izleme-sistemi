@@ -21,8 +21,9 @@ import type { EpicGuncelDurumu } from "@/lib/teslim-etiketi";
 //    bütün ekiplerin Katıldı toplamı / payda toplamı (toplu görünümün kuralı,
 //    docs/kurallar/direktorluk-toplu-gorunum.md); ekip oranlarının ortalaması
 //    değil. Katıldı ve Online katıldı, Mazeretli ve Katılmadı katılmadı sayılır.
-//  - Aktif ekip sayısı: Ortak veri'deki ekipler (ortak.squads); Katılım
-//    ekranındaki satır sayısıyla aynı.
+//  - Aktif ekip sayısı: bugün en az bir aktif katılımcısı olan ekipler
+//    (T-35.1 tanımı, PO kararı 7 Aralık; docs/kurallar/ekip-secimi.md).
+//    Katılımcı, devam hesabıyla aynı: bugün ekipte olan, mentor olmayan üye.
 //  - Üretim oranı: plan / gerçekleşme özetinin (/program/ozet, T-40.1) aktif
 //    sprintleri. Tamamlanan / bugüne kadar planlanan; kartlar ve süzme aynı
 //    (epic etiketli kartlar, lib/plan-gerceklesme.ts). Metin plan karşılama
@@ -98,10 +99,14 @@ export function katilimKarti(okuma: KatilimOkumasi): KatilimKartiModeli {
   }
   const idler = [...new Set(okuma.squadlar.map((s) => s.id))];
   const { oran } = programDevami(idler, okuma.uyelikler, okuma.devam);
+  const katilimcilar = ekipKatilimcilari(okuma.uyelikler, okuma.devam.bugun);
+  const aktifEkip = idler.filter(
+    (id) => (katilimcilar.get(id)?.length ?? 0) > 0,
+  ).length;
   return {
     durum: "deger",
     devam: formatOran(oran),
-    aktifEkip: String(idler.length),
+    aktifEkip: String(aktifEkip),
   };
 }
 

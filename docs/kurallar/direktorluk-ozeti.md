@@ -64,7 +64,7 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların i
 | Değer                      | Nereden                                                                                                                                                                                                                                                | Gösterim                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | Program geneli devam oranı | Katılım ekranının (`/katilim`, T-20.1) ekip hesabı: `ekipKatilimcilari` + `ekipEtkinlikDevami` (etkinlik bazında, programın tamamı). Program = bütün ekiplerin Katıldı toplamı / payda toplamı ([toplu görünüm kuralı](direktorluk-toplu-gorunum.md)). | `%66,7` (`formatOran`); payda 0 ise `—`. Etiket "program geneli devam oranı"        |
-| Aktif ekip sayısı          | `ortak.squads` satırları (tekrarsız). Katılım ekranındaki ekip satırı sayısıyla aynı; katılımcısı olmayan ekip de sayılır.                                                                                                                             | `3 aktif ekip`                                                                      |
+| Aktif ekip sayısı          | Bugün en az bir aktif katılımcısı olan ekipler (T-35.1 tanımı, `docs/kurallar/ekip-secimi.md`; PO kararı 17 Aralık). Katılımcı `ekipKatilimcilari` ile: bugün ekipte olan, mentor olmayan üye. Yalnız mentoru ya da ayrılmış üyesi olan ekip sayılmaz. | `3 aktif ekip`                                                                      |
 | Üretim oranı               | Plan / gerçekleşme özeti (`/program/ozet`, T-40.1): güncel programın bugünü kapsayan sprintleri; epic etiketli kartlar (`planiEpicKartlarinaSuz`), `planGerceklesmesi`. Oran = Σ Tamamlanan / Σ Bugüne kadar planlanan, bütün aktif sprintler.         | `%75 (3/4)` (plan karşılama biçimi). Etiket "aktif sprintte planlanana göre üretim" |
 
 - **Katıldı sayılan:** Katıldı ve Online katıldı; Mazeretli ve Katılmadı katılmadı sayılır (ortak devam kuralı, `lib/devam.ts`). Mentor ve ekipten ayrılmış üye sayılmaz (`ekipKatilimcilari`).
@@ -75,7 +75,7 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların i
 
 ### Açık sorular (PR açıklamasında da var)
 
-1. **Aktif ekip:** `ortak.squads`'ta aktif/pasif alanı yok; bütün ekipler sayıldı (Katılım ekranı da hepsini listeliyor). "Aktif" başka bir şey demekse (ör. bugün katılımcısı olan ekip) değişecek tek yer `katilimKarti`.
+1. ~~**Aktif ekip**~~ cevaplandı (17 Aralık): T-35.1'deki tanım, aktif katılımcısı olan ekip.
 2. **Üretim oranının ekranı:** IZL-E3'te tek bir "üretim oranı" gösteren ekran yok; en yakın hesap plan / gerçekleşme özetinin aktif sprint satırları. Oran bu satırların toplamından, plan karşılama biçimiyle verildi.
 
 ## Destek kartı (E8-T04 · IZL-US8.1.4)
