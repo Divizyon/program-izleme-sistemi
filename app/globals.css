@@ -55,9 +55,11 @@
      yanında üçüncü renk (aşağıda "Ana sayfa paleti"). Üstünde yazı açık
      (page-acik, 4,6:1). Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
   --color-fume: #64748b;
-  /* deneme/ui-ux (16 Aralık): Kritik etiketinin zemini; dikkat çeken
-     parlak kırmızı. Üstünde yazı ve işaret page-acik (4,7:1). */
-  --color-kritik-zemin: #e60000;
+  /* deneme/ui-ux (16 Aralık): Kritik etiketinin, çubuğunun ve noktasının
+     zemini. #e60000'ın birkaç ton açığı, doygunluğu korunmuş (pastel değil);
+     #cf3a2e solgun bulundu. Üstünde yazı ve işaret page-acik (yaklaşık
+     3,9:1; etiket yazısı kalın). */
+  --color-kritik-zemin: #f52a2a;
   /* deneme/ui-ux (16 Aralık): ana sayfada soluk dolgu, tablo şeridi ve
      seçili menü; açık gri. Üstünde yazı siyah. */
   --color-gri-dolgu: #e6e6e8;
@@ -78,9 +80,9 @@
   --color-btn-text: #161616;
   --color-success: #4faf76;
   --color-warning: #ca974c;
-  /* DESIGN_RULES: #ff6b6b. deneme/ui-ux (16 Aralık): pembe durduğu için bir
-     ton daha kırmızı; Kritik zemininden (#e60000) açık. */
-  --color-danger: #f03e3e;
+  /* DESIGN_RULES: #ff6b6b. deneme/ui-ux (16 Aralık): sitedeki bütün
+     kırmızılar tek ton, Kritik zemini (#f52a2a) ile aynı. */
+  --color-danger: var(--color-kritik-zemin);
 
   /* ---------- Grafik serisi paleti: DESIGN_RULES §3.2 ----------
    * Çok serili grafiklerde (ör. ekip karşılaştırması, T-32.1) her seriye bir
