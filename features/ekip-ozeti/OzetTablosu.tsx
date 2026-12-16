@@ -85,7 +85,7 @@ export function OzetTablosu({
         <span className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}>
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-siyah group-hover/satir:text-page-acik"
           >
             {s.ad.charAt(0).toLocaleUpperCase("tr")}
           </span>

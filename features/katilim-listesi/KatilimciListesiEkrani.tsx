@@ -295,7 +295,7 @@ export async function KatilimciListesiEkrani({
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-siyah group-hover/satir:text-page-acik"
                           >
                             {basHarfler(s.ad)}
                           </span>

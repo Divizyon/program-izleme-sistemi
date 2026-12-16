@@ -386,7 +386,7 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-siyah group-hover/satir:text-page-acik"
                           >
                             {e.ad.charAt(0).toLocaleUpperCase("tr")}
                           </span>

@@ -14,7 +14,7 @@ export const SATIR =
   "group/satir transition-colors duration-200 ease-out hover:bg-buz/20";
 
 export const ILK_HUCRE =
-  "relative before:absolute before:inset-y-2 before:start-0 before:w-1 before:origin-top before:scale-y-0 before:bg-primary before:transition-transform before:duration-300 before:ease-out group-hover/satir:before:scale-y-100 motion-reduce:before:transition-none";
+  "relative before:absolute before:inset-y-2 before:start-0 before:w-1 before:origin-top before:scale-y-0 before:bg-siyah before:transition-transform before:duration-300 before:ease-out group-hover/satir:before:scale-y-100 motion-reduce:before:transition-none";
 
 export const ILK_HUCRE_ICERIK =
   "transition-transform duration-300 ease-out group-hover/satir:translate-x-1 motion-reduce:transition-none";
