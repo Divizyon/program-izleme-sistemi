@@ -10,7 +10,7 @@
 //   - Tabloda ay, ayın ilk günüdür ("2026-11-01"); (ay, metrik) tekildir,
 //     satır yalnızca eklenir.
 //   - Kaynağı okunamayan metriğin satırı yazılmaz; ekranda E8-T08'in
-//     "önceki ay verisi eksik" durumu görünür (Selçuk, 16 Aralık).
+//     "önceki ay verisi yok" durumu görünür (Selçuk, 16 Aralık).
 //   - Kasım 2026'nın ay sonu değeri yok: devreye alınırken bir kez
 //     hesaplanıp kısmi olarak işaretlenir.
 

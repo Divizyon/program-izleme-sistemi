@@ -9,12 +9,12 @@ Bu adımda yalnız hesap var. Kartlar bağlanınca her kart kendi metriğini (`t
 
 ## Kural
 
-| Konu        | Kural                                                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ay          | Takvim ayı, Europe/Istanbul (`istanbulAyi`). Önceki ay: bir önceki takvim ayı; Ocak'ın öncesi geçen yılın Aralık'ı                              |
-| Fark birimi | Oran: puan (%60 → %66 "+6 puan"). Sayı: adet. Süre: saat (değer milisaniye gelir)                                                               |
-| Yuvarlama   | Fark bir ondalığa; yarım sıfırdan uzağa (−2,25 → −2,3). Yuvarlanmış fark 0 ise "değişmedi"                                                      |
-| Yön         | Artış "+", azalış "−", değişmedi işaretsiz; ayrıca `aciklama` metni ("Önceki aya göre 6 puan arttı, iyi yönde."). Renk tek başına anlam taşımaz |
-| İyi / kötü  | Metriğe göre (`iyiYon`): ör. katılım oranı artınca iyi, yanıt süresi artınca kötü. Değişmediyse nötr                                            |
-| Bu ay       | İçinde bulunulan ayın adı "(bugüne kadar)" etiketini alır: "Aralık 2026 (bugüne kadar)"                                                         |
-| Değer yoksa | Bu ayın değeri yoksa değişim gösterilmez (`yok`). Önceki ayın değeri yoksa `onceki_yok`; ekrandaki metni E8-T08'in                              |
+| Konu        | Kural                                                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ay          | Takvim ayı, Europe/Istanbul (`istanbulAyi`). Önceki ay: bir önceki takvim ayı; Ocak'ın öncesi geçen yılın Aralık'ı                                                          |
+| Fark birimi | Oran: puan (%60 → %66 "+6 puan"). Sayı: adet. Süre: saat (değer milisaniye gelir)                                                                                           |
+| Yuvarlama   | Fark bir ondalığa; yarım sıfırdan uzağa (−2,25 → −2,3). Yuvarlanmış fark 0 ise "değişmedi"                                                                                  |
+| Yön         | Artış "+", azalış "−", değişmedi işaretsiz; ayrıca `aciklama` metni ("Önceki aya göre 6 puan arttı, iyi yönde."). Renk tek başına anlam taşımaz                             |
+| İyi / kötü  | Metriğe göre (`iyiYon`): ör. katılım oranı artınca iyi, yanıt süresi artınca kötü. Değişmediyse nötr                                                                        |
+| Bu ay       | İçinde bulunulan ayın adı "(bugüne kadar)" etiketini alır: "Aralık 2026 (bugüne kadar)"                                                                                     |
+| Değer yoksa | Bu ayın değeri yoksa değişim gösterilmez (`yok`). Önceki ayın değeri yoksa `onceki_yok`; ekrandaki metni E8-T08 ("önceki ay verisi yok", [kural](eksik-kismi-onceki-ay.md)) |

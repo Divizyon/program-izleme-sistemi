@@ -12,7 +12,7 @@
 //     taşımaz: ekran yönü ikon ve erişilebilir metinle de gösterir (AC-4).
 //   - İçinde bulunulan ay "bugüne kadar" etiketini alır (AC-5).
 //   - Önceki ayın değeri yoksa değişim hesaplanmaz; o durumun ekrandaki
-//     metni E8-T08'in (eksik ve kısmi önceki ay).
+//     metni E8-T08'in (lib/onceki-ay-durumu.ts).
 
 /** Takvim ayı: "YYYY-AA". */
 export type Ay = string;
@@ -45,7 +45,7 @@ export function oncekiAy(ay: Ay): Ay {
   return a === 1 ? `${yil - 1}-12` : `${yil}-${String(a - 1).padStart(2, "0")}`;
 }
 
-const AY_ADLARI = [
+export const AY_ADLARI = [
   "Ocak",
   "Şubat",
   "Mart",
