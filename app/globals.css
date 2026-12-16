@@ -35,11 +35,6 @@
      gelince; etiket-zemin: açık mavi bilgi etiketi. */
   --color-uzerine: color-mix(in oklab, var(--color-buz) 20%, transparent);
   --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 30%, transparent);
-  /* deneme/ui-ux: Riviera Blue. Koyu vurgu yüzeyi (açık menü başlığı, ipucu,
-     baş harf kutusu, seçili seçenek), başlık yazısı ve zemin ağı. Üstündeki
-     yazı riviera-metin. Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
-  --color-riviera: #183451;
-  --color-riviera-metin: #fffcf8;
   /* deneme/ui-ux (15 Aralık): ana sayfa ve kenar menüsü yalnız Divizyon
      sarısı ile siyah. siyah = DESIGN_RULES text (#141414), siyah-2 = text2
      (#474741), page-acik = gündüz page (#fffcf8); üçü de iki modda sabit
@@ -116,7 +111,8 @@
   --color-sidebar: var(--color-page);
   --color-foreground: var(--color-text);
   /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
-  --color-baslik: var(--color-riviera);
+  /* Başlık ve tablo başlığı yazısı: gündüz siyah (16 Aralık; lacivert kalktı). */
+  --color-baslik: var(--color-text);
   --color-muted-foreground: var(--color-text-2);
   /* Sayfa bandı, kart zemini gibi geniş alanlarda kullanılmaz (§4). */
   --color-primary: var(--color-btn);
@@ -620,9 +616,8 @@
      (kullanıcı kararı); .kart::after hep opacity 0. Gölge kalır. */
   .kart:hover {
     box-shadow:
-      0 18px 40px -22px
-        color-mix(in srgb, var(--color-riviera) 55%, transparent),
-      0 2px 6px -2px color-mix(in srgb, var(--color-riviera) 18%, transparent);
+      0 18px 40px -22px color-mix(in srgb, var(--color-siyah) 30%, transparent),
+      0 2px 6px -2px color-mix(in srgb, var(--color-siyah) 12%, transparent);
   }
 }
 
@@ -648,7 +643,7 @@
   background: linear-gradient(
     110deg,
     transparent 30%,
-    color-mix(in srgb, var(--color-riviera-metin) 55%, transparent) 50%,
+    color-mix(in srgb, var(--color-page-acik) 55%, transparent) 50%,
     transparent 70%
   );
   translate: -110% 0;
@@ -968,7 +963,7 @@
   }
 }
 
-/* ---- Tablo başlığı: krem şeritte Riviera Blue yazı ---- */
+/* ---- Tablo başlığı: gri şeritte başlık rengi (gündüz siyah) ---- */
 .bg-krem :is(th, td) {
   color: var(--color-baslik);
 }

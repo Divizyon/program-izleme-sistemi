@@ -218,7 +218,7 @@ export function EkipKarsilastirmaGrafigi({
                 key={ekip.id}
                 className={`flex items-center gap-1 border ps-2.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
                   seciliMi
-                    ? "border-riviera bg-riviera text-riviera-metin"
+                    ? "border-secili bg-secili text-secili-yazi"
                     : "border-border bg-card text-foreground hover:border-muted-foreground"
                 } ${gorunur ? "" : "opacity-60"}`}
               >

@@ -92,6 +92,7 @@ Bileşenler bunları kullanır; değerleri yalnız `globals.css`'te, Gündüz ve
 | `secili-2` | `#474741` | `brand` + %20 beyaz | Ana düğme ve seçili öğenin üzerine gelme hâli |
 | `secili-yazi` | `#fffcf8` | `siyah` | `secili` zemin üstündeki yazı ve ikon |
 | `baslik-cizgi` | `siyah` | `brand` | Bölüm başlığının solundaki çizgi |
+| `baslik` | `text` (siyah) | `text` | Başlık ve tablo başlığı yazısı; lacivert yok |
 | `uzerine` | `buz` %20 | `buz` %34 | Tablo satırı, seçilebilir kutu, grafik gününün üzerine gelince |
 | `etiket-zemin` | `buz` %30 | `buz` %45 | Açık mavi bilgi etiketi |
 | `muted` | `gri-dolgu` | `#36352f` | Soluk dolgu, ikincil düğme, girdi üzerine gelme |

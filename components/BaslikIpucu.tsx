@@ -62,12 +62,12 @@ export function BaslikIpucu({
       <div
         id={kimlik}
         role="tooltip"
-        className={`invisible absolute z-30 w-80 bg-riviera p-3.5 text-body-sm text-riviera-metin opacity-0 shadow-md transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/ipucu:visible group-focus-within/ipucu:opacity-100 group-hover/ipucu:visible group-hover/ipucu:opacity-100 motion-reduce:transition-none ${KUTU_YERI[duzey]}`}
+        className={`invisible absolute z-30 w-80 bg-secili p-3.5 text-body-sm text-secili-yazi opacity-0 shadow-md transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/ipucu:visible group-focus-within/ipucu:opacity-100 group-hover/ipucu:visible group-hover/ipucu:opacity-100 motion-reduce:transition-none ${KUTU_YERI[duzey]}`}
       >
         {/* Kutunun başlığa bakan ucu */}
         <span
           aria-hidden="true"
-          className={`absolute size-2.5 rotate-45 bg-riviera ${UC_YERI[duzey]}`}
+          className={`absolute size-2.5 rotate-45 bg-secili ${UC_YERI[duzey]}`}
         />
         <span className="relative flex flex-col gap-2">
           {aciklama.map((p) => (
