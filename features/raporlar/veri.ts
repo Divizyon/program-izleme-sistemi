@@ -4,6 +4,7 @@ import type { Gun } from "@/lib/devam";
 import { istanbulGunu } from "@/lib/devam";
 import { KAYNAKLAR, SAYILAN_MODLAR } from "@/lib/kaynak-durumu";
 import { kaynakOkumalariniOku } from "@/lib/kaynak-durumu-oku";
+import type { Program } from "@/lib/program-secimi";
 import { raporVeriTarihi } from "@/lib/rapor-kurallari";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -41,17 +42,60 @@ export interface RaporlarVerisi {
   veriTarihi: Date | null;
 }
 
-/** Başlangıç ve kaynak okumaları birbirini beklemez. */
-export async function raporlarVerisiniOku(): Promise<RaporlarVerisi> {
-  const [veriBaslangici, kaynaklar] = await Promise.all([
-    veriBaslanginiOku(),
-    kaynakOkumalariniOku(),
-  ]);
-  const veriTarihi = raporVeriTarihi(
+/** Verinin tarihi: kaynakların son çalışmalarının en eskisi (E9-T01). */
+async function veriTarihiniOku(): Promise<Date | null> {
+  const kaynaklar = await kaynakOkumalariniOku();
+  return raporVeriTarihi(
     KAYNAKLAR.map(({ kaynak }) => {
       const okuma = kaynaklar[kaynak];
       return okuma.durum === "tamam" ? okuma.satir : null;
     }),
   );
+}
+
+/** Başlangıç ve kaynak okumaları birbirini beklemez. */
+export async function raporlarVerisiniOku(): Promise<RaporlarVerisi> {
+  const [veriBaslangici, veriTarihi] = await Promise.all([
+    veriBaslanginiOku(),
+    veriTarihiniOku(),
+  ]);
   return { veriBaslangici, veriTarihi };
+}
+
+/** Program dönemleri (ortak.iterations); okunamazsa boş (program bilinmiyor). */
+async function programlariOku(): Promise<Program[]> {
+  try {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("iterations")
+      .select("id, name, starts_on, ends_on");
+    if (error || !data) return [];
+    return data.map((p) => ({
+      id: p.id,
+      ad: p.name,
+      baslangic: p.starts_on,
+      bitis: p.ends_on,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export interface RaporDosyasiVerisi {
+  veriTarihi: Date | null;
+  programlar: Program[];
+}
+
+/**
+ * Rapor dosyasının üst bilgisi için (E9-T05): verinin tarihi ve program
+ * dönemleri, kullanıcının oturumuyla ve aynı anda.
+ */
+export async function raporDosyasiVerisiniOku(): Promise<RaporDosyasiVerisi> {
+  const [veriTarihi, programlar] = await Promise.all([
+    veriTarihiniOku(),
+    programlariOku(),
+  ]);
+  return { veriTarihi, programlar };
 }
