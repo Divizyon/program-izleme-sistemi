@@ -3,11 +3,13 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { ETKINLIK_METINLERI } from "@/lib/etkinlik-verisi";
 import { oturumuOku } from "@/lib/oturum";
+import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { LumaAktarimFormu } from "../luma-aktarimi/LumaAktarimFormu";
 
 import { etkinliklerErisimi } from "./erisim";
+import { etkinlikUyarilari } from "./etkinlik-uyarilari";
 import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
 import { etkinliklerVerisiniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
@@ -38,7 +40,11 @@ export async function EtkinliklerEkrani() {
   if (erisim !== 200) return <Yetkisiz kod={erisim} />;
 
   const simdi = new Date();
-  const veri = await etkinliklerVerisiniOku();
+  // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder.
+  const [veri, uyariOkumasi] = await Promise.all([
+    etkinliklerVerisiniOku(),
+    uyarilariOku(),
+  ]);
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
@@ -98,6 +104,11 @@ export async function EtkinliklerEkrani() {
             sprintler={veri.sprintler}
             ekipAdlari={veri.ekipAdlari}
             simdiIlk={simdi.toISOString()}
+            acikUyarilar={
+              uyariOkumasi.durum === "tamam"
+                ? etkinlikUyarilari(uyariOkumasi.acik)
+                : undefined
+            }
             solEki={<LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />}
           />
         )}

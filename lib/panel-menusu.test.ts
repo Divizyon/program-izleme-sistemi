@@ -22,6 +22,7 @@ describe("panelMenusu", () => {
     expect(gruplar.map((g) => g.baslik)).toEqual([
       "Özet",
       "Uyarılar",
+      "Raporlar",
       "Katılım",
       "Etkinlik",
       "Üretim",

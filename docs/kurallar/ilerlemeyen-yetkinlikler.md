@@ -21,7 +21,7 @@
 ## Panel
 
 - `/degerlendirme` panelinin altında (`Degerlendirme360Paneli` · `ilerleme`). Seçili karşılaştırma panelin dönem seçimidir (E5-T01); dönem sırası seçili seçenek ve ondan eski seçenekler, eskiden yeniye (`karsilastirmaDonemleri`). Dönem değişince görünüm sıfırlanır.
-- İşaret verisi (E5-T06) gelene kadar `ilerleme` null'dır ve bölümde "İlerleme işaretleri henüz alınmadı." yazar.
+- İşaretler hesaplanamazsa `ilerleme` null'dır ve bölümde "İlerleme işaretleri henüz alınmadı." yazar: kişi düzeyi yetkisi yoksa (karşılaştırma girdisi boş) ya da eşikler okunamadıysa.
 
 ## Erişim kaydı (#195 incelemesi, Selçuk 13 Aralık)
 
@@ -32,4 +32,9 @@
 
 ## Açık
 
-- **E5-T06 bağlantısı:** İşaretler ve kırılım geldiğinde `Degerlendirme360Ekrani` panele `ilerleme`yi verir; tipler (`YetkinlikIsareti`, `DegerlendiriciDegisimi`) E5-T06'nın alan adlarına uydurulur. E5-T02 ile birlikte ayrı takip PR'ı (Selçuk, 13 Aralık).
+- **E5-T06 bağlantısı (Selçuk, 16 Aralık, "C yolu"):** `Degerlendirme360Ekrani` işaretleri ekranın zaten okuduğu 360 verisinden hesaplar ([`ilerleme-hesabi.ts`](../../features/degerlendirme-360/ilerleme-hesabi.ts) · `ilerlemeyiHesapla`, hesap `lib/ilerleme-isaretleme.ts`); ikinci bir 360 okuması yapılmaz.
+  - Dönemler: E5-T04'ün puanı olan seçenekleri, eskiden yeniye; puanlar E5-T04'ün katılımcı × yetkinlik kayıtları.
+  - Envanter: sistem döneminin sprintinin envanter iterasyonu (E5-T05); aynı sprintteki aktarılan dönemler envanter işareti almaz.
+  - Eşikler `yetkinlikEsikleriniOku` ile oturumla, 360 okumasıyla aynı anda okunur; eşiği olmayan yetkinlikte varsayılan.
+  - İşaretler sayfa açılışında hesaplanır; "Yenile" 360 sonuçlarını yeniler, işaretleri yenilemez (sayfa yenilenince güncellenir).
+  - Program İlerlemesi (E6-T05) ve E7-T03 uyarısı `lib/ilerleme-isareti-oku.ts`'i kullanmaya devam eder; o okuma 360 okumasının çekirdeği `lib`'e taşınınca bağlanır ("A yolu").

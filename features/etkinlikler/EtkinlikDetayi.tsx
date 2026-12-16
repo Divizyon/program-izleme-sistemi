@@ -25,6 +25,7 @@ export function EtkinlikDetayi({
   kapat,
   sayilar,
   adListeleri,
+  uyarilar,
 }: {
   etkinlik: EkranEtkinligi;
   simdi: Date;
@@ -33,6 +34,8 @@ export function EtkinlikDetayi({
   sayilar?: ReactNode;
   /** E10-T04: kayıt olanlar ve katılanlar ad listeleri (yalnız detayda). */
   adListeleri?: ReactNode;
+  /** E7-T05: açık uyarılar; uyarı izni yoksa verilmez. */
+  uyarilar?: ReactNode;
 }) {
   return (
     <aside
@@ -75,6 +78,17 @@ export function EtkinlikDetayi({
           </p>
         )}
       </section>
+      {uyarilar ? (
+        <section
+          aria-label="Açık uyarılar"
+          className="flex flex-col gap-2 border-t border-border pt-4"
+        >
+          <h3 className="font-heading text-heading-sm text-foreground">
+            Açık uyarılar
+          </h3>
+          {uyarilar}
+        </section>
+      ) : null}
       {adListeleri ? (
         <section
           aria-label="Ad listeleri"

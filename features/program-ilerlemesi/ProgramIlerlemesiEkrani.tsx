@@ -59,6 +59,9 @@ import {
   SPRINT_PARAMETRESI,
   sprintMetni,
 } from "@/lib/program-ilerlemesi-secimi";
+
+import { HedefGerceklesenBolumu } from "./HedefGerceklesenBolumu";
+import { hedefGerceklesenVerisiniOku } from "./hedef-veri";
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 import { KUTU, SAYFA } from "@/components/gorunum";
@@ -499,8 +502,16 @@ export async function ProgramIlerlemesiEkrani({
       {ilerleme?.programVar && ilerleme.satirlar.length > 0 && (
         <TalepOzeti ekipler={satirlar} sprint={ilerleme.sprint} />
       )}
+
+      {/* E6-T11: program dönemi geneli; sprint seçiminden bağımsız. */}
+      <HedefGerceklesen />
     </main>
   );
+}
+
+/** Ürün hedefi bölümü (E6-T11): kendi okumasıyla, diğer bölümlerden bağımsız. */
+async function HedefGerceklesen() {
+  return <HedefGerceklesenBolumu veri={await hedefGerceklesenVerisiniOku()} />;
 }
 
 /**
