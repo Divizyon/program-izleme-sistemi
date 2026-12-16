@@ -6,6 +6,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
+import { SprintCiktisiBolumu } from "./SprintCiktisi";
 import { UrunGorunumu } from "./UrunGorunumu";
 import { URETIM_METINLERI } from "./urunler";
 import { uretimUrunleriniOku } from "./veri";
@@ -31,7 +32,8 @@ function Yetkisiz({ kod }: { kod: 401 | 403 | 404 | 503 }) {
 }
 
 /**
- * Üretim görünümü: ürün listesi ve olgunluk dağılımı (E4-T04 · US-6, US-7).
+ * Üretim görünümü: ürün listesi ve olgunluk dağılımı (E4-T04 · US-6, US-7),
+ * sprint bazında ürün çıktısı (E4-T05 · US-8).
  * Rol sunucuda kontrol edilir; Direktörlük dışındaki girişe ekran ve veri
  * render edilmez. Okuma başarısızsa son başarılı liste OrtakYenileme ile
  * ekranda kalır.
@@ -85,7 +87,10 @@ export async function UretimUrunleriEkrani() {
             {URETIM_METINLERI.veriYok}
           </p>
         ) : veri.durum === "tamam" ? (
-          <UrunGorunumu urunler={veri.urunler} sprintler={veri.sprintler} />
+          <>
+            <UrunGorunumu urunler={veri.urunler} sprintler={veri.sprintler} />
+            <SprintCiktisiBolumu satirlar={veri.sprintCiktisi} />
+          </>
         ) : null}
       </OrtakYenileme>
     </main>

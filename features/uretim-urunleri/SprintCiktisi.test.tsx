@@ -65,7 +65,7 @@ describe("SprintCiktisiBolumu", () => {
 
   it("ürünü olan sprintte ürünler açılır listededir, bağlantısı varsa bağlantı olur", () => {
     const html = render(SATIRLAR);
-    expect(html).toContain("<details>");
+    expect(html).toContain("<details");
     expect(html).toContain('href="https://market.example/showcase/alfa"');
     expect(html).toContain("Beta");
     expect(html).toContain("Arşivlendi");
@@ -75,7 +75,7 @@ describe("SprintCiktisiBolumu", () => {
     const html = render([SATIRLAR[1]!]);
     expect(html).toContain("Sprint 2");
     expect(html).toContain("Yayımlanmış: 0");
-    expect(html).not.toContain("<details>");
+    expect(html).not.toContain("<details");
   });
 
   it("'Sprint bilinmiyor' grubu görünür", () => {

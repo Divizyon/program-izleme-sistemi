@@ -4,13 +4,14 @@ import {
   type MarketplaceUrunu,
   type UrunDurumu,
 } from "@/lib/marketplace-urunleri";
-import { formatGun } from "@/lib/tarih";
+
+import { sprintEtiketi, type SprintBilgisi } from "./urunler";
 
 // Üretim görünümü: sprint bazında ürün çıktısı · E4-T05 (US-8: AC-08.1–08.4)
 //
 // Saf fonksiyon: veri okumaz. Ürünler T-4.3 okumasından, sprint eşlemesi
 // T-4.4'ten gelir (lib/marketplace-urunleri.ts); sprint listesi ortak
-// listedir (ortak.sprints).
+// listedir (ortak.sprints, veri.ts).
 //
 // - Her sprint için yayımlanmış ve arşivlenmiş ürün sayısı ayrı ayrı verilir
 //   (Beyza, 12 Aralık). Hiç ürünü olmayan sprint de listelenir (Beyza,
@@ -18,26 +19,17 @@ import { formatGun } from "@/lib/tarih";
 // - Sprinti ortak listede bulunmayan ürün "Sprint bilinmiyor" grubuna girer.
 //   Grup yalnızca içinde ürün varsa görünür.
 // - Kaynağı Sprint case olmayan ürün sprint çıktısına girmez.
-// - Geçmiş dönem ürünü bu sayılara girmez (listede ayrıca görünür; burada
-//   yer almaz).
+// - Geçmiş dönem ürünü bu sayılara girmez (ürün listesinde ayrıca görünür;
+//   burada yer almaz).
+// - Ekip üyeleri taşınmaz: bölüm kişi verisi göstermez.
 
 export const SPRINT_CIKTISI_METINLERI = {
   baslik: "Sprint bazında ürün çıktısı",
   yayimlanmis: "Yayımlanmış",
   arsivlenmis: "Arşivlenmiş",
   sprintBilinmiyor: "Sprint bilinmiyor",
-  urunYok: "Bu sprintte ürün yok",
   sprintYok: "Henüz sprint yok",
 } as const;
-
-/** Ortak sprint listesinden bir sprint (ortak.sprints). */
-export interface CiktiSprinti {
-  id: string;
-  ad: string;
-  /** "YYYY-MM-DD" */
-  baslangic: string;
-  bitis: string;
-}
 
 export interface CiktiUrunu {
   id: string;
@@ -56,11 +48,6 @@ export interface SprintCiktisiSatiri {
   yayimlanmis: number;
   arsivlenmis: number;
   urunler: CiktiUrunu[];
-}
-
-/** "Sprint 3 · 08.12.2026 – 21.12.2026" */
-export function sprintEtiketi(s: CiktiSprinti): string {
-  return `${s.ad} · ${formatGun(s.baslangic)} – ${formatGun(s.bitis)}`;
 }
 
 function bosSatir(
@@ -89,7 +76,7 @@ function ekle(satir: SprintCiktisiSatiri, u: MarketplaceUrunu): void {
  */
 export function sprintCiktisi(
   urunler: readonly MarketplaceUrunu[],
-  sprintler: readonly CiktiSprinti[],
+  sprintler: readonly SprintBilgisi[],
 ): SprintCiktisiSatiri[] {
   const sirali = [...sprintler].sort(
     (a, b) =>

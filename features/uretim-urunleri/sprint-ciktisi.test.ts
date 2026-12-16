@@ -2,25 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import type { MarketplaceUrunu } from "@/lib/marketplace-urunleri";
 
-import {
-  sprintCiktisi,
-  sprintEtiketi,
-  type CiktiSprinti,
-} from "./sprint-ciktisi";
+import { sprintCiktisi } from "./sprint-ciktisi";
+import type { SprintBilgisi } from "./urunler";
 
-const S1: CiktiSprinti = {
+const S1: SprintBilgisi = {
   id: "1",
   ad: "Sprint 1",
   baslangic: "2026-11-24",
   bitis: "2026-12-07",
 };
-const S2: CiktiSprinti = {
+const S2: SprintBilgisi = {
   id: "2",
   ad: "Sprint 2",
   baslangic: "2026-12-08",
   bitis: "2026-12-21",
 };
-const S3: CiktiSprinti = {
+const S3: SprintBilgisi = {
   id: "3",
   ad: "Sprint 3",
   baslangic: "2026-12-22",
@@ -172,10 +169,9 @@ describe("sprintCiktisi", () => {
     );
     expect(JSON.stringify(satirlar)).not.toContain('"k"');
   });
-});
 
-describe("sprintEtiketi", () => {
-  it("ad ve tarih aralığını yazar", () => {
-    expect(sprintEtiketi(S2)).toBe("Sprint 2 · 08.12.2026 – 21.12.2026");
+  it("sprint satırının etiketi ad ve tarih aralığıdır", () => {
+    const satirlar = sprintCiktisi([], [S2]);
+    expect(satirlar[0]?.etiket).toBe("Sprint 2 · 08.12.2026 – 21.12.2026");
   });
 });
