@@ -46,3 +46,12 @@ test("direktör hesabıyla üç bölüm görünür; ay seçilmeden gösterge yok
   }
   await expect(page.locator('[data-rapor-not="ay-secin"]')).toBeVisible();
 });
+
+// E9-T05 · rapor dosyası: oturumsuz istek dosya almaz.
+test("oturumu olmayan dosya isteği 401 alır", async ({ request }) => {
+  const cevap = await request.post("/raporlar/dosya", {
+    data: { tur: "aylik", bicim: "pdf", ay: "2026-11", gostergeler: [] },
+  });
+  expect(cevap.status()).toBe(401);
+  expect(cevap.headers()["cache-control"]).toContain("no-store");
+});
