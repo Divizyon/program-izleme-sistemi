@@ -2,6 +2,7 @@ import "server-only";
 
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
+import { gelisimDonemleriniOku } from "@/lib/gelisim-sutunu";
 import type { Kaynak, KaynakOkumasi } from "@/lib/kaynak-durumu";
 import { kaynakOkumalariniOku } from "@/lib/kaynak-durumu-oku";
 import { planKartBilgileriniOku } from "@/lib/plan-kartlari-oku";
@@ -18,11 +19,13 @@ import {
   sprintBaslangicPlaniniOku,
   type PlanOkumaSonucu,
 } from "@/lib/sprint-baslangic-plani-oku";
+import { gelisimBagimliliklari } from "@/lib/supabase/gelisim-deposu";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import type { DestekOkumasi } from "./destek-karti";
+import type { GelisimOkumasi } from "./gelisim-karti";
 import type { KatilimOkumasi, UretimOkumasi } from "./katilim-uretim";
 import type { UstBilgiGirdisi } from "./ozet";
 
@@ -177,6 +180,33 @@ async function uretimiOku(
   }
 }
 
+/**
+ * Gelişim kartının girdisi (E8-T03): bütün sprintlerin yayımlanmış 360°
+ * dönemleri (pizle_360_donem_v1, ekip düzeyi; izin, service_role ve
+ * import_log Gelişim sütununun okumasında) ve sprint adları (RLS). Hesap
+ * lib/program-gelisim-ortalamasi.ts'te.
+ */
+async function gelisimiOku(supabase: Istemci): Promise<GelisimOkumasi> {
+  try {
+    const sprintler = await supabase
+      .schema("ortak")
+      .from("sprints")
+      .select("id, name");
+    if (sprintler.error) return { durum: "hata" };
+    const sonuc = await gelisimDonemleriniOku(
+      gelisimBagimliliklari,
+      sprintler.data.map((s) => s.id),
+    );
+    return {
+      durum: "okundu",
+      sonuc,
+      sprintAdlari: new Map(sprintler.data.map((s) => [s.id, s.name])),
+    };
+  } catch {
+    return { durum: "hata" };
+  }
+}
+
 /** Özetin verisi: okumalar birbirini beklemez; program okuması bir kez. */
 export async function ozetVerisiniOku(): Promise<{
   program: UstBilgiGirdisi;
@@ -184,21 +214,24 @@ export async function ozetVerisiniOku(): Promise<{
   destek: DestekOkumasi;
   katilim: KatilimOkumasi;
   uretim: UretimOkumasi;
+  gelisim: GelisimOkumasi;
 }> {
   const bugun = istanbulGunu(new Date());
   const supabase = await sunucuIstemcisi();
   const programlarSozu = programlariOku(supabase);
 
-  const [programlar, kaynaklar, destek, katilim, uretim] = await Promise.all([
-    programlarSozu,
-    kaynakOkumalariniOku(),
-    destekiOku(),
-    katilimiOku(supabase, programlarSozu, bugun),
-    uretimiOku(supabase, programlarSozu, bugun),
-  ]);
+  const [programlar, kaynaklar, destek, katilim, uretim, gelisim] =
+    await Promise.all([
+      programlarSozu,
+      kaynakOkumalariniOku(),
+      destekiOku(),
+      katilimiOku(supabase, programlarSozu, bugun),
+      uretimiOku(supabase, programlarSozu, bugun),
+      gelisimiOku(supabase),
+    ]);
   const program: UstBilgiGirdisi =
     programlar === null
       ? { durum: "hata" }
       : { durum: "tamam", kapsam: programKapsami(programlar, bugun) };
-  return { program, kaynaklar, destek, katilim, uretim };
+  return { program, kaynaklar, destek, katilim, uretim, gelisim };
 }
