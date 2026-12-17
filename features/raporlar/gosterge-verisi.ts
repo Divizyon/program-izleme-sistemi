@@ -4,6 +4,7 @@ import { istanbulAyi, oncekiAy, type Ay } from "@/lib/aylik-degisim";
 import { aylikProgramDevami } from "@/lib/aylik-devam";
 import { istanbulGunu } from "@/lib/devam";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
+import type { Sprint } from "@/lib/ekip-listesi";
 import { ekipListesiVerisiniOku } from "@/lib/ekip-listesi-oku";
 import { hedefGerceklesenVerisiniOku } from "@/lib/hedef-gerceklesen-oku";
 import { oncekiAyDegerleriniOku } from "@/lib/onceki-ay-oku";
@@ -35,7 +36,6 @@ import {
 } from "./karar-gostergeleri";
 import { sprintOzeti, type SprintOzeti } from "./sprint-ozeti";
 import { sprintleriOku } from "./sprint-verisi";
-import type { Sprint } from "@/lib/ekip-listesi";
 
 // Aylık göstergelerin değerleri (E9-T02). Her göstergenin okuyucusu kendi
 // görünümünün okumasını ve hesabını kullanır; E9 yeniden hesaplamaz.
@@ -78,7 +78,6 @@ function ortakOkumalar(ay: Ay): OrtakOkumalar {
       ]);
       return { bu, onceki };
     }),
-
     sprint: birKez(async () => {
       const simdi = new Date();
       const [liste, uretim] = await Promise.all([
@@ -86,7 +85,8 @@ function ortakOkumalar(ay: Ay): OrtakOkumalar {
         ekipListesiVerisiniOku(),
       ]);
       const sprint = aySonuSprinti(liste, ay, istanbulGunu(simdi));
-      if (sprint === null) return null;
+      // Üretim verisi okunamadıysa geride ekip "0" değil "Veri yok" olmalı.
+      if (sprint === null || uretim === null) return null;
       // Sprint özetiyle (E9-T04) aynı hesap: Üretim görünümünün sayıları.
       return sprintOzeti({
         sprint,
@@ -149,15 +149,16 @@ export const GOSTERGE_OKUYUCULARI: Readonly<Record<string, Okuyucu>> = {
   talep_yanit_suresi: async (ay, o) => {
     const buAy = istanbulAyi(new Date());
     // İçinde bulunulan ayda E6'nın güncel değeri; biten ayda saklanan değer.
-    const canli =
+    const [canli, saklanan] = await Promise.all([
       ay >= buAy
-        ? await gunlukTalepVerisiniGetir().then((v) =>
+        ? gunlukTalepVerisiniGetir().then((v) =>
             v.durum === "tamam"
               ? talepYanitOzeti(v.talepler).ortalamaYanitMs
               : undefined,
           )
-        : undefined;
-    const saklanan = await o.saklanan().catch(() => null);
+        : undefined,
+      ay >= buAy ? null : o.saklanan().catch(() => null),
+    ]);
     return talepYanitGostergesi(ay, buAy, canli, saklanan);
   },
   urun_hedefi: async (ay, o) => {
