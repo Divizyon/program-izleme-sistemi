@@ -162,9 +162,14 @@ export function seciliAy(
   return aylar.find((a) => a.ay === deger && a.secilebilir)?.ay ?? null;
 }
 
-/** Bir göstergenin değeri: okunduysa metni, veri gelmediyse yok. */
+/**
+ * Bir göstergenin değeri: okunduysa metni, veri gelmediyse yok.
+ * `aciklama` değerin nereden alındığı (ör. sprint adı); `degisim` önceki aya
+ * göre değişim (E8'de değişimi olan göstergelerde; ötekilerde yok).
+ */
 export type GostergeOkumasi =
-  { durum: "var"; deger: string } | { durum: "yok" };
+  | { durum: "var"; deger: string; aciklama?: string; degisim?: string }
+  | { durum: "yok" };
 
 /** Göstergenin rapordaki metni; veri yoksa "Veri yok" (boş ya da 0 değil). */
 export function gostergeMetni(okuma: GostergeOkumasi): string {

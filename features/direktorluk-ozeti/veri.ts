@@ -25,6 +25,8 @@ import {
   programKapsami,
   type Program,
 } from "@/lib/program-secimi";
+import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
+import { sonBasariliGuncellemeyiOku } from "@/lib/son-guncelleme-oku";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import {
   sprintBaslangicPlaniniOku,
@@ -38,8 +40,11 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import type { DestekOkumasi } from "./destek-karti";
 import type { GelisimOkumasi } from "./gelisim-karti";
 import type { KatilimOkumasi, UretimOkumasi } from "./katilim-uretim";
-import type { UstBilgiGirdisi } from "./ozet";
-import { oncekiAyDegerleriniOku, type OncekiAyOkumasi } from "./onceki-ay-oku";
+import { OZET_KAYNAKLARI, type UstBilgiGirdisi } from "./ozet";
+import {
+  oncekiAyDegerleriniOku,
+  type OncekiAyOkumasi,
+} from "@/lib/onceki-ay-oku";
 
 // Direktörlük özetinin verisi (E8-T01): aktif programın dönemi ve kartların
 // kaynaklarının import_log'daki son çalışması. İkisi de kullanıcının
@@ -262,10 +267,28 @@ export async function kartOkumalariniOku(
   return { destek, katilim, uretim, gelisim };
 }
 
+/**
+ * Kartların kaynaklarının son başarılı güncellemesi (E8-T06, Selçuk
+ * 16 Aralık): hata veren kartta veri gösterilmez ama son başarılı okumanın
+ * zamanı yazar. Okunamayan kaynak "yok" döner (kartta "—").
+ */
+async function sonBasarililariOku(): Promise<
+  Partial<Record<Kaynak, SonGuncellemeVerisi>>
+> {
+  const sonuclar = await Promise.all(
+    OZET_KAYNAKLARI.map((kaynak) =>
+      sonBasariliGuncellemeyiOku(kaynak).then((v) => [kaynak, v] as const),
+    ),
+  );
+  return Object.fromEntries(sonuclar);
+}
+
 /** Özetin verisi: okumalar birbirini beklemez; program okuması bir kez. */
 export async function ozetVerisiniOku(): Promise<{
   program: UstBilgiGirdisi;
   kaynaklar: Record<Kaynak, KaynakOkumasi>;
+  /** E8-T06: kaynakların son başarılı güncellemesi. */
+  sonBasarili: Partial<Record<Kaynak, SonGuncellemeVerisi>>;
   destek: DestekOkumasi;
   katilim: KatilimOkumasi;
   uretim: UretimOkumasi;
@@ -281,14 +304,21 @@ export async function ozetVerisiniOku(): Promise<{
   const o = await kullaniciOkuyuculari();
   const programlarSozu = programlariOku(o.istemci);
 
-  const [programlar, kaynaklar, kartlar, hedef, oncekiAyDegerleri] =
-    await Promise.all([
-      programlarSozu,
-      kaynakOkumalariniOku(),
-      kartOkumalariniOku(o, programlarSozu, bugun),
-      hedefGerceklesenVerisiniOku(),
-      oncekiAyDegerleriniOku(o.istemci, oncekiAy(istanbulAyi(new Date()))),
-    ]);
+  const [
+    programlar,
+    kaynaklar,
+    sonBasarili,
+    kartlar,
+    hedef,
+    oncekiAyDegerleri,
+  ] = await Promise.all([
+    programlarSozu,
+    kaynakOkumalariniOku(),
+    sonBasarililariOku(),
+    kartOkumalariniOku(o, programlarSozu, bugun),
+    hedefGerceklesenVerisiniOku(),
+    oncekiAyDegerleriniOku(o.istemci, oncekiAy(istanbulAyi(new Date()))),
+  ]);
   const program: UstBilgiGirdisi =
     programlar === null
       ? { durum: "hata" }
@@ -296,6 +326,7 @@ export async function ozetVerisiniOku(): Promise<{
   return {
     program,
     kaynaklar,
+    sonBasarili,
     ...kartlar,
     hedef,
     oncekiAy: oncekiAyDegerleri,

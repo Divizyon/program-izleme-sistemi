@@ -8,7 +8,7 @@ import {
   type EkipHamVerisi,
   type EkipUyeleriBagimliliklari,
 } from "./ekip-uyeleri";
-import type { AktarimLogu, Kisi } from "./okuma";
+import type { AktarimLogu, Kisi } from "@/lib/degerlendirme-360/okuma";
 
 // Kimlikler UUID (kimlik() doğrular). Adlar uydurmadır.
 const DONEM = "00000000-0000-4000-8000-000000000001";

@@ -6,11 +6,12 @@ import type { IlerlemeVerisi } from "@/lib/ilerleme-isareti";
 //
 // E6-T05'in dikkat işaretleri (Program İlerlemesi) ve E7-T03 uyarısı bu
 // okumayı kullanır; bu yüzden lib'de. 360 ekranı (E5-T07) işaretleri kendi
-// okumasından hesaplar (features/degerlendirme-360/ilerleme-hesabi.ts).
+// okumasından hesaplar (lib/degerlendirme-360/ilerleme-hesabi.ts).
 //
 // Hesap E5-T06'nın (lib/ilerleme-isaretleme.ts); girdilerini yalnız 360
-// okuması üretiyor. O okumanın çekirdeği lib'e taşınana kadar ("A yolu",
-// Selçuk 16 Aralık) burası null döner; o zaman yalnızca gövdesi değişir.
+// okuması üretiyor. O okumanın çekirdeği lib/degerlendirme-360/'ya taşındı
+// ("A yolu" A1, Selçuk 16 Aralık); okuma ve depo gelene kadar (A2) burası
+// null döner, o zaman yalnızca gövdesi değişir.
 export async function ilerlemeIsaretleriniOku(): Promise<IlerlemeVerisi | null> {
   return null;
 }

@@ -7,7 +7,11 @@ import {
   dosyaAdi,
   type DisaAktarmaGirdisi,
 } from "./disa-aktarma";
-import type { DonemSonuclari, Ortalama, SonucTuru } from "./donem-sonuclari";
+import type {
+  DonemSonuclari,
+  Ortalama,
+  SonucTuru,
+} from "@/lib/degerlendirme-360/donem-sonuclari";
 import type { EnvanterVerisi } from "@/lib/envanter-ilerlemesi";
 import type { YetkinlikIsareti } from "./ilerlemeyen-yetkinlikler";
 

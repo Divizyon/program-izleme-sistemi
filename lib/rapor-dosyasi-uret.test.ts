@@ -29,6 +29,8 @@ const aylik = (gostergeSayisi = 2) =>
       deger: i === 1 ? "Veri yok" : "%82",
       birim: i === 1 ? "adet" : "%",
       kaynak: "gunluk.pizle_gunluk_katilim_v1",
+      aciklama: "",
+      degisim: "",
     })),
     notlar: [
       "Ay tamamlanmadı · Verinin tarihi: 16.12.2026 20:15",

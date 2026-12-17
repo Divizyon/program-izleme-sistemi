@@ -26,7 +26,8 @@ import { OzetKarti } from "./OzetKarti";
 import { UretimKarti } from "./UretimKarti";
 import { urunHedefiKarti } from "./urun-hedefi-karti";
 import { UrunHedefiKarti } from "./UrunHedefiKarti";
-import { EN_ESKI_VERI_ETIKETI, ozetModeli, type OzetKartKodu } from "./ozet";
+import { kartOkumalari, ozetModeli } from "./kart-durumu";
+import { EN_ESKI_VERI_ETIKETI, type OzetKartKodu } from "./ozet";
 import { ozetVerisiniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
 
@@ -64,6 +65,7 @@ export async function DirektorlukOzetiEkrani() {
   const {
     program,
     kaynaklar,
+    sonBasarili,
     destek,
     katilim,
     uretim,
@@ -71,7 +73,13 @@ export async function DirektorlukOzetiEkrani() {
     hedef,
     oncekiAy,
   } = await ozetVerisiniOku();
-  const { ustBilgi, kartlar } = ozetModeli(program, kaynaklar);
+  // E8-T06: her kartın durumu kendi kaynağından ve kendi okumasından.
+  const { ustBilgi, kartlar } = ozetModeli(
+    program,
+    kaynaklar,
+    sonBasarili,
+    kartOkumalari({ katilim, uretim, gelisim, destek, hedef }),
+  );
   // E8-T07/T08: kartın bugünkü değeri ve önceki ayın saklanan değeri.
   const an = new Date();
   const degerler = metrikDegerleri({
@@ -166,6 +174,7 @@ export async function DirektorlukOzetiEkrani() {
               adres: ayrintiAdresi(kart.kod, program),
               ad: AYRINTI_BAGLANTILARI[kart.kod].ad,
             }}
+            durum={kart.durum}
           >
             {icerikler[kart.kod]}
           </OzetKarti>

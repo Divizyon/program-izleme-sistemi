@@ -20,8 +20,8 @@ import {
   type KarsilastirmaSecimi,
 } from "@/lib/donem-karsilastirma";
 
-import { puanMetni } from "./donem-sonuclari";
-import type { KarsilastirmaVerisi } from "./karsilastirma-girdisi";
+import { puanMetni } from "@/lib/degerlendirme-360/donem-sonuclari";
+import type { KarsilastirmaVerisi } from "@/lib/degerlendirme-360/karsilastirma-girdisi";
 import { AcilirSecim } from "@/components/AcilirSecim";
 import { AC_KAPA_OZET } from "@/components/ac-kapa";
 import { ALT_BASLIK, BOLUM_BASLIGI, GIRDI, KUTU } from "@/components/gorunum";

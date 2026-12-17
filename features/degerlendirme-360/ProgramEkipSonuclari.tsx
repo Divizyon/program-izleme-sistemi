@@ -23,7 +23,7 @@ import {
   type DonemSonuclari,
   type Ortalama,
   type SonucTuru,
-} from "./donem-sonuclari";
+} from "@/lib/degerlendirme-360/donem-sonuclari";
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 const BASLIK = TABLO_BASLIK;

@@ -48,6 +48,8 @@ export const raporIstegiSemasi = z.discriminatedUnion("tur", [
           deger: metin(100).nullable(),
           birim: z.string().trim().max(40),
           kaynak: metin(200),
+          aciklama: z.string().trim().max(200).default(""),
+          degisim: z.string().trim().max(100).default(""),
         }),
       )
       .min(1)
@@ -83,6 +85,38 @@ export const raporIstegiSemasi = z.discriminatedUnion("tur", [
 ]);
 
 export type RaporIstegi = z.infer<typeof raporIstegiSemasi>;
+
+/**
+ * İstemcinin isteği: yalnız seçimler (E9-T06 ön şartı, Selçuk 17 Aralık).
+ * Değerleri sunucu ekranla aynı okuyucularla kendisi okur
+ * (icerik-oku.ts → icerik.ts); istemciden değer alınmaz, arşive de girmez.
+ * Kurulan içerik yine raporIstegiSemasi ile doğrulanır.
+ */
+export const raporSecimiSemasi = z.discriminatedUnion("tur", [
+  z.object({
+    tur: z.literal("aylik"),
+    bicim,
+    ay: z.string().regex(AY_DESENI),
+    /** Seçili göstergelerin kodu (AYLIK_GOSTERGELER). */
+    gostergeler: z
+      .array(
+        z
+          .string()
+          .max(60)
+          .regex(/^[a-z][a-z0-9_]*$/),
+      )
+      .min(1)
+      .max(100),
+  }),
+  z.object({
+    tur: z.literal("sprint"),
+    bicim,
+    /** ortak.sprints(id); ekranın ?sprint= değeri. */
+    sprint: z.string().regex(/^[1-9]\d{0,17}$/),
+  }),
+]);
+
+export type RaporSecimi = z.infer<typeof raporSecimiSemasi>;
 
 export interface SunucuBilgisi {
   simdi: Date;
@@ -161,6 +195,8 @@ export function raporDosyasiModeli(
           deger: g.deger ?? VERI_YOK,
           birim: g.birim,
           kaynak: g.kaynak,
+          aciklama: g.aciklama,
+          degisim: g.degisim,
         })),
         notlar: [
           ...devamMetni(ayDevamNotu(istek.ay, s.simdi, s.veriTarihi)),

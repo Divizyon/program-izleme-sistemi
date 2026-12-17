@@ -5,7 +5,7 @@ import {
   ONCEKI_AY_OKUNAMADI,
   oncekiAyModeli,
 } from "./onceki-ay";
-import type { OncekiAyOkumasi } from "./onceki-ay-oku";
+import type { OncekiAyOkumasi } from "@/lib/onceki-ay-oku";
 
 // E8-T07 / E8-T08 tamamlanma koşulları. Sentetik değerler.
 const AN = new Date("2026-12-17T09:00:00Z");
