@@ -60,3 +60,32 @@ export async function excelDosyasiUret(
   const baytlar = await kitap.xlsx.writeBuffer();
   return new Uint8Array(baytlar as ArrayBuffer);
 }
+
+/**
+ * Excel'in ilk sayfasının hücreleri, metin olarak, satır satır (E9-T07:
+ * arşivdeki raporun o günkü hali). Boş satırlar boş dizi olarak kalır;
+ * düzen excelDosyasiUret'in yazdığı gibidir.
+ */
+export async function excelHucreleriniOku(
+  baytlar: Uint8Array,
+): Promise<string[][]> {
+  const kitap = new ExcelJS.Workbook();
+  await kitap.xlsx.load(
+    baytlar.buffer.slice(
+      baytlar.byteOffset,
+      baytlar.byteOffset + baytlar.byteLength,
+    ) as ArrayBuffer,
+  );
+  const sayfa = kitap.worksheets[0];
+  if (!sayfa) return [];
+  const satirlar: string[][] = [];
+  for (let r = 1; r <= sayfa.rowCount; r++) {
+    const satir = sayfa.getRow(r);
+    const hucreler: string[] = [];
+    for (let c = 1; c <= satir.cellCount; c++) {
+      hucreler.push(satir.getCell(c).text ?? "");
+    }
+    satirlar.push(hucreler);
+  }
+  return satirlar;
+}
