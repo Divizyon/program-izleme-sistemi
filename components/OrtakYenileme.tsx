@@ -163,28 +163,3 @@ export function OrtakYenileme({
     </div>
   );
 }
-
-/**
- * Ekran yüklenirken OrtakYenileme'nin üst satırı: aynı etiket ve Yenile
- * düğmesi; zaman yerine çubuk. İçerik (tablo iskeleti) alta gelir.
- */
-export function OrtakYenilemeIskeleti({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-          {YENILEME_METINLERI.sonBasarili}:{" "}
-          <span
-            aria-hidden="true"
-            className="block h-4 w-36 rounded-md bg-muted motion-safe:animate-pulse"
-          />
-        </p>
-        <button type="button" disabled className={DUGME_SINIFI}>
-          <YenileIkonu donuyor={false} />
-          {YENILEME_METINLERI.yenile}
-        </button>
-      </div>
-      {children}
-    </div>
-  );
-}

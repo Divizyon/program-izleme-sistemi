@@ -22,10 +22,7 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
-import {
-  SiralamaBasligi,
-  SiralamaBasligiIskeleti,
-} from "@/components/SiralamaBasligi";
+import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import {
   ILK_HUCRE,
@@ -87,12 +84,7 @@ export const KATILIMCI_TABLOSU =
   "w-full border-separate border-spacing-0 text-left text-body-md";
 
 /** Katılımcı tablosunun başlık satırı; ekran ve iskeleti ortak. */
-export function KatilimciTablosuBasligi({
-  filtre,
-}: {
-  /** Yoksa (iskelet) sıralama başlığı tıklanmaz. */
-  filtre?: OrtakFiltre;
-}) {
+export function KatilimciTablosuBasligi({ filtre }: { filtre: OrtakFiltre }) {
   return (
     <thead>
       <tr className="bg-krem">
@@ -111,19 +103,13 @@ export function KatilimciTablosuBasligi({
         <th scope="col" className={`${BASLIK} text-right`}>
           Devamsız Olduğu Etkinlik
         </th>
-        {filtre ? (
-          <SiralamaBasligi
-            filtre={filtre}
-            alan={DEVAM_SIRALAMA_ALANI}
-            className={`${BASLIK} text-right`}
-          >
-            Devam Oranı (%)
-          </SiralamaBasligi>
-        ) : (
-          <SiralamaBasligiIskeleti className={`${BASLIK} text-right`}>
-            Devam Oranı (%)
-          </SiralamaBasligiIskeleti>
-        )}
+        <SiralamaBasligi
+          filtre={filtre}
+          alan={DEVAM_SIRALAMA_ALANI}
+          className={`${BASLIK} text-right`}
+        >
+          Devam Oranı (%)
+        </SiralamaBasligi>
         <th scope="col" className={BASLIK}>
           Durum
         </th>
