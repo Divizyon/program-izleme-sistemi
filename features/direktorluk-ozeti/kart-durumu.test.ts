@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { Kaynak, KaynakOkumasi } from "@/lib/kaynak-durumu";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
 
-import { KART_VERI_YOK, kartDurumu, ozetKartlari } from "./kart-durumu";
+import {
+  KART_VERI_YOK,
+  kartDurumu,
+  kartOkumalari,
+  type KartVerileri,
+  ozetKartlari,
+} from "./kart-durumu";
 
 const basarili = (bitis: string): KaynakOkumasi => ({
   durum: "tamam",
@@ -202,5 +208,42 @@ describe("ozetKartlari (E8-T06)", () => {
         "tur",
       ]);
     }
+  });
+});
+
+describe("kartOkumalari (E8-T02…T05 okumaları)", () => {
+  const hata = {
+    katilim: { durum: "hata" },
+    uretim: { durum: "hata" },
+    gelisim: { durum: "hata" },
+    destek: { durum: "hata" },
+    hedef: { durum: "hata" },
+  } as unknown as KartVerileri;
+
+  it("okuması hata veren her kart hata durumuna geçer", () => {
+    expect(kartOkumalari(hata)).toEqual({
+      katilim: { durum: "hata" },
+      uretim: { durum: "hata" },
+      gelisim: { durum: "hata" },
+      destek: { durum: "hata" },
+      urun_hedefi: { durum: "hata" },
+    });
+  });
+
+  it("bir kartın hatası ötekileri etkilemez (AC-1)", () => {
+    const v = {
+      ...hata,
+      uretim: { durum: "tamam" },
+      gelisim: { durum: "okundu" },
+    } as unknown as KartVerileri;
+    const o = kartOkumalari(v);
+    expect(o.katilim).toEqual({ durum: "hata" });
+    expect(o.uretim).toEqual({ durum: "var" });
+    expect(o.gelisim).toEqual({ durum: "var" });
+  });
+
+  it("program yoksa ürün hedefinin durumu kaynağından çıkar", () => {
+    const v = { ...hata, hedef: { durum: "program_yok" } } as KartVerileri;
+    expect(kartOkumalari(v)).not.toHaveProperty("urun_hedefi");
   });
 });

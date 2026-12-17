@@ -73,6 +73,14 @@ Selçuk'un kararları (16 Aralık):
 - **Hata metni ve düğme:** E8 kendi metnini ya da düğmesini yazmaz. Kart, E4'ün `OrtakYenileme` bileşenini kullanır: normalde "Yenile", hatadan sonra "Tekrar dene". Metinler E4-T07'nin ortak uyarı alanındandır: "Dijital Günlük'e / Marketplace'e / 360° Değerlendirme'ye şu an ulaşılamıyor. Veri yok." ClickUp kartı (Üretim) için genel metin: "Veri alınamadı. Sayılar gösterilemiyor." Kartta `oncekiVeriyiTut={false}` verilir: başarısız bir yenilemeden sonra da önceki veri görünmez.
 - **Son başarılı güncelleme:** hata durumunda da yazar; import_log'daki son `success`/`partial` satırından gelir (`sonBasariliGuncellemeyiOku`). Hiç başarılı okuma yoksa "—".
 - **Boş durum:** "Veri yok", mevcut ekranlarla aynı ortak sabit. E4'te değişirse kartlar da değişir.
+
+Kartların kendi okumaları (`kart-durumu.ts` · `kartOkumalari`):
+
+- Katılım, Üretim, Gelişim, Destek ve Ürün hedefi okuması hata verirse o kart hata durumuna geçer; öteki kartlar etkilenmez.
+- Başarılı okuma "içerik" sayılır; boş verinin metnini (ör. "Bu dönem için talep yok") kartın kendi modeli yazar.
+- Ürün hedefinde program yoksa kartın durumu kaynağın import_log'undan çıkar.
+- Kart tıklanabilir (E8-T10); "Yenile" ve "Tekrar dene" düğmeleri bağlantı katmanının üstündedir (`OrtakYenileme` · `relative z-10`).
+- Gelişim kartının kendi zamanı (360° sonucunun içeriğinin son değiştiği an) henüz verilmiyor; zaman import_log'dan gelir.
 - **Kısmi başarılı çalışma:** kartta içerik gösterilir; yanında "Bazı kayıtlar alınamadı." çıkar (T-52.2 kararı; sayı verilmez).
 - **Kaynak o an güncelleniyor** (son çalışmanın sonucu henüz yok): kart boş sayılmaz, içerik gösterilir; zaman bu okumadan bilinmediği için "—".
 - **Son güncelleme zamanı (AC-5):** Türkiye saatiyle GG.AA.YYYY SS:DD. Kart kendi okumasında zaman verirse o geçer: 360°'ta sonucun içeriğinin en son değiştiği an (kart tanımı) E8-T03'ün okumasından gelir.
