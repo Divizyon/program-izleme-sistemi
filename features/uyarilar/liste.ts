@@ -52,6 +52,8 @@ export interface Uyari {
   kapanma: Date | null;
   kapanmaNedeni: KapanmaNedeni | null;
   kararDurumu: KararDurumu;
+  /** Karar notu (E7-T07): yalnız son hali; yoksa null. */
+  kararNotu: { metin: string; yazanId: string | null; zaman: Date } | null;
 }
 
 function tarih(iso: string): Date | null {
@@ -67,6 +69,7 @@ export function okunandanUyari(u: OkunanUyari): Uyari | null {
   const id = Number(u.id);
   if (!acilma || !sonGorulme || (u.kapanma !== null && !kapanma)) return null;
   if (!Number.isFinite(id)) return null;
+  const notZamani = u.kararNotu ? tarih(u.kararNotu.zaman) : null;
   return {
     id,
     tur: u.tur,
@@ -82,6 +85,14 @@ export function okunandanUyari(u: OkunanUyari): Uyari | null {
     kapanma,
     kapanmaNedeni: u.kapanmaNedeni,
     kararDurumu: u.kararDurumu,
+    kararNotu:
+      u.kararNotu && notZamani
+        ? {
+            metin: u.kararNotu.metin,
+            yazanId: u.kararNotu.yazanId,
+            zaman: notZamani,
+          }
+        : null,
   };
 }
 
@@ -113,6 +124,12 @@ export interface UyariVerisi {
    * adlar okunamadıysa boş: ad yerine yalnız ekip görünür (PO, 15 Aralık).
    */
   kisiAdlari: ReadonlyMap<string, string>;
+  /**
+   * Karar notunu en son yazanın kimliği → ad (ortak.users; E7-T07). Yazan
+   * Direktörlük kullanıcısıdır, katılımcı değil; okunamazsa boş (ad yerine
+   * yalnız zaman).
+   */
+  notYazanAdlari: ReadonlyMap<string, string>;
 }
 
 /** uyarilariOku'nun "tamam" sonucundan ekranın verisi. */
@@ -120,6 +137,7 @@ export function uyariVerisiOlustur(
   sonuc: Extract<UyariOkumaSonucu, { durum: "tamam" }>,
   ekipAdlari: ReadonlyMap<string, string>,
   kisiAdlari: ReadonlyMap<string, string> = new Map(),
+  notYazanAdlari: ReadonlyMap<string, string> = new Map(),
 ): UyariVerisi {
   const uyarilar = [...sonuc.acik, ...sonuc.gecmis]
     .map(okunandanUyari)
@@ -144,7 +162,32 @@ export function uyariVerisiOlustur(
     ),
     ekipAdlari,
     kisiAdlari,
+    notYazanAdlari,
   };
+}
+
+/** Karar notunu en son yazanların kimlikleri (adları okunacak), tekil. */
+export function notYazanKimlikleri(
+  sonuc: Extract<UyariOkumaSonucu, { durum: "tamam" }>,
+): string[] {
+  const kimlikler = new Set<string>();
+  for (const u of [...sonuc.acik, ...sonuc.gecmis]) {
+    if (u.kararNotu?.yazanId) kimlikler.add(u.kararNotu.yazanId);
+  }
+  return [...kimlikler];
+}
+
+/**
+ * Notun altındaki son düzenleme bilgisi (AC-08.3): "Son düzenleme: Ayşe
+ * Yılmaz · 16.12.2026 14:05". Yazanın adı okunamazsa yalnız zaman.
+ */
+export function kararNotuBilgisi(
+  not: NonNullable<Uyari["kararNotu"]>,
+  notYazanAdlari: ReadonlyMap<string, string>,
+): string {
+  const ad = not.yazanId ? notYazanAdlari.get(not.yazanId) : undefined;
+  const zaman = formatTarihSaat(not.zaman);
+  return `Son düzenleme: ${ad ? `${ad} · ${zaman}` : zaman}`;
 }
 
 /** Katılımcı uyarılarının konu kimlikleri (adları okunacak kişiler), tekil. */

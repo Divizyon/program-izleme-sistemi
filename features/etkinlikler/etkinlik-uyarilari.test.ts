@@ -20,6 +20,7 @@ function uyari(id: string, konu: OkunanUyari["konu"]): OkunanUyari {
     kapanma: null,
     kapanmaNedeni: null,
     kararDurumu: "pending",
+    kararNotu: null,
   };
 }
 

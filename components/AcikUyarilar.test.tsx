@@ -20,6 +20,7 @@ const uyari: OkunanUyari = {
   kapanma: null,
   kapanmaNedeni: null,
   kararDurumu: "pending",
+  kararNotu: null,
 };
 
 const render = (uyarilar: readonly OkunanUyari[]) =>

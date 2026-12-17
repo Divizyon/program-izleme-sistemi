@@ -175,7 +175,9 @@ const okumaBagimliliklari: UyariOkumaBagimliliklari = {
     const sonuc = await sayfaliOku((bas, son) => {
       let sorgu = izleme()
         .from("alerts")
-        .select(`${ALERT_SUTUNLARI}, decision_status`);
+        .select(
+          `${ALERT_SUTUNLARI}, decision_status, decision_note, decision_note_by, decision_note_at`,
+        );
       if (filtre.konu) {
         sorgu = sorgu
           .eq("subject_type", KONU_TURU_DB[filtre.konu.tur])
@@ -252,6 +254,51 @@ export function uyarilariOku(
   filtre: UyariFiltresi = {},
 ): Promise<UyariOkumaSonucu> {
   return uyarilariOkuVe(okumaBagimliliklari, filtre);
+}
+
+/**
+ * Karar notu yazma izni (E7-T07): has_permission('izleme', 'alerts',
+ * 'update'), kullanıcının oturumuyla. İzin okunamazsa hata fırlatır.
+ */
+export async function uyariGuncellemeIzniVar(): Promise<boolean> {
+  const oturum = await oturumuOku();
+  if (!oturum?.rol) return false;
+  const { data, error } = await (
+    await sunucuIstemcisi()
+  )
+    .schema("ortak")
+    .rpc("has_permission", {
+      p_app: "izleme",
+      p_resource: "alerts",
+      p_action: "update",
+    });
+  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
+  return data === true;
+}
+
+/**
+ * Karar notunu yazar (E7-T07): yalnız son hali tutulur; yazan ve zaman
+ * birlikte güncellenir. Açık ya da kapanmış uyarıya yazılır (tetikleyici
+ * kapanan uyarıda yalnız karar notuna izin verir). İzni çağıran kontrol eder
+ * (uyariGuncellemeIzniVar). Uyarı yoksa false; hata fırlatır.
+ */
+export async function kararNotuYaz(girdi: {
+  uyariId: number;
+  not: string;
+  yazan: string;
+  zaman: string;
+}): Promise<boolean> {
+  const sonuc = await izleme()
+    .from("alerts")
+    .update({
+      decision_note: girdi.not,
+      decision_note_by: girdi.yazan,
+      decision_note_at: girdi.zaman,
+    })
+    .eq("id", girdi.uyariId)
+    .select("id");
+  hataVarsa("Karar notu yazılamadı", sonuc);
+  return ((sonuc as { data: unknown[] | null }).data ?? []).length > 0;
 }
 
 /**
