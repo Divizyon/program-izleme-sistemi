@@ -201,10 +201,26 @@ export function kartOkumalari(
   return {
     katilim: hataMi(v.katilim.durum === "hata"),
     uretim: hataMi(v.uretim.durum === "hata"),
-    gelisim: hataMi(v.gelisim.durum === "hata"),
+    gelisim:
+      v.gelisim.durum === "hata"
+        ? { durum: "hata" }
+        : { durum: "var", zaman: gelisimZamani(v.gelisim) },
     ...destekKartOkumasi(v.destek),
     ...(v.hedef.durum === "program_yok"
       ? {}
       : { urun_hedefi: hataMi(v.hedef.durum === "hata") }),
   };
+}
+
+/**
+ * Gelişim kartının zamanı: 360° sonucunun içeriğinin en son değiştiği an
+ * (`source_updated_at`, Rev. 19); okunan satırlarda yoksa null (import_log
+ * zamanı kalır).
+ */
+export function gelisimZamani(okuma: GelisimOkumasi): Date | null {
+  if (okuma.durum !== "okundu" || okuma.sonuc.durum !== "tamam") return null;
+  const anlar = okuma.sonuc.satirlar
+    .map((s) => (s.source_updated_at ? Date.parse(s.source_updated_at) : NaN))
+    .filter((t) => !Number.isNaN(t));
+  return anlar.length === 0 ? null : new Date(Math.max(...anlar));
 }

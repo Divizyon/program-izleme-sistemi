@@ -234,12 +234,33 @@ describe("kartOkumalari (E8-T02…T05 okumaları)", () => {
     const v = {
       ...hata,
       uretim: { durum: "tamam" },
-      gelisim: { durum: "okundu" },
+      gelisim: { durum: "okundu", sonuc: { durum: "gorunum_yok" } },
     } as unknown as KartVerileri;
     const o = kartOkumalari(v);
     expect(o.katilim).toEqual({ durum: "hata" });
     expect(o.uretim).toEqual({ durum: "var" });
-    expect(o.gelisim).toEqual({ durum: "var" });
+    expect(o.gelisim).toEqual({ durum: "var", zaman: null });
+  });
+
+  it("Gelişim kartının zamanı 360° sonucunun en son değiştiği an", () => {
+    const v = {
+      ...hata,
+      gelisim: {
+        durum: "okundu",
+        sonuc: {
+          durum: "tamam",
+          satirlar: [
+            { source_updated_at: "2026-12-10T09:00:00Z" },
+            { source_updated_at: "2026-12-12T15:30:00Z" },
+            {},
+          ],
+        },
+      },
+    } as unknown as KartVerileri;
+    expect(kartOkumalari(v).gelisim).toEqual({
+      durum: "var",
+      zaman: new Date("2026-12-12T15:30:00Z"),
+    });
   });
 
   it("program yoksa ürün hedefinin durumu kaynağından çıkar", () => {
