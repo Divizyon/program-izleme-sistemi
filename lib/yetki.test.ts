@@ -244,3 +244,24 @@ describe("izlemeRolunuSec", () => {
     ).toBe("direktor");
   });
 });
+
+describe("kişi düzeyi ekranlar (E8-T12 · IZL-US8.3.3)", () => {
+  const bireysel = Object.values(EKRANLAR).filter((e) => e.veri === "bireysel");
+  const adres = (a: string) =>
+    a.replace("[id]", "00000000-0000-4000-8000-000000000001");
+
+  it("listede en az katılımcı detayı ve uyarılar var", () => {
+    expect(bireysel.map((e) => e.adres)).toEqual(
+      expect.arrayContaining(["/katilim/katilimcilar/[id]", "/uyarilar"]),
+    );
+  });
+
+  it.each(bireysel.map((e) => [e.adres] as const))(
+    "%s: oturumsuz 401, rolsüz 403, Direktörlük 200",
+    (a) => {
+      expect(erisimDurumu(null, adres(a))).toBe(401);
+      expect(erisimDurumu({ rol: null }, adres(a))).toBe(403);
+      expect(erisimDurumu({ rol: "direktor" }, adres(a))).toBe(200);
+    },
+  );
+});
