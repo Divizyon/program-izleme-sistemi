@@ -289,3 +289,29 @@ export function sprintOzetiBolumleri(
     },
   ];
 }
+
+/**
+ * Sprint özetinin rapor dosyası içeriği (E9-T04 → E9-T05). Ekranın gösterdiği
+ * bölümler ve ekip satırlarıyla aynı; sunucu (icerik.ts) kurar, istemci yalnız
+ * sprinti seçer (E9-T06 ön şartı).
+ */
+export function sprintRaporIcerigi(o: Extract<SprintOzeti, { tur: "ozet" }>) {
+  return {
+    tur: "sprint" as const,
+    sprint: {
+      ad: o.sprint.ad,
+      baslangic: o.sprint.baslangic,
+      bitis: o.sprint.bitis,
+    },
+    bolumler: sprintOzetiBolumleri(o).map((b) => ({
+      baslik: b.baslik,
+      satirlar: b.satirlar.map(([e, d]): [string, string] => [e, d]),
+    })),
+    ekipler: o.ekipler.map((e) => ({
+      ekip: e.ad,
+      planlanan: e.planlanan,
+      tamamlanan: e.tamamlanan,
+      bekleyen: e.bekleyen,
+    })),
+  };
+}

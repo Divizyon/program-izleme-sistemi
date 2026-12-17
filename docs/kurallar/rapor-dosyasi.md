@@ -6,7 +6,7 @@
   - [`lib/rapor-dosyasi.ts`](../../lib/rapor-dosyasi.ts): dosya içeriği (saf, biçimden bağımsız)
   - [`lib/rapor-excel.ts`](../../lib/rapor-excel.ts), [`lib/rapor-pdf.ts`](../../lib/rapor-pdf.ts), [`lib/rapor-dosyasi-uret.ts`](../../lib/rapor-dosyasi-uret.ts): Excel ve PDF yazımı (server-only)
   - [`lib/kullanici-adi-oku.ts`](../../lib/kullanici-adi-oku.ts): raporu alanın adı
-  - [`features/raporlar/dosya.ts`](../../features/raporlar/dosya.ts): istek doğrulama (Zod) ve model; [`dosya-istegi.ts`](../../features/raporlar/dosya-istegi.ts): rol → doğrulama → okuma → üretim
+  - [`features/raporlar/dosya.ts`](../../features/raporlar/dosya.ts): istek doğrulama (Zod) ve model; [`dosya-istegi.ts`](../../features/raporlar/dosya-istegi.ts): rol → doğrulama → okuma (değerler dahil) → içerik → üretim
   - [`app/raporlar/dosya/route.ts`](../../app/raporlar/dosya/route.ts): `POST /raporlar/dosya`
   - [`features/raporlar/RaporIndir.tsx`](../../features/raporlar/RaporIndir.tsx): biçim seçimi ve indirme düğmesi
 - **Bağlı:** ortak kurallar E9-T01 ([kural](rapor-kurallari.md)); arşiv E9-T06; değişim alanı E9-T03.
@@ -22,7 +22,7 @@ Dosyanın içeriği biçimden bağımsız kurulur. Excel ve PDF aynı modelden (
 
 ## İndirme
 
-- Ekran içeriği gönderir (aylık: seçilen göstergeler, değeri yoksa `null`; sprint: özetin bölümleri ve ekip satırları). Üst bilgi ve notlar sunucuda kurulur: program, alınma anı, verinin tarihi, raporu alan, "Ay tamamlanmadı", ilk ayın başlangıç notu (ekrandakiyle aynı metin, `baslangicNotuMetni`), "Sprint devam ediyor", veri yok uyarısı.
+- İstek yalnız seçimleri taşır (aylık: ay ve seçilen göstergelerin kodu; sprint: sprint kimliği). Değerleri sunucu, Raporlar ekranının okuyucularıyla (`aylikGostergeleriOku`, `sprintOzetiVerisiniOku`) kendisi okur ve ekranın saf fonksiyonlarıyla içeriğe çevirir ([`icerik-oku.ts`](../../features/raporlar/icerik-oku.ts), [`icerik.ts`](../../features/raporlar/icerik.ts)); istemciden değer alınmaz (E9-T06 ön şartı, Selçuk 17 Aralık). Bilinmeyen gösterge, seçilmemiş ya da başlamamış sprint 400 alır. Üst bilgi ve notlar sunucuda kurulur: program, alınma anı, verinin tarihi, raporu alan, "Ay tamamlanmadı", ilk ayın başlangıç notu (ekrandakiyle aynı metin, `baslangicNotuMetni`), "Sprint devam ediyor", veri yok uyarısı.
 - Biçim (Excel ya da PDF) seçilmeden istek atılmaz; düğme "Önce dosya biçimini seçin." der.
 - Hazırlanırken düğme pasif ve "Hazırlanıyor"; art arda tıklama ikinci istek açmaz.
 - Dosya oluşturulamazsa "Dosya oluşturulamadı. Lütfen yeniden deneyin." Arşiv kaydı (E9-T06) ancak dosya üretildikten sonra eklenebilir.
@@ -48,5 +48,5 @@ Dosyanın içeriği biçimden bağımsız kurulur. Excel ve PDF aynı modelden (
 ## Açık sorular (TL)
 
 1. **Program adı:** şimdilik raporun dönemine düşen `ortak.iterations` dönemi (ekip listesindeki gibi). Doğru mu?
-2. **İçerik ekrandan geliyor:** göstergelerin ve sprint özetinin değerleri istekle gelir (E9-T02 ve E9-T04'ün okuyucuları henüz yok). Onlar gelince sunucu değerleri kendisi okuyup istekte yalnız anahtarlar mı kalsın? E9-T06 arşivi için önemli.
+2. ~~**İçerik ekrandan geliyor**~~: kapandı (Selçuk, 17 Aralık). İstek yalnız seçimleri taşır, değerleri sunucu okur.
 3. **Yerleşim:** `RaporIndir` bileşeni hazır; aylık bölümde E9-T02 (seçilen göstergelerle, "Dışarı al"), sprint bölümünde E9-T04 (özetle, "Rapor al") yerleştirir. Uygun mu?
