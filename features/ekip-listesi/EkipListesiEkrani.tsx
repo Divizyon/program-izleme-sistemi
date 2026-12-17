@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { CubukGrafik } from "@/components/CubukGrafik";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
@@ -309,6 +310,20 @@ export async function EkipListesiEkrani({
                     )}
                   />
                 </div>
+              )}
+              {gorunenSatirlar.length > 0 && (
+                <CubukGrafik
+                  ad={`Ekip bazında tamamlanan ve bekleyen iş (${kapsamMetni(sprintSecimi, filtre.ekipler)})`}
+                  seriler={["Tamamlanan", "Bekleyen"]}
+                  satirlar={gorunenSatirlar.map((s) => ({
+                    ad: s.ad,
+                    degerler: s.isSayisi
+                      ? [s.isSayisi.tamamlanan, s.isSayisi.bekleyen]
+                      : [null, null],
+                  }))}
+                  bicim={(d) => `${d} iş`}
+                  aciklama="Çubuğun boyu ekibin toplam işi; sayılar aşağıdaki tablodakilerle aynı. Sprinti olmayan ekip çubuk almaz."
+                />
               )}
               <div className="-mx-1 overflow-x-auto px-1">
                 <table className={TABLO}>

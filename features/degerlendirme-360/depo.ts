@@ -22,7 +22,7 @@ import {
   type Izinler,
   type Kisi,
   type OkumaBagimliliklari,
-} from "./okuma";
+} from "@/lib/degerlendirme-360/okuma";
 
 /** Görünüm dev'de henüz yoksa PostgREST'in döndürdüğü kodlar. */
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);

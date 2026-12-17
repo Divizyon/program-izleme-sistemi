@@ -2,6 +2,8 @@ import type { TalepVerisiSonucu } from "@/lib/gunluk-talep-okuma";
 import { talepYanitOzeti } from "@/lib/talep-yanit-ortalamasi";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 
+import type { KartOkumasi } from "./kart-durumu";
+
 // Destek talebi kartı (E8-T04, IZL-US8.1.4): ortalama ilk yanıt süresi.
 //
 // Değer T-18.7'nin ortak hesabından gelir (lib/talep-yanit-ortalamasi.ts);
@@ -53,5 +55,25 @@ export function destekKarti(okuma: DestekOkumasi): DestekKartiModeli {
         not: ozet.yanitlanan === 0 ? DESTEK_METINLERI.yanitYok : null,
       };
     }
+  }
+}
+
+/**
+ * Destek okumasının kart durumuna katkısı (E8-T06). Okuma hata verirse kart
+ * ortak hata görünümünü gösterir (Günlük'e ulaşılamıyor, son başarılı
+ * güncelleme, "Tekrar dene"). Okuma başarılıysa içerik gösterilir; talep
+ * yoksa E8-T04'ün kendi metni kalır. Yetki ya da görünüm yoksa katkı yok:
+ * durum import_log'dan çıkar, içerik kendi mesajını yazar.
+ */
+export function destekKartOkumasi(okuma: DestekOkumasi): {
+  destek?: KartOkumasi;
+} {
+  switch (okuma.durum) {
+    case "hata":
+      return { destek: { durum: "hata" } };
+    case "tamam":
+      return { destek: { durum: "var" } };
+    default:
+      return {};
   }
 }

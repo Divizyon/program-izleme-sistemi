@@ -16,7 +16,7 @@ import {
   akranlariSay,
   akranSayisiEsikAltinda,
   esigiUygula,
-} from "./akran-esigi";
+} from "@/lib/degerlendirme-360/akran-esigi";
 import {
   ADI_GIRILMEMIS,
   GORUNEN_SONUC_DURUMU,
@@ -24,7 +24,7 @@ import {
   type Gorunum,
   type Izinler,
   type Kisi,
-} from "./okuma";
+} from "@/lib/degerlendirme-360/okuma";
 
 // Ekip detayında üyelerin 360 puanları · E6-T04 (F6.1 AC-05)
 //

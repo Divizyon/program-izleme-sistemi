@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { CubukGrafik } from "@/components/CubukGrafik";
 import { Ikon } from "@/components/Ikon";
 import { OzeteDon } from "@/components/OzeteDon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
@@ -153,6 +154,34 @@ export async function PlanOzetiEkrani({
         </Kutu>
       ) : (
         <Kutu>
+          {(() => {
+            // 182: ekip bazında planlanan ve tamamlanan; tablodaki sayılar.
+            const dolu = gorunum.sprintler.flatMap((s) =>
+              s.tur === "mesaj" ? [] : [s],
+            );
+            const cokSprint = dolu.length > 1;
+            const satirlar = dolu.flatMap((s) =>
+              s.projeler.map((p) => ({
+                ad: cokSprint
+                  ? `${projeAdi(p.ekip)} · ${s.sprint.ad}`
+                  : projeAdi(p.ekip),
+                degerler: [
+                  p.kartlar.planlanan.length,
+                  p.kartlar.tamamlanan.length,
+                ],
+              })),
+            );
+            return satirlar.length > 0 ? (
+              <CubukGrafik
+                ad="Ekip bazında planlanan ve tamamlanan epic"
+                seriler={[sayiAdi("planlanan"), sayiAdi("tamamlanan")]}
+                satirlar={satirlar}
+                tur="yan-yana"
+                bicim={(d) => `${d} epic`}
+                aciklama="Sayılar aşağıdaki tabloyla aynı; tarih seçilince grafik de o güne göre değişir."
+              />
+            ) : null;
+          })()}
           <div className="-mx-1 overflow-x-auto px-1">
             <table className={TABLO}>
               <thead>

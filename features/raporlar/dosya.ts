@@ -48,6 +48,8 @@ export const raporIstegiSemasi = z.discriminatedUnion("tur", [
           deger: metin(100).nullable(),
           birim: z.string().trim().max(40),
           kaynak: metin(200),
+          aciklama: z.string().trim().max(200).default(""),
+          degisim: z.string().trim().max(100).default(""),
         }),
       )
       .min(1)
@@ -193,6 +195,8 @@ export function raporDosyasiModeli(
           deger: g.deger ?? VERI_YOK,
           birim: g.birim,
           kaynak: g.kaynak,
+          aciklama: g.aciklama,
+          degisim: g.degisim,
         })),
         notlar: [
           ...devamMetni(ayDevamNotu(istek.ay, s.simdi, s.veriTarihi)),

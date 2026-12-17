@@ -25,6 +25,8 @@ describe("urunHedefiKarti (E8-T05)", () => {
     expect(urunHedefiKarti(tamam(20, "20", 8))).toEqual({
       durum: "deger",
       deger: "8 / 20 ürün",
+      gerceklesen: 8,
+      hedef: 20,
     });
   });
   it("hedef yoksa 0 değil 'Hedef girilmedi'", () => {

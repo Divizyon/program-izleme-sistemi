@@ -62,6 +62,14 @@ test.describe("direktör hesabıyla", () => {
     }
     await expect(page.locator("[data-ozet-karti]")).toHaveCount(5);
 
+    // E8-T06: her kartta son güncelleme satırı ve bir durum var (AC-5).
+    await expect(
+      page
+        .locator("[data-ozet-karti]")
+        .filter({ hasText: "Son başarılı güncelleme" }),
+    ).toHaveCount(5);
+    await expect(page.locator("[data-kart-durumu]")).toHaveCount(5);
+
     // Sayfa dikey kaydırma gerektirmez; her kart pencerenin içinde.
     const olcu = await page.evaluate(() => ({
       kaydirma: document.documentElement.scrollHeight,

@@ -29,8 +29,8 @@ import {
   seciliSecenek,
   sonYayimlananMetni,
   tarihAraligiMetni,
-} from "./donem-secimi";
-import type { DonemSonuclari } from "./donem-sonuclari";
+} from "@/lib/degerlendirme-360/donem-secimi";
+import type { DonemSonuclari } from "@/lib/degerlendirme-360/donem-sonuclari";
 import { ProgramEkipSonuclari } from "./ProgramEkipSonuclari";
 import { IlerlemeyenYetkinlikler } from "./IlerlemeyenYetkinlikler";
 import { KATILIMCI_DETAYI_METINLERI } from "./katilimci-detayi";
@@ -50,7 +50,7 @@ import {
   type DonemGorunumu,
   type OkumaSonucu,
   type SeviyeSatiri,
-} from "./okuma";
+} from "@/lib/degerlendirme-360/okuma";
 import {
   ALT_BASLIK,
   BOLUM_BASLIGI,

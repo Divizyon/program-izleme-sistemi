@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { Ay } from "@/lib/aylik-degisim";
 import { kayitAyi } from "@/lib/ay-sonu-kaydi";
 
-// Önceki ayın saklanan değerleri (E8-T07/T08): izleme.monthly_metric_values
+// Bir ayın saklanan ay sonu değerleri (E8-T07/T08; E9-T03 aylık değişimi de okur): izleme.monthly_metric_values
 // (divizyon-veri 20261217030000). Kullanıcının oturumuyla, RLS altında okunur
 // (has_permission('izleme', 'monthly_metric_values', 'read')). Tablo henüz
 // database.types.ts'te değil; satırlar Zod ile doğrulanır.

@@ -9,8 +9,8 @@ import { yetkinlikEsikleriniOku } from "@/lib/yetkinlik-esigi-oku";
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
 import { degerlendirme360Bagimliliklari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
-import { ilerlemeyiHesapla } from "./ilerleme-hesabi";
-import { degerlendirmeyiOku } from "./okuma";
+import { ilerlemeyiHesapla } from "@/lib/degerlendirme-360/ilerleme-hesabi";
+import { degerlendirmeyiOku } from "@/lib/degerlendirme-360/okuma";
 import { SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {

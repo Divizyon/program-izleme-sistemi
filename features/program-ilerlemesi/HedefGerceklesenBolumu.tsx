@@ -1,3 +1,4 @@
+import { CubukGrafik } from "@/components/CubukGrafik";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
 import { formatGun } from "@/lib/tarih";
@@ -149,29 +150,39 @@ function Dagilim({
   satirlar: readonly DagilimSatiri[];
 }) {
   return (
-    <table className="w-full self-start text-left text-body-md">
-      <caption className="pb-2 text-left font-heading text-heading-sm text-foreground">
-        {baslik}
-      </caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Grup</th>
-          <th scope="col">Ürün sayısı</th>
-        </tr>
-      </thead>
-      <tbody>
-        {satirlar.map((s) => (
-          <tr key={s.anahtar} className="border-b border-border">
-            <th
-              scope="row"
-              className={`py-1.5 pr-3 font-normal ${s.ek ? "text-muted-foreground" : "text-foreground"}`}
-            >
-              {s.ad}
-            </th>
-            <td className="py-1.5 text-right tabular-nums">{s.sayi}</td>
+    <div className="flex flex-col gap-3 self-start">
+      <table className="w-full text-left text-body-md">
+        <caption className="pb-2 text-left font-heading text-heading-sm text-foreground">
+          {baslik}
+        </caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Grup</th>
+            <th scope="col">Ürün sayısı</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {satirlar.map((s) => (
+            <tr key={s.anahtar} className="border-b border-border">
+              <th
+                scope="row"
+                className={`py-1.5 pr-3 font-normal ${s.ek ? "text-muted-foreground" : "text-foreground"}`}
+              >
+                {s.ad}
+              </th>
+              <td className="py-1.5 text-right tabular-nums">{s.sayi}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {/* 182: tablodaki sayılarla aynı kırılım, çubukla. */}
+      <CubukGrafik
+        ad={`Ürün hedefi kırılımı: ${baslik.toLocaleLowerCase("tr")}`}
+        seriler={["Ürün"]}
+        satirlar={satirlar.map((s) => ({ ad: s.ad, degerler: [s.sayi] }))}
+        bicim={(d) => `${d} ürün`}
+        kompakt
+      />
+    </div>
   );
 }

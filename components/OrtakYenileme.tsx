@@ -19,7 +19,7 @@ import {
 } from "@/lib/yenileme";
 
 const DUGME_SINIFI =
-  "group/yenile inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
+  "group/yenile relative z-10 inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
 
 /** Yenile ikonu: fare üstündeyken yarım tur döner, yenilenirken sürekli. */
 function YenileIkonu({ donuyor }: { donuyor: boolean }) {
@@ -52,6 +52,10 @@ function YenileIkonu({ donuyor }: { donuyor: boolean }) {
  * başarısız okumada "<kaynak> şu an ulaşılamıyor.", hiç başarılı okuma
  * yoksa "Veri yok." ve son başarılı güncelleme "—"; kısmi okumada
  * "x kayıt alınamadı." (metinler lib/kaynak-uyarisi.ts).
+ *
+ * `oncekiVeriyiTut` false verilirse hata durumunda önceki veri de
+ * gösterilmez (Direktörlük özeti kartları, E8-T06 · AC-2): hata hep ilk
+ * yükleme hatası gibi görünür.
  */
 export function OrtakYenileme({
   hata,
@@ -60,7 +64,10 @@ export function OrtakYenileme({
   bos,
   kaynak,
   kaynakUyarisi,
+  oncekiVeriyiTut = true,
 }: {
+  /** false: hata durumunda önceki veri de gösterilmez (E8-T06). */
+  oncekiVeriyiTut?: boolean;
   /** Okunan kaynak (T-13.1, E4-T07); uyarı metinleri kaynağı söyler. */
   kaynak?: OkunanKaynak;
   hata: boolean;
@@ -75,7 +82,11 @@ export function OrtakYenileme({
   // Son başarılı içerik. Render sırasında güncellenir (önceki props'tan
   // türeyen durum): yeni içerik geldiyse onu, gelmediyse öncekini tutar.
   const [onceki, setOnceki] = useState<ReactNode | null>(children);
-  const korunan = korunanIcerik(onceki, hata ? null : children);
+  const korunan = oncekiVeriyiTut
+    ? korunanIcerik(onceki, hata ? null : children)
+    : hata
+      ? null
+      : children;
   if (korunan !== onceki) setOnceki(korunan);
 
   const gorunum = yenilemeGorunumu(hata, korunan !== null, kaynak);

@@ -147,6 +147,10 @@ export interface AylikGosterge {
   birim: string;
   /** Kaynak görünüm: "gunluk.pizle_gunluk_katilim_v1". */
   kaynak: string;
+  /** Değerin nereden alındığı (ör. sprint adı); yoksa boş. */
+  aciklama: string;
+  /** Önceki aya göre değişim (E8); değişimi olmayan göstergede boş. */
+  degisim: string;
 }
 
 export interface AylikRaporGirdisi {
@@ -157,7 +161,15 @@ export interface AylikRaporGirdisi {
   notlar: readonly string[];
 }
 
-export const AYLIK_SUTUNLAR = ["Gösterge", "Değer", "Birim", "Kaynak", "Ay"];
+export const AYLIK_SUTUNLAR = [
+  "Gösterge",
+  "Değer",
+  "Birim",
+  "Açıklama",
+  "Önceki aya göre",
+  "Kaynak",
+  "Ay",
+];
 
 /** Aylık gösterge raporunun dosyası. Seçilen gösterge yoksa hata verir. */
 export function aylikRaporDosyasi(g: AylikRaporGirdisi): RaporDosyasi {
@@ -179,6 +191,8 @@ export function aylikRaporDosyasi(g: AylikRaporGirdisi): RaporDosyasi {
           x.ad,
           x.deger,
           x.birim,
+          x.aciklama,
+          x.degisim,
           x.kaynak,
           donem.ad,
         ]),

@@ -35,7 +35,7 @@ export interface SprintOzetiVerisi {
   devamOrani: number | null;
 }
 
-async function sprintleriOku(): Promise<Sprint[]> {
+export async function sprintleriOku(): Promise<Sprint[]> {
   try {
     const { data, error } = await (
       await sunucuIstemcisi()

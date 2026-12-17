@@ -4,7 +4,7 @@ import { gelisimDonemMesaji, oncekiAyAlani } from "@/lib/onceki-ay-durumu";
 
 import type { GelisimOkumasi } from "./gelisim-karti";
 import { OZET_METRIKLERI } from "./metrikler";
-import type { OncekiAyOkumasi } from "./onceki-ay-oku";
+import type { OncekiAyOkumasi } from "@/lib/onceki-ay-oku";
 import type { OzetKartKodu } from "./ozet";
 
 // Kartların önceki ay alanı (E8-T07 · IZL-US8.2.1, E8-T08 · IZL-US8.2.2):
@@ -90,4 +90,35 @@ export function gelisimAyMesaji(
     okuma.sonuc.satirlar.map((s) => s.published_at ?? null),
     istanbulAyi(an),
   );
+}
+
+/**
+ * Katılım kartının aylık karşılaştırma grafiği (182): önceki ay ve bu ayın
+ * devam oranı, kartın kendi sayılarıyla (bu ay: metrikDegerleri, önceki ay:
+ * saklanan değer). Olmayan değer null kalır, sıfır gösterilmez. Önceki ay
+ * okunamadıysa grafik yok (kartta zaten mesaj yazar).
+ */
+export function katilimAyKarsilastirmasi(
+  simdiki: number | null,
+  okuma: OncekiAyOkumasi,
+  an: Date,
+  programBaslangici: Gun | null,
+): { ad: string; degerler: [number | null] }[] | null {
+  const model = oncekiAyModeli(
+    "katilim",
+    simdiki,
+    okuma,
+    an,
+    programBaslangici,
+  );
+  if (model.durum !== "deger" || okuma.durum !== "tamam") return null;
+  const onceki =
+    okuma.degerler.get(OZET_METRIKLERI.katilim.anahtar)?.deger ?? null;
+  return [
+    {
+      ad: model.oncekiAyEtiketi,
+      degerler: [onceki],
+    },
+    { ad: model.buAyEtiketi, degerler: [simdiki] },
+  ];
 }

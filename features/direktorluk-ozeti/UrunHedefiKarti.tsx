@@ -1,3 +1,5 @@
+import { IlerlemeCubugu } from "@/components/IlerlemeCubugu";
+
 import {
   URUN_HEDEFI_ETIKETI,
   type UrunHedefiKartiModeli,
@@ -19,13 +21,18 @@ export function UrunHedefiKarti({ model }: { model: UrunHedefiKartiModeli }) {
     );
   }
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <p
         data-urun-hedefi="deger"
         className="font-heading text-heading-lg text-foreground tabular-nums"
       >
         {model.deger}
       </p>
+      <IlerlemeCubugu
+        deger={model.gerceklesen}
+        toplam={model.hedef}
+        ad={`Ürün hedefi: ${model.deger}`}
+      />
       <p className="text-label text-muted-foreground">{URUN_HEDEFI_ETIKETI}</p>
     </div>
   );
