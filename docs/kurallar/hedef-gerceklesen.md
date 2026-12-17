@@ -2,7 +2,7 @@
 
 - **Task:** [CU-z8r3feb6p4 · 152 · E6-T11 · Hedef–gerçekleşen ve ürün dağılımlarını göster](https://app.clickup.com/t/z8r3feb6p4)
 - **AC:** F6.4 AC-02, AC-03, AC-05
-- **Kod:** [`lib/urun-hedef-gerceklesen.ts`](../../lib/urun-hedef-gerceklesen.ts) (kurallar, saf) · [`features/program-ilerlemesi/hedef-veri.ts`](../../features/program-ilerlemesi/hedef-veri.ts) (okuma, sunucuda) · [`HedefGerceklesenBolumu.tsx`](../../features/program-ilerlemesi/HedefGerceklesenBolumu.tsx) (ekran) · testler yanlarında
+- **Kod:** [`lib/urun-hedef-gerceklesen.ts`](../../lib/urun-hedef-gerceklesen.ts) (kurallar, saf) · [`lib/hedef-gerceklesen-oku.ts`](../../lib/hedef-gerceklesen-oku.ts) (okuma, sunucuda; E8-T05 Ürün hedefi kartı da bunu okur) · [`HedefGerceklesenBolumu.tsx`](../../features/program-ilerlemesi/HedefGerceklesenBolumu.tsx) (ekran) · testler yanlarında
 - **Ekran:** Program İlerlemesi (`/program/ilerleme`), Talep özetinin altında "Ürün hedefi" bölümü. Bütün program dönemi içindir; sayfadaki sprint seçimi bu bölümü değiştirmez.
 
 ## Girdi

@@ -61,7 +61,7 @@ import {
 } from "@/lib/program-ilerlemesi-secimi";
 
 import { HedefGerceklesenBolumu } from "./HedefGerceklesenBolumu";
-import { hedefGerceklesenVerisiniOku } from "./hedef-veri";
+import { hedefGerceklesenVerisiniOku } from "@/lib/hedef-gerceklesen-oku";
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 import { KUTU, SAYFA } from "@/components/gorunum";
