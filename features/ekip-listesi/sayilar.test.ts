@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { type EkipKarti, type EkipListesiGirdisi } from "./liste";
-import { listeSayilari } from "./sayilar";
+import { bekleyenIsler, tumEkiplerinBekleyenIsleri } from "./bekleyen";
+import { listeSayilari, tumEkiplerinSayilari } from "./sayilar";
+import { tumEkiplerinTamamlananIsleri } from "./tamamlanan";
 
 function kart(
   id: string,
@@ -98,5 +100,42 @@ describe("listeSayilari (T-60.1, AC-60.2, AC-60.3)", () => {
 
   it("ekip programda yoksa null döner", () => {
     expect(listeSayilari(girdi(kartlar), 1, "yok")).toBeNull();
+  });
+});
+
+describe("ekip seçilmeden: bütün ekipler (deneme/ui-ux)", () => {
+  const kartlar = [
+    kart("US-1", "closed"),
+    kart("US-2", "open"),
+    kart("US-3", "open", { ekip: "gunluk" }),
+    kart("US-4", "closed", {
+      ekip: "gunluk",
+      kapanisZamani: "2026-12-09T08:00:00Z",
+    }),
+    kart("US-5", "open", { sprintId: 11 }),
+  ];
+
+  it("sayılar bütün ekiplerin aktif sprintteki işlerinin toplamı", () => {
+    expect(tumEkiplerinSayilari(girdi(kartlar), 1)).toEqual({
+      tamamlanan: 2,
+      bekleyen: 2,
+    });
+  });
+
+  it("her iş ekibiyle gelir; tamamlananlarda en son kapanan üstte", () => {
+    const l = tumEkiplerinTamamlananIsleri(girdi(kartlar), 1);
+    expect(l.ekipAdi).toBe("Tüm ekipler");
+    expect(l.sprintAdi).toBe("Sprint 1");
+    expect(l.isler.map((is) => [is.id, is.ekip?.ad])).toEqual([
+      ["US-4", "Günlük"],
+      ["US-1", "Program İzleme"],
+    ]);
+  });
+
+  it("bekleyenler ekip listesindeki sırayla, ekip başına listeyle aynı", () => {
+    const g = girdi(kartlar);
+    const l = tumEkiplerinBekleyenIsleri(g, 1);
+    expect(l.isler.map((is) => is.ekip?.anahtar)).toEqual(["izleme", "gunluk"]);
+    expect(l.isler[0].id).toBe(bekleyenIsler(g, 1, "izleme")?.isler[0].id);
   });
 });

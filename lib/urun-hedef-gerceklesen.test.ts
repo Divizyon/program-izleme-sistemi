@@ -1,133 +1,195 @@
 import { describe, expect, it } from "vitest";
 
+import type { EkipUyeligi } from "@/lib/ekip-devam-girdisi";
+import {
+  ekipDagilimi,
+  gerceklesenUrunSayimi,
+  type SayimUrunu,
+} from "@/lib/gerceklesen-urun-sayimi";
+
 import {
   dagilimToplami,
-  ekipDagilimi,
   hedefGerceklesen,
   HEDEF_GERCEKLESEN_METINLERI as M,
-  olgunlukDagilimi,
-  sprintDagilimi,
   tamamlanmaYuzdesi,
-  type GerceklesenUrun,
 } from "./urun-hedef-gerceklesen";
 
-const S3 = { id: "3", ad: "Sprint 3", baslangic: "2026-11-24" };
-const S4 = { id: "4", ad: "Sprint 4", baslangic: "2026-12-08" };
+// Program dönemi 24 Kasım – 18 Aralık; bugün 15 Aralık.
+const DONEM = { baslangic: "2026-11-24", bitis: "2026-12-18" };
+const BUGUN = "2026-12-15";
 
-const u = (id: string, ek: Partial<GerceklesenUrun> = {}): GerceklesenUrun => ({
-  id,
-  sprint: S4,
-  ekip: "Kuzey",
-  olgunluk: "beta",
-  ...ek,
-});
+function urun(id: string, ek: Partial<SayimUrunu> = {}): SayimUrunu {
+  return {
+    id,
+    durum: "published",
+    ilkYayinTarihi: "2026-12-01T10:00:00+03:00",
+    gecmisDonem: false,
+    olgunluk: "beta",
+    sprintEslesme: "eslesti",
+    sprintId: 3,
+    kaynak: "sprint_case",
+    uyeKimlikleri: ["ali"],
+    ...ek,
+  };
+}
 
-// Örnek: 7 gerçekleşen ürün.
-const URUNLER = [
-  u("1"),
-  u("2", { olgunluk: "demo" }),
-  u("3", { sprint: S3, ekip: "Güney", olgunluk: "live" }),
-  u("4", { sprint: S3, ekip: "Güney" }),
-  u("5", { sprint: null, ekip: "Batı", olgunluk: "discontinued" }),
-  u("6", { ekip: null }),
-  u("7", { olgunluk: null }),
+const URUNLER: SayimUrunu[] = [
+  urun("u1"), // Kuzey, Sprint 3, Beta
+  urun("u2", { sprintId: 4, olgunluk: "live", uyeKimlikleri: ["ali", "ece"] }), // Kuzey
+  urun("u3", { uyeKimlikleri: ["ali", "can"] }), // Kuzey + Güney → Birden fazla ekip
+  urun("u4", { kaynak: "team_project", sprintEslesme: "yok", sprintId: null }), // Bireysel, Sprint yok
+  urun("u5", { sprintEslesme: "eslesmedi", sprintId: null, olgunluk: null }), // Eşleşmedi, Belirtilmemiş
+  urun("u6", { uyeKimlikleri: [] }), // Ekibi belirlenemeyen
+  urun("u7", { ilkYayinTarihi: "2026-11-01T10:00:00+03:00" }), // dönem öncesi: sayılmaz
+  urun("u8", { ilkYayinTarihi: null }), // tarihsiz: sayılmaz, belirtilir
 ];
 
-describe("tamamlanma yüzdesi", () => {
-  it("gerçekleşen ÷ hedef, tam yüzde", () => {
-    expect(tamamlanmaYuzdesi(7, 10)).toBe(70);
-    expect(tamamlanmaYuzdesi(2, 3)).toBe(67);
-    expect(tamamlanmaYuzdesi(12, 10)).toBe(120);
-    expect(tamamlanmaYuzdesi(0, 10)).toBe(0);
+const UYELIKLER: EkipUyeligi[] = [
+  {
+    squad_id: 1,
+    user_id: "ali",
+    member_role: "uye",
+    joined_on: "2026-11-24",
+    left_on: null,
+  },
+  {
+    squad_id: 1,
+    user_id: "ece",
+    member_role: "uye",
+    joined_on: "2026-11-24",
+    left_on: null,
+  },
+  {
+    squad_id: 2,
+    user_id: "can",
+    member_role: "uye",
+    joined_on: "2026-11-24",
+    left_on: null,
+  },
+];
+
+const SPRINTLER = new Map([
+  ["3", { ad: "Sprint 3", baslangic: "2026-11-24" }],
+  ["4", { ad: "Sprint 4", baslangic: "2026-12-08" }],
+]);
+const EKIP_ADLARI = new Map([
+  [1, "Kuzey"],
+  [2, "Güney"],
+]);
+
+function bolum(hedef: number | null | "okunamadi") {
+  const sayim = gerceklesenUrunSayimi(URUNLER, DONEM);
+  return hedefGerceklesen({
+    kaynak: "tamam",
+    hedef,
+    sayim,
+    ekip: ekipDagilimi(sayim.urunler, UYELIKLER, BUGUN),
+    sprintler: SPRINTLER,
+    ekipAdlari: EKIP_ADLARI,
+  });
+}
+
+describe("tamamlanma yüzdesi (AC-02)", () => {
+  it("gerçekleşen ÷ hedef, tam yüzde; 100'ü aşabilir", () => {
+    expect(tamamlanmaYuzdesi(6, 12)).toBe(50);
+    expect(tamamlanmaYuzdesi(1, 3)).toBe(33);
+    expect(tamamlanmaYuzdesi(15, 12)).toBe(125);
   });
 
-  it("hedef girilmediyse yüzde yok", () => {
-    expect(tamamlanmaYuzdesi(7, null)).toBeNull();
-    expect(tamamlanmaYuzdesi(7, 0)).toBeNull();
+  it("hedef yoksa ya da 0 ise yüzde yok", () => {
+    expect(tamamlanmaYuzdesi(6, null)).toBeNull();
+    expect(tamamlanmaYuzdesi(6, 0)).toBeNull();
   });
 });
 
-describe("dağılımlar: toplam gerçekleşene eşit", () => {
-  it("sprint: eskiden yeniye, sprinti bilinmeyen ayrı satırda", () => {
-    const d = sprintDagilimi(URUNLER);
-    expect(d.map((s) => [s.ad, s.sayi])).toEqual([
-      ["Sprint 3", 2],
-      ["Sprint 4", 4],
+describe("hedef–gerçekleşen bölümü (E6-T10 sayımıyla)", () => {
+  const b = bolum(12);
+  if (b.durum !== "tamam") throw new Error("beklenmeyen");
+
+  it("gerçekleşen program dönemindeki ürünler; yüzde buna göre", () => {
+    expect(b).toMatchObject({
+      hedef: 12,
+      hedefMetni: "12 ürün",
+      gerceklesen: 6,
+      tamamlanmaYuzdesi: 50,
+      tarihsizUrunSayisi: 1,
+    });
+  });
+
+  it("her dağılımın toplamı gerçekleşene eşit (AC-03)", () => {
+    expect(dagilimToplami(b.dagilimlar.sprint)).toBe(6);
+    expect(dagilimToplami(b.dagilimlar.ekip)).toBe(6);
+    expect(dagilimToplami(b.dagilimlar.olgunluk)).toBe(6);
+  });
+
+  it("sprint: başlangıç sırasıyla, ardından Eşleşmedi ve Sprint yok", () => {
+    expect(b.dagilimlar.sprint.map((s) => [s.ad, s.sayi])).toEqual([
+      ["Sprint 3", 3],
+      ["Sprint 4", 1],
+      [M.sprintEslesmedi, 1],
       [M.sprintYok, 1],
     ]);
-    expect(dagilimToplami(d)).toBe(URUNLER.length);
   });
 
-  it("ekip: ada göre, ekibi bilinmeyen ayrı satırda", () => {
-    const d = ekipDagilimi(URUNLER);
-    expect(d.map((s) => [s.ad, s.sayi])).toEqual([
-      ["Batı", 1],
-      ["Güney", 2],
-      ["Kuzey", 3],
-      [M.ekipYok, 1],
+  it("ekip: E6-T10 kuralı; Bireysel ve Birden fazla ekip ayrı satırda", () => {
+    expect(b.dagilimlar.ekip.map((s) => [s.ad, s.sayi])).toEqual([
+      ["Kuzey", 3], // u1, u2, u5
+      [M.bireysel, 1], // u4
+      [M.birdenFazlaEkip, 1], // u3
+      [M.ekibiBelirlenemeyen, 1], // u6
     ]);
-    expect(dagilimToplami(d)).toBe(URUNLER.length);
   });
 
-  it("olgunluk: dört seviye her zaman (0 dahil), boş seviye ayrı satırda", () => {
-    const d = olgunlukDagilimi(URUNLER);
-    expect(d.map((s) => [s.ad, s.sayi])).toEqual([
-      ["Demo", 1],
-      ["Beta", 3],
+  it("olgunluk: dört seviye her zaman; boş seviye Belirtilmemiş", () => {
+    expect(b.dagilimlar.olgunluk.map((s) => [s.ad, s.sayi])).toEqual([
+      ["Demo", 0],
+      ["Beta", 4],
       ["Yayında", 1],
-      ["Durduruldu", 1],
+      ["Durduruldu", 0],
       [M.seviyeYok, 1],
     ]);
-    expect(dagilimToplami(d)).toBe(URUNLER.length);
-    expect(olgunlukDagilimi([]).map((s) => s.sayi)).toEqual([0, 0, 0, 0]);
   });
 
-  it("bilinmeyen yoksa bilinmeyen satırı çıkmaz", () => {
-    expect(sprintDagilimi([u("1")]).map((s) => s.ad)).toEqual(["Sprint 4"]);
+  it("çıktıda kişi kimliği yok", () => {
+    expect(JSON.stringify(b)).not.toMatch(/ali|ece|can/);
   });
 });
 
-describe("bölüm (F6.4 AC-02, AC-03, AC-05)", () => {
-  it("hedef, gerçekleşen, yüzde ve dağılımlar", () => {
-    const b = hedefGerceklesen({
-      kaynak: "tamam",
-      hedef: 10,
-      gerceklesen: URUNLER,
-    });
-    expect(b).toMatchObject({
-      durum: "tamam",
-      hedef: 10,
-      hedefMetni: "10 ürün",
-      gerceklesen: 7,
-      tamamlanmaYuzdesi: 70,
-    });
-    if (b.durum !== "tamam") throw new Error();
-    for (const d of Object.values(b.dagilimlar)) {
-      expect(dagilimToplami(d)).toBe(b.gerceklesen);
-    }
-  });
-
-  it("hedef girilmediyse 'Hedef girilmedi', gerçekleşen ve dağılım yine görünür", () => {
-    const b = hedefGerceklesen({
-      kaynak: "tamam",
+describe("durumlar (AC-05)", () => {
+  it("hedef girilmemişse 'Hedef girilmedi', yüzde yok, gerçekleşen yine görünür", () => {
+    expect(bolum(null)).toMatchObject({
       hedef: null,
-      gerceklesen: URUNLER,
-    });
-    expect(b).toMatchObject({
       hedefMetni: M.hedefGirilmedi,
+      gerceklesen: 6,
       tamamlanmaYuzdesi: null,
-      gerceklesen: 7,
     });
   });
 
-  it("Marketplace okunamazsa yalnızca 'Veri yok'", () => {
-    expect(
-      hedefGerceklesen({ kaynak: "okunamadi", hedef: 10, gerceklesen: [] }),
-    ).toEqual({ durum: "veri_yok", metin: "Veri yok" });
+  it("hedef okunamadıysa 'Hedef girilmedi' denmez", () => {
+    expect(bolum("okunamadi")).toMatchObject({
+      hedef: null,
+      hedefMetni: M.hedefOkunamadi,
+    });
   });
 
-  it("hiç gerçekleşen ürün yoksa 0, yüzde 0", () => {
-    const b = hedefGerceklesen({ kaynak: "tamam", hedef: 5, gerceklesen: [] });
-    expect(b).toMatchObject({ gerceklesen: 0, tamamlanmaYuzdesi: 0 });
+  it("Marketplace okunamadıysa yalnızca 'Veri yok'", () => {
+    expect(hedefGerceklesen({ kaynak: "okunamadi" })).toEqual({
+      durum: "veri_yok",
+    });
+  });
+
+  it("adı bilinmeyen sprint ve ekip kimliğiyle görünür, kaybolmaz", () => {
+    const sayim = gerceklesenUrunSayimi([urun("x", { sprintId: 9 })], DONEM);
+    const s = hedefGerceklesen({
+      kaynak: "tamam",
+      hedef: 1,
+      sayim,
+      ekip: ekipDagilimi(sayim.urunler, UYELIKLER, BUGUN),
+      sprintler: new Map(),
+      ekipAdlari: new Map(),
+    });
+    if (s.durum !== "tamam") throw new Error("beklenmeyen");
+    expect(s.dagilimlar.sprint[0].ad).toBe("Sprint 9");
+    expect(s.dagilimlar.ekip[0].ad).toBe("Ekip 1");
   });
 });

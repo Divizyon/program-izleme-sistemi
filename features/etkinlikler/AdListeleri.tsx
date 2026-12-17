@@ -9,8 +9,7 @@ import {
 // Etkinlik detay panelindeki iki ad listesi · E10-T04. Yalnızca gösterir;
 // veri ve erişim kaydı ad-listeleri-veri.ts ve ad-listeleri-erisim.ts'te.
 
-const bolumSinifi =
-  "flex flex-col gap-3 rounded-xl border border-border bg-card p-4";
+const bolumSinifi = "flex flex-col gap-3 border border-border bg-card p-4";
 
 function KayitOlanlar({ liste }: { liste: KayitOlanlarListesi }) {
   if (liste.durum !== "adlar") {
@@ -51,7 +50,7 @@ function Katilanlar({ liste }: { liste: KatilanlarListesi }) {
         <li key={s.kullaniciId} className="flex items-center gap-2 py-1.5">
           <span>{s.ad}</span>
           {s.online ? (
-            <span className="rounded-full bg-success-subtle px-2.5 py-0.5 text-label text-foreground">
+            <span className="bg-success-subtle px-2.5 py-0.5 text-label text-foreground">
               {AD_LISTESI_METINLERI.online}
             </span>
           ) : null}

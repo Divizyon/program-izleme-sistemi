@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { bugunuKapsayanSprint } from "./aktif-sprint";
 import { istanbulGunu } from "./devam";
 import {
   donemKisayollari,
@@ -12,7 +11,6 @@ import { ortakFiltreyiOku } from "./ortak-filtre";
 // 2026-12-09 Çarşamba; bu hafta 7–13 Aralık, geçen hafta 30 Kasım–6 Aralık.
 const GIRDI: KisayolGirdisi = {
   bugun: "2026-12-09",
-  aktifSprint: { baslangic: "2026-12-07", bitis: "2026-12-20" },
   sinir: null,
 };
 
@@ -79,31 +77,6 @@ describe("Pazartesi 00:00 (TR) geçişi (AC-37.2)", () => {
   });
 });
 
-describe("Aktif Sprint (AC-37.3)", () => {
-  it("Ortak Veri'deki güncel sprintin tarihlerini seçiyor", () => {
-    expect(kisayolTarihi("aktif-sprint", GIRDI)).toEqual(
-      aralik("2026-12-07", "2026-12-20"),
-    );
-  });
-
-  it("aktif sprint yoksa seçilemiyor", () => {
-    expect(
-      kisayolTarihi("aktif-sprint", { ...GIRDI, aktifSprint: null }),
-    ).toBeNull();
-  });
-
-  it("bugünü kapsayan sprint seçiliyor; birden çoksa en son başlayan", () => {
-    const sprintler = [
-      { baslangic: "2026-11-23", bitis: "2026-12-06" },
-      { baslangic: "2026-12-07", bitis: "2026-12-20" },
-      { baslangic: "2026-12-09", bitis: "2026-12-12" },
-    ];
-    expect(bugunuKapsayanSprint(sprintler, "2026-12-08")).toEqual(sprintler[1]);
-    expect(bugunuKapsayanSprint(sprintler, "2026-12-10")).toEqual(sprintler[2]);
-    expect(bugunuKapsayanSprint(sprintler, "2026-12-21")).toBeNull();
-  });
-});
-
 describe("program sınırı (PO kararı, 7 Aralık 2026)", () => {
   const sinir = { ilk: "2026-12-02", son: "2026-12-11" };
 
@@ -121,9 +94,6 @@ describe("program sınırı (PO kararı, 7 Aralık 2026)", () => {
     );
     expect(kisayolTarihi("gecen-hafta", girdi)).toEqual(
       aralik("2026-12-02", "2026-12-06"),
-    );
-    expect(kisayolTarihi("aktif-sprint", girdi)).toEqual(
-      aralik("2026-12-07", "2026-12-11"),
     );
   });
 
@@ -170,23 +140,23 @@ describe("donemKisayollari (AC-37.1)", () => {
     );
   });
 
-  it("seçilemeyen kısayolun sorgusu yok", () => {
+  it("programla kesişmeyen kısayolun sorgusu yok", () => {
     const kisayollar = donemKisayollari(oku({}), {
       ...GIRDI,
-      aktifSprint: null,
+      bugun: "2026-12-23",
+      sinir: { ilk: "2026-12-02", son: "2026-12-11" },
     });
-    expect(kisayollar.find((k) => k.kod === "aktif-sprint")).toMatchObject({
+    expect(kisayollar.find((k) => k.kod === "bu-hafta")).toMatchObject({
       sorgu: null,
       secili: false,
     });
   });
 
-  it("beş kısayol, kartın sırasıyla", () => {
+  it("dört kısayol, kartın sırasıyla (Aktif Sprint yok)", () => {
     expect(donemKisayollari(oku({}), GIRDI).map((k) => k.ad)).toEqual([
       "Bu Hafta",
       "Geçen Hafta",
       "Son 2 Hafta",
-      "Aktif Sprint",
       "Tüm Program",
     ]);
   });

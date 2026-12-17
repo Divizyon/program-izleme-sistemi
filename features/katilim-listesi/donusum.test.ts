@@ -17,10 +17,6 @@ const PROGRAMLAR: HamVeri["programlar"] = [
 function ham(ek: Partial<HamVeri> = {}): HamVeri {
   return {
     programlar: PROGRAMLAR,
-    sprintler: [
-      { iteration_id: 1, starts_on: "2026-11-17", ends_on: "2026-11-28" },
-      { iteration_id: 2, starts_on: "2026-12-01", ends_on: "2026-12-14" },
-    ],
     olaylar: [
       // 1 Aralık 07:00 UTC = 10:00 TR; 3 Aralık 22:30 UTC = 4 Aralık 01:30 TR.
       { id: 10, iteration_id: 2, starts_at: "2026-12-01T07:00:00Z" },
@@ -78,7 +74,7 @@ describe("program kapsamı (T-1.1)", () => {
     expect(listeGirdisiniKur(ham(), KATILIM, "2026-09-01")).toBeNull();
   });
 
-  it("bitişik iterasyonlar tek program: etkinlik, gün ve sprintler zincirden", () => {
+  it("bitişik iterasyonlar tek program: etkinlik ve gün zincirden", () => {
     // Dev'deki gibi: İterasyon 3 (30 Kas–6 Ara) ve İterasyon 4 (7–13 Ara)
     // bitişik; aynı gün başlayan Seed İterasyon 2 (7–11 Ara) zincire girmez.
     const girdi = listeGirdisiniKur(
@@ -103,11 +99,6 @@ describe("program kapsamı (T-1.1)", () => {
             ends_on: "2026-12-13",
           },
         ],
-        sprintler: [
-          { iteration_id: 5, starts_on: "2026-11-30", ends_on: "2026-12-06" },
-          { iteration_id: 2, starts_on: "2026-12-07", ends_on: "2026-12-11" },
-          { iteration_id: 6, starts_on: "2026-12-07", ends_on: "2026-12-13" },
-        ],
         olaylar: [
           { id: 20, iteration_id: 5, starts_at: "2026-12-01T07:00:00Z" },
           { id: 21, iteration_id: 6, starts_at: "2026-12-08T07:00:00Z" },
@@ -128,10 +119,6 @@ describe("program kapsamı (T-1.1)", () => {
     )!;
     expect(girdi.etkinlikler.map((e) => e.id)).toEqual(["20", "21"]);
     expect(girdi.programGunleri).toEqual(["2026-12-01", "2026-12-08"]);
-    expect(girdi.sprintler).toEqual([
-      { baslangic: "2026-11-30", bitis: "2026-12-06" },
-      { baslangic: "2026-12-07", bitis: "2026-12-13" },
-    ]);
   });
 });
 
@@ -141,12 +128,9 @@ describe("katılımcı listesinin girdisi (T-21.1)", () => {
     expect(girdi?.programGunleri).toEqual(["2026-12-01", "2026-12-04"]);
   });
 
-  it("başka programın etkinliği sayılmıyor; sprintler yalnızca bu programdan", () => {
+  it("başka programın etkinliği sayılmıyor", () => {
     const girdi = listeGirdisiniKur(ham(), KATILIM, BUGUN);
     expect(girdi?.etkinlikler.map((e) => e.id)).toEqual(["10", "11"]);
-    expect(girdi?.sprintler).toEqual([
-      { baslangic: "2026-12-01", bitis: "2026-12-14" },
-    ]);
     expect(girdi?.kayitlar).toEqual(KATILIM.kayitlar);
   });
 

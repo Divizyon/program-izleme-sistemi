@@ -10,8 +10,10 @@ import {
   gecmisUyarilar,
   hesaplanamadiMetni,
   hesaplanamayanTurler,
+  kararNotuBilgisi,
   katilimciKimlikleri,
   kaynakBaglantisi,
+  notYazanKimlikleri,
   konuAdi,
   okunandanUyari,
   suz,
@@ -38,6 +40,7 @@ const OKUNAN: OkunanUyari = {
   kapanma: null,
   kapanmaNedeni: null,
   kararDurumu: "pending",
+  kararNotu: null,
 };
 
 function uyari(ozellik: Partial<Uyari>): Uyari {
@@ -56,6 +59,7 @@ function uyari(ozellik: Partial<Uyari>): Uyari {
     kapanma: null,
     kapanmaNedeni: null,
     kararDurumu: "pending",
+    kararNotu: null,
     ...ozellik,
   };
 }
@@ -409,5 +413,68 @@ describe("hesaplanamayan türler (PO, 14 Aralık)", () => {
     expect(
       hesaplanamayanTurler(TURLER, { ...son, hataliTurler: [] }, new Map()),
     ).toEqual([]);
+  });
+});
+
+describe("karar notu (E7-T07)", () => {
+  const NOTLU: OkunanUyari = {
+    ...OKUNAN,
+    id: "9",
+    durum: "kapali",
+    kapanma: "2026-12-15T10:00:00+00:00",
+    kapanmaNedeni: "resolved",
+    kararDurumu: "decided",
+    kararNotu: {
+      metin: "Mentorla görüşüldü.",
+      yazanId: "yonetici-1",
+      zaman: "2026-12-16T11:05:00.000Z",
+    },
+  };
+
+  it("kapanan uyarının notu ekrana gelir (AC-08.5)", () => {
+    const u = okunandanUyari(NOTLU);
+    expect(u?.kararDurumu).toBe("decided");
+    expect(u?.kararNotu?.metin).toBe("Mentorla görüşüldü.");
+    expect(u?.kararNotu?.zaman.toISOString()).toBe("2026-12-16T11:05:00.000Z");
+    expect(okunandanUyari(OKUNAN)?.kararNotu).toBeNull();
+  });
+
+  it("notun zamanı bozuksa not gösterilmez, uyarı kalır", () => {
+    const u = okunandanUyari({
+      ...NOTLU,
+      kararNotu: { ...NOTLU.kararNotu!, zaman: "dün" },
+    });
+    expect(u).not.toBeNull();
+    expect(u?.kararNotu).toBeNull();
+  });
+
+  it("son düzenleme bilgisi: yazanın adı ve zamanı; ad yoksa yalnız zaman (AC-08.3)", () => {
+    const not = okunandanUyari(NOTLU)!.kararNotu!;
+    expect(kararNotuBilgisi(not, new Map([["yonetici-1", "Selin Kaya"]]))).toBe(
+      "Son düzenleme: Selin Kaya · 16.12.2026 14:05",
+    );
+    expect(kararNotuBilgisi(not, new Map())).toBe(
+      "Son düzenleme: 16.12.2026 14:05",
+    );
+  });
+
+  it("notu yazanların kimlikleri tekil", () => {
+    const sonuc = {
+      durum: "tamam" as const,
+      acik: [OKUNAN, { ...NOTLU, id: "10", durum: "acik" as const }],
+      gecmis: [NOTLU],
+      turler: [],
+      sonHesaplama: null,
+      sonBasarili: {},
+    };
+    expect(notYazanKimlikleri(sonuc)).toEqual(["yonetici-1"]);
+    expect(
+      uyariVerisiOlustur(
+        sonuc,
+        new Map(),
+        new Map(),
+        new Map([["yonetici-1", "Selin Kaya"]]),
+      ).notYazanAdlari.get("yonetici-1"),
+    ).toBe("Selin Kaya");
   });
 });

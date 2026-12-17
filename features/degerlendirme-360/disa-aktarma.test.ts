@@ -27,14 +27,14 @@ const ENVANTER: EnvanterVerisi = {
       ekipler: [
         {
           ekip: "Arı",
-          yetkinlik: "İletişim",
+          bolum: "İletişim",
           ortalama: 0.5,
           katilimciSayisi: 2,
         },
       ],
       program: [
         {
-          yetkinlik: "İletişim",
+          bolum: "İletişim",
           ortalama: 0.5,
           katilimciSayisi: 2,
           yon: "artis",
@@ -49,7 +49,7 @@ const ENVANTER: EnvanterVerisi = {
           kisiId: "k1",
           ad: "Ali Demir",
           ekip: "Zeytin",
-          yetkinlik: "İletişim",
+          bolum: "İletişim",
           baslangic: 3,
           bitis: 3.25,
           fark: 0.25,
@@ -59,26 +59,26 @@ const ENVANTER: EnvanterVerisi = {
       ekipler: [
         {
           ekip: "Zeytin",
-          yetkinlik: "İletişim",
+          bolum: "İletişim",
           ortalama: 0.25,
           katilimciSayisi: 1,
         },
         {
           ekip: "Arı",
-          yetkinlik: "İletişim",
+          bolum: "İletişim",
           ortalama: -0.125,
           katilimciSayisi: 3,
         },
       ],
       program: [
         {
-          yetkinlik: "İletişim",
+          bolum: "İletişim",
           ortalama: 0.04,
           katilimciSayisi: 4,
           yon: "artis",
         },
         {
-          yetkinlik: "Takım çalışması",
+          bolum: "Takım çalışması",
           ortalama: null,
           katilimciSayisi: 0,
           yon: null,

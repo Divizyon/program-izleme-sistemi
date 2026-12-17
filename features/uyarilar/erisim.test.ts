@@ -20,6 +20,7 @@ const VERI: UyariVerisi = {
   sonBasarili: new Map(),
   ekipAdlari: new Map(),
   kisiAdlari: new Map(),
+  notYazanAdlari: new Map(),
 };
 
 const KATILIMCI_UYARISI: Uyari = {
@@ -37,6 +38,7 @@ const KATILIMCI_UYARISI: Uyari = {
   kapanma: null,
   kapanmaNedeni: null,
   kararDurumu: "pending",
+  kararNotu: null,
 };
 
 const ADLI_VERI: UyariVerisi = {

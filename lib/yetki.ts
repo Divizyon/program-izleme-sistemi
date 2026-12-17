@@ -54,6 +54,15 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/ozet",
   },
+  // Raporlar (E9-T01, US-9.1.1): aylık gösterge raporu, sprint özeti ve
+  // rapor arşivi; toplu, kişi adı ve kişi düzeyi sonuç yok (US-9.1.3,
+  // US-9.2.2).
+  raporlar: {
+    story: "US-9.1.1",
+    ad: "Raporlar",
+    veri: "toplu",
+    adres: "/raporlar",
+  },
   ekip_ozeti: {
     story: "US-20",
     ad: "Ekip özet tablosu",
@@ -85,6 +94,14 @@ export const EKRANLAR = {
     ad: "Günlük aktifliği",
     veri: "toplu",
     adres: "/katilim/gunluk",
+  },
+  // Talepler (E4-T03 · US-5): Günlük aktifliği'nin menüdeki alt sekmesi;
+  // talep sayıları ve yanıt süresi, kişi yok.
+  gunluk_talepler: {
+    story: "US-5",
+    ad: "Talepler",
+    veri: "toplu",
+    adres: "/katilim/gunluk/talepler",
   },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
@@ -166,6 +183,15 @@ export const EKRANLAR = {
     ad: "Ekip detayı: üyelerin 360° puanları",
     veri: "bireysel",
     adres: "/program/ilerleme/ekip/[id]",
+  },
+  // Bekleyen işler listesi (T-55.1): bir ekibin açık kartları; kişi yok.
+  // Menüde Ekipler'in alt başlığı (deneme/ui-ux); yetkisi Ekipler'le aynı
+  // (toplu veri, sayfa ekipListesiErisimi ile kontrol edilir).
+  bekleyen_isler: {
+    story: "US-55",
+    ad: "Bekleyen işler",
+    veri: "toplu",
+    adres: "/program/bekleyen",
   },
   // Tamamlanan işler listesi (T-54.1, US-54): US kimliği, başlık ve son
   // CLOSED tarihi; sorumlu kişi saklanmaz.

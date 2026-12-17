@@ -60,11 +60,11 @@ export function EtkinlikListesi({
         >
           <h3
             id={`hafta-baslik-${g.baslangic}`}
-            className="flex flex-wrap items-center gap-2 rounded-xl bg-krem px-3 py-2.5 font-heading text-heading-sm text-foreground tabular-nums"
+            className="flex flex-wrap items-center gap-2 bg-krem px-3 py-2.5 font-heading text-heading-sm text-foreground tabular-nums"
           >
             Hafta: {g.baslik}
             {g.baslangic === hedef && g.baslangic <= bugun && (
-              <span className="rounded-full bg-brand px-2.5 py-0.5 font-sans text-body-sm font-medium text-primary-foreground">
+              <span className="bg-brand px-2.5 py-0.5 font-sans text-body-sm font-medium text-primary-foreground">
                 {/* Nokta yalnızca ekran okuyucuda; görünürde çip ayırır. */}
                 <span className="sr-only">· </span>Bu hafta
               </span>
@@ -116,7 +116,7 @@ export function EtkinlikListesi({
                             type="button"
                             onClick={() => sec(e.id)}
                             aria-pressed={secili}
-                            className="w-fit rounded-lg text-left font-medium text-foreground underline-offset-4 hover:underline hover:decoration-primary hover:decoration-2"
+                            className="w-fit text-left font-medium text-foreground underline-offset-4 hover:underline hover:decoration-gri-dolgu hover:decoration-2"
                           >
                             {e.ad}
                           </button>

@@ -321,6 +321,30 @@ describe("uyarilariOkuVe · E7-T04, E7-T05", () => {
     });
   });
 
+  it("karar notu yalnız son haliyle gelir; notsuz uyarıda null (E7-T07)", async () => {
+    const notZamani = "2026-12-16T11:05:00.000Z";
+    const { b } = okuma({
+      uyarilar: vi.fn(async () => [
+        { ...satir(), decision_status: "pending", decision_note: null },
+        {
+          ...satir({ id: 8, closed_at: AN, close_reason: "resolved" }),
+          decision_status: "decided",
+          decision_note: "  Mentorla görüşüldü.  ",
+          decision_note_by: "kullanici-1",
+          decision_note_at: notZamani,
+        },
+      ]),
+    });
+    const sonuc = await uyarilariOkuVe(b);
+    if (sonuc.durum !== "tamam") throw new Error();
+    expect(sonuc.acik[0].kararNotu).toBeNull();
+    expect(sonuc.gecmis[0].kararNotu).toEqual({
+      metin: "Mentorla görüşüldü.",
+      yazanId: "kullanici-1",
+      zaman: notZamani,
+    });
+  });
+
   it("son hesaplamada hata veren türün son başarılı hesaplaması gelir", async () => {
     const onceki = "2026-12-14T07:00:00.000Z";
     const sonBasarili = vi.fn(async () => onceki);

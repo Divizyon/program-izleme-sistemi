@@ -2,9 +2,16 @@
 
 import { useState, type ReactNode } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import {
   KATILIMCI_DETAYI_METINLERI as M,
@@ -14,6 +21,7 @@ import {
   type PuanHucresi,
 } from "./katilimci-detayi";
 import type { DonemGorunumu, IliskiGorunumu } from "./okuma";
+import { ALT_BASLIK, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 // 360'ın verdiği değer olduğu gibi gösterilir (yuvarlanmaz, PO 7 Aralık).
 const puanBicimi = new Intl.NumberFormat("tr-TR", {
@@ -39,13 +47,11 @@ function hucreYaz(h: PuanHucresi): string {
 }
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const ILK = `${HUCRE} ${ILK_HUCRE}`;
 const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
-const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 const ACIKLAMA = "text-body-sm text-muted-foreground";
 
 function Tablo({ children }: { children: ReactNode }) {
@@ -54,6 +60,13 @@ function Tablo({ children }: { children: ReactNode }) {
       <table className={TABLO}>{children}</table>
     </div>
   );
+}
+
+function katilimciEtiketi(
+  s: { ad: string; ekip: string | null } | undefined,
+): string {
+  if (!s) return "—";
+  return s.ekip ? `${s.ad} · ${s.ekip}` : s.ad;
 }
 
 /**
@@ -76,26 +89,59 @@ export function KatilimciDetayi({
   const detay = id === null ? null : katilimciDetayi(donemler, iliskiler, id);
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
-      <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
-        {M.baslik}
-      </h2>
+    <section className={`${KUTU} flex flex-col gap-5`}>
+      <h2 className={BOLUM_BASLIGI}>{M.baslik}</h2>
       {secenekler.length === 0 || id === null ? (
         <p className={ACIKLAMA}>{M.katilimciYok}</p>
       ) : (
         <>
-          <label className="flex w-fit flex-col gap-1 text-label text-muted-foreground">
-            Katılımcı
-            <AcilirSecim
-              deger={id}
-              degisince={(d) => setSeciliId(d)}
-              className="min-w-72"
-              secenekler={secenekler.map((s) => ({
-                deger: s.id,
-                etiket: s.ekip ? `${s.ad} · ${s.ekip}` : s.ad,
-              }))}
-            />
-          </label>
+          {/* Katılımcı filtresi (deneme/ui-ux, ortak filtre kavramı): seçim
+              hemen uygulanır; sayfa içi durumdur, adrese yazılmaz. */}
+          <form
+            key={id}
+            // Seçim hemen uygulanır (TL, PR #261): Göster yok.
+            onChange={(e) => e.currentTarget.requestSubmit()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = new FormData(e.currentTarget).get("katilimci");
+              if (typeof d === "string") setSeciliId(d);
+            }}
+          >
+            <AcilirFiltre
+              etkinSayisi={id === secenekler[0].id ? 0 : 1}
+              sol={
+                <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                  Gösterilen:{" "}
+                  <span className="inline-flex items-center gap-1.5 bg-muted px-3 py-1 text-body-sm font-medium text-foreground">
+                    <Ikon
+                      ad="ekip"
+                      className="size-3.5 text-muted-foreground"
+                    />
+                    {katilimciEtiketi(secenekler.find((s) => s.id === id))}
+                  </span>
+                </p>
+              }
+            >
+              <div className="flex flex-col gap-2 divide-y divide-border">
+                <fieldset className="flex flex-col gap-2 pb-2">
+                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                    Katılımcı
+                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                      {secenekler.length} katılımcı
+                    </span>
+                  </legend>
+                  <TekliSecimListesi
+                    name="katilimci"
+                    secili={id}
+                    secenekler={secenekler.map((s) => ({
+                      deger: s.id,
+                      etiket: katilimciEtiketi(s),
+                    }))}
+                  />
+                </fieldset>
+              </div>
+            </AcilirFiltre>
+          </form>
           {detay && <Detay detay={detay} />}
         </>
       )}

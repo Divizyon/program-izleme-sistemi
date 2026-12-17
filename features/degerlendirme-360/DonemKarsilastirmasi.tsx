@@ -22,12 +22,14 @@ import {
 
 import { puanMetni } from "./donem-sonuclari";
 import type { KarsilastirmaVerisi } from "./karsilastirma-girdisi";
+import { AcilirSecim } from "@/components/AcilirSecim";
+import { AC_KAPA_OZET } from "@/components/ac-kapa";
+import { ALT_BASLIK, BOLUM_BASLIGI, GIRDI, KUTU } from "@/components/gorunum";
+import { Ikon } from "@/components/Ikon";
+import { ILK_HUCRE, SATIR, TABLO_BASLIK } from "@/components/tablo";
 
-const SECIM_KUTUSU =
-  "rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
-const BASLIK = "whitespace-nowrap py-2 pr-4 text-label text-muted-foreground";
-const HUCRE = "py-2 pr-4";
-const SATIR = "border-b border-border last:border-0 hover:bg-muted";
+const BASLIK = TABLO_BASLIK;
+const HUCRE = "border-b border-border px-3 py-3";
 
 const farkBicimi = new Intl.NumberFormat("tr-TR", {
   maximumFractionDigits: 2,
@@ -100,17 +102,16 @@ export function DonemKarsilastirmasi({
         />
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Değerlendirici türü
-          <select
-            value={tur}
-            onChange={(e) => turDegisti(e.target.value as Degerlendirici)}
-            className={SECIM_KUTUSU}
-          >
-            {DEGERLENDIRICILER.map((d) => (
-              <option key={d.kod} value={d.kod}>
-                {d.ad}
-              </option>
-            ))}
-          </select>
+          <AcilirSecim
+            aria-label="Değerlendirici türü"
+            deger={tur}
+            degisince={(d) => turDegisti(d as Degerlendirici)}
+            secenekler={DEGERLENDIRICILER.map((d) => ({
+              deger: d.kod,
+              etiket: d.ad,
+            }))}
+            className="min-w-48"
+          />
         </label>
       </div>
       {hata && (
@@ -134,7 +135,7 @@ export function DonemKarsilastirmasi({
       )}
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-heading-sm">Program</h3>
+        <h3 className={ALT_BASLIK}>Program</h3>
         <p className="text-body-md text-muted-foreground">
           Program değeri, o dönemde puanı gösterilebilen katılımcıların
           ortalamasıdır.
@@ -172,9 +173,9 @@ type Secili = Extract<KarsilastirmaSecimi, { durum: "secili" }>;
 
 function Cerceve({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 shadow-card">
+    <section className={`${KUTU} flex flex-col gap-4`}>
       <header className="flex flex-col gap-1">
-        <h2 className="text-heading-md">İki dönem karşılaştırması</h2>
+        <h2 className={BOLUM_BASLIGI}>İki dönem karşılaştırması</h2>
         <p className="text-body-md text-muted-foreground">
           Değişim, 360°&apos;ın iki dönem için verdiği değerlerin farkıdır;
           yeniden hesaplanmaz. Akranı 3&apos;ten az olan katılımcının akran
@@ -200,17 +201,13 @@ function DonemSecici({
   return (
     <label className="flex flex-col gap-1 text-label text-muted-foreground">
       {etiket}
-      <select
-        value={deger}
-        onChange={(e) => degistir(e.target.value)}
-        className={`min-w-56 ${SECIM_KUTUSU}`}
-      >
-        {secenekler.map((s) => (
-          <option key={s.anahtar} value={s.anahtar}>
-            {s.ad}
-          </option>
-        ))}
-      </select>
+      <AcilirSecim
+        aria-label={etiket}
+        deger={deger}
+        degisince={degistir}
+        secenekler={secenekler.map((s) => ({ deger: s.anahtar, etiket: s.ad }))}
+        className="min-w-56"
+      />
     </label>
   );
 }
@@ -261,10 +258,10 @@ function DegisimTablosu({
   yanYana?: ReadonlyMap<string, DegisimHucresi>;
 }) {
   return (
-    <table className="w-full text-left text-body-md">
+    <table className="w-full border-separate border-spacing-0 text-left text-body-md">
       <caption className="sr-only">{baslik}</caption>
       <thead>
-        <tr className="border-b-2 border-border">
+        <tr className="bg-krem">
           <th scope="col" className={BASLIK}>
             Yetkinlik
           </th>
@@ -289,7 +286,7 @@ function DegisimTablosu({
           const p = yanYana?.get(yetkinlik);
           return (
             <tr key={yetkinlik} className={SATIR}>
-              <th scope="row" className={`${HUCRE} font-medium`}>
+              <th scope="row" className={`${HUCRE} ${ILK_HUCRE} font-medium`}>
                 {yetkinlik}
               </th>
               {hucre.durum === "var" ? (
@@ -329,17 +326,21 @@ function DonemSirasiTablosu({
 }) {
   const satirlar = donemSirasi(veri.kayitlar, donemler, tur);
   return (
-    <details className="flex flex-col gap-2">
-      <summary className="cursor-pointer text-body-md font-medium">
+    <details className="group/donem flex flex-col gap-2">
+      <summary className={AC_KAPA_OZET}>
         Aradaki dönemler ({donemler.length - 2}): program sonuçları sırayla
+        <Ikon
+          ad="asagi"
+          className="size-3.5 transition-transform duration-200 group-open/donem:rotate-180 motion-reduce:transition-none"
+        />
       </summary>
       <p className="py-2 text-body-md text-muted-foreground">
         Değişim yine seçilen iki dönem arasında gösterilir.
       </p>
-      <table className="w-full text-left text-body-md">
+      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
         <caption className="sr-only">Dönemlerin program sonuçları</caption>
         <thead>
-          <tr className="border-b-2 border-border">
+          <tr className="bg-krem">
             <th scope="col" className={BASLIK}>
               Yetkinlik
             </th>
@@ -353,7 +354,7 @@ function DonemSirasiTablosu({
         <tbody>
           {satirlar.map((s) => (
             <tr key={s.yetkinlik} className={SATIR}>
-              <th scope="row" className={`${HUCRE} font-medium`}>
+              <th scope="row" className={`${HUCRE} ${ILK_HUCRE} font-medium`}>
                 {s.yetkinlik}
               </th>
               {s.degerler.map((d, i) => (
@@ -390,7 +391,7 @@ function EkipBolumu({
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-heading-sm">Ekipler</h3>
+      <h3 className={ALT_BASLIK}>Ekipler</h3>
       <p className="text-body-md text-muted-foreground">
         Ekip değeri 360°&apos;ın verdiği ekip ortalamasıdır (dönem sonuçlarıyla
         aynı). Yalnızca iki dönemde de sonucu olan ekiplerin değişimi
@@ -409,32 +410,32 @@ function EkipBolumu({
             <div className="flex flex-wrap items-end gap-4">
               <label className="flex flex-col gap-1 text-label text-muted-foreground">
                 Ekip
-                <select
-                  value={ekip?.ekip ?? ""}
-                  onChange={(e) => setSeciliEkip(e.target.value)}
-                  className={SECIM_KUTUSU}
-                >
-                  {ikiDonemli.map((e) => (
-                    <option key={e.ekip} value={e.ekip}>
-                      {e.ekip}
-                    </option>
-                  ))}
-                </select>
+                <AcilirSecim
+                  aria-label="Ekip"
+                  deger={ekip?.ekip ?? ""}
+                  degisince={setSeciliEkip}
+                  secenekler={ikiDonemli.map((e) => ({
+                    deger: e.ekip,
+                    etiket: e.ekip,
+                  }))}
+                  className="min-w-48"
+                />
               </label>
               <label className="flex flex-col gap-1 text-label text-muted-foreground">
                 Ekipleri sırala
-                <select
-                  value={siraYetkinligi}
-                  onChange={(e) => setSiraYetkinligi(e.target.value)}
-                  className={SECIM_KUTUSU}
-                >
-                  <option value="">Ekip adına göre</option>
-                  {yetkinlikler.map((y) => (
-                    <option key={y} value={y}>
-                      {y} değişimine göre
-                    </option>
-                  ))}
-                </select>
+                <AcilirSecim
+                  aria-label="Ekipleri sırala"
+                  deger={siraYetkinligi}
+                  degisince={setSiraYetkinligi}
+                  secenekler={[
+                    { deger: "", etiket: "Ekip adına göre" },
+                    ...yetkinlikler.map((y) => ({
+                      deger: y,
+                      etiket: `${y} değişimine göre`,
+                    })),
+                  ]}
+                  className="min-w-56"
+                />
               </label>
             </div>
           )}
@@ -502,7 +503,7 @@ function KatilimciBolumu({
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-heading-sm">Katılımcılar</h3>
+      <h3 className={ALT_BASLIK}>Katılımcılar</h3>
       {kisiler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
           Bu türde katılımcı puanı yok.
@@ -519,7 +520,7 @@ function KatilimciBolumu({
               type="search"
               value={arama}
               onChange={(e) => setArama(e.target.value)}
-              className={`max-w-sm ${SECIM_KUTUSU}`}
+              className={`w-full max-w-sm ${GIRDI}`}
             />
           </label>
           {bulunan.length === 0 ? (
@@ -538,7 +539,7 @@ function KatilimciBolumu({
                           type="button"
                           aria-pressed={k.katilimciId === seciliId}
                           onClick={() => setSeciliId(k.katilimciId)}
-                          className="rounded-sm border border-border px-3 py-1 text-body-md hover:bg-muted aria-pressed:bg-muted aria-pressed:font-medium"
+                          className="border border-border bg-card px-3 py-1.5 text-body-md transition-colors duration-200 hover:bg-uzerine aria-pressed:border-secili aria-pressed:bg-secili aria-pressed:font-medium aria-pressed:text-secili-yazi motion-reduce:transition-none"
                         >
                           {k.katilimciAdi}
                         </button>

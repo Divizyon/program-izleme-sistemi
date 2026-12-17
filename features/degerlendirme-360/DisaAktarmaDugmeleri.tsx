@@ -11,11 +11,11 @@ import {
   ustBilgi,
   type DisaAktarmaGirdisi,
 } from "./disa-aktarma";
+import { DUGME_BIRINCIL } from "@/components/gorunum";
 
 type Girdi = Omit<DisaAktarmaGirdisi, "disaAktarmaAni">;
 
-const DUGME =
-  "inline-flex h-8 items-center justify-center rounded-sm bg-muted px-3 text-body-md font-medium text-foreground hover:bg-muted-hover";
+const DUGME = DUGME_BIRINCIL;
 
 /**
  * "CSV indir" ve "PDF indir" (E5-T08). İkisi de tarayıcıda, ekranda zaten

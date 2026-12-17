@@ -49,7 +49,7 @@ export function TemaGecisi() {
       onClick={degistir}
       aria-label={etiket}
       title={etiket}
-      className="inline-flex size-9 items-center justify-center rounded-sm text-heading-md text-foreground hover:bg-muted"
+      className="inline-flex size-9 items-center justify-center text-heading-md text-foreground hover:bg-muted"
     >
       <span aria-hidden="true">{sonraki === "gece" ? "☾" : "☀"}</span>
     </button>

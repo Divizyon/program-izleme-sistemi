@@ -242,9 +242,9 @@ function envanterBolumleri(
     notlar: [
       "Dönem içi fark: bitiş envanteri − başlangıç envanteri (360°). Ortalama, farkı olan katılımcıların ortalamasıdır.",
     ],
-    sutunlar: ["Yetkinlik", "Ortalama fark", "Katılımcı sayısı", "Yön"],
+    sutunlar: ["Bölüm", "Ortalama fark", "Katılımcı sayısı", "Yön"],
     satirlar: secili.program.map((p) => [
-      p.yetkinlik,
+      p.bolum,
       ortalamaYaz(p.ortalama),
       p.katilimciSayisi,
       p.yon === null ? "—" : YON_METINLERI[p.yon],
@@ -252,29 +252,28 @@ function envanterBolumleri(
   };
 
   const programOrtalamasi = new Map(
-    secili.program.map((p) => [p.yetkinlik, p.ortalama]),
+    secili.program.map((p) => [p.bolum, p.ortalama]),
   );
   const ekip: DisaAktarmaBolumu = {
     baslik: `Envanter ilerlemesi · ekip · ${secili.ad}`,
     notlar: [],
     sutunlar: [
       "Ekip",
-      "Yetkinlik",
+      "Bölüm",
       "Ortalama fark",
       "Katılımcı sayısı",
       "Program ortalaması",
     ],
     satirlar: [...secili.ekipler]
       .sort(
-        (a, b) =>
-          tr.compare(a.ekip, b.ekip) || tr.compare(a.yetkinlik, b.yetkinlik),
+        (a, b) => tr.compare(a.ekip, b.ekip) || tr.compare(a.bolum, b.bolum),
       )
       .map((e) => [
         e.ekip,
-        e.yetkinlik,
+        e.bolum,
         ortalamaYaz(e.ortalama),
         e.katilimciSayisi,
-        ortalamaYaz(programOrtalamasi.get(e.yetkinlik) ?? null),
+        ortalamaYaz(programOrtalamasi.get(e.bolum) ?? null),
       ]),
   };
 
@@ -284,7 +283,7 @@ function envanterBolumleri(
     sutunlar: [
       "İterasyon",
       "Düzey",
-      "Yetkinlik",
+      "Bölüm",
       "Ortalama fark",
       "Katılımcı sayısı",
     ],
@@ -292,19 +291,18 @@ function envanterBolumleri(
       ...i.program.map((p) => [
         i.ad,
         "Program",
-        p.yetkinlik,
+        p.bolum,
         ortalamaYaz(p.ortalama),
         p.katilimciSayisi,
       ]),
       ...[...i.ekipler]
         .sort(
-          (a, b) =>
-            tr.compare(a.ekip, b.ekip) || tr.compare(a.yetkinlik, b.yetkinlik),
+          (a, b) => tr.compare(a.ekip, b.ekip) || tr.compare(a.bolum, b.bolum),
         )
         .map((e) => [
           i.ad,
           `Ekip · ${e.ekip}`,
-          e.yetkinlik,
+          e.bolum,
           ortalamaYaz(e.ortalama),
           e.katilimciSayisi,
         ]),

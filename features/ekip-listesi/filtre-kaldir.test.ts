@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { filtreKaldirmaAdresleri } from "./filtre-kaldir";
 
 describe("filtreKaldirmaAdresleri (T-60.1, AC-60.4)", () => {
-  it("ekip kaldırılınca seçili sprint korunur, ekip listesine gidilir", () => {
+  it("ekip kaldırılınca seçili sprint korunur, aynı listede kalınır (bütün ekipler)", () => {
     expect(
       filtreKaldirmaAdresleri({
         sekme: "tamamlanan",
@@ -11,7 +11,7 @@ describe("filtreKaldirmaAdresleri (T-60.1, AC-60.4)", () => {
         ekip: "izleme",
         sprintId: 10,
       }).ekipKaldir,
-    ).toBe("/program?program=2&sprint=10");
+    ).toBe("/program/tamamlanan?program=2&sprint=10");
   });
 
   it("sprint kaldırılınca seçili ekip korunur, aynı listede kalınır", () => {
@@ -24,7 +24,7 @@ describe("filtreKaldirmaAdresleri (T-60.1, AC-60.4)", () => {
     ).toBe("/program/bekleyen?program=2&ekip=izleme");
   });
 
-  it("ikisi de temizlenince programın Aktif sprintler / Tüm ekipler görünümüne dönülür", () => {
+  it("ikisi de temizlenince aynı listede aktif sprint · bütün ekipler görünür", () => {
     expect(
       filtreKaldirmaAdresleri({
         sekme: "bekleyen",
@@ -32,10 +32,10 @@ describe("filtreKaldirmaAdresleri (T-60.1, AC-60.4)", () => {
         ekip: "izleme",
         sprintId: 10,
       }).temizle,
-    ).toBe("/program?program=2");
+    ).toBe("/program/bekleyen?program=2");
   });
 
-  it("yalnızca ekip seçiliyse ekip kaldırma programın varsayılan görünümüne döner", () => {
+  it("yalnızca ekip seçiliyse ekip kaldırma aynı listenin varsayılan görünümüne döner", () => {
     expect(
       filtreKaldirmaAdresleri({
         sekme: "tamamlanan",
@@ -43,7 +43,7 @@ describe("filtreKaldirmaAdresleri (T-60.1, AC-60.4)", () => {
         ekip: "gunluk",
         sprintId: null,
       }).ekipKaldir,
-    ).toBe("/program?program=2");
+    ).toBe("/program/tamamlanan?program=2");
   });
 
   it("program yoksa parametre eklemez", () => {
@@ -55,9 +55,9 @@ describe("filtreKaldirmaAdresleri (T-60.1, AC-60.4)", () => {
         sprintId: null,
       }),
     ).toEqual({
-      ekipKaldir: "/program",
+      ekipKaldir: "/program/tamamlanan",
       sprintKaldir: "/program/tamamlanan",
-      temizle: "/program",
+      temizle: "/program/tamamlanan",
     });
   });
 

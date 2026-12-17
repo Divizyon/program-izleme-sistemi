@@ -19,7 +19,8 @@ import {
   type UyariSatiri,
   type UyariYenilemeSonucu,
 } from "@/lib/uyari-kayit";
-import { KONU_TURU_DB } from "@/lib/uyari";
+import type { TurAyariSatiri, TurGuncellemesi } from "@/lib/uyari-ayarlari";
+import { KONU_TURU_DB, type UyariTuru } from "@/lib/uyari";
 
 // Uyarı kaydının veritabanı işleri · E7-T01. Ekranlar (E7-T04 Uyarılar,
 // E7-T05 detaylar, panel menüsündeki sayı) tabloları kendisi okumaz;
@@ -175,7 +176,9 @@ const okumaBagimliliklari: UyariOkumaBagimliliklari = {
     const sonuc = await sayfaliOku((bas, son) => {
       let sorgu = izleme()
         .from("alerts")
-        .select(`${ALERT_SUTUNLARI}, decision_status`);
+        .select(
+          `${ALERT_SUTUNLARI}, decision_status, decision_note, decision_note_by, decision_note_at`,
+        );
       if (filtre.konu) {
         sorgu = sorgu
           .eq("subject_type", KONU_TURU_DB[filtre.konu.tur])
@@ -255,6 +258,51 @@ export function uyarilariOku(
 }
 
 /**
+ * Karar notu yazma izni (E7-T07): has_permission('izleme', 'alerts',
+ * 'update'), kullanıcının oturumuyla. İzin okunamazsa hata fırlatır.
+ */
+export async function uyariGuncellemeIzniVar(): Promise<boolean> {
+  const oturum = await oturumuOku();
+  if (!oturum?.rol) return false;
+  const { data, error } = await (
+    await sunucuIstemcisi()
+  )
+    .schema("ortak")
+    .rpc("has_permission", {
+      p_app: "izleme",
+      p_resource: "alerts",
+      p_action: "update",
+    });
+  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
+  return data === true;
+}
+
+/**
+ * Karar notunu yazar (E7-T07): yalnız son hali tutulur; yazan ve zaman
+ * birlikte güncellenir. Açık ya da kapanmış uyarıya yazılır (tetikleyici
+ * kapanan uyarıda yalnız karar notuna izin verir). İzni çağıran kontrol eder
+ * (uyariGuncellemeIzniVar). Uyarı yoksa false; hata fırlatır.
+ */
+export async function kararNotuYaz(girdi: {
+  uyariId: number;
+  not: string;
+  yazan: string;
+  zaman: string;
+}): Promise<boolean> {
+  const sonuc = await izleme()
+    .from("alerts")
+    .update({
+      decision_note: girdi.not,
+      decision_note_by: girdi.yazan,
+      decision_note_at: girdi.zaman,
+    })
+    .eq("id", girdi.uyariId)
+    .select("id");
+  hataVarsa("Karar notu yazılamadı", sonuc);
+  return ((sonuc as { data: unknown[] | null }).data ?? []).length > 0;
+}
+
+/**
  * Ana menüdeki sayı: açık uyarı sayısı, yani son hesaplamanın bıraktığı
  * durum. Menü hesaplamayı tetiklemez. İzin yoksa, tablo henüz yoksa ya da
  * okunamazsa null; menü sayı göstermez. (Esmanur, E7-T04 #233'ten taşındı.)
@@ -276,4 +324,78 @@ export async function acikUyariSayisiniOku(): Promise<number | null> {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Uyarı türü ayarları · E7-T06. Aç / kapat ve Epic 7 eşiği alert_types'ta;
+// istemciye kapalı, service_role ile (K4). Önce izin, kullanıcının oturumuyla:
+// ortak.has_permission('izleme', 'alert_types', 'read' | 'update').
+// Değişiklik geçmişini (alert_type_changes) ve kapatılan türün açık
+// uyarılarını kapatmayı veritabanı tetikleyicisi yapar.
+
+const TUR_AYARI_SUTUNLARI =
+  "key, name, is_enabled, threshold_unit, threshold_value, threshold_default";
+
+async function turIzniVar(eylem: "read" | "update"): Promise<boolean> {
+  const oturum = await oturumuOku();
+  if (!oturum?.rol) return false;
+  const { data, error } = await (
+    await sunucuIstemcisi()
+  )
+    .schema("ortak")
+    .rpc("has_permission", {
+      p_app: "izleme",
+      p_resource: "alert_types",
+      p_action: eylem,
+    });
+  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
+  return data === true;
+}
+
+/** Ayarları görme izni (izleme · alert_types · read). Hata fırlatabilir. */
+export const uyariAyarOkumaIzniVar = cache(() => turIzniVar("read"));
+
+/** Ayarları değiştirme izni (izleme · alert_types · update). Hata fırlatabilir. */
+export const uyariAyarGuncellemeIzniVar = cache(() => turIzniVar("update"));
+
+/**
+ * Bütün türlerin ayarı. İzin yoksa null; okunamazsa hata fırlatır.
+ */
+export async function uyariTurAyarlariniOku(): Promise<
+  TurAyariSatiri[] | null
+> {
+  if (!(await uyariAyarOkumaIzniVar())) return null;
+  const sonuc = await izleme().from("alert_types").select(TUR_AYARI_SUTUNLARI);
+  hataVarsa("Uyarı türü ayarları okunamadı", sonuc);
+  return (sonuc.data ?? []) as TurAyariSatiri[];
+}
+
+/**
+ * Tek türün ayarı; satırı yoksa null. İzin kontrolünden sonra çağrılır
+ * (uyariAyariniKaydet önce güncelleme iznini arar).
+ */
+export async function uyariTurAyariniOku(
+  tur: UyariTuru,
+): Promise<TurAyariSatiri | null> {
+  const sonuc = await izleme()
+    .from("alert_types")
+    .select(TUR_AYARI_SUTUNLARI)
+    .eq("key", tur)
+    .maybeSingle();
+  hataVarsa("Uyarı türü ayarı okunamadı", sonuc);
+  return (sonuc.data as TurAyariSatiri | null) ?? null;
+}
+
+/**
+ * Türün aç / kapat durumunu ya da eşiğini günceller. updated_by her zaman
+ * dolu (boşsa tetikleyici reddeder). İzin kontrolünden sonra çağrılır.
+ */
+export async function uyariTurunuGuncelle(
+  tur: UyariTuru,
+  alanlar: TurGuncellemesi,
+): Promise<void> {
+  hataVarsa(
+    "Uyarı türü güncellenemedi",
+    await izleme().from("alert_types").update(alanlar).eq("key", tur),
+  );
 }

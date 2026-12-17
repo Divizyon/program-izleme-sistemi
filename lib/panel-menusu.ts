@@ -15,8 +15,9 @@ import {
 //
 // Listede yalnızca sayfası olan ve parametresiz açılan ekranlar var:
 //   - [id] gibi parametreli ekranlar (katılımcı detayı) listeden açılır.
-//   - Bekleyen işler ve gecikmiş kartlar (/program/bekleyen, /program/gecikmis)
-//     bir ekip için açılır; ekip listesindeki satırlardan ulaşılır.
+//   - Gecikmiş kartlar (/program/gecikmis) bir ekip için açılır; ekip
+//     listesindeki satırlardan ulaşılır. Bekleyen işler (deneme/ui-ux) menüde
+//     Ekipler'in alt başlığı; ekipsiz açılınca ekip seçilir.
 //   - Sayfası henüz olmayan ekranlar (kritik devamsızlık, haftalık değişim)
 //     sayfaları gelince eklenir. panel-menusu.test.ts sayfası olup menüde
 //     olmayan ekranı yakalar.
@@ -27,6 +28,8 @@ export interface MenuOgesi {
   /** Menüdeki kısa ad. */
   ad: string;
   adres: string;
+  /** Üstündeki öğenin alt sekmesi; menüde içeriden, küçük yazılır. */
+  alt?: boolean;
   /** Öğenin yanındaki kısa bilgi (ör. açık uyarı sayısı); yoksa çizilmez. */
   rozet?: string;
 }
@@ -45,6 +48,16 @@ export const ALT_SEKMELER: Readonly<Partial<Record<Ekran, Ekran>>> = {
   ilk_guncel_plan: "plan_ozeti",
 };
 
+/**
+ * Menüde kendi satırı olan ama bir üst öğenin altında, içeriden gösterilen
+ * ekranlar (deneme/ui-ux). Tanımda üst öğenin hemen arkasından gelir.
+ */
+export const MENU_ALT_OGELERI: ReadonlySet<Ekran> = new Set<Ekran>([
+  "gunluk_talepler",
+  "tamamlanan_isler",
+  "bekleyen_isler",
+]);
+
 /** Grup → [ekran, kısa ad]; sıra menüdeki sırayla aynı. */
 export const MENU_TANIMI: ReadonlyArray<{
   baslik: string;
@@ -59,6 +72,10 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [["uyarilar", "Uyarılar"]],
   },
   {
+    baslik: "Raporlar",
+    ogeler: [["raporlar", "Raporlar"]],
+  },
+  {
     baslik: "Katılım",
     ogeler: [
       ["ekip_ozeti", "Ekip özeti"],
@@ -66,6 +83,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["direktorluk_ozeti", "Program geneli"],
       ["haftalik_grafik", "Haftalık devam"],
       ["gunluk_aktiflik", "Günlük aktifliği"],
+      ["gunluk_talepler", "Talepler"],
       ["ekip_haftalik_karsilastirma", "Ekip karşılaştırması"],
       ["kritik_esik", "Kritik eşik"],
     ],
@@ -84,6 +102,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["program_ilerlemesi", "Program İlerlemesi"],
       ["ekip_listesi", "Ekipler"],
       ["tamamlanan_isler", "Tamamlanan işler"],
+      ["bekleyen_isler", "Bekleyen işler"],
       ["plan_ozeti", "Plan ve gerçekleşme"],
       ["baslangic_plani", "Başlangıç planı"],
       ["kapanis_sonucu", "Sprint sonucu"],
@@ -114,7 +133,12 @@ export function panelMenusu(rol: Rol | null): MenuGrubu[] {
     baslik,
     ogeler: ogeler
       .filter(([ekran]) => ekraniGorebilir(rol, ekran))
-      .map(([ekran, ad]) => ({ ekran, ad, adres: EKRANLAR[ekran].adres })),
+      .map(([ekran, ad]) => ({
+        ekran,
+        ad,
+        adres: EKRANLAR[ekran].adres,
+        ...(MENU_ALT_OGELERI.has(ekran) ? { alt: true } : {}),
+      })),
   })).filter((g) => g.ogeler.length > 0);
 }
 

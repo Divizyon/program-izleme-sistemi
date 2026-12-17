@@ -19,7 +19,6 @@ import type { ListeVerisi } from "./liste";
 // Ortak Veri kullanıcının oturumuyla (RLS) okunur:
 //   - program: ortak.iterations (bugünü kapsayan dönem)
 //   - program takvimi: ortak.events (program günleri ve sayılan etkinlikler)
-//   - sprintler: ortak.sprints (Aktif Sprint kısayolu, T-37.1)
 //   - ekipler ve üyelikler: ortak.squads, ortak.squad_members (rol, joined_on);
 //     katılımcılar "uye", mentor sütunu için "mentor" rolündekiler (T-27.1)
 //   - kritik eşik: izleme.critical_thresholds (kritikEsigiOku, T-25.1)
@@ -92,7 +91,6 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
 
   const [
     programlar,
-    sprintler,
     olaylar,
     squadlar,
     uyelikler,
@@ -101,7 +99,6 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
     kullaniciOkumasi,
   ] = await Promise.all([
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
-    ortak.from("sprints").select("iteration_id, starts_on, ends_on"),
     ortak.from("events").select("id, iteration_id, starts_at"),
     ortak.from("squads").select("id, name"),
     uyelikSozu,
@@ -109,20 +106,10 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
     kritikEsigiOku(),
     kullaniciSozu,
   ]);
-  if (
-    programlar.error ||
-    sprintler.error ||
-    olaylar.error ||
-    squadlar.error ||
-    uyelikler.error
-  ) {
+  if (programlar.error || olaylar.error || squadlar.error || uyelikler.error) {
     return hata(
       "ortak",
-      programlar.error ??
-        sprintler.error ??
-        olaylar.error ??
-        squadlar.error ??
-        uyelikler.error,
+      programlar.error ?? olaylar.error ?? squadlar.error ?? uyelikler.error,
     );
   }
 
@@ -144,7 +131,6 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
   const girdi = listeGirdisiniKur(
     {
       programlar: programlar.data,
-      sprintler: sprintler.data,
       olaylar: olaylar.data,
       squadlar: squadlar.data,
       uyelikler: uyelikler.data,

@@ -55,6 +55,29 @@ Sıra soldan sağa, yukarıdan aşağıya (`OZET_KARTLARI`):
 
 Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların içeriği, verisi, hata durumları ve kart başına güncellik **yoktur**; her alan başlığıyla ve "İçerik sonraki adımda bağlanacak." yer tutucusuyla durur. Sonraki işler tek bir yere dokunur: `DirektorlukOzetiEkrani.tsx` içindeki `KART_ICERIKLERI`'ne kendi kartının içeriğini ekler; alan, başlık ve sıra `ozet.ts`'tedir. Kart bileşeni (`OzetKarti`) başlık ve tek bir içerik yuvası (`children`) verir.
 
+## Katılım ve Üretim kartları (E8-T02 · IZL-US8.1.2)
+
+- **Task:** [CU-z8r3fec3g6 · 162 · E8-T02](https://app.clickup.com/t/z8r3fec3g6) · **Bağımlılık:** E8-T01 (Closed), IZL-E2 devam hesabı, IZL-E3 üretim hesabı.
+- **Kod:** kart modeli `features/direktorluk-ozeti/katilim-uretim.ts` (saf) · bileşenler `KatilimKarti.tsx`, `UretimKarti.tsx` · okuma `veri.ts` (`katilimiOku`, `uretimiOku`; program, kaynak ve talep okumalarıyla `Promise.all` içinde, `ortak.iterations` bir kez okunur) · testler `katilim-uretim.test.ts`.
+- **Değerler yeniden hesaplanmaz:** kartlar ekranların kullandığı ortak hesapları çağırır.
+
+| Değer                      | Nereden                                                                                                                                                                                                                                                | Gösterim                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Program geneli devam oranı | Katılım ekranının (`/katilim`, T-20.1) ekip hesabı: `ekipKatilimcilari` + `ekipEtkinlikDevami` (etkinlik bazında, programın tamamı). Program = bütün ekiplerin Katıldı toplamı / payda toplamı ([toplu görünüm kuralı](direktorluk-toplu-gorunum.md)). | `%66,7` (`formatOran`); payda 0 ise `—`. Etiket "program geneli devam oranı"        |
+| Aktif ekip sayısı          | Bugün en az bir aktif katılımcısı olan ekipler (T-35.1 tanımı, `docs/kurallar/ekip-secimi.md`; PO kararı 17 Aralık). Katılımcı `ekipKatilimcilari` ile: bugün ekipte olan, mentor olmayan üye. Yalnız mentoru ya da ayrılmış üyesi olan ekip sayılmaz. | `3 aktif ekip`                                                                      |
+| Üretim oranı               | Plan / gerçekleşme özeti (`/program/ozet`, T-40.1): güncel programın bugünü kapsayan sprintleri; epic etiketli kartlar (`planiEpicKartlarinaSuz`), `planGerceklesmesi`. Oran = Σ Tamamlanan / Σ Bugüne kadar planlanan, bütün aktif sprintler.         | `%75 (3/4)` (plan karşılama biçimi). Etiket "aktif sprintte planlanana göre üretim" |
+
+- **Katıldı sayılan:** Katıldı ve Online katıldı; Mazeretli ve Katılmadı katılmadı sayılır (ortak devam kuralı, `lib/devam.ts`). Mentor ve ekipten ayrılmış üye sayılmaz (`ekipKatilimcilari`).
+- **Program geneli ekip oranlarının ortalaması değildir:** ekipler %50 ve %100 ise ve paydalar 4 ile 2 ise program 4/6 = %66,7 (ortalama %75 olurdu). Testte adıyla yazılıdır.
+- **Üretim mesajları:** program yoksa "Bugün süren bir program yok.", aktif sprint yoksa "Bugünü kapsayan sprint yok.", bugüne kadar planlanan iş yoksa "Teslim hedefi yok". Bir sprintin planı okunamazsa (okuma hatası, tablo yok, bozuk kayıt) toplam eksik kalacağı için oran gösterilmez: "Başlangıç planı okunamadı." Kaydı olmayan sprint toplamı değiştirmez.
+- **Okuma hatası:** Katılım "Katılım verisi okunamadı.", Üretim "Üretim verisi okunamadı." Ayrıntılı hata ve güncellik E8-T06'nın işidir.
+- **Kişi verisi yok (AC-5):** modele yalnız oran metni ve sayılar girer; kişi kimliği, adı ya da kart adı girmez. Katılımın kişi düzeyi kayıtları sunucuda ekip toplamına iner (toplu veri; erişim kaydı gerekmez, Katılım ekranıyla aynı).
+
+### Açık sorular (PR açıklamasında da var)
+
+1. ~~**Aktif ekip**~~ cevaplandı (17 Aralık): T-35.1'deki tanım, aktif katılımcısı olan ekip.
+2. **Üretim oranının ekranı:** IZL-E3'te tek bir "üretim oranı" gösteren ekran yok; en yakın hesap plan / gerçekleşme özetinin aktif sprint satırları. Oran bu satırların toplamından, plan karşılama biçimiyle verildi.
+
 ## Destek kartı (E8-T04 · IZL-US8.1.4)
 
 - **Task:** [CU-z8r3fec3g8 · 164 · E8-T04](https://app.clickup.com/t/z8r3fec3g8) · **Bağımlılık:** E8-T01, T-18.7 (Closed).
@@ -71,6 +94,43 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların i
 - **Dashboard farkı:** Dashboard'daki "Destek yanıt süresi" kartı (deneme/ui-ux) yalnız Destek türünü sayıyor; bu kart Öneri ve Destek'i birlikte sayar. İki yerdeki değer bu yüzden farklı çıkabilir. Dashboard'a dokunulmadı.
 - **Tek hesap (PO ve TL Selçuk, 16 Aralık):** sayım ve ortalama `lib/talep-yanit-ortalamasi.ts` · `talepSayilariniHesapla`'dadır. 127 (`talep-sayilari.ts`, Dashboard kartı dahil), 149 (`talep-ozeti.ts`) ve bu kart aynı fonksiyonu çağırır; üçüncü bir kopya yoktur. Davranış değişmedi, yalnız hesap tek yere toplandı; 127 ve 149'un mevcut testleri değişmeden geçer. Tür kapsamı (`OZET_TALEP_KAPSAMI`) fonksiyonun dışında, çağıranda kalır. Eski not: ortak metrikler aynı hesaptan okunmalı. 127 (`features/gunluk-aktiflik/talep-sayilari.ts`) ve 149 (`features/program-ilerlemesi/talep-ozeti.ts`) ortalamayı kendi içinde, aynı kuralla hesaplıyor; yeni `talepYanitOzeti`ye geçirmek bu işin kapsamı dışında bırakıldı (karar bekliyor). Üçü de T-18.7 alanlarından aynı sonucu verir; birim test elle hesapla eşitliği doğrular.
 - **Talep içeriği yok:** karta yalnız süre metni gider. Talep başlığı, açıklaması, mesajı, talep sahibi ve tür kodu modele girmez; `destek-karti.test.ts` model anahtarlarını ve değerini denetler. Talep okuması zaten bu alanları seçmez (`TALEP_OKUMA_SUTUNLARI`).
+
+## Ayrıntıya geçiş (E8-T10 · IZL-US8.3.1)
+
+- **Task:** [CU-z8r3fec3ge · E8-T10](https://app.clickup.com/t/z8r3fec3ge) · **Bağımlılık:** E8-T01, E6-T01 (Closed).
+- **PO kararı (Ayşegül, 16 Aralık):** karta tıklanınca ayrıntı ekranı "tüm ekipler" ve özetin dönem aralığıyla açılır. Özete ekip satırı **eklenmez**; ekip bazında bakmak isteyen ayrıntı ekranındaki ekip filtresini kullanır.
+- **TL kararları (Selçuk, 17 Aralık):**
+  1. Üretim, Gelişim ve Ürün hedefi ekranlarına adresten ekip ve tarih okuma eklemek ürün kararı; PO'ya soruldu. Cevap gelene kadar bağlantılar ekranların **bugün** okuduğu parametrelerle kurulur (bu ekranlara filtre okuma eklenmedi).
+  2. Ortak `?geri=` parametresi uygundur; yalnız uygulama içi adresler kabul edilir. Bağlantı metni "Özete dön".
+  3. Üretim kartı `/program/ozet`'e gider; karttaki sayı ekrandakiyle birebir aynı olur.
+- **Kod:** eşleştirme ve adres tek yerde, [`features/direktorluk-ozeti/ayrinti-baglantilari.ts`](../../features/direktorluk-ozeti/ayrinti-baglantilari.ts) (`AYRINTI_BAGLANTILARI`, `ayrintiAdresi`); kart `OzetKarti.tsx`; geri adresi [`lib/geri-adresi.ts`](../../lib/geri-adresi.ts); bağlantı [`components/OzeteDon.tsx`](../../components/OzeteDon.tsx).
+
+| Kart        | Ayrıntı ekranı         | Bağlantı adı          | Filtre (adres)                 |
+| ----------- | ---------------------- | --------------------- | ------------------------------ |
+| Katılım     | `/katilim`             | Katılım ayrıntısı     | `?baslangic=…&bitis=…` (dönem) |
+| Destek      | `/katilim/gunluk`      | Destek ayrıntısı      | `?baslangic=…&bitis=…` (dönem) |
+| Üretim      | `/program/ozet`        | Üretim ayrıntısı      | yok                            |
+| Gelişim     | `/degerlendirme`       | Gelişim ayrıntısı     | yok                            |
+| Ürün hedefi | `/program/urun-hedefi` | Ürün hedefi ayrıntısı | yok                            |
+
+Beşinin adresine de `geri=/ozet` eklenir. Yollar `lib/yetki.ts` `EKRANLAR` adresleriyle karşılaştırılır (`ayrinti-baglantilari.test.ts`); bir adres değişirse test kırılır. Destek, Katılım ekranının Günlük talepler bölümüne gider.
+
+- **Üretim eşleştirmesi:** Üretim kartı bugünü kapsayan sprintleri sayar; `/program/ozet` de varsayılan olarak bugünü gösterir, bu yüzden `tarih` ve `liste` verilmez ve sayı aynıdır. **Bu ileride değişebilir:** üretim oranının tanımı (E8-T02, #255) PO'dadır. Tanım değişirse yalnız `AYRINTI_BAGLANTILARI` değişir.
+- **Filtre kuralı:** "tüm ekipler" = adreste ekip parametresi yok. Dönem aralığı = özetin üst bilgisindeki program kapsamı (`kapsam.baslangic`, `kapsam.bitis`). Sorgu `lib/ortak-filtre.ts` · `ortakFiltreSorgusu` ile kurulur; parametre adları elle yazılmaz. Aktif program yoksa ya da okunamadıysa tarih eklenmez; ekran kendi varsayılanıyla (Tüm Program) açılır.
+- **Yetki:** tek rol Direktörlük bütün ekranları görür ([Rol ve ekran yetkileri](rol-ve-ekran-yetkileri.md)); bağlantılar 403'e düşmez.
+- **Kart bağlantısı:** bağlantı başlıkta durur ve `after:` katmanıyla bütün kartı kaplar (stretched link); tek `<a>` vardır. Bütün kartı `<a>` yapmak, karta sonradan bağlantı ya da düğme konunca iç içe etkileşimli öğe üretirdi. Adı "Katılım ayrıntısı" gibi `aria-label`'dır (görünen başlığı içerir). Klavyeyle odaklanır; odak halkası genel kuraldır (`outline`, DESIGN_RULES §10). Üzerine gelince kartların ortak davranışı geçerlidir (`KUTU` · `.kart`: gölge değişir, renk ve yer değişmez). Kart boyutu değişmediği için 1366×768 kaydırmasız yerleşim korunur.
+- **Koşul 2 (katılımcı ayrıntısı):** özette kişi verisi yoktur (AC-5), kişiye özetten gidilmez. Katılımcı ayrıntısı, Katılım ayrıntısından açılan listeden (`/katilim/katilimcilar` → `/katilim/katilimcilar/[id]`, birleşik katılımcı detay ekranı US-22/US-23) açılır; bağlantı zaten var, bu işte değişiklik yok (E8-T11'e göre).
+
+### Özete dön (`?geri=`) · koşul 3
+
+- **Kural (`lib/geri-adresi.ts` · `guvenliGeriAdresi`):** adres kullanıcıdan geldiği için doğrulanmadan bağlantıya konursa açık yönlendirme olur (`?geri=https://kotu.example`). Kabul: tek değer, `/` ile başlayan yol. Ret: dizi, boş, `//` ya da `/\` ile başlayan, herhangi bir ters eğik çizgi, boşluk ya da kontrol karakteri, `://` içeren yol, şema (`http:`, `javascript:` …) ve 2000 karakterden uzun değer. Parametre adı `GERI_PARAMETRESI = "geri"` (Geride ekibin gecikmiş kartlarındaki aynı adlı sabit o özelliğe aittir, paylaşılmaz).
+- **Görünüm:** ortak `components/OzeteDon.tsx`; ekranlardaki "Ekip listesine dön" gibi geri bağlantılarıyla aynı desen. Adres geçersizse ya da yoksa (menüden açılmış) hiçbir şey çizilmez.
+- **Görünür olduğu ekranlar:** `/katilim`, `/katilim/gunluk`, `/program/ozet`, `/degerlendirme`, `/program/urun-hedefi`; her birinde başlığın üstünde tek bileşen. Ekranların verisi, hesabı ve metinleri değişmedi.
+- **Özet önceki haliyle:** özetin adreste durumu yoktur (süzgeç ya da seçim yok); `/ozet` her zaman aynı haliyle açılır, dönemi ve kartları o anki veriden alır.
+- **Korunma davranışı (ölçüldü):** `geri`, ayrıntı ekranına gelindiği anda vardır. Ekranda filtre formu gönderilince (`GizliFiltreAlanlari`), kritik filtre düğmesine, "Filtreleri sıfırla"ya, dönem kısayoluna basılınca ya da `?liste=`/`?tarih=` bağlantılarıyla adres yeniden kurulunca düşer; çünkü bu bağlantılar adresi `ortakFiltreSorgusu` ile baştan kurar ve `geri`'yi bilmez. Bu yüzden filtre değiştirdikten sonra "Özete dön" kaybolur (tarayıcının geri düğmesi çalışır). Düzeltme beş ortak bileşene ve `lib/`'e dokunmayı gerektirir; kart dışı ve çok ekranı etkileyen bir değişiklik olduğu için bu işte yapılmadı (aşağıda).
+- **Bekleyen (karar bekleyen):**
+  - Üç ekrana (Üretim, Gelişim, Ürün hedefi) adresten ekip ve tarih okuma: PO cevabına bağlı, eklenmedi.
+  - `geri`'yi filtre değişikliklerinde korumak: ortak filtre bileşenlerine küçük bir ek (ör. `ortakFiltreSorgusu`'na isteğe bağlı `geri`) TL onayıyla yapılabilir.
 
 ## Sayfa düzeni (AC-3)
 

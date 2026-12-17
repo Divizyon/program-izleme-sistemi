@@ -2,6 +2,7 @@ import { FiltreFormu } from "./FiltreFormu";
 import Link from "next/link";
 
 import { ARAMA_PARAMETRESI } from "@/lib/kart-arama";
+import { GIRDI } from "@/components/gorunum";
 
 /**
  * Kart listesi arama kutusu · T-56.1. GET formudur: aranan metin adrese
@@ -30,14 +31,14 @@ export function KartArama({
           name={ARAMA_PARAMETRESI}
           defaultValue={arama}
           placeholder="Ör. US-55 ya da başlıktan bir kelime"
-          className="min-w-64 rounded-sm border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring"
+          className={`w-full max-w-sm ${GIRDI}`}
         />
       </label>
       <button
         type="submit"
         // İkincil buton: ekranın tek birincil butonu filtre formundadır
         // (DESIGN_RULES §8).
-        className="inline-flex h-8 items-center justify-center rounded-sm bg-muted px-3 text-body-md font-medium text-foreground hover:bg-muted-hover"
+        className="inline-flex h-8 items-center justify-center bg-muted px-3 text-body-md font-medium text-foreground hover:bg-muted-hover"
       >
         Ara
       </button>
@@ -46,7 +47,7 @@ export function KartArama({
           href={temizleAdresi}
           scroll={false}
           prefetch={false}
-          className="inline-flex h-8 items-center justify-center rounded-sm bg-muted text-body-md text-foreground hover:bg-muted-hover px-3 font-medium"
+          className="inline-flex h-8 items-center justify-center bg-muted text-body-md text-foreground hover:bg-muted-hover px-3 font-medium"
         >
           Aramayı temizle
         </Link>

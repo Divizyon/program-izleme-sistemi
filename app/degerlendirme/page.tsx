@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 // Ekran oturuma bağlı ve her açılışta görünümleri okur; istek anında
 // Suspense içinde çizilir.
-export default function Page() {
+export default function Page(props: PageProps<"/degerlendirme">) {
   return (
     <Suspense
       fallback={
@@ -18,7 +18,15 @@ export default function Page() {
         </main>
       }
     >
-      <Degerlendirme360Ekrani />
+      <Degerlendirme searchParams={props.searchParams} />
     </Suspense>
   );
+}
+
+// Adres yalnızca "Özete dön" için okunur (?geri=, E8-T10); ekranda süzgeç yok.
+async function Degerlendirme({
+  searchParams,
+}: Pick<PageProps<"/degerlendirme">, "searchParams">) {
+  const { geri } = await searchParams;
+  return <Degerlendirme360Ekrani geri={geri} />;
 }

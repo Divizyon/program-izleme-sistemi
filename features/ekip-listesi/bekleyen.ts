@@ -8,7 +8,9 @@ import {
   aktifSprint,
   programinEkipleri,
   SPRINT_SECIMI_VARSAYILAN,
+  TUM_EKIPLER,
   type EkipListesiGirdisi,
+  type IsinEkibi,
   type SprintSecimi,
 } from "./liste";
 
@@ -33,6 +35,8 @@ export interface BekleyenIs {
   /** Ekranda: "12.12.2026" ya da "Tarih belirlenmedi". */
   hedefTarihMetni: string;
   gecikmis: boolean;
+  /** Yalnız ekip seçilmeden açılan listede (bütün ekipler) dolu. */
+  ekip?: IsinEkibi;
 }
 
 export interface BekleyenListesi {
@@ -105,5 +109,40 @@ export function bekleyenIsler(
         : kapsam.length > 0
           ? TUM_ISLER_TAMAMLANDI
           : SPRINTTE_KART_YOK,
+  };
+}
+
+/**
+ * Ekip seçilmeden açılınca (deneme/ui-ux: menüden açılan sayfa) programın
+ * bütün ekiplerinin bekleyen işleri; her iş ekibiyle, ekip sırasıyla. Ekip
+ * başına liste yukarıdaki kuralla kurulur, burada yalnız birleştirilir.
+ */
+export function tumEkiplerinBekleyenIsleri(
+  girdi: EkipListesiGirdisi,
+  programId: number,
+  sprintSecimi: SprintSecimi = SPRINT_SECIMI_VARSAYILAN,
+): BekleyenListesi {
+  const sprint =
+    sprintSecimi.tur === "sprint"
+      ? sprintSecimi.sprint
+      : aktifSprint(girdi, programId);
+  if (!sprint) {
+    return {
+      ekipAdi: TUM_EKIPLER,
+      sprintAdi: null,
+      isler: [],
+      bosMetni: AKTIF_SPRINT_YOK,
+    };
+  }
+  const isler = programinEkipleri(girdi, programId).flatMap((e) =>
+    (bekleyenIsler(girdi, programId, e.anahtar, sprintSecimi)?.isler ?? []).map(
+      (is) => ({ ...is, ekip: { anahtar: e.anahtar, ad: e.ad } }),
+    ),
+  );
+  return {
+    ekipAdi: TUM_EKIPLER,
+    sprintAdi: sprint.ad,
+    isler,
+    bosMetni: isler.length > 0 ? null : TUM_ISLER_TAMAMLANDI,
   };
 }

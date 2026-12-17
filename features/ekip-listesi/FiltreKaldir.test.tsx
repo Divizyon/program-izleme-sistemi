@@ -18,11 +18,13 @@ describe("FiltreKaldir (T-60.1, AC-60.4)", () => {
 
     expect(html).toContain("Ekip: Program İzleme");
     expect(html).toContain("Sprint: Sprint 1");
-    expect(html).toContain('href="/program?program=2&amp;sprint=10"');
+    expect(html).toContain(
+      'href="/program/tamamlanan?program=2&amp;sprint=10"',
+    );
     expect(html).toContain(
       'href="/program/tamamlanan?program=2&amp;ekip=izleme"',
     );
-    expect(html).toContain('href="/program?program=2"');
+    expect(html).toContain('href="/program/tamamlanan?program=2"');
     expect(html).toContain("Filtreleri temizle");
   });
 

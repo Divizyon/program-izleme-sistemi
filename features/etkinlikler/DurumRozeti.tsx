@@ -7,7 +7,7 @@ export function DurumRozeti({ durum }: { durum: EtkinlikDurumu }) {
   const gerceklesti = durum === "gerceklesti";
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground ${
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground ${
         gerceklesti ? "bg-success-subtle" : "bg-muted"
       }`}
     >

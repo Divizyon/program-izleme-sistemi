@@ -1,4 +1,3 @@
-import { bugunuKapsayanSprint } from "@/lib/aktif-sprint";
 import type { KisayolGirdisi } from "@/lib/donem-kisayollari";
 import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
@@ -60,7 +59,7 @@ export type ListeErisimSonucu =
       filtre: OrtakFiltre;
       /** Programın ilk ve son günü (tarih seçicinin sınırı); veri yoksa null. */
       sinir: ProgramSiniri | null;
-      /** Dönem kısayollarının girdisi (T-37.1): bugün, aktif sprint, sınır. */
+      /** Dönem kısayollarının girdisi (T-37.1): bugün ve sınır. */
       kisayol: KisayolGirdisi;
       /**
        * Seçimde gösterilecek veri yoksa hangi mesajın çıkacağı (T-39.1);
@@ -188,9 +187,6 @@ export async function katilimciListesineEris({
     kisayol: {
       // Veri yoksa da kısayollar çalışsın diye bugün saatten bulunur.
       bugun: veri?.bugun ?? istanbulGunu(simdi()),
-      aktifSprint: veri
-        ? bugunuKapsayanSprint(veri.sprintler, veri.bugun)
-        : null,
       sinir,
     },
     bosSonuc,

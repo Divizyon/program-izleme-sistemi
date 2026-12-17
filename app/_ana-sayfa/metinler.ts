@@ -24,6 +24,20 @@ export function sprintKalanMetni(
   return kalan === 0 ? "bugün bitiyor" : `${kalan} gün kaldı`;
 }
 
+/**
+ * Sprintin geçen gün payı (0–1), yalnızca rozetteki çubuğun dolumu için:
+ * başlamadıysa 0, bittiyse 1; aradaki gün başlangıçtan bugüne / toplam süre.
+ */
+export function sprintGecenPayi(
+  sprint: { baslangic: Gun; bitis: Gun },
+  bugun: Gun,
+): number {
+  if (bugun < sprint.baslangic) return 0;
+  if (bugun >= sprint.bitis) return 1;
+  const toplam = utc(sprint.bitis) - utc(sprint.baslangic);
+  return toplam <= 0 ? 1 : (utc(bugun) - utc(sprint.baslangic)) / toplam;
+}
+
 /** Ekip adının kısaltması: kelimelerin baş harfleri, en çok üç ("Program İzleme" → "PI"). */
 export function ekipKisaltmasi(ad: string): string {
   const kelimeler = ad.split(/\s+/).filter(Boolean);

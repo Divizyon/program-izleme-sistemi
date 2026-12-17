@@ -1163,7 +1163,7 @@ describe("envanter ilerlemesi (E5-T05)", () => {
     satirlar: [
       {
         participant_id: ALI,
-        competency_id: "c1",
+        section: "Öz yönetim",
         iteration_id: 7,
         baseline_score: 2,
         end_score: 3,
@@ -1174,7 +1174,7 @@ describe("envanter ilerlemesi (E5-T05)", () => {
       // Pasif kişi gösterilmez.
       {
         participant_id: PASIF,
-        competency_id: "c1",
+        section: "Öz yönetim",
         iteration_id: 7,
         baseline_score: 2,
         end_score: 4,
@@ -1183,7 +1183,7 @@ describe("envanter ilerlemesi (E5-T05)", () => {
         end_result_status: "published",
       },
       // Hatalı satır (kimlik yok) atlanır.
-      { participant_id: null, competency_id: "c1", iteration_id: 7 },
+      { participant_id: null, section: "Öz yönetim", iteration_id: 7 },
     ],
     iterasyonlar: [{ id: 7, ad: "Proje 1", baslangic: "2026-11-01" }],
     sprintIterasyonlari: [{ sprintId: "5", iterasyonId: 7 }],
@@ -1214,7 +1214,7 @@ describe("envanter ilerlemesi (E5-T05)", () => {
     return sonuc.veri.envanter;
   }
 
-  it("katılımcı adı, iterasyondaki ekibi ve yetkinlik adıyla gelir", async () => {
+  it("katılımcı adı, iterasyondaki ekibi ve bölüm adıyla gelir (E5-T11)", async () => {
     const envanter = await envanterOku(async () => HAM_ENVANTER);
     expect(envanter).not.toBe("hata");
     if (envanter === null || envanter === "hata") return;
@@ -1223,7 +1223,7 @@ describe("envanter ilerlemesi (E5-T05)", () => {
         kisiId: ALI,
         ad: "Ali Kaya",
         ekip: "Kuzey",
-        yetkinlik: "İletişim",
+        bolum: "Öz yönetim",
         baslangic: 2,
         bitis: 3,
         fark: 1,

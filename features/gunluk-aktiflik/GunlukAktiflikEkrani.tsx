@@ -1,14 +1,21 @@
 import { AcilirFiltre } from "@/components/AcilirFiltre";
-import { AcilirSecim } from "@/components/AcilirSecim";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { EkipCokluSecim } from "@/components/EkipCokluSecim";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { FiltreleriSifirla } from "@/components/FiltreleriSifirla";
-import { Ikon } from "@/components/Ikon";
+import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
+import { GosterSatiri } from "@/components/GosterSatiri";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { OzeteDon } from "@/components/OzeteDon";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import {
   type AdresParametreleri,
@@ -16,12 +23,14 @@ import {
   ORTAK_FILTRE_VARSAYILAN,
   ortakFiltreSorgusu,
 } from "@/lib/ortak-filtre";
+import { guvenliGeriAdresi, GERI_PARAMETRESI } from "@/lib/geri-adresi";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { formatGun } from "@/lib/tarih";
 import { programSiniri } from "@/lib/tarih-araligi";
 
 import { AktiflikGrafigi } from "./AktiflikGrafigi";
+import { KarsilastirmaSecimi } from "./KarsilastirmaSecimi";
 import { gunlukAktiflikErisimi } from "./erisim";
 import {
   type Gorunum,
@@ -29,23 +38,16 @@ import {
   GUN_PARAMETRESI,
   KARSILASTIR_PARAMETRESI,
 } from "./gorunum";
-import { TalepBolumu } from "./TalepBolumu";
 import { gunlukAktiflikVerisiniOku } from "./veri";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
-const ETIKET =
-  "flex flex-col gap-1.5 text-body-sm font-medium text-muted-foreground";
-
-const KART =
-  "rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = KUTU;
 
 // Tablo: krem başlık bandı, Montserrat başlıklar, uçları yuvarlak (Ekip özeti
 // tablosu). globals.css'teki thead taban stilinin yerine geçer.
-const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
-const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`;
-const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary";
+const TABLO = "w-full border-separate border-spacing-0 text-left text-body-sm";
+const BASLIK = TABLO_BASLIK_SIKI;
+const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-2`;
 
 /** Satırlar sırayla belirir; uzun tablolarda gecikme 20. satırda durur. */
 function satirGecikmesi(i: number) {
@@ -87,7 +89,8 @@ export async function GunlukAktiflikEkrani({
     veri.durum === "tamam" ? gorunumuKur(veri.girdi, parametreler) : null;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Günlük aktifliği"
@@ -98,12 +101,6 @@ export async function GunlukAktiflikEkrani({
           ]}
         />
       </header>
-
-      {gorunum && (
-        <section aria-label="Filtreler" className={KART}>
-          <Filtreler gorunum={gorunum} />
-        </section>
-      )}
 
       <section
         style={{ animationDelay: "60ms" }}
@@ -134,72 +131,87 @@ export async function GunlukAktiflikEkrani({
           )}
         </OrtakYenileme>
       </section>
-
-      {/* E4-T03: talep sayıları ve yanıt süresi; kendi okuması ve hatası. */}
-      <TalepBolumu parametreler={parametreler} sira={2} />
     </main>
   );
 }
 
-function Filtreler({ gorunum }: { gorunum: Gorunum }) {
+/** Formda olmayan seçimler gönderilince kaybolmasın diye gizli alanlar. */
+function GizliAlanlar({ sorgu }: { sorgu: string }) {
+  return [...new URLSearchParams(sorgu)].map(([ad, deger], i) => (
+    <input key={`${ad}-${i}`} type="hidden" name={ad} value={deger} />
+  ));
+}
+
+/** Açılır filtrenin altındaki Sıfırla / Göster satırı. */
+
+/**
+ * Grafiğin filtresi (deneme/ui-ux): "Zaman içinde" başlığının sağında
+ * "Filtrele" düğmesi; açılan kutu ekip filtresiyle aynı kavramda: başlıklı
+ * liste, seçili satırda tik, altta "Göster". Öteki seçimler
+ * (gün, ekip, tarih, sıralama) gizli alanla korunur.
+ */
+function GrafikFiltresi({ gorunum }: { gorunum: Gorunum }) {
+  const gun = gorunum.seciliGun
+    ? `&${GUN_PARAMETRESI}=${encodeURIComponent(gorunum.seciliGun)}`
+    : "";
+  return (
+    <FiltreFormu>
+      <AcilirFiltre
+        etkinSayisi={gorunum.karsilastirilanlar.length}
+        sol={<h2 className={BOLUM_BASLIGI}>Zaman içinde</h2>}
+      >
+        <GizliAlanlar sorgu={`${ortakFiltreSorgusu(gorunum.filtre)}${gun}`} />
+        <div className="flex flex-col gap-2 divide-y divide-border">
+          <KarsilastirmaSecimi
+            key={gorunum.karsilastirilanlar.join("|")}
+            secenekler={gorunum.ekipAdlari}
+            secili={gorunum.karsilastirilanlar}
+          />
+          <GosterSatiri />
+        </div>
+      </AcilirFiltre>
+    </FiltreFormu>
+  );
+}
+
+/**
+ * Ekipler tablosunun filtresi (deneme/ui-ux): "Ekipler" başlığının sağında
+ * "Filtrele" düğmesi; açılan kutuda ekiplerin günü, ekip seçimi ve tarih
+ * aralığı. Grafikte karşılaştırılan ekip gizli alanla korunur.
+ */
+function EkipFiltresi({ gorunum }: { gorunum: Gorunum }) {
   const { filtre } = gorunum;
   const sinir = programSiniri(gorunum.programGunleri);
-  // Kutudaki etkin filtreler: ekip seçimi ve özel tarih aralığı.
+  // Rozet: gün dışındaki etkin filtreler (ekip seçimi, özel tarih aralığı).
   const etkinSayisi =
     (filtre.ekipler.length > 0 ? 1 : 0) +
     (filtre.tarih.tur === "aralik" ? 1 : 0);
-  // Gün ve karşılaştırma seçimi her zaman görünür; ekip ve tarih "Filtrele"
-  // ile açılan kutuda. Hepsi aynı formda gönderilir.
   return (
     <FiltreFormu>
       <AcilirFiltre
         etkinSayisi={etkinSayisi}
-        sol={
-          <div className="flex flex-wrap items-end gap-3">
-            <label className={ETIKET}>
-              Ekiplerin günü
-              <AcilirSecim
-                name={GUN_PARAMETRESI}
-                varsayilan={gorunum.seciliGun ?? ""}
-                secenekler={gorunum.gunSecenekleri.map((gun) => ({
-                  deger: gun,
-                  etiket: formatGun(gun),
-                }))}
-              />
-            </label>
-            <label className={ETIKET}>
-              Grafikte karşılaştır
-              <AcilirSecim
-                name={KARSILASTIR_PARAMETRESI}
-                varsayilan={gorunum.karsilastirilan ?? ""}
-                secenekler={[
-                  { deger: "", etiket: "Yalnızca program geneli" },
-                  ...gorunum.ekipAdlari.map((ad) => ({
-                    deger: ad,
-                    etiket: ad,
-                  })),
-                ]}
-                className="min-w-56"
-              />
-            </label>
-          </div>
-        }
-        sag={
-          <>
-            <FiltreleriSifirla filtre={filtre} />
-            <button
-              type="submit"
-              className="group/goster inline-flex h-9 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-3.5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 motion-reduce:transition-none"
-            >
-              Göster
-              <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                <Ikon ad="ok" />
-              </span>
-            </button>
-          </>
-        }
+        sol={<h2 className={BOLUM_BASLIGI}>Ekipler</h2>}
       >
+        {gorunum.karsilastirilanlar.map((ad) => (
+          <input
+            key={ad}
+            type="hidden"
+            name={KARSILASTIR_PARAMETRESI}
+            value={ad}
+          />
+        ))}
+        <GizliFiltreAlanlari filtre={filtre} />
         <div className="flex flex-col gap-2 divide-y divide-border">
+          <KatlanirTekliSecim
+            baslik="Ekiplerin günü"
+            ikon="takvim"
+            name={GUN_PARAMETRESI}
+            secili={gorunum.seciliGun ?? ""}
+            secenekler={gorunum.gunSecenekleri.map((gun) => ({
+              deger: gun,
+              etiket: formatGun(gun),
+            }))}
+          />
           <EkipCokluSecim
             // Anahtar filtre değişince bileşeni sıfırlar; ön ek, iki seçicinin
             // anahtarı boşken çakışmasını önler.
@@ -216,6 +228,7 @@ function Filtreler({ gorunum }: { gorunum: Gorunum }) {
             tarih={filtre.tarih}
             sinir={sinir}
           />
+          <GosterSatiri sifirla={<FiltreleriSifirla filtre={filtre} />} />
         </div>
       </AcilirFiltre>
     </FiltreFormu>
@@ -233,6 +246,12 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Grafik en üstte, tabloların üstünde (deneme/ui-ux). */}
+      <section className="flex flex-col gap-3 border-b border-border pb-5">
+        <GrafikFiltresi gorunum={gorunum} />
+        <AktiflikGrafigi seriler={gorunum.grafik} />
+      </section>
+
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="flex min-w-0 flex-col gap-3">
           <h2 className={BOLUM_BASLIGI}>Program günleri</h2>
@@ -308,7 +327,7 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
         </section>
 
         <section className="flex min-w-0 flex-col gap-3">
-          <h2 className={BOLUM_BASLIGI}>Ekipler</h2>
+          <EkipFiltresi gorunum={gorunum} />
           <p className="text-body-sm text-muted-foreground">
             Gün:{" "}
             <span className="text-foreground">
@@ -360,7 +379,7 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                           >
                             {e.ad.charAt(0).toLocaleUpperCase("tr")}
                           </span>
@@ -384,11 +403,6 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
           )}
         </section>
       </div>
-
-      <section className="flex flex-col gap-3 border-t border-border pt-5">
-        <h2 className={BOLUM_BASLIGI}>Zaman içinde</h2>
-        <AktiflikGrafigi seriler={gorunum.grafik} />
-      </section>
     </div>
   );
 }

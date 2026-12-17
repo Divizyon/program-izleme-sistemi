@@ -2,12 +2,17 @@ import type { ReactNode } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
 
+import { AYRINTI_BAGLANTILARI, ayrintiAdresi } from "./ayrinti-baglantilari";
 import { DestekKarti } from "./DestekKarti";
 import { direktorlukOzetiErisimi } from "./erisim";
 import { destekKarti } from "./destek-karti";
+import { katilimKarti, uretimKarti } from "./katilim-uretim";
+import { KatilimKarti } from "./KatilimKarti";
 import { OzetKarti } from "./OzetKarti";
+import { UretimKarti } from "./UretimKarti";
 import { EN_ESKI_VERI_ETIKETI, ozetModeli, type OzetKartKodu } from "./ozet";
 import { ozetVerisiniOku } from "./veri";
+import { SAYFA } from "@/components/gorunum";
 
 /**
  * Kartların içerikleri. Sonraki işler kendi kartının içeriğini buraya ekler
@@ -40,16 +45,20 @@ export async function DirektorlukOzetiEkrani() {
     );
   }
 
-  const { program, kaynaklar, destek } = await ozetVerisiniOku();
+  const { program, kaynaklar, destek, katilim, uretim } =
+    await ozetVerisiniOku();
   const { ustBilgi, kartlar } = ozetModeli(program, kaynaklar);
-  // Verisi okumadan gelen kartların içeriği (E8-T04: Destek).
+  // Verisi okumadan gelen kartların içeriği (E8-T02: Katılım ve Üretim,
+  // E8-T04: Destek).
   const icerikler: Partial<Record<OzetKartKodu, ReactNode>> = {
     ...KART_ICERIKLERI,
+    katilim: <KatilimKarti model={katilimKarti(katilim)} />,
+    uretim: <UretimKarti model={uretimKarti(uretim)} />,
     destek: <DestekKarti model={destekKarti(destek)} />,
   };
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-3">
         <h1 className="font-heading text-heading-lg">Direktörlük özeti</h1>
         <dl
@@ -81,7 +90,15 @@ export async function DirektorlukOzetiEkrani() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {kartlar.map((kart) => (
-          <OzetKarti key={kart.kod} kod={kart.kod} baslik={kart.baslik}>
+          <OzetKarti
+            key={kart.kod}
+            kod={kart.kod}
+            baslik={kart.baslik}
+            ayrinti={{
+              adres: ayrintiAdresi(kart.kod, program),
+              ad: AYRINTI_BAGLANTILARI[kart.kod].ad,
+            }}
+          >
             {icerikler[kart.kod]}
           </OzetKarti>
         ))}
