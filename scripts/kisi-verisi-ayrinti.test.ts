@@ -62,10 +62,10 @@ const YASAK_KOLONLAR = [
  * etkinlik adıdır (Günlük içeriği değil).
  */
 const AÇIK_UCLU_ISTISNALARI: Record<string, string[]> = {
-  // E5-T03 m.12 ve T-3.3: yalnız Direktörlük, pizle_360_metin_v1.
+  // E5-T03 m.12 ve T-3.3: yalnız Direktörlük, pizle_360_metin_v1 (A2'de
+  // features/degerlendirme-360/depo.ts'ten taşındı).
+  "lib/supabase/degerlendirme-360-deposu.ts": ["text_answer", "question_body"],
   "features/degerlendirme-360/depo.ts": [
-    "text_answer",
-    "question_body",
     // E5-T11: pizle_360_envanter_cevap_degisimi_v1 (açık uçlu envanter cevabı).
     "question_text",
     "baseline_answers",
@@ -189,10 +189,12 @@ describe("Koşul 2 · değerlendirici kimliği dışa aktarma ve rapor kodunda y
   it("kim kime kaynağı (pizle_360_iliski_v1) 360 özelliğinin dışında hiçbir dosyada geçmez", async () => {
     const okuyanlar: string[] = [];
     for (const d of await dosyalar()) {
-      // 360 okumasının çekirdeği lib/degerlendirme-360/'da (#277, A1).
+      // 360 okumasının çekirdeği lib/degerlendirme-360/'da (#277, A1);
+      // depo lib/supabase/degerlendirme-360-deposu.ts'te (A2).
       if (
         d.startsWith("features/degerlendirme-360/") ||
-        d.startsWith("lib/degerlendirme-360/")
+        d.startsWith("lib/degerlendirme-360/") ||
+        d === "lib/supabase/degerlendirme-360-deposu.ts"
       )
         continue;
       if (/pizle_360_iliski_v1/.test(await readFile(join(kok, d), "utf8")))

@@ -44,7 +44,7 @@ Kartın "kişisel değerler" cümlesi `/katilim/gunluk`, `/program/ozet` ve `/ka
 
 ## Bulunan eksikler (düzeltilmedi)
 
-1. **360 açık uçlu cevaplar Direktörlüğe gösteriliyor** (yukarıdaki C; E5 kararıyla istisna). `features/degerlendirme-360/depo.ts`, `pizle_360_metin_v1` (`text_answer`, `question_body`; mentor metinleri dahil) ve `pizle_360_envanter_cevap_degisimi_v1` (`question_text`, `baseline_answers`, `end_answers`) okunuyor; `okuma.ts` yalnız Direktörlük için `metinler` üretir. Bu E5-T03 madde 12 ve E5-T11'in kararıdır ("Açık uçlu cevaplar" bölümü, [360-katilimci-detayi.md](360-katilimci-detayi.md)). Kart ise "hiçbir ekranda görünmez" diyor; daha yeni ve doğrudan karar E5-T11 olduğu için istisna sayıldı. Test bunu adıyla istisna listesine yazar.
+1. **360 açık uçlu cevaplar Direktörlüğe gösteriliyor** (yukarıdaki C; E5 kararıyla istisna). `lib/supabase/degerlendirme-360-deposu.ts` `pizle_360_metin_v1`'i (`text_answer`, `question_body`; mentor metinleri dahil), `features/degerlendirme-360/depo.ts` `pizle_360_envanter_cevap_degisimi_v1`'i (`question_text`, `baseline_answers`, `end_answers`) okuyor; `okuma.ts` yalnız Direktörlük için `metinler` üretir. Bu E5-T03 madde 12 ve E5-T11'in kararıdır ("Açık uçlu cevaplar" bölümü, [360-katilimci-detayi.md](360-katilimci-detayi.md)). Kart ise "hiçbir ekranda görünmez" diyor; daha yeni ve doğrudan karar E5-T11 olduğu için istisna sayıldı. Test bunu adıyla istisna listesine yazar.
 2. **Kim kime kişi izninden bağımsız geliyor.** `okuma.ts`'te `iliskiDuzeyi = direktor && iliskiOkur`; `kisiOkur` kapalıyken de kim kime (değerlendiren ve değerlendirilen adı) gelir. Bugün izinler aynı role birlikte verildiği için sonuç aynı; izin ayrılırsa kişi izni olmayan kişi adı görür. Kilitlenmedi.
 
 ## Testin sınırları

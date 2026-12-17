@@ -5,7 +5,7 @@
 - **Kod:**
   - Ortak tipler, işaret kuralı ve eşik okuma: [`lib/ilerleme-isareti.ts`](../../lib/ilerleme-isareti.ts). E5-T07 de bu tipleri kullanır.
   - Hesap: [`lib/ilerleme-isaretleme.ts`](../../lib/ilerleme-isaretleme.ts) (`ilerlemeIsaretle`, saf). Testler dosyaların yanında.
-  - Okuma ucu: [`lib/ilerleme-isareti-oku.ts`](../../lib/ilerleme-isareti-oku.ts) (`ilerlemeIsaretleriniOku`; Program İlerlemesi ve E7-T03 için, veri bağlanana kadar null). 360 ekranı işaretleri kendi okumasından hesaplar ([kural](ilerlemeyen-yetkinlikler.md)).
+  - Okuma ucu: [`lib/ilerleme-isareti-oku.ts`](../../lib/ilerleme-isareti-oku.ts) (`ilerlemeIsaretleriniOku`; Program İlerlemesi ve E7-T03 için). 360 ekranıyla aynı okumayı (`lib/degerlendirme-360-oku.ts` · `degerlendirme360uOku`) ve aynı hesabı (`ilerlemeyiHesapla`) kullanır; ayrıntı [kuralda](ilerlemeyen-yetkinlikler.md) (A yolu A2).
   - Hesap, girdisi (`lib/donem-karsilastirma.ts`, `lib/envanter-ilerlemesi.ts`) ve okuma ucu 13 Aralık'ta `features/degerlendirme-360/`'dan `lib/`'e taşındı (E6-T05, Selçuk): Program İlerlemesi'nin dikkat işaretleri de aynı işaretleri kullanır ve bir özellik başka bir özelliği içe aktarmaz. Davranış değişmedi.
 - **Durum:** Hesap katmanı ve eşik ekranı hazır. Eşik tablosu divizyon-veri#239'da; ekrana bağlama açık (aşağıda).
 

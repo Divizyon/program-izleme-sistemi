@@ -15,7 +15,7 @@ import {
   type OkumaHatasiKaydi,
 } from "@/lib/okuma-logu";
 
-/** import_log.source; features/degerlendirme-360/depo.ts'teki kaynakla aynı (sunucu log'unda görünür). */
+/** import_log.source; lib/supabase/degerlendirme-360-deposu.ts'teki kaynakla aynı (sunucu log'unda görünür). */
 const DEGERLENDIRME_LOG_KAYNAGI = "degerlendirme";
 import {
   EKRANLAR,
@@ -76,7 +76,7 @@ import {
 // (dönemin seviye listesi) okunur. Sözleşme: divizyon-veri#15.
 //
 // Bu dosya saf mantıktır: yetki, doğrulama, süzme ve kayıtların (eşleşmeyen,
-// erişim, aktarım log'u) sırası burada. Veritabanı işleri features/degerlendirme-360/depo.ts'te
+// erişim, aktarım log'u) sırası burada. Veritabanı işleri lib/supabase/degerlendirme-360-deposu.ts'te
 // (server-only, service_role).
 
 /** Dönem kaynakları (deg360.period_source). Başka değer E04 alır. */
