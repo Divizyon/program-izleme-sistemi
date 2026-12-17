@@ -11,6 +11,8 @@ import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
 import { guvenliGeriAdresi, GERI_PARAMETRESI } from "@/lib/geri-adresi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
+import { CubukGrafik } from "@/components/CubukGrafik";
+import { formatOran } from "@/lib/devam";
 import { ortakFiltreyiOku, type AdresParametreleri } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
@@ -131,22 +133,37 @@ export async function EkipOzetiEkrani({
               {kritik.bosMetni}
             </p>
           ) : (
-            <OzetTablosu
-              filtre={filtre}
-              satirlar={
-                // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
-                filtre.siralama
-                  ? devamaGoreSirala(
-                      kritik.satirlar,
-                      filtre.siralama.yon,
-                      (s) => ({
-                        oran: s.oran,
-                        devamsiz: s.devamsizEtkinlik,
-                      }),
-                    )
-                  : kritik.satirlar
-              }
-            />
+            <>
+              {/* 182: ekiplerin devam oranı ve kritik eşik; tablodaki oranlar. */}
+              <CubukGrafik
+                ad="Ekiplerin ortalama devam oranı ve kritik eşik"
+                seriler={["Ortalama devam"]}
+                satirlar={kritik.satirlar.map((s) => ({
+                  ad: s.ad,
+                  degerler: [s.oran],
+                }))}
+                ust={100}
+                bicim={(d) => formatOran(d)}
+                esik={{ deger: esik, ad: `Kritik eşik %${esik}` }}
+                aciklama="Kesikli çizgi kritik eşik; çizginin solunda kalan ekip eşiğin altında. Oranı hesaplanamayan ekip çubuk almaz."
+              />
+              <OzetTablosu
+                filtre={filtre}
+                satirlar={
+                  // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
+                  filtre.siralama
+                    ? devamaGoreSirala(
+                        kritik.satirlar,
+                        filtre.siralama.yon,
+                        (s) => ({
+                          oran: s.oran,
+                          devamsiz: s.devamsizEtkinlik,
+                        }),
+                      )
+                    : kritik.satirlar
+                }
+              />
+            </>
           )}
         </OrtakYenileme>
       </section>

@@ -15,7 +15,7 @@ const satirlar: TopluSatir[] = [
 
 function render(veri: readonly TopluSatir[]): string {
   return renderToStaticMarkup(
-    createElement(TopluOranlar, { ozet: direktorlukOzeti(veri) }),
+    createElement(TopluOranlar, { ozet: direktorlukOzeti(veri), esik: 80 }),
   );
 }
 
