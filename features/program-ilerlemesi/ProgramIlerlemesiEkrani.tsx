@@ -61,6 +61,7 @@ import {
 } from "@/lib/program-ilerlemesi-secimi";
 
 import { HedefGerceklesenBolumu } from "./HedefGerceklesenBolumu";
+import { KontrolListesi } from "./KontrolListesi";
 import { hedefGerceklesenVerisiniOku } from "./hedef-veri";
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
@@ -502,6 +503,9 @@ export async function ProgramIlerlemesiEkrani({
       {ilerleme?.programVar && ilerleme.satirlar.length > 0 && (
         <TalepOzeti ekipler={satirlar} sprint={ilerleme.sprint} />
       )}
+
+      {/* E6-T06: açık "İlerleme yok" uyarıları ve karar notu (Epic 7). */}
+      {ilerleme?.programVar && <KontrolListesi ekipler={satirlar} />}
 
       {/* E6-T11: program dönemi geneli; sprint seçiminden bağımsız. */}
       <HedefGerceklesen />
