@@ -1,5 +1,10 @@
 import "server-only";
 
+import {
+  hedefGerceklesenVerisiniOku,
+  type HedefGerceklesenVerisi,
+} from "@/lib/hedef-gerceklesen-oku";
+
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
 import type { Kaynak, KaynakOkumasi } from "@/lib/kaynak-durumu";
@@ -184,21 +189,25 @@ export async function ozetVerisiniOku(): Promise<{
   destek: DestekOkumasi;
   katilim: KatilimOkumasi;
   uretim: UretimOkumasi;
+  /** E8-T05: E6-T11 ekranıyla aynı okuma; yeniden hesaplanmaz. */
+  hedef: HedefGerceklesenVerisi;
 }> {
   const bugun = istanbulGunu(new Date());
   const supabase = await sunucuIstemcisi();
   const programlarSozu = programlariOku(supabase);
 
-  const [programlar, kaynaklar, destek, katilim, uretim] = await Promise.all([
-    programlarSozu,
-    kaynakOkumalariniOku(),
-    destekiOku(),
-    katilimiOku(supabase, programlarSozu, bugun),
-    uretimiOku(supabase, programlarSozu, bugun),
-  ]);
+  const [programlar, kaynaklar, destek, katilim, uretim, hedef] =
+    await Promise.all([
+      programlarSozu,
+      kaynakOkumalariniOku(),
+      destekiOku(),
+      katilimiOku(supabase, programlarSozu, bugun),
+      uretimiOku(supabase, programlarSozu, bugun),
+      hedefGerceklesenVerisiniOku(),
+    ]);
   const program: UstBilgiGirdisi =
     programlar === null
       ? { durum: "hata" }
       : { durum: "tamam", kapsam: programKapsami(programlar, bugun) };
-  return { program, kaynaklar, destek, katilim, uretim };
+  return { program, kaynaklar, destek, katilim, uretim, hedef };
 }

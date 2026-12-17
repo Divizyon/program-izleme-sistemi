@@ -6,7 +6,7 @@ import {
   type DagilimSatiri,
 } from "@/lib/urun-hedef-gerceklesen";
 
-import type { HedefGerceklesenVerisi } from "./hedef-veri";
+import type { HedefGerceklesenVerisi } from "@/lib/hedef-gerceklesen-oku";
 
 /**
  * Ürün hedefi bölümü (E6-T11 · F6.4 AC-02, AC-03, AC-05). Program İlerlemesi

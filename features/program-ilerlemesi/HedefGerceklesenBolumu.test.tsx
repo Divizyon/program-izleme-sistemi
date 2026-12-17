@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { HEDEF_GERCEKLESEN_METINLERI as M } from "@/lib/urun-hedef-gerceklesen";
 
 import { HedefGerceklesenBolumu } from "./HedefGerceklesenBolumu";
-import type { HedefGerceklesenVerisi } from "./hedef-veri";
+import type { HedefGerceklesenVerisi } from "@/lib/hedef-gerceklesen-oku";
 
 const DONEM = { baslangic: "2026-11-24", bitis: "2026-12-18" };
 
