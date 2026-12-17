@@ -3,7 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { aySonuKaydiniYap } from "@/features/direktorluk-ozeti/depo";
 import { getServerEnv } from "@/lib/env";
 
-// Ay sonu kaydı (E8-T09). Vercel Cron her gün 20:00 UTC'de (23:00 TR) çağırır
+// Ay sonu kaydı (E8-T09). Vercel Cron her gün 20:00 ve 20:30 UTC'de (23:00 ve 23:30 TR) çağırır
 // (vercel.json); yazma yalnız ayın son günü olur. İstek CRON_SECRET'la
 // doğrulanır: oturum yoktur, okumalar service_role iledir.
 

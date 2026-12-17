@@ -9,11 +9,11 @@ Bu adımda yalnız saf kısım var: ne zaman yazılır, hangi ay için, hangi sa
 
 ## Kural
 
-| Konu       | Kural                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Kayıt anı  | Ayın son günü 23:00–23:59, Europe/Istanbul (PO, 16 Aralık). Cron her gün 20:00 UTC'de (= 23:00 TR) çalışır; rota yalnız `aySonuKayitAni` doğruysa yazar      |
-| Ay sütunu  | Ayın ilk günü: "2026-11" → "2026-11-01" (`kayitAyi`)                                                                                                         |
-| Satır      | Her metrik için bir satır: ay, metrik anahtarı, değer, kısmi mi. (ay, metrik) tekil; satır yalnız eklenir, değiştirilmez ve silinmez                         |
-| Okunamayan | Kaynağı okunamayan metriğin satırı yazılmaz; ekranda E8-T08'in "önceki ay verisi yok" durumu ([kural](eksik-kismi-onceki-ay.md)) görünür (Selçuk, 16 Aralık) |
-| Kasım 2026 | Ay sonu değeri yok; devreye alınırken bir kez hesaplanıp kısmi olarak yazılır (`KISMI_ILK_AY`)                                                               |
-| Önceki ay  | Önceki ayın değeri bu kayıttan okunur; içinde bulunulan ay canlı hesaplanır (Selçuk, 16 Aralık)                                                              |
+| Konu       | Kural                                                                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kayıt anı  | Ayın son günü 23:00–23:59, Europe/Istanbul (PO, 16 Aralık). Cron her gün 20:00 ve 20:30 UTC'de (= 23:00 ve 23:30 TR) çalışır; rota yalnız `aySonuKayitAni` doğruysa yazar. İkinci çalıştırma ilkinde okunamayan metrikleri tamamlar (Selçuk, 17 Aralık) |
+| Ay sütunu  | Ayın ilk günü: "2026-11" → "2026-11-01" (`kayitAyi`)                                                                                                                                                                                                    |
+| Satır      | Her metrik için bir satır: ay, metrik anahtarı, değer, kısmi mi. (ay, metrik) tekil; satır yalnız eklenir, değiştirilmez ve silinmez                                                                                                                    |
+| Okunamayan | Kaynağı okunamayan metriğin satırı yazılmaz; ekranda E8-T08'in "önceki ay verisi yok" durumu ([kural](eksik-kismi-onceki-ay.md)) görünür (Selçuk, 16 Aralık)                                                                                            |
+| Kasım 2026 | Ay sonu değeri yok; devreye alınırken bir kez hesaplanıp kısmi olarak yazılır (`KISMI_ILK_AY`)                                                                                                                                                          |
+| Önceki ay  | Önceki ayın değeri bu kayıttan okunur; içinde bulunulan ay canlı hesaplanır (Selçuk, 16 Aralık)                                                                                                                                                         |
