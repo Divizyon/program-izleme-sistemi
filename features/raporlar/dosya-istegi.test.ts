@@ -7,11 +7,12 @@ import {
 } from "./dosya-istegi";
 import { DOSYA_OLUSTURULAMADI } from "./indirme";
 
+// İstek yalnız seçimleri taşır (E9-T06 ön şartı); değer sunucudan okunur.
 const govde = {
   tur: "aylik",
   bicim: "pdf",
   ay: "2026-11",
-  gostergeler: [{ ad: "Devam", deger: "%80", birim: "%", kaynak: "k" }],
+  gostergeler: ["devam_orani"],
 };
 
 function bagimliliklar(
@@ -26,6 +27,10 @@ function bagimliliklar(
       veriTarihi: null,
       veriBaslangici: null,
       programlar: [],
+    })),
+    icerikVerisiniOku: vi.fn(async () => ({
+      tur: "aylik" as const,
+      okumalar: { devam_orani: { durum: "var" as const, deger: "%80" } },
     })),
     uret: vi.fn(async (dosya, bicim) => ({
       dosyaAdi: `${dosya.dosyaAdi}.${bicim}`,
@@ -53,6 +58,43 @@ describe("raporDosyasiIstegi (E9-T05)", () => {
       mesaj: ISTEK_GECERSIZ,
     });
     expect(b.sunucuVerisiniOku).not.toHaveBeenCalled();
+    expect(b.icerikVerisiniOku).not.toHaveBeenCalled();
+    expect(b.uret).not.toHaveBeenCalled();
+  });
+
+  it("istemciden değer kabul edilmez: değer taşıyan eski istek 400", async () => {
+    const b = bagimliliklar({
+      govde: {
+        ...govde,
+        gostergeler: [{ ad: "Devam", deger: "%99", birim: "%", kaynak: "k" }],
+      },
+    });
+    expect((await raporDosyasiIstegi(b)).durum).toBe(400);
+    expect(b.icerikVerisiniOku).not.toHaveBeenCalled();
+    expect(b.uret).not.toHaveBeenCalled();
+  });
+
+  it("değer sunucunun okumasından gelir ve seçimle okunur", async () => {
+    const b = bagimliliklar();
+    await raporDosyasiIstegi(b);
+    expect(b.icerikVerisiniOku).toHaveBeenCalledWith({
+      tur: "aylik",
+      bicim: "pdf",
+      ay: "2026-11",
+      gostergeler: ["devam_orani"],
+    });
+    const [dosya] = vi.mocked(b.uret).mock.calls[0]!;
+    expect(JSON.stringify(dosya)).toContain("%80");
+  });
+
+  it("bilinmeyen gösterge kodu 400; dosya üretilmez", async () => {
+    const b = bagimliliklar({
+      govde: { ...govde, gostergeler: ["devam_orani", "uydurma"] },
+    });
+    expect(await raporDosyasiIstegi(b)).toEqual({
+      durum: 400,
+      mesaj: ISTEK_GECERSIZ,
+    });
     expect(b.uret).not.toHaveBeenCalled();
   });
 

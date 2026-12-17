@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { AcilirSecim } from "@/components/AcilirSecim";
 import type { DosyaBicimi } from "@/lib/rapor-dosyasi";
 
-import type { RaporIstegi } from "./dosya";
+import type { RaporSecimi } from "./dosya";
 import {
   BICIM_SECENEKLERI,
   BICIM_SECIN,
@@ -16,9 +16,12 @@ import {
   indirilenDosyaAdi,
 } from "./indirme";
 
-/** Biçim dışında rapor isteği: ekranın gösterdiği içerik. */
-export type RaporIcerigi = RaporIstegi extends infer I
-  ? I extends RaporIstegi
+/**
+ * Biçim dışında rapor isteği: yalnız seçimler (ay ve gösterge kodları ya da
+ * sprint). Değerleri sunucu okur (E9-T06 ön şartı).
+ */
+export type RaporIcerigi = RaporSecimi extends infer I
+  ? I extends RaporSecimi
     ? Omit<I, "bicim">
     : never
   : never;
@@ -31,8 +34,8 @@ const DUGME =
  * seçilmeden istek atılmaz. Düğme ("Dışarı al" ya da "Rapor al") seçilen
  * biçimde tek dosya indirir. Hazırlanırken düğme pasif ve "Hazırlanıyor";
  * art arda tıklama ikinci istek açmaz. Dosya oluşturulamazsa hata mesajı.
- * İçerik ekrandan gelir (E9-T02 göstergeler, E9-T04 sprint özeti); üst bilgi
- * ve notlar sunucuda kurulur.
+ * İstek yalnız seçimleri taşır; değerler, üst bilgi ve notlar sunucuda,
+ * ekranın okuyucularıyla kurulur (E9-T02, E9-T04, E9-T06 ön şartı).
  */
 export function RaporIndir({
   icerik,

@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import {
-  aylikRaporIcerigi,
   disariAlinabilir,
   EN_AZ_BIR_GOSTERGE,
   secimiDegistir,
@@ -122,7 +121,7 @@ export function GostergeListesi({
           </>
         ) : (
           <RaporIndir
-            icerik={aylikRaporIcerigi(ay, gruplar, secili)}
+            icerik={{ tur: "aylik", ay, gostergeler: [...secili] }}
             dugmeMetni="Dışarı al"
           />
         )}

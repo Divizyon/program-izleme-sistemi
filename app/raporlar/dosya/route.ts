@@ -4,6 +4,7 @@ import {
   ISTEK_GECERSIZ,
   raporDosyasiIstegi,
 } from "@/features/raporlar/dosya-istegi";
+import { raporIcerikVerisiniOku } from "@/features/raporlar/icerik-oku";
 import { raporDosyasiVerisiniOku } from "@/features/raporlar/veri";
 import { kullaniciAdiniOku } from "@/lib/kullanici-adi-oku";
 import { oturumuOku } from "@/lib/oturum";
@@ -34,6 +35,7 @@ export async function POST(istek: NextRequest) {
     simdi: new Date(),
     direktorAdiniOku: kullaniciAdiniOku,
     sunucuVerisiniOku: raporDosyasiVerisiniOku,
+    icerikVerisiniOku: raporIcerikVerisiniOku,
     uret: raporDosyasiUret,
     hataKaydet: (neden, hata) => {
       console.error(`[raporlar] ${neden}`, {
