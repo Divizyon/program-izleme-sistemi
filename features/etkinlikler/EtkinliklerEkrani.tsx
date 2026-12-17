@@ -14,6 +14,15 @@ import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
 import { etkinliklerVerisiniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
 
+/** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
+export const ETKINLIKLER_BASLIGI = {
+  baslik: "Etkinlikler",
+  aciklama: [
+    "Programın etkinlikleri, planlanan ve gerçekleşen sayısıyla.",
+    "Planlanan bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye saatidir.",
+  ],
+} as const;
+
 function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
@@ -52,13 +61,7 @@ export async function EtkinliklerEkrani() {
   return (
     <main className={SAYFA}>
       <header className="flex flex-col gap-3 motion-safe:animate-belir">
-        <BaslikIpucu
-          baslik="Etkinlikler"
-          aciklama={[
-            "Programın etkinlikleri, planlanan ve gerçekleşen sayısıyla.",
-            "Planlanan bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye saatidir.",
-          ]}
-        />
+        <BaslikIpucu {...ETKINLIKLER_BASLIGI} />
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-body-sm text-muted-foreground">
           {veri.kaynaklar.map((k) => (
             <li key={k.kaynak} className="inline-flex items-center gap-1">

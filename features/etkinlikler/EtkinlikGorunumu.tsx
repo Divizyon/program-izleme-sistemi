@@ -14,6 +14,7 @@ import {
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 
 import { AdListeleriPaneli } from "./AdListeleriPaneli";
+import { OzetKutusu } from "./OzetKutusu";
 import { EtkinlikDetayi } from "./EtkinlikDetayi";
 import { EtkinlikFiltreleri, SeciliFiltreler } from "./EtkinlikFiltreleri";
 import { EtkinlikListesi } from "./EtkinlikListesi";
@@ -33,7 +34,7 @@ import {
 import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
 import { KatilimOzeti } from "./KatilimOzeti";
 import { KatilimDetayi, KatilimHucresi } from "./KatilimSayilari";
-import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { KUTU } from "@/components/gorunum";
 
 type Gorunum = "liste" | "takvim";
 
@@ -125,7 +126,8 @@ export function EtkinlikGorunumu({
           aria-live="polite"
           className="flex flex-col gap-3"
         >
-          <PlanOzetiKutusu
+          <OzetKutusu
+            baslik="Plan özeti"
             ogeler={[
               { etiket: "Planlanan", deger: String(ozet.planlanan) },
               { etiket: "Gerçekleşen", deger: String(ozet.gerceklesen) },
@@ -274,37 +276,6 @@ export function EtkinlikGorunumu({
           />
         )}
       </div>
-    </div>
-  );
-}
-
-// SayacKarti ile aynı görünüm; <dl> dışında (yanında düğme var) kullanıldığı
-// için dt/dd yerine span.
-// Planlanan, Gerçekleşen ve Plan uyumu tek kutuda madde madde; Katılım
-// özetiyle aynı görünüm (deneme/ui-ux, 16 Aralık).
-function PlanOzetiKutusu({
-  ogeler,
-}: {
-  ogeler: { etiket: string; deger: string }[];
-}) {
-  return (
-    <div className={`${KUTU} flex w-full flex-1 flex-col gap-3`}>
-      <h2 className={BOLUM_BASLIGI}>Plan özeti</h2>
-      <dl className="flex flex-col">
-        {ogeler.map((o) => (
-          <div
-            key={o.etiket}
-            className="flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-b-0"
-          >
-            <dt className="flex items-center gap-2.5 text-body-md text-foreground before:size-1.5 before:shrink-0 before:rounded-full before:bg-baslik-cizgi">
-              {o.etiket}
-            </dt>
-            <dd className="font-heading text-heading-md font-bold text-foreground tabular-nums">
-              {o.deger}
-            </dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }

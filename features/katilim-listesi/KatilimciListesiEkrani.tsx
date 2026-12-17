@@ -14,6 +14,7 @@ import {
   ORTAK_FILTRE_VARSAYILAN,
   ortakFiltreSorgusu,
   type AdresParametreleri,
+  type OrtakFiltre,
 } from "@/lib/ortak-filtre";
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
 import { Ikon } from "@/components/Ikon";
@@ -21,7 +22,10 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { GizliFiltreAlanlari } from "@/components/GizliFiltreAlanlari";
-import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import {
+  SiralamaBasligi,
+  SiralamaBasligiIskeleti,
+} from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import {
   ILK_HUCRE,
@@ -67,6 +71,68 @@ function basHarfler(ad: string): string {
     .slice(0, 2)
     .map((p) => p.charAt(0).toLocaleUpperCase("tr"))
     .join("");
+}
+
+/** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
+export const KATILIMCI_LISTESI_BASLIGI = {
+  baslik: "Katılımcı devam listesi",
+  aciklama: [
+    "Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve devamsız olduğu etkinlikler ile devam oranı.",
+    "Her katılımcı için programa başladığı tarihten sonraki etkinlikler sayılır.",
+    "Haftalık değişim, son biten haftanın oranının bir önceki haftaya göre farkıdır (puan).",
+  ],
+} as const;
+
+export const KATILIMCI_TABLOSU =
+  "w-full border-separate border-spacing-0 text-left text-body-md";
+
+/** Katılımcı tablosunun başlık satırı; ekran ve iskeleti ortak. */
+export function KatilimciTablosuBasligi({
+  filtre,
+}: {
+  /** Yoksa (iskelet) sıralama başlığı tıklanmaz. */
+  filtre?: OrtakFiltre;
+}) {
+  return (
+    <thead>
+      <tr className="bg-krem">
+        <th scope="col" className={BASLIK}>
+          Ad Soyad
+        </th>
+        <th scope="col" className={BASLIK}>
+          Rol
+        </th>
+        <th scope="col" className={BASLIK}>
+          Ekip
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Katıldığı Etkinlik
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Devamsız Olduğu Etkinlik
+        </th>
+        {filtre ? (
+          <SiralamaBasligi
+            filtre={filtre}
+            alan={DEVAM_SIRALAMA_ALANI}
+            className={`${BASLIK} text-right`}
+          >
+            Devam Oranı (%)
+          </SiralamaBasligi>
+        ) : (
+          <SiralamaBasligiIskeleti className={`${BASLIK} text-right`}>
+            Devam Oranı (%)
+          </SiralamaBasligiIskeleti>
+        )}
+        <th scope="col" className={BASLIK}>
+          Durum
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Haftalık Değişim
+        </th>
+      </tr>
+    </thead>
+  );
 }
 
 export async function KatilimciListesiEkrani({
@@ -116,14 +182,7 @@ export async function KatilimciListesiEkrani({
   return (
     <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
-        <BaslikIpucu
-          baslik="Katılımcı devam listesi"
-          aciklama={[
-            "Seçilen ekiplerdeki ya da tüm programdaki katılımcıların katıldığı ve devamsız olduğu etkinlikler ile devam oranı.",
-            "Her katılımcı için programa başladığı tarihten sonraki etkinlikler sayılır.",
-            "Haftalık değişim, son biten haftanın oranının bir önceki haftaya göre farkıdır (puan).",
-          ]}
-        />
+        <BaslikIpucu {...KATILIMCI_LISTESI_BASLIGI} />
       </header>
 
       {/* Filtreler: dönem kısayolları ve kritik filtresi her zaman görünür;
@@ -206,41 +265,8 @@ export async function KatilimciListesiEkrani({
             <div className="-mx-1 px-1">
               <SiralanabilirTablo
                 filtre={filtre}
-                className="w-full border-separate border-spacing-0 text-left text-body-md"
-                baslik={
-                  <thead>
-                    <tr className="bg-krem">
-                      <th scope="col" className={BASLIK}>
-                        Ad Soyad
-                      </th>
-                      <th scope="col" className={BASLIK}>
-                        Rol
-                      </th>
-                      <th scope="col" className={BASLIK}>
-                        Ekip
-                      </th>
-                      <th scope="col" className={`${BASLIK} text-right`}>
-                        Katıldığı Etkinlik
-                      </th>
-                      <th scope="col" className={`${BASLIK} text-right`}>
-                        Devamsız Olduğu Etkinlik
-                      </th>
-                      <SiralamaBasligi
-                        filtre={filtre}
-                        alan={DEVAM_SIRALAMA_ALANI}
-                        className={`${BASLIK} text-right`}
-                      >
-                        Devam Oranı (%)
-                      </SiralamaBasligi>
-                      <th scope="col" className={BASLIK}>
-                        Durum
-                      </th>
-                      <th scope="col" className={`${BASLIK} text-right`}>
-                        Haftalık Değişim
-                      </th>
-                    </tr>
-                  </thead>
-                }
+                className={KATILIMCI_TABLOSU}
+                baslik={<KatilimciTablosuBasligi filtre={filtre} />}
                 // Sıralama tarayıcıda (T-0.16); satırlar sunucuda ilk sıralamayla.
                 satirlar={satirlar.map((s, i) => ({
                   anahtar: s.id,

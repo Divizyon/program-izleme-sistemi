@@ -21,16 +21,18 @@ const SIRA: readonly Durum[] = ["kritik", "sinirda", "normal"];
 export function DurumSayaclari({
   satirlar,
 }: {
-  satirlar: readonly DurumluEkipOzetiSatiri[];
+  /** null: ekran yükleniyor; sayaçlar aynı, sayılar çubuk. */
+  satirlar: readonly DurumluEkipOzetiSatiri[] | null;
 }) {
-  const sayi = (d: Durum) => satirlar.filter((s) => s.durum === d).length;
+  const sayi = (d: Durum) =>
+    satirlar === null ? null : satirlar.filter((s) => s.durum === d).length;
 
   return (
     <ul
       aria-label="Durum dağılımı"
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
-      <Sayac sira={0} etiket="Ekipler" deger={satirlar.length}>
+      <Sayac sira={0} etiket="Ekipler" deger={satirlar?.length ?? null}>
         <span className="flex size-9 items-center justify-center text-foreground">
           <Ikon ad="ekip" />
         </span>
@@ -59,7 +61,7 @@ function Sayac({
 }: {
   sira: number;
   etiket: string;
-  deger: number;
+  deger: number | null;
   children: React.ReactNode;
 }) {
   return (
@@ -73,9 +75,16 @@ function Sayac({
         <span className="font-heading text-heading-md text-foreground">
           {etiket}
         </span>
-        <span className="text-body-md text-muted-foreground tabular-nums">
-          {deger} ekip
-        </span>
+        {deger === null ? (
+          <span
+            aria-hidden="true"
+            className="block h-5 w-14 rounded-md bg-muted motion-safe:animate-pulse"
+          />
+        ) : (
+          <span className="text-body-md text-muted-foreground tabular-nums">
+            {deger} ekip
+          </span>
+        )}
       </span>
     </li>
   );

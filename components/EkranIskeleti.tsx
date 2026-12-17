@@ -1,3 +1,5 @@
+import type React from "react";
+
 import { KUTU, SAYFA } from "./gorunum";
 
 /**
@@ -166,5 +168,73 @@ export function EkranIskeleti({ tur }: { tur: IskeletTuru }) {
         {tur === "form" && <Form />}
       </div>
     </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Ekrana özel iskeletlerin parçaları. Ekranın iskeleti kendi özellik
+// klasöründe durur (ör. features/uyarilar/UyarilarIskeleti.tsx) ve ekranın
+// kendi başlığını, bölüm başlıklarını, tablo başlık satırını ve düğmelerini
+// kullanır; yalnız veriye bağlı hücreler aşağıdaki çubuklarla yer tutar.
+
+/** Ekran iskeletinin kabuğu: ekranla aynı yerleşim, ekran okuyucuya "Yükleniyor". */
+export function IskeletSayfasi({ children }: { children: React.ReactNode }) {
+  return (
+    <main className={SAYFA} aria-busy="true">
+      <p role="status" className="sr-only">
+        Yükleniyor…
+      </p>
+      {/* Gerçek düğmeler görünür ama veri gelene kadar tıklanmaz. */}
+      <div inert className="contents">
+        {children}
+      </div>
+    </main>
+  );
+}
+
+/** Veri gelecek yerde nabız gibi atan çubuk. */
+export function IskeletCubugu({ className }: { className: string }) {
+  return <span aria-hidden="true" className={`block ${PARCA} ${className}`} />;
+}
+
+/** Bir satırdaki hücrelerin çubuk genişlikleri; sabit, sayfa zıplamaz. */
+const HUCRE = [
+  "w-3/4",
+  "w-1/2",
+  "w-2/3",
+  "w-5/6",
+  "w-1/3",
+  "w-2/3",
+  "w-1/2",
+  "w-2/5",
+];
+
+/**
+ * Tablonun gövdesi: gerçek tabloyla aynı satır sınıfları ve sütun sayısı.
+ * Başlık satırını (`<thead>`) ekran kendi bileşeninden verir.
+ */
+export function IskeletSatirlari({
+  sutun,
+  satir = 6,
+  satirSinifi = "[&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3",
+}: {
+  sutun: number;
+  satir?: number;
+  satirSinifi?: string;
+}) {
+  return (
+    <tbody aria-hidden="true">
+      {Array.from({ length: satir }, (_, i) => (
+        <tr key={i} className={satirSinifi}>
+          {Array.from({ length: sutun }, (_, j) => (
+            <td key={j}>
+              <IskeletCubugu
+                className={`h-4 ${HUCRE[(i + j) % HUCRE.length]} max-w-full`}
+              />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
   );
 }

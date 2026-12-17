@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
-
 import { Degerlendirme360Ekrani } from "@/features/degerlendirme-360/Degerlendirme360Ekrani";
+import { Degerlendirme360Iskeleti } from "@/features/degerlendirme-360/Degerlendirme360Iskeleti";
 
 export const metadata: Metadata = {
   title: "360° değerlendirme sonuçları · Program İzleme Sistemi",
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 // Suspense içinde çizilir.
 export default function Page(props: PageProps<"/degerlendirme">) {
   return (
-    <Suspense fallback={<EkranIskeleti tur="kartli-tablo" />}>
+    <Suspense fallback={<Degerlendirme360Iskeleti />}>
       <Degerlendirme searchParams={props.searchParams} />
     </Suspense>
   );

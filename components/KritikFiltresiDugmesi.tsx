@@ -32,12 +32,24 @@ export function KritikFiltresiDugmesi({
       href={sorgu === "" ? "?" : `?${sorgu}`}
       scroll={false}
       prefetch={false}
-      className={`group/filtre inline-flex h-9 items-center justify-center gap-2 ps-3 pe-4 text-body-md font-medium transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none ${
-        acik
-          ? "bg-secili text-secili-yazi shadow-card hover:bg-secili-2"
-          : "border border-border bg-card text-foreground hover:bg-muted hover:shadow-card"
-      }`}
+      className={dugmeSinifi(acik)}
     >
+      <KritikFiltresiIcerigi acik={acik} />
+    </Link>
+  );
+}
+
+function dugmeSinifi(acik: boolean): string {
+  return `group/filtre inline-flex h-9 items-center justify-center gap-2 ps-3 pe-4 text-body-md font-medium transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none ${
+    acik
+      ? "bg-secili text-secili-yazi shadow-card hover:bg-secili-2"
+      : "border border-border bg-card text-foreground hover:bg-muted hover:shadow-card"
+  }`;
+}
+
+function KritikFiltresiIcerigi({ acik }: { acik: boolean }) {
+  return (
+    <>
       <span
         className={`flex size-5 items-center justify-center transition-colors duration-200 ${
           acik
@@ -51,6 +63,15 @@ export function KritikFiltresiDugmesi({
       <span className="sr-only">
         {acik ? " (açık, kapatmak için seçin)" : " (kapalı)"}
       </span>
-    </Link>
+    </>
+  );
+}
+
+/** Ekran yüklenirken aynı düğme (kapalı hâli), tıklanmaz. */
+export function KritikFiltresiIskeleti() {
+  return (
+    <span aria-hidden="true" className={dugmeSinifi(false)}>
+      <KritikFiltresiIcerigi acik={false} />
+    </span>
   );
 }

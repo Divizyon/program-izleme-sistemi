@@ -8,12 +8,7 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
 
 import { urunDetayiAdresi } from "./olgunluk-gecmisi";
@@ -33,9 +28,9 @@ import {
 } from "./urunler";
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
-const KART = KUTU;
+import { BASLIK, BASLIKLAR, SEVIYE_KARTI, URUN_TABLOSU } from "./gorunum";
 
-const BASLIK = `${TABLO_BASLIK} text-left`;
+const KART = KUTU;
 
 const DURUM_SECENEKLERI = Object.entries(URUN_DURUMLARI) as [
   UrunDurumu,
@@ -111,7 +106,7 @@ export function UrunGorunumu({
                   aria-label={`${s.ad}: ${s.sayi} ürün. ${
                     secili ? "Süzmeyi kaldır" : "Listeyi bu seviyeye süz"
                   }`}
-                  className={`kart flex w-full flex-col items-start gap-2 border p-3.5 text-left shadow-card transition-[translate,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none ${
+                  className={`${SEVIYE_KARTI} ${
                     secili
                       ? "border-secili bg-secili text-secili-yazi [&_span]:text-secili-yazi"
                       : "border-border bg-card hover:bg-uzerine"
@@ -247,20 +242,10 @@ export function UrunGorunumu({
   );
 }
 
-const BASLIKLAR = [
-  "Ürün",
-  "Ekip üyeleri",
-  "Sprint",
-  "Olgunluk",
-  "Kaynak",
-  "İlk yayın",
-  "Yayın durumu",
-] as const;
-
 function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+      <table className={URUN_TABLOSU}>
         <caption className="sr-only">
           Ürünler, ilk yayın tarihine göre yeniden eskiye
         </caption>
