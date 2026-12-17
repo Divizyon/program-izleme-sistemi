@@ -125,7 +125,7 @@ export function UrunGorunumu({
           })}
         </ul>
         {/* 182: seviye kartlarıyla aynı sayılar; filtre değişince grafik de değişir. */}
-        {dagilim.sayilan > 0 && (
+        {
           <CubukGrafik
             ad="Olgunluk seviyesine göre ürün sayısı"
             seriler={["Ürün"]}
@@ -135,7 +135,7 @@ export function UrunGorunumu({
             }))}
             bicim={(d) => `${d} ürün`}
           />
-        )}
+        }
         {dagilim.seviyesiz > 0 && (
           <p className="w-fit text-body-sm text-foreground nokta-warning">
             Olgunluk seviyesi belirtilmemiş {dagilim.seviyesiz} ürün dört

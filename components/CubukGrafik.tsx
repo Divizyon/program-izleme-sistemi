@@ -1,6 +1,7 @@
 import {
   cubukModeli,
   esikKonumu,
+  SIFIR_METNI,
   type CubukSatiri,
   type CubukTuru,
 } from "@/lib/cubuk-grafik";
@@ -82,6 +83,9 @@ export function CubukGrafik({
   const model = cubukModeli(satirlar, tur, ust);
   if (model.veriYok) {
     return <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>;
+  }
+  if (model.hepsiSifir) {
+    return <p className="text-body-md text-muted-foreground">{SIFIR_METNI}</p>;
   }
 
   const stil = (i: number) =>
