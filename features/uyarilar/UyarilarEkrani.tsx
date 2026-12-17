@@ -18,6 +18,7 @@ import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
 import { kararBekleyenAcikSayisi } from "@/lib/uyari-karar";
 
+import { AyarlarBolumu } from "./AyarlarBolumu";
 import { uyarilaraEris } from "./erisim";
 import { KararNotuFormu } from "./KararNotuFormu";
 import {
@@ -144,6 +145,8 @@ export async function UyarilarEkrani(
       ) : (
         <Icerik veri={veri} suzme={suzme} />
       )}
+
+      <AyarlarBolumu />
     </main>
   );
 }
