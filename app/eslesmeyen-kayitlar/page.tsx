@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { EkranIskeleti } from "@/components/EkranIskeleti";
+
 import { EslesmeyenKayitlarEkrani } from "@/features/eslesmeyen-kayitlar/EslesmeyenKayitlarEkrani";
 
 export const metadata: Metadata = {
@@ -11,13 +13,7 @@ export const metadata: Metadata = {
 // için sayfa istek anında, Suspense içinde çizilir.
 export default function Page(props: PageProps<"/eslesmeyen-kayitlar">) {
   return (
-    <Suspense
-      fallback={
-        <main className="flex flex-1 items-center justify-center p-6">
-          <p className="text-body-md text-muted-foreground">Yükleniyor…</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<EkranIskeleti tur="tablo" />}>
       <Liste searchParams={props.searchParams} />
     </Suspense>
   );
