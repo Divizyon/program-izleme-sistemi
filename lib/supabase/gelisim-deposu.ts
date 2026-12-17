@@ -27,7 +27,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 // - Her okuma izleme.import_log'a service_role ile bir satır yazar
 //   (source degerlendirme, mode screen; T-13.1).
 
-/** 360 sonuç okumasının izin kaynağı (features/degerlendirme-360/depo.ts ile aynı). */
+/** 360 sonuç okumasının izin kaynağı (lib/supabase/degerlendirme-360-deposu.ts ile aynı). */
 const IZIN_KAYNAGI = "degerlendirme_sonuc";
 
 /** Görünüm ya da şema henüz yoksa PostgREST'in döndüğü kodlar. */

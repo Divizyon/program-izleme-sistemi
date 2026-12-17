@@ -32,7 +32,7 @@ E5-T06 ekibi adla, dönemi 360 dönem anahtarıyla verir; Program İlerlemesi is
 
 ### Veri kaynağı (geçici)
 
-E5-T06'nın işaretlerini gerçek puanlarla besleyen okuma (`lib/ilerleme-isareti-oku.ts` · `ilerlemeIsaretleriniOku`) E5-T04 bağlanana kadar `null` döner. O zamana kadar gelişim işareti konmaz ve tablonun altında "Gelişim işareti için 360 verisi henüz yok." yazar (E5-T07'deki yöntem). Veri bağlanınca yalnız okumanın gövdesi değişir; bu ekranda değişiklik gerekmez.
+E5-T06'nın işaretlerini gerçek puanlarla besleyen okuma (`lib/ilerleme-isareti-oku.ts` · `ilerlemeIsaretleriniOku`) 360 ekranıyla aynı okumayı kullanır (A yolu A2; [kural](ilerlemeyen-yetkinlikler.md)). Okuma `null` dönerse (hata, kişi düzeyi yetkisi yok, eşikler okunamadı) gelişim işareti konmaz ve tablonun altında "Gelişim işareti için 360 verisi henüz yok." yazar (E5-T07'deki yöntem).
 
 ## Önceki sprinte göre değişim (AC-03)
 

@@ -137,4 +137,30 @@ describe("ilerlemeyiHesapla · 360 ekranının verisinden işaretler", () => {
   it("eşikler okunamadıysa null", () => {
     expect(ilerlemeyiHesapla(girdi({}, null))).toBeNull();
   });
+
+  it("işaretler ve kırılım dönem sırasına göre eskiden yeniye döner (A2)", () => {
+    // İki sprint de aynı envanter iterasyonunda: sprint 1'in envanter işareti
+    // hesapta en sonda üretilir, sonuçta en başta durur.
+    const v = ilerlemeyiHesapla(
+      girdi({
+        envanter: {
+          gorunumVar: true,
+          iterasyonlar: [ITERASYON],
+          sprintIterasyonlari: [
+            { sprintId: "1", iterasyonId: 7 },
+            { sprintId: "2", iterasyonId: 7 },
+          ],
+        },
+      }),
+    );
+    expect(v?.isaretler.map((i) => [i.donem, i.kaynak, i.duzey])).toEqual([
+      ["sprint:1:system", "donem_ici_envanter", "katilimci"],
+      ["sprint:2:system", "iki_donem", "program"],
+      ["sprint:2:system", "iki_donem", "ekip"],
+      ["sprint:2:system", "iki_donem", "katilimci"],
+      ["sprint:2:system", "donem_ici_envanter", "katilimci"],
+    ]);
+    expect(v?.kirilim.every((k) => k.donem === "sprint:2:system")).toBe(true);
+    expect(v?.kirilim.length).toBeGreaterThan(0);
+  });
 });

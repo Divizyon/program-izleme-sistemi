@@ -4,13 +4,11 @@ import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
-import { yetkinlikEsikleriniOku } from "@/lib/yetkinlik-esigi-oku";
+import { degerlendirme360uOku } from "@/lib/degerlendirme-360-oku";
 
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
-import { degerlendirme360Bagimliliklari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
 import { ilerlemeyiHesapla } from "@/lib/degerlendirme-360/ilerleme-hesabi";
-import { degerlendirmeyiOku } from "@/lib/degerlendirme-360/okuma";
 import { SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
@@ -40,12 +38,12 @@ export async function Degerlendirme360Ekrani({
   /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
   geri?: string | string[];
 } = {}) {
-  const oturum = await oturumuOku();
-  // Eşikler oturumla okunur (RLS); 360 okumasını beklemez. Okunamazsa
-  // işaretler hesaplanmaz ("İlerleme işaretleri henüz alınmadı.").
-  const [sonuc, esikler] = await Promise.all([
-    degerlendirmeyiOku({ oturum, ...degerlendirme360Bagimliliklari }),
-    yetkinlikEsikleriniOku().catch(() => null),
+  // 360 okuması ve eşikler (oturumla, RLS) tek giriş noktasından; Program
+  // İlerlemesi'nin işaretleri de aynı okumayı kullanır (A2). Eşikler
+  // okunamazsa işaretler hesaplanmaz ("İlerleme işaretleri henüz alınmadı.").
+  const [oturum, { sonuc, esikler }] = await Promise.all([
+    oturumuOku(),
+    degerlendirme360uOku("ekran"),
   ]);
 
   if (sonuc.durum === 401 || sonuc.durum === 403 || sonuc.durum === 503) {
