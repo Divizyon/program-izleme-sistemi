@@ -8,6 +8,13 @@ import { oturumuOku } from "@/lib/oturum";
 import { baslangicNotuMetni } from "@/lib/rapor-kurallari";
 
 import { raporlarErisimi } from "./erisim";
+import { aylikGostergeleriOku } from "./gosterge-verisi";
+import {
+  AYLIK_GOSTERGELER,
+  gostergeListesi,
+  type GostergeGrubuModeli,
+} from "./gostergeler";
+import { GostergeListesi } from "./GostergeListesi";
 import {
   BOLUMLER,
   type BolumKodu,
@@ -72,8 +79,17 @@ export async function RaporlarEkrani({
     veriTarihi: veri.veriTarihi,
   });
 
+  // E9-T02: ay seçildiyse göstergeler sunucuda okunur; liste yalnız değerleri alır.
+  const gruplar =
+    model.aylik.tur === "ay-secildi"
+      ? gostergeListesi(
+          AYLIK_GOSTERGELER,
+          await aylikGostergeleriOku(model.aylik.ay),
+        )
+      : null;
+
   const icerikler: Record<BolumKodu, ReactNode> = {
-    aylik: <AylikBolum model={model} />,
+    aylik: <AylikBolum model={model} gruplar={gruplar} />,
     sprint: (
       <SprintOzetiBolumu
         sprintler={sprintVerisi.sprintler}
@@ -163,7 +179,13 @@ function AySecici({
   );
 }
 
-function AylikBolum({ model }: { model: RaporlarModeli }) {
+function AylikBolum({
+  model,
+  gruplar,
+}: {
+  model: RaporlarModeli;
+  gruplar: GostergeGrubuModeli[] | null;
+}) {
   const { aylik } = model;
   if (aylik.tur === "ay-secilmedi") {
     return (
@@ -199,7 +221,9 @@ function AylikBolum({ model }: { model: RaporlarModeli }) {
           {baslangicNotuMetni(aylik.baslangic)}
         </p>
       )}
-      <p className="text-body-md text-muted-foreground">{BOLUM_ICERIGI_YOK}</p>
+      {gruplar !== null && (
+        <GostergeListesi key={aylik.ay} gruplar={gruplar} ay={aylik.ay} />
+      )}
     </div>
   );
 }
