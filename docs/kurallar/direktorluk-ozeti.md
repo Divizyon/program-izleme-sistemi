@@ -55,6 +55,29 @@ Sıra soldan sağa, yukarıdan aşağıya (`OZET_KARTLARI`):
 
 Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların içeriği, verisi, hata durumları ve kart başına güncellik **yoktur**; her alan başlığıyla ve "İçerik sonraki adımda bağlanacak." yer tutucusuyla durur. Sonraki işler tek bir yere dokunur: `DirektorlukOzetiEkrani.tsx` içindeki `KART_ICERIKLERI`'ne kendi kartının içeriğini ekler; alan, başlık ve sıra `ozet.ts`'tedir. Kart bileşeni (`OzetKarti`) başlık ve tek bir içerik yuvası (`children`) verir.
 
+## Katılım ve Üretim kartları (E8-T02 · IZL-US8.1.2)
+
+- **Task:** [CU-z8r3fec3g6 · 162 · E8-T02](https://app.clickup.com/t/z8r3fec3g6) · **Bağımlılık:** E8-T01 (Closed), IZL-E2 devam hesabı, IZL-E3 üretim hesabı.
+- **Kod:** kart modeli `features/direktorluk-ozeti/katilim-uretim.ts` (saf) · bileşenler `KatilimKarti.tsx`, `UretimKarti.tsx` · okuma `veri.ts` (`katilimiOku`, `uretimiOku`; program, kaynak ve talep okumalarıyla `Promise.all` içinde, `ortak.iterations` bir kez okunur) · testler `katilim-uretim.test.ts`.
+- **Değerler yeniden hesaplanmaz:** kartlar ekranların kullandığı ortak hesapları çağırır.
+
+| Değer                      | Nereden                                                                                                                                                                                                                                                | Gösterim                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Program geneli devam oranı | Katılım ekranının (`/katilim`, T-20.1) ekip hesabı: `ekipKatilimcilari` + `ekipEtkinlikDevami` (etkinlik bazında, programın tamamı). Program = bütün ekiplerin Katıldı toplamı / payda toplamı ([toplu görünüm kuralı](direktorluk-toplu-gorunum.md)). | `%66,7` (`formatOran`); payda 0 ise `—`. Etiket "program geneli devam oranı"        |
+| Aktif ekip sayısı          | Bugün en az bir aktif katılımcısı olan ekipler (T-35.1 tanımı, `docs/kurallar/ekip-secimi.md`; PO kararı 17 Aralık). Katılımcı `ekipKatilimcilari` ile: bugün ekipte olan, mentor olmayan üye. Yalnız mentoru ya da ayrılmış üyesi olan ekip sayılmaz. | `3 aktif ekip`                                                                      |
+| Üretim oranı               | Plan / gerçekleşme özeti (`/program/ozet`, T-40.1): güncel programın bugünü kapsayan sprintleri; epic etiketli kartlar (`planiEpicKartlarinaSuz`), `planGerceklesmesi`. Oran = Σ Tamamlanan / Σ Bugüne kadar planlanan, bütün aktif sprintler.         | `%75 (3/4)` (plan karşılama biçimi). Etiket "aktif sprintte planlanana göre üretim" |
+
+- **Katıldı sayılan:** Katıldı ve Online katıldı; Mazeretli ve Katılmadı katılmadı sayılır (ortak devam kuralı, `lib/devam.ts`). Mentor ve ekipten ayrılmış üye sayılmaz (`ekipKatilimcilari`).
+- **Program geneli ekip oranlarının ortalaması değildir:** ekipler %50 ve %100 ise ve paydalar 4 ile 2 ise program 4/6 = %66,7 (ortalama %75 olurdu). Testte adıyla yazılıdır.
+- **Üretim mesajları:** program yoksa "Bugün süren bir program yok.", aktif sprint yoksa "Bugünü kapsayan sprint yok.", bugüne kadar planlanan iş yoksa "Teslim hedefi yok". Bir sprintin planı okunamazsa (okuma hatası, tablo yok, bozuk kayıt) toplam eksik kalacağı için oran gösterilmez: "Başlangıç planı okunamadı." Kaydı olmayan sprint toplamı değiştirmez.
+- **Okuma hatası:** Katılım "Katılım verisi okunamadı.", Üretim "Üretim verisi okunamadı." Ayrıntılı hata ve güncellik E8-T06'nın işidir.
+- **Kişi verisi yok (AC-5):** modele yalnız oran metni ve sayılar girer; kişi kimliği, adı ya da kart adı girmez. Katılımın kişi düzeyi kayıtları sunucuda ekip toplamına iner (toplu veri; erişim kaydı gerekmez, Katılım ekranıyla aynı).
+
+### Açık sorular (PR açıklamasında da var)
+
+1. ~~**Aktif ekip**~~ cevaplandı (17 Aralık): T-35.1'deki tanım, aktif katılımcısı olan ekip.
+2. **Üretim oranının ekranı:** IZL-E3'te tek bir "üretim oranı" gösteren ekran yok; en yakın hesap plan / gerçekleşme özetinin aktif sprint satırları. Oran bu satırların toplamından, plan karşılama biçimiyle verildi.
+
 ## Destek kartı (E8-T04 · IZL-US8.1.4)
 
 - **Task:** [CU-z8r3fec3g8 · 164 · E8-T04](https://app.clickup.com/t/z8r3fec3g8) · **Bağımlılık:** E8-T01, T-18.7 (Closed).
