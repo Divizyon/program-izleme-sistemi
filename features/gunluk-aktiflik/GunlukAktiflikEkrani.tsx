@@ -8,6 +8,7 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { OzeteDon } from "@/components/OzeteDon";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
 import {
   ILK_HUCRE,
@@ -22,6 +23,7 @@ import {
   ORTAK_FILTRE_VARSAYILAN,
   ortakFiltreSorgusu,
 } from "@/lib/ortak-filtre";
+import { guvenliGeriAdresi, GERI_PARAMETRESI } from "@/lib/geri-adresi";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { formatGun } from "@/lib/tarih";
@@ -88,6 +90,7 @@ export async function GunlukAktiflikEkrani({
 
   return (
     <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Günlük aktifliği"

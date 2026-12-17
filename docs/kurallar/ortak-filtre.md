@@ -54,6 +54,10 @@ const satirlar = ortakFiltreyiUygula(hesaplananSatirlar, filtre, {
 | Bir filtre değişince ekrandaki tüm bileşenler aynı anda güncelleniyor | "tek durumdan beslenen bileşenler" testleri | ✓ Mantık · ekranlarda bağlama bekliyor |
 | İlk açılışta varsayılanlar seçili                                     | "ortakFiltreyiOku · varsayılanlar" testleri | ✓                                      |
 
+## `geri` parametresi (E8-T10)
+
+Direktörlük özetinden açılan ayrıntı ekranları adreste `?geri=/ozet` taşır ve "Özete dön" gösterir ([Direktörlük özeti](direktorluk-ozeti.md)). `geri` ortak filtrenin parçası değildir: `ortakFiltreyiOku` ve `ortakFiltreSorgusu` onu okumaz, yazmaz; bu yüzden bu yardımcılarla adres yeniden kurulunca (filtre formu, kritik filtre düğmesi, sıfırlama, dönem kısayolu) `geri` düşer. Doğrulama `lib/geri-adresi.ts`'tedir.
+
 ## Açık sorular (PO / Tech Lead)
 
 1. **Tarih filtresinin seçenekleri:** Task yalnızca "Tüm Program" varsayılanını söylüyor. Serbest tarih aralığı mı, yoksa hafta / sprint gibi hazır seçenekler mi olacak? Şimdilik serbest aralık (`baslangic`–`bitis`) destekleniyor.

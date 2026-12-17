@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
+import { OzeteDon } from "@/components/OzeteDon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
 import {
   ILK_HUCRE,
@@ -9,6 +10,7 @@ import {
   SATIR,
   TABLO_BASLIK,
 } from "@/components/tablo";
+import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_ADLARI, SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { formatGun } from "@/lib/tarih";
@@ -62,10 +64,13 @@ function clickupKartAdresi(kartId: string): string {
 export async function PlanOzetiEkrani({
   liste,
   tarih,
+  geri,
 }: {
   liste: Parametre;
   /** Değerlendirme tarihi (?tarih=YYYY-MM-DD, T-40.2); yoksa bugün. */
   tarih?: Parametre;
+  /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
+  geri?: Parametre;
 }) {
   const erisim = planOzetiErisimi(await oturumuOku());
   if (erisim !== 200) {
@@ -112,6 +117,7 @@ export async function PlanOzetiEkrani({
 
   return (
     <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Plan ve gerçekleşme"

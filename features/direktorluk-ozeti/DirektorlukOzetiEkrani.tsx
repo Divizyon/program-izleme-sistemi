@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
 
+import { AYRINTI_BAGLANTILARI, ayrintiAdresi } from "./ayrinti-baglantilari";
 import { DestekKarti } from "./DestekKarti";
 import { direktorlukOzetiErisimi } from "./erisim";
 import { destekKarti } from "./destek-karti";
@@ -82,7 +83,15 @@ export async function DirektorlukOzetiEkrani() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {kartlar.map((kart) => (
-          <OzetKarti key={kart.kod} kod={kart.kod} baslik={kart.baslik}>
+          <OzetKarti
+            key={kart.kod}
+            kod={kart.kod}
+            baslik={kart.baslik}
+            ayrinti={{
+              adres: ayrintiAdresi(kart.kod, program),
+              ad: AYRINTI_BAGLANTILARI[kart.kod].ad,
+            }}
+          >
             {icerikler[kart.kod]}
           </OzetKarti>
         ))}

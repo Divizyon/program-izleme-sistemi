@@ -26,6 +26,6 @@ export default function Page(props: PageProps<"/program/ozet">) {
 async function Ozet({
   searchParams,
 }: Pick<PageProps<"/program/ozet">, "searchParams">) {
-  const { liste, tarih } = await searchParams;
-  return <PlanOzetiEkrani liste={liste} tarih={tarih} />;
+  const { liste, tarih, geri } = await searchParams;
+  return <PlanOzetiEkrani liste={liste} tarih={tarih} geri={geri} />;
 }

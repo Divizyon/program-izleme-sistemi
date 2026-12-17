@@ -1,4 +1,6 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { OzeteDon } from "@/components/OzeteDon";
+import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
@@ -22,7 +24,12 @@ const UYARILAR = {
  * okunur; "Yenile" aynı okumayı tekrarlar. Rol ve izin sunucuda kontrol
  * edilir; yetkisi olmayana ekran hiç render edilmez.
  */
-export async function Degerlendirme360Ekrani() {
+export async function Degerlendirme360Ekrani({
+  geri,
+}: {
+  /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
+  geri?: string | string[];
+} = {}) {
   const oturum = await oturumuOku();
   // Eşikler oturumla okunur (RLS); 360 okumasını beklemez. Okunamazsa
   // işaretler hesaplanmaz ("İlerleme işaretleri henüz alınmadı.").
@@ -60,6 +67,7 @@ export async function Degerlendirme360Ekrani() {
 
   return (
     <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="360° değerlendirme sonuçları"
