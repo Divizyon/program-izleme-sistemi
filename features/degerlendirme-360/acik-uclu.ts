@@ -13,7 +13,7 @@ import {
   type Oturum,
 } from "@/lib/yetki";
 
-import type { Izinler } from "./okuma";
+import type { Izinler } from "@/lib/degerlendirme-360/okuma";
 
 // Envanterin açık uçlu ve puanlanmayan soruları · E5-T11 (PO, 17 Aralık).
 // Cevap metni kişisel veridir: yalnız katılımcı düzeyinde, "Açık uçlu soruları

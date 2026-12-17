@@ -1,6 +1,6 @@
 // Sprintler arası seviye ve puan değişimi · T-3.4 (US-3; AC-03.5, 03.15)
 //
-// T-3.3'ün okumasının (features/degerlendirme-360/okuma.ts, pizle_360_v1 ve
+// T-3.3'ün okumasının (lib/degerlendirme-360/okuma.ts, pizle_360_v1 ve
 // pizle_360_seviye_v1) üstünde saf fonksiyon. Kural belgesi:
 // docs/kurallar/seviye-puan-degisimi.md. PO kararı: Sıla Ergezen, 10 Aralık
 // 01:26 (8 Aralık 22:05 kararının yerine geçer).

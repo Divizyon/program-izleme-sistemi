@@ -32,7 +32,7 @@
 
 ## Açık
 
-- **E5-T06 bağlantısı (Selçuk, 16 Aralık, "C yolu"):** `Degerlendirme360Ekrani` işaretleri ekranın zaten okuduğu 360 verisinden hesaplar ([`ilerleme-hesabi.ts`](../../features/degerlendirme-360/ilerleme-hesabi.ts) · `ilerlemeyiHesapla`, hesap `lib/ilerleme-isaretleme.ts`); ikinci bir 360 okuması yapılmaz.
+- **E5-T06 bağlantısı (Selçuk, 16 Aralık, "C yolu"):** `Degerlendirme360Ekrani` işaretleri ekranın zaten okuduğu 360 verisinden hesaplar ([`ilerleme-hesabi.ts`](../../lib/degerlendirme-360/ilerleme-hesabi.ts) · `ilerlemeyiHesapla`, hesap `lib/ilerleme-isaretleme.ts`); ikinci bir 360 okuması yapılmaz.
   - Dönemler: E5-T04'ün puanı olan seçenekleri, eskiden yeniye; puanlar E5-T04'ün katılımcı × yetkinlik kayıtları.
   - Envanter: sistem döneminin sprintinin envanter iterasyonu (E5-T05); aynı sprintteki aktarılan dönemler envanter işareti almaz.
   - Eşikler `yetkinlikEsikleriniOku` ile oturumla, 360 okumasıyla aynı anda okunur; eşiği olmayan yetkinlikte varsayılan.

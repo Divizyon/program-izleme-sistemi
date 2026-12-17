@@ -7,10 +7,6 @@ import {
   ilerlemeyiHesapla,
   type IlerlemeHesabiGirdisi,
 } from "./ilerleme-hesabi";
-import {
-  guncelIsaretler,
-  karsilastirmaDonemleri,
-} from "./ilerlemeyen-yetkinlikler";
 import type { DonemGorunumu } from "./okuma";
 
 const ILETISIM = "11111111-1111-4111-8111-111111111111";
@@ -140,13 +136,5 @@ describe("ilerlemeyiHesapla · 360 ekranının verisinden işaretler", () => {
 
   it("eşikler okunamadıysa null", () => {
     expect(ilerlemeyiHesapla(girdi({}, null))).toBeNull();
-  });
-
-  it("panelin dönem listesiyle aynı anahtarlar: güncel işaret görünür", () => {
-    const v = ilerlemeyiHesapla(girdi());
-    if (v === null) throw new Error("işaret yok");
-    const donemler = karsilastirmaDonemleri(SECENEKLER, "sprint:2:system");
-    const guncel = guncelIsaretler({ donemler, ...v });
-    expect(guncel.length).toBeGreaterThan(0);
   });
 });

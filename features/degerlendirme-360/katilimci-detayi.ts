@@ -1,5 +1,9 @@
-import type { MetinSatiri } from "./ek-gorunumler";
-import type { DonemGorunumu, IliskiGorunumu, PuanAlani } from "./okuma";
+import type { MetinSatiri } from "@/lib/degerlendirme-360/ek-gorunumler";
+import type {
+  DonemGorunumu,
+  IliskiGorunumu,
+  PuanAlani,
+} from "@/lib/degerlendirme-360/okuma";
 
 // Katılımcı detayı (E5-T03; US-5.1.4 AC-2, 6, 7, 8 ve US-5.1.7 AC-1–7).
 // Yalnızca Gelişim görünümünde (/degerlendirme), seçilen katılımcı için:

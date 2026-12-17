@@ -5,7 +5,10 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { acikUcluCevaplariGetir, type AcikUcluSonucu } from "./acik-uclu";
 import { acikUcluSatirlariniOku, degerlendirme360Bagimliliklari } from "./depo";
-import { degerlendirmeyiOku, type YenilemeSonucu } from "./okuma";
+import {
+  degerlendirmeyiOku,
+  type YenilemeSonucu,
+} from "@/lib/degerlendirme-360/okuma";
 
 /**
  * "Yenile" düğmesinin Server Action'ı. Rol ve izin kontrolü degerlendirmeyiOku
