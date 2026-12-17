@@ -1,44 +1,40 @@
-import { BaslikIpucu } from "@/components/BaslikIpucu";
 import {
+  ISKELET_KUTU,
   IskeletCubugu,
-  IskeletSatirlari,
+  IskeletDugme,
   IskeletSayfasi,
+  IskeletTablo,
+  IskeletYenilemeSatiri,
 } from "@/components/EkranIskeleti";
-import { KUTU } from "@/components/gorunum";
-import { KritikFiltresiIskeleti } from "@/components/KritikFiltresiDugmesi";
-import { OrtakYenilemeIskeleti } from "@/components/OrtakYenileme";
 
-import { DurumSayaclari } from "./DurumSayaclari";
-import { EsikDugmeleri, ekipOzetiAciklamasi } from "./EkipOzetiEkrani";
-import { OzetTablosuBasligi, TABLO } from "./OzetTablosu";
-
-/** Ekip özeti yüklenirken ekranın kendisi; yalnız değerler çubuk. */
+/** Ekip özeti yüklenirken düzeni (yazısız): eşik, dört sayaç ve tablo. */
 export function EkipOzetiIskeleti() {
   return (
     <IskeletSayfasi>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <BaslikIpucu baslik="Ekip özeti" aciklama={ekipOzetiAciklamasi(null)} />
-        <EsikDugmeleri
-          esik={<IskeletCubugu className="inline-block h-4 w-9" />}
-        />
-      </header>
-      <DurumSayaclari satirlar={null} />
-      <section className={`${KUTU} flex flex-col gap-4`}>
+      <div className="flex gap-2">
+        <IskeletDugme className="w-32" />
+        <IskeletDugme className="w-36" />
+      </div>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <li
+            key={i}
+            className="kart flex items-center gap-3 border border-border bg-card p-4 shadow-card"
+          >
+            <IskeletCubugu className="size-9" />
+            <span className="flex flex-col gap-1.5">
+              <IskeletCubugu className="h-5 w-24" />
+              <IskeletCubugu className="h-4 w-14" />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <section className={`${ISKELET_KUTU} flex flex-col gap-4`}>
         <div className="flex justify-end">
-          <KritikFiltresiIskeleti />
+          <IskeletDugme className="w-72 max-w-full" />
         </div>
-        <OrtakYenilemeIskeleti>
-          <div className="-mx-1 overflow-x-auto px-1">
-            <table className={TABLO}>
-              <OzetTablosuBasligi />
-              <IskeletSatirlari
-                sutun={6}
-                satir={7}
-                satirSinifi="[&>td]:border-b [&>td]:border-border [&>td]:px-4 [&>td]:py-4"
-              />
-            </table>
-          </div>
-        </OrtakYenilemeIskeleti>
+        <IskeletYenilemeSatiri />
+        <IskeletTablo sutun={6} satir={7} hucreSinifi="px-4 py-4" />
       </section>
     </IskeletSayfasi>
   );

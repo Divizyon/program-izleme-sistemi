@@ -1,52 +1,53 @@
 import { Suspense, type ReactNode } from "react";
 
 import { IskeletCubugu } from "@/components/EkranIskeleti";
-import { PanoIskeleti, PanoKarti } from "@/components/PanoKarti";
+import { PanoIskeleti } from "@/components/PanoKarti";
 import { EtkinliklerKarti } from "@/features/etkinlikler/AnaSayfaKartlari";
-import { EKRANLAR } from "@/lib/yetki";
 
 import { EkiplerinDurumuKarti } from "./EkiplerinDurumuKarti";
-import { Gosterge, GostergeSeridi } from "./GostergeSeridi";
+import { GostergeSeridi } from "./GostergeSeridi";
 import { KritikDestesi } from "./KritikDestesi";
 import { SprintOzetiKarti } from "./SprintOzetiKarti";
 import { UyarilarKarti } from "./UyarilarKarti";
 
 /**
- * Kart yüklenirken kartın kendisi: aynı kabuk, başlık ve ok; içerik çubuk.
- * Satır sayısı kartın gerçek yüksekliğine yakın tutulur, sayfa zıplamaz.
+ * Kart yüklenirken yerini tutan şekil (yazısız, giriş animasyonsuz): kartla
+ * aynı çerçeve, başlık ve ok yerine çubuk. Kart gelince kendi animasyonuyla
+ * bir kez görünür; dış ve iç iskelet aynı olduğu için geçiş fark edilmez.
  */
-function KartIskeleti({
-  baslik,
-  adres,
-  satir,
-}: {
-  baslik: string;
-  adres: string;
-  satir: number;
-}) {
+function KartIskeleti({ satir }: { satir: number }) {
   return (
-    <PanoKarti baslik={baslik} adres={adres} className="h-full">
-      <div aria-hidden="true" className="flex flex-col gap-3">
-        <IskeletCubugu className="h-8 w-24" />
-        {Array.from({ length: satir }, (_, i) => (
-          <IskeletCubugu
-            key={i}
-            className={`h-9 ${i % 2 === 0 ? "w-full" : "w-11/12"}`}
-          />
-        ))}
+    <div
+      aria-hidden="true"
+      className="kart cerceve-pano flex h-full min-w-0 flex-col gap-3 bg-card p-4"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <IskeletCubugu className="h-6 w-36" />
+        <IskeletCubugu className="size-8" />
       </div>
-    </PanoKarti>
+      <IskeletCubugu className="h-8 w-24" />
+      {Array.from({ length: satir }, (_, i) => (
+        <IskeletCubugu
+          key={i}
+          className={`h-9 ${i % 2 === 0 ? "w-full" : "w-11/12"}`}
+        />
+      ))}
+    </div>
   );
 }
 
 function GostergeIskeleti() {
   return (
-    <div className="flex flex-col gap-3">
-      {["Haftalık devam", "Destek ilk yanıt"].map((etiket) => (
-        <Gosterge key={etiket} etiket={etiket}>
-          <IskeletCubugu className="my-1 h-7 w-20" />
+    <div aria-hidden="true" className="flex flex-col gap-3">
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className="cerceve-pano flex w-full flex-col gap-1.5 bg-card px-3.5 py-2.5"
+        >
+          <IskeletCubugu className="h-3 w-24" />
+          <IskeletCubugu className="h-7 w-20" />
           <IskeletCubugu className="h-3 w-28" />
-        </Gosterge>
+        </div>
       ))}
     </div>
   );
@@ -54,35 +55,11 @@ function GostergeIskeleti() {
 
 const ISKELETLER = {
   gostergeler: <GostergeIskeleti />,
-  etkinlikler: (
-    <KartIskeleti
-      baslik="Etkinlikler"
-      adres={EKRANLAR.etkinlikler.adres}
-      satir={3}
-    />
-  ),
-  uyarilar: (
-    <KartIskeleti
-      baslik="Dikkat gerektirenler"
-      adres={EKRANLAR.program_ilerlemesi.adres}
-      satir={4}
-    />
-  ),
+  etkinlikler: <KartIskeleti satir={3} />,
+  uyarilar: <KartIskeleti satir={4} />,
   deste: <PanoIskeleti yukseklik="h-64" />,
-  ekipler: (
-    <KartIskeleti
-      baslik="Ekiplerin durumu"
-      adres={EKRANLAR.ekip_ozeti.adres}
-      satir={7}
-    />
-  ),
-  sprint: (
-    <KartIskeleti
-      baslik="Sprint özeti"
-      adres={EKRANLAR.program_ilerlemesi.adres}
-      satir={6}
-    />
-  ),
+  ekipler: <KartIskeleti satir={7} />,
+  sprint: <KartIskeleti satir={6} />,
 } satisfies Record<string, ReactNode>;
 
 type Yuvalar = Record<keyof typeof ISKELETLER, ReactNode>;

@@ -1,8 +1,5 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
-import {
-  SiralamaBasligi,
-  SiralamaBasligiIskeleti,
-} from "@/components/SiralamaBasligi";
+import { SiralamaBasligi } from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import {
   ILK_HUCRE,
@@ -51,9 +48,9 @@ export function OzetTablosuBasligi({ filtre }: { filtre?: OrtakFiltre }) {
             Ortalama Devam
           </SiralamaBasligi>
         ) : (
-          <SiralamaBasligiIskeleti className={BASLIK}>
+          <th scope="col" className={BASLIK}>
             Ortalama Devam
-          </SiralamaBasligiIskeleti>
+          </th>
         )}
         <th scope="col" className={BASLIK}>
           Durum

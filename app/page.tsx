@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 
 import { IskeletSayfasi } from "@/components/EkranIskeleti";
-import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 
 import { PanelAnaSayfasi } from "@/features/oturum/PanelAnaSayfasi";
 
@@ -18,11 +17,6 @@ export default function Home() {
     <Suspense
       fallback={
         <IskeletSayfasi>
-          <UstSeritBasligi>
-            <h1 className="truncate font-heading text-heading-sm text-foreground">
-              Program İzleme Sistemi
-            </h1>
-          </UstSeritBasligi>
           <AnaSayfaPanosuIskeleti />
         </IskeletSayfasi>
       }

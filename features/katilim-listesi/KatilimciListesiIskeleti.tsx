@@ -1,46 +1,28 @@
-import { AcilirFiltre } from "@/components/AcilirFiltre";
-import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { DonemKisayollariIskeleti } from "@/components/DonemKisayollari";
-import { IskeletSatirlari, IskeletSayfasi } from "@/components/EkranIskeleti";
-import { KUTU } from "@/components/gorunum";
-import { KritikFiltresiIskeleti } from "@/components/KritikFiltresiDugmesi";
-import { OrtakYenilemeIskeleti } from "@/components/OrtakYenileme";
-
 import {
-  KATILIMCI_LISTESI_BASLIGI,
-  KATILIMCI_TABLOSU,
-  KatilimciTablosuBasligi,
-} from "./KatilimciListesiEkrani";
+  ISKELET_KUTU,
+  IskeletCubugu,
+  IskeletDugme,
+  IskeletSayfasi,
+  IskeletTablo,
+  IskeletYenilemeSatiri,
+} from "@/components/EkranIskeleti";
 
-/** Katılımcı devam listesi yüklenirken ekranın kendisi; değerler çubuk. */
+/** Katılımcı listesi yüklenirken düzeni (yazısız): filtre kutusu ve tablo. */
 export function KatilimciListesiIskeleti() {
   return (
     <IskeletSayfasi>
-      <header>
-        <BaslikIpucu {...KATILIMCI_LISTESI_BASLIGI} />
-      </header>
-      <section aria-label="Filtreler" className={KUTU}>
-        <AcilirFiltre
-          sol={<DonemKisayollariIskeleti />}
-          sag={<KritikFiltresiIskeleti />}
-          etkinSayisi={0}
-        >
-          {null}
-        </AcilirFiltre>
-      </section>
-      <section className={`${KUTU} flex flex-col gap-4`}>
-        <OrtakYenilemeIskeleti>
-          <div className="-mx-1 px-1">
-            <table className={KATILIMCI_TABLOSU}>
-              <KatilimciTablosuBasligi />
-              <IskeletSatirlari
-                sutun={8}
-                satir={8}
-                satirSinifi="[&>td]:border-b [&>td]:border-border [&>td]:px-2.5 [&>td]:py-4"
-              />
-            </table>
+      <section className={ISKELET_KUTU}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <IskeletCubugu className="h-10 w-104 max-w-full" />
+          <div className="flex gap-2">
+            <IskeletDugme />
+            <IskeletDugme className="w-72" />
           </div>
-        </OrtakYenilemeIskeleti>
+        </div>
+      </section>
+      <section className={`${ISKELET_KUTU} flex flex-col gap-4`}>
+        <IskeletYenilemeSatiri />
+        <IskeletTablo sutun={8} satir={8} hucreSinifi="px-2.5 py-4" />
       </section>
     </IskeletSayfasi>
   );
