@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
@@ -21,6 +22,40 @@ import { durumluEkipOzeti } from "./ozet";
 import { OzetTablosu } from "./OzetTablosu";
 import { ekipOzetiVerisiniOku } from "./veri";
 import { KUTU, SAYFA } from "@/components/gorunum";
+
+/** Sayfa başlığının açıklaması; eşik bilinmiyorsa (iskelet) son satır yok. */
+export function ekipOzetiAciklamasi(esik: number | null): string[] {
+  return [
+    "Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla hesaplanır.",
+    "Haftalık değişim son biten haftanın bir önceki haftaya göre farkıdır (puan). Katılımcı bazlı veri gösterilmez.",
+    ...(esik === null
+      ? []
+      : [
+          `Kritik eşik %${esik}: ortalaması eşiğin altındaki ekip Kritik, eşikte olan Sınırda, üstündeki Normal görünür.`,
+        ]),
+  ];
+}
+
+/** Kritik eşik rozeti ve "Eşiği değiştir"; ekran ve iskeleti ortak. */
+export function EsikDugmeleri({ esik }: { esik: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
+        Kritik eşik
+        <span className="font-heading text-heading-sm text-foreground tabular-nums">
+          {esik}
+        </span>
+      </span>
+      <Link
+        href={EKRANLAR.kritik_esik.adres}
+        className="inline-flex h-9 items-center gap-1.5 bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
+      >
+        <Ikon ad="ayar" />
+        Eşiği değiştir
+      </Link>
+    </div>
+  );
+}
 
 /**
  * Ekip özet tablosu ekranı (T-20.1 · US-20). Rol sunucuda kontrol edilir;
@@ -73,29 +108,8 @@ export async function EkipOzetiEkrani({
     <main className={SAYFA}>
       <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
-        <BaslikIpucu
-          baslik="Ekip özeti"
-          aciklama={[
-            "Her ekibin mentoru, katılımcı sayısı ve ortalama devamı. Oranlar son gerçekleşen etkinliğe kadar, etkinlik bazında ortak devam kuralıyla hesaplanır.",
-            "Haftalık değişim son biten haftanın bir önceki haftaya göre farkıdır (puan). Katılımcı bazlı veri gösterilmez.",
-            `Kritik eşik %${esik}: ortalaması eşiğin altındaki ekip Kritik, eşikte olan Sınırda, üstündeki Normal görünür.`,
-          ]}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
-            Kritik eşik
-            <span className="font-heading text-heading-sm text-foreground tabular-nums">
-              %{esik}
-            </span>
-          </span>
-          <Link
-            href={EKRANLAR.kritik_esik.adres}
-            className="inline-flex h-9 items-center gap-1.5 bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
-          >
-            <Ikon ad="ayar" />
-            Eşiği değiştir
-          </Link>
-        </div>
+        <BaslikIpucu baslik="Ekip özeti" aciklama={ekipOzetiAciklamasi(esik)} />
+        <EsikDugmeleri esik={`%${esik}`} />
       </header>
 
       {kritik !== null && kritik.bosMetni === null ? (

@@ -1,5 +1,8 @@
 import { DurumEtiketiRozeti } from "@/components/DurumEtiketi";
-import { SiralamaBasligi } from "@/components/SiralamaBasligi";
+import {
+  SiralamaBasligi,
+  SiralamaBasligiIskeleti,
+} from "@/components/SiralamaBasligi";
 import { SiralanabilirTablo } from "@/components/SiralanabilirTablo";
 import {
   ILK_HUCRE,
@@ -17,12 +20,51 @@ import type { DurumluEkipOzetiSatiri } from "./ozet";
 
 export const BOS_MESAJI = "Henüz ekip yok.";
 
-const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+export const TABLO =
+  "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Başlık hücresi: büyük, koyu, Montserrat. Satır başlığı krem zeminli bir
 // bant; ilk ve son hücre yuvarlak köşeli. globals.css'teki thead taban
 // stilinin (12px, gri, alt çizgi) yerine geçer.
 const BASLIK = TABLO_BASLIK;
+
+/** Ekip özeti tablosunun başlık satırı; tablo ve iskeleti ortak. */
+export function OzetTablosuBasligi({ filtre }: { filtre?: OrtakFiltre }) {
+  return (
+    <thead>
+      <tr className="bg-krem">
+        <th scope="col" className={BASLIK}>
+          Ekip
+        </th>
+        <th scope="col" className={BASLIK}>
+          Mentor
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Katılımcı
+        </th>
+        {filtre ? (
+          <SiralamaBasligi
+            filtre={filtre}
+            alan={DEVAM_SIRALAMA_ALANI}
+            className={BASLIK}
+          >
+            Ortalama Devam
+          </SiralamaBasligi>
+        ) : (
+          <SiralamaBasligiIskeleti className={BASLIK}>
+            Ortalama Devam
+          </SiralamaBasligiIskeleti>
+        )}
+        <th scope="col" className={BASLIK}>
+          Durum
+        </th>
+        <th scope="col" className={`${BASLIK} text-right`}>
+          Haftalık Değişim
+        </th>
+      </tr>
+    </thead>
+  );
+}
 
 /**
  * Ekip özet tablosu (T-20.1). Ekip adı, mentor, katılımcı sayısı, ekip
@@ -44,40 +86,7 @@ export function OzetTablosu({
     return <p className="text-body-md text-muted-foreground">{BOS_MESAJI}</p>;
   }
 
-  const baslik = (
-    <thead>
-      <tr className="bg-krem">
-        <th scope="col" className={BASLIK}>
-          Ekip
-        </th>
-        <th scope="col" className={BASLIK}>
-          Mentor
-        </th>
-        <th scope="col" className={`${BASLIK} text-right`}>
-          Katılımcı
-        </th>
-        {filtre ? (
-          <SiralamaBasligi
-            filtre={filtre}
-            alan={DEVAM_SIRALAMA_ALANI}
-            className={BASLIK}
-          >
-            Ortalama Devam
-          </SiralamaBasligi>
-        ) : (
-          <th scope="col" className={BASLIK}>
-            Ortalama Devam
-          </th>
-        )}
-        <th scope="col" className={BASLIK}>
-          Durum
-        </th>
-        <th scope="col" className={`${BASLIK} text-right`}>
-          Haftalık Değişim
-        </th>
-      </tr>
-    </thead>
-  );
+  const baslik = <OzetTablosuBasligi filtre={filtre} />;
 
   const satir = (s: DurumluEkipOzetiSatiri, i: number) => (
     <tr

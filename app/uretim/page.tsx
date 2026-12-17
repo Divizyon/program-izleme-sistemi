@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
-
 import { UretimUrunleriEkrani } from "@/features/uretim-urunleri/UretimUrunleriEkrani";
+import { UrunlerIskeleti } from "@/features/uretim-urunleri/UrunlerIskeleti";
 
 export const metadata: Metadata = {
   title: "Ürünler · Program İzleme Sistemi",
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 // okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page() {
   return (
-    <Suspense fallback={<EkranIskeleti tur="kartli-tablo" />}>
+    <Suspense fallback={<UrunlerIskeleti />}>
       <UretimUrunleriEkrani />
     </Suspense>
   );

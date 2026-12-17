@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 
-import { donemKisayollari, type KisayolGirdisi } from "@/lib/donem-kisayollari";
+import {
+  donemKisayollari,
+  KISAYOLLAR,
+  type KisayolGirdisi,
+} from "@/lib/donem-kisayollari";
 import type { OrtakFiltre } from "@/lib/ortak-filtre";
 
 import { KayanSecim } from "./KayanSecim";
@@ -61,5 +65,21 @@ export function DonemKisayollari({
         ),
       )}
     </KayanSecim>
+  );
+}
+
+/** Ekran yüklenirken kısayollar: aynı hap ve adlar, tıklanmaz. */
+export function DonemKisayollariIskeleti() {
+  return (
+    <div
+      aria-hidden="true"
+      className="inline-flex flex-wrap gap-1 bg-muted p-1"
+    >
+      {KISAYOLLAR.map((k) => (
+        <span key={k.kod} className={`${TEMEL} text-muted-foreground`}>
+          {k.ad}
+        </span>
+      ))}
+    </div>
   );
 }

@@ -65,36 +65,13 @@ export async function DirektorlukOzetiEkrani() {
 
   return (
     <main className={SAYFA}>
-      <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-heading-lg">Direktörlük özeti</h1>
-        <dl
-          aria-label="Özet bilgisi"
-          className="flex flex-wrap gap-x-8 gap-y-2 text-body-md"
-        >
-          <div className="flex flex-col">
-            <dt className="text-label text-muted-foreground">Dönem</dt>
-            <dd data-ozet-bilgi="donem" className="text-foreground">
-              {ustBilgi.donemAdi}
-            </dd>
-          </div>
-          <div className="flex flex-col">
-            <dt className="text-label text-muted-foreground">Tarih aralığı</dt>
-            <dd data-ozet-bilgi="aralik" className="text-foreground">
-              {ustBilgi.tarihAraligi}
-            </dd>
-          </div>
-          <div className="flex flex-col">
-            <dt className="text-label text-muted-foreground">
-              {EN_ESKI_VERI_ETIKETI}
-            </dt>
-            <dd data-ozet-bilgi="en-eski-veri" className="text-foreground">
-              {ustBilgi.enEskiVeri}
-            </dd>
-          </div>
-        </dl>
-      </header>
+      <OzetUstBilgisi
+        donem={ustBilgi.donemAdi}
+        aralik={ustBilgi.tarihAraligi}
+        enEskiVeri={ustBilgi.enEskiVeri}
+      />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className={KART_IZGARASI}>
         {kartlar.map((kart) => (
           <OzetKarti
             key={kart.kod}
@@ -112,3 +89,49 @@ export async function DirektorlukOzetiEkrani() {
     </main>
   );
 }
+
+/** Başlık ve dönem bilgisi; ekran ve iskeleti ortak (iskelette değerler çubuk). */
+export function OzetUstBilgisi({
+  donem,
+  aralik,
+  enEskiVeri,
+}: {
+  donem: ReactNode;
+  aralik: ReactNode;
+  enEskiVeri: ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-3">
+      <h1 className="font-heading text-heading-lg">Direktörlük özeti</h1>
+      <dl
+        aria-label="Özet bilgisi"
+        className="flex flex-wrap gap-x-8 gap-y-2 text-body-md"
+      >
+        <div className="flex flex-col">
+          <dt className="text-label text-muted-foreground">Dönem</dt>
+          <dd data-ozet-bilgi="donem" className="text-foreground">
+            {donem}
+          </dd>
+        </div>
+        <div className="flex flex-col">
+          <dt className="text-label text-muted-foreground">Tarih aralığı</dt>
+          <dd data-ozet-bilgi="aralik" className="text-foreground">
+            {aralik}
+          </dd>
+        </div>
+        <div className="flex flex-col">
+          <dt className="text-label text-muted-foreground">
+            {EN_ESKI_VERI_ETIKETI}
+          </dt>
+          <dd data-ozet-bilgi="en-eski-veri" className="text-foreground">
+            {enEskiVeri}
+          </dd>
+        </div>
+      </dl>
+    </header>
+  );
+}
+
+/** Kart ızgarası; ekran ve iskeleti ortak. */
+export const KART_IZGARASI =
+  "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3";

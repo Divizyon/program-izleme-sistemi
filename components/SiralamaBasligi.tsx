@@ -32,6 +32,32 @@ function sadeTiklamaMi(olay: MouseEvent<HTMLAnchorElement>): boolean {
  * yeniden dizer. Bağlantının href'i kalır: JavaScript kapalıyken ya da yeni
  * sekmede açılınca sayfa sunucuda aynı sıralamayla gelir.
  */
+const SIRALAMA_TUSU =
+  "inline-flex size-7 items-center text-body-sm leading-none justify-center transition-[background-color,color,translate] duration-200 ease-out group-hover/sirala:-translate-y-px motion-reduce:transition-none";
+
+/** Ekran yüklenirken sıralama başlığı: aynı yazı ve düğme, tıklanmaz. */
+export function SiralamaBasligiIskeleti({
+  children,
+  className = "px-3 py-2 text-right",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <th scope="col" className={className}>
+      <span className="inline-flex items-center gap-1.5 text-foreground">
+        {children}
+        <span
+          aria-hidden="true"
+          className={`${SIRALAMA_TUSU} bg-card text-muted-foreground`}
+        >
+          ↕
+        </span>
+      </span>
+    </th>
+  );
+}
+
 export function SiralamaBasligi({
   filtre,
   alan,
@@ -84,7 +110,7 @@ export function SiralamaBasligi({
         {children}
         <span
           aria-hidden="true"
-          className={`inline-flex size-7 items-center text-body-sm leading-none justify-center transition-[background-color,color,translate] duration-200 ease-out group-hover/sirala:-translate-y-px motion-reduce:transition-none ${
+          className={`${SIRALAMA_TUSU} ${
             mevcut
               ? "bg-secili text-secili-yazi group-hover/sirala:bg-secili-2"
               : "bg-card text-muted-foreground group-hover/sirala:bg-muted-hover group-hover/sirala:text-foreground"

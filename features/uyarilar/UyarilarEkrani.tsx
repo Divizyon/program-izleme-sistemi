@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
@@ -60,7 +60,19 @@ const KART = KUTU;
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
 const BASLIK = TABLO_BASLIK;
 
+export const UYARI_TABLOSU =
+  "w-full border-separate border-spacing-0 text-left text-body-md";
+
 type Parametre = string | string[] | undefined;
+
+/** Sayfa başlığı ve açıklaması; ekran ve iskeleti (UyarilarIskeleti) ortak. */
+export const UYARILAR_BASLIGI = {
+  baslik: "Uyarılar",
+  aciklama: [
+    "Program boyunca dikkat isteyen durumlar: ekip, katılımcı ve etkinlik uyarıları.",
+    "Sayfa açılınca ve “Yenile”ye basılınca yeniden hesaplanır. Bildirim yalnızca uygulama içindedir.",
+  ],
+} as const;
 
 /**
  * Uyarılar sayfası (E7-T04). Yalnızca Direktörlüğe açık; bildirim yalnızca
@@ -107,13 +119,7 @@ export async function UyarilarEkrani(
   return (
     <main className={SAYFA}>
       <header className="flex flex-wrap items-start justify-between gap-3 motion-safe:animate-belir">
-        <BaslikIpucu
-          baslik="Uyarılar"
-          aciklama={[
-            "Program boyunca dikkat isteyen durumlar: ekip, katılımcı ve etkinlik uyarıları.",
-            "Sayfa açılınca ve “Yenile”ye basılınca yeniden hesaplanır. Bildirim yalnızca uygulama içindedir.",
-          ]}
-        />
+        <BaslikIpucu {...UYARILAR_BASLIGI} />
         <div className="flex flex-col items-end gap-1.5">
           <YenileDugmesi />
           <p className="text-body-sm text-muted-foreground">
@@ -235,7 +241,14 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
   );
 }
 
-function BolumBasligi({ baslik, sayi }: { baslik: string; sayi: number }) {
+export function BolumBasligi({
+  baslik,
+  sayi,
+}: {
+  baslik: string;
+  /** Sayı; iskelette yerine çubuk verilir. */
+  sayi: ReactNode;
+}) {
   return (
     <h2 className={BOLUM_BASLIGI}>
       {baslik}
@@ -369,6 +382,45 @@ function Suzgec({
   );
 }
 
+/** Uyarı tablosunun başlık satırı; ekran ve iskeleti ortak. */
+export function UyariTablosuBasligi({ gecmis = false }: { gecmis?: boolean }) {
+  return (
+    <thead>
+      <tr className="bg-krem">
+        <th scope="col" className={BASLIK}>
+          Tür
+        </th>
+        <th scope="col" className={BASLIK}>
+          Konu
+        </th>
+        <th scope="col" className={BASLIK}>
+          Ekip
+        </th>
+        <th scope="col" className={BASLIK}>
+          Açıklama
+        </th>
+        <th scope="col" className={BASLIK}>
+          Değer / eşik
+        </th>
+        <th scope="col" className={BASLIK}>
+          Açılma
+        </th>
+        {gecmis && (
+          <th scope="col" className={BASLIK}>
+            Kapanma
+          </th>
+        )}
+        <th scope="col" className={BASLIK}>
+          Karar
+        </th>
+        <th scope="col" className={BASLIK}>
+          <span className="sr-only">Kaynak ekran</span>
+        </th>
+      </tr>
+    </thead>
+  );
+}
+
 function UyariTablosu({
   uyarilar,
   turler,
@@ -382,40 +434,8 @@ function UyariTablosu({
 }) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
-        <thead>
-          <tr className="bg-krem">
-            <th scope="col" className={BASLIK}>
-              Tür
-            </th>
-            <th scope="col" className={BASLIK}>
-              Konu
-            </th>
-            <th scope="col" className={BASLIK}>
-              Ekip
-            </th>
-            <th scope="col" className={BASLIK}>
-              Açıklama
-            </th>
-            <th scope="col" className={BASLIK}>
-              Değer / eşik
-            </th>
-            <th scope="col" className={BASLIK}>
-              Açılma
-            </th>
-            {gecmis && (
-              <th scope="col" className={BASLIK}>
-                Kapanma
-              </th>
-            )}
-            <th scope="col" className={BASLIK}>
-              Karar
-            </th>
-            <th scope="col" className={BASLIK}>
-              <span className="sr-only">Kaynak ekran</span>
-            </th>
-          </tr>
-        </thead>
+      <table className={UYARI_TABLOSU}>
+        <UyariTablosuBasligi gecmis={gecmis} />
         <tbody>
           {uyarilar.map((u, i) => {
             const baglanti = kaynakBaglantisi(u.kaynak);
