@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
@@ -17,6 +18,8 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
 import { kararBekleyenAcikSayisi } from "@/lib/uyari-karar";
+
+import { PanoIskeleti } from "@/components/PanoKarti";
 
 import { AyarlarBolumu } from "./AyarlarBolumu";
 import { uyarilaraEris } from "./erisim";
@@ -146,7 +149,10 @@ export async function UyarilarEkrani(
         <Icerik veri={veri} suzme={suzme} />
       )}
 
-      <AyarlarBolumu />
+      {/* Ayarlar kendi okumasıyla, listeyi bekletmeden akar (performans, 17 Aralık). */}
+      <Suspense fallback={<PanoIskeleti yukseklik="h-64" />}>
+        <AyarlarBolumu />
+      </Suspense>
     </main>
   );
 }
