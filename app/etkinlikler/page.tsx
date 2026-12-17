@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
-
 import { EtkinliklerEkrani } from "@/features/etkinlikler/EtkinliklerEkrani";
+import { EtkinliklerIskeleti } from "@/features/etkinlikler/EtkinliklerIskeleti";
 
 export const metadata: Metadata = {
   title: "Etkinlikler · Program İzleme Sistemi",
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 // okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page() {
   return (
-    <Suspense fallback={<EkranIskeleti tur="kartli-tablo" />}>
+    <Suspense fallback={<EtkinliklerIskeleti />}>
       <EtkinliklerEkrani />
     </Suspense>
   );

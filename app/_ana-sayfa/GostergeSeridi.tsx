@@ -87,7 +87,7 @@ export async function GostergeSeridi() {
   );
 }
 
-function Gosterge({
+export function Gosterge({
   etiket,
   rozet,
   children,

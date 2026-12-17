@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
-
 import { DirektorlukOzetiEkrani } from "@/features/direktorluk-ozeti/DirektorlukOzetiEkrani";
+import { DirektorlukOzetiIskeleti } from "@/features/direktorluk-ozeti/DirektorlukOzetiIskeleti";
 
 export const metadata: Metadata = {
   title: "Direktörlük özeti · Program İzleme Sistemi",
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 // okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page() {
   return (
-    <Suspense fallback={<EkranIskeleti tur="ozet" />}>
+    <Suspense fallback={<DirektorlukOzetiIskeleti />}>
       <DirektorlukOzetiEkrani />
     </Suspense>
   );

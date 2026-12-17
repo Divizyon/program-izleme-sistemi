@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
-
 import { KatilimciListesiEkrani } from "@/features/katilim-listesi/KatilimciListesiEkrani";
+import { KatilimciListesiIskeleti } from "@/features/katilim-listesi/KatilimciListesiIskeleti";
 
 export const metadata: Metadata = {
   title: "Katılımcı devam listesi · Program İzleme Sistemi",
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 // bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/katilim/katilimcilar">) {
   return (
-    <Suspense fallback={<EkranIskeleti tur="tablo" />}>
+    <Suspense fallback={<KatilimciListesiIskeleti />}>
       <Liste searchParams={props.searchParams} />
     </Suspense>
   );

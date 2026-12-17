@@ -15,6 +15,15 @@ import { SAYFA } from "@/components/gorunum";
 const KAYIT_YAZILAMADI =
   "Erişim kaydı yazılamadığı için ürünler gösterilemiyor.";
 
+/** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
+export const URUNLER_BASLIGI = {
+  baslik: "Ürünler",
+  aciklama: [
+    "Marketplace'te yayımlanan ürünler, ekip ve sprint bilgisiyle.",
+    'Arşivlenmiş ürünler "Arşivlendi" filtresiyle görünür; taslaklar gösterilmez.',
+  ],
+} as const;
+
 function Yetkisiz({ kod }: { kod: 401 | 403 | 404 | 503 }) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
@@ -68,13 +77,7 @@ export async function UretimUrunleriEkrani() {
   return (
     <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
-        <BaslikIpucu
-          baslik="Ürünler"
-          aciklama={[
-            "Marketplace'te yayımlanan ürünler, ekip ve sprint bilgisiyle.",
-            'Arşivlenmiş ürünler "Arşivlendi" filtresiyle görünür; taslaklar gösterilmez.',
-          ]}
-        />
+        <BaslikIpucu {...URUNLER_BASLIGI} />
       </header>
 
       <OrtakYenileme

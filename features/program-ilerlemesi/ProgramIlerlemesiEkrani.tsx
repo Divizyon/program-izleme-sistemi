@@ -75,12 +75,21 @@ export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
 /** Dikkat sütunu (E6-T05): işaret ve nedeni (hangi sütun). */
 export const DIKKAT_SUTUNU = "Dikkat";
 
+/** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
+export const PROGRAM_ILERLEMESI_BASLIGI = {
+  baslik: "Program İlerlemesi",
+  aciklama: [
+    "Seçili sprintte aktif ekiplerin katılım, üretim ve gelişim durumu.",
+  ],
+} as const;
+
 // Bağlantıların altı yalnızca üzerine gelince (ya da klavyeyle odaklanınca)
 // çizilir (deneme/ui-ux, 16 Aralık).
 const BAGLANTI =
   "text-foreground decoration-gri-dolgu underline-offset-4 hover:underline hover:decoration-2 focus-visible:underline";
 
-const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
+export const TABLO =
+  "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak (Ekip özeti
 // tablosuyla aynı). globals.css'teki thead taban stilinin yerine geçer.
@@ -266,12 +275,7 @@ export async function ProgramIlerlemesiEkrani({
   return (
     <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
-        <BaslikIpucu
-          baslik="Program İlerlemesi"
-          aciklama={[
-            "Seçili sprintte aktif ekiplerin katılım, üretim ve gelişim durumu.",
-          ]}
-        />
+        <BaslikIpucu {...PROGRAM_ILERLEMESI_BASLIGI} />
       </header>
 
       <section className={`${KUTU} flex flex-col gap-4`}>
