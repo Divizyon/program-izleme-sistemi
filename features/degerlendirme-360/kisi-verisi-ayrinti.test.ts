@@ -18,7 +18,7 @@ import {
   type Izinler,
   type Kisi,
   type OkumaGirdisi,
-} from "./okuma";
+} from "@/lib/degerlendirme-360/okuma";
 
 const D1 = "d0000000-0000-4000-8000-000000000001";
 const ALI = "a0000000-0000-4000-8000-0000000000a1"; // eşik altı (1 akran)

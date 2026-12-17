@@ -2,7 +2,7 @@
 
 - **Task:** [CU-z8r3feb6nk · 136 · E5-T04 · İki dönem seçimini ve program, ekip, katılımcı düzeyinde değişim görünümünü yap](https://app.clickup.com/t/z8r3feb6nk)
 - **AC:** US-5.2.1, US-5.2.2, US-5.2.3, US-5.2.4 (tümü)
-- **Kod:** [`lib/donem-karsilastirma.ts`](../../lib/donem-karsilastirma.ts) (kurallar, saf) · [`features/degerlendirme-360/karsilastirma-girdisi.ts`](../../features/degerlendirme-360/karsilastirma-girdisi.ts) (360 satırlarından girdi, sunucuda) · [`DonemKarsilastirmasi.tsx`](../../features/degerlendirme-360/DonemKarsilastirmasi.tsx) (ekran) · testler yanlarında
+- **Kod:** [`lib/donem-karsilastirma.ts`](../../lib/donem-karsilastirma.ts) (kurallar, saf) · [`lib/degerlendirme-360/karsilastirma-girdisi.ts`](../../lib/degerlendirme-360/karsilastirma-girdisi.ts) (360 satırlarından girdi, sunucuda) · [`DonemKarsilastirmasi.tsx`](../../features/degerlendirme-360/DonemKarsilastirmasi.tsx) (ekran) · testler yanlarında
 - **Ekran:** 360° Değerlendirme (`/degerlendirme`), "İki dönem karşılaştırması" bölümü. Kendi iki dönem seçicisi var; sayfanın üstündeki dönem seçicisinden bağımsız. Yalnız kişi düzeyi yetkisinde görünür (katılımcı puanları istemciye yalnız o zaman gider).
 
 ## Girdi

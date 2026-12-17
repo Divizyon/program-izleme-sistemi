@@ -8,7 +8,7 @@ import {
 } from "@/lib/donem-karsilastirma";
 
 import { DonemKarsilastirmasi } from "./DonemKarsilastirmasi";
-import type { KarsilastirmaVerisi } from "./karsilastirma-girdisi";
+import type { KarsilastirmaVerisi } from "@/lib/degerlendirme-360/karsilastirma-girdisi";
 
 /** Açılış hâli: seçim paneldedir; açılışta varsayılan seçim ve "Toplam". */
 function Acilis({ veri }: { veri: KarsilastirmaVerisi }) {

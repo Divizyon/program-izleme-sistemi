@@ -189,7 +189,12 @@ describe("Koşul 2 · değerlendirici kimliği dışa aktarma ve rapor kodunda y
   it("kim kime kaynağı (pizle_360_iliski_v1) 360 özelliğinin dışında hiçbir dosyada geçmez", async () => {
     const okuyanlar: string[] = [];
     for (const d of await dosyalar()) {
-      if (d.startsWith("features/degerlendirme-360/")) continue;
+      // 360 okumasının çekirdeği lib/degerlendirme-360/'da (#277, A1).
+      if (
+        d.startsWith("features/degerlendirme-360/") ||
+        d.startsWith("lib/degerlendirme-360/")
+      )
+        continue;
       if (/pizle_360_iliski_v1/.test(await readFile(join(kok, d), "utf8")))
         okuyanlar.push(d);
     }

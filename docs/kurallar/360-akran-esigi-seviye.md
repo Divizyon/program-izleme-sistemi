@@ -3,7 +3,7 @@
 - **Task:** [CU-z8r3fe99hj · 051 · T-3.3 · 360 okuma sorgusunu yaz](https://app.clickup.com/t/z8r3fe99hj)
 - **PO kararı:** Sıla Ergezen, 10 Aralık 01:26 ve 20:37
 - **Görünümler:** divizyon-veri#203 (`20261211074900`), sözleşme `docs/izleme/pizle_360_v1-sozlesme.md` Rev. 18
-- **Kod:** [`akran-esigi.ts`](../../features/degerlendirme-360/akran-esigi.ts), [`ek-gorunumler.ts`](../../features/degerlendirme-360/ek-gorunumler.ts), [`seviye-adaptoru.ts`](../../features/degerlendirme-360/seviye-adaptoru.ts), okuma [`okuma.ts`](../../features/degerlendirme-360/okuma.ts), depo [`depo.ts`](../../features/degerlendirme-360/depo.ts)
+- **Kod:** [`akran-esigi.ts`](../../lib/degerlendirme-360/akran-esigi.ts), [`ek-gorunumler.ts`](../../lib/degerlendirme-360/ek-gorunumler.ts), [`seviye-adaptoru.ts`](../../lib/degerlendirme-360/seviye-adaptoru.ts), okuma [`okuma.ts`](../../lib/degerlendirme-360/okuma.ts), depo [`depo.ts`](../../features/degerlendirme-360/depo.ts)
 
 ## Akran eşiği (PO 20:37)
 

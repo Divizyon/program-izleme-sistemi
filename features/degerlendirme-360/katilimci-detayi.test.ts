@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import type { OzFarkiSatiri } from "./ek-gorunumler";
+import type { OzFarkiSatiri } from "@/lib/degerlendirme-360/ek-gorunumler";
 import {
   KATILIMCI_DETAYI_METINLERI as M,
   katilimciDetayi,
   katilimciSecenekleri,
   ozAlgiSatiri,
 } from "./katilimci-detayi";
-import type { DonemGorunumu, IliskiGorunumu, KisiPuanSatiri } from "./okuma";
+import type {
+  DonemGorunumu,
+  IliskiGorunumu,
+  KisiPuanSatiri,
+} from "@/lib/degerlendirme-360/okuma";
 
 const PUANSIZ: KisiPuanSatiri["puanlar"] = {
   self_score: null,

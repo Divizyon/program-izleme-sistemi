@@ -4,7 +4,7 @@
 - **AC:** US-5.1.2: AC-1–7 · US-5.1.3: tümü · US-5.1.4: AC-1, 3, 4, 5 (F5.1)
 - **Bağımlılık:** E5-T01 ([dönem seçimi](360-donem-secimi.md)): seçilen dönem = sprint başına seçenek, içinde sprintin ekip dönemleri.
 - **Ekran:** `/degerlendirme`, "Program ve ekip sonuçları" kartı; yalnızca Direktörlük.
-- **Kod:** [`features/degerlendirme-360/donem-sonuclari.ts`](../../features/degerlendirme-360/donem-sonuclari.ts) (kurallar, saf) · [`ProgramEkipSonuclari.tsx`](../../features/degerlendirme-360/ProgramEkipSonuclari.tsx) · [`okuma.ts`](../../features/degerlendirme-360/okuma.ts)
+- **Kod:** [`lib/degerlendirme-360/donem-sonuclari.ts`](../../lib/degerlendirme-360/donem-sonuclari.ts) (kurallar, saf) · [`ProgramEkipSonuclari.tsx`](../../features/degerlendirme-360/ProgramEkipSonuclari.tsx) · [`okuma.ts`](../../lib/degerlendirme-360/okuma.ts)
 - **Veri:** T-3.3 okumasındaki `deg360.pizle_360_v1` (katılımcı yetkinlik puanı, ekip yetkinlik ortalaması, katılımcı tür ve genel puanları), `pizle_360_tur_v1` (katılımcı × yetkinlik × tür) ve E5-T01'in okuduğu `pizle_360_donem_v1` (dönem × ekip: `sprint_average_score`, `scored_count`). Yeni görünüm yok; kopyalanmaz (K4).
 
 ## Ne gösterilir
