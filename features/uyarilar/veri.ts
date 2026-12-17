@@ -4,7 +4,11 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 
 import type { UyariOkumasi } from "./erisim";
-import { katilimciKimlikleri, uyariVerisiOlustur } from "./liste";
+import {
+  katilimciKimlikleri,
+  notYazanKimlikleri,
+  uyariVerisiOlustur,
+} from "./liste";
 
 // Uyarılar sayfasının verisi (E7-T04). Uyarılar, türler ve son hesaplama
 // E7-T01'in uyarilariOku'sundan; tablolara burada gidilmez. Ekip ve
@@ -57,11 +61,19 @@ export async function uyariVerisiniOku(): Promise<UyariOkumasi> {
     ekipAdlariniOku().catch(() => new Map<string, string>()),
   ]);
   if (sonuc.durum !== "tamam") return sonuc;
-  const kisiAdlari = await kisiAdlariniOku(katilimciKimlikleri(sonuc)).catch(
-    () => new Map<string, string>(),
-  );
+  // Katılımcı adları ve karar notunu yazanların adları (E7-T07) birbirini
+  // beklemez. Yazan Direktörlük kullanıcısıdır; adı erişim kaydına bağlı
+  // değildir (erisim.ts yalnız katılımcı adlarını gizler).
+  const [kisiAdlari, notYazanAdlari] = await Promise.all([
+    kisiAdlariniOku(katilimciKimlikleri(sonuc)).catch(
+      () => new Map<string, string>(),
+    ),
+    kisiAdlariniOku(notYazanKimlikleri(sonuc)).catch(
+      () => new Map<string, string>(),
+    ),
+  ]);
   return {
     durum: "tamam",
-    veri: uyariVerisiOlustur(sonuc, ekipAdlari, kisiAdlari),
+    veri: uyariVerisiOlustur(sonuc, ekipAdlari, kisiAdlari, notYazanAdlari),
   };
 }

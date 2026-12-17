@@ -24,6 +24,7 @@ function uyari(
     kapanma: null,
     kapanmaNedeni: null,
     kararDurumu: "pending",
+    kararNotu: null,
   };
 }
 
