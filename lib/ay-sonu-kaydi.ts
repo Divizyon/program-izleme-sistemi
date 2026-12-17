@@ -5,8 +5,10 @@
 // sonraki adımda bağlanır; bu dosya veritabanına dokunmaz.
 //
 //   - Değer ayın son günü 23:00–23:59 arasında (Europe/Istanbul) alınır
-//     (PO, 16 Aralık). Cron her gün 20:00 ve 20:30 UTC'de (= 23:00 ve
-//     23:30 TR) çalışır; rota yalnızca `aySonuKayitAni` doğruysa yazar.
+//     (PO, 16 Aralık). Aynı rotanın iki günlük cron kaydı var (20:00 ve
+//     20:30 UTC); Hobby planında ikisi de 20:00–20:59 UTC (= 23:00–23:59
+//     TR) içinde bir dakikada çalışır. Rota yalnızca `aySonuKayitAni`
+//     doğruysa yazar.
 //     Aynı satır ikinci kez yazılmadığı için ikinci çalıştırma, ilkinde
 //     okunamayan metrikleri tamamlar (Selçuk, 17 Aralık).
 //   - Tabloda ay, ayın ilk günüdür ("2026-11-01"); (ay, metrik) tekildir,
