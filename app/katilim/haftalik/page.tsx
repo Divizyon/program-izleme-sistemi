@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { EkranIskeleti } from "@/components/EkranIskeleti";
+
 import { gorunumuOku } from "@/features/haftalik-grafik/gorunum";
 import { HaftalikGrafikEkrani } from "@/features/haftalik-grafik/HaftalikGrafikEkrani";
 
@@ -13,13 +15,7 @@ export const metadata: Metadata = {
 // içinde olmasını ister.
 export default function Page(props: PageProps<"/katilim/haftalik">) {
   return (
-    <Suspense
-      fallback={
-        <main className="flex flex-1 items-center justify-center p-6">
-          <p className="text-body-md text-muted-foreground">Yükleniyor…</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<EkranIskeleti tur="kartli-tablo" />}>
       <Ekran searchParams={props.searchParams} />
     </Suspense>
   );

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { EkranIskeleti } from "@/components/EkranIskeleti";
+
 import { EkipOzetiEkrani } from "@/features/ekip-ozeti/EkipOzetiEkrani";
 
 export const metadata: Metadata = {
@@ -11,13 +13,7 @@ export const metadata: Metadata = {
 // okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/katilim">) {
   return (
-    <Suspense
-      fallback={
-        <main className="flex flex-1 items-center justify-center p-6">
-          <p className="text-body-md text-muted-foreground">Yükleniyor…</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<EkranIskeleti tur="kartli-tablo" />}>
       <Ozet searchParams={props.searchParams} />
     </Suspense>
   );
