@@ -44,7 +44,7 @@ const ITERASYON: EnvanterIterasyonu = {
       kisiId: "k1",
       ad: "K1",
       ekip: "Ekip A",
-      yetkinlik: "İletişim",
+      bolum: "İletişim",
       baslangic: 3,
       bitis: 2.5,
       fark: -0.5,

@@ -4,10 +4,12 @@ import { kimlik } from "@/lib/dogrulama";
 
 // Envanter ilerlemesi · E5-T05 (US-5.3.1, 5.3.2, 5.3.3)
 //
-// Kaynak: deg360.pizle_360_envanter_farki_v1 (divizyon-veri#215; sözleşme
-// docs/izleme/pizle_360_envanter_farki_v1.md). Bir satır = katılımcı ×
-// iterasyon × yetkinlik; başlangıç ve bitiş envanteri puanı ile farkı
-// (inventory_gap = bitiş − başlangıç) 360'tan hazır gelir.
+// Kaynak: deg360.pizle_360_envanter_bolum_farki_v1 (divizyon-veri#280; alanlar
+// docs/izleme/pizle_360_envanter_gelisim_v1.md). Bir satır = katılımcı ×
+// iterasyon × ekip × form bölümü; başlangıç ve bitiş envanteri puanı ile farkı
+// (inventory_gap = bitiş − başlangıç) 360'tan hazır gelir. E5-T11 (PO, 17
+// Aralık): bolum bazlı eski görünüm yeni soru setinde satır üretmediği için
+// bölüm farkına geçildi. Puanlanmayan soruların cevapları açikUcluCevaplar'da.
 //
 // Kurallar (Tech Lead, 12 Aralık):
 //   - Dönem içi fark 360'ın inventory_gap'idir; Program İzleme farkı yeniden
@@ -33,7 +35,8 @@ const zorunlu = <T extends z.ZodType>(sema: T) =>
 
 export const envanterFarkiSemasi = z.object({
   participant_id: zorunlu(kimlik()),
-  competency_id: zorunlu(z.union([z.string(), z.number()])),
+  section: zorunlu(z.string().min(1)),
+  section_position: secimli(z.coerce.number()),
   iteration_id: secimli(z.coerce.number()),
   baseline_score: secimli(z.coerce.number()),
   end_score: secimli(z.coerce.number()),
@@ -61,7 +64,7 @@ export interface KatilimciEnvanteri {
   ad: string;
   /** Katılımcının bu iterasyondaki ekibi; bilinmiyorsa null. */
   ekip: string | null;
-  yetkinlik: string;
+  bolum: string;
   baslangic: number | null;
   bitis: number | null;
   /** 360'ın inventory_gap'i; iki envanterden biri yoksa null. */
@@ -71,7 +74,7 @@ export interface KatilimciEnvanteri {
 }
 
 export interface OrtalamaSatiri {
-  yetkinlik: string;
+  bolum: string;
   /** Farkı olan katılımcıların ortalaması; hiçbiri yoksa null. */
   ortalama: number | null;
   /** Ortalamaya giren (farkı olan) katılımcı sayısı. */
@@ -113,7 +116,7 @@ export interface Iterasyon {
 
 /** depo.ts'in döndürdüğü ham envanter verisi (okuma.ts doğrular). */
 export interface HamEnvanter {
-  /** pizle_360_envanter_farki_v1 satırları; görünüm yoksa null. */
+  /** pizle_360_envanter_bolum_farki_v1 satırları; görünüm yoksa null. */
   satirlar: unknown[] | null;
   iterasyonlar: Iterasyon[];
   sprintIterasyonlari: { sprintId: string; iterasyonId: number }[];
@@ -127,7 +130,6 @@ export interface EnvanterGirdisi {
   /** Ortak listede olmayan katılımcı null döner ve gösterilmez. */
   kisiAdi(kisiId: string): string | null;
   ekipAdi(kisiId: string, iterasyonId: number): string | null;
-  yetkinlikAdi(yetkinlikId: string): string;
 }
 
 const siralayici = new Intl.Collator("tr", { sensitivity: "base" });
@@ -161,7 +163,7 @@ function katilimciSatiri(
   satir: EnvanterFarkiSatiri,
   ad: string,
   ekip: string | null,
-  yetkinlik: string,
+  bolum: string,
 ): KatilimciEnvanteri {
   const baslangic =
     satir.baseline_result_status === YAYIMLANMIS
@@ -175,7 +177,7 @@ function katilimciSatiri(
     kisiId: satir.participant_id,
     ad,
     ekip,
-    yetkinlik,
+    bolum,
     baslangic,
     bitis,
     fark,
@@ -183,7 +185,7 @@ function katilimciSatiri(
   };
 }
 
-/** Aynı katılımcı × yetkinlik için farkı olan satır tercih edilir. */
+/** Aynı katılımcı × bölüm için farkı olan satır tercih edilir. */
 function dahaIyi(a: KatilimciEnvanteri, b: KatilimciEnvanteri) {
   if ((a.fark === null) !== (b.fark === null)) return a.fark !== null ? a : b;
   const doluluk = (s: KatilimciEnvanteri) =>
@@ -199,10 +201,10 @@ function grupOrtalamalari<K extends string>(
   for (const s of satirlar) {
     const k = anahtar(s);
     if (k === null) continue;
-    const yetkinlikler = gruplar.get(k) ?? new Map<string, number[]>();
-    gruplar.set(k, yetkinlikler);
-    const farklar = yetkinlikler.get(s.yetkinlik) ?? [];
-    yetkinlikler.set(s.yetkinlik, farklar);
+    const bolumler = gruplar.get(k) ?? new Map<string, number[]>();
+    gruplar.set(k, bolumler);
+    const farklar = bolumler.get(s.bolum) ?? [];
+    bolumler.set(s.bolum, farklar);
     if (s.fark !== null) farklar.push(s.fark);
   }
   return gruplar;
@@ -227,16 +229,16 @@ export function envanterVerisiniKur(girdi: EnvanterGirdisi): EnvanterVerisi {
       continue;
     const ad = girdi.kisiAdi(satir.participant_id);
     if (ad === null) continue;
-    const yetkinlik = girdi.yetkinlikAdi(String(satir.competency_id));
+    const bolum = satir.section;
     const yeni = katilimciSatiri(
       satir,
       ad,
       girdi.ekipAdi(satir.participant_id, iterasyonId),
-      yetkinlik,
+      bolum,
     );
     const satirlar = iterasyonSatirlari.get(iterasyonId) ?? new Map();
     iterasyonSatirlari.set(iterasyonId, satirlar);
-    const anahtar = `${satir.participant_id}|${String(satir.competency_id)}`;
+    const anahtar = `${satir.participant_id}|${satir.section}`;
     const eski = satirlar.get(anahtar);
     satirlar.set(anahtar, eski ? dahaIyi(eski, yeni) : yeni);
   }
@@ -249,19 +251,18 @@ export function envanterVerisiniKur(girdi: EnvanterGirdisi): EnvanterVerisi {
     const satirHaritasi = iterasyonSatirlari.get(iterasyonId) ?? new Map();
     const katilimcilar = [...satirHaritasi.values()].sort(
       (a: KatilimciEnvanteri, b: KatilimciEnvanteri) =>
-        siralayici.compare(a.ad, b.ad) ||
-        siralayici.compare(a.yetkinlik, b.yetkinlik),
+        siralayici.compare(a.ad, b.ad) || siralayici.compare(a.bolum, b.bolum),
     );
 
     const ekipler: EkipOrtalamasi[] = [];
-    for (const [ekip, yetkinlikler] of grupOrtalamalari(
+    for (const [ekip, bolumler] of grupOrtalamalari(
       katilimcilar,
       (s) => s.ekip,
     )) {
-      for (const [yetkinlik, farklar] of yetkinlikler) {
+      for (const [bolum, farklar] of bolumler) {
         ekipler.push({
           ekip,
-          yetkinlik,
+          bolum,
           ortalama: ortalamaAl(farklar),
           katilimciSayisi: farklar.length,
         });
@@ -270,25 +271,25 @@ export function envanterVerisiniKur(girdi: EnvanterGirdisi): EnvanterVerisi {
     ekipler.sort(
       (a, b) =>
         siralayici.compare(a.ekip, b.ekip) ||
-        siralayici.compare(a.yetkinlik, b.yetkinlik),
+        siralayici.compare(a.bolum, b.bolum),
     );
 
     const program: ProgramOrtalamasi[] = [];
-    for (const [, yetkinlikler] of grupOrtalamalari(
+    for (const [, bolumler] of grupOrtalamalari(
       katilimcilar,
       () => "program",
     )) {
-      for (const [yetkinlik, farklar] of yetkinlikler) {
+      for (const [bolum, farklar] of bolumler) {
         const ortalama = ortalamaAl(farklar);
         program.push({
-          yetkinlik,
+          bolum,
           ortalama,
           katilimciSayisi: farklar.length,
           yon: yonu(ortalama),
         });
       }
     }
-    program.sort((a, b) => siralayici.compare(a.yetkinlik, b.yetkinlik));
+    program.sort((a, b) => siralayici.compare(a.bolum, b.bolum));
 
     iterasyonlar.push({
       iterasyonId,
@@ -339,4 +340,70 @@ export function seciliIterasyonlar(
     iterasyonId,
     sirayla: veri.iterasyonlar.slice(0, sira + 1),
   };
+}
+
+// ── Açık uçlu ve puanlanmayan sorular (E5-T11) ─────────────────────────────
+// Kaynak: deg360.pizle_360_envanter_cevap_degisimi_v1 (dv#280). Cevap metni
+// kişisel veridir: yalnız katılımcı düzeyinde, düğmeye basılınca okunur ve
+// her basış erişim kaydına yazılır (features/degerlendirme-360/acik-uclu.ts).
+
+const metinler = z.preprocess(
+  (d) => (d === null ? undefined : d),
+  z.array(z.string()).optional(),
+);
+
+export const cevapDegisimiSemasi = z.object({
+  participant_id: zorunlu(kimlik()),
+  iteration_id: secimli(z.coerce.number()),
+  section: zorunlu(z.string().min(1)),
+  position: secimli(z.coerce.number()),
+  question_text: zorunlu(z.string().min(1)),
+  baseline_answers: metinler,
+  end_answers: metinler,
+  baseline_result_status: secimli(z.string()),
+  end_result_status: secimli(z.string()),
+});
+
+export interface AcikUcluCevap {
+  bolum: string;
+  soru: string;
+  /** Başlangıç envanterindeki cevap; yayımlanmamışsa ya da yoksa null. */
+  baslangic: string[] | null;
+  bitis: string[] | null;
+}
+
+/**
+ * Görünüm satırlarından bir katılımcının bir iterasyondaki cevapları, soru
+ * sırasıyla. Yalnız yayımlanmış envanterin cevabı alınır; iki cevabı da
+ * olmayan soru dönmez. Biçimi bozuk satır atlanır.
+ */
+export function acikUcluCevaplar(
+  satirlar: readonly unknown[],
+  kisiId: string,
+  iterasyonId: number,
+): AcikUcluCevap[] {
+  const sonuc: (AcikUcluCevap & { sira: number })[] = [];
+  for (const ham of satirlar) {
+    const s = cevapDegisimiSemasi.safeParse(ham);
+    if (!s.success) continue;
+    const d = s.data;
+    if (d.participant_id !== kisiId || d.iteration_id !== iterasyonId) continue;
+    const baslangic =
+      d.baseline_result_status === YAYIMLANMIS
+        ? (d.baseline_answers ?? null)
+        : null;
+    const bitis =
+      d.end_result_status === YAYIMLANMIS ? (d.end_answers ?? null) : null;
+    if (baslangic === null && bitis === null) continue;
+    sonuc.push({
+      bolum: d.section,
+      soru: d.question_text,
+      baslangic,
+      bitis,
+      sira: d.position ?? Number.MAX_SAFE_INTEGER,
+    });
+  }
+  return sonuc
+    .sort((a, b) => a.sira - b.sira)
+    .map(({ sira: _sira, ...c }) => c);
 }

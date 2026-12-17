@@ -252,7 +252,7 @@ describe("ilerlemeIsaretle · dönem içi envanter", () => {
         kisiId: "k1",
         ad: "K1",
         ekip: "Ekip A",
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         baslangic: 3,
         bitis: 2.8,
         fark: -0.2,
@@ -262,7 +262,7 @@ describe("ilerlemeIsaretle · dönem içi envanter", () => {
         kisiId: "k2",
         ad: "K2",
         ekip: "Ekip A",
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         baslangic: null,
         bitis: 3,
         fark: null,
@@ -272,14 +272,14 @@ describe("ilerlemeIsaretle · dönem içi envanter", () => {
     ekipler: [
       {
         ekip: "Ekip A",
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         ortalama: 0.1,
         katilimciSayisi: 1,
       },
     ],
     program: [
       {
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         ortalama: 0.6,
         katilimciSayisi: 1,
         yon: "artis",

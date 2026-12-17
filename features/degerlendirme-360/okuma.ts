@@ -1214,6 +1214,5 @@ function envanteriKur(
       return kisi.ad || ADI_GIRILMEMIS;
     },
     ekipAdi: (id, iterasyon) => ekipler.get(`${id}|${iterasyon}`) ?? null,
-    yetkinlikAdi: (id) => kaynak.yetkinlikAdlari.get(id) ?? id,
   });
 }

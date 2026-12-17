@@ -23,6 +23,8 @@ import {
 } from "@/lib/envanter-ilerlemesi";
 import { ALT_BASLIK, KUTU } from "@/components/gorunum";
 
+import { AcikUcluCevaplar } from "./AcikUcluCevaplar";
+
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
@@ -174,12 +176,12 @@ function ProgramTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
       ) : (
         <Tablo>
           <caption className="sr-only">
-            Program düzeyinde yetkinlik başına envanter ilerlemesi
+            Program düzeyinde bölüm başına envanter ilerlemesi
           </caption>
           <thead>
             <tr className="bg-krem">
               <th scope="col" className={BASLIK}>
-                Yetkinlik
+                Bölüm
               </th>
               <th scope="col" className={BASLIK}>
                 Ortalama ilerleme
@@ -194,9 +196,9 @@ function ProgramTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
           </thead>
           <tbody>
             {iterasyon.program.map((p) => (
-              <tr key={p.yetkinlik} className={SATIR_SINIFI}>
+              <tr key={p.bolum} className={SATIR_SINIFI}>
                 <th scope="row" className={ILK}>
-                  <span className={ILK_ICERIK}>{p.yetkinlik}</span>
+                  <span className={ILK_ICERIK}>{p.bolum}</span>
                 </th>
                 <td className={SAYI}>{ortalamaYaz(p.ortalama)}</td>
                 <td className={HUCRE}>
@@ -213,15 +215,15 @@ function ProgramTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
 }
 
 function EkipTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
-  const program = new Map(iterasyon.program.map((p) => [p.yetkinlik, p]));
+  const program = new Map(iterasyon.program.map((p) => [p.bolum, p]));
   if (iterasyon.ekipler.length === 0) return null;
   return (
     <section className="flex flex-col gap-3">
       <h3 className={ALT_BASLIK}>Ekipler · dönem içi</h3>
       <Tablo>
         <caption className="sr-only">
-          Ekip düzeyinde yetkinlik başına envanter ilerlemesi, program
-          ortalamasıyla yan yana
+          Ekip düzeyinde bölüm başına envanter ilerlemesi, program ortalamasıyla
+          yan yana
         </caption>
         <thead>
           <tr className="bg-krem">
@@ -229,7 +231,7 @@ function EkipTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
               Ekip
             </th>
             <th scope="col" className={BASLIK}>
-              Yetkinlik
+              Bölüm
             </th>
             <th scope="col" className={BASLIK}>
               Ekip ortalaması
@@ -244,15 +246,15 @@ function EkipTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
         </thead>
         <tbody>
           {iterasyon.ekipler.map((e) => (
-            <tr key={`${e.ekip}|${e.yetkinlik}`} className={SATIR_SINIFI}>
+            <tr key={`${e.ekip}|${e.bolum}`} className={SATIR_SINIFI}>
               <th scope="row" className={ILK}>
                 <span className={ILK_ICERIK}>{e.ekip}</span>
               </th>
-              <td className={HUCRE}>{e.yetkinlik}</td>
+              <td className={HUCRE}>{e.bolum}</td>
               <td className={SAYI}>{ortalamaYaz(e.ortalama)}</td>
               <td className={SAYI}>{e.katilimciSayisi} katılımcı</td>
               <td className={SAYI}>
-                {ortalamaYaz(program.get(e.yetkinlik)?.ortalama ?? null)}
+                {ortalamaYaz(program.get(e.bolum)?.ortalama ?? null)}
               </td>
             </tr>
           ))}
@@ -269,7 +271,7 @@ function KatilimciTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
       <h3 className={ALT_BASLIK}>Katılımcılar · dönem içi</h3>
       <Tablo>
         <caption className="sr-only">
-          Katılımcı ve yetkinlik başına başlangıç ve bitiş envanteri
+          Katılımcı ve bölüm başına başlangıç ve bitiş envanteri
         </caption>
         <thead>
           <tr className="bg-krem">
@@ -280,7 +282,7 @@ function KatilimciTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
               Ekip
             </th>
             <th scope="col" className={BASLIK}>
-              Yetkinlik
+              Bölüm
             </th>
             <th scope="col" className={BASLIK}>
               Başlangıç
@@ -295,12 +297,12 @@ function KatilimciTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
         </thead>
         <tbody>
           {iterasyon.katilimcilar.map((k) => (
-            <tr key={`${k.kisiId}|${k.yetkinlik}`} className={SATIR_SINIFI}>
+            <tr key={`${k.kisiId}|${k.bolum}`} className={SATIR_SINIFI}>
               <th scope="row" className={ILK}>
                 <span className={ILK_ICERIK}>{k.ad}</span>
               </th>
               <td className={HUCRE}>{k.ekip ?? "—"}</td>
-              <td className={HUCRE}>{k.yetkinlik}</td>
+              <td className={HUCRE}>{k.bolum}</td>
               <td className={SAYI}>{puanYaz(k.baslangic)}</td>
               <td className={SAYI}>{puanYaz(k.bitis)}</td>
               <td className={SAYI}>
@@ -317,6 +319,20 @@ function KatilimciTablosu({ iterasyon }: { iterasyon: EnvanterIterasyonu }) {
           ))}
         </tbody>
       </Tablo>
+      {/* E5-T11: yalnız katılımcı düzeyinde; cevaplar düğmeye basılınca okunur. */}
+      <h3 className={ALT_BASLIK}>Açık uçlu sorular</h3>
+      <ul className="flex flex-col gap-3">
+        {[...new Map(iterasyon.katilimcilar.map((k) => [k.kisiId, k.ad]))].map(
+          ([kisiId, ad]) => (
+            <AcikUcluCevaplar
+              key={kisiId}
+              kisiId={kisiId}
+              iterasyonId={iterasyon.iterasyonId}
+              ad={ad}
+            />
+          ),
+        )}
+      </ul>
     </section>
   );
 }
@@ -351,23 +367,23 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
     duzeyler.find((d) => duzeyAnahtari(d.duzey) === anahtar)?.duzey ??
     duzeyler[0].duzey;
 
-  const yetkinlikler = [
-    ...new Set(iterasyonlar.flatMap((i) => i.program.map((p) => p.yetkinlik))),
+  const bolumler = [
+    ...new Set(iterasyonlar.flatMap((i) => i.program.map((p) => p.bolum))),
   ].sort((a, b) => a.localeCompare(b, "tr"));
 
-  const hucre = (i: EnvanterIterasyonu, yetkinlik: string) => {
+  const hucre = (i: EnvanterIterasyonu, bolum: string) => {
     if (secili.tur === "program") {
-      const p = i.program.find((x) => x.yetkinlik === yetkinlik);
+      const p = i.program.find((x) => x.bolum === bolum);
       return p ? `${ortalamaYaz(p.ortalama)} (${p.katilimciSayisi})` : "—";
     }
     if (secili.tur === "ekip") {
       const e = i.ekipler.find(
-        (x) => x.ekip === secili.deger && x.yetkinlik === yetkinlik,
+        (x) => x.ekip === secili.deger && x.bolum === bolum,
       );
       return e ? `${ortalamaYaz(e.ortalama)} (${e.katilimciSayisi})` : "—";
     }
     const k = i.katilimcilar.find(
-      (x) => x.kisiId === secili.deger && x.yetkinlik === yetkinlik,
+      (x) => x.kisiId === secili.deger && x.bolum === bolum,
     );
     return k?.fark != null ? farkBicimi.format(k.fark) : "—";
   };
@@ -421,7 +437,7 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
           </div>
         </AcilirFiltre>
       </form>
-      {yetkinlikler.length === 0 ? (
+      {bolumler.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
           Bu iterasyonlarda envanter sonucu yok.
         </p>
@@ -436,7 +452,7 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
               <th scope="col" className={BASLIK}>
                 İterasyon
               </th>
-              {yetkinlikler.map((y) => (
+              {bolumler.map((y) => (
                 <th key={y} scope="col" className={BASLIK}>
                   {y}
                 </th>
@@ -449,7 +465,7 @@ function Sirayla({ iterasyonlar }: { iterasyonlar: EnvanterIterasyonu[] }) {
                 <th scope="row" className={ILK}>
                   <span className={ILK_ICERIK}>{i.ad}</span>
                 </th>
-                {yetkinlikler.map((y) => (
+                {bolumler.map((y) => (
                   <td key={y} className={SAYI}>
                     {hucre(i, y)}
                   </td>

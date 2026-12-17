@@ -8,7 +8,8 @@
 // Karşılaştırma kaynakları:
 //   - iki_donem: her dönem, listedeki bir önceki dönemle (E5-T04'ün değişimi,
 //     "genel" puan). Katılımcı, ekip, program.
-//   - donem_ici_envanter: dönemin envanter iterasyonundaki fark (E5-T05).
+//   - donem_ici_envanter: dönemin envanter iterasyonundaki fark (E5-T05); E5-T11'den beri
+//     form bölümü bazında, işaretin "yetkinlik" alanında bölüm adı durur.
 //     Katılımcı farkı, ekip ve program ortalaması.
 //   - baslangictan_envanter: 360 henüz vermiyor (E5-T05, 11 Aralık); işaret
 //     üretilmez.
@@ -220,13 +221,13 @@ export function ilerlemeIsaretle(g: IsaretlemeGirdisi): IlerlemeVerisi {
   // Dönem içi envanter.
   for (const { donem, iterasyon } of g.envanter) {
     for (const p of iterasyon.program) {
-      isaretKoy(donem, PROGRAM, p.yetkinlik, p.ortalama, "donem_ici_envanter");
+      isaretKoy(donem, PROGRAM, p.bolum, p.ortalama, "donem_ici_envanter");
     }
     for (const e of iterasyon.ekipler) {
       isaretKoy(
         donem,
         { duzey: "ekip", ekip: e.ekip, katilimciId: null, katilimciAdi: null },
-        e.yetkinlik,
+        e.bolum,
         e.ortalama,
         "donem_ici_envanter",
       );
@@ -240,7 +241,7 @@ export function ilerlemeIsaretle(g: IsaretlemeGirdisi): IlerlemeVerisi {
           katilimciId: k.kisiId,
           katilimciAdi: k.ad,
         },
-        k.yetkinlik,
+        k.bolum,
         k.fark,
         "donem_ici_envanter",
       );
