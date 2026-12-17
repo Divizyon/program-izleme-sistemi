@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Claude Code: kişisel ayarlar (token vb.) repoya girmez
 .claude/settings.local.json
+
+# Kaynak logo dosyaları (AI/PNG seti) repoya girmez; kullanılanlar public/'te
+/Logo/

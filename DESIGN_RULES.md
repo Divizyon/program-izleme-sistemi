@@ -241,8 +241,8 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 
 | Mod | Dosya |
 | --- | --- |
-| Gündüz | `assets/divizyon-logo-dark.png` |
-| Gece | `assets/divizyon-logo.png` |
+| Gündüz | `public/divizyon-logo-gunduz.png` (Birincil, koyu yazı) |
+| Gece | `public/divizyon-logo-gece.png` (Dışı, beyaz yazı) |
 
 Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarısı kadar boşluk bırakılır.
 
