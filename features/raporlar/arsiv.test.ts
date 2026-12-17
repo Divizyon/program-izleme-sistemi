@@ -184,6 +184,8 @@ describe("açılan rapor (US-9.3.3)", () => {
           deger: "%82",
           birim: "%",
           kaynak: "gunluk",
+          aciklama: "",
+          degisim: "",
         },
       ],
       notlar: ["Şu göstergeler için veri yok: Talep sayısı."],
