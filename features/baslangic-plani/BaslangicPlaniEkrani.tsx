@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { CubukGrafik } from "@/components/CubukGrafik";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
@@ -239,6 +240,20 @@ export async function BaslangicPlaniEkrani({
 
               <Kutu>
                 <h2 className={BOLUM_BASLIGI}>Teslim durumu</h2>
+                <CubukGrafik
+                  ad="Epic bazında zamanında, geç ve gecikmiş teslim"
+                  seriler={["Zamanında", "Geç", "Gecikmiş"]}
+                  satirlar={gruplar.map((g) => ({
+                    ad: g.anahtar,
+                    degerler: [
+                      g.teslimToplami.zamaninda,
+                      g.teslimToplami.gec,
+                      g.teslimToplami.gecikmis,
+                    ],
+                  }))}
+                  bicim={(d) => `${d} kart`}
+                  aciklama="Kart sayıları aşağıdaki tablonun Teslim sütunuyla aynı; bugün teslim, açık ve doğrulanamayan kartlar grafikte yok."
+                />
                 <div className="-mx-1 overflow-x-auto px-1">
                   <table className={TABLO}>
                     <thead>

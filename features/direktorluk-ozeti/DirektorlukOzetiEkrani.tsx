@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { CubukGrafik } from "@/components/CubukGrafik";
 import { oturumuOku } from "@/lib/oturum";
 
 import { AYRINTI_BAGLANTILARI, ayrintiAdresi } from "./ayrinti-baglantilari";
@@ -10,8 +11,16 @@ import { gelisimKarti } from "./gelisim-karti";
 import { GelisimKarti } from "./GelisimKarti";
 import { katilimKarti, uretimKarti } from "./katilim-uretim";
 import { KatilimKarti } from "./KatilimKarti";
-import { metrikDegerleri, urunGerceklesenDegeri } from "./metrikler";
-import { gelisimAyMesaji, oncekiAyModeli } from "./onceki-ay";
+import {
+  metrikDegerleri,
+  OZET_METRIKLERI,
+  urunGerceklesenDegeri,
+} from "./metrikler";
+import {
+  gelisimAyMesaji,
+  katilimAyKarsilastirmasi,
+  oncekiAyModeli,
+} from "./onceki-ay";
 import { OncekiAyBilgisi } from "./OncekiAyBilgisi";
 import { OzetKarti } from "./OzetKarti";
 import { UretimKarti } from "./UretimKarti";
@@ -86,6 +95,13 @@ export async function DirektorlukOzetiEkrani() {
       not={not}
     />
   );
+  // 182: Katılım kartında aylık karşılaştırma (kartın kendi sayıları).
+  const katilimAy = katilimAyKarsilastirmasi(
+    degerler.katilim,
+    oncekiAy,
+    an,
+    programBaslangici,
+  );
   // Verisi okumadan gelen kartların içeriği (E8-T02: Katılım ve Üretim,
   // E8-T03: Gelişim, E8-T04: Destek, E8-T05: Ürün hedefi).
   const icerikler: Partial<Record<OzetKartKodu, ReactNode>> = {
@@ -93,6 +109,16 @@ export async function DirektorlukOzetiEkrani() {
     katilim: (
       <>
         <KatilimKarti model={katilimKarti(katilim)} />
+        {katilimAy && (
+          <CubukGrafik
+            ad="Katılım: önceki ay ve bu ayın devam oranı"
+            seriler={["Devam oranı"]}
+            satirlar={katilimAy}
+            ust={100}
+            bicim={OZET_METRIKLERI.katilim.bicim}
+            kompakt
+          />
+        )}
         {onceki("katilim")}
       </>
     ),

@@ -27,7 +27,7 @@ export function GrafikBilgiKutusu({
       <div
         className="w-full min-w-0 lg:max-w-2xl"
         onPointerOver={(e) => {
-          const hedef = (e.target as Element).closest<SVGElement>(
+          const hedef = (e.target as Element).closest<HTMLElement | SVGElement>(
             "[data-baslik]",
           );
           if (!hedef) return;

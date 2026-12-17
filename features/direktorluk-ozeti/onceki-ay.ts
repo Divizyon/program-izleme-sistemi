@@ -91,3 +91,34 @@ export function gelisimAyMesaji(
     istanbulAyi(an),
   );
 }
+
+/**
+ * Katılım kartının aylık karşılaştırma grafiği (182): önceki ay ve bu ayın
+ * devam oranı, kartın kendi sayılarıyla (bu ay: metrikDegerleri, önceki ay:
+ * saklanan değer). Olmayan değer null kalır, sıfır gösterilmez. Önceki ay
+ * okunamadıysa grafik yok (kartta zaten mesaj yazar).
+ */
+export function katilimAyKarsilastirmasi(
+  simdiki: number | null,
+  okuma: OncekiAyOkumasi,
+  an: Date,
+  programBaslangici: Gun | null,
+): { ad: string; degerler: [number | null] }[] | null {
+  const model = oncekiAyModeli(
+    "katilim",
+    simdiki,
+    okuma,
+    an,
+    programBaslangici,
+  );
+  if (model.durum !== "deger" || okuma.durum !== "tamam") return null;
+  const onceki =
+    okuma.degerler.get(OZET_METRIKLERI.katilim.anahtar)?.deger ?? null;
+  return [
+    {
+      ad: model.oncekiAyEtiketi,
+      degerler: [onceki],
+    },
+    { ad: model.buAyEtiketi, degerler: [simdiki] },
+  ];
+}
