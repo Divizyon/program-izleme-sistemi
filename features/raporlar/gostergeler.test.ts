@@ -17,7 +17,7 @@ import {
 describe("gostergeListesi · E9-T02", () => {
   it("devam oranı ad, değer ve birimle Katılım grubunda", () => {
     expect(
-      gostergeListesi(AYLIK_GOSTERGELER, {
+      gostergeListesi([AYLIK_GOSTERGELER[0]], {
         devam_orani: { durum: "var", deger: sayiMetni("yuzde", (4 / 6) * 100) },
       }),
     ).toEqual([
@@ -31,6 +31,8 @@ describe("gostergeListesi · E9-T02", () => {
             okuma: { durum: "var", deger: "%66,7" },
             deger: "%66,7",
             birim: "%",
+            aciklama: null,
+            degisim: null,
           },
         ],
       },
@@ -54,7 +56,7 @@ describe("gostergeListesi · E9-T02", () => {
   it("yeni gösterge yalnız tanım listesine eklenerek gruplanıyor; sıra grup sırası, boş grup yok", () => {
     const tanimlar: GostergeTanimi[] = [
       { kod: "urun", ad: "Ürün sayısı", grup: "uretim", birim: "adet" },
-      ...AYLIK_GOSTERGELER,
+      AYLIK_GOSTERGELER[0],
       {
         kod: "plan",
         ad: "Plan karşılama",
@@ -114,6 +116,8 @@ describe("aylikRaporIcerigi (E9-T02 → E9-T05)", () => {
       deger: "%80,0",
       birim: "%",
       kaynak: "Katılım",
+      aciklama: "",
+      degisim: "",
     });
     expect(
       aylikRaporIcerigi("2026-11", gruplar, new Set()).gostergeler,

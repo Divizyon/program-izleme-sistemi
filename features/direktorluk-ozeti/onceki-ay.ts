@@ -4,7 +4,7 @@ import { gelisimDonemMesaji, oncekiAyAlani } from "@/lib/onceki-ay-durumu";
 
 import type { GelisimOkumasi } from "./gelisim-karti";
 import { OZET_METRIKLERI } from "./metrikler";
-import type { OncekiAyOkumasi } from "./onceki-ay-oku";
+import type { OncekiAyOkumasi } from "@/lib/onceki-ay-oku";
 import type { OzetKartKodu } from "./ozet";
 
 // Kartların önceki ay alanı (E8-T07 · IZL-US8.2.1, E8-T08 · IZL-US8.2.2):
