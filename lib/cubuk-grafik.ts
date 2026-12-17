@@ -37,7 +37,15 @@ export interface CubukModeli {
   satirlar: CubukSatirModeli[];
   /** Hiçbir satırda değer yok: grafik yerine "Veri yok". */
   veriYok: boolean;
+  /**
+   * Değer var ama hepsi 0: boş çubuklar çizilmez, grafik yerine
+   * SIFIR_METNI yazar (kabul kriteri: boş grafik gösterilmez).
+   */
+  hepsiSifir: boolean;
 }
+
+/** Bütün değerler 0 olduğunda grafiğin yerinde. */
+export const SIFIR_METNI = "Grafikte gösterilecek değer yok: bütün değerler 0.";
 
 function sayiMi(d: number | null | undefined): d is number {
   return typeof d === "number" && Number.isFinite(d);
@@ -84,10 +92,13 @@ export function cubukModeli(
     return { ad: s.ad, parcalar, bos: parcalar.length === 0 };
   });
 
+  const veriYok = modeller.every((m) => m.bos);
   return {
     ust: olcek,
     satirlar: modeller,
-    veriYok: modeller.every((m) => m.bos),
+    veriYok,
+    hepsiSifir:
+      !veriYok && modeller.every((m) => m.parcalar.every((p) => p.deger <= 0)),
   };
 }
 

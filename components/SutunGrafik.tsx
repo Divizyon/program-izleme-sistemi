@@ -1,3 +1,4 @@
+import { SIFIR_METNI } from "@/lib/cubuk-grafik";
 import { VERI_YOK } from "@/lib/kaynak-uyarisi";
 
 import { GrafikBilgiKutusu } from "./GrafikBilgiKutusu";
@@ -38,6 +39,9 @@ export function SutunGrafik({
     return <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>;
   }
   const ust = Math.max(...sayilar);
+  if (ust <= 0) {
+    return <p className="text-body-md text-muted-foreground">{SIFIR_METNI}</p>;
+  }
   const metin = (d: number | null) => (d === null ? DEGER_YOK : bicim(d));
 
   return (
