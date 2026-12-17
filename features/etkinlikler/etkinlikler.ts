@@ -489,3 +489,37 @@ export function ayIzgarasi(
   }
   return satirlar;
 }
+
+/* ---------------------------------------- Haftalık katılım grafiği (182) */
+
+export interface HaftalikKatilim {
+  /** Haftanın Pazartesi'si. */
+  baslangic: Gun;
+  /** "07.12" (grafik etiketi) */
+  etiket: string;
+  /** "07.12.2026 – 13.12.2026" */
+  baslik: string;
+  /**
+   * Haftada gerçekleşen etkinliklerin katılan toplamı (T10.3 değerleri);
+   * gerçekleşmiş ve katılımı okunmuş etkinlik yoksa null (0 değil).
+   */
+  katilan: number | null;
+}
+
+/** Süzülmüş etkinliklerin hafta hafta katılan toplamı; liste ile aynı haftalar. */
+export function haftalikKatilim(
+  suzulmus: readonly EkranEtkinligi[],
+  simdi: Date,
+): HaftalikKatilim[] {
+  return haftalaraGrupla(suzulmus).map((g) => {
+    const sayilar = g.etkinlikler
+      .map((e) => ozetEtkinligi(e, simdi).katilan)
+      .filter((k): k is number => typeof k === "number");
+    return {
+      baslangic: g.baslangic,
+      etiket: formatGun(g.baslangic).slice(0, 5),
+      baslik: g.baslik,
+      katilan: sayilar.length === 0 ? null : sayilar.reduce((a, b) => a + b, 0),
+    };
+  });
+}

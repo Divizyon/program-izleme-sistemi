@@ -21,6 +21,8 @@ const BAGLANTI_DUGMESI =
  * Seçilen ayın göstergeleri ve seçim kutuları (E9-T02, US-9.1.2).
  *
  * - Göstergeler kaynak görünüme göre gruplanır; grup adı başlıktır.
+ * - Değerin yanında varsa açıklaması (ör. sprint adı) ve önceki aya göre
+ *   değişimi (E9-T03).
  * - Ay seçilince bütün kutular seçili gelir. Ay değişince listeyi yeniden
  *   başlatmak için çağıran `key={ay}` verir.
  * - "Tümünü seç" / "Tümünü kaldır".
@@ -90,9 +92,21 @@ export function GostergeListesi({
                   >
                     {x.deger}
                   </span>
-                  <span className="text-body-sm text-muted-foreground">
-                    Birim: {x.birim}
-                  </span>
+                  {x.birim && (
+                    <span className="text-body-sm text-muted-foreground">
+                      Birim: {x.birim}
+                    </span>
+                  )}
+                  {x.aciklama && (
+                    <span className="text-body-sm text-muted-foreground">
+                      {x.aciklama}
+                    </span>
+                  )}
+                  {x.degisim && (
+                    <span className="text-body-sm text-muted-foreground">
+                      Önceki aya göre: {x.degisim}
+                    </span>
+                  )}
                 </label>
               </li>
             ))}

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { ONCEKI_AY_OKUNAMADI, oncekiAyModeli } from "./onceki-ay";
-import type { OncekiAyOkumasi } from "./onceki-ay-oku";
+import {
+  katilimAyKarsilastirmasi,
+  ONCEKI_AY_OKUNAMADI,
+  oncekiAyModeli,
+} from "./onceki-ay";
+import type { OncekiAyOkumasi } from "@/lib/onceki-ay-oku";
 
 // E8-T07 / E8-T08 tamamlanma koşulları. Sentetik değerler.
 const AN = new Date("2026-12-17T09:00:00Z");
@@ -72,5 +76,27 @@ describe("oncekiAyModeli", () => {
       buAyEtiketi: "Aralık 2026 (bugüne kadar)",
       mesaj: ONCEKI_AY_OKUNAMADI,
     });
+  });
+});
+
+describe("katilimAyKarsilastirmasi (182)", () => {
+  it("önceki ay ve bu ay, kartın sayılarıyla", () => {
+    const satirlar = katilimAyKarsilastirmasi(
+      66,
+      okuma({ katilim_devam: { deger: 60, kismi: false } }),
+      AN,
+      null,
+    );
+    expect(satirlar?.map((s) => s.degerler[0])).toEqual([60, 66]);
+    expect(satirlar?.[0].ad).toContain("Kasım 2026");
+  });
+  it("önceki ay değeri yoksa null, sıfır değil", () => {
+    const satirlar = katilimAyKarsilastirmasi(66, okuma({}), AN, null);
+    expect(satirlar?.[0].degerler).toEqual([null]);
+  });
+  it("önceki ay okunamadıysa grafik yok", () => {
+    expect(
+      katilimAyKarsilastirmasi(66, { durum: "hata" }, AN, null),
+    ).toBeNull();
   });
 });

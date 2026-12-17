@@ -8,7 +8,14 @@ import type { HedefGerceklesenVerisi } from "@/lib/hedef-gerceklesen-oku";
 export const URUN_HEDEFI_ETIKETI = "program döneminde gerçekleşen / hedef";
 
 export type UrunHedefiKartiModeli =
-  { durum: "mesaj"; mesaj: string } | { durum: "deger"; deger: string };
+  | { durum: "mesaj"; mesaj: string }
+  | {
+      durum: "deger";
+      deger: string;
+      /** İlerleme çubuğu için (182); deger metniyle aynı sayılar. */
+      gerceklesen: number;
+      hedef: number;
+    };
 
 export function urunHedefiKarti(
   veri: HedefGerceklesenVerisi,
@@ -19,5 +26,10 @@ export function urunHedefiKarti(
     return { durum: "mesaj", mesaj: "Veri yok" };
   const { hedef, hedefMetni, gerceklesen } = veri.bolum;
   if (hedef === null) return { durum: "mesaj", mesaj: hedefMetni };
-  return { durum: "deger", deger: `${gerceklesen} / ${hedef} ürün` };
+  return {
+    durum: "deger",
+    deger: `${gerceklesen} / ${hedef} ürün`,
+    gerceklesen,
+    hedef,
+  };
 }

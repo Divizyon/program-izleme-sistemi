@@ -1,3 +1,5 @@
+import { IlerlemeCubugu } from "@/components/IlerlemeCubugu";
+
 import { URETIM_ETIKETI, type UretimKartiModeli } from "./katilim-uretim";
 
 /**
@@ -13,13 +15,18 @@ export function UretimKarti({ model }: { model: UretimKartiModeli }) {
     );
   }
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <p
         data-uretim="deger"
         className="font-heading text-heading-lg text-foreground tabular-nums"
       >
         {model.deger}
       </p>
+      <IlerlemeCubugu
+        deger={model.tamamlanan}
+        toplam={model.planlanan}
+        ad={`Üretim: ${model.deger}`}
+      />
       <p className="text-label text-muted-foreground">{URETIM_ETIKETI}</p>
     </div>
   );

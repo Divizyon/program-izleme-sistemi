@@ -1,6 +1,8 @@
 import { formatOran } from "@/lib/devam";
 import { gostergeMetni, type GostergeOkumasi } from "@/lib/rapor-kurallari";
 
+import type { AySonuMetrigi } from "./karar-gostergeleri";
+
 // Aylık gösterge listesi (E9-T02, US-9.1.2 AC-1…AC-5).
 //
 // Gösterge tanımları bu listeden okunur; ekran kodu tanımları bilmez. Yeni
@@ -18,10 +20,11 @@ export const GOSTERGE_GRUPLARI = {
 
 export type GostergeGrubu = keyof typeof GOSTERGE_GRUPLARI;
 
-/** Göstergenin birimi ve ekrandaki adı. */
+/** Göstergenin birimi ve ekrandaki adı; metin göstergesinin birimi yok. */
 export const GOSTERGE_BIRIMLERI = {
   yuzde: "%",
   adet: "adet",
+  metin: "",
 } as const;
 
 export type GostergeBirimi = keyof typeof GOSTERGE_BIRIMLERI;
@@ -31,15 +34,53 @@ export interface GostergeTanimi {
   ad: string;
   grup: GostergeGrubu;
   birim: GostergeBirimi;
+  /** E8'de önceki aya göre değişimi olan göstergenin ay sonu metriği. */
+  degisim?: AySonuMetrigi;
 }
 
-/** Aylık gösterge raporunun göstergeleri. İlki devam oranı (E9-T02). */
+/**
+ * Aylık gösterge raporunun göstergeleri: devam oranı (E9-T02) ve karar
+ * bekleyen göstergeler (E9-T03).
+ */
 export const AYLIK_GOSTERGELER = [
   {
     kod: "devam_orani",
     ad: "Devam oranı",
     grup: "katilim",
     birim: "yuzde",
+    degisim: "katilim_devam",
+  },
+  {
+    kod: "sprint_plan_uyumu",
+    ad: "Sprint plan uyumu",
+    grup: "uretim",
+    birim: "yuzde",
+  },
+  {
+    kod: "geride_kalan_ekip",
+    ad: "Geride kalan ekip sayısı",
+    grup: "uretim",
+    birim: "adet",
+  },
+  {
+    kod: "donem_sonucu",
+    ad: "Dönem sonucu",
+    grup: "gelisim",
+    birim: "metin",
+  },
+  {
+    kod: "talep_yanit_suresi",
+    ad: "Talep yanıt süresi",
+    grup: "program_ilerlemesi",
+    birim: "metin",
+    degisim: "destek_ilk_yanit",
+  },
+  {
+    kod: "urun_hedefi",
+    ad: "Ürün hedefi",
+    grup: "program_ilerlemesi",
+    birim: "metin",
+    degisim: "urun_gerceklesen",
   },
 ] as const satisfies readonly GostergeTanimi[];
 
@@ -61,8 +102,12 @@ export interface ListeGostergesi {
   okuma: GostergeOkumasi;
   /** "%80,0", "12" ya da "Veri yok" */
   deger: string;
-  /** "%", "adet" */
+  /** "%", "adet"; metin göstergesinde boş */
   birim: string;
+  /** Değerin nereden alındığı (ör. sprint adı); yoksa null. */
+  aciklama: string | null;
+  /** Önceki aya göre değişim; değişimi olmayan göstergede null. */
+  degisim: string | null;
 }
 
 export interface GostergeGrubuModeli {
@@ -95,6 +140,8 @@ export function gostergeListesi(
           okuma,
           deger: gostergeMetni(okuma),
           birim: GOSTERGE_BIRIMLERI[t.birim],
+          aciklama: (okuma.durum === "var" && okuma.aciklama) || null,
+          degisim: (okuma.durum === "var" && okuma.degisim) || null,
         };
       });
     if (gostergeler.length > 0) gruplar.push({ grup, ad, gostergeler });
@@ -145,6 +192,8 @@ export function aylikRaporIcerigi(
           deger: x.okuma.durum === "var" ? x.okuma.deger : null,
           birim: x.birim,
           kaynak: g.ad,
+          aciklama: x.aciklama ?? "",
+          degisim: x.degisim ?? "",
         })),
     ),
   };

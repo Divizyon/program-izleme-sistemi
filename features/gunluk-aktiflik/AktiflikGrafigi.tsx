@@ -2,7 +2,7 @@ import { formatOran } from "@/lib/devam";
 import { formatGun } from "@/lib/tarih";
 
 import type { GrafikSerisi } from "./gorunum";
-import { GrafikBilgiKutusu } from "./GrafikBilgiKutusu";
+import { GrafikBilgiKutusu } from "@/components/GrafikBilgiKutusu";
 
 // Küçük sütun grafiği (deneme/ui-ux): en çok max-w-2xl (672 px), 1:1 ölçek;
 // yazılar büyümez.
