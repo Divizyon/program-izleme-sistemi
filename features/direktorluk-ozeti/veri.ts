@@ -39,7 +39,10 @@ import type { DestekOkumasi } from "./destek-karti";
 import type { GelisimOkumasi } from "./gelisim-karti";
 import type { KatilimOkumasi, UretimOkumasi } from "./katilim-uretim";
 import type { UstBilgiGirdisi } from "./ozet";
-import { oncekiAyDegerleriniOku, type OncekiAyOkumasi } from "./onceki-ay-oku";
+import {
+  oncekiAyDegerleriniOku,
+  type OncekiAyOkumasi,
+} from "@/lib/onceki-ay-oku";
 
 // Direktörlük özetinin verisi (E8-T01): aktif programın dönemi ve kartların
 // kaynaklarının import_log'daki son çalışması. İkisi de kullanıcının

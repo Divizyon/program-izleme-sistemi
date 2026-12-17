@@ -37,12 +37,16 @@ const aylik = () =>
         deger: "%82",
         birim: "%",
         kaynak: "gunluk.pizle_gunluk_katilim_v1",
+        aciklama: "",
+        degisim: "",
       },
       {
         ad: "Talep sayısı",
         deger: "Veri yok",
         birim: "adet",
         kaynak: "gunluk.pizle_gunluk_talep_v1",
+        aciklama: "Sprint 4",
+        degisim: "+6 puan",
       },
     ],
     notlar: [
@@ -82,7 +86,7 @@ describe("üst bilgi", () => {
 });
 
 describe("aylık dosya", () => {
-  it("yalnız seçilen göstergeler; her birinde ad, değer, birim, kaynak, ay", () => {
+  it("yalnız seçilen göstergeler; her birinde ad, değer, birim, açıklama, değişim, kaynak, ay", () => {
     const d = aylik();
     expect(d.tablolar).toHaveLength(1);
     expect(d.tablolar[0]?.sutunlar).toEqual(AYLIK_SUTUNLAR);
@@ -91,6 +95,8 @@ describe("aylık dosya", () => {
         "Devam oranı",
         "%82",
         "%",
+        "",
+        "",
         "gunluk.pizle_gunluk_katilim_v1",
         "Aralık 2026",
       ],
@@ -98,6 +104,8 @@ describe("aylık dosya", () => {
         "Talep sayısı",
         "Veri yok",
         "adet",
+        "Sprint 4",
+        "+6 puan",
         "gunluk.pizle_gunluk_talep_v1",
         "Aralık 2026",
       ],

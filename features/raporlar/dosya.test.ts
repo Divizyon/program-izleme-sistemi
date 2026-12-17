@@ -40,8 +40,22 @@ const aylik: RaporIstegi = {
   bicim: "xlsx",
   ay: "2026-12",
   gostergeler: [
-    { ad: "Devam oranı", deger: "%82", birim: "%", kaynak: "gunluk.v1" },
-    { ad: "Talep sayısı", deger: null, birim: "adet", kaynak: "gunluk.t1" },
+    {
+      ad: "Devam oranı",
+      deger: "%82",
+      birim: "%",
+      kaynak: "gunluk.v1",
+      aciklama: "",
+      degisim: "",
+    },
+    {
+      ad: "Talep sayısı",
+      deger: null,
+      birim: "adet",
+      kaynak: "gunluk.t1",
+      aciklama: "",
+      degisim: "",
+    },
   ],
 };
 
@@ -81,8 +95,8 @@ describe("aylık rapor modeli", () => {
   it("değeri gelmeyen gösterge 'Veri yok'; uyarı ve 'Ay tamamlanmadı' notlarda", () => {
     const d = tamam(aylik);
     expect(d.tablolar[0]!.satirlar).toEqual([
-      ["Devam oranı", "%82", "%", "gunluk.v1", "Aralık 2026"],
-      ["Talep sayısı", "Veri yok", "adet", "gunluk.t1", "Aralık 2026"],
+      ["Devam oranı", "%82", "%", "", "", "gunluk.v1", "Aralık 2026"],
+      ["Talep sayısı", "Veri yok", "adet", "", "", "gunluk.t1", "Aralık 2026"],
     ]);
     expect(d.notlar).toEqual([
       "Ay tamamlanmadı · Verinin tarihi: 17.12.2026 09:15",
