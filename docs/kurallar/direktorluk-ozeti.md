@@ -78,6 +78,17 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). Bu işte (E8-T01) kartların i
 1. ~~**Aktif ekip**~~ cevaplandı (17 Aralık): T-35.1'deki tanım, aktif katılımcısı olan ekip.
 2. **Üretim oranının ekranı:** IZL-E3'te tek bir "üretim oranı" gösteren ekran yok; en yakın hesap plan / gerçekleşme özetinin aktif sprint satırları. Oran bu satırların toplamından, plan karşılama biçimiyle verildi.
 
+## Gelişim kartı (E8-T03 · IZL-US8.1.3)
+
+- **Task:** [CU-z8r3fec3g7 · 163 · E8-T03](https://app.clickup.com/t/z8r3fec3g7) · **Bağımlılık:** E8-T01, T-3.5.
+- **Kod:** hesap [`lib/program-gelisim-ortalamasi.ts`](../../lib/program-gelisim-ortalamasi.ts) (tek yerde; PO Ayşegül, 16 Aralık: ana sayfa da bunu çağırır) · kart modeli `features/direktorluk-ozeti/gelisim-karti.ts` · içerik `GelisimKarti.tsx`.
+- **Kaynak:** `deg360.pizle_360_donem_v1` (dönem × ekip; yalnız `published`). Gelişim sütununun okumasıyla (`gelisimDonemleriniOku`; izin `degerlendirme_sonuc`, service_role ve import_log orada). Kişi kolonu yok.
+- **Dönem:** E5-T01 gibi sprint başına. Son yayımlanan: ekip dönemlerinden birinin yayım zamanı en geç olan sprint. Sprinti olmayan aktarılmış dönem seçilmez. Dönem adı sprint adı (`ortak.sprints`).
+- **Program ortalaması (AC-1):** geçerli genel dönem puanlarının toplamı ÷ geçerli puanı olan katılımcı sayısı = Σ `sprint_total_score` ÷ Σ `scored_count`, dönemin bütün ekipleri üzerinden. Eksik puan paydaya girmez (360 `scored_count`'a saymaz). Ekip ortalamalarının ağırlıksız ortalaması alınmaz. Puanlar ve ağırlıklar 360'tan hazır gelir, yeniden hesaplanmaz.
+- **Gösterim:** "3,4 / 5" (en çok bir ondalık, 360° ekranıyla aynı), etiket "program ortalaması · 1–5 ölçeği", altında dönem adı ve geçerli puanlı katılımcı sayısı.
+- **Durumlar:** yayımlanmış dönem yok → "Henüz yayımlanmış 360° dönemi yok." (hata değil, AC-3) · dönemde geçerli puan yok → "—" ve "Bu dönemde geçerli genel puan yok." · görünüm yok → "360° verisi henüz bağlı değil." · okuma hatası → "360° sonuçları okunamadı." · izin yok → "Bu kartı görme yetkiniz yok."
+- **E5 ile aynı değer (AC-4):** 360° Değerlendirme ekranının program "Genel dönem puanı" katılımcıların `overall_score` ortalamasıdır; `period_results` aynı geçerli puanlardan toplanır. divizyon-veri `docs/izleme/pizle_360_donem_v1.md` risk 2: eşik altı (akran < 3) katılımcının puanı `period_results`'a girebilir; girerse iki değer ayrışır. PR'da soruldu.
+
 ## Destek kartı (E8-T04 · IZL-US8.1.4)
 
 - **Task:** [CU-z8r3fec3g8 · 164 · E8-T04](https://app.clickup.com/t/z8r3fec3g8) · **Bağımlılık:** E8-T01, T-18.7 (Closed).

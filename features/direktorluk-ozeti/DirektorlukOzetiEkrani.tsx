@@ -6,6 +6,8 @@ import { AYRINTI_BAGLANTILARI, ayrintiAdresi } from "./ayrinti-baglantilari";
 import { DestekKarti } from "./DestekKarti";
 import { direktorlukOzetiErisimi } from "./erisim";
 import { destekKarti } from "./destek-karti";
+import { gelisimKarti } from "./gelisim-karti";
+import { GelisimKarti } from "./GelisimKarti";
 import { katilimKarti, uretimKarti } from "./katilim-uretim";
 import { KatilimKarti } from "./KatilimKarti";
 import { OzetKarti } from "./OzetKarti";
@@ -47,15 +49,16 @@ export async function DirektorlukOzetiEkrani() {
     );
   }
 
-  const { program, kaynaklar, destek, katilim, uretim, hedef } =
+  const { program, kaynaklar, destek, katilim, uretim, gelisim, hedef } =
     await ozetVerisiniOku();
   const { ustBilgi, kartlar } = ozetModeli(program, kaynaklar);
   // Verisi okumadan gelen kartların içeriği (E8-T02: Katılım ve Üretim,
-  // E8-T04: Destek, E8-T05: Ürün hedefi).
+  // E8-T03: Gelişim, E8-T04: Destek, E8-T05: Ürün hedefi).
   const icerikler: Partial<Record<OzetKartKodu, ReactNode>> = {
     ...KART_ICERIKLERI,
     katilim: <KatilimKarti model={katilimKarti(katilim)} />,
     uretim: <UretimKarti model={uretimKarti(uretim)} />,
+    gelisim: <GelisimKarti model={gelisimKarti(gelisim)} />,
     destek: <DestekKarti model={destekKarti(destek)} />,
     urun_hedefi: <UrunHedefiKarti model={urunHedefiKarti(hedef)} />,
   };

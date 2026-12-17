@@ -35,7 +35,10 @@ export const GELISIM_GORUNUMU = "pizle_360_donem_v1";
 /** import_log'da kaynak adı: 360 okumasıyla aynı (degerlendirme). */
 export const GELISIM_KAYNAGI = "degerlendirme";
 
-/** Sorguda seçilen kolonlar; toplam ve sayılar seçilmez (ekranda yok). */
+/**
+ * Sorguda seçilen kolonlar. Toplam ve geçerli puan sayısı E8-T03'ün program
+ * ortalaması için (lib/program-gelisim-ortalamasi.ts); ekip düzeyindedir.
+ */
 export const GELISIM_KOLONLARI = [
   "period_id",
   "sprint_id",
@@ -43,6 +46,8 @@ export const GELISIM_KOLONLARI = [
   "result_status",
   "published_at",
   "sprint_average_score",
+  "sprint_total_score",
+  "scored_count",
 ] as const;
 
 /** Yalnızca yayımlanmış dönem gösterilir; onaylı ama yayımlanmamış görünmez. */
@@ -98,6 +103,10 @@ export const gelisimSatiriSemasi = z.object({
   published_at: z.preprocess(bosuAt, zaman().optional()),
   /** Geçerli puan yoksa 360 boş verir. */
   sprint_average_score: z.preprocess(bosuAt, ondalik().optional()),
+  /** Geçerli genel dönem puanlarının toplamı; geçerli puan yoksa boş. */
+  sprint_total_score: z.preprocess(bosuAt, ondalik().optional()),
+  /** Geçerli puanı olan katılımcı sayısı. */
+  scored_count: z.preprocess(bosuAt, ondalik().optional()),
 });
 
 export type GelisimSatiri = z.infer<typeof gelisimSatiriSemasi>;
