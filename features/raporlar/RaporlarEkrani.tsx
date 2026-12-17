@@ -14,9 +14,12 @@ import {
   type RaporlarModeli,
   raporlarModeli,
 } from "./model";
+import { sprintOzeti } from "./sprint-ozeti";
+import { sprintOzetiVerisiniOku } from "./sprint-verisi";
+import { SprintOzetiBolumu } from "./SprintOzetiBolumu";
 import { raporlarVerisiniOku } from "./veri";
 
-/** Henüz içeriği bağlanmamış bölümün metni (E9-T02, E9-T04, E9-T05). */
+/** Henüz içeriği bağlanmamış bölümün metni (E9-T02, E9-T05). */
 export const BOLUM_ICERIGI_YOK = "İçerik sonraki adımda bağlanacak.";
 
 const KART =
@@ -26,12 +29,15 @@ const KART =
  * Raporlar (E9-T01 · US-9.1.1, US-9.1.4). Rol sunucuda kontrol edilir;
  * yetkisi olmayan role ekran ve veri hiç render edilmez. Ekranda kişi adı ya
  * da kişi düzeyi sonuç yoktur. Ay adresten (?ay=) okunur; ay seçilmeden
- * gösterge listesi görünmez ve rapor alınamaz.
+ * gösterge listesi görünmez ve rapor alınamaz. Sprint özeti (E9-T04)
+ * sprinti adresten (?sprint=) okur.
  */
 export async function RaporlarEkrani({
   ay,
+  sprint,
 }: {
   ay: string | string[] | undefined;
+  sprint: string | string[] | undefined;
 }) {
   const erisim = raporlarErisimi(await oturumuOku());
 
@@ -50,16 +56,31 @@ export async function RaporlarEkrani({
     );
   }
 
-  const veri = await raporlarVerisiniOku();
+  const [veri, sprintVerisi] = await Promise.all([
+    raporlarVerisiniOku(),
+    sprintOzetiVerisiniOku(sprint),
+  ]);
+  const simdi = new Date();
   const model = raporlarModeli({
     ...veri,
-    simdi: new Date(),
+    simdi,
     ayParametresi: ay,
+  });
+  const ozet = sprintOzeti({
+    ...sprintVerisi,
+    simdi,
+    veriTarihi: veri.veriTarihi,
   });
 
   const icerikler: Record<BolumKodu, ReactNode> = {
     aylik: <AylikBolum model={model} />,
-    sprint: null,
+    sprint: (
+      <SprintOzetiBolumu
+        sprintler={sprintVerisi.sprintler}
+        ozet={ozet}
+        ay={model.seciliAy}
+      />
+    ),
     arsiv: null,
   };
 
@@ -72,7 +93,10 @@ export async function RaporlarEkrani({
             "Aylık gösterge raporu, sprint özeti ve alınan raporların arşivi. Tarih ve saatler Türkiye saatine göredir.",
           ]}
         />
-        <AySecici model={model} />
+        <AySecici
+          model={model}
+          sprint={ozet.tur === "secilmedi" ? null : String(ozet.sprint.id)}
+        />
       </header>
 
       {BOLUMLER.map((bolum) => (
@@ -99,9 +123,17 @@ export async function RaporlarEkrani({
   );
 }
 
-function AySecici({ model }: { model: RaporlarModeli }) {
+function AySecici({
+  model,
+  sprint,
+}: {
+  model: RaporlarModeli;
+  sprint: string | null;
+}) {
   return (
     <FiltreFormu className="flex flex-wrap items-end gap-3">
+      {/* Seçili sprint ay değişince korunur (E9-T04). */}
+      {sprint && <input type="hidden" name="sprint" value={sprint} />}
       <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
         Ay
         <AcilirSecim
