@@ -4,14 +4,12 @@ import { describe, expect, it } from "vitest";
 import { AYLIK_GOSTERGELER, gostergeListesi } from "./gostergeler";
 import { GostergeListesi } from "./GostergeListesi";
 
-const eylem = async () => {};
-
 describe("GostergeListesi · E9-T02", () => {
   const gruplar = gostergeListesi(AYLIK_GOSTERGELER, {
     devam_orani: { durum: "var", deger: "%80,0" },
   });
   const html = renderToStaticMarkup(
-    <GostergeListesi gruplar={gruplar} eylem={eylem} />,
+    <GostergeListesi gruplar={gruplar} ay="2026-11" />,
   );
 
   it("grup adı, gösterge adı, değer ve birim görünüyor", () => {
@@ -35,9 +33,9 @@ describe("GostergeListesi · E9-T02", () => {
 
   it("listede gösterge yoksa Dışarı al pasif ve uyarı yazıyor", () => {
     const bos = renderToStaticMarkup(
-      <GostergeListesi gruplar={[]} eylem={eylem} />,
+      <GostergeListesi gruplar={[]} ay="2026-11" />,
     );
-    expect(bos).toMatch(/<button type="submit"[^>]* disabled=""/);
+    expect(bos).toMatch(/<button type="button" disabled=""[^>]*>Dışarı al/);
     expect(bos).toContain("En az bir gösterge seçin");
   });
 });

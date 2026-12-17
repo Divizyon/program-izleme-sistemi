@@ -3,15 +3,17 @@
 import { useState } from "react";
 
 import {
+  aylikRaporIcerigi,
   disariAlinabilir,
   EN_AZ_BIR_GOSTERGE,
   secimiDegistir,
   tumKodlar,
   type GostergeGrubuModeli,
 } from "./gostergeler";
+import { RaporIndir } from "./RaporIndir";
 
 const ANA_DUGME =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none";
 
 const BAGLANTI_DUGMESI =
   "text-body-sm font-medium text-foreground underline decoration-primary underline-offset-4 disabled:opacity-60";
@@ -25,15 +27,15 @@ const BAGLANTI_DUGMESI =
  * - "Tümünü seç" / "Tümünü kaldır".
  * - Hiç gösterge seçili değilse "Dışarı al" pasiftir ve "En az bir gösterge
  *   seçin" yazar.
- * - Seçili kutular formla `gosterge` alanında gönderilir; dosya üretimi
- *   (E9-T05) `eylem`'i verir.
+ * - "Dışarı al" seçili göstergelerle E9-T05'in dosyasını indirir
+ *   (RaporIndir: biçim seçimi, hazırlanıyor ve hata durumu orada).
  */
 export function GostergeListesi({
   gruplar,
-  eylem,
+  ay,
 }: {
   gruplar: readonly GostergeGrubuModeli[];
-  eylem: (form: FormData) => void | Promise<void>;
+  ay: string;
 }) {
   const hepsi = tumKodlar(gruplar);
   const [secili, setSecili] = useState<ReadonlySet<string>>(
@@ -42,7 +44,7 @@ export function GostergeListesi({
   const bos = !disariAlinabilir(secili);
 
   return (
-    <form action={eylem} className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
@@ -100,22 +102,31 @@ export function GostergeListesi({
       ))}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={bos}
-          aria-describedby={bos ? "gosterge-secim-uyari" : undefined}
-          className={ANA_DUGME}
-        >
-          Dışarı al
-        </button>
-        <p
-          id="gosterge-secim-uyari"
-          aria-live="polite"
-          className="text-body-sm text-muted-foreground"
-        >
-          {bos ? EN_AZ_BIR_GOSTERGE : null}
-        </p>
+        {bos ? (
+          <>
+            <button
+              type="button"
+              disabled
+              aria-describedby="gosterge-secim-uyari"
+              className={ANA_DUGME}
+            >
+              Dışarı al
+            </button>
+            <p
+              id="gosterge-secim-uyari"
+              aria-live="polite"
+              className="text-body-sm text-muted-foreground"
+            >
+              {EN_AZ_BIR_GOSTERGE}
+            </p>
+          </>
+        ) : (
+          <RaporIndir
+            icerik={aylikRaporIcerigi(ay, gruplar, secili)}
+            dugmeMetni="Dışarı al"
+          />
+        )}
       </div>
-    </form>
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { VERI_YOK } from "@/lib/kaynak-uyarisi";
 
 import {
+  aylikRaporIcerigi,
   AYLIK_GOSTERGELER,
   disariAlinabilir,
   EN_AZ_BIR_GOSTERGE,
@@ -96,5 +97,26 @@ describe("seçim · AC-3, AC-4", () => {
     expect(disariAlinabilir(hepsi)).toBe(true);
     expect(disariAlinabilir(new Set())).toBe(false);
     expect(EN_AZ_BIR_GOSTERGE).toBe("En az bir gösterge seçin");
+  });
+});
+
+describe("aylikRaporIcerigi (E9-T02 → E9-T05)", () => {
+  it("yalnız seçili göstergeler gider; veri yoksa değer boş, kaynak grup adı", () => {
+    const gruplar = gostergeListesi(AYLIK_GOSTERGELER, {
+      devam_orani: { durum: "var", deger: "%80,0" },
+    });
+    const kodlar = tumKodlar(gruplar);
+    const icerik = aylikRaporIcerigi("2026-11", gruplar, new Set(kodlar));
+    expect(icerik.tur).toBe("aylik");
+    expect(icerik.ay).toBe("2026-11");
+    expect(icerik.gostergeler[0]).toEqual({
+      ad: "Devam oranı",
+      deger: "%80,0",
+      birim: "%",
+      kaynak: "Katılım",
+    });
+    expect(
+      aylikRaporIcerigi("2026-11", gruplar, new Set()).gostergeler,
+    ).toEqual([]);
   });
 });

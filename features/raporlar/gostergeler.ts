@@ -1,5 +1,5 @@
 import { formatOran } from "@/lib/devam";
-import { VERI_YOK } from "@/lib/kaynak-uyarisi";
+import { gostergeMetni, type GostergeOkumasi } from "@/lib/rapor-kurallari";
 
 // Aylık gösterge listesi (E9-T02, US-9.1.2 AC-1…AC-5).
 //
@@ -43,18 +43,8 @@ export const AYLIK_GOSTERGELER = [
   },
 ] as const satisfies readonly GostergeTanimi[];
 
-/**
- * Bir göstergenin seçilen aydaki okuması: okunduysa ekrandaki metni, veri
- * gelmediyse yok. E9-T01'in `lib/rapor-kurallari.ts` · GostergeOkumasi ile
- * aynı biçim (#258); o merge olunca bu tanım oradan içe aktarılır.
- */
-export type GostergeOkumasi =
-  { durum: "var"; deger: string } | { durum: "yok" };
-
-/** Göstergenin metni; veri yoksa ortak "Veri yok" (boş ya da 0 değil). */
-export function gostergeMetni(okuma: GostergeOkumasi): string {
-  return okuma.durum === "var" ? okuma.deger : VERI_YOK;
-}
+// Gösterge okumasının biçimi ve metni E9-T01'in ortak kurallarından (#258).
+export type { GostergeOkumasi } from "@/lib/rapor-kurallari";
 
 export const EN_AZ_BIR_GOSTERGE = "En az bir gösterge seçin";
 
@@ -132,4 +122,30 @@ export function secimiDegistir(
 /** "Dışarı al" en az bir gösterge seçiliyse etkindir. */
 export function disariAlinabilir(secili: ReadonlySet<string>): boolean {
   return secili.size > 0;
+}
+
+/**
+ * "Dışarı al"ın rapor içeriği (E9-T05 dosyası): yalnız seçili göstergeler,
+ * liste sırasıyla. Veri gelmeyen göstergenin değeri boş gider; dosya onu
+ * "Veri yok" yazar ve başta uyarır.
+ */
+export function aylikRaporIcerigi(
+  ay: string,
+  gruplar: readonly GostergeGrubuModeli[],
+  secili: ReadonlySet<string>,
+) {
+  return {
+    tur: "aylik" as const,
+    ay,
+    gostergeler: gruplar.flatMap((g) =>
+      g.gostergeler
+        .filter((x) => secili.has(x.kod))
+        .map((x) => ({
+          ad: x.ad,
+          deger: x.okuma.durum === "var" ? x.okuma.deger : null,
+          birim: x.birim,
+          kaynak: g.ad,
+        })),
+    ),
+  };
 }
