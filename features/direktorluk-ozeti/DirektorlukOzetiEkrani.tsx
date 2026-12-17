@@ -10,6 +10,9 @@ import { gelisimKarti } from "./gelisim-karti";
 import { GelisimKarti } from "./GelisimKarti";
 import { katilimKarti, uretimKarti } from "./katilim-uretim";
 import { KatilimKarti } from "./KatilimKarti";
+import { metrikDegerleri, urunGerceklesenDegeri } from "./metrikler";
+import { gelisimAyMesaji, oncekiAyModeli } from "./onceki-ay";
+import { OncekiAyBilgisi } from "./OncekiAyBilgisi";
 import { OzetKarti } from "./OzetKarti";
 import { UretimKarti } from "./UretimKarti";
 import { urunHedefiKarti } from "./urun-hedefi-karti";
@@ -49,18 +52,74 @@ export async function DirektorlukOzetiEkrani() {
     );
   }
 
-  const { program, kaynaklar, destek, katilim, uretim, gelisim, hedef } =
-    await ozetVerisiniOku();
+  const {
+    program,
+    kaynaklar,
+    destek,
+    katilim,
+    uretim,
+    gelisim,
+    hedef,
+    oncekiAy,
+  } = await ozetVerisiniOku();
   const { ustBilgi, kartlar } = ozetModeli(program, kaynaklar);
+  // E8-T07/T08: kartın bugünkü değeri ve önceki ayın saklanan değeri.
+  const an = new Date();
+  const degerler = metrikDegerleri({
+    katilim,
+    uretim,
+    gelisim,
+    destek,
+    urunGerceklesen: urunGerceklesenDegeri(hedef),
+  });
+  const programBaslangici =
+    program.durum === "tamam" ? (program.kapsam?.baslangic ?? null) : null;
+  const onceki = (kod: OzetKartKodu, not?: string | null) => (
+    <OncekiAyBilgisi
+      model={oncekiAyModeli(
+        kod,
+        degerler[kod],
+        oncekiAy,
+        an,
+        programBaslangici,
+      )}
+      not={not}
+    />
+  );
   // Verisi okumadan gelen kartların içeriği (E8-T02: Katılım ve Üretim,
   // E8-T03: Gelişim, E8-T04: Destek, E8-T05: Ürün hedefi).
   const icerikler: Partial<Record<OzetKartKodu, ReactNode>> = {
     ...KART_ICERIKLERI,
-    katilim: <KatilimKarti model={katilimKarti(katilim)} />,
-    uretim: <UretimKarti model={uretimKarti(uretim)} />,
-    gelisim: <GelisimKarti model={gelisimKarti(gelisim)} />,
-    destek: <DestekKarti model={destekKarti(destek)} />,
-    urun_hedefi: <UrunHedefiKarti model={urunHedefiKarti(hedef)} />,
+    katilim: (
+      <>
+        <KatilimKarti model={katilimKarti(katilim)} />
+        {onceki("katilim")}
+      </>
+    ),
+    uretim: (
+      <>
+        <UretimKarti model={uretimKarti(uretim)} />
+        {onceki("uretim")}
+      </>
+    ),
+    gelisim: (
+      <>
+        <GelisimKarti model={gelisimKarti(gelisim)} />
+        {onceki("gelisim", gelisimAyMesaji(gelisim, an))}
+      </>
+    ),
+    destek: (
+      <>
+        <DestekKarti model={destekKarti(destek)} />
+        {onceki("destek")}
+      </>
+    ),
+    urun_hedefi: (
+      <>
+        <UrunHedefiKarti model={urunHedefiKarti(hedef)} />
+        {onceki("urun_hedefi")}
+      </>
+    ),
   };
 
   return (

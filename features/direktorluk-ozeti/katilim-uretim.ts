@@ -137,25 +137,24 @@ const oranBicimi = new Intl.NumberFormat("tr-TR", {
   maximumFractionDigits: 1,
 });
 
-export function uretimKarti(okuma: UretimOkumasi): UretimKartiModeli {
-  const mesaj = (m: string): UretimKartiModeli => ({
-    durum: "mesaj",
-    mesaj: m,
-  });
-  if (okuma.durum === "hata") return mesaj(URETIM_METINLERI.hata);
-  if (!okuma.programVar) return mesaj(URETIM_METINLERI.programYok);
-  if (okuma.planlar.length === 0) return mesaj(URETIM_METINLERI.sprintYok);
+/** Üretim kartının sayıları; okunamadıysa kartın mesajı. */
+export function uretimSayilari(
+  okuma: UretimOkumasi,
+): { planlanan: number; tamamlanan: number } | { mesaj: string } {
+  if (okuma.durum === "hata") return { mesaj: URETIM_METINLERI.hata };
+  if (!okuma.programVar) return { mesaj: URETIM_METINLERI.programYok };
+  if (okuma.planlar.length === 0) return { mesaj: URETIM_METINLERI.sprintYok };
 
   let planlanan = 0;
   let tamamlanan = 0;
   for (const plan of okuma.planlar) {
-    // Bir sprintin planı okunamazsa toplam eksik kalır; oran gösterilmez.
-    if (plan.durum !== "tamam") return mesaj(URETIM_METINLERI.planOkunamadi);
+    if (plan.durum !== "tamam")
+      return { mesaj: URETIM_METINLERI.planOkunamadi };
     let gorunum;
     try {
       gorunum = planGorunumu(plan.kayit);
     } catch {
-      return mesaj(URETIM_METINLERI.planOkunamadi);
+      return { mesaj: URETIM_METINLERI.planOkunamadi };
     }
     if (gorunum.durum === "veri_yok") continue; // kaydı olmayan sprint
     const suzulmus = planiEpicKartlarinaSuz(gorunum.kayit, okuma.etiketler);
@@ -167,9 +166,16 @@ export function uretimKarti(okuma: UretimOkumasi): UretimKartiModeli {
     planlanan += sayilar.planlanan.length;
     tamamlanan += sayilar.tamamlanan.length;
   }
+  return { planlanan, tamamlanan };
+}
 
+export function uretimKarti(okuma: UretimOkumasi): UretimKartiModeli {
+  const sayilar = uretimSayilari(okuma);
+  if ("mesaj" in sayilar) return { durum: "mesaj", mesaj: sayilar.mesaj };
+  const { planlanan, tamamlanan } = sayilar;
   const oran = oranHesapla(tamamlanan, planlanan);
-  if (oran === null) return mesaj(URETIM_METINLERI.hedefYok);
+  if (oran === null)
+    return { durum: "mesaj", mesaj: URETIM_METINLERI.hedefYok };
   return {
     durum: "deger",
     deger: `${oranBicimi.format(oran / 100)} (${tamamlanan}/${planlanan})`,
