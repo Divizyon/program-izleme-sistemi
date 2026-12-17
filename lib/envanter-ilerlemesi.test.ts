@@ -17,7 +17,7 @@ const YABANCI = "00000000-0000-4000-8000-000000000009";
 
 const satir = (
   kisi: string,
-  yetkinlik: string,
+  bolum: string,
   iterasyon: number | undefined,
   baslangic: number | undefined,
   bitis: number | undefined,
@@ -25,7 +25,10 @@ const satir = (
   durum: { b?: string; e?: string } = {},
 ): EnvanterFarkiSatiri => ({
   participant_id: kisi,
-  competency_id: yetkinlik,
+  section:
+    ({ y1: "İletişim", y2: "Takım çalışması" } as Record<string, string>)[
+      bolum
+    ] ?? bolum,
   iteration_id: iterasyon,
   baseline_score: baslangic,
   end_score: bitis,
@@ -59,7 +62,6 @@ function girdi(satirlar: EnvanterFarkiSatiri[] | null): EnvanterGirdisi {
     ],
     kisiAdi: (id) => ADLAR[id] ?? null,
     ekipAdi: (id) => EKIPLER[id] ?? null,
-    yetkinlikAdi: (id) => ({ y1: "İletişim", y2: "Takım çalışması" })[id] ?? id,
   };
 }
 
@@ -71,7 +73,7 @@ describe("envanterVerisiniKur · katılımcı (US-5.3.1)", () => {
         kisiId: K1,
         ad: "Ali",
         ekip: "Marketplace",
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         baslangic: 2,
         bitis: 3.5,
         // 360'ın verdiği değer (3.5 − 2 = 1.5 değil): Program İzleme hesaplamaz.
@@ -146,22 +148,22 @@ describe("envanterVerisiniKur · ekip ve program (US-5.3.2, 5.3.3)", () => {
   it("ekip ilerlemesi üyelerin farklarının ortalaması, katılımcı sayısıyla", () => {
     // Marketplace İletişim: (1 + −0,5) / 2 = 0,25 — elle hesap.
     expect(proje1.ekipler).toEqual([
-      { ekip: "Çırak", yetkinlik: "İletişim", ortalama: 2, katilimciSayisi: 1 },
+      { ekip: "Çırak", bolum: "İletişim", ortalama: 2, katilimciSayisi: 1 },
       {
         ekip: "Çırak",
-        yetkinlik: "Takım çalışması",
+        bolum: "Takım çalışması",
         ortalama: null,
         katilimciSayisi: 0,
       },
       {
         ekip: "Marketplace",
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         ortalama: 0.25,
         katilimciSayisi: 2,
       },
       {
         ekip: "Marketplace",
-        yetkinlik: "Takım çalışması",
+        bolum: "Takım çalışması",
         ortalama: 0,
         katilimciSayisi: 1,
       },
@@ -172,13 +174,13 @@ describe("envanterVerisiniKur · ekip ve program (US-5.3.2, 5.3.3)", () => {
     // İletişim: (1 − 0,5 + 2) / 3 = 0,8333…
     expect(proje1.program).toEqual([
       {
-        yetkinlik: "İletişim",
+        bolum: "İletişim",
         ortalama: 2.5 / 3,
         katilimciSayisi: 3,
         yon: "artis",
       },
       {
-        yetkinlik: "Takım çalışması",
+        bolum: "Takım çalışması",
         ortalama: 0,
         katilimciSayisi: 1,
         yon: "degisim_yok",
@@ -241,7 +243,7 @@ describe("yardımcılar", () => {
   it("görünüm satırı şeması: boş değerler eksik sayılır", () => {
     const sonuc = envanterFarkiSemasi.safeParse({
       participant_id: K1,
-      competency_id: "y1",
+      section: "Öz yönetim",
       iteration_id: "3",
       baseline_score: "2.50",
       end_score: null,

@@ -27,9 +27,9 @@ import {
 /** Görünüm dev'de henüz yoksa PostgREST'in döndürdüğü kodlar. */
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
 
-/** E5-T05: dv#215 görünümünün kolonları (sözleşme pizle_360_envanter_farki_v1.md). */
+/** E5-T11: dv#280 bölüm farkı görünümünün kolonları (docs/izleme/pizle_360_envanter_gelisim_v1.md). */
 const ENVANTER_KOLONLARI =
-  "participant_id, competency_id, iteration_id, baseline_score, end_score, inventory_gap, baseline_result_status, end_result_status";
+  "participant_id, iteration_id, section, section_position, baseline_score, end_score, inventory_gap, baseline_result_status, end_result_status";
 
 /** Bir istekte sorulan kimlik sayısı; 36 karakterlik UUID'lerle URL kısa kalır. */
 const PARCA = 100;
@@ -147,14 +147,16 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   },
 
   /**
-   * E5-T05: envanter farkı (service_role) ile iterasyonlar ve sprintlerin
+   * E5-T05 / E5-T11: envanter bölüm farkı (service_role) ile iterasyonlar ve sprintlerin
    * iterasyonu (oturumla). Görünüm henüz yoksa satırlar null: bölüm "veri
    * yok" der, ekran kırılmaz.
    */
   async envanter(): Promise<HamEnvanter> {
     const ortak = (await sunucuIstemcisi()).schema("ortak");
     const [gorunum, iterasyonlar, sprintler] = await Promise.all([
-      deg360().from("pizle_360_envanter_farki_v1").select(ENVANTER_KOLONLARI),
+      deg360()
+        .from("pizle_360_envanter_bolum_farki_v1")
+        .select(ENVANTER_KOLONLARI),
       ortak.from("iterations").select("id, name, starts_on"),
       ortak.from("sprints").select("id, iteration_id"),
     ]);
@@ -427,4 +429,25 @@ export async function ekipDetayiBasligi(
     ekipAdi: ekip.data?.name ?? null,
     sprintAdi: sprint.data?.name ?? null,
   };
+}
+
+/** E5-T11: açık uçlu ve puanlanmayan soruların cevapları (dv#280). */
+const CEVAP_KOLONLARI =
+  "participant_id, iteration_id, section, position, question_text, baseline_answers, end_answers, baseline_result_status, end_result_status";
+
+/**
+ * Bir katılımcının bir iterasyondaki envanter cevapları (service_role).
+ * Yalnız acik-uclu.ts'ten, erişim kaydı yazıldıktan sonra çağrılır.
+ */
+export async function acikUcluSatirlariniOku(
+  kisiId: string,
+  iterasyonId: number,
+): Promise<unknown[]> {
+  const { data, error } = await deg360()
+    .from("pizle_360_envanter_cevap_degisimi_v1")
+    .select(CEVAP_KOLONLARI)
+    .eq("participant_id", kisiId)
+    .eq("iteration_id", iterasyonId);
+  if (error) throw new Error(`Envanter cevapları okunamadı: ${error.message}`);
+  return data ?? [];
 }
