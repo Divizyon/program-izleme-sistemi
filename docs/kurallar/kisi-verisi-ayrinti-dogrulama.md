@@ -7,7 +7,7 @@
 
 ## E5 kararlarıyla istisnalar
 
-E8-T11'in üç cümlesi, 360 ekranları için daha önce verilmiş, uygulanmış ve kabul edilmiş PO kararlarıyla farklı. Kararı daha özel olan E5 kartları geçerli sayıldı; davranış değiştirilmedi. A ve B testte ayrı, adı açık bir blokta (`E5_KARARI`), C istisna listesinde (`AÇIK_UCLU_ISTISNALARI`) yazılı; farklı bir PO kararı gelirse yalnız onlar değişir. Soru PO'ya iletildi (Ayşegül, 17 Aralık); farklı karar gelirse E5-T03'e not düşülür.
+E8-T11'in üç cümlesi, 360 ekranları için daha önce verilmiş, uygulanmış ve kabul edilmiş PO kararlarıyla farklı. Kararı daha özel olan E5 kartları geçerli sayıldı; davranış değiştirilmedi. A ve B testte ayrı, adı açık bir blokta (`E5_KARARI`), C istisna listesinde (`AÇIK_UCLU_ISTISNALARI`) yazılı; farklı bir PO kararı gelirse yalnız onlar değişir. PO farklı karar verirse kart gereği E5-T03'e not düşülür.
 
 |                          | E5-T03 (bugünkü kod)                                                                                                                                                               | E8-T11                                                  |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
