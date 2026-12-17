@@ -5,7 +5,7 @@ import {
   raporDosyasiIstegi,
   type DosyaIstegiBagimliliklari,
 } from "./dosya-istegi";
-import { DOSYA_OLUSTURULAMADI } from "./indirme";
+import { ARSIVLENEMEDI, DOSYA_OLUSTURULAMADI } from "./indirme";
 
 // İstek yalnız seçimleri taşır (E9-T06 ön şartı); değer sunucudan okunur.
 const govde = {
@@ -35,8 +35,9 @@ function bagimliliklar(
     uret: vi.fn(async (dosya, bicim) => ({
       dosyaAdi: `${dosya.dosyaAdi}.${bicim}`,
       mimeTuru: "application/pdf",
-      baytlar: new Uint8Array([1]),
+      baytlar: new Uint8Array([bicim === "xlsx" ? 1 : 2]),
     })),
+    arsivle: vi.fn(async () => {}),
     hataKaydet: vi.fn(),
     ...degisen,
   };
@@ -106,7 +107,6 @@ describe("raporDosyasiIstegi (E9-T05)", () => {
       dosya: { dosyaAdi: "aylik-gosterge-raporu-2026-11.pdf" },
     });
     expect(b.direktorAdiniOku).toHaveBeenCalledWith("k-1");
-    expect(b.uret).toHaveBeenCalledTimes(1);
     const [dosya] = vi.mocked(b.uret).mock.calls[0]!;
     expect(dosya.ustBilgi).toContainEqual(["Raporu alan", "Örnek Direktör"]);
   });
@@ -146,5 +146,80 @@ describe("raporDosyasiIstegi (E9-T05)", () => {
       mesaj: DOSYA_OLUSTURULAMADI,
     });
     expect(b.hataKaydet).toHaveBeenCalledTimes(1);
+  });
+
+  it("indirilen biçim hangisi olursa olsun iki biçim aynı modelden arşivlenir", async () => {
+    const b = bagimliliklar();
+    const sonuc = await raporDosyasiIstegi(b);
+    expect(b.uret).toHaveBeenCalledTimes(2);
+    const [[xlsxModeli, b1], [pdfModeli, b2]] = vi.mocked(b.uret).mock.calls;
+    expect([b1, b2]).toEqual(["xlsx", "pdf"]);
+    expect(xlsxModeli).toBe(pdfModeli);
+    expect(b.arsivle).toHaveBeenCalledWith({
+      donem: { tur: "aylik", ay: "2026-11" },
+      alanKisi: "k-1",
+      alinmaAni: new Date("2026-12-17T07:00:00Z"),
+      xlsx: new Uint8Array([1]),
+      pdf: new Uint8Array([2]),
+    });
+    // İstenen biçim (pdf) döner.
+    expect(sonuc).toMatchObject({
+      durum: 200,
+      dosya: { baytlar: new Uint8Array([2]) },
+    });
+  });
+
+  it("sprint özeti sprint kimliğiyle arşivlenir", async () => {
+    const b = bagimliliklar({
+      govde: { tur: "sprint", bicim: "xlsx", sprint: "3" },
+      icerikVerisiniOku: vi.fn(async () => ({
+        tur: "sprint" as const,
+        veri: {
+          sprintler: [],
+          sprint: {
+            id: 3,
+            programId: 1,
+            ad: "Sprint 3",
+            baslangic: "2026-12-03",
+            bitis: "2026-12-16",
+          },
+          uretim: null,
+          planDegisikligi: null,
+          uyarilar: null,
+          devamOrani: null,
+        },
+      })),
+    });
+    expect((await raporDosyasiIstegi(b)).durum).toBe(200);
+    expect(vi.mocked(b.arsivle).mock.calls[0]![0].donem).toEqual({
+      tur: "sprint",
+      sprintId: 3,
+    });
+  });
+
+  it("arşive kaydedilemezse hata mesajı döner ve dosya inmez", async () => {
+    const b = bagimliliklar({
+      arsivle: vi.fn(async () => {
+        throw new Error("bucket yok");
+      }),
+    });
+    expect(await raporDosyasiIstegi(b)).toEqual({
+      durum: 500,
+      mesaj: ARSIVLENEMEDI,
+    });
+    expect(b.hataKaydet).toHaveBeenCalledWith(
+      "rapor arşive kaydedilemedi",
+      expect.any(Error),
+    );
+  });
+
+  it("dosya üretilemezse arşive yazılmaz", async () => {
+    const b = bagimliliklar({
+      uret: vi.fn(async () => {
+        throw new Error("yazı tipi yok");
+      }),
+    });
+    expect((await raporDosyasiIstegi(b)).durum).toBe(500);
+    expect(b.arsivle).not.toHaveBeenCalled();
   });
 });

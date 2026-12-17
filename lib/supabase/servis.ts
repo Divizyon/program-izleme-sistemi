@@ -10,6 +10,8 @@ import { clientEnv, getServerEnv } from "@/lib/env";
  *   · K4 okumaları (başka ürünlerin pizle_*_v1 görünümleri; AGENTS.md)
  *   · izleme.record_unmatched
  *   · erişim kaydı (izleme.participant_access_log)
+ *   · rapor arşivi (izleme.report_archive ve izleme-report-archive bucket'ı;
+ *     features/raporlar/depo.ts, E9-T06)
  * Kullanıcı verisini bu istemciyle okumadan önce rol sunucuda kontrol edilir.
  *
  * Anahtar yalnızca sunucuda okunur ("server-only"); tanımlı değilse hata
