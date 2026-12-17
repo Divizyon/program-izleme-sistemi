@@ -13,6 +13,13 @@ export const HAZIRLANIYOR = "Hazırlanıyor";
 export const DOSYA_OLUSTURULAMADI =
   "Dosya oluşturulamadı. Lütfen yeniden deneyin.";
 
+/**
+ * Rapor arşive kaydedilemedi (E9-T06, US-9.3.1 AC-5): dosya indirilmez;
+ * arşivde olmayan rapor elde kalmaz.
+ */
+export const ARSIVLENEMEDI =
+  "Rapor arşive kaydedilemediği için indirilmedi. Lütfen yeniden deneyin.";
+
 export const BICIM_SECENEKLERI: ReadonlyArray<{
   deger: DosyaBicimi;
   etiket: string;

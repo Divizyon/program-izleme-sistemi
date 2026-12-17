@@ -4,6 +4,7 @@ import {
   ISTEK_GECERSIZ,
   raporDosyasiIstegi,
 } from "@/features/raporlar/dosya-istegi";
+import { raporuArsivle } from "@/features/raporlar/depo";
 import { raporIcerikVerisiniOku } from "@/features/raporlar/icerik-oku";
 import { raporDosyasiVerisiniOku } from "@/features/raporlar/veri";
 import { kullaniciAdiniOku } from "@/lib/kullanici-adi-oku";
@@ -11,7 +12,8 @@ import { oturumuOku } from "@/lib/oturum";
 import { raporDosyasiUret } from "@/lib/rapor-dosyasi-uret";
 
 // Raporlar · rapor dosyası (Excel ya da PDF) · E9-T05. Her istek tek dosya
-// üretir; dosya sunucuda (Node) kodla yazılır. Rol sunucuda kontrol edilir.
+// indirir ve raporu iki biçimde arşivler (E9-T06); dosya sunucuda (Node)
+// kodla yazılır. Rol sunucuda kontrol edilir.
 // Hata cevabı { mesaj } taşır; ekran mesajı gösterir.
 
 const OZEL = { "Cache-Control": "private, no-store" } as const;
@@ -37,6 +39,7 @@ export async function POST(istek: NextRequest) {
     sunucuVerisiniOku: raporDosyasiVerisiniOku,
     icerikVerisiniOku: raporIcerikVerisiniOku,
     uret: raporDosyasiUret,
+    arsivle: raporuArsivle,
     hataKaydet: (neden, hata) => {
       console.error(`[raporlar] ${neden}`, {
         hata: hata instanceof Error ? hata.message : hata,

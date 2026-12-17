@@ -45,6 +45,13 @@ Dosyanın içeriği biçimden bağımsız kurulur. Excel ve PDF aynı modelden (
 - Kişi adı yok: raporu alan Direktör dışında hiçbir alan kişi taşımaz.
 - Dosya adında Türkçe harfler sadeleşir, boşluk ve işaretler tireye döner.
 
+## Arşiv (E9-T06, US-9.3.1)
+
+- Rapor her alındığında, indirilen biçim hangisi olursa olsun **hem Excel hem PDF** aynı modelden üretilir ve arşive yazılır; iki dosya indirilenle aynı değerleri taşır.
+- Arşiv: `izleme.report_archive` (her alınış bir satır) ve özel `izleme-report-archive` bucket'ı (divizyon-veri `20261217160000`). Yazan [`features/raporlar/depo.ts`](../../features/raporlar/depo.ts), service_role ile; rol kontrolü yazmadan önce. Satır yalnızca eklenir: kaynak veri sonradan değişse de saklanan rapor değişmez.
+- Sıra: iki dosya yüklenir → satır eklenir → istenen biçim indirilir. Bir adım başarısız olursa yüklenen dosyalar silinir, ekranda "Rapor arşive kaydedilemediği için indirilmedi. Lütfen yeniden deneyin." görünür ve dosya inmez.
+- Aynı gün aynı rapor ikinci kez alınırsa yeni satır olur; alınma anıyla (`taken_at`, dosyadaki alınma anıyla aynı) ayrılır.
+
 ## Açık sorular (TL)
 
 1. **Program adı:** şimdilik raporun dönemine düşen `ortak.iterations` dönemi (ekip listesindeki gibi). Doğru mu?
