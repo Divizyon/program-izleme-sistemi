@@ -203,7 +203,7 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 ## Logo
 
-`divizyon-logo-dark.png` (Gündüz) ve `divizyon-logo.png` (Gece) henüz repoda yok; o zamana kadar "Divizyon" yazısı yer tutucudur.
+Gündüz `public/divizyon-logo-gunduz.png`, Gece `public/divizyon-logo-gece.png` (Divizyon logo setinden, 336×84). Hangisinin görüneceği `globals.css`'teki `.logo-gunduz` / `.logo-gece` ile seçilir.
 
 ## Denetim
 

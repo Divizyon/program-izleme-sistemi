@@ -111,16 +111,23 @@ export function KenarMenuKabugu({
               etkinDar ? "hidden" : ""
             }`}
           >
-            {/* Logo zemini açık krem; gündüz "multiply" ile menü zeminine
-                karışır. Gecede renkler ters çevrilip tonu döndürülür (turuncu
-                kalır) ve "screen" ile koyu zemine karışır. */}
+            {/* Divizyon'un kendi iki sürümü: gündüz koyu yazılı (Birincil),
+                gece beyaz yazılı (Dışı). Hangisinin görüneceği globals.css'te. */}
             <Image
-              src="/divizyon-logo.png"
+              src="/divizyon-logo-gunduz.png"
               alt="Divizyon"
-              width={136}
-              height={39}
+              width={112}
+              height={28}
               priority
-              className="logo-karisim h-7 w-auto"
+              className="logo-gunduz h-7 w-auto"
+            />
+            <Image
+              src="/divizyon-logo-gece.png"
+              alt=""
+              width={112}
+              height={28}
+              priority
+              className="logo-gece h-7 w-auto"
             />
             <span className="text-label text-muted-foreground">
               Program İzleme

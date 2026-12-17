@@ -1169,14 +1169,14 @@ thead > tr.bg-krem > th:last-child {
   --seri: oklch(0.72 0.14 calc(var(--seri-ton) * 1deg));
 }
 
-/* Logo (KenarMenuKabugu): beyaz zeminli PNG. Gündüz "multiply" ile zemine
- * karışır; gecede renkler ters çevrilip tonu döndürülür (turuncu kalır) ve
- * "screen" ile koyu zemine karışır. Mod farkı bileşende dark: ile değil burada
- * (TL, PR #261). */
-.logo-karisim {
-  mix-blend-mode: multiply;
+/* Logo (KenarMenuKabugu): moda göre Divizyon'un iki ayrı sürümü gösterilir;
+ * renk filtresi yok (DESIGN_RULES §10: logo yeniden renklendirilmez). */
+.logo-gece {
+  display: none;
 }
-[data-mode="gece"] .logo-karisim {
-  mix-blend-mode: screen;
-  filter: invert(1) hue-rotate(180deg);
+[data-mode="gece"] .logo-gunduz {
+  display: none;
+}
+[data-mode="gece"] .logo-gece {
+  display: block;
 }
