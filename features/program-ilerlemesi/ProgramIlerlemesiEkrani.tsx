@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import Link from "next/link";
 
@@ -66,6 +67,7 @@ import { KontrolListesi } from "./KontrolListesi";
 import { TalepOzeti } from "./TalepOzeti";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 import { KUTU, SAYFA } from "@/components/gorunum";
+import { PanoIskeleti } from "@/components/PanoKarti";
 
 /** Ekip satırındaki sütunlar; Katılım ve Üretim E6-T02'de, Gelişim E6-T03'te bağlı. */
 export const SUTUNLAR = ["Katılım", "Üretim", "Gelişim"] as const;
@@ -501,14 +503,22 @@ export async function ProgramIlerlemesiEkrani({
 
       {/* E6-T08: ekip tablosunun altında, aynı sprint ve ekip sırasıyla. */}
       {ilerleme?.programVar && ilerleme.satirlar.length > 0 && (
-        <TalepOzeti ekipler={satirlar} sprint={ilerleme.sprint} />
+        <Suspense fallback={<PanoIskeleti yukseklik="h-48" />}>
+          <TalepOzeti ekipler={satirlar} sprint={ilerleme.sprint} />
+        </Suspense>
       )}
 
       {/* E6-T06: açık "İlerleme yok" uyarıları ve karar notu (Epic 7). */}
-      {ilerleme?.programVar && <KontrolListesi ekipler={satirlar} />}
+      {ilerleme?.programVar && (
+        <Suspense fallback={<PanoIskeleti yukseklik="h-32" />}>
+          <KontrolListesi ekipler={satirlar} />
+        </Suspense>
+      )}
 
       {/* E6-T11: program dönemi geneli; sprint seçiminden bağımsız. */}
-      <HedefGerceklesen />
+      <Suspense fallback={<PanoIskeleti yukseklik="h-64" />}>
+        <HedefGerceklesen />
+      </Suspense>
     </main>
   );
 }
