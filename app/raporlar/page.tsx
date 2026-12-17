@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { EkranIskeleti } from "@/components/EkranIskeleti";
 
+import { ARSIV_PARAMETRELERI } from "@/features/raporlar/arsiv";
 import { RaporlarEkrani } from "@/features/raporlar/RaporlarEkrani";
 
 export const metadata: Metadata = {
@@ -22,6 +23,16 @@ export default function Page(props: PageProps<"/raporlar">) {
 async function Ekran({
   searchParams,
 }: Pick<PageProps<"/raporlar">, "searchParams">) {
-  const { ay, sprint } = await searchParams;
-  return <RaporlarEkrani ay={ay} sprint={sprint} />;
+  const p = await searchParams;
+  return (
+    <RaporlarEkrani
+      ay={p.ay}
+      sprint={p.sprint}
+      arsiv={{
+        tur: p[ARSIV_PARAMETRELERI.tur],
+        donem: p[ARSIV_PARAMETRELERI.donem],
+        kayit: p[ARSIV_PARAMETRELERI.kayit],
+      }}
+    />
+  );
 }

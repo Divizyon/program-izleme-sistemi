@@ -7,6 +7,9 @@ import { Ikon } from "@/components/Ikon";
 import { oturumuOku } from "@/lib/oturum";
 import { baslangicNotuMetni } from "@/lib/rapor-kurallari";
 
+import { arsivFiltresiOku } from "./arsiv";
+import { ArsivBolumu } from "./ArsivBolumu";
+import { arsivKaydiniAc, arsivKayitlariniOku } from "./arsiv-verisi";
 import { raporlarErisimi } from "./erisim";
 import { aylikGostergeleriOku } from "./gosterge-verisi";
 import {
@@ -42,9 +45,16 @@ const KART =
 export async function RaporlarEkrani({
   ay,
   sprint,
+  arsiv = {},
 }: {
   ay: string | string[] | undefined;
   sprint: string | string[] | undefined;
+  /** E9-T07: arşiv filtresi ve seçilen kayıt (?arsiv_tur, ?arsiv_donem, ?arsiv). */
+  arsiv?: {
+    tur?: string | string[];
+    donem?: string | string[];
+    kayit?: string | string[];
+  };
 }) {
   const erisim = raporlarErisimi(await oturumuOku());
 
@@ -63,9 +73,13 @@ export async function RaporlarEkrani({
     );
   }
 
-  const [veri, sprintVerisi] = await Promise.all([
+  // E9-T07: arşiv kayıtları ve seçilen kayıt öteki okumalarla aynı anda.
+  const seciliKayit = Array.isArray(arsiv.kayit) ? arsiv.kayit[0] : arsiv.kayit;
+  const [veri, sprintVerisi, arsivOkumasi, acikKayit] = await Promise.all([
     raporlarVerisiniOku(),
     sprintOzetiVerisiniOku(sprint),
+    arsivKayitlariniOku(),
+    seciliKayit ? arsivKaydiniAc(seciliKayit) : Promise.resolve(null),
   ]);
   const simdi = new Date();
   const model = raporlarModeli({
@@ -97,7 +111,15 @@ export async function RaporlarEkrani({
         ay={model.seciliAy}
       />
     ),
-    arsiv: null,
+    arsiv: (
+      <ArsivBolumu
+        okuma={arsivOkumasi}
+        filtre={arsivFiltresiOku({ tur: arsiv.tur, donem: arsiv.donem })}
+        acik={acikKayit}
+        ay={model.seciliAy}
+        sprint={ozet.tur === "secilmedi" ? null : String(ozet.sprint.id)}
+      />
+    ),
   };
 
   return (
