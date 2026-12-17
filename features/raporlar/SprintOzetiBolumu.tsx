@@ -162,24 +162,7 @@ function Ozet({ ozet }: { ozet: Extract<SprintOzeti, { tur: "ozet" }> }) {
 
       <RaporIndir
         dugmeMetni="Rapor al"
-        icerik={{
-          tur: "sprint",
-          sprint: {
-            ad: sprint.ad,
-            baslangic: sprint.baslangic,
-            bitis: sprint.bitis,
-          },
-          bolumler: bolumler.map((b) => ({
-            baslik: b.baslik,
-            satirlar: b.satirlar.map(([e, d]): [string, string] => [e, d]),
-          })),
-          ekipler: ozet.ekipler.map((e) => ({
-            ekip: e.ad,
-            planlanan: e.planlanan,
-            tamamlanan: e.tamamlanan,
-            bekleyen: e.bekleyen,
-          })),
-        }}
+        icerik={{ tur: "sprint", sprint: String(sprint.id) }}
       />
     </div>
   );

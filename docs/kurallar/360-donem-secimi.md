@@ -3,7 +3,7 @@
 - **Task:** [CU-z8r3feb6ng · 133 · E5-T01 · Dönem verisini 360°'tan oku, dönem seçimini ve güncellik bilgisini yap](https://app.clickup.com/t/z8r3feb6ng)
 - **AC:** US-5.1.1: AC-1–6 · US-5.1.5: AC-1–3
 - **Ekran:** `/degerlendirme` (360° değerlendirme sonuçları), yalnızca Direktörlük
-- **Kod:** [`features/degerlendirme-360/donem-secimi.ts`](../../features/degerlendirme-360/donem-secimi.ts) (kurallar, saf) · [`okuma.ts`](../../features/degerlendirme-360/okuma.ts) · [`depo.ts`](../../features/degerlendirme-360/depo.ts)
+- **Kod:** [`lib/degerlendirme-360/donem-secimi.ts`](../../lib/degerlendirme-360/donem-secimi.ts) (kurallar, saf) · [`okuma.ts`](../../lib/degerlendirme-360/okuma.ts) · [`depo.ts`](../../features/degerlendirme-360/depo.ts)
 - **Veri:** T-3.3 okumasına ek olarak `deg360.pizle_360_donem_v1` (`period_id`, `sprint_id`, `published_at`, `sprint_starts_on`, `sprint_ends_on`; service_role) ve sprint adları için `ortak.sprints` (RLS). Kopyalanmaz (K4).
 
 ## Dönem nedir

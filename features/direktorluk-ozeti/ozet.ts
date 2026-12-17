@@ -131,7 +131,7 @@ export interface OzetUstBilgisi {
  * Üst bilgi. Dönem adı aktif programdan (programKapsami().guncel.ad), tarih
  * aralığı programın bitişik iterasyon zincirinden (E6-T10'daki program dönemi
  * ile aynı). En eski veri, kartların kaynaklarının (OZET_KAYNAKLARI) son
- * güncellemelerinin en eskisidir; kart başına güncellik E8-T06'nın işidir.
+ * güncellemelerinin en eskisidir; kart başına güncellik kart-durumu.ts'tedir (E8-T06).
  */
 export function ozetUstBilgisi(
   girdi: UstBilgiGirdisi,
@@ -162,18 +162,4 @@ export function ozetUstBilgisi(
   };
 }
 
-/** Ekrana giden model: üst bilgi ve kart alanları. Başka veri taşımaz. */
-export interface OzetModeli {
-  ustBilgi: OzetUstBilgisi;
-  kartlar: readonly { kod: OzetKartKodu; baslik: string }[];
-}
-
-export function ozetModeli(
-  girdi: UstBilgiGirdisi,
-  kaynaklar: Readonly<Record<Kaynak, KaynakOkumasi>>,
-): OzetModeli {
-  return {
-    ustBilgi: ozetUstBilgisi(girdi, kaynaklar),
-    kartlar: OZET_KARTLARI.map(({ kod, baslik }) => ({ kod, baslik })),
-  };
-}
+// Ekrana giden model (üst bilgi ve kartlar): kart-durumu.ts · ozetModeli.

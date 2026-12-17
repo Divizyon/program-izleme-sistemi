@@ -14,12 +14,12 @@ import {
   kaynakZamani,
   OZET_KAYNAKLARI,
   OZET_KARTLARI,
-  ozetModeli,
   ozetUstBilgisi,
   PROGRAM_OKUNAMADI,
   PROGRAM_YOK,
   VERI_ALINAMADI,
 } from "./ozet";
+import { ozetModeli } from "./kart-durumu";
 
 const GUNCEL: Program = {
   id: 12,
@@ -130,7 +130,7 @@ describe("Direktörlük özeti: üst bilgi (AC-4)", () => {
 
   it("program yokken de beş kart alanı görünür", () => {
     expect(
-      ozetModeli({ durum: "tamam", kapsam: null }, AN).kartlar,
+      ozetModeli({ durum: "tamam", kapsam: null }, AN, {}).kartlar,
     ).toHaveLength(5);
   });
 });
@@ -273,7 +273,7 @@ describe("Direktörlük özeti: kişi verisi yok (AC-5)", () => {
   }
 
   it("ekrana giden modelde yalnızca dönem, tarih ve kart başlıkları var", () => {
-    const model = ozetModeli({ durum: "tamam", kapsam: KAPSAM }, AN);
+    const model = ozetModeli({ durum: "tamam", kapsam: KAPSAM }, AN, {});
     expect(Object.keys(model).sort()).toEqual(["kartlar", "ustBilgi"]);
     expect(Object.keys(model.ustBilgi).sort()).toEqual([
       "donemAdi",
@@ -281,12 +281,12 @@ describe("Direktörlük özeti: kişi verisi yok (AC-5)", () => {
       "tarihAraligi",
     ]);
     for (const kart of model.kartlar) {
-      expect(Object.keys(kart).sort()).toEqual(["baslik", "kod"]);
+      expect(Object.keys(kart).sort()).toEqual(["baslik", "durum", "kod"]);
     }
   });
 
   it("modelde kişi adı, e-posta ya da kullanıcı kimliği anahtarı yok; değerlerde e-posta ve UUID yok", () => {
-    const model = ozetModeli({ durum: "tamam", kapsam: KAPSAM }, AN);
+    const model = ozetModeli({ durum: "tamam", kapsam: KAPSAM }, AN, {});
     const anahtar = anahtarlar(model).map((k) => k.toLowerCase());
     for (const yasak of YASAKLI_ANAHTAR) {
       expect(anahtar).not.toContain(yasak.toLowerCase());

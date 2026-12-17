@@ -20,7 +20,10 @@ import {
   type KatilimciDetayiVerisi,
   type PuanHucresi,
 } from "./katilimci-detayi";
-import type { DonemGorunumu, IliskiGorunumu } from "./okuma";
+import type {
+  DonemGorunumu,
+  IliskiGorunumu,
+} from "@/lib/degerlendirme-360/okuma";
 import { ALT_BASLIK, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 // 360'ın verdiği değer olduğu gibi gösterilir (yuvarlanmaz, PO 7 Aralık).

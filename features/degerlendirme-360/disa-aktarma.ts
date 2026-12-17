@@ -12,7 +12,7 @@ import {
 } from "@/lib/donem-karsilastirma";
 import { formatTarihSaat } from "@/lib/tarih";
 
-import type { KarsilastirmaVerisi } from "./karsilastirma-girdisi";
+import type { KarsilastirmaVerisi } from "@/lib/degerlendirme-360/karsilastirma-girdisi";
 
 import {
   genelSatirAdi,
@@ -22,7 +22,7 @@ import {
   SONUC_YOK,
   type DonemSonuclari,
   type Ortalama,
-} from "./donem-sonuclari";
+} from "@/lib/degerlendirme-360/donem-sonuclari";
 import {
   PROGRAM_BASI_VERI_YOK,
   seciliIterasyonlar,
