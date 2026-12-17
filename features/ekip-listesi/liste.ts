@@ -133,3 +133,9 @@ export function seciliProgram(
     null
   );
 }
+
+/** Ekip seçilmeden açılan listelerde her işin ekibi (Ekip sütunu, detay bağlantısı). */
+export interface IsinEkibi {
+  anahtar: string;
+  ad: string;
+}

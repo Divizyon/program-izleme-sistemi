@@ -2,15 +2,15 @@ import "server-only";
 
 import type { IlerlemeVerisi } from "@/lib/ilerleme-isareti";
 
-// "İlerleme yok" işaretlerinin okuma ucu · E5-T07, E6-T05.
+// "İlerleme yok" işaretlerinin okuma ucu · E6-T05, E7-T03.
 //
-// E5-T07'nin listeleri (features/degerlendirme-360) ve E6-T05'in dikkat
-// işaretleri (Program İlerlemesi) aynı okumayı kullanır; bu yüzden lib'de.
+// E6-T05'in dikkat işaretleri (Program İlerlemesi) ve E7-T03 uyarısı bu
+// okumayı kullanır; bu yüzden lib'de. 360 ekranı (E5-T07) işaretleri kendi
+// okumasından hesaplar (features/degerlendirme-360/ilerleme-hesabi.ts).
 //
-// İşaretler ve değerlendirici türüne göre değişim E5-T06'dan (Esmanur) gelir;
-// eşik kuralı orada tutulur. O dev'e girene kadar burası null döner ve
-// panelde "İlerleme işaretleri henüz alınmadı." yazar. E5-T06 gelince yalnızca
-// bu fonksiyonun gövdesi değişir (E5-T02 ile birlikte takip PR'ı).
+// Hesap E5-T06'nın (lib/ilerleme-isaretleme.ts); girdilerini yalnız 360
+// okuması üretiyor. O okumanın çekirdeği lib'e taşınana kadar ("A yolu",
+// Selçuk 16 Aralık) burası null döner; o zaman yalnızca gövdesi değişir.
 export async function ilerlemeIsaretleriniOku(): Promise<IlerlemeVerisi | null> {
   return null;
 }

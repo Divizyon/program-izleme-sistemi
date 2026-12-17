@@ -1,8 +1,9 @@
 "use client";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
+import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 
 import {
   ETKINLIK_DURUMLARI,
@@ -18,7 +19,7 @@ import {
 } from "./etkinlikler";
 
 const ALAN =
-  "h-9 w-full rounded-xl border border-border bg-muted px-2 text-body-sm text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
+  "h-9 w-full border border-border bg-muted px-2 text-body-sm text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring";
 
 function degistir<T>(liste: readonly T[], deger: T): T[] {
   return liste.includes(deger)
@@ -42,9 +43,25 @@ export function EtkinlikFiltreleri({
   bugun: string;
   degisti: (f: EtkinlikFiltresi) => void;
 }) {
-  // Açılır filtre listesinde alt alta bölümler (deneme/ui-ux).
+  // Açılır filtre listesinde alt alta bölümler (deneme/ui-ux). Tarih, tür ve
+  // durum seçilince uygulanır; form yalnızca "Göster" içindir: sprint
+  // listesindeki seçimi okur, sayfa gitmez (Göster kutuyu da kapatır).
+  const sprintiUygula = (deger: string) => {
+    if (deger === (filtre.sprintId ?? "")) return;
+    degisti(
+      sprintSec(filtre, sprintler.find((s) => s.id === deger) ?? null, bugun),
+    );
+  };
   return (
-    <div className="flex flex-col divide-y divide-border">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        sprintiUygula(
+          String(new FormData(e.currentTarget).get("sprint") ?? ""),
+        );
+      }}
+      className="flex flex-col divide-y divide-border"
+    >
       <fieldset className="flex flex-col gap-2 pb-3">
         <legend className={LISTE_BASLIGI}>Tarih</legend>
         <div className="grid grid-cols-2 gap-2 px-3">
@@ -81,31 +98,25 @@ export function EtkinlikFiltreleri({
         </div>
       </fieldset>
 
-      <label className="flex flex-col gap-2 py-3">
-        <span className={LISTE_BASLIGI}>Sprint</span>
-        <span className="px-3">
-          <AcilirSecim
-            deger={filtre.sprintId ?? ""}
-            degisince={(d) =>
-              degisti(
-                sprintSec(
-                  filtre,
-                  sprintler.find((s) => s.id === d) ?? null,
-                  bugun,
-                ),
-              )
-            }
-            secenekler={[
-              { deger: "", etiket: "Sprint seçilmedi" },
-              ...sprintler.map((s) => ({
-                deger: s.id,
-                etiket: sprintEtiketi(s),
-              })),
-            ]}
-            className="w-full"
-          />
-        </span>
-      </label>
+      {/* Sprint katlanır tikli listede; seçim "Göster" ile uygulanır.
+          Anahtar, sprint dışarıdan değişince (çip, tarih, Filtreleri
+          temizle) listeyi yeniden kurar. */}
+      <div className="py-2">
+        <KatlanirTekliSecim
+          key={`sprint:${filtre.sprintId ?? ""}`}
+          baslik="Sprint"
+          ikon="takvim"
+          name="sprint"
+          secili={filtre.sprintId ?? ""}
+          secenekler={[
+            { deger: "", etiket: "Sprint seçilmedi" },
+            ...sprintler.map((s) => ({
+              deger: s.id,
+              etiket: sprintEtiketi(s),
+            })),
+          ]}
+        />
+      </div>
 
       <fieldset className="flex flex-col py-3">
         <legend className={LISTE_BASLIGI}>Tür</legend>
@@ -123,7 +134,7 @@ export function EtkinlikFiltreleri({
         ))}
       </fieldset>
 
-      <fieldset className="flex flex-col pt-3">
+      <fieldset className="flex flex-col py-3">
         <legend className={LISTE_BASLIGI}>Durum</legend>
         {ETKINLIK_DURUMLARI.map((d, i) => (
           <SecimSatiri
@@ -141,7 +152,10 @@ export function EtkinlikFiltreleri({
           </SecimSatiri>
         ))}
       </fieldset>
-    </div>
+      <div className="pt-2">
+        <GosterSatiri />
+      </div>
+    </form>
   );
 }
 
@@ -174,7 +188,7 @@ export function SeciliFiltreler({
           type="button"
           onClick={() => degisti(c.kaldir)}
           aria-label={`${c.metin} filtresini kaldır`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-nav-active px-2.5 py-0.5 text-body-sm text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none"
+          className="inline-flex items-center gap-1.5 bg-nav-active px-2.5 py-0.5 text-body-sm text-foreground transition-colors duration-200 hover:bg-muted-hover motion-reduce:transition-none"
         >
           {c.metin}
           <Ikon ad="kapat" className="size-3.5" />
@@ -183,7 +197,7 @@ export function SeciliFiltreler({
       <button
         type="button"
         onClick={() => degisti(varsayilanFiltre(bugun))}
-        className="inline-flex h-8 items-center justify-center rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+        className="inline-flex h-8 items-center justify-center border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
       >
         {M.filtreleriTemizle}
       </button>

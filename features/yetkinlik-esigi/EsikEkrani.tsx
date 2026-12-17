@@ -1,7 +1,12 @@
 import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { formatTarihSaat } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
@@ -10,11 +15,11 @@ import { esikMetni, VARSAYILAN_ILERLEME_ESIGI } from "@/lib/yetkinlik-esigi";
 import { esikEkraniErisimi } from "./erisim";
 import { EsikFormu } from "./EsikFormu";
 import { esikEkraniniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 // Başlık hücresi: öteki tablolarla aynı krem şerit (globals.css'teki thead
 // taban stilinin yerine geçer).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 function Uyari({ children }: { children: React.ReactNode }) {
   return (
@@ -47,11 +52,11 @@ export async function EsikEkrani() {
   const veri = await esikEkraniniOku();
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col items-start gap-3 motion-safe:animate-belir">
         <Link
           href={EKRANLAR.degerlendirme_360.adres}
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+          className="inline-flex h-9 items-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
         >
           ← Değerlendirme sonuçları
         </Link>
@@ -77,7 +82,7 @@ export async function EsikEkrani() {
         </p>
       )}
       {veri.durum === "tamam" && veri.satirlar.length > 0 && (
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+        <section className={KUTU}>
           <div className="-mx-1 overflow-x-auto px-1">
             <table className="w-full border-separate border-spacing-0 text-left text-body-md">
               <thead>
@@ -119,7 +124,7 @@ export async function EsikEkrani() {
                           {esikMetni(s.esik)}
                         </span>
                         {s.varsayilan && (
-                          <span className="rounded-full bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
+                          <span className="bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
                             Varsayılan
                           </span>
                         )}

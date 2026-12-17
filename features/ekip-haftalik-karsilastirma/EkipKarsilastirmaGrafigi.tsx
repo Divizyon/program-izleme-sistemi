@@ -25,21 +25,22 @@ import {
   seriStili,
 } from "./grafik";
 import { ekipSiralamasi } from "./ozet";
+import { BOLUM_BASLIGI } from "@/components/gorunum";
 
 // Hafta kutusunun üst kenarı, grafik yüksekliğinin yüzdesi olarak: grafiğin
 // alt yarısı.
 const KUTU_UST = 54;
 
-// Değişim rozetinin zemini ve noktası (ekip özetiyle aynı).
+// Değişim yazısının noktası; arkasında zemin yok (ekip özetiyle aynı).
 const DEGISIM_ZEMINI: Record<DegisimYonu, string> = {
-  artis: "bg-success-subtle nokta-success",
-  dusus: "bg-destructive-subtle nokta-destructive",
-  degismedi: "bg-muted",
+  artis: "nokta-success",
+  dusus: "nokta-destructive",
+  degismedi: "",
 };
 
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 const TABLO_BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground whitespace-nowrap first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground whitespace-nowrap";
 const TABLO_HUCRE = "border-b border-border px-3 py-2.5";
 
 /** Sıralama tablosundaki küçük seyir çizgisi; verisiz haftada kopar. */
@@ -80,6 +81,7 @@ function SeyirCizgisi({ seri, stil }: { seri: EkipSerisi; stil: SeriStili }) {
           strokeWidth={1.5}
           strokeLinejoin="round"
           strokeLinecap="round"
+          style={stil.renk.stil}
         />
       ))}
       {sonNokta && (
@@ -88,6 +90,7 @@ function SeyirCizgisi({ seri, stil }: { seri: EkipSerisi; stil: SeriStili }) {
           cy={sonNokta[1]}
           r={2.5}
           className={stil.renk.dolgu}
+          style={stil.renk.stil}
         />
       )}
     </svg>
@@ -111,6 +114,7 @@ function DesenOrnegi({
         y1="5"
         y2="5"
         className={cizgi}
+        style={stil.renk.stil}
         strokeWidth={2}
         strokeLinecap="round"
         strokeDasharray={stil.desen}
@@ -120,6 +124,7 @@ function DesenOrnegi({
         cy="5"
         r="3.5"
         className={`fill-card ${cizgi}`}
+        style={stil.renk.stil}
         strokeWidth={2}
       />
     </svg>
@@ -146,8 +151,15 @@ function DesenOrnegi({
  */
 export function EkipKarsilastirmaGrafigi({
   seriler,
+  kompakt = false,
 }: {
   seriler: readonly EkipSerisi[];
+  /**
+   * Ana sayfa (deneme/ui-ux): yalnız grafik ve işlevleri (ekip seçme ve
+   * gizleme, hafta dökümü, uç etiketleri); açıklama ve sıralama tablosu yok,
+   * grafik daha dar.
+   */
+  kompakt?: boolean;
 }) {
   const [gizli, setGizli] = useState<ReadonlySet<string>>(() => new Set());
   const [seciliDurum, setSecili] = useState<string | null>(null);
@@ -188,21 +200,25 @@ export function EkipKarsilastirmaGrafigi({
   }
 
   return (
-    <figure className="flex flex-col gap-4">
+    <figure className={`flex flex-col ${kompakt ? "gap-3" : "gap-4"}`}>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body-sm text-muted-foreground">
+        <legend
+          className={
+            kompakt ? "sr-only" : "mb-2 text-body-sm text-muted-foreground"
+          }
+        >
           Öne çıkarmak için ekibin adına basın; gizlemek için kutuyu kaldırın.
         </legend>
-        <ul className="flex flex-wrap gap-2">
+        <ul className={`flex flex-wrap ${kompakt ? "gap-1.5" : "gap-2"}`}>
           {tumCizimler.map(({ ekip, stil }) => {
             const gorunur = !gizli.has(ekip.id);
             const seciliMi = secili === ekip.id;
             return (
               <li
                 key={ekip.id}
-                className={`flex items-center gap-1 rounded-full border ps-2.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                className={`flex items-center gap-1 border ps-2.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
                   seciliMi
-                    ? "border-foreground bg-foreground text-background"
+                    ? "border-secili bg-secili text-secili-yazi"
                     : "border-border bg-card text-foreground hover:border-muted-foreground"
                 } ${gorunur ? "" : "opacity-60"}`}
               >
@@ -220,7 +236,7 @@ export function EkipKarsilastirmaGrafigi({
                   aria-pressed={seciliMi}
                   disabled={!gorunur}
                   onClick={() => setSecili((s) => secimiDegistir(s, ekip.id))}
-                  className="flex items-center gap-2 rounded-full py-1.5 ps-1 pe-3 text-body-sm font-medium disabled:cursor-not-allowed"
+                  className={`flex items-center gap-2 ps-1 pe-3 text-body-sm font-medium disabled:cursor-not-allowed ${kompakt ? "py-1" : "py-1.5"}`}
                 >
                   <DesenOrnegi stil={stil} soluk={!gorunur} />
                   {ekip.ad}
@@ -233,7 +249,7 @@ export function EkipKarsilastirmaGrafigi({
           <button
             type="button"
             onClick={() => setGizli(new Set())}
-            className="self-start text-body-sm text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
+            className="self-start text-body-sm text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
           >
             Bütün ekipleri göster
           </button>
@@ -243,7 +259,11 @@ export function EkipKarsilastirmaGrafigi({
       {yKonumu && (
         <div className="relative">
           <div className="-mx-1 overflow-x-auto px-1">
-            <div className="relative min-w-3xl">
+            <div
+              className={
+                kompakt ? "relative mx-auto max-w-2xl" : "relative min-w-3xl"
+              }
+            >
               <svg
                 viewBox={`0 0 ${genislik} ${yukseklik}`}
                 className="block h-auto w-full cursor-crosshair touch-pan-y"
@@ -264,9 +284,11 @@ export function EkipKarsilastirmaGrafigi({
                       className="fill-muted"
                       opacity={0.8}
                     />
+                    {/* Etiket eksenin hemen altında: alanın dibindeki
+                        noktalarla ve sayılarla çakışmaz. */}
                     <text
                       x={xKonumlari[surenHafta]}
-                      y={alan.alt - 8}
+                      y={alan.alt + 18}
                       textAnchor="middle"
                       className="fill-muted-foreground text-label"
                     >
@@ -413,6 +435,7 @@ export function EkipKarsilastirmaGrafigi({
                           strokeLinejoin="round"
                           strokeLinecap="round"
                           strokeDasharray={stil.desen}
+                          style={stil.renk.stil}
                         />
                       ))}
                     </g>
@@ -437,6 +460,7 @@ export function EkipKarsilastirmaGrafigi({
                             strokeDasharray={
                               nokta.devamEdiyor ? "2 2" : undefined
                             }
+                            style={stil.renk.stil}
                           />
                         ),
                       )}
@@ -474,6 +498,7 @@ export function EkipKarsilastirmaGrafigi({
                         strokeWidth={2}
                         strokeLinecap="round"
                         strokeDasharray={e.stil.desen}
+                        style={e.stil.renk.stil}
                       />
                       <circle
                         cx={x0 + 13}
@@ -481,6 +506,7 @@ export function EkipKarsilastirmaGrafigi({
                         r={4}
                         className={`fill-card ${s ? "stroke-muted-foreground" : e.stil.renk.cizgi}`}
                         strokeWidth={2}
+                        style={e.stil.renk.stil}
                       />
                       <text
                         x={x0 + 36}
@@ -501,7 +527,11 @@ export function EkipKarsilastirmaGrafigi({
           {dokum && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 z-10 min-w-48 rounded-xl border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir 2xl:right-auto 2xl:left-full 2xl:ms-11"
+              // Kompakt (ana sayfa): kutu grafiğin içinde, sağ altta kalır; yan
+              // karta taşmaz.
+              className={`pointer-events-none absolute right-0 z-10 min-w-48 rounded-md border border-border bg-card p-3 text-body-sm text-foreground shadow-md motion-safe:animate-belir ${
+                kompakt ? "" : "2xl:right-auto 2xl:left-full 2xl:ms-11"
+              }`}
               style={{ top: `${KUTU_UST}%` }}
             >
               <p className="font-heading text-heading-sm">
@@ -521,7 +551,8 @@ export function EkipKarsilastirmaGrafigi({
                       className={`flex items-center gap-2 ${soluk(s.ekipId) ? "text-muted-foreground" : ""}`}
                     >
                       <span
-                        className={`size-2.5 shrink-0 rounded-xs ${s.stil.renk.zemin}`}
+                        className={`size-2.5 shrink-0 ${s.stil.renk.zemin}`}
+                        style={s.stil.renk.stil}
                       />
                       <span className="flex-1 pe-4 whitespace-nowrap">
                         {s.ad}
@@ -538,7 +569,9 @@ export function EkipKarsilastirmaGrafigi({
         </div>
       )}
 
-      <figcaption className="text-body-sm text-muted-foreground">
+      <figcaption
+        className={kompakt ? "sr-only" : "text-body-sm text-muted-foreground"}
+      >
         Devam oranı, ekibin o hafta katıldığı etkinliklerin yüzdesidir; %100 tam
         devam demektir. Bir haftanın noktalarına gelince haftanın tarih aralığı
         ve bütün ekiplerin oranı görünür. Boşluk, o hafta sayılan etkinlik
@@ -547,15 +580,12 @@ export function EkipKarsilastirmaGrafigi({
         sayısıdır.
       </figcaption>
 
-      {siralama.hafta && (
+      {!kompakt && siralama.hafta && (
         <section
           aria-labelledby="ekip-siralamasi"
           className="mt-2 flex flex-col gap-3"
         >
-          <h2
-            id="ekip-siralamasi"
-            className="inline-flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
-          >
+          <h2 id="ekip-siralamasi" className={BOLUM_BASLIGI}>
             Ekip sıralaması · {siralama.hafta.no}. hafta
           </h2>
           <p className="text-body-sm text-muted-foreground">
@@ -563,7 +593,7 @@ export function EkipKarsilastirmaGrafigi({
             o ekip öne çıkar.
           </p>
           <div className="-mx-1 overflow-x-auto px-1">
-            <table className="w-full min-w-2xl border-separate border-spacing-0 text-left text-body-md">
+            <table className="w-full border-separate border-spacing-0 text-left text-body-md">
               <thead>
                 <tr className="bg-krem">
                   <th scope="col" className={TABLO_BASLIK}>
@@ -604,7 +634,7 @@ export function EkipKarsilastirmaGrafigi({
                           sec();
                         }
                       }}
-                      className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-primary/10" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
+                      className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-etiket-zemin" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
                     >
                       <th
                         scope="row"
@@ -627,7 +657,7 @@ export function EkipKarsilastirmaGrafigi({
                           <span className="text-muted-foreground">—</span>
                         ) : (
                           <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
+                            className={`inline-flex items-center text-body-sm whitespace-nowrap text-foreground ${DEGISIM_ZEMINI[s.degisim.yon]}`}
                           >
                             <span aria-hidden="true" className="me-1">
                               {YON_IKONLARI[s.degisim.yon]}

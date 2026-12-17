@@ -3,13 +3,16 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { ETKINLIK_METINLERI } from "@/lib/etkinlik-verisi";
 import { oturumuOku } from "@/lib/oturum";
+import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { LumaAktarimFormu } from "../luma-aktarimi/LumaAktarimFormu";
 
 import { etkinliklerErisimi } from "./erisim";
+import { etkinlikUyarilari } from "./etkinlik-uyarilari";
 import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
 import { etkinliklerVerisiniOku } from "./veri";
+import { SAYFA } from "@/components/gorunum";
 
 function Yetkisiz({ kod }: { kod: 401 | 403 | 404 }) {
   return (
@@ -37,13 +40,17 @@ export async function EtkinliklerEkrani() {
   if (erisim !== 200) return <Yetkisiz kod={erisim} />;
 
   const simdi = new Date();
-  const veri = await etkinliklerVerisiniOku();
+  // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder.
+  const [veri, uyariOkumasi] = await Promise.all([
+    etkinliklerVerisiniOku(),
+    uyarilariOku(),
+  ]);
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
       <header className="flex flex-col gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Etkinlikler"
@@ -52,12 +59,9 @@ export async function EtkinliklerEkrani() {
             "Planlanan bitiş saati geçen etkinlik Gerçekleşti sayılır. Saatler Türkiye saatidir.",
           ]}
         />
-        <ul className="flex flex-wrap gap-2 text-body-sm text-muted-foreground">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-body-sm text-muted-foreground">
           {veri.kaynaklar.map((k) => (
-            <li
-              key={k.kaynak}
-              className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5"
-            >
+            <li key={k.kaynak} className="inline-flex items-center gap-1">
               {k.ad}:{" "}
               <span className="text-foreground tabular-nums">
                 {k.sonGuncellemeMetni}
@@ -70,7 +74,7 @@ export async function EtkinliklerEkrani() {
             {veri.uyarilar.map((u) => (
               <li
                 key={u}
-                className="w-fit rounded-xl bg-warning-subtle px-3 py-2 text-body-sm text-foreground nokta-warning"
+                className="w-fit text-body-sm text-foreground nokta-warning"
               >
                 {u}
               </li>
@@ -79,8 +83,6 @@ export async function EtkinliklerEkrani() {
         )}
       </header>
 
-      <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
-
       <OrtakYenileme
         hata={veri.veriDurumu === "guncellenemedi"}
         sonGuncelleme={sonGuncelleme}
@@ -88,15 +90,26 @@ export async function EtkinliklerEkrani() {
         bos={<IlkYuklemeHatasi metin="Etkinlikler" />}
       >
         {veri.veriDurumu === "henuz_alinmadi" ? (
-          <p className="text-body-md text-muted-foreground">
-            {ETKINLIK_METINLERI.henuzAlinmadi}
-          </p>
-        ) : veri.etkinlikler === null ? null : (
+          <div className="flex flex-wrap items-start gap-5">
+            <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+            <p className="text-body-md text-muted-foreground">
+              {ETKINLIK_METINLERI.henuzAlinmadi}
+            </p>
+          </div>
+        ) : veri.etkinlikler === null ? (
+          <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+        ) : (
           <EtkinlikGorunumu
             etkinlikler={veri.etkinlikler}
             sprintler={veri.sprintler}
             ekipAdlari={veri.ekipAdlari}
             simdiIlk={simdi.toISOString()}
+            acikUyarilar={
+              uyariOkumasi.durum === "tamam"
+                ? etkinlikUyarilari(uyariOkumasi.acik)
+                : undefined
+            }
+            solEki={<LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />}
           />
         )}
       </OrtakYenileme>

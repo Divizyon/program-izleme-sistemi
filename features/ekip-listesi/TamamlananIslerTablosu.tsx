@@ -1,16 +1,20 @@
 import Link from "next/link";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
 
 import { ClickUpBaglantisi } from "./ClickUpBaglantisi";
 import type { TamamlananIs } from "./tamamlanan";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 const BAGLANTI =
-  "rounded-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
+  "font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2";
 
 /**
  * Tamamlanan işler tablosu (T-54.1, US-54).
@@ -26,6 +30,8 @@ export function TamamlananIslerTablosu({
   isler: readonly TamamlananIs[];
   detayAdresi?: (kartId: string) => string;
 }) {
+  // Ekip seçilmeden açılan listede (bütün ekipler) Ekip sütunu (deneme/ui-ux).
+  const ekipli = isler.some((is) => is.ekip !== undefined);
   return (
     <div className="-mx-1 overflow-x-auto px-1">
       <table className="w-full border-separate border-spacing-0 text-left text-body-md">
@@ -34,6 +40,11 @@ export function TamamlananIslerTablosu({
             <th scope="col" className={BASLIK}>
               Kimlik
             </th>
+            {ekipli && (
+              <th scope="col" className={BASLIK}>
+                Ekip
+              </th>
+            )}
             <th scope="col" className={BASLIK}>
               Başlık
             </th>
@@ -51,11 +62,16 @@ export function TamamlananIslerTablosu({
             >
               <td className={`w-px whitespace-nowrap ${ILK_HUCRE}`}>
                 <span
-                  className={`flex items-center gap-2 font-mono text-body-sm text-muted-foreground ${ILK_HUCRE_ICERIK}`}
+                  className={`flex items-center gap-2 font-mono text-body-sm font-medium text-foreground ${ILK_HUCRE_ICERIK}`}
                 >
                   {is.id}
                 </span>
               </td>
+              {ekipli && (
+                <td className="w-px whitespace-nowrap font-medium text-foreground">
+                  {is.ekip?.ad}
+                </td>
+              )}
               <td>
                 {detayAdresi ? (
                   <Link
@@ -72,7 +88,7 @@ export function TamamlananIslerTablosu({
                 )}
                 <ClickUpBaglantisi kartId={is.id} />
               </td>
-              <td className="w-px whitespace-nowrap text-muted-foreground tabular-nums">
+              <td className="w-px whitespace-nowrap font-medium text-foreground tabular-nums">
                 {is.kapanisTarihiMetni}
               </td>
             </tr>

@@ -1,13 +1,17 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { OzeteDon } from "@/components/OzeteDon";
+import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { yetkinlikEsikleriniOku } from "@/lib/yetkinlik-esigi-oku";
 
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
 import { degerlendirme360Bagimliliklari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
-import { ilerlemeIsaretleriniOku } from "@/lib/ilerleme-isareti-oku";
+import { ilerlemeyiHesapla } from "./ilerleme-hesabi";
 import { degerlendirmeyiOku } from "./okuma";
+import { SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
@@ -20,12 +24,19 @@ const UYARILAR = {
  * okunur; "Yenile" aynı okumayı tekrarlar. Rol ve izin sunucuda kontrol
  * edilir; yetkisi olmayana ekran hiç render edilmez.
  */
-export async function Degerlendirme360Ekrani() {
+export async function Degerlendirme360Ekrani({
+  geri,
+}: {
+  /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
+  geri?: string | string[];
+} = {}) {
   const oturum = await oturumuOku();
-  const sonuc = await degerlendirmeyiOku({
-    oturum,
-    ...degerlendirme360Bagimliliklari,
-  });
+  // Eşikler oturumla okunur (RLS); 360 okumasını beklemez. Okunamazsa
+  // işaretler hesaplanmaz ("İlerleme işaretleri henüz alınmadı.").
+  const [sonuc, esikler] = await Promise.all([
+    degerlendirmeyiOku({ oturum, ...degerlendirme360Bagimliliklari }),
+    yetkinlikEsikleriniOku().catch(() => null),
+  ]);
 
   if (sonuc.durum === 401 || sonuc.durum === 403 || sonuc.durum === 503) {
     return (
@@ -40,14 +51,23 @@ export async function Degerlendirme360Ekrani() {
     );
   }
 
-  // E5-T07: işaretler (E5-T06) ve katılımcı adları için erişim kaydı.
-  const ilerleme = await ilerlemeyiHazirla(await ilerlemeIsaretleriniOku(), {
-    oturum,
-    erisimDeposu: erisimKaydiDeposu,
-  });
+  // E5-T07: işaretler (E5-T06) bu ekranın okuduğu veriden hesaplanır;
+  // katılımcı adları için erişim kaydı yazılır.
+  const ilerleme =
+    sonuc.durum === 200
+      ? await ilerlemeyiHazirla(
+          ilerlemeyiHesapla({
+            veri: sonuc.veri,
+            esikler,
+            yetkinlikKimlikleri: sonuc.yetkinlikKimlikleri,
+          }),
+          { oturum, erisimDeposu: erisimKaydiDeposu },
+        )
+      : null;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
           baslik="360° değerlendirme sonuçları"

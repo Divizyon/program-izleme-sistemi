@@ -26,6 +26,6 @@ export default function Page(props: PageProps<"/program/urun-hedefi">) {
 async function Hedef({
   searchParams,
 }: Pick<PageProps<"/program/urun-hedefi">, "searchParams">) {
-  const { program } = await searchParams;
-  return <UrunHedefiEkrani program={program} />;
+  const { program, geri } = await searchParams;
+  return <UrunHedefiEkrani program={program} geri={geri} />;
 }

@@ -1,6 +1,10 @@
-import { AcilirSecim } from "@/components/AcilirSecim";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
+import { OzeteDon } from "@/components/OzeteDon";
+import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { oturumuOku } from "@/lib/oturum";
 import { formatGun } from "@/lib/tarih";
 import { hedefMetni, programDonemiAdi } from "@/lib/urun-hedefi";
@@ -9,12 +13,16 @@ import { urunHedefiErisimi } from "./erisim";
 import { HedefGecmisiTablosu } from "./HedefGecmisiTablosu";
 import { UrunHedefiFormu } from "./UrunHedefiFormu";
 import { urunHedefiVerisiniOku } from "./veri";
+import {
+  KUTU,
+  SAYFA,
+  BOLUM_BASLIGI as ORTAK_BOLUM_BASLIGI,
+} from "@/components/gorunum";
 
-const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
-const BOLUM_BASLIGI =
-  "flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:rounded-full before:bg-primary";
+// Uzun başlık alt satıra inebilir (ortak başlık + flex-wrap).
+const BOLUM_BASLIGI = `${ORTAK_BOLUM_BASLIGI} flex-wrap gap-y-1`;
 
 /**
  * Ürün hedefi ekranı (E6-T09 · F6.4 AC-01). Rol sunucuda kontrol edilir;
@@ -24,8 +32,11 @@ const BOLUM_BASLIGI =
  */
 export async function UrunHedefiEkrani({
   program: programParametresi,
+  geri,
 }: {
   program: string | string[] | undefined;
+  /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
+  geri?: string | string[];
 }) {
   const erisim = urunHedefiErisimi(await oturumuOku());
 
@@ -45,9 +56,13 @@ export async function UrunHedefiEkrani({
   }
 
   const veri = await urunHedefiVerisiniOku(programParametresi);
+  // Adreste dönem seçildiyse "Filtrele" rozetinde sayılır (açılışta bugünkü dönem).
+  const programSecildi =
+    typeof programParametresi === "string" && programParametresi !== "";
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ürün hedefi"
@@ -71,37 +86,51 @@ export async function UrunHedefiEkrani({
       ) : (
         <>
           {veri.programlar.length > 1 && (
-            <form
-              method="get"
-              className="flex flex-wrap items-end gap-3 motion-safe:animate-belir"
-            >
-              <label className="flex flex-col gap-1.5 text-label text-muted-foreground">
-                Program dönemi
-                <AcilirSecim
-                  name="program"
-                  varsayilan={String(veri.program.anahtar)}
-                  secenekler={veri.programlar.map((p) => ({
-                    deger: String(p.anahtar),
-                    etiket: programDonemiAdi(p),
-                  }))}
-                />
-              </label>
-              <button
-                type="submit"
-                className="group/goster inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-5 pe-4 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover motion-reduce:transition-none"
+            // Program dönemi seçimi ortak filtre kavramında (deneme/ui-ux):
+            // "Filtrele" kutusunda tikli liste, altta Göster.
+            <form method="get" className="motion-safe:animate-belir">
+              <AcilirFiltre
+                etkinSayisi={programSecildi ? 1 : 0}
+                sol={
+                  <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
+                    Gösterilen:{" "}
+                    <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
+                      <Ikon
+                        ad="takvim"
+                        className="size-3.5 text-muted-foreground"
+                      />
+                      {programDonemiAdi(veri.program)}
+                    </span>
+                  </p>
+                }
               >
-                Göster
-                <span className="transition-transform duration-200 ease-out group-hover/goster:translate-x-0.5 motion-reduce:transition-none">
-                  <Ikon ad="ok" />
-                </span>
-              </button>
+                <div className="flex flex-col gap-2">
+                  <fieldset className="flex flex-col gap-2">
+                    <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
+                      Program dönemi
+                      <span className="font-sans text-body-sm font-normal text-muted-foreground">
+                        {veri.programlar.length} dönem
+                      </span>
+                    </legend>
+                    <TekliSecimListesi
+                      name="program"
+                      secili={String(veri.program.anahtar)}
+                      secenekler={veri.programlar.map((p) => ({
+                        deger: String(p.anahtar),
+                        etiket: programDonemiAdi(p),
+                      }))}
+                    />
+                  </fieldset>
+                  <GosterSatiri />
+                </div>
+              </AcilirFiltre>
             </form>
           )}
 
           <section className={KART}>
             <h2 className={BOLUM_BASLIGI}>
               {programDonemiAdi(veri.program)}{" "}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-sans text-body-sm font-normal text-muted-foreground tabular-nums">
+              <span className="inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5 font-sans text-body-sm font-normal text-muted-foreground tabular-nums">
                 <Ikon ad="takvim" className="size-3.5" />
                 {formatGun(veri.program.baslangic)} –{" "}
                 {formatGun(veri.program.bitis)}

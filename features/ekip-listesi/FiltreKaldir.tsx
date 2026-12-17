@@ -6,7 +6,7 @@ import {
 } from "./filtre-kaldir";
 
 const BAGLANTI =
-  "inline-flex h-8 items-center rounded-full px-3 font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground motion-reduce:transition-none";
+  "inline-flex h-8 items-center px-3 font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground motion-reduce:transition-none";
 
 /** Seçili bir filtre: "Ekip: Günlük" ve onu kaldıran küçük × düğmesi. */
 function FiltreEtiketi({
@@ -19,13 +19,13 @@ function FiltreEtiketi({
   kaldirEtiketi: string;
 }) {
   return (
-    <span className="inline-flex h-8 items-center gap-1 rounded-full bg-nav-active ps-3 pe-1 text-body-sm font-medium text-foreground motion-safe:animate-belir">
+    <span className="inline-flex h-8 items-center gap-1 bg-nav-active ps-3 pe-1 text-body-sm font-medium text-foreground motion-safe:animate-belir">
       <span>{metin}</span>
       <Link
         href={kaldirAdresi}
         aria-label={kaldirEtiketi}
         title={kaldirEtiketi}
-        className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground motion-reduce:transition-none"
+        className="inline-flex size-6 items-center justify-center text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground motion-reduce:transition-none"
       >
         <span aria-hidden="true">×</span>
       </Link>

@@ -7,9 +7,10 @@ import { esikMetni } from "@/lib/yetkinlik-esigi";
 
 import { yetkinlikEsiginiKaydetEylemi } from "./actions";
 import type { EsikKaydetSonucu } from "./kaydet";
+import { DUGME_BIRINCIL } from "@/components/gorunum";
 
 const ALAN =
-  "h-10 w-24 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring aria-invalid:border-destructive motion-reduce:transition-none";
+  "h-10 w-24 border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 ease-out hover:bg-muted focus-visible:border-ring aria-invalid:border-destructive motion-reduce:transition-none";
 
 const BASLANGIC: EsikKaydetSonucu = { durum: "bos" };
 
@@ -55,11 +56,7 @@ export function EsikFormu({
           aria-describedby={uyariId}
           className={ALAN}
         />
-        <button
-          type="submit"
-          disabled={bekliyor}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none"
-        >
+        <button type="submit" disabled={bekliyor} className={DUGME_BIRINCIL}>
           {!bekliyor && <Ikon ad="tik" />}
           {bekliyor ? "Kaydediliyor…" : "Kaydet"}
           <span className="sr-only">: {yetkinlikAdi}</span>

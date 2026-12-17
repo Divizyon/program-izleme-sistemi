@@ -10,13 +10,13 @@ import { uyariAyariniKaydetEylemi } from "./actions";
 const BASLANGIC: AyarKaydetSonucu = { durum: "bos" };
 
 const ALAN =
-  "h-10 w-28 rounded-full border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
+  "h-10 w-28 rounded-md border border-border bg-card px-4 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:border-ring motion-reduce:transition-none";
 
 const ANA_DUGME =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand ps-4 pe-5 text-body-md font-medium text-primary-foreground shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none";
 
 const IKINCIL_DUGME =
-  "inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
+  "inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
 
 function SonucMetni({ sonuc }: { sonuc: AyarKaydetSonucu }) {
   if (sonuc.durum === "bos") return null;

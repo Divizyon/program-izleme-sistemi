@@ -16,10 +16,10 @@ import {
 import { EsikFormu, TurAcKapat } from "./AyarFormlari";
 
 const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+  "flex flex-col gap-4 rounded-md border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
 const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-md last:rounded-e-md";
 
 type AyarOkumasi =
   | { durum: "tamam"; turler: TurAyari[]; duzenlenebilir: boolean }

@@ -5,7 +5,9 @@ import { Ikon } from "@/components/Ikon";
 import { KritikFiltresiDugmesi } from "@/components/KritikFiltresiDugmesi";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
+import { OzeteDon } from "@/components/OzeteDon";
 import { DEVAM_SIRALAMA_ALANI, devamaGoreSirala } from "@/lib/devam-siralamasi";
+import { guvenliGeriAdresi, GERI_PARAMETRESI } from "@/lib/geri-adresi";
 import { kritikFiltresiUygula } from "@/lib/kritik-filtresi";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { ortakFiltreyiOku, type AdresParametreleri } from "@/lib/ortak-filtre";
@@ -18,6 +20,7 @@ import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti } from "./ozet";
 import { OzetTablosu } from "./OzetTablosu";
 import { ekipOzetiVerisiniOku } from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
 
 /**
  * Ekip özet tablosu ekranı (T-20.1 · US-20). Rol sunucuda kontrol edilir;
@@ -67,7 +70,8 @@ export async function EkipOzetiEkrani({
         );
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Ekip özeti"
@@ -78,7 +82,7 @@ export async function EkipOzetiEkrani({
           ]}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
+          <span className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground">
             Kritik eşik
             <span className="font-heading text-heading-sm text-foreground tabular-nums">
               %{esik}
@@ -86,7 +90,7 @@ export async function EkipOzetiEkrani({
           </span>
           <Link
             href={EKRANLAR.kritik_esik.adres}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
+            className="inline-flex h-9 items-center gap-1.5 bg-muted px-3.5 text-body-sm font-medium text-foreground transition-[background-color,translate] duration-200 ease-out hover:-translate-y-px hover:bg-muted-hover motion-reduce:transition-none"
           >
             <Ikon ad="ayar" />
             Eşiği değiştir
@@ -98,7 +102,7 @@ export async function EkipOzetiEkrani({
         <DurumSayaclari satirlar={kritik.satirlar} />
       ) : null}
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir">
+      <section className={`${KUTU} flex flex-col gap-4`}>
         <div className="flex justify-end">
           <KritikFiltresiDugmesi filtre={filtre} />
         </div>
@@ -115,7 +119,6 @@ export async function EkipOzetiEkrani({
           ) : (
             <OzetTablosu
               filtre={filtre}
-              esik={esik}
               satirlar={
                 // Sıralama filtreden sonra, yalnızca görünen satırlara (T-29.1).
                 filtre.siralama

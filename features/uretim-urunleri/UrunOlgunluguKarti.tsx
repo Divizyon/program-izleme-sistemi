@@ -75,22 +75,19 @@ export async function UrunOlgunluguKarti({ sira = 0 }: { sira?: number }) {
         <PanoMesaji>Yayımlanmış ürün yok.</PanoMesaji>
       ) : (
         <>
-          <div
-            aria-hidden="true"
-            className="flex h-3 gap-1 overflow-hidden rounded-full"
-          >
+          <div aria-hidden="true" className="flex h-3 gap-1 overflow-hidden">
             {dagilim.seviyeler
               .filter((s) => s.sayi > 0)
               .map((s) => (
                 <span
                   key={s.kod}
-                  className={`block h-full origin-left rounded-full motion-safe:animate-dolum ${SEVIYE_RENGI[s.kod]}`}
+                  className={`block h-full origin-left motion-safe:animate-dolum ${SEVIYE_RENGI[s.kod]}`}
                   style={{ flexGrow: s.sayi }}
                 />
               ))}
             {dagilim.seviyesiz > 0 && (
               <span
-                className="block h-full rounded-full bg-muted"
+                className="block h-full bg-muted"
                 style={{ flexGrow: dagilim.seviyesiz }}
               />
             )}
@@ -100,7 +97,7 @@ export async function UrunOlgunluguKarti({ sira = 0 }: { sira?: number }) {
               <div key={s.kod} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className={`size-2.5 shrink-0 rounded-full ${SEVIYE_RENGI[s.kod]}`}
+                  className={`size-2.5 shrink-0 ${SEVIYE_RENGI[s.kod]}`}
                 />
                 <dt className="text-body-sm text-muted-foreground">{s.ad}</dt>
                 <dd className="ms-auto font-heading text-heading-sm text-foreground tabular-nums">
@@ -112,7 +109,7 @@ export async function UrunOlgunluguKarti({ sira = 0 }: { sira?: number }) {
               <div className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full bg-muted"
+                  className="size-2.5 shrink-0 bg-muted"
                 />
                 <dt className="text-body-sm text-muted-foreground">
                   Belirtilmemiş

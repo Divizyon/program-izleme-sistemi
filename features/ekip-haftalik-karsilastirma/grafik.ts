@@ -1,4 +1,5 @@
 import type { EkipSerisi } from "@/lib/ekip-haftalik-devam";
+import type { CSSProperties } from "react";
 import type { HaftaNoktasi } from "@/lib/haftalik-devam";
 import {
   cizimHesapla,
@@ -46,26 +47,71 @@ export function sutunGenisligi(
 }
 
 /**
- * Grafik serisi renkleri (DESIGN_RULES · grafik serisi paleti). Tailwind
- * sınıfları tam yazılır ki derleme bulabilsin. Ekip sayısı paleti aşarsa
- * renkler başa döner; desen farkı ayrımı sürdürür.
+ * Grafik serisi renkleri (DESIGN_RULES · grafik serisi paleti). İlk sekiz ekip
+ * paletten renk alır; sonrakilerin rengi sırasından hesaplanır: renk
+ * çemberinde altın açıyla (≈137,5°) ilerlenir, böylece ekip sayısı ne kadar
+ * artarsa artsın komşu ekipler birbirinden uzak tonlar alır (deneme/ui-ux,
+ * 16 Aralık). Renk sıradan geldiği için bir ekip her açılışta aynı renktedir;
+ * rastgele değildir. Renk `--seri` değişkeniyle verilir: öğeye `renk.stil`
+ * yazılır, sınıflar (stroke-/fill-/bg-(--seri)) onu kullanır.
  */
 export const SERI_RENKLERI = [
-  { cizgi: "stroke-chart-1", dolgu: "fill-chart-1", zemin: "bg-chart-1" },
-  { cizgi: "stroke-chart-2", dolgu: "fill-chart-2", zemin: "bg-chart-2" },
-  { cizgi: "stroke-chart-3", dolgu: "fill-chart-3", zemin: "bg-chart-3" },
-  { cizgi: "stroke-chart-4", dolgu: "fill-chart-4", zemin: "bg-chart-4" },
-  { cizgi: "stroke-chart-5", dolgu: "fill-chart-5", zemin: "bg-chart-5" },
-  { cizgi: "stroke-chart-6", dolgu: "fill-chart-6", zemin: "bg-chart-6" },
-  { cizgi: "stroke-chart-7", dolgu: "fill-chart-7", zemin: "bg-chart-7" },
-  { cizgi: "stroke-chart-8", dolgu: "fill-chart-8", zemin: "bg-chart-8" },
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
+  "var(--color-chart-6)",
+  "var(--color-chart-7)",
+  "var(--color-chart-8)",
 ] as const;
+
+const ALTIN_ACI = 137.508;
+
+/**
+ * Sıradaki ekibin rengi. Paletteki ilk sekizde CSS değişkeni; sonrakilerde
+ * yalnızca ton açısı (derece) döner, rengin kendisi globals.css'teki
+ * `.seri-ton` sınıfında kurulur (bileşende renk fonksiyonu yazılmaz).
+ */
+export function seriRengi(
+  sira: number,
+): { tur: "palet"; deger: string } | { tur: "ton"; deger: string } {
+  if (sira < SERI_RENKLERI.length)
+    return { tur: "palet", deger: SERI_RENKLERI[sira] };
+  const ton = Math.round(
+    ((sira - SERI_RENKLERI.length) * ALTIN_ACI + 20) % 360,
+  );
+  return { tur: "ton", deger: String(ton) };
+}
+
+export interface SeriRengi {
+  cizgi: string;
+  dolgu: string;
+  zemin: string;
+  /** Karşılaştırma için: palet değişkeni ya da "ton:<derece>". */
+  deger: string;
+  stil: CSSProperties;
+}
+
+function seriRengiStili(sira: number): SeriRengi {
+  const r = seriRengi(sira);
+  const on = r.tur === "ton" ? "seri-ton " : "";
+  return {
+    cizgi: `${on}stroke-(--seri)`,
+    dolgu: `${on}fill-(--seri)`,
+    zemin: `${on}bg-(--seri)`,
+    deger: r.tur === "ton" ? `ton:${r.deger}` : r.deger,
+    stil: {
+      [r.tur === "ton" ? "--seri-ton" : "--seri"]: r.deger,
+    } as CSSProperties,
+  };
+}
 
 /** Çizgi desenleri (SVG stroke-dasharray); düz, kesik, noktalı, kesik-noktalı. */
 export const SERI_DESENLERI = [undefined, "10 5", "1.5 4", "8 3 2 3"] as const;
 
 export interface SeriStili {
-  renk: (typeof SERI_RENKLERI)[number];
+  renk: SeriRengi;
   desen: (typeof SERI_DESENLERI)[number];
 }
 
@@ -76,7 +122,7 @@ export interface SeriStili {
  */
 export function seriStili(sira: number): SeriStili {
   return {
-    renk: SERI_RENKLERI[sira % SERI_RENKLERI.length],
+    renk: seriRengiStili(sira),
     desen: SERI_DESENLERI[sira % SERI_DESENLERI.length],
   };
 }

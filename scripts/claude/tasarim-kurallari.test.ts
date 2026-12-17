@@ -30,6 +30,13 @@ describe("denetle · hatalar", () => {
       '<div className="rounded-4xl md:rounded-t-5xl" />',
       ["hata:kose", "hata:kose"],
     ],
+    [
+      '<section className="rounded-2xl" /><li className="rounded-xl" />',
+      ["hata:kose", "hata:kose"],
+    ],
+    ['<button className="h-10 rounded-full px-4" />', ["hata:kose"]],
+    ['<tr className="hover:bg-buz/20" />', ["hata:buz-tonu"]],
+    ['<rect className="group-hover/gun:fill-buz/20" />', ["hata:buz-tonu"]],
     ['<div className="animate-belir" />', ["hata:hareket-azaltma"]],
     ['<i className="hover:animate-spin" />', ["hata:hareket-azaltma"]],
     ['<i className="motion-reduce:animate-pulse" />', ["hata:hareket-azaltma"]],
@@ -53,10 +60,12 @@ describe("denetle · temiz kod", () => {
     '<button className="inline-flex h-8 rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover" />',
     '<div className="rounded-md border border-border bg-card p-4 shadow-card" />',
     '<dl className="grid grid-cols-[max-content_1fr] gap-2" />',
-    // Yeni tasarımın köşe ölçeği ve hareketi (DESIGN_RULES 1.3, §7, §7.1)
-    '<button className="h-10 rounded-full bg-primary ps-4 pe-5" />',
-    '<section className="rounded-2xl shadow-card" /><div className="rounded-3xl" />',
-    '<th className="first:rounded-s-xl last:rounded-e-xl before:rounded-full" />',
+    // 2.0: köşe 7px, nokta ve madde işareti tam yuvarlak, işe göre adlı renkler
+    '<section className="rounded-md shadow-card" /><th className="first:rounded-s-md" />',
+    '<dt className="before:size-1.5 before:rounded-full before:bg-baslik-cizgi" />',
+    '<span className="size-2 rounded-full bg-success" />',
+    '<tr className="hover:bg-uzerine" /><span className="bg-etiket-zemin" />',
+    '<div className="before:from-buz/5 before:to-buz/25" />',
     '<a className="transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none" />',
     '<li className="motion-safe:animate-belir md:motion-safe:animate-spin animate-none" />',
     '<a className="group-data-[dar=true]/yan:px-0 md:group-data-[dar=true]/yan:sr-only" />',
@@ -105,9 +114,18 @@ describe("denetle · uyarılar", () => {
     ).toEqual([]);
   });
 
-  it("aynı dosyada iki birincil butonu uyarır", () => {
-    const b = '<button className="h-8 bg-primary px-3" />';
-    expect(kurallar(`${b}\n${b}`)).toEqual(["uyari:tek-birincil-buton"]);
+  it("ortak tanımın elle yazılmasını uyarır, tanım dosyasında uyarmaz", () => {
+    const elle =
+      '<button className="h-10 bg-secili px-4 text-secili-yazi" />\n<div className="kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir" />\n<h2 className="flex before:h-5 before:w-1 before:bg-baslik-cizgi" />';
+    expect(kurallar(elle)).toEqual([
+      "uyari:ortak-tanim",
+      "uyari:ortak-tanim",
+      "uyari:ortak-tanim",
+    ]);
+    expect(denetle(elle, "components/gorunum.ts")).toEqual([]);
+    expect(
+      kurallar("<button className={`${DUGME_BIRINCIL} group/goster`} />"),
+    ).toEqual([]);
   });
 
   it("satır içi stilde görsel değeri uyarır", () => {

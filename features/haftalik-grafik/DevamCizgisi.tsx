@@ -26,7 +26,7 @@ export interface DevamCizgisiNoktasi {
 }
 
 /**
- * Ortalama devam çizgisi: altı turuncu geçişli alan, noktalar beyaz içli;
+ * Ortalama devam çizgisi: altı sarı geçişli alan, noktalar beyaz içli;
  * son biten nokta dolu, devam eden nokta kesik çizgili. Sunucuda SVG.
  */
 export function DevamCizgisi({
@@ -120,7 +120,7 @@ export function DevamCizgisi({
             <polyline
               points={p}
               fill="none"
-              stroke="var(--color-btn-hover)"
+              stroke="var(--color-brand)"
               strokeWidth={2.5}
               strokeLinejoin="round"
               strokeLinecap="round"

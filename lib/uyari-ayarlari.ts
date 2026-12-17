@@ -91,7 +91,7 @@ export const UYARI_TURU_KURALLARI: Readonly<
     esik: { tur: "sabit", ad: "Katılım oranı", deger: "%20" },
   },
   uretim_verisi_eksik: {
-    kural: "Ekibin üretim verisi eksik.",
+    kural: "Veri eksik.",
     esik: { tur: "yok" },
   },
   donemlik_ilerleme_yok: {

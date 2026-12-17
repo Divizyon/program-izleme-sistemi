@@ -8,7 +8,9 @@ import type { MarketplaceOkumaSonucu } from "@/lib/marketplace-urunleri";
 import { marketplaceUrunleriniGetir } from "@/lib/supabase/marketplace-deposu";
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+import { istanbulGunu } from "@/lib/devam";
 
+import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
 import {
   olgunlukAdi,
   urunSatiri,
@@ -16,7 +18,8 @@ import {
   type UrunSatiri,
 } from "./urunler";
 
-// Üretim görünümü ürün listesinin verisi (E4-T04).
+// Üretim görünümü ürün listesinin ve sprint bazında ürün çıktısının verisi
+// (E4-T04, E4-T05).
 //
 // Ürünler T-4.3/T-4.4/T-4.6'nın tek giriş noktasından
 // (marketplaceUrunleriniGetir: izin, doğrulama, eşleştirme, kişi verisi
@@ -35,6 +38,8 @@ export type UretimUrunleriVerisi =
       durum: "tamam";
       urunler: UrunSatiri[];
       sprintler: SprintBilgisi[];
+      /** Sprint bazında ürün çıktısı (E4-T05); kişi verisi taşımaz. */
+      sprintCiktisi: SprintCiktisiSatiri[];
       /**
        * Ekrana adı giden, ortak listede eşleşmiş üyeler (kişi düzeyi; tarayıcıya
        * gitmez). Erişim kaydı bunlar için yazılır.
@@ -123,6 +128,11 @@ export async function uretimUrunleriniOku(
     durum: "tamam",
     urunler: sonuc.urunler.map((u) => urunSatiri(u, harita, adlar)),
     sprintler,
+    sprintCiktisi: sprintCiktisi(
+      sonuc.urunler,
+      sprintler,
+      istanbulGunu(new Date()),
+    ),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };

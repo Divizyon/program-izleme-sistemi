@@ -2,8 +2,15 @@ import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
+import { OzeteDon } from "@/components/OzeteDon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
+import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { oturumuOku } from "@/lib/oturum";
 import { SAYI_ADLARI, SAYI_TURLERI } from "@/lib/plan-gerceklesme";
 import { formatGun } from "@/lib/tarih";
@@ -18,28 +25,27 @@ import {
 } from "./gorunum";
 import { TarihSecici } from "./TarihSecici";
 import { planOzetiVerisiniOku } from "./veri";
+import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
 
 const BAGLANTI_SINIFI =
-  "text-foreground underline decoration-primary underline-offset-2 hover:decoration-2";
+  "text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2";
 
-const KART =
-  "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
+const KART = `${KUTU} flex flex-col gap-4`;
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak (globals.css thead taban stilinin
 // yerine geçer).
-const BASLIK =
-  "border-b-0 px-3 py-2.5 font-heading text-heading-sm whitespace-nowrap text-foreground first:rounded-s-xl last:rounded-e-xl";
+const BASLIK = TABLO_BASLIK;
 
 const SATIR_HUCRELERI =
   "[&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3";
 
 // Tablodaki sayı: tıklanınca o sayının epic'leri listelenir.
 const SAYI_BAGLANTISI =
-  "inline-flex h-8 min-w-9 items-center justify-center rounded-full px-2.5 font-heading text-heading-sm text-foreground tabular-nums underline decoration-primary underline-offset-2 transition-[background-color,color] duration-200 ease-out hover:bg-brand hover:text-primary-foreground hover:no-underline motion-reduce:transition-none";
+  "inline-flex h-8 min-w-9 items-center justify-center px-2.5 font-heading text-heading-sm text-foreground tabular-nums underline decoration-gri-dolgu underline-offset-2 transition-[background-color,color] duration-200 ease-out hover:bg-brand hover:text-primary-foreground hover:no-underline motion-reduce:transition-none";
 
 const gun = (g: string | null) => (g === null ? "—" : formatGun(g));
 
@@ -58,10 +64,13 @@ function clickupKartAdresi(kartId: string): string {
 export async function PlanOzetiEkrani({
   liste,
   tarih,
+  geri,
 }: {
   liste: Parametre;
   /** Değerlendirme tarihi (?tarih=YYYY-MM-DD, T-40.2); yoksa bugün. */
   tarih?: Parametre;
+  /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
+  geri?: Parametre;
 }) {
   const erisim = planOzetiErisimi(await oturumuOku());
   if (erisim !== 200) {
@@ -107,7 +116,8 @@ export async function PlanOzetiEkrani({
         : ekip;
 
   return (
-    <main className="flex flex-1 flex-col gap-5 p-6">
+    <main className={SAYFA}>
+      <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
           baslik="Plan ve gerçekleşme"
@@ -120,7 +130,7 @@ export async function PlanOzetiEkrani({
           ]}
         />
         {veri.durum === "tamam" && (
-          <p className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
+          <p className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm text-muted-foreground tabular-nums">
             <Ikon ad="takvim" className="size-4" />
             {veri.program ? `${veri.program.ad} · ` : ""}
             {gecmisMi
@@ -208,7 +218,7 @@ export async function PlanOzetiEkrani({
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-primary group-hover/satir:text-primary-foreground"
+                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
                           >
                             {projeAdi(p.ekip).charAt(0).toLocaleUpperCase("tr")}
                           </span>
@@ -281,7 +291,7 @@ export async function PlanOzetiEkrani({
       {secili && (
         <section id="kart-listesi" className={KART}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary">
+            <h2 className={BOLUM_BASLIGI}>
               {projeAdi(secili.ekip)} · {secili.sprint.ad} ·{" "}
               {sayiAdi(secili.tur)} ({secili.kartlar.length})
             </h2>
@@ -294,7 +304,7 @@ export async function PlanOzetiEkrani({
                     })
                   : EKRANLAR.plan_ozeti.adres
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
+              className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
             >
               <Ikon ad="kapat" className="size-4" />
               Listeyi kapat
@@ -309,7 +319,7 @@ export async function PlanOzetiEkrani({
               {secili.kartlar.map((k) => (
                 <li
                   key={k.id}
-                  className="flex flex-col gap-0.5 rounded-xl border border-border px-4 py-3 transition-colors duration-200 hover:bg-primary/6 motion-reduce:transition-none"
+                  className="flex flex-col gap-0.5 border border-border px-4 py-3 transition-colors duration-200 hover:bg-uzerine motion-reduce:transition-none"
                 >
                   <a
                     href={clickupKartAdresi(k.id)}

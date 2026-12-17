@@ -85,4 +85,52 @@ test.describe("direktör hesabıyla", () => {
     expect(metin).not.toContain(direktor.eposta!);
     expect(metin).not.toMatch(/\S+@\S+\.\S+/);
   });
+  test("her kart tek bir ayrıntı bağlantısı taşır ve doğru adrese gider (E8-T10)", async ({
+    page,
+  }) => {
+    test.skip(
+      !direktor.eposta || !direktor.parola,
+      "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
+    );
+
+    await page.goto("/giris?sonra=%2Fozet");
+    await page.getByLabel("E-posta").fill(direktor.eposta!);
+    await page.getByLabel("Parola").fill(direktor.parola!);
+    await page.getByRole("button", { name: "Giriş yap" }).click();
+    await expect(page).toHaveURL(/\/ozet$/, { timeout: GIRIS_SURESI });
+
+    const yollar: Record<string, string> = {
+      katilim: "/katilim",
+      destek: "/katilim/gunluk",
+      uretim: "/program/ozet",
+      gelisim: "/degerlendirme",
+      urun_hedefi: "/program/urun-hedefi",
+    };
+    for (const [kod, yol] of Object.entries(yollar)) {
+      const baglanti = page.locator(`[data-ozet-karti="${kod}"] a`);
+      await expect(baglanti).toHaveCount(1);
+      const href = (await baglanti.getAttribute("href")) ?? "";
+      expect(new URL(href, "http://x").pathname).toBe(yol);
+      // Tüm ekipler: ekip parametresi yok.
+      expect(href).not.toContain("ekip=");
+    }
+    await page.locator('[data-ozet-karti="katilim"] a').click();
+    await expect(page).toHaveURL(/\/katilim(\?|$)/);
+
+    // Ayrıntı ekranında "Özete dön" özete götürür; özet aynı haliyle açılır.
+    await page.getByRole("link", { name: "Özete dön" }).click();
+    await expect(page).toHaveURL(/\/ozet$/);
+    await expect(page.locator("[data-ozet-karti]")).toHaveCount(5);
+
+    // Her ayrıntı ekranı geri bağlantısını gösterir.
+    for (const yol of Object.values(yollar)) {
+      await page.goto(`${yol}?geri=%2Fozet`);
+      await expect(page.getByRole("link", { name: "Özete dön" })).toBeVisible();
+    }
+    // Menüden (geri olmadan) açılınca görünmez; dış adres kabul edilmez.
+    await page.goto("/katilim");
+    await expect(page.getByRole("link", { name: "Özete dön" })).toHaveCount(0);
+    await page.goto("/katilim?geri=https%3A%2F%2Fkotu.example");
+    await expect(page.getByRole("link", { name: "Özete dön" })).toHaveCount(0);
+  });
 });

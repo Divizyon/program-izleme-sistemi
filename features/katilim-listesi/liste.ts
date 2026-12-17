@@ -1,4 +1,3 @@
-import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
   formatDegisim,
   haftalikDegisim,
@@ -73,8 +72,6 @@ export interface ListeGirdisi {
   kayitlar: readonly EtkinlikKaydi[];
   /** Hesabın yapıldığı gün (Türkiye saati). */
   bugun: Gun;
-  /** Programın ortak sprintleri (ortak.sprints); Aktif Sprint kısayolu için (T-37.1). */
-  sprintler: readonly SprintAraligi[];
   /** Ekiplerin mentor üyelikleri (T-27.1); verilmezse mentor sütunu boş. */
   mentorlar?: readonly MentorUyeligi[];
   /** Kritik eşik (T-25.1); verilmezse varsayılan eşik. */

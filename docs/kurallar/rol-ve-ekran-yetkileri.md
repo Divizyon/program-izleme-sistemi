@@ -46,6 +46,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Ekran                                    | Story       | Veri     | Direktörlük | Rolü yok |
 | ---------------------------------------- | ----------- | -------- | :---------: | :------: |
 | Direktörlük özeti                        | IZL-US8.1.1 | Toplu    |      ✓      |    ✗     |
+| Raporlar                                 | US-9.1.1    | Toplu    |      ✓      |    ✗     |
 | Ekip özet tablosu                        | US-20       | Toplu    |      ✓      |    ✗     |
 | Katılımcı devam listesi                  | US-21       | Bireysel |      ✓      |    ✗     |
 | Katılımcının etkinlik detayı             | US-22       | Bireysel |      ✓      |    ✗     |
@@ -94,31 +95,34 @@ Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
 Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rotalar açılırken farklı bir adres seçilirse yalnızca `EKRANLAR` güncellenir.
 
-| Ekran                           | Adres                           |
-| ------------------------------- | ------------------------------- |
-| Ekip özet tablosu               | `/katilim`                      |
-| Katılımcı devam listesi         | `/katilim/katilimcilar`         |
-| Katılımcı detayı                | `/katilim/katilimcilar/[id]`    |
-| Direktörlük toplu görünümü      | `/katilim/toplu`                |
-| Günlük aktifliği                | `/katilim/gunluk`               |
-| Haftalık grafik                 | `/katilim/haftalik`             |
-| Ekip haftalık karşılaştırması   | `/katilim/haftalik/ekipler`     |
-| Ekip haftalık değişimi          | `/katilim/degisim`              |
-| Etkinlikler                     | `/etkinlikler`                  |
-| Ürün listesi                    | `/uretim`                       |
-| Ürün detayı                     | `/uretim/[id]`                  |
-| Katılımcı haftalık değişimi     | `/katilim/degisim/katilimcilar` |
-| Ekip listesi                    | `/program`                      |
-| Program İlerlemesi              | `/program/ilerleme`             |
-| Sprint plan / gerçekleşme özeti | `/program/ozet`                 |
-| İlk ve güncel plan              | `/program/ozet/plan-degisimi`   |
-| Başlangıç planı ve teslimler    | `/program/plan`                 |
-| Kapanmış sprint sonucu          | `/program/kapanis`              |
-| Eşleşmeyen kayıtlar             | `/eslesmeyen-kayitlar`          |
-| Erişim kayıtları                | `/erisim-kayitlari`             |
-| Kaynak durumu                   | `/kaynak-durumu`                |
-| 360° değerlendirme sonuçları    | `/degerlendirme`                |
-| İlerleme yok eşikleri           | `/degerlendirme/esikler`        |
+| Ekran                            | Adres                           |
+| -------------------------------- | ------------------------------- |
+| Raporlar                         | `/raporlar`                     |
+| Ekip özet tablosu                | `/katilim`                      |
+| Katılımcı devam listesi          | `/katilim/katilimcilar`         |
+| Katılımcı detayı                 | `/katilim/katilimcilar/[id]`    |
+| Direktörlük toplu görünümü       | `/katilim/toplu`                |
+| Günlük aktifliği                 | `/katilim/gunluk`               |
+| Talepler (Günlük aktifliği altı) | `/katilim/gunluk/talepler`      |
+| Haftalık grafik                  | `/katilim/haftalik`             |
+| Ekip haftalık karşılaştırması    | `/katilim/haftalik/ekipler`     |
+| Ekip haftalık değişimi           | `/katilim/degisim`              |
+| Etkinlikler                      | `/etkinlikler`                  |
+| Ürün listesi                     | `/uretim`                       |
+| Ürün detayı                      | `/uretim/[id]`                  |
+| Katılımcı haftalık değişimi      | `/katilim/degisim/katilimcilar` |
+| Ekip listesi                     | `/program`                      |
+| Bekleyen işler (Ekipler altı)    | `/program/bekleyen`             |
+| Program İlerlemesi               | `/program/ilerleme`             |
+| Sprint plan / gerçekleşme özeti  | `/program/ozet`                 |
+| İlk ve güncel plan               | `/program/ozet/plan-degisimi`   |
+| Başlangıç planı ve teslimler     | `/program/plan`                 |
+| Kapanmış sprint sonucu           | `/program/kapanis`              |
+| Eşleşmeyen kayıtlar              | `/eslesmeyen-kayitlar`          |
+| Erişim kayıtları                 | `/erisim-kayitlari`             |
+| Kaynak durumu                    | `/kaynak-durumu`                |
+| 360° değerlendirme sonuçları     | `/degerlendirme`                |
+| İlerleme yok eşikleri            | `/degerlendirme/esikler`        |
 
 ## Tamamlanma koşulları ve testler
 

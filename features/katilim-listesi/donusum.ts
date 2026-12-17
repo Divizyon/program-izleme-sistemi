@@ -1,4 +1,3 @@
-import type { SprintAraligi } from "@/lib/aktif-sprint";
 import {
   istanbulGunu,
   type Etkinlik,
@@ -28,12 +27,6 @@ export interface HamVeri {
   programlar: readonly {
     id: number;
     name: string;
-    starts_on: string;
-    ends_on: string;
-  }[];
-  /** ortak.sprints */
-  sprintler: readonly {
-    iteration_id: number;
     starts_on: string;
     ends_on: string;
   }[];
@@ -76,8 +69,8 @@ function gecerli(u: HamVeri["uyelikler"][number], bugun: Gun): boolean {
 /**
  * Listenin girdisi. Program yoksa null (ekran "veri yok" der).
  *   - Dönem programın tamamıdır: bugünkü iterasyon ve ona bitişik
- *     iterasyonlar (programKapsami, T-1.1). Program günleri, etkinlikler ve
- *     sprintler bu zincirin takviminden; Günlük'ten gelen ama programa ait
+ *     iterasyonlar (programKapsami, T-1.1). Program günleri ve etkinlikler
+ *     bu zincirin takviminden; Günlük'ten gelen ama programa ait
  *     olmayan etkinlikler (seed iterasyonları, iterasyonsuz etkinlik)
  *     sayılmaz.
  *   - Katılımcılar ekiplerin "uye" rolündeki üyeleri. Aynı kişi birden çok
@@ -104,10 +97,6 @@ export function listeGirdisiniKur(
   const programGunleri = [
     ...new Set(programOlaylari.map((o) => istanbulGunu(new Date(o.starts_at)))),
   ].sort();
-
-  const sprintler: SprintAraligi[] = ham.sprintler
-    .filter((s) => kapsam.kimlikler.has(s.iteration_id))
-    .map((s) => ({ baslangic: s.starts_on, bitis: s.ends_on }));
 
   const ekipAdlari = new Map(ham.squadlar.map((s) => [s.id, s.name]));
   const kullanicilar = new Map(ham.kullanicilar.map((k) => [k.id, k]));
@@ -161,6 +150,5 @@ export function listeGirdisiniKur(
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
     bugun,
-    sprintler,
   };
 }
