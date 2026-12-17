@@ -37,4 +37,9 @@
   - Envanter: sistem döneminin sprintinin envanter iterasyonu (E5-T05); aynı sprintteki aktarılan dönemler envanter işareti almaz.
   - Eşikler `yetkinlikEsikleriniOku` ile oturumla, 360 okumasıyla aynı anda okunur; eşiği olmayan yetkinlikte varsayılan.
   - İşaretler sayfa açılışında hesaplanır; "Yenile" 360 sonuçlarını yeniler, işaretleri yenilemez (sayfa yenilenince güncellenir).
-  - Program İlerlemesi (E6-T05) ve E7-T03 uyarısı `lib/ilerleme-isareti-oku.ts`'i kullanmaya devam eder; o okuma 360 okumasının çekirdeği `lib`'e taşınınca bağlanır ("A yolu").
+  - Program İlerlemesi (E6-T05) ve E7-T03 uyarısı `lib/ilerleme-isareti-oku.ts`'i kullanır; 360 okumasının çekirdeği `lib`'e taşınınca (A1, #277) bağlandı ("A yolu" A2).
+- **Ortak okuma (A2, Selçuk 15 ve 16 Aralık):** 360 ekranı ve `ilerlemeIsaretleriniOku` aynı okumayı kullanır: [`lib/degerlendirme-360-oku.ts`](../../lib/degerlendirme-360-oku.ts) · `degerlendirme360uOku` (React `cache`, istek başına bir kez). Veritabanı işleri [`lib/supabase/degerlendirme-360-deposu.ts`](../../lib/supabase/degerlendirme-360-deposu.ts) (`features/degerlendirme-360/depo.ts`'ten taşındı).
+  - Rol ve izin okumadan önce (`degerlendirmeyiOku`); `pizle_360_*` görünümleri `service_role` ile sunucuda; her okuma `import_log`'a bir satır yazar (yanıttan sonra, `loguDene`).
+  - İşaretler ve kırılım dönem sırasına göre eskiden yeniye döner (`ilerlemeyiHesapla`).
+  - `ilerlemeIsaretleriniOku` hata olursa, okuma 200 dönmezse ya da eşikler okunamazsa `null` döner, fırlatmaz.
+  - Erişim kaydı: 360 ekranı ("ekran") gösterilen kişiler için yazar; işaret okuması ("isaret") yazmaz, çünkü Program İlerlemesi'ne yalnız ekip düzeyi sayılar gider ([dikkat işaretleri](dikkat-isaretleri.md)).

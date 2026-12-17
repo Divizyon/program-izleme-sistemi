@@ -1,10 +1,11 @@
 "use server";
 
 import { oturumuOku } from "@/lib/oturum";
+import { degerlendirme360Bagimliliklari } from "@/lib/supabase/degerlendirme-360-deposu";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
 import { acikUcluCevaplariGetir, type AcikUcluSonucu } from "./acik-uclu";
-import { acikUcluSatirlariniOku, degerlendirme360Bagimliliklari } from "./depo";
+import { acikUcluSatirlariniOku } from "./depo";
 import {
   degerlendirmeyiOku,
   type YenilemeSonucu,

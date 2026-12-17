@@ -20,7 +20,8 @@ import type { Degerlendirme360Verisi } from "./okuma";
 // Karşılaştırma girdisi yalnız kişi düzeyi yetkisinde dolu (karsilastirma
 // null): o durumda işaret hesaplanamaz ve null döner; panel "İlerleme
 // işaretleri henüz alınmadı." der. Program İlerlemesi (E6-T05) ve E7-T03
-// uyarısı bu hesabı kullanmaz; onlar lib'deki okumayı bekler (A yolu).
+// uyarısı da aynı hesabı aynı okumayla kullanır (lib/ilerleme-isareti-oku.ts,
+// A yolu A2).
 
 export interface IlerlemeHesabiGirdisi {
   veri: Pick<
@@ -61,15 +62,32 @@ function envanterDonemleri(
 }
 
 /**
- * 360 ekranının verisinden işaretler ve kırılım. Karşılaştırma girdisi yoksa
- * (kişi düzeyi yetkisi yok) ya da eşikler okunamadıysa null.
+ * Kayıtları dönem sırasına göre dizer, eskiden yeniye (A2, Selçuk 16 Aralık).
+ * Seçenekler en yeni üstte geldiği için sıra tersinden alınır; listede
+ * olmayan dönem sona kalır. Aynı dönemdekiler gelişteki sırasını korur.
+ */
+function eskidenYeniye<T extends { donem: string }>(
+  kayitlar: readonly T[],
+  secenekler: readonly { anahtar: string }[],
+): T[] {
+  const sira = new Map(
+    secenekler.map((s, i) => [s.anahtar, secenekler.length - 1 - i]),
+  );
+  const yer = (d: string) => sira.get(d) ?? secenekler.length;
+  return [...kayitlar].sort((a, b) => yer(a.donem) - yer(b.donem));
+}
+
+/**
+ * 360 ekranının verisinden işaretler ve kırılım, dönemleri eskiden yeniye.
+ * Karşılaştırma girdisi yoksa (kişi düzeyi yetkisi yok) ya da eşikler
+ * okunamadıysa null.
  */
 export function ilerlemeyiHesapla(
   g: IlerlemeHesabiGirdisi,
 ): IlerlemeVerisi | null {
   const karsilastirma = g.veri.karsilastirma;
   if (karsilastirma === null || g.esikler === null) return null;
-  return ilerlemeIsaretle({
+  const veri = ilerlemeIsaretle({
     donemler: [...karsilastirma.secenekler].reverse(),
     puanlar: karsilastirma.kayitlar,
     envanter: envanterDonemleri(g),
@@ -77,4 +95,8 @@ export function ilerlemeyiHesapla(
     varsayilanEsik: VARSAYILAN_ILERLEME_ESIGI,
     yetkinlikKimlikleri: g.yetkinlikKimlikleri,
   });
+  return {
+    isaretler: eskidenYeniye(veri.isaretler, g.veri.donemSecenekleri),
+    kirilim: eskidenYeniye(veri.kirilim, g.veri.donemSecenekleri),
+  };
 }

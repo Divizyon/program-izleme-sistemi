@@ -3,6 +3,8 @@ import type { Program } from "@/lib/program-secimi";
 import type { DosyaBicimi, RaporDosyasi } from "@/lib/rapor-dosyasi";
 import type { Oturum } from "@/lib/yetki";
 
+import type { ArsivKaydi } from "./depo";
+
 import {
   raporDosyasiModeli,
   raporSecimiSemasi,
@@ -10,12 +12,14 @@ import {
 } from "./dosya";
 import { raporlarErisimi } from "./erisim";
 import { raporIcerigi, type IcerikVerisi } from "./icerik";
-import { DOSYA_OLUSTURULAMADI } from "./indirme";
+import { ARSIVLENEMEDI, DOSYA_OLUSTURULAMADI } from "./indirme";
 
 // Raporlar · dosya indirme isteği · E9-T05. Sıra: rol → istek doğrulama →
 // (raporu alan, verinin tarihi, programlar ve raporun değerleri aynı anda) →
-// içerik → model → dosya. İstek yalnız seçimleri taşır; değerleri sunucu
-// ekranın okuyucularıyla okur (E9-T06 ön şartı, Selçuk 17 Aralık).
+// içerik → model → iki biçim → arşiv → dosya. İstek yalnız seçimleri taşır;
+// değerleri sunucu ekranın okuyucularıyla okur (E9-T06 ön şartı, Selçuk 17
+// Aralık). Arşiv (E9-T06, US-9.3.1): indirilen biçim hangisi olursa olsun Excel
+// ve PDF aynı modelden üretilip arşivlenir; arşivlenemezse dosya dönmez.
 // Bağımlılıklar dışarıdan gelir; route (app/raporlar/dosya/route.ts) gerçek
 // okumaları, testler sahtelerini verir. Dosya üretilemezse hata döner ve
 // arşive kayıt eklenmez (arşiv E9-T06; kayıt ancak dosya üretildikten sonra
@@ -42,6 +46,8 @@ export interface DosyaIstegiBagimliliklari {
   /** Seçilen raporun değerleri, ekranın okuyucularıyla (icerik-oku.ts). */
   icerikVerisiniOku(secim: RaporSecimi): Promise<IcerikVerisi>;
   uret(dosya: RaporDosyasi, bicim: DosyaBicimi): Promise<UretilenDosya>;
+  /** Raporu arşive yazar (depo.ts); yazamazsa hata fırlatır. */
+  arsivle(kayit: ArsivKaydi): Promise<void>;
   /** Üretim hatasının kaydı (sunucu günlüğü); kişi verisi taşımaz. */
   hataKaydet(neden: string, hata: unknown): void;
 }
@@ -89,8 +95,27 @@ export async function raporDosyasiIstegi(
     if (model.durum === "gecersiz") {
       return { durum: 400, mesaj: ISTEK_GECERSIZ };
     }
-    const dosya = await b.uret(model.dosya, secim.data.bicim);
-    return { durum: 200, dosya };
+    // İki biçim aynı modelden: saklanan iki dosya indirilenle aynı değerleri taşır.
+    const [xlsx, pdf] = await Promise.all([
+      b.uret(model.dosya, "xlsx"),
+      b.uret(model.dosya, "pdf"),
+    ]);
+    try {
+      await b.arsivle({
+        donem:
+          secim.data.tur === "aylik"
+            ? { tur: "aylik", ay: secim.data.ay }
+            : { tur: "sprint", sprintId: Number(secim.data.sprint) },
+        alanKisi: b.oturum.kullaniciId,
+        alinmaAni: b.simdi,
+        xlsx: xlsx.baytlar,
+        pdf: pdf.baytlar,
+      });
+    } catch (hata) {
+      b.hataKaydet("rapor arşive kaydedilemedi", hata);
+      return { durum: 500, mesaj: ARSIVLENEMEDI };
+    }
+    return { durum: 200, dosya: secim.data.bicim === "xlsx" ? xlsx : pdf };
   } catch (hata) {
     b.hataKaydet("dosya üretilemedi", hata);
     return { durum: 500, mesaj: DOSYA_OLUSTURULAMADI };
