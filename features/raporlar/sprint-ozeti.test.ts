@@ -89,6 +89,7 @@ function uyari(
     kapanma: null,
     kapanmaNedeni: null,
     kararDurumu,
+    kararNotu: null,
   };
 }
 
