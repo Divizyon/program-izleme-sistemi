@@ -48,6 +48,7 @@ export const GELISIM_KOLONLARI = [
   "sprint_average_score",
   "sprint_total_score",
   "scored_count",
+  "source_updated_at",
 ] as const;
 
 /** Yalnızca yayımlanmış dönem gösterilir; onaylı ama yayımlanmamış görünmez. */
@@ -107,6 +108,8 @@ export const gelisimSatiriSemasi = z.object({
   sprint_total_score: z.preprocess(bosuAt, ondalik().optional()),
   /** Geçerli puanı olan katılımcı sayısı. */
   scored_count: z.preprocess(bosuAt, ondalik().optional()),
+  /** Sonucun içeriğinin en son değiştiği an (Rev. 19); Özet kartının zamanı. */
+  source_updated_at: z.preprocess(bosuAt, zaman().optional()),
 });
 
 export type GelisimSatiri = z.infer<typeof gelisimSatiriSemasi>;
