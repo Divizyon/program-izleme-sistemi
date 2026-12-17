@@ -7,6 +7,7 @@ import {
   type DirektorlukOzeti,
 } from "@/lib/direktorluk-toplu";
 
+import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import { oturumuOku } from "@/lib/oturum";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
@@ -39,6 +40,8 @@ export async function DirektorlukTopluEkrani() {
     );
   }
 
+  // 182: grafikteki eşik çizgisi; okuma toplu okumayla aynı anda.
+  const esikSozu = kritikEsigiOku();
   let ozet: DirektorlukOzeti | null = null;
   try {
     ozet = direktorlukOzeti(topluSatirlariDogrula(await topluSatirlariOku()));
@@ -46,7 +49,10 @@ export async function DirektorlukTopluEkrani() {
     console.error(hata);
   }
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
-  const sonGuncelleme = await okumaGuncellemesi("gunluk");
+  const [sonGuncelleme, esik] = await Promise.all([
+    okumaGuncellemesi("gunluk"),
+    esikSozu,
+  ]);
 
   return (
     <main className={SAYFA}>
@@ -66,7 +72,7 @@ export async function DirektorlukTopluEkrani() {
         kaynak="gunluk"
         bos={<IlkYuklemeHatasi metin="Program ve squad ortalamaları" />}
       >
-        {ozet === null ? null : <TopluOranlar ozet={ozet} />}
+        {ozet === null ? null : <TopluOranlar ozet={ozet} esik={esik} />}
       </OrtakYenileme>
     </main>
   );

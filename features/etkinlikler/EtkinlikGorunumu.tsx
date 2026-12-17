@@ -30,11 +30,13 @@ import {
   type EkranEtkinligi,
   type EtkinlikFiltresi,
   type SprintSecenegi,
+  haftalikKatilim,
 } from "./etkinlikler";
 import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
 import { KatilimOzeti } from "./KatilimOzeti";
 import { KatilimDetayi, KatilimHucresi } from "./KatilimSayilari";
-import { KUTU } from "@/components/gorunum";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { SutunGrafik } from "@/components/SutunGrafik";
 
 type Gorunum = "liste" | "takvim";
 
@@ -165,6 +167,28 @@ export function EtkinlikGorunumu({
 
         <KatilimOzeti etkinlikler={ozetler} ekipAdlari={ekipAdlari} />
       </div>
+
+      {/* 182: haftalık etkinlik katılımı; listedeki haftalar ve sayılar,
+          filtre değişince grafik de değişir. */}
+      <section
+        aria-labelledby="haftalik-katilim"
+        className={`${KUTU} flex flex-col gap-3`}
+      >
+        <h2 id="haftalik-katilim" className={BOLUM_BASLIGI}>
+          Haftalık etkinlik katılımı
+        </h2>
+        <SutunGrafik
+          ad="Haftalara göre etkinlik katılımı"
+          seriAdi="Katılan"
+          sutunlar={haftalikKatilim(suzulmus, simdi).map((h) => ({
+            etiket: h.etiket,
+            baslik: h.baslik,
+            deger: h.katilan,
+          }))}
+          bicim={(d) => `${d} katılım`}
+          aciklama="Haftada gerçekleşen etkinliklerin katılan toplamı; sütunu olmayan haftada gerçekleşmiş etkinlik yok."
+        />
+      </section>
 
       {/* Ayrıntılı filtreler "Filtrele" ile açılan kutuda; seçili
           filtrelerin çipleri her zaman görünür. Ayrı "Filtreler" kutusu ve

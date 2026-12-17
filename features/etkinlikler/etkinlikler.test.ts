@@ -12,6 +12,7 @@ import {
   filtrele,
   filtreCipleri,
   haftalaraGrupla,
+  haftalikKatilim,
   konumlanilacakHafta,
   ozetEtkinligi,
   planlananZamanMetni,
@@ -395,5 +396,27 @@ describe("ozetEtkinligi (E10-T05)", () => {
         simdi,
       ).kayit,
     ).toBeNull();
+  });
+});
+
+describe("haftalikKatilim (182)", () => {
+  it("haftada gerçekleşen etkinliklerin katılan toplamı; gerçekleşmemiş hafta null", () => {
+    const etkinlikler = [
+      satir("a", "2026-12-08", "10:00", "12:00", {
+        katilim: { katilan: 5, eslesmeyen: 0, katilanEkipleri: [] },
+      }),
+      satir("b", "2026-12-10", "10:00", "12:00", {
+        katilim: { katilan: 7, eslesmeyen: 0, katilanEkipleri: [] },
+      }),
+      // Henüz gerçekleşmedi: sayılmaz.
+      satir("c", "2026-12-22", "10:00", "12:00", {
+        katilim: { katilan: 9, eslesmeyen: 0, katilanEkipleri: [] },
+      }),
+    ].map(ekranEtkinligi);
+    const haftalar = haftalikKatilim(etkinlikler, tr("2026-12-17", "12:00"));
+    expect(haftalar.map((h) => [h.etiket, h.katilan])).toEqual([
+      ["07.12", 12],
+      ["21.12", null],
+    ]);
   });
 });
