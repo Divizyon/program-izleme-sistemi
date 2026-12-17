@@ -25,8 +25,10 @@ export type PlanOkumaSonucu =
 /** Bir sprintin başlangıç planı kaydı. Kayıt yoksa kayit null. */
 export async function sprintBaslangicPlaniniOku(
   sprintId: number,
+  // Ay sonu kaydı (E8-T09) oturumsuz, service_role istemcisini verir.
+  istemci?: Pick<Awaited<ReturnType<typeof sunucuIstemcisi>>, "schema">,
 ): Promise<PlanOkumaSonucu> {
-  const sema = (await sunucuIstemcisi()).schema("izleme");
+  const sema = (istemci ?? (await sunucuIstemcisi())).schema("izleme");
 
   const plan = await sema
     .from("sprint_start_plans")

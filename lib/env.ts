@@ -19,6 +19,9 @@ const serverSchema = z.object({
   // Marketplace sitesinin kök adresi (ör. https://marketplace.example). Ürün
   // bağlantısı = bu adres + product_path (T-4.6). Boşsa ürün adı bağlantısız.
   MARKETPLACE_SITE_URL: z.url().optional(),
+  // Vercel Cron'un ay sonu isteğinde gönderdiği anahtar (E8-T09); Vercel'de
+  // girilir. Boşsa ay sonu rotası her isteği reddeder.
+  CRON_SECRET: z.string().min(16).optional(),
 });
 
 function parse<T extends z.ZodType>(
@@ -62,6 +65,7 @@ export function getServerEnv() {
     {
       SUPABASE_SECRET_KEY: value(process.env.SUPABASE_SECRET_KEY),
       MARKETPLACE_SITE_URL: value(process.env.MARKETPLACE_SITE_URL),
+      CRON_SECRET: value(process.env.CRON_SECRET),
     },
     "Sunucu",
   );

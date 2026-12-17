@@ -8,5 +8,11 @@
       "dev": true,
       "main": true
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/ay-sonu",
+      "schedule": "0 20 * * *"
+    }
+  ]
 }

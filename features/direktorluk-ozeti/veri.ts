@@ -7,7 +7,13 @@ import {
 
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
-import { gelisimDonemleriniOku } from "@/lib/gelisim-sutunu";
+import { oncekiAy, istanbulAyi } from "@/lib/aylik-degisim";
+import {
+  gelisimDonemleriniOku,
+  type GelisimOkumaBagimliliklari,
+} from "@/lib/gelisim-sutunu";
+import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
+import type { TalepVerisiSonucu } from "@/lib/gunluk-talep-okuma";
 import type { Kaynak, KaynakOkumasi } from "@/lib/kaynak-durumu";
 import { kaynakOkumalariniOku } from "@/lib/kaynak-durumu-oku";
 import { planKartBilgileriniOku } from "@/lib/plan-kartlari-oku";
@@ -33,6 +39,7 @@ import type { DestekOkumasi } from "./destek-karti";
 import type { GelisimOkumasi } from "./gelisim-karti";
 import type { KatilimOkumasi, UretimOkumasi } from "./katilim-uretim";
 import type { UstBilgiGirdisi } from "./ozet";
+import { oncekiAyDegerleriniOku, type OncekiAyOkumasi } from "./onceki-ay-oku";
 
 // Direktörlük özetinin verisi (E8-T01): aktif programın dönemi ve kartların
 // kaynaklarının import_log'daki son çalışması. İkisi de kullanıcının
@@ -51,8 +58,33 @@ import type { UstBilgiGirdisi } from "./ozet";
 
 type Istemci = Awaited<ReturnType<typeof sunucuIstemcisi>>;
 
+/**
+ * Kart okumalarının kaynakları. Ekran kullanıcının oturumuyla okur
+ * (kullaniciOkuyuculari); ay sonu kaydı (E8-T09) aynı okumaları oturumsuz,
+ * service_role ile yapar (lib/supabase/sistem-okuyuculari.ts).
+ */
+export interface OzetOkuyuculari {
+  istemci: Istemci;
+  katilim: () => Promise<KatilimOkumaSonucu>;
+  talep: () => Promise<TalepVerisiSonucu>;
+  plan: (sprintId: number) => Promise<PlanOkumaSonucu>;
+  gelisim: GelisimOkumaBagimliliklari;
+}
+
+async function kullaniciOkuyuculari(): Promise<OzetOkuyuculari> {
+  return {
+    istemci: await sunucuIstemcisi(),
+    katilim: gunlukKatiliminiOku,
+    talep: gunlukTalepVerisiniGetir,
+    plan: (id) => sprintBaslangicPlaniniOku(id),
+    gelisim: gelisimBagimliliklari,
+  };
+}
+
 /** ortak.iterations; okuma başarısızsa null. */
-async function programlariOku(supabase: Istemci): Promise<Program[] | null> {
+export async function programlariOku(
+  supabase: Istemci,
+): Promise<Program[] | null> {
   const { data, error } = await supabase
     .schema("ortak")
     .from("iterations")
@@ -62,9 +94,9 @@ async function programlariOku(supabase: Istemci): Promise<Program[] | null> {
 }
 
 /** Talep okuması özel durumla bitse de kart yalnız hata metni gösterir. */
-async function destekiOku(): Promise<DestekOkumasi> {
+async function destekiOku(o: OzetOkuyuculari): Promise<DestekOkumasi> {
   try {
-    return await gunlukTalepVerisiniGetir();
+    return await o.talep();
   } catch {
     return { durum: "hata" };
   }
@@ -75,12 +107,12 @@ async function destekiOku(): Promise<DestekOkumasi> {
  * tamamıdır (programKapsami, bitişik iterasyon zinciri).
  */
 async function katilimiOku(
-  supabase: Istemci,
+  o: OzetOkuyuculari,
   programlarSozu: Promise<Program[] | null>,
   bugun: Gun,
 ): Promise<KatilimOkumasi> {
   try {
-    const ortak = supabase.schema("ortak");
+    const ortak = o.istemci.schema("ortak");
     const [programlar, squadlar, uyelikler, olaylar, katilim] =
       await Promise.all([
         programlarSozu,
@@ -89,7 +121,7 @@ async function katilimiOku(
           .from("squad_members")
           .select("squad_id, user_id, member_role, joined_on, left_on"),
         ortak.from("events").select("id, iteration_id"),
-        gunlukKatiliminiOku(),
+        o.katilim(),
       ]);
     if (
       programlar === null ||
@@ -135,14 +167,14 @@ function kayittakiKimlikler(plan: PlanOkumaSonucu): string[] {
  * sprintleri.
  */
 async function uretimiOku(
-  supabase: Istemci,
+  o: OzetOkuyuculari,
   programlarSozu: Promise<Program[] | null>,
   bugun: Gun,
 ): Promise<UretimOkumasi> {
   try {
     const [programlar, sprintSatirlari] = await Promise.all([
       programlarSozu,
-      supabase
+      o.istemci
         .schema("ortak")
         .from("sprints")
         .select("id, iteration_id, name, starts_on, ends_on"),
@@ -165,10 +197,8 @@ async function uretimiOku(
       program.id,
     ).filter((s) => s.baslangic <= bugun && bugun <= s.bitis);
 
-    const planlar = await Promise.all(
-      aktifler.map((s) => sprintBaslangicPlaniniOku(s.id)),
-    );
-    const bilgiler = await planKartBilgileriniOku(supabase, [
+    const planlar = await Promise.all(aktifler.map((s) => o.plan(s.id)));
+    const bilgiler = await planKartBilgileriniOku(o.istemci, [
       ...new Set(planlar.flatMap(kayittakiKimlikler)),
     ]);
     if (bilgiler === null) return { durum: "hata" };
@@ -191,15 +221,15 @@ async function uretimiOku(
  * import_log Gelişim sütununun okumasında) ve sprint adları (RLS). Hesap
  * lib/program-gelisim-ortalamasi.ts'te.
  */
-async function gelisimiOku(supabase: Istemci): Promise<GelisimOkumasi> {
+async function gelisimiOku(o: OzetOkuyuculari): Promise<GelisimOkumasi> {
   try {
-    const sprintler = await supabase
+    const sprintler = await o.istemci
       .schema("ortak")
       .from("sprints")
       .select("id, name");
     if (sprintler.error) return { durum: "hata" };
     const sonuc = await gelisimDonemleriniOku(
-      gelisimBagimliliklari,
+      o.gelisim,
       sprintler.data.map((s) => s.id),
     );
     return {
@@ -212,6 +242,26 @@ async function gelisimiOku(supabase: Istemci): Promise<GelisimOkumasi> {
   }
 }
 
+/** Ay sonu kaydının da okuduğu dört kart (Ürün hedefi ayrı okunur). */
+export async function kartOkumalariniOku(
+  o: OzetOkuyuculari,
+  programlarSozu: Promise<Program[] | null>,
+  bugun: Gun,
+): Promise<{
+  destek: DestekOkumasi;
+  katilim: KatilimOkumasi;
+  uretim: UretimOkumasi;
+  gelisim: GelisimOkumasi;
+}> {
+  const [destek, katilim, uretim, gelisim] = await Promise.all([
+    destekiOku(o),
+    katilimiOku(o, programlarSozu, bugun),
+    uretimiOku(o, programlarSozu, bugun),
+    gelisimiOku(o),
+  ]);
+  return { destek, katilim, uretim, gelisim };
+}
+
 /** Özetin verisi: okumalar birbirini beklemez; program okuması bir kez. */
 export async function ozetVerisiniOku(): Promise<{
   program: UstBilgiGirdisi;
@@ -222,24 +272,34 @@ export async function ozetVerisiniOku(): Promise<{
   gelisim: GelisimOkumasi;
   /** E8-T05: E6-T11 ekranıyla aynı okuma; yeniden hesaplanmaz. */
   hedef: HedefGerceklesenVerisi;
+  /** E8-T07/T08: önceki ayın saklanan değerleri. */
+  oncekiAy: OncekiAyOkumasi;
+  programlar: Program[] | null;
+  bugun: Gun;
 }> {
   const bugun = istanbulGunu(new Date());
-  const supabase = await sunucuIstemcisi();
-  const programlarSozu = programlariOku(supabase);
+  const o = await kullaniciOkuyuculari();
+  const programlarSozu = programlariOku(o.istemci);
 
-  const [programlar, kaynaklar, destek, katilim, uretim, gelisim, hedef] =
+  const [programlar, kaynaklar, kartlar, hedef, oncekiAyDegerleri] =
     await Promise.all([
       programlarSozu,
       kaynakOkumalariniOku(),
-      destekiOku(),
-      katilimiOku(supabase, programlarSozu, bugun),
-      uretimiOku(supabase, programlarSozu, bugun),
-      gelisimiOku(supabase),
+      kartOkumalariniOku(o, programlarSozu, bugun),
       hedefGerceklesenVerisiniOku(),
+      oncekiAyDegerleriniOku(o.istemci, oncekiAy(istanbulAyi(new Date()))),
     ]);
   const program: UstBilgiGirdisi =
     programlar === null
       ? { durum: "hata" }
       : { durum: "tamam", kapsam: programKapsami(programlar, bugun) };
-  return { program, kaynaklar, destek, katilim, uretim, gelisim, hedef };
+  return {
+    program,
+    kaynaklar,
+    ...kartlar,
+    hedef,
+    oncekiAy: oncekiAyDegerleri,
+    programlar,
+    bugun,
+  };
 }
