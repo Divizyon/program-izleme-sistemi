@@ -229,22 +229,26 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
       expect(gorunurAraligi(-100, 800, -40, 1).ust).toBe(116);
     });
 
-    it("alttaki squad seçilince satırların hepsi aralığın içinde açılır", () => {
-      const aralik = { ust: 600, alt: 1100 };
-      const y = agacYerlesimi(11, sec(10, 10), aralik);
-      expect(y.kisiUst[0]).toBeGreaterThanOrEqual(aralik.ust);
-      expect(y.kisiUst[9] + KISI_YUKSEKLIK).toBeLessThanOrEqual(aralik.alt);
-      // Aralık yoksa revize-7 davranışı (seçili squad hizası).
-      const yok = agacYerlesimi(11, sec(10, 10));
-      expect(yok.kisiUst[9] + KISI_YUKSEKLIK).toBeGreaterThan(aralik.alt);
+    it("satırların ortası görünür aralığın ortasına eşit (kişi azsa)", () => {
+      const aralik = { ust: 400, alt: 900 };
+      for (const sira of [0, 5, 10]) {
+        const y = agacYerlesimi(11, sec(sira, 6), aralik);
+        const orta = (y.kisiUst[0] + y.kisiUst[5] + KISI_YUKSEKLIK) / 2;
+        expect(orta).toBeCloseTo(650, 6);
+        expect(y.kisiUst[0]).toBeGreaterThanOrEqual(aralik.ust);
+        expect(y.kisiUst[5] + KISI_YUKSEKLIK).toBeLessThanOrEqual(aralik.alt);
+      }
     });
 
-    it("üstten taşıyorsa aşağı kayar; tuval kenarı yine geçerli", () => {
-      const aralik = { ust: 400, alt: 900 };
-      const y = agacYerlesimi(11, sec(0, 5), aralik);
-      expect(y.kisiUst[0]).toBeGreaterThanOrEqual(aralik.ust);
-      const ustte = agacYerlesimi(11, sec(0, 5), { ust: -500, alt: 100 });
-      expect(ustte.kisiUst[0]).toBeGreaterThanOrEqual(32);
+    it("aralık tuvalin altını aşarsa satırlar tuval içinde kalır (kesişimde ortalanır)", () => {
+      const y = agacYerlesimi(11, sec(10, 6), { ust: 600, alt: 3000 });
+      expect(y.kisiUst[5] + KISI_YUKSEKLIK).toBeLessThanOrEqual(y.yukseklik);
+      expect(y.kisiUst[0]).toBeGreaterThanOrEqual(600);
+    });
+
+    it("aralık tuvalin üstünü aşarsa satırlar kenardan yukarı çıkmaz", () => {
+      const y = agacYerlesimi(11, sec(0, 5), { ust: -500, alt: 100 });
+      expect(y.kisiUst[0]).toBeGreaterThanOrEqual(32);
     });
 
     it("sütun aralıktan uzunsa ilk satır aralığın üstünden başlar", () => {

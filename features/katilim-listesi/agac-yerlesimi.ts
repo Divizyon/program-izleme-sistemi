@@ -154,19 +154,24 @@ export function agacYerlesimi(
     ekipSayisi > 4 && seciliOrta !== undefined
       ? Math.max(kisiYari, seciliOrta)
       : Math.max(TABAN_MERKEZ_Y, kisiYari);
+  const ekipAlt0 = ekipSayisi
+    ? merkezY + ((ekipSayisi - 1) / 2) * ekipAdim + EKIP_YUKSEKLIK / 2 + KENAR
+    : 0;
   if (ekipSayisi > 4 && gorunur && kisiSayisi > 0) {
-    // Sütunu görünür aralığın içine kaydır: alttan taşıyorsa yukarı, üstten
-    // taşıyorsa aşağı; sütun aralıktan uzunsa ilk satır aralığın üstünden başlar.
+    // Sütun, seçim anında görünen alanın dikey ortasına gelir. Alan tuvalin
+    // dışına taşıyorsa ortalama tuval ile alanın kesişiminde yapılır; sütun
+    // alandan uzunsa ilk satır alanın üstünden başlar.
+    const tuvalAlt = Math.max(TABAN_YUKSEKLIK, 2 * merkezY - 40, ekipAlt0);
+    const ust = Math.max(gorunur.ust, KENAR);
+    const alt = Math.min(gorunur.alt, tuvalAlt - KENAR);
+    const aralik = ust < alt ? { ust, alt } : gorunur;
     const yari = ((kisiSayisi - 1) * kisiAdim) / 2 + KISI_YUKSEKLIK / 2;
-    const ilkUst = kisiMerkez - yari;
-    const sonAlt = kisiMerkez + yari;
-    let kayma = 0;
-    if (sonAlt - ilkUst > gorunur.alt - gorunur.ust)
-      kayma = gorunur.ust - ilkUst;
-    else if (sonAlt > gorunur.alt) kayma = gorunur.alt - sonAlt;
-    else if (ilkUst < gorunur.ust) kayma = gorunur.ust - ilkUst;
+    kisiMerkez =
+      2 * yari > aralik.alt - aralik.ust
+        ? aralik.ust + yari
+        : (aralik.ust + aralik.alt) / 2;
     // Tuvalin üst sınırı (kenar boşluğu) her zaman geçerli.
-    kisiMerkez = Math.max(kisiYari, kisiMerkez + kayma);
+    kisiMerkez = Math.max(kisiYari, kisiMerkez);
   }
   const kisiUst = Array.from(
     { length: kisiSayisi },
