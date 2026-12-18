@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { oturumuOku } from "@/lib/oturum";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import {
+  acikUyariSayisiniOku,
   kararNotuYaz,
   uyariAyarGuncellemeIzniVar,
   uyariGuncellemeIzniVar,
@@ -18,7 +19,7 @@ import {
 } from "@/lib/uyari-ayarlari";
 
 import { kararNotuKaydet, type KararNotuSonucu } from "./karar-notu";
-import { zilUyarilariniOku, type ZilOkumasi } from "./zil";
+import { zilSayisiniOku, zilUyarilariniOku, type ZilOkumasi } from "./zil";
 
 /**
  * Üst bardaki uyarılar modalının okuması (195). Girdi almaz; rol ve izin
@@ -29,6 +30,18 @@ export async function zilUyarilariniGetir(): Promise<ZilOkumasi> {
   return zilUyarilariniOku({
     oturum: await oturumuOku(),
     oku: () => uyarilariOku(),
+  });
+}
+
+/**
+ * Zilin aralıklı sayı okuması (195): açık uyarı sayısı artınca zil sallanır.
+ * Girdi almaz; rol burada, izin okumanın içinde yeniden kontrol edilir.
+ * Hesaplamayı tetiklemez; yalnız sayı döner, kişi verisi yok.
+ */
+export async function zilSayisiniGetir(): Promise<number | null> {
+  return zilSayisiniOku({
+    oturum: await oturumuOku(),
+    oku: acikUyariSayisiniOku,
   });
 }
 

@@ -69,3 +69,32 @@ export async function zilUyarilariniOku({
     return { durum: "hata" };
   }
 }
+
+/**
+ * Yeni uyarı geldi mi? Zil, açık uyarı sayısı arttığında bir kez sallanır.
+ * Sayılardan biri bilinmiyorsa (okunamadı) sallanmaz; azalma ya da eşitlik
+ * yeni uyarı değildir.
+ */
+export function yeniUyariGeldi(
+  onceki: number | null,
+  simdi: number | null,
+): boolean {
+  return onceki !== null && simdi !== null && simdi > onceki;
+}
+
+/** Zilin aralıklı sayı okuması: rol yoksa null (izin okumanın içinde). */
+export async function zilSayisiniOku({
+  oturum,
+  oku,
+}: {
+  oturum: Oturum;
+  /** lib/supabase/uyari-deposu.ts · acikUyariSayisiniOku (fırlatmaz) */
+  oku: () => Promise<number | null>;
+}): Promise<number | null> {
+  if (!zilGorunur(oturum)) return null;
+  try {
+    return await oku();
+  } catch {
+    return null;
+  }
+}

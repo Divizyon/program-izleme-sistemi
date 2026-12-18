@@ -2,7 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { OkunanUyari, UyariOkumaSonucu } from "@/lib/uyari-kayit";
 
-import { zilEtiketi, zilGorunur, zilRozeti, zilUyarilariniOku } from "./zil";
+import {
+  yeniUyariGeldi,
+  zilEtiketi,
+  zilGorunur,
+  zilRozeti,
+  zilSayisiniOku,
+  zilUyarilariniOku,
+} from "./zil";
 
 const DIREKTOR = { kullaniciId: "k1", rol: "direktor" as const };
 
@@ -110,5 +117,40 @@ describe("zil rozeti ve etiketi", () => {
     expect(zilEtiketi(null)).toBe("Uyarılar");
     expect(zilEtiketi(0)).toBe("Uyarılar, açık uyarı yok");
     expect(zilEtiketi(3)).toBe("Uyarılar, 3 açık");
+  });
+});
+
+describe("yeniUyariGeldi", () => {
+  it("sayı artınca evet, aynı kalınca ya da azalınca hayır", () => {
+    expect(yeniUyariGeldi(2, 3)).toBe(true);
+    expect(yeniUyariGeldi(0, 1)).toBe(true);
+    expect(yeniUyariGeldi(3, 3)).toBe(false);
+    expect(yeniUyariGeldi(3, 1)).toBe(false);
+  });
+
+  it("sayılardan biri bilinmiyorsa sallanmaz", () => {
+    expect(yeniUyariGeldi(null, 3)).toBe(false);
+    expect(yeniUyariGeldi(2, null)).toBe(false);
+  });
+});
+
+describe("zilSayisiniOku", () => {
+  it("rolü olmayana okumadan null döner", async () => {
+    const oku = vi.fn(async () => 4);
+    expect(await zilSayisiniOku({ oturum: null, oku })).toBeNull();
+    expect(oku).not.toHaveBeenCalled();
+  });
+
+  it("yetkili role sayıyı döner; okuma fırlatırsa null", async () => {
+    const oturum = DIREKTOR;
+    expect(await zilSayisiniOku({ oturum, oku: async () => 4 })).toBe(4);
+    expect(
+      await zilSayisiniOku({
+        oturum,
+        oku: async () => {
+          throw new Error("x");
+        },
+      }),
+    ).toBeNull();
   });
 });

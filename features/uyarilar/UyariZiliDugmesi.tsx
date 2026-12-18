@@ -6,8 +6,11 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { Ikon } from "@/components/Ikon";
 
-import { zilUyarilariniGetir } from "./actions";
-import { zilEtiketi, zilRozeti, type ZilOkumasi } from "./zil";
+import { zilSayisiniGetir, zilUyarilariniGetir } from "./actions";
+import { yeniUyariGeldi, zilEtiketi, zilRozeti, type ZilOkumasi } from "./zil";
+
+/** Açık uyarı sayısının yeniden okunma aralığı (ms). */
+const ZIL_OKUMA_ARALIGI = 60_000;
 
 // Zil ve uyarılar modalı · 195. Zile tıklanınca ekranın ortasında modal
 // açılır; açık uyarılar o an okunur (Server Action, rol ve izin sunucuda).
@@ -20,10 +23,44 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const [acik, setAcik] = useState(false);
   const [okuma, setOkuma] = useState<ZilOkumasi | null>(null);
   const [okunuyor, okumayiBaslat] = useTransition();
+  // Dakikada bir okunan açık uyarı sayısı; artınca zil bir kez sallanır.
+  const [sonSayi, setSonSayi] = useState(sayi);
+  const [salliyor, setSalliyor] = useState(false);
 
   // Liste okununca rozet listedeki sayıya uyar.
-  const guncelSayi = okuma?.durum === "tamam" ? okuma.uyarilar.length : sayi;
+  const guncelSayi = okuma?.durum === "tamam" ? okuma.uyarilar.length : sonSayi;
   const rozet = zilRozeti(guncelSayi);
+
+  // Sayfa yeniden çizilip sunucudan yeni sayı gelirse onu al.
+  const [oncekiProp, setOncekiProp] = useState(sayi);
+  if (sayi !== oncekiProp) {
+    setOncekiProp(sayi);
+    setSonSayi(sayi);
+  }
+  // Sayı arttıysa (yeni uyarı) zil bir kez sallanır.
+  const [gorulenSayi, setGorulenSayi] = useState(sonSayi);
+  if (sonSayi !== gorulenSayi) {
+    setGorulenSayi(sonSayi);
+    if (yeniUyariGeldi(gorulenSayi, sonSayi)) setSalliyor(true);
+  }
+
+  // Sekme görünürken dakikada bir, sekmeye dönünce hemen okunur.
+  useEffect(() => {
+    let iptal = false;
+    async function oku() {
+      if (document.visibilityState !== "visible") return;
+      const yeni = await zilSayisiniGetir().catch(() => null);
+      if (iptal || yeni === null) return;
+      setSonSayi(yeni);
+    }
+    const aralik = window.setInterval(oku, ZIL_OKUMA_ARALIGI);
+    document.addEventListener("visibilitychange", oku);
+    return () => {
+      iptal = true;
+      window.clearInterval(aralik);
+      document.removeEventListener("visibilitychange", oku);
+    };
+  }, []);
 
   useEffect(() => {
     const d = pencere.current;
@@ -49,15 +86,22 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
         aria-haspopup="dialog"
         aria-expanded={acik}
         aria-label={zilEtiketi(guncelSayi)}
-        className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-kabuk text-foreground transition-colors duration-200 hover:bg-kabuk-uzerine motion-reduce:transition-none"
+        className="group relative inline-flex size-11 shrink-0 items-center justify-center rounded-kabuk text-foreground transition-colors duration-200 hover:bg-kabuk-uzerine motion-reduce:transition-none"
       >
         {/* Tuvaldeki dolu, iki renkli zil (195): gövde yazı renginde, dil
             kehribar. Menü ikonlarıyla aynı salınım (12°), tepesinden asılı
-            gibi; hareketi azaltmada durur. */}
+            gibi. Üstüne gelince ve yeni uyarı gelince kısa, güçlü sallanır.
+            Hareketi azaltmada hiçbiri oynamaz. */}
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="zil-ikonu size-6.5 shrink-0 motion-safe:animate-salinim"
+          data-salliyor={salliyor || undefined}
+          onAnimationEnd={() => setSalliyor(false)}
+          className={
+            salliyor
+              ? "zil-ikonu size-6.5 shrink-0 motion-safe:animate-zil-salla"
+              : "zil-ikonu size-6.5 shrink-0 motion-safe:animate-salinim motion-safe:group-hover:animate-zil-salla"
+          }
         >
           <path
             d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z"
