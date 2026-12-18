@@ -209,6 +209,30 @@
   --animate-deste-arkaya: deste-arkaya 560ms cubic-bezier(0.22, 1, 0.36, 1);
   /* vitrin-yay: Marketplace vitrinindeki kategori yayında ışık soldan sağa akar. */
   --animate-vitrin-yay: vitrin-yay 6s linear infinite;
+  /* vitrin-dagit: kartlar yukarıdan dönerek halkaya düşer (--rz: açı). */
+  --animate-vitrin-dagit: vitrin-dagit 900ms cubic-bezier(0.2, 0.9, 0.3, 1.15)
+    backwards;
+  /* vitrin-suzul: öndeki kart havada hafifçe süzülür. */
+  --animate-vitrin-suzul: vitrin-suzul 4s ease-in-out 900ms infinite;
+
+  @keyframes vitrin-dagit {
+    from {
+      opacity: 0;
+      transform: translateY(-220px) rotate(var(--rz, 0deg)) scale(0.35);
+    }
+    55% {
+      opacity: 1;
+    }
+  }
+  @keyframes vitrin-suzul {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
+  }
 
   @keyframes vitrin-yay {
     from {
@@ -1190,4 +1214,48 @@ thead > tr.bg-krem > th:last-child {
 }
 [data-mode="gece"] .logo-gece {
   display: block;
+}
+
+/* ---- Marketplace vitrini (V2): sahne zemini, zemin gölgesi, kart parıltısı ---- */
+.vitrin-sahne {
+  background:
+    radial-gradient(
+      ellipse 60% 40% at 50% 92%,
+      color-mix(in srgb, var(--color-brand) 20%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--color-card), var(--color-background));
+}
+.vitrin-zemin {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-siyah) 16%, transparent),
+    transparent
+  );
+}
+/* Öndeki kartın üstünden geçen ışık; hareketi azaltma tercihinde yok. */
+.vitrin-parilti {
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, white 55%, transparent) 50%,
+    transparent 62%
+  );
+  transform: translateX(-130%);
+  animation: vitrin-parilti 5s ease-in-out 1.2s infinite;
+}
+@keyframes vitrin-parilti {
+  0%,
+  60% {
+    transform: translateX(-130%);
+  }
+  85%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrin-parilti {
+    display: none;
+  }
 }

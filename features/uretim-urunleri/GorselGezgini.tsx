@@ -61,6 +61,12 @@ export function GorselGezgini({
       )}
       {n > 1 && (
         <>
+          <span
+            aria-hidden="true"
+            className="absolute start-2 top-2 z-10 bg-secili/75 px-2.5 py-0.5 text-body-sm font-medium text-secili-yazi tabular-nums"
+          >
+            {sira + 1} / {n}
+          </span>
           <button
             type="button"
             aria-label="Önceki görsel"

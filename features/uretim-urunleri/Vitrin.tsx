@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 
 import { Ikon } from "@/components/Ikon";
 import { GERCEKLESEN_METINLERI } from "@/lib/gerceklesen-urun-sayimi";
@@ -47,6 +47,26 @@ function yayNoktasi(t: number) {
 }
 const YAY_YOLU = `M ${YAY.x0} ${YAY.y0} Q ${YAY.kx} ${YAY.ky} ${YAY.x1} ${YAY.y0}`;
 
+/** Kategori noktalarının renkleri (sırayla); Tümü seçili rengindedir. */
+const KATEGORI_RENGI = [
+  "bg-chart-1",
+  "bg-chart-2",
+  "bg-chart-3",
+  "bg-chart-4",
+  "bg-chart-5",
+  "bg-chart-6",
+  "bg-chart-7",
+  "bg-chart-8",
+];
+
+/** Olgunluk rozetindeki nokta. */
+const OLGUNLUK_NOKTASI: Record<string, string> = {
+  demo: "nokta-warning",
+  beta: "nokta-warning",
+  live: "nokta-success",
+  discontinued: "nokta-notr",
+};
+
 const YUVARLAK_DUGME =
   "inline-flex size-13 shrink-0 items-center justify-center bg-secili text-heading-md text-secili-yazi shadow-card transition-transform duration-300 hover:scale-105 active:scale-95 motion-reduce:transition-none";
 
@@ -76,7 +96,7 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
   };
   const dondur = (k: number) => setDondurme((d) => d + k);
 
-  const kategoriDugmesi = (k: { ad: string; sayi: number }) => {
+  const kategoriDugmesi = (k: { ad: string; sayi: number }, i: number) => {
     const secili = secim.kategori === k.ad;
     return {
       "aria-pressed": secili,
@@ -84,14 +104,20 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
       nokta: `block size-3.5 rounded-full border-2 shadow-card transition-transform duration-300 motion-reduce:transition-none ${
         k.ad === KATEGORISIZ
           ? "border-dashed border-muted-foreground bg-card"
-          : "border-card bg-brand"
+          : `border-card ${i === 0 ? "bg-secili" : KATEGORI_RENGI[(i - 1) % KATEGORI_RENGI.length]}`
       } ${secili ? "scale-150 ring-4 ring-brand/30 motion-safe:animate-pulse" : ""}`,
     };
   };
 
   return (
-    <section aria-label="Ürün vitrini" className="flex flex-col gap-4">
+    <section aria-labelledby="vitrin-basligi" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <h2
+          id="vitrin-basligi"
+          className="font-heading text-heading-lg text-foreground"
+        >
+          Vitrin
+        </h2>
         <p className="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground">
           <span>
             <b className="font-heading text-heading-sm text-foreground tabular-nums">
@@ -169,7 +195,7 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
           const { x, y } = yayNoktasi(
             kategoriler.length === 1 ? 0.5 : i / (kategoriler.length - 1),
           );
-          const d = kategoriDugmesi(k);
+          const d = kategoriDugmesi(k, i);
           return (
             <button
               key={k.ad}
@@ -191,8 +217,8 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
         aria-label="Kategoriye göre süz"
         className="flex flex-wrap gap-2 md:hidden"
       >
-        {kategoriler.map((k) => {
-          const d = kategoriDugmesi(k);
+        {kategoriler.map((k, i) => {
+          const d = kategoriDugmesi(k, i);
           return (
             <button
               key={k.ad}
@@ -282,8 +308,12 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
                 e.stopPropagation();
               }
             }}
-            className="group relative h-112 cursor-grab touch-pan-y overflow-hidden border border-border bg-linear-to-b from-card to-muted perspective-distant data-surukle:cursor-grabbing"
+            className="group relative h-112 cursor-grab touch-pan-y overflow-hidden border border-border vitrin-sahne perspective-distant data-surukle:cursor-grabbing"
           >
+            <span
+              aria-hidden="true"
+              className="vitrin-zemin pointer-events-none absolute bottom-6 left-1/2 h-18 w-160 -translate-x-1/2"
+            />
             <div
               style={{
                 transform: `translateZ(-${yaricap}px) rotateY(calc(${(-dondurme * adim).toFixed(2)}deg + var(--dd, 0deg)))`,
@@ -305,8 +335,13 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
                   >
                     <div
                       key={dagitim}
-                      style={{ animationDelay: `${Math.min(j, 12) * 80}ms` }}
-                      className="h-full motion-safe:animate-belir"
+                      style={
+                        {
+                          animationDelay: `${Math.min(j, 12) * 80}ms`,
+                          "--rz": `${(j % 2 ? 1 : -1) * (10 + j * 4)}deg`,
+                        } as CSSProperties
+                      }
+                      className="h-full motion-safe:animate-vitrin-dagit"
                     >
                       <UrunKarti urun={u} onde={onde} />
                       {!onde && (
@@ -379,13 +414,23 @@ function UrunKarti({ urun: u, onde }: { urun: UrunSatiri; onde: boolean }) {
     <div
       inert={!onde}
       className={`kart relative flex h-full flex-col overflow-hidden border bg-card shadow-card transition-[scale,border-color,box-shadow] duration-500 motion-reduce:transition-none ${
-        onde ? "scale-107 border-brand shadow-md" : "border-border"
+        onde
+          ? "scale-107 border-brand shadow-md motion-safe:animate-vitrin-suzul"
+          : "border-border"
       }`}
     >
+      {onde && (
+        <span
+          aria-hidden="true"
+          className="vitrin-parilti pointer-events-none absolute inset-0 z-40"
+        />
+      )}
       <div className="relative">
         <GorselGezgini ad={u.ad} gorseller={u.gorseller} />
         {u.olgunlukAdi && (
-          <span className="absolute top-2 start-2 z-10 bg-card px-2 py-0.5 text-body-sm font-medium text-foreground shadow-card">
+          <span
+            className={`absolute start-2 bottom-8 z-10 inline-flex items-center bg-card px-2.5 py-0.5 text-body-sm font-medium text-foreground shadow-card ${u.olgunluk ? OLGUNLUK_NOKTASI[u.olgunluk] : ""}`}
+          >
             {u.olgunlukAdi}
           </span>
         )}
@@ -431,7 +476,7 @@ function UrunKarti({ urun: u, onde }: { urun: UrunSatiri; onde: boolean }) {
             <span
               key={t}
               className={`px-2 py-0.5 text-body-sm text-foreground ${
-                onde ? "bg-secili/10" : "bg-muted"
+                onde ? "bg-brand/15" : "bg-muted"
               }`}
             >
               {t}
