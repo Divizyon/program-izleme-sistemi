@@ -129,9 +129,15 @@ function birimdekiDeger(tur: MetrikTuru, deger: number): number {
 /**
  * Bir ondalığa yuvarlar; yarım sıfırdan uzağa (−2,25 → −2,3, +2,25 → +2,3)
  * ki artış ve azalış aynı yuvarlansın. -0'ı 0 yapar.
+ *
+ * Kayan nokta çıkarması yarımı biraz aşağıda bırakabilir (82,35 − 82 =
+ * 0,34999…). Bu hata farkın değil, çıkarılan sayıların büyüklüğüyle orantılı
+ * (82,35 − 82'de ~73 Number.EPSILON); sabit bir EPSILON payı yetmez. Önce 12
+ * anlamlı basamağa indirilir: hata atılır, gerçek basamaklar kalır.
  */
 function yuvarla(n: number): number {
-  const r = (Math.sign(n) * Math.round(Math.abs(n) * 10)) / 10;
+  const m = Number((Math.abs(n) * 10).toPrecision(12));
+  const r = (Math.sign(n) * Math.round(m)) / 10;
   return r === 0 ? 0 : r;
 }
 

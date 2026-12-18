@@ -76,6 +76,21 @@ describe("aylikDegisim · E8-T07", () => {
     expect(aylikDegisim(KATILIM, 57.75, 60)).toMatchObject({ fark: -2.3 });
   });
 
+  it("kayan nokta farkı yarımı aşağı çekmez", () => {
+    // 82,35 − 82 = 0,34999…; 1,15 − 1 = 0,14999…
+    expect(aylikDegisim(KATILIM, 82.35, 82)).toMatchObject({ fark: 0.4 });
+    expect(aylikDegisim(KATILIM, 81.65, 82)).toMatchObject({ fark: -0.4 });
+    expect(aylikDegisim(KATILIM, 1.15, 1)).toMatchObject({ fark: 0.2 });
+    expect(aylikDegisim(KATILIM, 0.85, 1)).toMatchObject({ fark: -0.2 });
+    expect(aylikDegisim(KATILIM, 100.05, 100)).toMatchObject({ fark: 0.1 });
+    expect(aylikDegisim(TALEP, 1000.15, 1000)).toMatchObject({ fark: 0.2 });
+  });
+
+  it("yarımın altındaki değer yukarı yuvarlanmaz", () => {
+    expect(aylikDegisim(KATILIM, 60.34, 60)).toMatchObject({ fark: 0.3 });
+    expect(aylikDegisim(KATILIM, 60.349, 60)).toMatchObject({ fark: 0.3 });
+  });
+
   it("yuvarlanmış fark 0 ise değişmedi, nötr", () => {
     expect(aylikDegisim(KATILIM, 60.02, 60)).toMatchObject({
       fark: 0,

@@ -339,6 +339,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      monthly_metric_values: {
+        Row: {
+          created_at: string;
+          is_partial: boolean;
+          metric_key: string;
+          month: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          is_partial?: boolean;
+          metric_key: string;
+          month: string;
+          value: number;
+        };
+        Update: {
+          created_at?: string;
+          is_partial?: boolean;
+          metric_key?: string;
+          month?: string;
+          value?: number;
+        };
+        Relationships: [];
+      };
       participant_access_log: {
         Row: {
           accessed_at: string;

@@ -6,6 +6,7 @@ import { EtkilesimKatmani } from "@/components/EtkilesimKatmani";
 import { UST_SERIT_YUVASI } from "@/components/UstSeritBasligi";
 import { TemaGecisi } from "@/components/TemaGecisi";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
+import { ProfilAlani } from "@/features/profil/ProfilAlani";
 import { MOD_BETIGI, VARSAYILAN_MOD } from "@/lib/tema";
 
 import "./globals.css";
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PanelKenarMenusu />
           </Suspense>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* Üst bar: Gündüz/Gece geçişi (DESIGN_RULES §11) */}
+            {/* Üst bar: Gündüz/Gece geçişi (DESIGN_RULES §11) ve profil alanı (181) */}
             <header className="ust-serit relative z-40 flex h-12 shrink-0 items-center gap-4 border-b border-border bg-sidebar px-4">
               {/* Sayfa başlığının yuvası (components/UstSeritBasligi.tsx). */}
               <div
@@ -67,6 +68,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 className="flex min-w-0 flex-1 items-center"
               />
               <TemaGecisi />
+              {/* Profil oturuma bağlı; istek anında çizilir. */}
+              <Suspense fallback={null}>
+                <ProfilAlani />
+              </Suspense>
             </header>
             {children}
           </div>
