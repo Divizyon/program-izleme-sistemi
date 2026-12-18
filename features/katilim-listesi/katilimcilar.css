@@ -1,0 +1,52 @@
+/*
+ * Katılımcılar ekranı (196). Kart gereği bu ekranın köşesi 5px; sitenin ortak
+ * köşesi (7px, app/globals.css) ve DESIGN_RULES değişmez. Köşe token'ı yalnız
+ * bu ekranın kök öğesinde yeniden tanımlanır: ekranın içindeki rounded-*
+ * sınıfları, düğme ve sekme köşeleri (var(--radius-md)) bu değeri alır.
+ * Ekranın dışına taşan portal öğesi yoktur; açılır listeler ekranın içinde
+ * çizilir.
+ */
+[data-katilimcilar-ekrani] {
+  --radius-sm: 5px;
+  --radius-md: 5px;
+  --radius-lg: 5px;
+}
+
+/* Dallar açılırken kişi satırları soldan kayarak belirir (gecikme satırdan). */
+@keyframes katilimcilar-dal-ac {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Kişi kartı fotoğraftan büyüyerek açılır; köken satırın başına verilir. */
+@keyframes katilimcilar-kart-ac {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-katilimcilar-dal] {
+  animation: katilimcilar-dal-ac 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-katilimcilar-kart] {
+  animation: katilimcilar-kart-ac 0.35s cubic-bezier(0.3, 1.25, 0.5, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-katilimcilar-dal],
+  [data-katilimcilar-kart] {
+    animation: none;
+  }
+}

@@ -1,0 +1,45 @@
+# Katılımcılar: filtreler, ağaç, kişi kartı, devam trendi
+
+- **Task:** [CU-z8r3fedn9n · 196 · Katılımcılar ekranını yap](https://app.clickup.com/t/z8r3fedn9n)
+- **Ekran:** Katılım → Katılımcılar, `/katilim/katilimcilar` · yetki anahtarı `katilimci_listesi` (değişmedi)
+- **Bağımlılık:** 195 (yan menü, üst bar, hesap penceresi). 195'e bağlı hiçbir şeye dokunulmadı; üst bar başlığı bugünkü mekanizmayla ("Katılımcılar").
+- **Kod:** [`features/katilim-listesi/`](../../features/katilim-listesi): `agac.ts` (hesap), `agac-yerlesimi.ts` (piksel hesapları), `agac-erisim.ts` (rol, erişim kaydı, model), `KatilimcilarEkrani.tsx`, `KatilimcilarFiltreleri.tsx`, `KatilimciAgaci.tsx`, `DevamTrendi.tsx`, `katilimcilar.css` · testler `*.test.ts(x)`, `e2e/katilimcilar.spec.ts`
+- **Tasarım:** "Katılımcılar ekranı V2.1" panosu, dal görünümü. Tasarımdaki ham renk ve px değerleri koda alınmadı; renk, yazı ve boşluk token'lardan. Kartla çelişen yer olursa kart esas.
+
+## Kararlar (PR notuna yazılacak)
+
+1. **Gerçek veri.** Karttaki sayılar (14, 4 squad, 47 kişi, "18.12.2026 02:39") taslaktır. Ekran, eski listenin okumasını (`listeVerisiniOku`, RLS ve rol kontrolü aynen) kullanır. Ekip sayısı "n/N" (N gerçek ekip sayısı).
+2. **Eşik.** Bu ekranın kendi "Devam oranı eşiği" vardır: %50 / %60 / %70, varsayılan %60, adreste `?esik=70`. Kırmızı çerçeve ve bar, kişi kartı çizgisi, "Kritik eşik %X" notu ve trend grafiğindeki eşik çizgisi bu eşiği gösterir. "Yalnızca kritik" açıkken eşiğin üstündeki kişiler soluklaşır; eşik seçimi anahtar açıkken görünür, kapalıyken de kırmızılar son seçili eşiğe göredir. **Sistem kritik eşiği (`lib/kritik-esik`, %80) bu ekranda kullanılmaz;** başka ekranlarda aynen kalır.
+3. **Tablo kalktı.** Eski tablo, sütun sıralaması ve "Katılımcı devam listesi" ekranı yok. `/katilim/katilimcilar/[id]` rotası ve ona giden bağlantılar çalışır; kişi kartına "Ayrıntı" bağlantısı konmadı (kartta yok).
+4. **Sprint.** Gerçek sprint verisi var (`ortak.sprints`, T-34.1 ile aynı kaynak), bu yüzden Sprint sekmesinde ve kişi kartındaki "Sprint katılımı"nda "Örnek veri" etiketi **yok**. Sprint verisi okunamazsa ya da program henüz sprint başlatmadıysa ekran açılır; sprint trendi boş mesaj verir, kişi kartında sprint barı "veri yok" yazar. Örnek veri üretilmez.
+5. **Kişi kodu (S01, S02…).** Veride kod alanı yok. Ekibin aktif üyeleri ada göre (Türkçe alfabe) sıralanıp 1'den numaralanır; kod filtreden bağımsızdır (kişinin ekibindeki sırası). Bir kişi ekip değiştirirse ya da yeni biri eklenirse kodlar kayabilir.
+6. **Fotoğraf.** `ortak.users.avatar_url`, `avatars` bucket'ından imzalı adres (1 saat; kullanıcının oturumuyla, RLS). Ortak parça `lib/avatar.ts` (bucket adı, imza süresi, baş harfler) ve `components/KisiFotografi.tsx`; `features/profil` aynı sabitleri artık oradan alır. Fotoğraf yoksa ya da adres alınamazsa baş harfler.
+7. **Köşe 5px, yalnız bu ekran.** `katilimcilar.css`, ekranın kök öğesinde (`[data-katilimcilar-ekrani]`) `--radius-sm/md/lg: 5px` tanımlar; ortak token'lar, DESIGN_RULES, DESIGN.md ve `check:tasarim` değişmedi. Ekranın içindeki açılır listeler portal kullanmaz, bu yüzden değişkeni miras alır.
+8. **Trend kapsamı.** Devam trendi seçili ekipleri ve tarih filtresini izler: seçili (boşsa tüm) ekiplerin aktif katılımcıları tek grup, aralığa değen haftalar ve sprintler, oran aralıktaki etkinliklerle.
+
+## Hesap kuralları
+
+- Kişinin oranı seçili aralıktaki etkinliklerle ortak devam kuralından (`lib/devam.ts · bireyselEtkinlikDevami`); yeni hesap yok. Sayılan etkinlik yoksa oran yok → "veri yok" (kesik çizgili çerçeve), %0 değil.
+- Ekibin "ort." değeri, üyelerin oranlarının ortalaması değil, katıldı toplamı / paydalar toplamıdır (`ekipEtkinlikDevami`; ekip özetiyle aynı).
+- **Kritik:** oran eşiğin **altındaysa**; eşiğe eşitse kritik değil. Karşılaştırma sistemin diğer ekranlarıyla aynı yuvarlamayla yapılır (`lib/durum.ts`): ekranda %59,6 görünen oran tam sayıya yuvarlanınca %60 sayılır.
+- Kişi kartı: "Etkinlik katılımı" seçili aralıktaki oran; "Sprint katılımı" bugün başlamış son sprintin kendi etkinlikleriyle (tarih filtresinden bağımsız). Barların üzerindeki çizgi eşiktir.
+- Haftalar Pazartesi–Pazar (Türkiye saati), bugünün haftası "devam ediyor" ve kesik çizgili noktayla; eşik altı noktalar kritik çerçeveli ve satırda "kritik" yazılı (renk tek başına anlam taşımaz).
+
+## Veri, yetki, erişim kaydı
+
+- Rol sunucuda kontrol edilir (`katilimciListesiErisimi`); Direktörlük dışına ekran ve veri render edilmez.
+- Ağaçta görünen **her aktif katılımcı** için tek istekle erişim kaydı yazılır (kişi adı ve oranı istemciye gider; kişi kartı açılmasa da). Yazılamazsa ekran gösterilmez (503). Bu ekranda sistemin kritik filtresi uygulanmaz, "Yalnızca kritik" kişileri çıkarmaz (soluklaştırır); bu yüzden ağaçtaki herkes kayıt altındadır.
+- Bağımsız okumalar `Promise.all` ile paralel (ortak veri, Günlük katılımı, kritik eşik, kişiler, sprintler). Kişi verisi paylaşılan önbelleğe girmez (sayfa isteğe göre çizilir).
+
+## Davranış
+
+- Filtreler adreste tutulur (`?ekip=`, `?baslangic=&bitis=`, `?devam=kritik`, `?esik=`); bir seçim adresi değiştirir, sunucu yeniden hesaplar. Bir pencere açıkken başkası açılınca öncekinin yerini alır; dış tıklama ve Esc kapatır.
+- Ağaç: başlangıçta dallar kapalı ve ipucu yazar. Ekibe tıklayınca seçili kart büyür, diğerleri geri çekilir, kişiler soldan kayarak açılır; tekrar tıklayınca kapanır. Satır ipucu devam ve devamsızlık oranını söyler.
+- Kişi kartı fotoğraftan büyüyerek açılır; başka kişiye tıklayınca geçer; kapatma düğmesi, Esc ve aynı kişiye tekrar tıklama kapatır, odak kişi düğmesine döner. Kart ağaç tuvalinin içinde kalır.
+- `prefers-reduced-motion` açıkken animasyonlar kapalıdır. Ekip ve kişi düğmeleri klavye ile odaklanır (Enter / Boşluk).
+
+## Tasarımdan ayrılanlar (rapora yazıldı)
+
+- Merkez düğüm ve kapatma düğmesi daire değil 5px köşeli kare: DESIGN_RULES §7 tam yuvarlağı yalnız nokta, madde işareti ve avatar için bırakıyor. Fotoğraflar yuvarlak.
+- Tasarımdaki "Örnek veri" etiketleri gerçek veri olduğu için yok (karar 4).
+- Durum metni renkle birlikte metinle de verilir ("kritik" noktası, "Kritik eşiğin altında").

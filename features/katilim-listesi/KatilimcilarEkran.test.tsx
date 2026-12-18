@@ -1,0 +1,137 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { AGAC_METINLERI, KatilimciAgaci, kisiIpucu } from "./KatilimciAgaci";
+import { DevamTrendi, TREND_METINLERI } from "./DevamTrendi";
+import type { AgacModeli, TrendModeli } from "./agac";
+
+const AGAC: AgacModeli = {
+  kisiSayisi: 3,
+  ekipSayisi: 2,
+  sprintAdi: "Sprint 2",
+  ekipler: [
+    {
+      ad: "Kuzey",
+      kisiSayisi: 2,
+      ortalama: 66.1,
+      kisiler: [
+        {
+          id: "k1",
+          ad: "Ayşe Kaya",
+          kod: "S01",
+          ekip: "Kuzey",
+          fotografAdresi: null,
+          oran: 80,
+          katildi: 4,
+          devamsiz: 1,
+          durum: "ustunde",
+          sprintOrani: 50,
+        },
+        {
+          id: "k2",
+          ad: "Burak Er",
+          kod: "S02",
+          ekip: "Kuzey",
+          fotografAdresi: null,
+          oran: null,
+          katildi: 0,
+          devamsiz: 0,
+          durum: "veri_yok",
+          sprintOrani: null,
+        },
+      ],
+    },
+    { ad: "Güney", kisiSayisi: 1, ortalama: null, kisiler: [] },
+  ],
+};
+
+describe("katılımcı ağacı (ilk çizim)", () => {
+  const html = renderToStaticMarkup(
+    <KatilimciAgaci agac={AGAC} esik={60} yalnizcaKritik={false} />,
+  );
+
+  it("merkez düğümde toplam kişi ve squad sayısı yazar", () => {
+    expect(html).toContain("Katılımcılar");
+    expect(html).toContain("3 kişi · 2 squad");
+  });
+
+  it("her ekip kartında kişi sayısı, ad ve ortalama; başlangıçta dal kapalı ve ipucu var", () => {
+    expect(html).toContain("Kuzey");
+    expect(html).toContain("ort. %66,1");
+    expect(html).toContain("ort. —");
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(2);
+    // Kesme işareti HTML'de kaçışlı yazılır.
+    expect(html.replaceAll("&#x27;", "'")).toContain(AGAC_METINLERI.ipucu);
+    // Kişiler ekip açılana kadar çizilmez.
+    expect(html).not.toContain("Ayşe Kaya");
+    expect(html).not.toContain("data-katilimcilar-dal");
+  });
+
+  it("kişi ipucu devam ve devamsızlık oranını, verisiz kişi 'veri yok' yazar", () => {
+    expect(kisiIpucu(AGAC.ekipler[0].kisiler[0])).toBe(
+      "S01: %80,0 devam, %20,0 devamsızlık",
+    );
+    expect(kisiIpucu(AGAC.ekipler[0].kisiler[1])).toBe("S02: veri yok");
+  });
+});
+
+const TREND: TrendModeli = {
+  haftalik: [
+    {
+      no: 1,
+      ad: "Hafta 1",
+      baslangic: "2026-11-30",
+      bitis: "2026-12-06",
+      oran: 75,
+      devamEdiyor: false,
+      esikAltinda: false,
+    },
+    {
+      no: 2,
+      ad: "Hafta 2",
+      baslangic: "2026-12-07",
+      bitis: "2026-12-13",
+      oran: 40,
+      devamEdiyor: false,
+      esikAltinda: true,
+    },
+    {
+      no: 3,
+      ad: "Hafta 3",
+      baslangic: "2026-12-14",
+      bitis: "2026-12-20",
+      oran: null,
+      devamEdiyor: true,
+      esikAltinda: false,
+    },
+  ],
+  sprint: [],
+};
+
+describe("devam trendi (ilk çizim)", () => {
+  const html = renderToStaticMarkup(<DevamTrendi trend={TREND} esik={60} />);
+
+  it("Haftalık ve Sprint sekmeleri; gerçek veri olduğu için 'Örnek veri' etiketi yok", () => {
+    expect(html).toContain(TREND_METINLERI.haftalik);
+    expect(html).toContain(TREND_METINLERI.sprint);
+    expect(html).not.toContain("Örnek veri");
+  });
+
+  it("hafta listesi: sıra, ad, aralık, oran; devam eden haftada 'devam ediyor'", () => {
+    expect(html).toContain("Hafta 2");
+    expect(html).toContain("07.12.2026 – 13.12.2026");
+    expect(html).toContain("%75,0");
+    expect(html).toContain(TREND_METINLERI.devamEdiyor);
+  });
+
+  it("eşik altı hafta metinle de işaretli (renk tek başına değil); verisiz hafta 'veri yok'", () => {
+    expect(html).toContain("(kritik)");
+    expect(html).toContain("veri yok");
+  });
+
+  it("grafikte eşik çizgisi ve eksen etiketleri; ekran okuyucu açıklaması eşiği söyler", () => {
+    expect(html).toContain("kritik eşik %60");
+    expect(html).toContain("%100");
+    expect(html).toContain("%0");
+  });
+});

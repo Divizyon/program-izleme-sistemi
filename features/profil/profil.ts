@@ -13,8 +13,10 @@
 
 import { z } from "zod";
 
-/** Bucket adı (divizyon-veri 20261215100000_ortak_profil_resmi.sql). */
-export const AVATAR_BUCKET = "avatars";
+import { AVATAR_BUCKET, basHarfler } from "@/lib/avatar";
+
+// Bucket adı ve baş harfler Katılımcılar ekranıyla ortaktır (lib/avatar.ts).
+export { AVATAR_BUCKET, basHarfler };
 
 /** Bucket'ın dosya sınırı: 2 MiB. */
 export const FOTOGRAF_EN_BUYUK_BAYT = 2 * 1024 * 1024;
@@ -30,17 +32,6 @@ export const FOTOGRAF_BUYUK = "Fotoğraf en çok 2 MB olabilir.";
 
 /** Rolün ekranda görünen adı. Uygulamada tek rol var (lib/yetki.ts). */
 export const ROL_ETIKETI = { direktor: "Direktörlük" } as const;
-
-/** Fotoğrafı olmayan kullanıcı için baş harfler: "Ayşe Yılmaz" → "AY". */
-export function basHarfler(ad: string, soyad: string): string {
-  const harf = (s: string) => {
-    const ilk = s.trim().split(/\s+/)[0] ?? "";
-    // Birleşik karakteri bölmemek için ilk "harf" Array.from ile alınır.
-    return (Array.from(ilk)[0] ?? "").toLocaleUpperCase("tr-TR");
-  };
-  const sonuc = harf(ad) + harf(soyad);
-  return sonuc || "?";
-}
 
 /** Ekranda gösterilen tam ad: boş soyad sona boşluk bırakmaz. */
 export function tamAd(ad: string, soyad: string): string {

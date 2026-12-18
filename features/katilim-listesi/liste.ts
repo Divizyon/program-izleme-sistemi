@@ -21,6 +21,7 @@ import {
 } from "@/lib/devam";
 import { durumSiniflandir, type Durum } from "@/lib/durum";
 import { VARSAYILAN_KRITIK_ESIK } from "@/lib/kritik-esik";
+import type { OrtakSprint } from "@/lib/sprint-devam";
 
 // Katılımcı devam listesi · T-21.1 (US-21)
 //
@@ -76,6 +77,10 @@ export interface ListeGirdisi {
   mentorlar?: readonly MentorUyeligi[];
   /** Kritik eşik (T-25.1); verilmezse varsayılan eşik. */
   esik?: number;
+  /** Programın başlamış sprintleri (ortak.sprints, 196); yoksa sprint verisi yok. */
+  sprintler?: readonly OrtakSprint[];
+  /** Kullanıcı kimliği → imzalı fotoğraf adresi (196); yoksa baş harfler. */
+  fotograflar?: Readonly<Record<string, string>>;
 }
 
 /**
