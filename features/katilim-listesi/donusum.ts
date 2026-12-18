@@ -46,6 +46,14 @@ export interface HamVeri {
     joined_on: string;
     left_on: string | null;
   }[];
+  /** ortak.sprints: sprint takvimi (196, kişi kartı ve trend); verilmezse sprint yok. */
+  sprintler?: readonly {
+    id: number;
+    name: string;
+    iteration_id: number;
+    starts_on: string;
+    ends_on: string;
+  }[];
   /** ortak.users: üyelerin adı ve hesabın açık olup olmadığı. */
   kullanicilar: readonly {
     id: string;
@@ -86,6 +94,7 @@ export function listeGirdisiniKur(
   ham: HamVeri,
   katilim: GunlukKatilimi,
   bugun: Gun,
+  fotograflar: Readonly<Record<string, string>> = {},
 ): ListeGirdisi | null {
   const kapsam = programKapsami(ham.programlar.map(iterasyondanProgram), bugun);
   if (kapsam === null) return null;
@@ -150,5 +159,14 @@ export function listeGirdisiniKur(
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
     bugun,
+    sprintler: (ham.sprintler ?? [])
+      .filter((sp) => kapsam.kimlikler.has(sp.iteration_id))
+      .map((sp) => ({
+        id: sp.id,
+        ad: sp.name,
+        baslangic: sp.starts_on,
+        bitis: sp.ends_on,
+      })),
+    fotograflar,
   };
 }

@@ -36,21 +36,27 @@ describe("vitrin süzgeci", () => {
   });
 
   it("seçenekler veriden gelir; sayılar seçili platforma göre", () => {
-    expect(platformSecenekleri(URUNLER)).toEqual([
+    expect(platformSecenekleri([...URUNLER, u(null, ["TV"])])).toEqual([
       TUMU,
       "Web",
       "Mobil",
       "Masaüstü",
+      "Diğer",
+      "TV",
     ]);
     expect(kategoriSecenekleri(URUNLER, "Web")).toEqual([
       { ad: TUMU, sayi: 2 },
       { ad: "Web", sayi: 2 },
       { ad: "Mobil", sayi: 0 },
+      { ad: "Yapay zekâ", sayi: 0 },
+      { ad: "Blockchain", sayi: 0 },
+      { ad: "Araç/Kütüphane", sayi: 0 },
+      { ad: "Diğer", sayi: 0 },
       { ad: KATEGORISIZ, sayi: 0 },
     ]);
     expect(
-      kategoriSecenekleri([u("Web", ["Web"])], TUMU).map((k) => k.ad),
-    ).toEqual([TUMU, "Web"]);
+      kategoriSecenekleri([u("Oyun", ["Web"])], TUMU).map((k) => k.ad),
+    ).toContain("Oyun");
   });
 });
 

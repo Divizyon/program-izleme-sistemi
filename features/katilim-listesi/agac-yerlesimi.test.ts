@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  agacOlcegi,
+  agacYerlesimi,
+  baglantiEgrisi,
+  ekipKenarlari,
+  EKIP_UST_PAYI,
+  EKIP_YUKSEKLIK,
+  EKIP_X,
+  KART_KENAR,
+  kartKonumu,
+  KART_YUKSEKLIK,
+  KISI_YUKSEKLIK,
+  merkezBaglantisi,
+  MERKEZ_X,
+  TABAN_YUKSEKLIK,
+} from "./agac-yerlesimi";
+
+describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
+  it("dört ekip, dal kapalı: tabanda 700 px, merkez 370; ekipler 130 px aralıkla ortalı", () => {
+    const y = agacYerlesimi(4, null);
+    expect(y.yukseklik).toBe(TABAN_YUKSEKLIK);
+    expect(y.merkezY).toBe(370);
+    expect(y.ekipOrta).toEqual([175, 305, 435, 565]);
+    expect(y.kisiUst).toEqual([]);
+    expect(y.kartUst).toBeNull();
+  });
+
+  it("14 kişi: 640/14 px aralık (en çok 46), merkeze ortalı; satır yüksekliği 36", () => {
+    const y = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: null });
+    expect(y.kisiUst).toHaveLength(14);
+    expect(y.kisiUst[1] - y.kisiUst[0]).toBeCloseTo(640 / 14, 6);
+    const orta = (y.kisiUst[0] + y.kisiUst[13] + KISI_YUKSEKLIK) / 2;
+    expect(orta).toBeCloseTo(y.merkezY, 6);
+  });
+
+  it("çok kişi: aralık satır yüksekliğinin altına inmez, tuval uzar, satır taşmaz", () => {
+    const y = agacYerlesimi(2, { kisiSayisi: 40, kartSirasi: null });
+    expect(y.kisiUst[1] - y.kisiUst[0]).toBeGreaterThanOrEqual(
+      KISI_YUKSEKLIK + 2,
+    );
+    expect(y.yukseklik).toBeGreaterThan(TABAN_YUKSEKLIK);
+    expect(y.kisiUst[0]).toBeGreaterThanOrEqual(0);
+    expect(y.kisiUst[39] + KISI_YUKSEKLIK).toBeLessThanOrEqual(y.yukseklik);
+  });
+
+  it("çok ekip: ilk kart filtre çubuğunun altında kalmaz, dört ekipte yerleşim değişmez", () => {
+    const on = agacYerlesimi(11, null);
+    expect(on.ekipOrta[0] - EKIP_YUKSEKLIK / 2).toBeGreaterThanOrEqual(
+      EKIP_UST_PAYI,
+    );
+    expect(agacYerlesimi(4, null).merkezY).toBe(370);
+  });
+
+  it("çok ekip: kartlar üst üste binmez", () => {
+    const y = agacYerlesimi(12, null);
+    for (let i = 1; i < y.ekipOrta.length; i++)
+      expect(y.ekipOrta[i] - y.ekipOrta[i - 1]).toBeGreaterThanOrEqual(76);
+    expect(y.ekipOrta[0]).toBeGreaterThan(0);
+    expect(y.ekipOrta[11] + 38).toBeLessThanOrEqual(y.yukseklik);
+  });
+
+  it("kişi kartı tasarımdaki gibi satırların üstünde açılır: satırlar yerinde kalır, kart satıra ortalanır ve tuvalin içinde kalır", () => {
+    const kapali = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: null });
+    for (const sira of [0, 5, 13]) {
+      const acik = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: sira });
+      // Satırlar ve tuval kart yüzünden değişmez.
+      expect(acik.kisiUst).toEqual(kapali.kisiUst);
+      expect(acik.yukseklik).toBe(kapali.yukseklik);
+      const ust = acik.kartUst!;
+      expect(ust).toBeGreaterThanOrEqual(KART_KENAR);
+      expect(ust + KART_YUKSEKLIK).toBeLessThanOrEqual(
+        acik.yukseklik - KART_KENAR,
+      );
+    }
+    // Ortadaki satırda kart satırın ortasına hizalı.
+    const orta = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: 6 });
+    expect(orta.kartUst! + KART_YUKSEKLIK / 2).toBeCloseTo(
+      orta.kisiUst[6] + KISI_YUKSEKLIK / 2,
+      6,
+    );
+    // Kenar satırlarında kart tuvale yaslanır.
+    expect(kartKonumu(0, 700)).toBe(KART_KENAR);
+    expect(kartKonumu(690, 700)).toBe(700 - KART_YUKSEKLIK - KART_KENAR);
+  });
+
+  it("seçili ekip sağa kayıp büyür, ötekiler sola kayıp küçülür", () => {
+    expect(ekipKenarlari(true)).toEqual({
+      sol: EKIP_X + 36,
+      sag: EKIP_X + 36 + 236 * 1.1,
+    });
+    expect(ekipKenarlari(false).sol).toBe(EKIP_X - 24);
+    expect(ekipKenarlari(false).sag).toBeCloseTo(EKIP_X - 24 + 236 * 0.9, 6);
+  });
+
+  it("kişi bağlantısı iki noktayı yatay teğetle birleştirir", () => {
+    expect(baglantiEgrisi(0, 10, 100, 50)).toBe("M0,10 C55,10 45,50 100,50");
+  });
+
+  it("merkez bağlantısı dairenin kenarından başlar ve ekibin kenarında biter", () => {
+    const d = merkezBaglantisi(370, 370, 220);
+    expect(d.startsWith(`M${MERKEZ_X + 80},370`)).toBe(true);
+    expect(d.endsWith("220,370")).toBe(true);
+  });
+
+  it("tuval ölçeği: iki yanda 16 px boşluk bırakacak şekilde orantılı küçülür, geniş kutuda 1", () => {
+    expect(agacOlcegi(1201)).toBeCloseTo(1169 / 1212, 6);
+    expect(agacOlcegi(1105)).toBeCloseTo(1073 / 1212, 6);
+    expect(agacOlcegi(1031)).toBeCloseTo(999 / 1212, 6);
+    // Ölçekli tuval + iki yan boşluk kutuya tam sığar: sağda 16 px kalır.
+    for (const kutu of [1031, 1105, 1201])
+      expect(1212 * agacOlcegi(kutu) + 32).toBeCloseTo(kutu, 6);
+    expect(agacOlcegi(1244)).toBe(1);
+    expect(agacOlcegi(1600)).toBe(1);
+    // Ölçülemeyen genişlikte (ilk çizim, 0) ölçek 1.
+    expect(agacOlcegi(0)).toBe(1);
+    expect(agacOlcegi(Number.NaN)).toBe(1);
+  });
+});

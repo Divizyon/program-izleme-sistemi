@@ -45,11 +45,6 @@ function sunucuIstekleriniTopla(page: Page): string[] {
 
 const EKRANLAR = [
   { ad: "Ekip özeti", adres: "/katilim", baslik: /Ortalama Devam/ },
-  {
-    ad: "Katılımcılar",
-    adres: "/katilim/katilimcilar",
-    baslik: /Devam Oranı \(%\)/,
-  },
 ] as const;
 
 test.describe("listelerde sıralama tarayıcıda (T-0.16)", () => {

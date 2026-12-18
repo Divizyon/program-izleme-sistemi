@@ -1,11 +1,22 @@
 // Vitrin (Marketplace ürünleri, V2 tasarımı): kategori ve platform süzgeci ile
-// döner halkanın hesapları. Kategori ve platform adları veriden gelir;
-// Marketplace'in sabit listesi burada tekrar yazılmaz.
+// döner halkanın hesapları. Kategori ve platform düğmeleri Marketplace'in sabit
+// listesinden (E4-T09 kartı); listede olmayan bir değer veride geçerse sona eklenir.
 
 import type { UrunSatiri } from "./urunler";
 
 export const TUMU = "Tümü";
 export const KATEGORISIZ = "Kategorisiz";
+
+/** Marketplace'in sabit kategori ve platform listeleri (E4-T09 kartı). */
+export const KATEGORILER = [
+  "Web",
+  "Mobil",
+  "Yapay zekâ",
+  "Blockchain",
+  "Araç/Kütüphane",
+  "Diğer",
+] as const;
+export const PLATFORMLAR = ["Web", "Mobil", "Masaüstü", "Diğer"] as const;
 
 /** Kart genişliği (px); halkanın yarıçapı buna göre büyür. */
 export const KART_GENISLIGI = 260;
@@ -38,14 +49,17 @@ export function vitrineSuz<T extends VitrinUrunu>(
   );
 }
 
-/** Platform düğmeleri: "Tümü" ve veride geçen platformlar, ilk görülme sırasıyla. */
+/** Platform düğmeleri: "Tümü", sabit liste, sonra veride geçen başka platformlar. */
 export function platformSecenekleri(urunler: readonly VitrinUrunu[]): string[] {
-  return [TUMU, ...new Set(urunler.flatMap((u) => u.platformlar))];
+  return [
+    TUMU,
+    ...new Set([...PLATFORMLAR, ...urunler.flatMap((u) => u.platformlar)]),
+  ];
 }
 
 /**
- * Kategori düğümleri ve seçili platformdaki ürün sayıları. "Kategorisiz"
- * yalnızca kategorisi boş ürün varsa ve en sonda görünür.
+ * Kategori düğümleri ve seçili platformdaki ürün sayıları: sabit liste (ürünü
+ * olmayan da 0 ile), veride geçen başka kategoriler ve en sonda "Kategorisiz".
  */
 export function kategoriSecenekleri(
   urunler: readonly VitrinUrunu[],
@@ -53,9 +67,12 @@ export function kategoriSecenekleri(
 ): { ad: string; sayi: number }[] {
   const uyan = urunler.filter((u) => platformUyar(u, platform));
   const adlar = [
-    ...new Set(urunler.flatMap((u) => (u.kategori ? [u.kategori] : []))),
+    ...new Set([
+      ...KATEGORILER,
+      ...urunler.flatMap((u) => (u.kategori ? [u.kategori] : [])),
+    ]),
+    KATEGORISIZ,
   ];
-  if (urunler.some((u) => !u.kategori)) adlar.push(KATEGORISIZ);
   return [
     { ad: TUMU, sayi: uyan.length },
     ...adlar.map((ad) => ({

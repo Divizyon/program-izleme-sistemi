@@ -83,27 +83,29 @@ export function VitrinAyrintisi({
         aria-modal="true"
         aria-label={u.ad}
         onKeyDown={tus}
-        className="relative flex max-h-full w-full max-w-205 flex-col overflow-y-auto border border-border bg-card shadow-md motion-safe:animate-vitrin-cevir md:h-155 md:flex-row md:overflow-hidden"
+        className="vitrin-kose-24 relative flex max-h-full w-full max-w-205 flex-col overflow-y-auto border border-border bg-card shadow-md motion-safe:animate-vitrin-cevir md:h-155 md:flex-row md:overflow-hidden"
       >
         <button
           ref={kapatDugmesi}
           type="button"
           aria-label="Kapat"
           onClick={kapat}
-          className="absolute end-3.5 top-3.5 z-20 inline-flex size-11 items-center justify-center bg-secili text-heading-md text-secili-yazi transition-transform duration-300 hover:rotate-90 motion-reduce:transition-none"
+          className="vitrin-hap absolute end-3.5 top-3.5 z-20 inline-flex size-11 items-center justify-center bg-secili text-heading-md text-secili-yazi transition-transform duration-300 hover:rotate-90 motion-reduce:transition-none"
         >
           <span aria-hidden="true">×</span>
         </button>
 
         <div className="flex shrink-0 flex-col gap-3 bg-muted p-5 md:w-95">
-          <GorselGezgini
-            ad={u.ad}
-            gorseller={u.gorseller}
-            boy="buyuk"
-            oklar={false}
-            sira={sira}
-            siraDegisti={setSira}
-          />
+          <div className="vitrin-kose-16 overflow-hidden">
+            <GorselGezgini
+              ad={u.ad}
+              gorseller={u.gorseller}
+              boy="buyuk"
+              oklar={false}
+              sira={sira}
+              siraDegisti={setSira}
+            />
+          </div>
           {u.gorseller.length > 1 && (
             <div className="flex flex-wrap gap-2">
               {u.gorseller.map((g, i) => (
@@ -115,7 +117,7 @@ export function VitrinAyrintisi({
                   }
                   aria-pressed={i === sira}
                   onClick={() => setSira(i)}
-                  className="relative h-13 w-18 overflow-hidden border-2 border-transparent bg-card transition-[translate,border-color] duration-200 hover:-translate-y-0.5 aria-pressed:border-brand motion-reduce:transition-none"
+                  className="vitrin-kose-10 relative h-13 w-18 overflow-hidden border-2 border-transparent bg-card transition-[translate,border-color] duration-200 hover:-translate-y-0.5 aria-pressed:border-brand motion-reduce:transition-none"
                 >
                   <Image
                     src={g}
@@ -135,18 +137,18 @@ export function VitrinAyrintisi({
           <div {...yukselis(0)}>
             <div className="flex flex-col gap-2.5 pe-12">
               {u.kategori && (
-                <span className="self-start bg-brand/20 px-3 py-1 text-body-sm font-medium text-foreground">
+                <span className="vitrin-hap self-start bg-brand/20 px-3 py-1 text-body-sm font-medium text-foreground">
                   {u.kategori}
                 </span>
               )}
-              <h2 className="font-heading text-heading-lg text-foreground">
+              <h2 className="font-heading text-heading-lg font-extrabold text-foreground">
                 {u.ad}
               </h2>
               <div className="flex flex-wrap gap-1.5">
                 {u.platformlar.map((p) => (
                   <span
                     key={`p-${p}`}
-                    className="border border-border bg-card px-2.5 py-1 text-body-sm font-medium text-foreground"
+                    className="vitrin-kose-8 border border-border bg-card px-2.5 py-1 text-body-sm font-medium text-foreground"
                   >
                     {p}
                   </span>
@@ -154,7 +156,7 @@ export function VitrinAyrintisi({
                 {u.teknolojiler.map((t) => (
                   <span
                     key={`t-${t}`}
-                    className="border border-border bg-muted px-2.5 py-1 text-body-sm font-medium text-foreground"
+                    className="vitrin-kose-8 border border-border bg-muted px-2.5 py-1 text-body-sm font-medium text-foreground"
                   >
                     {t}
                   </span>
@@ -181,7 +183,7 @@ export function VitrinAyrintisi({
                 href={u.baglanti}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-2 bg-brand px-5.5 text-body-sm font-medium text-siyah transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none"
+                className="vitrin-kose-10 inline-flex h-12 items-center gap-2 bg-brand px-5.5 text-body-sm font-medium text-siyah transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none"
               >
                 Marketplace&apos;te aç
                 <span className="sr-only"> (yeni sekmede)</span>
