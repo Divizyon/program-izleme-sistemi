@@ -1299,3 +1299,29 @@ thead > tr.bg-krem > th:last-child {
     display: none;
   }
 }
+
+/* Marketplace vitrini köşeleri: V2 tasarımıyla birebir (Sıla Aktaş, 18 Aralık).
+ * 7px kuralından bilerek ayrılır; yalnızca vitrin ve ayrıntı penceresinde. */
+.vitrin-hap,
+.kart.vitrin-hap {
+  border-radius: 9999px;
+}
+.vitrin-kose-8 {
+  border-radius: 8px;
+}
+.vitrin-kose-10 {
+  border-radius: 10px;
+}
+.vitrin-kose-14 {
+  border-radius: 14px;
+}
+.vitrin-kose-16 {
+  border-radius: 16px;
+}
+.vitrin-kose-20,
+.kart.vitrin-kose-20 {
+  border-radius: 20px;
+}
+.vitrin-kose-24 {
+  border-radius: 24px;
+}
