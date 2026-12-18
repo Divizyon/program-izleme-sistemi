@@ -19,6 +19,10 @@ import {
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
+import {
+  olgunlukGecmisiSatirlari,
+  type OlgunlukGecmisiSatiri,
+} from "./olgunluk-gecmisi";
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
 import {
   ekipAdiMetni,
@@ -277,4 +281,32 @@ export async function urunDetayiniOku(
           }
         : { durum: gecmis.durum },
   };
+}
+
+/** Vitrin penceresindeki olgunluk geçmişleri, ürün kimliğine göre. */
+export type VitrinGecmisleri =
+  | { durum: "tamam"; satirlar: Record<string, OlgunlukGecmisiSatiri[]> }
+  | { durum: "yetkisiz" | "gorunum_yok" | "hata" };
+
+/**
+ * Bütün ürünlerin olgunluk geçmişi (T-4.5 okuması; detaydakiyle aynı).
+ * Ürün listesiyle aynı anda okunur; vitrin penceresi buradan gösterir.
+ */
+export async function olgunlukGecmisleriniOku(): Promise<VitrinGecmisleri> {
+  try {
+    const g = await marketplaceOlgunlukGecmisiniGetir();
+    if (g.durum !== "tamam") return { durum: g.durum };
+    return {
+      durum: "tamam",
+      satirlar: Object.fromEntries(
+        g.gecmisler.map((u) => [
+          u.urunId,
+          olgunlukGecmisiSatirlari(u.gecisler),
+        ]),
+      ),
+    };
+  } catch (hata) {
+    console.error(hata);
+    return { durum: "hata" };
+  }
 }

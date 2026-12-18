@@ -3,9 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { GorselGezgini } from "./GorselGezgini";
 
-const render = (gorseller: string[]) =>
+const UC = [
+  "https://d.example/kapak",
+  "https://d.example/g1",
+  "https://d.example/g2",
+];
+const render = (gorseller: string[], oklar = true) =>
   renderToStaticMarkup(
-    <GorselGezgini ad="Divizyon Asistan" gorseller={gorseller} />,
+    <GorselGezgini ad="Divizyon Asistan" gorseller={gorseller} oklar={oklar} />,
   );
 
 describe("GorselGezgini (E4-T09)", () => {
@@ -16,18 +21,21 @@ describe("GorselGezgini (E4-T09)", () => {
     expect(html).not.toContain("<button");
   });
 
-  it("ilk görsel kapaktır; noktalar görsel sayısı kadar ve ilki seçili", () => {
-    const html = render([
-      "https://d.example/kapak",
-      "https://d.example/g1",
-      "https://d.example/g2",
-    ]);
-    expect(html).toContain("https://d.example/kapak");
-    expect(html).not.toContain("https://d.example/g1");
-    expect(html.match(/\. görsel"/g)).toHaveLength(4); // 3 nokta + img alt
+  it("görseller şeritte sırayla; ilki kapak ve görünen, noktalar sırayı gösterir", () => {
+    const html = render(UC);
+    expect(html.indexOf("kapak")).toBeLessThan(html.indexOf("g1"));
+    expect(html.match(/aria-hidden="false"/g)).toHaveLength(1);
+    expect(html.match(/aria-label="\d\. görsel"/g)).toHaveLength(3);
     expect(html).toMatch(/aria-label="1\. görsel" aria-current="true"/);
+    expect(html).toMatch(/>1(<!-- -->)? \/ (<!-- -->)?3</);
     expect(html).toContain("Önceki görsel");
     expect(html).toContain("Sonraki görsel");
+  });
+
+  it("oklar kapalıyken geçiş yalnızca noktalarla", () => {
+    const html = render(UC, false);
+    expect(html).not.toContain("Önceki görsel");
+    expect(html).toContain('aria-label="2. görsel"');
   });
 
   it("tek görselde geçiş düğmesi göstermez", () => {

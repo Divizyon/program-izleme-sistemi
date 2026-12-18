@@ -14,7 +14,7 @@ import {
   OLGUNLUK_GECMISI_METINLERI as M,
   olgunlukGecmisiSatirlari,
 } from "./olgunluk-gecmisi";
-import { URETIM_METINLERI, type UrunSatiri } from "./urunler";
+import { urunAlanlari, URETIM_METINLERI, type UrunSatiri } from "./urunler";
 import { urunDetayiniOku, type UrunDetayiVerisi } from "./veri";
 import {
   BOLUM_BASLIGI,
@@ -40,23 +40,7 @@ const ETIKET = "bg-muted px-2.5 py-0.5 text-body-sm text-foreground";
 
 /** Detayın üst bölümü (E4-T09): görseller, kategori, platform, etiket ve alanlar. */
 function UrunOzeti({ urun }: { urun: UrunSatiri }) {
-  const alanlar: [string, string][] = [
-    ["Ekip", urun.ekipAdi],
-    [
-      "Ekip üyeleri",
-      urun.uyeler.length > 0 ? urun.uyeler.join(", ") : URETIM_METINLERI.uyeYok,
-    ],
-    [
-      "Sprint",
-      urun.sprint.durum === "eslesti"
-        ? urun.sprint.ad
-        : urun.sprint.durum === "eslesmedi"
-          ? URETIM_METINLERI.eslesmedi
-          : "—",
-    ],
-    ["Olgunluk", urun.olgunlukAdi],
-    ["İlk yayın", urun.ilkYayinMetni],
-  ];
+  const alanlar = urunAlanlari(urun);
   return (
     <div className={`${KUTU} flex flex-col gap-4 lg:flex-row`}>
       <div className="lg:w-1/2">
