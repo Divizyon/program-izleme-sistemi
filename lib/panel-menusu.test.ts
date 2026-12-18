@@ -38,9 +38,10 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("yalnız Katılımcılar, Sprint ve Ürünler açılır (oklu); alt başlıklar sırayla", () => {
+  it("Direktörlük Özeti, Katılımcılar, Sprint ve Ürünler açılır (oklu); alt başlıklar sırayla", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
+      "Direktörlük Özeti",
       "Katılımcılar",
       "Sprint",
       "Ürünler",
@@ -51,6 +52,7 @@ describe("panelMenusu (195)", () => {
         .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
     );
     expect(altlar).toEqual({
+      "Direktörlük Özeti": ["Direktörlük Özeti", "Ekip özeti"],
       Katılımcılar: ["Katılım", "Değerlendirme sonuçları"],
       Sprint: ["Sprint Planı", "Sprint İlerlemesi", "Sprint Sonucu"],
       Ürünler: ["Marketplace ürünleri", "Sprint ürünleri"],
@@ -136,8 +138,12 @@ describe("aktifOge", () => {
   });
 
   it("menü dışı ekranda bağlı olduğu öğe seçili (zincir izlenir)", () => {
-    expect(aktifOge(gruplar, "/katilim/katilimcilar")).toBe("ekip_ozeti");
-    expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe("ekip_ozeti");
+    expect(aktifOge(gruplar, "/katilim/katilimcilar")).toBe(
+      "katilimci_listesi",
+    );
+    expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(
+      "katilimci_listesi",
+    );
     expect(aktifOge(gruplar, "/katilim/haftalik/ekipler")).toBe("ekip_ozeti");
     expect(aktifOge(gruplar, "/program")).toBe("program_ilerlemesi");
     expect(aktifOge(gruplar, "/program/bekleyen")).toBe("program_ilerlemesi");
@@ -186,8 +192,7 @@ describe("sayfaSekmeleri (195)", () => {
 
   it("menüden çıkan ekranlar bağlı oldukları öğenin sekmelerinde", () => {
     expect(adlar("ekip_ozeti")).toEqual([
-      "Katılım",
-      "Katılımcılar",
+      "Ekip özeti",
       "Program geneli",
       "Günlük aktiflik",
       "Talepler",
@@ -235,9 +240,6 @@ describe("sayfaSekmeleri (195)", () => {
   it("seçili sekme en uzun eşleşen adres", () => {
     const liste = sekmeler.ekip_ozeti ?? [];
     expect(seciliSekme(liste, "/katilim")).toBe("ekip_ozeti");
-    expect(seciliSekme(liste, "/katilim/katilimcilar/abc")).toBe(
-      "katilimci_listesi",
-    );
     expect(seciliSekme(liste, "/katilim/haftalik/ekipler")).toBe(
       "ekip_haftalik_karsilastirma",
     );

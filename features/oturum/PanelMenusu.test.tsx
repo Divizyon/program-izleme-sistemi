@@ -12,7 +12,8 @@ describe("PanelMenusu", () => {
     );
     for (const [ad, adres] of [
       ["Direktörlük Özeti", "/ozet"],
-      ["Katılım", "/katilim"],
+      ["Ekip özeti", "/katilim"],
+      ["Katılım", "/katilim/katilimcilar"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
       ["Etkinlikler", "/etkinlikler"],
       ["Sprint Planı", "/program/plan"],
@@ -27,11 +28,11 @@ describe("PanelMenusu", () => {
     expect(html).toContain('aria-label="Panel menüsü"');
   });
 
-  it("yalnız üç grupta ok (açılır düğme) var", () => {
+  it("yalnız dört grupta ok (açılır düğme) var", () => {
     const html = renderToStaticMarkup(
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
-    expect(html.match(/aria-expanded=/g)).toHaveLength(3);
+    expect(html.match(/aria-expanded=/g)).toHaveLength(4);
   });
 
   it("'yakında' öğeler tıklanmaz", () => {

@@ -14,8 +14,8 @@ import {
 // hem buradaki listede olmalı hem de rolün o ekranı görme yetkisi olmalı
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
-// 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan üç grup
-// (Katılımcılar, Sprint, Ürünler) okla açılır; ötekiler doğrudan bağlantıdır.
+// 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan dört grup
+// (Direktörlük Özeti, Katılımcılar, Sprint, Ürünler) okla açılır; ötekiler doğrudan bağlantıdır.
 // Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
 // menü öğesinin içinden (sekme / bağlantı) açılır ya da üst bardaki zilden
 // (uyarılar) veya Ayarlar'dan (veri ekranları). panel-menusu.test.ts
@@ -64,8 +64,7 @@ export type MenuDisiYer =
  * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
-  // Katılımcılar › Katılım
-  katilimci_listesi: { ust: "ekip_ozeti", sekme: "Katılımcılar" },
+  // Direktörlük Özeti › Ekip özeti
   katilimci_detayi: { ust: "katilimci_listesi" },
   direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
   gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
@@ -175,14 +174,20 @@ export const MENU_TANIMI: ReadonlyArray<{
 }> = [
   {
     baslik: "Direktörlük Özeti",
-    acilir: false,
-    ogeler: [["ozet", "Direktörlük Özeti"]],
+    acilir: true,
+    // Görevde alt başlık yalnız "Ekip özeti"; özet sayfasının kendisi de
+    // menüde kalsın diye en üstte (kullanıcı kararı, 18 Ara · PR'da soru).
+    ogeler: [
+      ["ozet", "Direktörlük Özeti"],
+      ["ekip_ozeti", "Ekip özeti"],
+    ],
   },
   {
     baslik: "Katılımcılar",
     acilir: true,
     ogeler: [
-      ["ekip_ozeti", "Katılım"],
+      // Sıla'nın görseli: "Katılım → Katılımcılar ekranı" (yeni tasarım sonra).
+      ["katilimci_listesi", "Katılım"],
       ["degerlendirme_360", "Değerlendirme sonuçları"],
     ],
   },

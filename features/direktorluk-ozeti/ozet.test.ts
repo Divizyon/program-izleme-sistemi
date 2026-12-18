@@ -45,12 +45,13 @@ const AN: Record<Kaynak, KaynakOkumasi> = {
 const KAPSAM = { guncel: GUNCEL, baslangic: "2026-09-14", bitis: "2026-12-31" };
 
 describe("Direktörlük özeti: menü (AC-1)", () => {
-  it("Direktörlük menüde 'Direktörlük Özeti'ni en üstte, doğrudan bağlantı olarak görür (195)", () => {
+  it("Direktörlük menüde 'Direktörlük Özeti'ni en üstte, ilk alt başlık olarak görür (195)", () => {
     const [ilk] = panelMenusu("direktor");
     expect(ilk.baslik).toBe("Direktörlük Özeti");
-    expect(ilk.acilir).toBe(false);
+    expect(ilk.acilir).toBe(true);
     expect(ilk.ogeler).toEqual([
       { ekran: "ozet", ad: "Direktörlük Özeti", adres: "/ozet" },
+      { ekran: "ekip_ozeti", ad: "Ekip özeti", adres: "/katilim" },
     ]);
   });
 
