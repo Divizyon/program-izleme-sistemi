@@ -154,14 +154,14 @@ export interface AySonuSonucu {
 export async function aySonuKaydiniYap(an: Date): Promise<AySonuSonucu> {
   const servis = servisIstemcisi();
   const o = sistemOkuyuculari(servis);
-  const tablo = servis.schema("izleme").from("monthly_metric_values" as never);
+  const tablo = servis.schema("izleme").from("monthly_metric_values");
   const satirlar: AySonuSatiri[] = [];
 
   const kasim = await servis
     .schema("izleme")
-    .from("monthly_metric_values" as never)
+    .from("monthly_metric_values")
     .select("metric_key")
-    .eq("month" as never, kayitAyi(KISMI_ILK_AY) as never)
+    .eq("month", kayitAyi(KISMI_ILK_AY))
     .limit(1);
   if (kasim.error) throw new Error(`Ay sonu tablosu: ${kasim.error.message}`);
   if (kasim.data.length === 0) {
@@ -193,7 +193,7 @@ export async function aySonuKaydiniYap(an: Date): Promise<AySonuSonucu> {
 
   if (satirlar.length === 0) return { yazilan: [] };
   const { data, error } = await tablo
-    .upsert(satirlar as never, {
+    .upsert(satirlar, {
       onConflict: "month,metric_key",
       ignoreDuplicates: true,
     })
