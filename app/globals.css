@@ -126,6 +126,11 @@
   --radius-kabuk-oge: 8px;
   /* Hesap penceresinin gölgesi (tuval tasarımı). */
   --shadow-kabuk: 0 8px 24px rgb(27 27 31 / 0.12);
+  /* Zil penceresi ve bildirim ayrıntısı (195, tuval "Bildirimler"). */
+  --radius-bildirim: 18px;
+  --radius-bildirim-ayrinti: 22px;
+  --shadow-bildirim: 0 24px 60px rgb(20 20 30 / 0.2);
+  --shadow-bildirim-ayrinti: 0 30px 80px rgb(0 0 0 / 0.3);
 
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
@@ -243,6 +248,35 @@
   /* zil-salla: zil üstüne gelince ve yeni uyarı gelince bir kez, kısa ve
      güçlü sallanır (195). */
   --animate-zil-salla: zil-salla 900ms ease-in-out;
+  /* Zil penceresi açılışı, liste öğeleri ve ayrıntı penceresi (195). */
+  --animate-bildirim-ac: bildirim-ac 380ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  --animate-bildirim-oge: bildirim-oge 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-ayrinti-ac: ayrinti-ac 450ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  --animate-cubuk-dol: cubuk-dol 800ms cubic-bezier(0.25, 0.9, 0.3, 1) both;
+
+  @keyframes bildirim-ac {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.92);
+    }
+  }
+  @keyframes bildirim-oge {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes ayrinti-ac {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+    }
+  }
+  @keyframes cubuk-dol {
+    from {
+      transform: scaleX(0);
+    }
+  }
 
   @keyframes zil-salla {
     0%,
