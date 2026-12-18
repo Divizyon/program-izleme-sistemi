@@ -7,9 +7,7 @@ import {
   IskeletYenilemeSatiri,
 } from "@/components/EkranIskeleti";
 
-import { KART_IZGARASI } from "./gorunum";
-
-/** Ürünler yüklenirken düzeni (yazısız): olgunluk dağılımı ve ürün kartları. */
+/** Ürünler yüklenirken düzeni (yazısız): olgunluk dağılımı ve ürün vitrini. */
 export function UrunlerIskeleti() {
   return (
     <IskeletSayfasi>
@@ -32,20 +30,8 @@ export function UrunlerIskeleti() {
         </ul>
       </section>
       <IskeletFiltreSatiri sol={false} />
-      <ul className={KART_IZGARASI}>
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <li
-            key={i}
-            className="kart flex flex-col border border-border bg-card shadow-card"
-          >
-            <IskeletCubugu className="h-40 w-full" />
-            <div className="flex flex-col gap-2 p-4">
-              <IskeletCubugu className="h-5 w-40" />
-              <IskeletCubugu className="h-4 w-28" />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <IskeletCubugu className="h-36 w-full" />
+      <IskeletCubugu className="h-112 w-full" />
     </IskeletSayfasi>
   );
 }

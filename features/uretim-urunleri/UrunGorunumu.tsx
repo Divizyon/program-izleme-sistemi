@@ -1,21 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { CubukGrafik } from "@/components/CubukGrafik";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
-import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
 
-import { GorselGezgini } from "./GorselGezgini";
-import { urunDetayiAdresi } from "./olgunluk-gecmisi";
 import {
   filtrele,
-  kartAltYazisi,
   OLGUNLUK_SEVIYELERI,
   olgunlukDagilimi,
   seviyeSec,
@@ -30,7 +25,8 @@ import {
 } from "./urunler";
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
-import { KART_IZGARASI, SEVIYE_KARTI } from "./gorunum";
+import { SEVIYE_KARTI } from "./gorunum";
+import { Vitrin } from "./Vitrin";
 
 const KART = KUTU;
 
@@ -246,63 +242,9 @@ export function UrunGorunumu({
             {M.filtreyeUyanYok}
           </p>
         ) : (
-          <UrunKartlari urunler={suzulmus} />
+          <Vitrin urunler={suzulmus} />
         )}
       </section>
     </div>
-  );
-}
-
-/**
- * Ürün kartları (E4-T09): görseller, ad, "kategori · ekip adı" ve Marketplace
- * bağlantısı. Ad detay bağlantısıdır ve bütün kartı kaplar; görsel düğmeleri
- * ve Marketplace bağlantısı onun üstünde durur.
- */
-function UrunKartlari({ urunler }: { urunler: readonly UrunSatiri[] }) {
-  return (
-    <ul
-      aria-label="Ürünler, ilk yayın tarihine göre yeniden eskiye"
-      className={KART_IZGARASI}
-    >
-      {urunler.map((u, i) => (
-        <li
-          key={u.id}
-          style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-          className="kart relative flex flex-col overflow-hidden border border-border bg-card shadow-card transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-belir motion-reduce:transition-none"
-        >
-          <GorselGezgini ad={u.ad} gorseller={u.gorseller} />
-          <div className="flex flex-1 flex-col gap-1.5 p-4">
-            <Link
-              prefetch={false}
-              href={urunDetayiAdresi(u.id)}
-              className="font-heading text-heading-sm text-foreground after:absolute after:inset-0 hover:underline"
-            >
-              {u.ad}
-              <span className="sr-only">: ayrıntıyı aç</span>
-            </Link>
-            <p className="text-body-sm text-muted-foreground">
-              {kartAltYazisi(u)}
-            </p>
-            {u.gecmisDonem && (
-              <span className="w-fit bg-muted px-2.5 py-0.5 text-body-sm text-foreground">
-                {M.gecmisDonem}
-              </span>
-            )}
-            {u.baglanti && (
-              <a
-                href={u.baglanti}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 pt-2 text-body-sm font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
-              >
-                Marketplace sayfası
-                <span className="sr-only"> (yeni sekmede): {u.ad}</span>
-                <Ikon ad="ok" className="size-3.5" />
-              </a>
-            )}
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }
