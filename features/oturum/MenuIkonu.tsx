@@ -1,55 +1,171 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-/** Menü grubu başlığına göre ikon çizgileri (24×24, çizgi ikon). */
-const CIZGILER: Readonly<Record<string, ReactNode>> = {
-  Uyarılar: (
+/**
+ * Menü başlığı ikonları (195, tuval "Üst bar ile sayfa"). Dolu ve iki
+ * renkli: koyu kısım yazı rengi (currentColor; gece açık), vurgu kehribar
+ * (gece de aynı). Delikler kabuk renginde.
+ *
+ * Hareket: ikon sağa sola yavaşça döner (rotateY, hafif rotateX); beş katman
+ * arka arkaya dizilip koyulaşarak derinlik verir. İkonlar aynı anda değil,
+ * menüdeki sırasıyla (--sira) gecikmeli döner. Hareketi azaltma açıkken
+ * sabit, hafif yan duruşta kalır (globals.css .menu-ikonu).
+ */
+const CIZIMLER: Readonly<Record<string, ReactNode>> = {
+  "Direktörlük Özeti": (
     <>
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      <rect
+        x="3"
+        y="3"
+        width="8"
+        height="10"
+        rx="2.5"
+        className="fill-current"
+      />
+      <rect
+        x="13"
+        y="3"
+        width="8"
+        height="6"
+        rx="2.5"
+        className="fill-kehribar"
+      />
+      <rect
+        x="13"
+        y="11"
+        width="8"
+        height="10"
+        rx="2.5"
+        className="fill-current"
+      />
+      <rect
+        x="3"
+        y="15"
+        width="8"
+        height="6"
+        rx="2.5"
+        className="fill-current"
+        opacity=".35"
+      />
     </>
   ),
-  Katılım: (
+  Katılımcılar: (
     <>
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      <circle cx="16.5" cy="8" r="3" className="fill-kehribar" />
+      <path d="M12 20c0-3 2-5 4.5-5S21 17 21 20z" className="fill-kehribar" />
+      <circle cx="9" cy="8" r="3.5" className="fill-current" />
+      <path
+        d="M2.5 21c0-3.6 2.8-6 6.5-6s6.5 2.4 6.5 6z"
+        className="fill-current"
+      />
     </>
   ),
-  Etkinlik: (
+  Etkinlikler: (
     <>
-      <rect x="3" y="4" width="18" height="18" rx="3" />
-      <path d="M16 2v4M8 2v4M3 10h18" />
+      <rect
+        x="3"
+        y="4"
+        width="18"
+        height="17"
+        rx="4"
+        className="fill-current"
+      />
+      <path
+        d="M3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2z"
+        className="fill-kehribar"
+      />
+      <rect
+        x="7.5"
+        y="2"
+        width="2"
+        height="4"
+        rx="1"
+        className="fill-current"
+      />
+      <rect
+        x="14.5"
+        y="2"
+        width="2"
+        height="4"
+        rx="1"
+        className="fill-current"
+      />
+      <circle cx="8" cy="15" r="1.4" className="fill-kabuk" />
+      <circle cx="12" cy="15" r="1.4" className="fill-kabuk" />
+      <circle cx="16" cy="15" r="1.4" className="fill-kabuk" />
     </>
   ),
-  Üretim: (
+  Sprint: (
     <>
-      <path d="M21 8 12 3 3 8v8l9 5 9-5Z" />
-      <path d="m3 8 9 5 9-5M12 13v8" />
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        fill="none"
+        strokeWidth="3"
+        opacity=".25"
+        className="stroke-current"
+      />
+      <path
+        d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"
+        fill="none"
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="stroke-kehribar"
+      />
+      <circle cx="12" cy="12" r="2.2" className="fill-current" />
     </>
   ),
-  Program: (
+  Ürünler: (
     <>
-      <path d="m12 2 10 5-10 5L2 7Z" />
-      <path d="m2 12 10 5 10-5" />
-      <path d="m2 17 10 5 10-5" />
+      <path d="M12 2.5l8.5 4.5-8.5 4.5L3.5 7z" className="fill-kehribar" />
+      <path d="M3.5 8.2l8 4.2v9.1l-8-4.2z" className="fill-current" />
+      <path
+        d="M20.5 8.2l-8 4.2v9.1l8-4.2z"
+        className="fill-current"
+        opacity=".55"
+      />
     </>
   ),
-  "360°": (
+  Raporlar: (
     <>
-      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
-      <path d="M21 3v5h-5" />
+      <path
+        d="M6 2.5h8l5 5V19a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4 19V5A2.5 2.5 0 0 1 6 2.5z"
+        className="fill-current"
+      />
+      <path d="M14 2.5l5 5h-3a2 2 0 0 1-2-2z" className="fill-kehribar" />
+      <rect x="7.5" y="14" width="2" height="4" rx="1" className="fill-kabuk" />
+      <rect
+        x="11"
+        y="11.5"
+        width="2"
+        height="6.5"
+        rx="1"
+        className="fill-kabuk"
+      />
+      <rect
+        x="14.5"
+        y="13"
+        width="2"
+        height="5"
+        rx="1"
+        className="fill-kabuk"
+      />
     </>
   ),
-  Veri: (
+  "Talep ve Destek": (
     <>
-      <ellipse cx="12" cy="5" rx="9" ry="3" />
-      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-      <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+      <path
+        d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"
+        className="fill-current"
+      />
+      <circle cx="8" cy="10" r="1.5" className="fill-kehribar" />
+      <circle cx="12" cy="10" r="1.5" className="fill-kehribar" />
+      <circle cx="16" cy="10" r="1.5" className="fill-kehribar" />
     </>
   ),
 };
 
+/** Çizgi ikon (aç/kapa düğmesi, ok); menü ikonu değil. */
 export function Ikon({
   children,
   className = "size-5",
@@ -73,6 +189,39 @@ export function Ikon({
   );
 }
 
-export function MenuIkonu({ baslik }: { baslik: string }) {
-  return <Ikon>{CIZGILER[baslik] ?? <circle cx="12" cy="12" r="8" />}</Ikon>;
+/** Derinlik katmanları: arkadan öne (globals.css .menu-ikonu-katman). */
+const KATMANLAR = [0, 1, 2, 3, 4] as const;
+
+/** `sira`: menüdeki yeri; dönüş bu sırayla gecikmeli başlar. */
+export function MenuIkonu({
+  baslik,
+  sira = 0,
+}: {
+  baslik: string;
+  sira?: number;
+}) {
+  const cizim = CIZIMLER[baslik] ?? (
+    <circle cx="12" cy="12" r="8" className="fill-current" />
+  );
+  return (
+    <span
+      aria-hidden="true"
+      className="menu-ikonu-cerceve flex size-9 shrink-0 items-center justify-center"
+    >
+      <span
+        className="menu-ikonu relative block size-6.5 motion-safe:animate-donus"
+        style={{ "--sira": sira } as CSSProperties}
+      >
+        {KATMANLAR.map((k) => (
+          <svg
+            key={k}
+            viewBox="0 0 24 24"
+            className="menu-ikonu-katman absolute inset-0 size-6.5"
+          >
+            {cizim}
+          </svg>
+        ))}
+      </span>
+    </span>
+  );
 }

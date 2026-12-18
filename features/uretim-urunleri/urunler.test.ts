@@ -7,6 +7,8 @@ import {
   olgunlukDagilimi,
   seviyeSec,
   sprintEtiketi,
+  ekipAdiMetni,
+  kartAltYazisi,
   sprintSecenekleri,
   urunSatiri,
   VARSAYILAN_FILTRE,
@@ -33,6 +35,10 @@ function urun(
     baglanti: `https://market.example/showcase/urun-${id}`,
     gecmisDonem: false,
     guncellemeTarihi: "2026-12-10T10:00:00Z",
+    kategori: null,
+    platformlar: [],
+    teknolojiler: [],
+    gorselAnahtarlari: [],
     ...ek,
   };
 }
@@ -217,5 +223,56 @@ describe("olgunluk dağılımı (AC-06.7, 07.1–07.4)", () => {
     expect(filtrele(SATIRLAR, f).map((u) => u.id)).toEqual(["2"]);
     expect(seviyeSec(f, "demo").olgunluk).toBeNull();
     expect(seviyeSec(f, "beta").olgunluk).toBe("beta");
+  });
+});
+
+describe("ürün kartı (E4-T09)", () => {
+  it("kartın alt yazısı: kategori · ekip; kategori boşsa yalnızca ekip", () => {
+    expect(kartAltYazisi({ kategori: "Web", ekipAdi: "Ekip 4" })).toBe(
+      "Web · Ekip 4",
+    );
+    expect(kartAltYazisi({ kategori: null, ekipAdi: "Bireysel" })).toBe(
+      "Bireysel",
+    );
+  });
+
+  it("ekip adı: Bireysel, ekip adı ya da kenar durum metni", () => {
+    const adlar = new Map([[4, "Squad 04"]]);
+    expect(ekipAdiMetni({ tur: "bireysel" }, adlar)).toBe("Bireysel");
+    expect(ekipAdiMetni({ tur: "ekip", ekipId: 4 }, adlar)).toBe("Squad 04");
+    expect(ekipAdiMetni({ tur: "birdenFazlaEkip" }, adlar)).toBe(
+      "Birden fazla ekip",
+    );
+    expect(ekipAdiMetni({ tur: "ekibiBelirlenemeyen" }, adlar)).toBe(
+      "Ekibi belirlenemeyen",
+    );
+  });
+
+  it("görseller sırayı korur; bağlantısı üretilemeyen görsel düşer", () => {
+    const s = urunSatiri(
+      urun("k", {
+        kategori: "Web",
+        platformlar: ["Web"],
+        teknolojiler: ["React"],
+        gorselAnahtarlari: ["kapak", "g1", "g2"],
+      }),
+      SPRINT_HARITASI,
+      ADLAR,
+      {
+        ekipAdi: "Bireysel",
+        gorselBaglantilari: new Map([
+          ["kapak", "https://depo.example/kapak?imza"],
+          ["g2", "https://depo.example/g2?imza"],
+        ]),
+      },
+    );
+    expect(s.gorseller).toEqual([
+      "https://depo.example/kapak?imza",
+      "https://depo.example/g2?imza",
+    ]);
+    expect(s.kategori).toBe("Web");
+    expect(s.ekipAdi).toBe("Bireysel");
+    expect(s.platformlar).toEqual(["Web"]);
+    expect(s.teknolojiler).toEqual(["React"]);
   });
 });

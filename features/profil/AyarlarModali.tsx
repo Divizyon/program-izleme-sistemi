@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useId,
@@ -23,19 +24,22 @@ import {
 } from "./actions";
 import { Avatar } from "./Avatar";
 import { fotografiHazirla, KABUL_EDILEN_TURLER } from "./fotograf-hazirla";
-import { FOTOGRAF_GECERSIZ } from "./profil";
+import { FOTOGRAF_GECERSIZ, type VeriBaglantisi } from "./profil";
 import type { Profil } from "./veri";
 
 // Ayarlar modalı · 181. Ayrı sayfa değil: profil alanından açılır, arka plan
 // kararır, kullanıcı aynı sayfada kalır (AC-3, AC-9). Yerel <dialog> kullanılır:
 // odak modalın içinde kalır, Esc kapatır, arkası etkisizdir. Solda bölüm
-// menüsü (Hesap, Görünüm), sağda seçilen bölüm (AC-4).
+// menüsü (Hesap, Görünüm, Veri), sağda seçilen bölüm (AC-4). Ekranın tam
+// ortasında açılır (195). Veri bölümü (195) yalnız rolün görebildiği veri
+// ekranı varsa görünür.
 
-const BOLUMLER = [
+const TUM_BOLUMLER = [
   { anahtar: "hesap", ad: "Hesap" },
   { anahtar: "gorunum", ad: "Görünüm" },
+  { anahtar: "veri", ad: "Veri" },
 ] as const;
-type Bolum = (typeof BOLUMLER)[number]["anahtar"];
+type Bolum = (typeof TUM_BOLUMLER)[number]["anahtar"];
 
 const MOD_ADLARI: Record<Mod, string> = { gunduz: "Gündüz", gece: "Gece" };
 
@@ -55,6 +59,9 @@ export function AyarlarModali({
   const [bolum, setBolum] = useState<Bolum>("hesap");
   const baslikId = useId();
   const sekmeId = useId();
+  const bolumler = TUM_BOLUMLER.filter(
+    (b) => b.anahtar !== "veri" || profil.veriBaglantilari.length > 0,
+  );
 
   useEffect(() => {
     const d = pencere.current;
@@ -72,9 +79,9 @@ export function AyarlarModali({
   function sekmeTusu(e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
-    const i = BOLUMLER.findIndex((b) => b.anahtar === bolum);
+    const i = bolumler.findIndex((b) => b.anahtar === bolum);
     const yon = e.key === "ArrowDown" ? 1 : -1;
-    const sonraki = BOLUMLER[(i + yon + BOLUMLER.length) % BOLUMLER.length];
+    const sonraki = bolumler[(i + yon + bolumler.length) % bolumler.length];
     if (!sonraki) return;
     setBolum(sonraki.anahtar);
     document.getElementById(`${sekmeId}-${sonraki.anahtar}`)?.focus();
@@ -89,7 +96,7 @@ export function AyarlarModali({
       onClick={(e) => {
         if (e.target === e.currentTarget) kapat();
       }}
-      className="m-auto w-full max-w-3xl border border-border bg-card p-0 text-foreground shadow-md backdrop:bg-siyah/50"
+      className="fixed inset-0 m-auto w-full max-w-3xl border border-border bg-card p-0 text-foreground shadow-md backdrop:bg-siyah/50"
     >
       <div className="flex min-h-96 flex-col md:flex-row">
         <nav
@@ -107,7 +114,7 @@ export function AyarlarModali({
             aria-orientation="vertical"
             className="flex flex-row gap-1 md:flex-col"
           >
-            {BOLUMLER.map((b) => {
+            {bolumler.map((b) => {
               const secili = b.anahtar === bolum;
               return (
                 <button
@@ -150,6 +157,8 @@ export function AyarlarModali({
           >
             {bolum === "hesap" ? (
               <HesapBolumu profil={profil} />
+            ) : bolum === "veri" ? (
+              <VeriBolumu baglantilar={profil.veriBaglantilari} kapat={kapat} />
             ) : (
               <GorunumBolumu />
             )}
@@ -358,6 +367,43 @@ function GorunumBolumu() {
           </label>
         ))}
       </fieldset>
+    </>
+  );
+}
+
+/**
+ * Veri bölümü (195): kaynak durumu, eşleşmeyen kayıtlar ve erişim kayıtları
+ * sayfalarına bağlantılar. Liste sunucuda role göre süzülür
+ * (profil.ts · veriBaglantilari). Bağlantıya tıklanınca modal kapanır;
+ * sayfa layout'ta durduğu için kendiliğinden kapanmaz.
+ */
+function VeriBolumu({
+  baglantilar,
+  kapat,
+}: {
+  baglantilar: readonly VeriBaglantisi[];
+  kapat: () => void;
+}) {
+  return (
+    <>
+      <h3 className="font-heading text-heading-md text-foreground">Veri</h3>
+      <p className="text-body-md text-muted-foreground">
+        Veri kaynaklarının durumu ve kayıtlar.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {baglantilar.map((b) => (
+          <li key={b.adres}>
+            <Link
+              href={b.adres}
+              onClick={kapat}
+              className="flex h-10 items-center justify-between gap-3 border border-border px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none"
+            >
+              {b.ad}
+              <Ikon ad="ok" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

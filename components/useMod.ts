@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { MOD_ANAHTARI, VARSAYILAN_MOD, modMu, type Mod } from "@/lib/tema";
 
 // Gündüz / Gece modunun tek istemci kaynağı (DESIGN_RULES §11). Üst bardaki
-// ☀/☾ düğmesi ve ayarlar modalının Görünüm bölümü (181) aynı değeri okur ve
+// Gündüz/Gece anahtarı ve ayarlar modalının Görünüm bölümü (181) aynı değeri okur ve
 // yazar; biri değişince öteki de güncellenir (<html data-mode> izlenir).
 
 function abone(bildir: () => void) {

@@ -37,7 +37,9 @@ const PARCA = 100;
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
 
 const URUN_KOLONLARI =
-  "product_id, name, maturity, source, sprint_id, member_user_ids, published_at, status, updated_at, product_path, is_past_period";
+  "product_id, name, maturity, source, sprint_id, member_user_ids, published_at, status, updated_at, product_path, is_past_period, " +
+  // E4-T09 (dv#302)
+  "category, category_label, platform_labels, technology_labels, cover_image_key, gallery_image_keys";
 
 /** marketplace şeması database.types.ts'te yok; satırlar Zod ile doğrulanır. */
 function marketplace(): ReturnType<SupabaseClient["schema"]> {
@@ -161,6 +163,37 @@ export const marketplaceBagimliliklari: MarketplaceOkumaBagimliliklari = {
     if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
   },
 };
+
+/** Marketplace görsellerinin özel bucket'ı (dv, marketplace medya). */
+const GORSEL_BUCKET = "marketplace-product-images";
+
+/** Görsel bağlantısının geçerlilik süresi (TL, 18 Aralık: 1 saat). */
+const GORSEL_IMZA_SURESI_SN = 60 * 60;
+
+/**
+ * Görsel anahtarlarını süreli imzalı bağlantıya çevirir (E4-T09). Görseller
+ * kopyalanmaz. İmzalanamayan anahtar haritada olmaz; ekran o görseli boş
+ * alanla gösterir. Hata okumayı durdurmaz.
+ */
+export async function urunGorselleriniImzala(
+  anahtarlar: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  const harita = new Map<string, string>();
+  const tekil = [...new Set(anahtarlar)];
+  if (tekil.length === 0) return harita;
+  const { data, error } = await servisIstemcisi()
+    .storage.from(GORSEL_BUCKET)
+    .createSignedUrls(tekil, GORSEL_IMZA_SURESI_SN);
+  if (error) {
+    console.error(
+      `[marketplace] Görsel bağlantıları üretilemedi: ${error.message}`,
+    );
+    return harita;
+  }
+  for (const d of data)
+    if (d.path && d.signedUrl) harita.set(d.path, d.signedUrl);
+  return harita;
+}
 
 /** Ekran açılışı ve "Yenile" için tek giriş noktası. */
 export function marketplaceUrunleriniGetir(): Promise<MarketplaceOkumaSonucu> {

@@ -7,7 +7,7 @@ import type {
   EkipSerisi,
 } from "@/lib/ekip-haftalik-devam";
 import type { HaftaNoktasi } from "@/lib/haftalik-devam";
-import { panelMenusu } from "@/lib/panel-menusu";
+import { aktifOge, panelMenusu } from "@/lib/panel-menusu";
 
 import { karsilastirmaGirdisiniKur, type HamVeri } from "./donusum";
 import { ekipKarsilastirmaErisimi } from "./erisim";
@@ -56,9 +56,12 @@ describe("erişim", () => {
     expect(ekipKarsilastirmaErisimi(null)).toBe(401);
   });
 
-  it("Direktörlüğün menüsünde Katılım altında 'Ekip karşılaştırması' var", () => {
-    const katilim = panelMenusu("direktor").find((g) => g.baslik === "Katılım");
-    expect(katilim?.ogeler.map((o) => o.ad)).toContain("Ekip karşılaştırması");
+  it("menüde ayrı satırı yok; Katılım'ın içinden açılır ve orada Katılım seçili (195)", () => {
+    const gruplar = panelMenusu("direktor");
+    expect(gruplar.flatMap((g) => g.ogeler).map((o) => o.ekran)).not.toContain(
+      "ekip_haftalik_karsilastirma",
+    );
+    expect(aktifOge(gruplar, "/katilim/haftalik/ekipler")).toBe("ekip_ozeti");
   });
 });
 

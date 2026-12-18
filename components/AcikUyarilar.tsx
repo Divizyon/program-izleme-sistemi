@@ -11,14 +11,34 @@ function turAdi(kod: string): string {
 }
 
 /**
- * Detay ekranlarındaki açık uyarılar (E7-T05). Son hesaplamadaki açık
- * uyarılar; bilgiler Uyarılar ekranındakiyle aynı: tür, açıklama, değer /
- * eşik, ilk görülme, karar durumu ve kaynak bağlantısı. Kişi adı yazılmaz.
+ * Listede gösterilen alanlar. Konu kimliği ve karar notu yok: üst bardaki
+ * uyarılar modalı (195) istemciye yalnız bunları gönderir.
+ */
+export type AcikUyariOzeti = Pick<
+  OkunanUyari,
+  | "id"
+  | "tur"
+  | "aciklama"
+  | "deger"
+  | "esik"
+  | "ilkGorulme"
+  | "kararDurumu"
+  | "baglanti"
+>;
+
+/**
+ * Detay ekranlarındaki ve üst bardaki uyarılar modalındaki açık uyarılar
+ * (E7-T05, 195). Son hesaplamadaki açık uyarılar; bilgiler Uyarılar
+ * ekranındakiyle aynı: tür, açıklama, değer / eşik, ilk görülme, karar
+ * durumu ve kaynak bağlantısı. Kişi adı yazılmaz.
  */
 export function AcikUyarilar({
   uyarilar,
+  baglantiTiklandi,
 }: {
-  uyarilar: readonly OkunanUyari[];
+  uyarilar: readonly AcikUyariOzeti[];
+  /** "Kaynağı aç"a tıklanınca (ör. modal kapansın diye). */
+  baglantiTiklandi?: () => void;
 }) {
   if (uyarilar.length === 0) {
     return (
@@ -46,6 +66,7 @@ export function AcikUyarilar({
           {u.baglanti.startsWith("/") && !u.baglanti.startsWith("//") && (
             <Link
               href={u.baglanti}
+              onClick={baglantiTiklandi}
               className="w-fit text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
             >
               Kaynağı aç

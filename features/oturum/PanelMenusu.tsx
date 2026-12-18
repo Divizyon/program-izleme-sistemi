@@ -9,71 +9,34 @@ import type { Ekran } from "@/lib/yetki";
 import { useKenarMenu } from "./KenarMenuKabugu";
 import { Ikon, MenuIkonu } from "./MenuIkonu";
 
-// Alt öğelerin dallanan çizgileri (deneme/ui-ux, React Bits "Branched Menu"
-// fikri; bağımlılıksız, SVG). Ölçüler piksel: satır h-9 (36 px), öğeler
-// GIRINTI'den başlar (ps-10 = 40 px), gövde çizgisi GOVDE'de (grup ikonunun
-// ortasının altında). Satır yüksekliği ya da girinti değişirse bunlar da
-// değişir.
-const SATIR = 36;
-const GIRINTI = 40;
-const GOVDE = 14;
-const KIVRIM = 10;
-const DAL_SONU = GIRINTI - 8;
-// Alt sekme öğesi (ör. Talepler): dalı gövdeden değil, üstündeki öğenin
-// altından iner ve sağa kıvrılır. Öğe ALT_GIRINTI kadar içeriden başlar.
-const ALT_GIRINTI = 20;
-const ALT_X = GIRINTI + 6;
-const ALT_KIVRIM = 6;
-const ALT_SON = GIRINTI + ALT_GIRINTI - 2;
+// Tuvaldeki "Üst bar ile sayfa" menüsü (195): 48 px satır, 14 px köşe;
+// üzerine gelince kabuk-uzerine, bulunulan sayfanın başlığı açık kehribar
+// (menu-secili). Alt satır 38 px, 10 px köşe; seçili alt satır daha koyu
+// kehribar zeminde kahverengi yazı (menu-alt-secili / menu-secili-yazi).
+const SATIR =
+  "flex h-11 w-full items-center gap-2.5 rounded-menu px-2.5 text-left font-heading text-heading-sm text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none";
+const SATIR_SECILI = "bg-menu-secili";
+const SATIR_UZERINE = "hover:bg-kabuk-uzerine";
+const ALT_SATIR =
+  "flex h-9 w-full items-center justify-between gap-2 rounded-menu-alt ps-14 pe-3 text-body-md font-medium transition-colors duration-150 motion-reduce:transition-none";
 
-const satirOrtasi = (k: number) => k * SATIR + SATIR / 2;
-/** Gövdeden k. satıra kıvrılan dal. */
-const dal = (k: number) =>
-  `M ${GOVDE} ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
-/** Üst öğenin altından k. satırdaki alt sekmeye inen kısa dal. */
-const altDal = (k: number) =>
-  `M ${ALT_X} ${k * SATIR} V ${satirOrtasi(k) - ALT_KIVRIM} A ${ALT_KIVRIM} ${ALT_KIVRIM} 0 0 0 ${ALT_X + ALT_KIVRIM} ${satirOrtasi(k)} H ${ALT_SON}`;
-const altDalBoyu =
-  SATIR / 2 -
-  ALT_KIVRIM +
-  (Math.PI * ALT_KIVRIM) / 2 +
-  (ALT_SON - ALT_X - ALT_KIVRIM);
-/** Gövdenin tepesinden k. satıra uzanan vurgu yolu. */
-const uzanim = (k: number) =>
-  `M ${GOVDE} 0 V ${satirOrtasi(k) - KIVRIM} A ${KIVRIM} ${KIVRIM} 0 0 0 ${GOVDE + KIVRIM} ${satirOrtasi(k)} H ${DAL_SONU}`;
-const uzanimBoyu = (k: number) =>
-  satirOrtasi(k) -
-  KIVRIM +
-  (Math.PI * KIVRIM) / 2 +
-  (DAL_SONU - GOVDE - KIVRIM);
-/** Vurgu yolu: alt sekmede önce üst öğeye, oradan alt dala. */
-const vurguYolu = (k: number, alt?: boolean) =>
-  alt ? `${uzanim(k - 1)} ${altDal(k)}` : uzanim(k);
-const vurguBoyu = (k: number, alt?: boolean) =>
-  alt ? uzanimBoyu(k - 1) + altDalBoyu : uzanimBoyu(k);
-
-// Kapalı başlıkların hover'ı: metalik turuncu katman (globals.css
-// `metalik-turuncu`) ::before'da durur ve opaklıkla yumuşak belirir; yazı
-// birincil buton yazısı rengine döner.
-const METALIK_HOVER =
-  "relative isolate before:absolute before:inset-0 before:-z-10 before:opacity-0 before:metalik-turuncu before:transition-opacity before:duration-200 before:ease-out hover:text-primary-foreground hover:before:opacity-100 active:before:brightness-95 motion-reduce:before:transition-none";
-
-// Açık / aktif başlık: hover'daki metalik turuncu kalıcı olur.
-const METALIK_ACIK =
-  "relative isolate text-primary-foreground before:absolute before:inset-0 before:-z-10 before:metalik-turuncu";
+// Ekranı henüz olmayan ("yakında") satır: öteki satırlar gibi görünür ama
+// tıklanmaz; rozeti ve soluk görünümü yok (195, kullanıcı isteği). Ekran
+// okuyucuya aria-disabled ile bildirilir.
+const YAKINDA = "cursor-default";
 
 /**
- * Panel menüsünün görünümü (T-0.7). Aktif öğe dışarıdan verilir; açık grup
- * ve fare altındaki öğe yalnızca görünüm durumudur.
+ * Panel menüsünün görünümü (T-0.7, 195). Aktif öğe dışarıdan verilir; açık
+ * gruplar yalnızca görünüm durumudur.
  *
- * - Geniş menü: grup başlıkları yuvarlak köşeli düğmelerdir. Aynı anda tek
- *   grup açıktır; açık grubun başlığı koyu (ters renk) olur. Aktif sayfanın
- *   grubu kendiliğinden açıktır; kapalıysa başlıkta marka noktası durur.
- * - Alt öğeler gövde çizgisinden kıvrılan dallara bağlıdır; marka renkli
- *   yol gövdenin tepesinden fare (ya da klavye odağı) altındaki öğeye
- *   uzanır, fare yokken aktif öğede durur.
- * - Dar menü: yalnızca grup ikonları. İkona basınca menü genişler ve o grup
- *   açılır.
+ * - Geniş menü: alt başlığı olan grup (acilir) okla açılır/kapanır; gruplar
+ *   birbirinden bağımsızdır. Bulunulan sayfanın grubu kendiliğinden açıktır.
+ *   Alt başlığı olmayan grup doğrudan bağlantıdır, oku yoktur.
+ * - Bulunulan sayfanın başlığı vurgulanır; alt başlıktaysa hem başlık hem
+ *   alt başlık vurgulu.
+ * - Dar menü: yalnızca grup ikonları. Açılır gruba basınca menü genişler ve
+ *   o grup açılır; ötekiler doğrudan bağlantı.
+ * - "Yakında" öğeler (ekranı henüz yok) normal görünür ama tıklanmaz.
  *
  * Kapalı grupların bağlantıları sayfada kalır ama `inert` olduğu için
  * odaklanamaz ve tıklanamaz.
@@ -86,42 +49,65 @@ export function PanelMenusu({
   aktif: Ekran | null;
 }) {
   const { dar, genislet } = useKenarMenu();
-  // undefined: kullanıcı henüz seçmedi, aktif sayfanın grubu açık.
-  const [secilenGrup, setSecilenGrup] = useState<string | null | undefined>(
-    undefined,
-  );
+  // Kullanıcının açıp kapadığı gruplar; seçim yoksa aktif sayfanın grubu açık.
+  const [secim, setSecim] = useState<Readonly<Record<string, boolean>>>({});
 
   if (gruplar.length === 0) return null;
 
   const aktifGrup =
     gruplar.find((g) => g.ogeler.some((o) => o.ekran === aktif))?.baslik ??
     null;
-  const acikGrup = secilenGrup === undefined ? aktifGrup : secilenGrup;
+  const acikMi = (baslik: string) => secim[baslik] ?? baslik === aktifGrup;
+  const ac = (baslik: string, acik: boolean) =>
+    setSecim((s) => ({ ...s, [baslik]: acik }));
 
   if (dar) {
     return (
       <nav aria-label="Panel menüsü">
-        <ul className="flex flex-col items-center gap-1.5">
-          {gruplar.map((grup) => {
+        <ul className="flex flex-col items-center gap-0.5">
+          {gruplar.map((grup, sira) => {
             const aktifiIcerir = grup.baslik === aktifGrup;
+            const ilk = grup.ogeler[0];
+            const sinif = `flex size-11 items-center justify-center rounded-menu text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none ${
+              aktifiIcerir ? SATIR_SECILI : SATIR_UZERINE
+            }`;
+            const ikon = <MenuIkonu baslik={grup.baslik} sira={sira} />;
             return (
               <li key={grup.baslik}>
-                <button
-                  type="button"
-                  aria-label={grupEtiketi(grup)}
-                  title={grupEtiketi(grup)}
-                  onClick={() => {
-                    setSecilenGrup(grup.baslik);
-                    genislet();
-                  }}
-                  className={`flex size-10 items-center justify-center transition-colors duration-200 ease-out motion-reduce:transition-none ${
-                    aktifiIcerir
-                      ? METALIK_ACIK
-                      : `text-muted-foreground ${METALIK_HOVER}`
-                  }`}
-                >
-                  <MenuIkonu baslik={grup.baslik} />
-                </button>
+                {grup.acilir ? (
+                  <button
+                    type="button"
+                    aria-label={grupEtiketi(grup)}
+                    title={grupEtiketi(grup)}
+                    onClick={() => {
+                      ac(grup.baslik, true);
+                      genislet();
+                    }}
+                    className={sinif}
+                  >
+                    {ikon}
+                  </button>
+                ) : ilk?.adres ? (
+                  <Link
+                    href={ilk.adres}
+                    aria-label={grupEtiketi(grup)}
+                    title={grupEtiketi(grup)}
+                    aria-current={aktifiIcerir ? "page" : undefined}
+                    className={sinif}
+                  >
+                    {ikon}
+                  </Link>
+                ) : (
+                  <span
+                    role="link"
+                    aria-disabled="true"
+                    aria-label={`${grup.baslik} · yakında`}
+                    title={`${grup.baslik} · yakında`}
+                    className={`flex size-11 items-center justify-center ${YAKINDA}`}
+                  >
+                    {ikon}
+                  </span>
+                )}
               </li>
             );
           })}
@@ -132,33 +118,87 @@ export function PanelMenusu({
 
   return (
     <nav aria-label="Panel menüsü">
-      <ul className="flex flex-col gap-1">
-        {gruplar.map((grup) => {
-          const acik = acikGrup === grup.baslik;
-          return (
+      <ul className="flex flex-col gap-0.5">
+        {gruplar.map((grup, sira) =>
+          grup.acilir ? (
             <GrupBolumu
               key={grup.baslik}
               grup={grup}
+              sira={sira}
               aktif={aktif}
               aktifiIcerir={grup.baslik === aktifGrup}
-              acik={acik}
-              degistir={() => setSecilenGrup(acik ? null : grup.baslik)}
+              acik={acikMi(grup.baslik)}
+              degistir={() => ac(grup.baslik, !acikMi(grup.baslik))}
             />
-          );
-        })}
+          ) : (
+            <TekSatir
+              key={grup.baslik}
+              grup={grup}
+              sira={sira}
+              aktifiIcerir={grup.baslik === aktifGrup}
+            />
+          ),
+        )}
       </ul>
     </nav>
   );
 }
 
+/** Alt başlığı olmayan grup: başlığın kendisi bağlantı (oksuz). */
+function TekSatir({
+  grup,
+  sira,
+  aktifiIcerir,
+}: {
+  grup: MenuGrubu;
+  sira: number;
+  aktifiIcerir: boolean;
+}) {
+  const { mobilKapat } = useKenarMenu();
+  const oge = grup.ogeler[0];
+
+  if (!oge?.adres) {
+    return (
+      <li>
+        <span
+          role="link"
+          aria-disabled="true"
+          className={`${SATIR} ${YAKINDA}`}
+        >
+          <MenuIkonu baslik={grup.baslik} sira={sira} />
+          <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
+        </span>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <Link
+        href={oge.adres}
+        aria-current={aktifiIcerir ? "page" : undefined}
+        onClick={mobilKapat}
+        className={`${SATIR} ${aktifiIcerir ? SATIR_SECILI : SATIR_UZERINE}`}
+      >
+        <MenuIkonu baslik={grup.baslik} sira={sira} />
+        <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
+        {oge.rozet !== undefined && <Rozet metin={oge.rozet} />}
+      </Link>
+    </li>
+  );
+}
+
+/** Alt başlığı olan grup: başlık satırı (ok) alt başlıkları açar/kapar. */
 function GrupBolumu({
   grup,
+  sira,
   aktif,
   aktifiIcerir,
   acik,
   degistir,
 }: {
   grup: MenuGrubu;
+  sira: number;
   aktif: Ekran | null;
   aktifiIcerir: boolean;
   acik: boolean;
@@ -166,56 +206,32 @@ function GrupBolumu({
 }) {
   const listeKimligi = useId();
   const { mobilKapat } = useKenarMenu();
-  const [fare, setFare] = useState<Ekran | null>(null);
-
-  // Odak: fare ya da klavye altındaki öğe; yoksa bu gruptaki aktif öğe.
-  const odak = fare ?? (aktifiIcerir ? aktif : null);
-  const odakSirasi = grup.ogeler.findIndex((o) => o.ekran === odak);
-  // Kapalı başlıkta gösterilen sayaç (ör. açık uyarı sayısı): yalnız sayı
-  // olan rozet; "Açık uyarı yok" gibi metin grup açılınca öğede görünür.
+  // Kapalı başlıkta gösterilen sayaç: yalnız sayı olan rozet.
   const sayacRozeti = grup.ogeler
     .map((o) => o.rozet)
     .find((r) => r !== undefined && /^\d+$/.test(r));
 
   return (
-    <li className="flex flex-col">
+    <li className="flex flex-col gap-0.5">
       <button
         type="button"
         aria-expanded={acik}
         aria-controls={listeKimligi}
         onClick={degistir}
-        className={`group/baslik flex h-10 w-full items-center gap-3 px-3 text-left font-heading text-heading-sm transition-colors duration-200 ease-out motion-reduce:transition-none ${
-          acik ? METALIK_ACIK : `text-foreground ${METALIK_HOVER}`
-        }`}
+        className={`${SATIR} ${aktifiIcerir ? SATIR_SECILI : SATIR_UZERINE}`}
       >
-        {/* Fare üstündeyken ikon hafifçe sağa kayar. */}
-        <span
-          className={`transition-[color,translate] duration-200 ease-out motion-reduce:transition-none ${
-            acik
-              ? "text-primary-foreground"
-              : "text-muted-foreground group-hover/baslik:translate-x-0.5 group-hover/baslik:text-primary-foreground"
-          }`}
-        >
-          <MenuIkonu baslik={grup.baslik} />
-        </span>
+        <MenuIkonu baslik={grup.baslik} sira={sira} />
         <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
         {!acik && sayacRozeti !== undefined ? (
           <Rozet metin={sayacRozeti} />
         ) : null}
-        {aktifiIcerir && !acik ? (
-          <span
-            aria-hidden="true"
-            className="size-1.5 shrink-0 bg-primary transition-colors duration-200 group-hover/baslik:bg-primary-foreground"
-          />
-        ) : null}
+        {/* Ok: kapalıyken sağa, açıkken aşağı bakar. */}
         <Ikon
-          className={`size-4 transition-[color,rotate] duration-200 ease-out motion-reduce:transition-none ${
-            acik
-              ? "rotate-90 text-primary-foreground"
-              : "text-muted-foreground group-hover/baslik:text-primary-foreground"
+          className={`size-4.5 text-muted-foreground transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            acik ? "rotate-90" : ""
           }`}
         >
-          <path d="m9 6 6 6-6 6" />
+          <path d="M9 6l6 6-6 6" />
         </Ikon>
       </button>
 
@@ -228,79 +244,38 @@ function GrupBolumu({
         }`}
       >
         <div className="overflow-hidden">
-          <ul
-            className="relative ms-2 mt-1 mb-2 flex flex-col ps-10"
-            data-acik={acik}
-            onMouseLeave={() => setFare(null)}
-          >
-            {/* Dallanan çizgiler: gövde + her öğeye kıvrılan dal (taban);
-                odaktaki öğeye gövdenin tepesinden uzanan marka renkli yol. */}
-            <svg
-              aria-hidden="true"
-              width={GIRINTI}
-              height={grup.ogeler.length * SATIR}
-              className={`pointer-events-none absolute start-0 top-0 overflow-visible transition-opacity duration-300 ease-out motion-reduce:transition-none ${
-                acik ? "opacity-100 delay-100" : "opacity-0"
-              }`}
-              fill="none"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path
-                className="stroke-border"
-                d={`M ${GOVDE} 0 V ${satirOrtasi(grup.ogeler.length - 1) - KIVRIM}`}
-              />
-              {grup.ogeler.map((oge, k) => (
-                <path
-                  key={oge.ekran}
-                  className="stroke-border"
-                  d={oge.alt ? altDal(k) : dal(k)}
-                />
-              ))}
-              {grup.ogeler.map((oge, k) => (
-                <path
-                  key={oge.ekran}
-                  className="stroke-primary transition-[stroke-dashoffset] duration-400 ease-out motion-reduce:transition-none"
-                  strokeWidth={2}
-                  d={vurguYolu(k, oge.alt)}
-                  style={{
-                    strokeDasharray: vurguBoyu(k, oge.alt),
-                    strokeDashoffset:
-                      k === odakSirasi ? 0 : vurguBoyu(k, oge.alt),
-                  }}
-                />
-              ))}
-            </svg>
+          <ul className="flex flex-col gap-0.5 pt-0.5 pb-1" data-acik={acik}>
             {grup.ogeler.map((oge, k) => {
-              const secili = oge.ekran === aktif;
-              const odakta = oge.ekran === odak;
+              const secili = oge.ekran !== undefined && oge.ekran === aktif;
               return (
                 <li
-                  key={oge.ekran}
+                  key={oge.ad}
                   className="liste-ogesi"
                   style={{ "--sira": k + 1 } as CSSProperties}
                 >
-                  <Link
-                    href={oge.adres}
-                    aria-current={secili ? "page" : undefined}
-                    onMouseEnter={() => setFare(oge.ekran)}
-                    onFocus={() => setFare(oge.ekran)}
-                    onBlur={() => setFare(null)}
-                    onClick={mobilKapat}
-                    className={`flex h-9 items-center justify-between gap-2 px-3 transition-colors ${
-                      oge.alt ? "ms-5 text-body-sm" : "text-body-md"
-                    } duration-150 motion-reduce:transition-none ${
-                      secili
-                        ? "bg-nav-active font-semibold text-foreground"
-                        : odakta
-                          ? "bg-muted text-foreground"
-                          : "text-muted-foreground"
-                    }`}
-                  >
-                    <span className="truncate">{oge.ad}</span>
-                    {oge.rozet !== undefined && <Rozet metin={oge.rozet} />}
-                  </Link>
+                  {oge.adres ? (
+                    <Link
+                      href={oge.adres}
+                      aria-current={secili ? "page" : undefined}
+                      onClick={mobilKapat}
+                      className={`${ALT_SATIR} ${
+                        secili
+                          ? "bg-menu-alt-secili font-semibold text-menu-secili-yazi"
+                          : "text-muted-foreground hover:bg-kabuk-uzerine"
+                      }`}
+                    >
+                      <span className="truncate">{oge.ad}</span>
+                      {oge.rozet !== undefined && <Rozet metin={oge.rozet} />}
+                    </Link>
+                  ) : (
+                    <span
+                      role="link"
+                      aria-disabled="true"
+                      className={`${ALT_SATIR} ${YAKINDA} text-muted-foreground`}
+                    >
+                      <span className="truncate">{oge.ad}</span>
+                    </span>
+                  )}
                 </li>
               );
             })}

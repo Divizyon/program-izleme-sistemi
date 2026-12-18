@@ -12,6 +12,7 @@ import {
   fotografYolu,
   kendiFotografYoluMu,
   tamAd,
+  veriBaglantilari,
 } from "./profil";
 
 const KISI = "11111111-2222-3333-4444-555555555555";
@@ -27,8 +28,13 @@ describe("basHarfler", () => {
     expect(basHarfler("irem", "işık")).toBe("İİ");
   });
 
-  it("çok kelimeli adda ilk kelime", () => {
-    expect(basHarfler("Ali Rıza", "Kaya")).toBe("AK");
+  it("iki kelimeli adda iki ad da (195): Ömer Faruk Demiral → ÖFD", () => {
+    expect(basHarfler("Ali Rıza", "Kaya")).toBe("ARK");
+    expect(basHarfler("ömer faruk", "demiral")).toBe("ÖFD");
+  });
+
+  it("en çok üç harf: adın ilk iki kelimesi, soyadın ilki", () => {
+    expect(basHarfler("Ali Rıza Can", "Kaya Demir")).toBe("ARK");
   });
 
   it("soyad boşsa yalnız adın harfi", () => {
@@ -108,5 +114,19 @@ describe("fotograf yolu", () => {
     expect(kendiFotografYoluMu(KISI, `${DOSYA}/${DOSYA}.jpg`)).toBe(false);
     expect(kendiFotografYoluMu(KISI, `${KISI}/baska.jpg`)).toBe(false);
     expect(kendiFotografYoluMu(KISI, `${KISI}/${DOSYA}.jpg/../x`)).toBe(false);
+  });
+});
+
+describe("veriBaglantilari (195)", () => {
+  it("Direktörlük üç veri ekranını görür, sırayla", () => {
+    expect(veriBaglantilari("direktor")).toEqual([
+      { ad: "Kaynak durumu", adres: "/kaynak-durumu" },
+      { ad: "Eşleşmeyen kayıtlar", adres: "/eslesmeyen-kayitlar" },
+      { ad: "Erişim kayıtları", adres: "/erisim-kayitlari" },
+    ]);
+  });
+
+  it("rolü olmayan hiçbir bağlantı görmez", () => {
+    expect(veriBaglantilari(null)).toEqual([]);
   });
 });
