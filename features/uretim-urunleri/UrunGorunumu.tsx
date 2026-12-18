@@ -1,18 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { CubukGrafik } from "@/components/CubukGrafik";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { LISTE_BASLIGI, SecimSatiri } from "@/components/SecimSatiri";
-import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 import { URUN_DURUMLARI, type UrunDurumu } from "@/lib/marketplace-urunleri";
 
-import { urunDetayiAdresi } from "./olgunluk-gecmisi";
 import {
   filtrele,
   OLGUNLUK_SEVIYELERI,
@@ -29,7 +25,8 @@ import {
 } from "./urunler";
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
-import { BASLIK, BASLIKLAR, SEVIYE_KARTI, URUN_TABLOSU } from "./gorunum";
+import { SEVIYE_KARTI } from "./gorunum";
+import { Vitrin } from "./Vitrin";
 
 const KART = KUTU;
 
@@ -239,123 +236,15 @@ export function UrunGorunumu({
         </AcilirFiltre>
       </div>
 
-      <section
-        aria-label="Ürün listesi"
-        className={`flex flex-col gap-3 ${KART}`}
-      >
+      <section aria-label="Ürün listesi" className="flex flex-col gap-3">
         {suzulmus.length === 0 ? (
           <p className="text-body-md text-muted-foreground">
             {M.filtreyeUyanYok}
           </p>
         ) : (
-          <UrunTablosu urunler={suzulmus} />
+          <Vitrin urunler={suzulmus} />
         )}
       </section>
-    </div>
-  );
-}
-
-function UrunTablosu({ urunler }: { urunler: readonly UrunSatiri[] }) {
-  return (
-    <div className="-mx-1 overflow-x-auto px-1">
-      <table className={URUN_TABLOSU}>
-        <caption className="sr-only">
-          Ürünler, ilk yayın tarihine göre yeniden eskiye
-        </caption>
-        <thead>
-          <tr className="bg-krem">
-            {BASLIKLAR.map((b) => (
-              <th key={b} scope="col" className={BASLIK}>
-                {b}
-                {b === "İlk yayın" && (
-                  <span className="sr-only"> (sıralı)</span>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {urunler.map((u, i) => (
-            <tr
-              key={u.id}
-              style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-              className={`${SATIR} align-top motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`}
-            >
-              <th scope="row" className={`text-left font-normal ${ILK_HUCRE}`}>
-                <span
-                  className={`flex flex-col items-start gap-1 ${ILK_HUCRE_ICERIK}`}
-                >
-                  {u.baglanti ? (
-                    <a
-                      href={u.baglanti}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
-                    >
-                      {u.ad}
-                      <span className="sr-only">
-                        {" "}
-                        (Marketplace, yeni sekmede)
-                      </span>
-                    </a>
-                  ) : (
-                    <span className="font-medium text-foreground">{u.ad}</span>
-                  )}
-                  <Link
-                    prefetch={false}
-                    href={urunDetayiAdresi(u.id)}
-                    className="inline-flex items-center gap-1 text-body-sm text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground hover:underline motion-reduce:transition-none"
-                  >
-                    Olgunluk geçmişi
-                    <span className="sr-only">: {u.ad}</span>
-                    <Ikon ad="ok" className="size-3.5" />
-                  </Link>
-                  {u.gecmisDonem && (
-                    <span className="bg-muted px-2.5 py-0.5 text-body-sm text-foreground">
-                      {M.gecmisDonem}
-                    </span>
-                  )}
-                </span>
-              </th>
-              <td>
-                {u.uyeler.length === 0 ? (
-                  <span className="text-muted-foreground">{M.uyeYok}</span>
-                ) : (
-                  <ul className="flex flex-col">
-                    {u.uyeler.map((ad, i) => (
-                      <li
-                        key={`${ad}-${i}`}
-                        className={
-                          ad === M.eslesmedi
-                            ? "text-muted-foreground"
-                            : undefined
-                        }
-                      >
-                        {ad}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </td>
-              <td className="whitespace-nowrap">
-                {u.sprint.durum === "eslesti" ? (
-                  u.sprint.ad
-                ) : u.sprint.durum === "eslesmedi" ? (
-                  <span className="text-muted-foreground">{M.eslesmedi}</span>
-                ) : (
-                  <span className="sr-only">Sprint yok</span>
-                )}
-              </td>
-              <td>{u.olgunlukAdi}</td>
-              <td>{u.kaynakAdi}</td>
-              <td className="whitespace-nowrap tabular-nums">
-                {u.ilkYayinMetni}
-              </td>
-              <td>{u.durumAdi}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

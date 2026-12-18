@@ -243,43 +243,64 @@ export interface EkipDagilimi {
  * - Bir ürünün bazı üyelerinin güncel ekibi varsa ürün onların ekibine
  *   yazılır; güncel ekibi olmayan üye ekip sayısını etkilemez.
  */
+/** Bir ürünün ekip durumu (ekipDagilimi ve ürün kartı aynı kuralı kullanır). */
+export type UrunEkibi =
+  | { tur: "ekip"; ekipId: number }
+  | { tur: "bireysel" }
+  | { tur: "birdenFazlaEkip" }
+  | { tur: "ekibiBelirlenemeyen" };
+
+/** Kişi başına güncel ekipler (mentor sayılmaz, üyelik bugün geçerli). */
+export function guncelEkipler(
+  uyelikler: readonly EkipUyeligi[],
+  bugun: Gun,
+): ReadonlyMap<string, ReadonlySet<number>> {
+  const harita = new Map<string, Set<number>>();
+  for (const u of uyelikler) {
+    if (u.member_role === MENTOR_ROLU || !uyelikGecerli(u, bugun)) continue;
+    let ekipler = harita.get(u.user_id);
+    if (!ekipler) harita.set(u.user_id, (ekipler = new Set()));
+    ekipler.add(u.squad_id);
+  }
+  return harita;
+}
+
+/** Ürünün ekibi; kural ekipDagilimi'nin açıklamasında. */
+export function urunEkibi(
+  urun: Pick<SayilanUrun, "kaynak" | "uyeKimlikleri">,
+  ekipleri: ReadonlyMap<string, ReadonlySet<number>>,
+): UrunEkibi {
+  if (urun.kaynak !== null && BIREYSEL_KAYNAKLAR.has(urun.kaynak)) {
+    return { tur: "bireysel" };
+  }
+  if (urun.kaynak !== EKIP_URUNU_KAYNAGI) return { tur: "ekibiBelirlenemeyen" };
+  const ekipler = new Set<number>();
+  for (const uye of urun.uyeKimlikleri) {
+    for (const ekip of ekipleri.get(uye) ?? []) ekipler.add(ekip);
+  }
+  if (ekipler.size === 0) return { tur: "ekibiBelirlenemeyen" };
+  if (ekipler.size > 1) return { tur: "birdenFazlaEkip" };
+  const [ekipId] = ekipler;
+  return { tur: "ekip", ekipId };
+}
+
 export function ekipDagilimi(
   sayilanlar: readonly Pick<SayilanUrun, "kaynak" | "uyeKimlikleri">[],
   uyelikler: readonly EkipUyeligi[],
   bugun: Gun,
 ): EkipDagilimi {
-  const guncelEkipler = new Map<string, Set<number>>();
-  for (const u of uyelikler) {
-    if (u.member_role === MENTOR_ROLU || !uyelikGecerli(u, bugun)) continue;
-    let ekipler = guncelEkipler.get(u.user_id);
-    if (!ekipler) guncelEkipler.set(u.user_id, (ekipler = new Set()));
-    ekipler.add(u.squad_id);
-  }
-
+  const ekipleri = guncelEkipler(uyelikler, bugun);
   const ekipSayilari = new Map<number, number>();
   let bireysel = 0;
   let birdenFazlaEkip = 0;
   let ekibiBelirlenemeyen = 0;
 
   for (const urun of sayilanlar) {
-    if (urun.kaynak !== null && BIREYSEL_KAYNAKLAR.has(urun.kaynak)) {
-      bireysel++;
-      continue;
-    }
-    if (urun.kaynak !== EKIP_URUNU_KAYNAGI) {
-      ekibiBelirlenemeyen++;
-      continue;
-    }
-    const ekipler = new Set<number>();
-    for (const uye of urun.uyeKimlikleri) {
-      for (const ekip of guncelEkipler.get(uye) ?? []) ekipler.add(ekip);
-    }
-    if (ekipler.size === 0) ekibiBelirlenemeyen++;
-    else if (ekipler.size > 1) birdenFazlaEkip++;
-    else {
-      const [ekip] = ekipler;
-      ekipSayilari.set(ekip, (ekipSayilari.get(ekip) ?? 0) + 1);
-    }
+    const e = urunEkibi(urun, ekipleri);
+    if (e.tur === "bireysel") bireysel++;
+    else if (e.tur === "birdenFazlaEkip") birdenFazlaEkip++;
+    else if (e.tur === "ekibiBelirlenemeyen") ekibiBelirlenemeyen++;
+    else ekipSayilari.set(e.ekipId, (ekipSayilari.get(e.ekipId) ?? 0) + 1);
   }
 
   return {

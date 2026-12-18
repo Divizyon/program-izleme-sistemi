@@ -5,6 +5,10 @@ import {
   type MarketplaceUrunu,
   type UrunDurumu,
 } from "@/lib/marketplace-urunleri";
+import {
+  GERCEKLESEN_METINLERI,
+  type UrunEkibi,
+} from "@/lib/gerceklesen-urun-sayimi";
 import { formatGun } from "@/lib/tarih";
 import {
   BELIRTILMEMIS,
@@ -90,7 +94,50 @@ export interface UrunSatiri {
   durum: UrunDurumu;
   durumAdi: string;
   gecmisDonem: boolean;
+  /** Kategori adı; boşsa null ve kartta hiçbir şey yazmaz (E4-T09). */
+  kategori: string | null;
+  /** "Bireysel", ekip adı ya da kuralın kenar durum metni (E4-T09). */
+  ekipAdi: string;
+  platformlar: readonly string[];
+  teknolojiler: readonly string[];
+  /** Süreli görsel bağlantıları: önce kapak, sonra galeri. İmzalanamayan görsel yoktur. */
+  gorseller: readonly string[];
 }
+
+/** Ürünün ekip adı (Epic 4 kuralı: lib/gerceklesen-urun-sayimi.ts · urunEkibi). */
+export function ekipAdiMetni(
+  ekip: UrunEkibi,
+  ekipAdlari: ReadonlyMap<number, string>,
+): string {
+  if (ekip.tur === "bireysel") return GERCEKLESEN_METINLERI.bireysel;
+  if (ekip.tur === "birdenFazlaEkip")
+    return GERCEKLESEN_METINLERI.birdenFazlaEkip;
+  if (ekip.tur === "ekibiBelirlenemeyen")
+    return GERCEKLESEN_METINLERI.ekibiBelirlenemeyen;
+  return (
+    ekipAdlari.get(ekip.ekipId) ?? GERCEKLESEN_METINLERI.ekibiBelirlenemeyen
+  );
+}
+
+/** Kartın alt satırı: "kategori · ekip adı"; kategori boşsa yalnızca ekip adı. */
+export function kartAltYazisi(
+  u: Pick<UrunSatiri, "kategori" | "ekipAdi">,
+): string {
+  return u.kategori ? `${u.kategori} · ${u.ekipAdi}` : u.ekipAdi;
+}
+
+/** Kart ve detay için ek bilgiler (E4-T09); sunucuda hesaplanır. */
+export interface UrunKartBilgisi {
+  ekipAdi: string;
+  /** Depo anahtarı → süreli bağlantı. */
+  gorselBaglantilari: ReadonlyMap<string, string>;
+}
+
+/** Ekip ve görsel bilgisi gerekmeyen çağrılar (ör. olgunluk kartı) için. */
+const KART_BILGISI_YOK: UrunKartBilgisi = {
+  ekipAdi: GERCEKLESEN_METINLERI.ekibiBelirlenemeyen,
+  gorselBaglantilari: new Map(),
+};
 
 /**
  * Okuma modelini ekran satırına çevirir. Görüntülenme bilgisi bu modelde
@@ -100,6 +147,7 @@ export function urunSatiri(
   u: MarketplaceUrunu,
   sprintler: ReadonlyMap<string, SprintBilgisi>,
   adlar: ReadonlyMap<string, string>,
+  kart: UrunKartBilgisi = KART_BILGISI_YOK,
 ): UrunSatiri {
   const hucre = urunSprinti(u);
   let sprint: SprintHucresi;
@@ -139,6 +187,14 @@ export function urunSatiri(
     durum: u.durum,
     durumAdi: urunDurumAdi(u.durum),
     gecmisDonem: u.gecmisDonem,
+    kategori: u.kategori,
+    ekipAdi: kart.ekipAdi,
+    platformlar: u.platformlar,
+    teknolojiler: u.teknolojiler,
+    gorseller: u.gorselAnahtarlari.flatMap((a) => {
+      const adres = kart.gorselBaglantilari.get(a);
+      return adres ? [adres] : [];
+    }),
   };
 }
 

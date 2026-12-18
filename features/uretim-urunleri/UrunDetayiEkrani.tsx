@@ -5,14 +5,16 @@ import { Ikon } from "@/components/Ikon";
 import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
-import { urunDetayiErisimi } from "./erisim";
+import { erisimKaydiYaz, urunDetayiErisimi } from "./erisim";
+import { GorselGezgini } from "./GorselGezgini";
 import {
   OLGUNLUK_GECMISI_METINLERI as M,
   olgunlukGecmisiSatirlari,
 } from "./olgunluk-gecmisi";
-import { URETIM_METINLERI } from "./urunler";
+import { URETIM_METINLERI, type UrunSatiri } from "./urunler";
 import { urunDetayiniOku, type UrunDetayiVerisi } from "./veri";
 import {
   BOLUM_BASLIGI,
@@ -31,6 +33,78 @@ function Uyari({ metin }: { metin: string }) {
         {metin}
       </p>
     </main>
+  );
+}
+
+const ETIKET = "bg-muted px-2.5 py-0.5 text-body-sm text-foreground";
+
+/** Detayın üst bölümü (E4-T09): görseller, kategori, platform, etiket ve alanlar. */
+function UrunOzeti({ urun }: { urun: UrunSatiri }) {
+  const alanlar: [string, string][] = [
+    ["Ekip", urun.ekipAdi],
+    [
+      "Ekip üyeleri",
+      urun.uyeler.length > 0 ? urun.uyeler.join(", ") : URETIM_METINLERI.uyeYok,
+    ],
+    [
+      "Sprint",
+      urun.sprint.durum === "eslesti"
+        ? urun.sprint.ad
+        : urun.sprint.durum === "eslesmedi"
+          ? URETIM_METINLERI.eslesmedi
+          : "—",
+    ],
+    ["Olgunluk", urun.olgunlukAdi],
+    ["İlk yayın", urun.ilkYayinMetni],
+  ];
+  return (
+    <div className={`${KUTU} flex flex-col gap-4 lg:flex-row`}>
+      <div className="lg:w-1/2">
+        <GorselGezgini ad={urun.ad} gorseller={urun.gorseller} boy="buyuk" />
+      </div>
+      <div className="flex flex-1 flex-col gap-3">
+        <ul
+          className="flex flex-wrap gap-2"
+          aria-label="Kategori, platformlar ve teknolojiler"
+        >
+          {urun.kategori && (
+            <li className="bg-secili px-2.5 py-0.5 text-body-sm text-secili-yazi">
+              {urun.kategori}
+            </li>
+          )}
+          {urun.platformlar.map((p) => (
+            <li key={`p-${p}`} className={ETIKET}>
+              {p}
+            </li>
+          ))}
+          {urun.teknolojiler.map((t) => (
+            <li key={`t-${t}`} className={ETIKET}>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-md">
+          {alanlar.map(([ad, deger]) => (
+            <div key={ad} className="contents">
+              <dt className="text-muted-foreground">{ad}</dt>
+              <dd className="text-foreground">{deger}</dd>
+            </div>
+          ))}
+        </dl>
+        {urun.baglanti && (
+          <a
+            href={urun.baglanti}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${DUGME_BIRINCIL} w-fit`}
+          >
+            Marketplace sayfası
+            <span className="sr-only"> (yeni sekmede)</span>
+            <Ikon ad="ok" className="size-3.5" />
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -91,7 +165,10 @@ function OlgunlukGecmisi({
 /**
  * Ürün detayı ve olgunluk geçmişi (E4-T06 · AC-09.1–09.4). Rol sunucuda
  * kontrol edilir; Direktörlük dışındaki girişe ekran ve veri render edilmez.
- * Detayda kişi yoktur: değişikliği yapan kişi okunmaz ve gösterilmez.
+ * E4-T09: kategori, platformlar, etiketler, bütün görseller ve ürünün mevcut
+ * alanları (ekip üyeleri, sprint, olgunluk, ilk yayın, bağlantı). Ekip üyeleri
+ * gösterildiği için erişim kaydı yazılır; yazılamazsa detay gösterilmez.
+ * Olgunluk geçmişinde değişikliği yapan kişi okunmaz ve gösterilmez.
  */
 export async function UrunDetayiEkrani({
   params,
@@ -103,12 +180,24 @@ export async function UrunDetayiEkrani({
   const erisim = urunDetayiErisimi(oturum);
   if (erisim === 401)
     return <Uyari metin="Bu ekranı görmek için giriş yapın." />;
-  if (erisim !== 200) return <Uyari metin="403 Yetkisiz Erişim" />;
+  if (erisim !== 200 || oturum === null)
+    return <Uyari metin="403 Yetkisiz Erişim" />;
 
-  const veri = await urunDetayiniOku(id);
+  const veri = await urunDetayiniOku(id, (katilimcilar) =>
+    erisimKaydiYaz({
+      kullaniciId: oturum.kullaniciId,
+      katilimcilar,
+      depo: erisimKaydiDeposu,
+      zaman: new Date(),
+    }),
+  );
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("marketplace");
   if (veri.durum === "yetkisiz") return <Uyari metin="403 Yetkisiz Erişim" />;
+  if (veri.durum === "kayit_yazilamadi")
+    return (
+      <Uyari metin="Erişim kaydı yazılamadığı için ürün gösterilemiyor." />
+    );
 
   return (
     <main className={SAYFA}>
@@ -142,29 +231,7 @@ export async function UrunDetayiEkrani({
                   {veri.urun.ad}
                 </h1>
               </UstSeritBasligi>
-              <p className="flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
-                <span className="bg-muted px-2.5 py-0.5 text-body-sm">
-                  Güncel seviye:{" "}
-                  <span className="font-medium text-foreground">
-                    {veri.urun.olgunlukAdi}
-                  </span>
-                </span>
-                {veri.urun.baglanti && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <a
-                      href={veri.urun.baglanti}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={DUGME_BIRINCIL}
-                    >
-                      Marketplace sayfası
-                      <span className="sr-only"> (yeni sekmede)</span>
-                      <Ikon ad="ok" className="size-3.5" />
-                    </a>
-                  </>
-                )}
-              </p>
+              <UrunOzeti urun={veri.urun} />
             </header>
             <section
               aria-labelledby="olgunluk-gecmisi"

@@ -177,6 +177,10 @@ describe("urunleriDonustur", () => {
       urunYolu: "/showcase/divizyon-asistan",
       baglanti: null,
       gecmisDonem: false,
+      kategori: null,
+      platformlar: [],
+      teknolojiler: [],
+      gorselAnahtarlari: [],
     });
     expect(urunler[1].sprintId).toBeNull();
     expect(urunler[1].sprintEslesme).toBe("eslesmedi");
@@ -573,5 +577,70 @@ describe("ürün bağlantısı, ilk yayın tarihi ve geçmiş dönem (T-4.6)", (
     expect(sonuc.urunler[0].baglanti).toBe(
       "https://marketplace.example/showcase/divizyon-asistan",
     );
+  });
+});
+
+describe("ürün kartı alanları (E4-T09, dv#302)", () => {
+  const listeler = {
+    ortakKatilimcilar: new Set<string>(),
+    ortakSprintler: new Set<number>(),
+  };
+  const donustur = (ek: Record<string, unknown>) => {
+    const { satirlar, hatalar } = satirlariDogrula([satir(ek)]);
+    expect(hatalar).toEqual([]);
+    return urunleriDonustur(satirlar, listeler).urunler[0];
+  };
+
+  it("kategori adını, platformları, etiketleri ve görselleri (önce kapak) okur", () => {
+    const u = donustur({
+      category: "ai",
+      category_label: "Yapay zekâ",
+      platform_labels: ["Web", "Mobil"],
+      technology_labels: ["React", "Python"],
+      cover_image_key: "urun/kapak.webp",
+      gallery_image_keys: ["urun/g1.webp", "urun/g2.webp"],
+    });
+    expect(u.kategori).toBe("Yapay zekâ");
+    expect(u.platformlar).toEqual(["Web", "Mobil"]);
+    expect(u.teknolojiler).toEqual(["React", "Python"]);
+    expect(u.gorselAnahtarlari).toEqual([
+      "urun/kapak.webp",
+      "urun/g1.webp",
+      "urun/g2.webp",
+    ]);
+  });
+
+  it("kategorisi boş üründe kategori null; boş listeler ve kapaksız ürün hata vermez", () => {
+    const u = donustur({
+      category: null,
+      category_label: null,
+      platform_labels: null,
+      technology_labels: [],
+      cover_image_key: null,
+      gallery_image_keys: ["urun/g1.webp"],
+    });
+    expect(u.kategori).toBeNull();
+    expect(u.platformlar).toEqual([]);
+    expect(u.teknolojiler).toEqual([]);
+    expect(u.gorselAnahtarlari).toEqual(["urun/g1.webp"]);
+  });
+
+  it("görselsiz ürün de listelenir", () => {
+    expect(donustur({}).gorselAnahtarlari).toEqual([]);
+  });
+
+  it("en çok 5 teknoloji etiketi alır", () => {
+    const u = donustur({
+      technology_labels: ["A", "B", "C", "D", "E", "F"],
+    });
+    expect(u.teknolojiler).toEqual(["A", "B", "C", "D", "E"]);
+  });
+
+  it("liste yerine metin gelirse satır E02 ile reddedilir", () => {
+    const { satirlar, hatalar } = satirlariDogrula([
+      satir({ platform_labels: "Web" }),
+    ]);
+    expect(satirlar).toEqual([]);
+    expect(hatalar.map((h) => h.kod)).toContain("E02");
   });
 });
