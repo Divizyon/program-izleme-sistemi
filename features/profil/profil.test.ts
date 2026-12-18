@@ -12,6 +12,7 @@ import {
   fotografYolu,
   kendiFotografYoluMu,
   tamAd,
+  veriBaglantilari,
 } from "./profil";
 
 const KISI = "11111111-2222-3333-4444-555555555555";
@@ -108,5 +109,19 @@ describe("fotograf yolu", () => {
     expect(kendiFotografYoluMu(KISI, `${DOSYA}/${DOSYA}.jpg`)).toBe(false);
     expect(kendiFotografYoluMu(KISI, `${KISI}/baska.jpg`)).toBe(false);
     expect(kendiFotografYoluMu(KISI, `${KISI}/${DOSYA}.jpg/../x`)).toBe(false);
+  });
+});
+
+describe("veriBaglantilari (195)", () => {
+  it("Direktörlük üç veri ekranını görür, sırayla", () => {
+    expect(veriBaglantilari("direktor")).toEqual([
+      { ad: "Kaynak durumu", adres: "/kaynak-durumu" },
+      { ad: "Eşleşmeyen kayıtlar", adres: "/eslesmeyen-kayitlar" },
+      { ad: "Erişim kayıtları", adres: "/erisim-kayitlari" },
+    ]);
+  });
+
+  it("rolü olmayan hiçbir bağlantı görmez", () => {
+    expect(veriBaglantilari(null)).toEqual([]);
   });
 });

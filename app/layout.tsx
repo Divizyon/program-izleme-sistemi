@@ -8,6 +8,7 @@ import { TemaGecisi } from "@/components/TemaGecisi";
 import { cikisYap } from "@/features/oturum/actions";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
+import { UyariZili } from "@/features/uyarilar/UyariZili";
 import { MOD_BETIGI, VARSAYILAN_MOD } from "@/lib/tema";
 
 import "./globals.css";
@@ -70,6 +71,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 id={UST_SERIT_YUVASI}
                 className="flex min-w-0 flex-1 items-center"
               />
+              {/* Zil oturuma bağlı; istek anında çizilir (195). Açık uyarılar
+                  modalda; Uyarılar menüde değil. */}
+              <Suspense fallback={null}>
+                <UyariZili />
+              </Suspense>
               <TemaGecisi />
               {/* Profil oturuma bağlı; istek anında çizilir. Çıkış hesap
                   penceresinde (195); action oturum özelliğinden prop olarak

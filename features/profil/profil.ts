@@ -13,6 +13,35 @@
 
 import { z } from "zod";
 
+import { EKRANLAR, ekraniGorebilir, type Ekran, type Rol } from "@/lib/yetki";
+
+/**
+ * Ayarlar modalının Veri bölümündeki ekranlar · 195 (Sıla, 18 Aralık:
+ * "Veriyi Ayarlar'a geçir"). Menüden çıktılar; sayfalar duruyor.
+ */
+const VERI_EKRANLARI = [
+  "kaynak_durumu",
+  "eslesmeyen_kayitlar",
+  "erisim_kayitlari",
+] as const satisfies readonly Ekran[];
+
+export interface VeriBaglantisi {
+  ad: string;
+  adres: string;
+}
+
+/**
+ * Veri bölümünde görünecek bağlantılar: yalnız rolün görebildiği ekranlar
+ * (lib/yetki.ts · ekraniGorebilir). Boşsa bölüm çizilmez. Sayfaların kendi
+ * yetki kontrolü yine geçerlidir; bu yalnız görünürlük.
+ */
+export function veriBaglantilari(rol: Rol | null): VeriBaglantisi[] {
+  return VERI_EKRANLARI.filter((e) => ekraniGorebilir(rol, e)).map((e) => ({
+    ad: EKRANLAR[e].ad,
+    adres: EKRANLAR[e].adres,
+  }));
+}
+
 /** Bucket adı (divizyon-veri 20261215100000_ortak_profil_resmi.sql). */
 export const AVATAR_BUCKET = "avatars";
 

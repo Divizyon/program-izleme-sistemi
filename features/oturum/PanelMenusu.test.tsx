@@ -53,7 +53,7 @@ describe("PanelMenusu", () => {
     const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
     expect(secili).toContain('href="/program/ilerleme"');
     const sprint = html.match(
-      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>).)*>Sprint<\/span>/s,
+      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Sprint<\/span>/,
     );
     expect(sprint?.[1]).toBe("true");
     expect(sprint?.[0]).not.toContain("before:opacity-0");

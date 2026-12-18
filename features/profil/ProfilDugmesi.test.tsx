@@ -18,6 +18,7 @@ const PROFIL: Profil = {
   eposta: "ayse@ornek.dev",
   rolEtiketi: "Direktörlük",
   fotografAdresi: null,
+  veriBaglantilari: [],
 };
 
 const cikis = vi.fn(async () => {});
@@ -81,5 +82,23 @@ describe("ProfilDugmesi", () => {
     expect(html).toContain("<dialog");
     expect(html).not.toMatch(/<dialog[^>]*\sopen/);
     expect(html).toMatch(/aria-selected="true"[^>]*>Hesap</);
+  });
+});
+
+describe("Ayarlar modalı · Veri bölümü (195)", () => {
+  it("bağlantı yoksa Veri sekmesi yok", () => {
+    expect(ciz()).not.toMatch(/role="tab"[^>]*>Veri</);
+  });
+
+  it("rolün görebildiği veri ekranı varsa Veri sekmesi var", () => {
+    const html = ciz({
+      ...PROFIL,
+      veriBaglantilari: [{ ad: "Kaynak durumu", adres: "/kaynak-durumu" }],
+    });
+    expect(html).toMatch(/role="tab"[^>]*>Veri</);
+  });
+
+  it("modal ekranın ortasında açılır", () => {
+    expect(ciz()).toMatch(/<dialog[^>]*class="[^"]*fixed inset-0 m-auto/);
   });
 });

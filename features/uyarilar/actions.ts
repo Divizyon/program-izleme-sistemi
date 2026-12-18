@@ -8,6 +8,7 @@ import {
   kararNotuYaz,
   uyariAyarGuncellemeIzniVar,
   uyariGuncellemeIzniVar,
+  uyarilariOku,
   uyariTurAyariniOku,
   uyariTurunuGuncelle,
 } from "@/lib/supabase/uyari-deposu";
@@ -17,6 +18,19 @@ import {
 } from "@/lib/uyari-ayarlari";
 
 import { kararNotuKaydet, type KararNotuSonucu } from "./karar-notu";
+import { zilUyarilariniOku, type ZilOkumasi } from "./zil";
+
+/**
+ * Üst bardaki uyarılar modalının okuması (195). Girdi almaz; rol ve izin
+ * burada yeniden kontrol edilir (zil yalnız yetkili role çizilse de).
+ * Hesaplamayı tetiklemez; son hesaplamanın açık uyarılarını döner.
+ */
+export async function zilUyarilariniGetir(): Promise<ZilOkumasi> {
+  return zilUyarilariniOku({
+    oturum: await oturumuOku(),
+    oku: () => uyarilariOku(),
+  });
+}
 
 /**
  * Uyarılar sayfasının ayarlar bölümünün Server Action'ı (E7-T06). Rol ve
