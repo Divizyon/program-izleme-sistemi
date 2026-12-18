@@ -3,26 +3,27 @@ import {
   IskeletCubugu,
   IskeletDugme,
   IskeletSayfasi,
-  IskeletTablo,
   IskeletYenilemeSatiri,
 } from "@/components/EkranIskeleti";
 
-/** Katılımcı listesi yüklenirken düzeni (yazısız): filtre kutusu ve tablo. */
-export function KatilimciListesiIskeleti() {
+/** Katılımcılar ekranı yüklenirken düzeni (yazısız): ağaç ve trend kartı. */
+export function KatilimcilarIskeleti() {
   return (
     <IskeletSayfasi>
-      <section className={ISKELET_KUTU}>
+      <section className={`${ISKELET_KUTU} flex flex-col gap-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <IskeletCubugu className="h-10 w-104 max-w-full" />
+          <IskeletCubugu className="h-6 w-40" />
           <div className="flex gap-2">
             <IskeletDugme />
-            <IskeletDugme className="w-72" />
+            <IskeletDugme />
+            <IskeletDugme />
           </div>
         </div>
+        <IskeletCubugu className="h-96 w-full" />
       </section>
       <section className={`${ISKELET_KUTU} flex flex-col gap-4`}>
         <IskeletYenilemeSatiri />
-        <IskeletTablo sutun={8} satir={8} hucreSinifi="px-2.5 py-4" />
+        <IskeletCubugu className="h-56 w-full" />
       </section>
     </IskeletSayfasi>
   );

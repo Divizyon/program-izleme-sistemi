@@ -13,7 +13,11 @@
 
 import { z } from "zod";
 
+import { AVATAR_BUCKET, basHarfler } from "@/lib/avatar";
 import { EKRANLAR, ekraniGorebilir, type Ekran, type Rol } from "@/lib/yetki";
+
+// Bucket adı ve baş harfler Katılımcılar ekranıyla ortaktır (lib/avatar.ts).
+export { AVATAR_BUCKET, basHarfler };
 
 /**
  * Ayarlar modalının Veri bölümündeki ekranlar · 195 (Sıla, 18 Aralık:
@@ -42,9 +46,6 @@ export function veriBaglantilari(rol: Rol | null): VeriBaglantisi[] {
   }));
 }
 
-/** Bucket adı (divizyon-veri 20261215100000_ortak_profil_resmi.sql). */
-export const AVATAR_BUCKET = "avatars";
-
 /** Bucket'ın dosya sınırı: 2 MiB. */
 export const FOTOGRAF_EN_BUYUK_BAYT = 2 * 1024 * 1024;
 
@@ -59,22 +60,6 @@ export const FOTOGRAF_BUYUK = "Fotoğraf en çok 2 MB olabilir.";
 
 /** Rolün ekranda görünen adı. Uygulamada tek rol var (lib/yetki.ts). */
 export const ROL_ETIKETI = { direktor: "Direktörlük" } as const;
-
-/**
- * Fotoğrafı olmayan kullanıcı için baş harfler: "Ayşe Yılmaz" → "AY",
- * "Ömer Faruk Demiral" → "ÖFD" (195: iki adın ikisi de görünür). Adın en
- * çok iki kelimesi ve soyadın ilk kelimesi alınır; en çok üç harf.
- */
-export function basHarfler(ad: string, soyad: string): string {
-  // Birleşik karakteri bölmemek için ilk "harf" Array.from ile alınır.
-  const harf = (kelime: string) =>
-    (Array.from(kelime)[0] ?? "").toLocaleUpperCase("tr-TR");
-  const kelimeler = (s: string) => s.trim().split(/\s+/).filter(Boolean);
-  const sonuc = [...kelimeler(ad).slice(0, 2), ...kelimeler(soyad).slice(0, 1)]
-    .map(harf)
-    .join("");
-  return sonuc || "?";
-}
 
 /** Ekranda gösterilen tam ad: boş soyad sona boşluk bırakmaz. */
 export function tamAd(ad: string, soyad: string): string {

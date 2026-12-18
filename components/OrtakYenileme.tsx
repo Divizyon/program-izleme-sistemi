@@ -65,7 +65,19 @@ export function OrtakYenileme({
   kaynak,
   kaynakUyarisi,
   oncekiVeriyiTut = true,
+  basta,
+  yenileDugmesi = true,
 }: {
+  /**
+   * false: üst satırdaki "Yenile" düğmesi çizilmez (son güncelleme bilgisi
+   * kalır). Hata uyarısındaki "Tekrar dene" her zaman görünür. Varsayılan true.
+   */
+  yenileDugmesi?: boolean;
+  /**
+   * Üst satırın başına konan öğe (ör. sekmeler); verilirse son güncelleme
+   * bilgisi ve düğme satırın sağına yaslanır.
+   */
+  basta?: ReactNode;
   /** false: hata durumunda önceki veri de gösterilmez (E8-T06). */
   oncekiVeriyiTut?: boolean;
   /** Okunan kaynak (T-13.1, E4-T07); uyarı metinleri kaynağı söyler. */
@@ -106,7 +118,10 @@ export function OrtakYenileme({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        {basta}
+        <div
+          className={`flex flex-wrap items-center gap-2 ${basta ? "ml-auto" : ""}`}
+        >
           <SonGuncellemeBilgisi
             bilgi={sonBasarili}
             etiket={YENILEME_METINLERI.sonBasarili}
@@ -133,7 +148,7 @@ export function OrtakYenileme({
                 </p>
               )}
         </div>
-        {!gorunum.uyari && (
+        {!gorunum.uyari && yenileDugmesi && (
           <button
             type="button"
             onClick={yenile}

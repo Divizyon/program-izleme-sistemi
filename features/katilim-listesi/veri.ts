@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AVATAR_BUCKET, AVATAR_IMZA_SURESI_SN } from "@/lib/avatar";
 import { istanbulGunu } from "@/lib/devam";
 import { okumaHatasiniKaydet } from "@/lib/gunluk-katilim";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
@@ -45,6 +46,33 @@ function hata(asama: string, sebep: unknown): ListeVerisi {
   return { durum: "hata" };
 }
 
+/**
+ * Profil fotoğraflarının imzalı adresleri (kullanıcının oturumuyla; "avatars:
+ * oturum açan okur"). Adres alınamazsa o kişide baş harfler görünür; ekran
+ * açılır.
+ */
+async function fotografAdresleri(
+  kullanicilar: readonly { id: string; avatar_url: string | null }[],
+): Promise<Record<string, string>> {
+  const yollar = kullanicilar.flatMap((k) =>
+    k.avatar_url ? [{ id: k.id, yol: k.avatar_url }] : [],
+  );
+  if (yollar.length === 0) return {};
+  const supabase = await sunucuIstemcisi();
+  const { data, error } = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .createSignedUrls(
+      yollar.map((y) => y.yol),
+      AVATAR_IMZA_SURESI_SN,
+    );
+  if (error || !data) return {};
+  const sonuc: Record<string, string> = {};
+  for (const [i, imza] of data.entries()) {
+    if (imza.signedUrl) sonuc[yollar[i].id] = imza.signedUrl;
+  }
+  return sonuc;
+}
+
 export async function listeVerisiniOku(): Promise<ListeVerisi> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
@@ -59,7 +87,7 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
       parcalar.map((parca) =>
         ortak
           .from("users")
-          .select("id, name, surname, is_active")
+          .select("id, name, surname, is_active, avatar_url")
           .in("id", parca),
       ),
     );
@@ -68,6 +96,7 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
       name: string;
       surname: string;
       is_active: boolean;
+      avatar_url: string | null;
     }[] = [];
     for (const { data, error } of sonuclar) {
       if (error) return { hata: error as unknown };
@@ -97,6 +126,7 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
     katilim,
     esik,
     kullaniciOkumasi,
+    sprintler,
   ] = await Promise.all([
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
     ortak.from("events").select("id, iteration_id, starts_at"),
@@ -105,6 +135,8 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
     gunlukKatiliminiOku(),
     kritikEsigiOku(),
     kullaniciSozu,
+    // Sprint okunamazsa ekran açılır; sprint katılımı ve sprint trendi boş kalır.
+    ortak.from("sprints").select("id, name, iteration_id, starts_on, ends_on"),
   ]);
   if (programlar.error || olaylar.error || squadlar.error || uyelikler.error) {
     return hata(
@@ -128,6 +160,7 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
     return hata("kullanicilar", kullaniciOkumasi.hata);
   const { kullanicilar } = kullaniciOkumasi;
 
+  const fotograflar = await fotografAdresleri(kullanicilar);
   const girdi = listeGirdisiniKur(
     {
       programlar: programlar.data,
@@ -135,9 +168,11 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
       squadlar: squadlar.data,
       uyelikler: uyelikler.data,
       kullanicilar,
+      sprintler: sprintler.error ? [] : sprintler.data,
     },
     gunluk,
     bugun,
+    fotograflar,
   );
   if (girdi === null) return { durum: "program_yok" };
   return {

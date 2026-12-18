@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatGun,
+  formatGunAraligi,
   formatKisaGun,
   formatSaat,
   formatTarih,
@@ -78,5 +79,29 @@ describe("formatKisaGun", () => {
 
   it("geçersiz günde hata verir", () => {
     expect(() => formatKisaGun("7.12.2026")).toThrow(RangeError);
+  });
+});
+
+describe("formatGunAraligi", () => {
+  it("aynı ayda: '16–22 Kasım 2026'", () => {
+    expect(formatGunAraligi("2026-11-16", "2026-11-22")).toBe(
+      "16–22 Kasım 2026",
+    );
+  });
+
+  it("ay değişirse: '30 Kasım–6 Aralık 2026'", () => {
+    expect(formatGunAraligi("2026-11-30", "2026-12-06")).toBe(
+      "30 Kasım–6 Aralık 2026",
+    );
+  });
+
+  it("yıl değişirse iki yılı da yazar", () => {
+    expect(formatGunAraligi("2026-12-28", "2027-01-03")).toBe(
+      "28 Aralık 2026–3 Ocak 2027",
+    );
+  });
+
+  it("geçersiz günde hata verir", () => {
+    expect(() => formatGunAraligi("bozuk", "2026-11-22")).toThrow(RangeError);
   });
 });
