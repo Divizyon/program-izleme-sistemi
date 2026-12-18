@@ -35,12 +35,13 @@ describe("PanelMenusu", () => {
     expect(html.match(/aria-expanded=/g)).toHaveLength(4);
   });
 
-  it("'yakında' öğeler tıklanmaz", () => {
+  it("'yakında' öğeler tıklanmaz; rozetsiz ve soluk değil (195)", () => {
     const html = renderToStaticMarkup(
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(2);
-    expect(html.match(/>yakında</g)).toHaveLength(2);
+    expect(html).not.toContain(">yakında<");
+    expect(html).not.toContain("opacity-60");
   });
 
   it("aktif alt başlık aria-current ile işaretlenir; grubu açık ve vurgulu", () => {

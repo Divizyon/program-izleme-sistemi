@@ -20,8 +20,10 @@ const SATIR_UZERINE = "hover:bg-kabuk-uzerine";
 const ALT_SATIR =
   "flex h-9.5 w-full items-center justify-between gap-2 rounded-menu-alt ps-15 pe-3 text-body-md font-medium transition-colors duration-150 motion-reduce:transition-none";
 
-// Ekranı henüz olmayan ("yakında") satır: soluk, tıklanmaz.
-const YAKINDA = "cursor-not-allowed text-muted-foreground opacity-60";
+// Ekranı henüz olmayan ("yakında") satır: öteki satırlar gibi görünür ama
+// tıklanmaz; rozeti ve soluk görünümü yok (195, kullanıcı isteği). Ekran
+// okuyucuya aria-disabled ile bildirilir.
+const YAKINDA = "cursor-default";
 
 /**
  * Panel menüsünün görünümü (T-0.7, 195). Aktif öğe dışarıdan verilir; açık
@@ -34,7 +36,7 @@ const YAKINDA = "cursor-not-allowed text-muted-foreground opacity-60";
  *   alt başlık vurgulu.
  * - Dar menü: yalnızca grup ikonları. Açılır gruba basınca menü genişler ve
  *   o grup açılır; ötekiler doğrudan bağlantı.
- * - "Yakında" öğeler (ekranı henüz yok) soluk ve tıklanmaz.
+ * - "Yakında" öğeler (ekranı henüz yok) normal görünür ama tıklanmaz.
  *
  * Kapalı grupların bağlantıları sayfada kalır ama `inert` olduğu için
  * odaklanamaz ve tıklanamaz.
@@ -165,7 +167,6 @@ function TekSatir({
         >
           <MenuIkonu baslik={grup.baslik} sira={sira} />
           <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
-          <Rozet metin="yakında" />
         </span>
       </li>
     );
@@ -270,10 +271,9 @@ function GrupBolumu({
                     <span
                       role="link"
                       aria-disabled="true"
-                      className={`${ALT_SATIR} ${YAKINDA}`}
+                      className={`${ALT_SATIR} ${YAKINDA} text-muted-foreground`}
                     >
                       <span className="truncate">{oge.ad}</span>
-                      <Rozet metin="yakında" />
                     </span>
                   )}
                 </li>
