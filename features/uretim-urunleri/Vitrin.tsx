@@ -1,18 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 
 import { Ikon } from "@/components/Ikon";
 import { GERCEKLESEN_METINLERI } from "@/lib/gerceklesen-urun-sayimi";
 
 import { GorselGezgini } from "./GorselGezgini";
-import { urunDetayiAdresi } from "./olgunluk-gecmisi";
 import {
   kartAltYazisi,
   URETIM_METINLERI as M,
   type UrunSatiri,
 } from "./urunler";
+import type { VitrinGecmisleri } from "./veri";
+import { VitrinAyrintisi } from "./VitrinAyrintisi";
 import {
   halkaYaricapi,
   KATEGORISIZ,
@@ -70,7 +70,13 @@ const OLGUNLUK_NOKTASI: Record<string, string> = {
 const YUVARLAK_DUGME =
   "inline-flex size-13 shrink-0 items-center justify-center bg-secili text-heading-md text-secili-yazi shadow-card transition-transform duration-300 hover:scale-105 active:scale-95 motion-reduce:transition-none";
 
-export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
+export function Vitrin({
+  urunler,
+  gecmisler,
+}: {
+  urunler: readonly UrunSatiri[];
+  gecmisler: VitrinGecmisleri;
+}) {
   const [secim, setSecim] = useState<VitrinSecimi>(VARSAYILAN_SECIM);
   const [dondurme, setDondurme] = useState(0);
   // Süzgeç değişince kartlar yeniden "dağıtılır" (giriş hareketi baştan).
@@ -79,6 +85,13 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
     null,
   );
   const suruklendi = useRef(false);
+  const sahne = useRef<HTMLDivElement>(null);
+  // Ayrıntı penceresinde açık ürün; kapanınca odak sahneye döner.
+  const [acik, setAcik] = useState<UrunSatiri | null>(null);
+  const ayrintiyiKapat = () => {
+    setAcik(null);
+    sahne.current?.focus();
+  };
 
   const gosterilen = vitrineSuz(urunler, secim);
   const n = gosterilen.length;
@@ -250,6 +263,7 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
       ) : (
         <>
           <div
+            ref={sahne}
             tabIndex={0}
             role="region"
             aria-roledescription="döner vitrin"
@@ -343,7 +357,7 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
                       }
                       className="h-full motion-safe:animate-vitrin-dagit"
                     >
-                      <UrunKarti urun={u} onde={onde} />
+                      <UrunKarti urun={u} onde={onde} ac={() => setAcik(u)} />
                       {!onde && (
                         <button
                           type="button"
@@ -391,10 +405,17 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
             </button>
           </div>
           <p className="-mt-2 text-center text-body-sm text-muted-foreground">
-            Sürükleyin ya da ← → ile döndürün · öndeki kartın adına basınca
-            ayrıntı açılır
+            Sürükleyin ya da ← → ile döndürün · öndeki karta basınca ayrıntı
+            açılır
           </p>
         </>
+      )}
+      {acik && (
+        <VitrinAyrintisi
+          urun={acik}
+          gecmisler={gecmisler}
+          kapat={ayrintiyiKapat}
+        />
       )}
     </section>
   );
@@ -405,7 +426,17 @@ export function Vitrin({ urunler }: { urunler: readonly UrunSatiri[] }) {
  * görsel düğmeleri ve Marketplace bağlantısı onun üstünde durur. Arkadaki
  * kartın içi etkileşimsizdir (inert).
  */
-function UrunKarti({ urun: u, onde }: { urun: UrunSatiri; onde: boolean }) {
+function UrunKarti({
+  urun: u,
+  onde,
+  ac,
+}: {
+  urun: UrunSatiri;
+  onde: boolean;
+  ac: () => void;
+}) {
+  // Görseller öndeki kartta kendiliğinden kayar; üstüne gelince durur.
+  const [uzerinde, setUzerinde] = useState(false);
   const etiketler =
     u.teknolojiler.length > 3
       ? [...u.teknolojiler.slice(0, 3), `+${u.teknolojiler.length - 3}`]
@@ -413,6 +444,8 @@ function UrunKarti({ urun: u, onde }: { urun: UrunSatiri; onde: boolean }) {
   return (
     <div
       inert={!onde}
+      onMouseEnter={() => setUzerinde(true)}
+      onMouseLeave={() => setUzerinde(false)}
       className={`kart relative flex h-full flex-col overflow-hidden border bg-card shadow-card transition-[scale,border-color,box-shadow] duration-500 motion-reduce:transition-none ${
         onde
           ? "scale-107 border-brand shadow-md motion-safe:animate-vitrin-suzul"
@@ -420,13 +453,26 @@ function UrunKarti({ urun: u, onde }: { urun: UrunSatiri; onde: boolean }) {
       }`}
     >
       {onde && (
+        <button
+          type="button"
+          aria-label={`${u.ad} ayrıntısını aç`}
+          onClick={ac}
+          className="absolute inset-0 z-1"
+        />
+      )}
+      {onde && (
         <span
           aria-hidden="true"
           className="vitrin-parilti pointer-events-none absolute inset-0 z-40"
         />
       )}
       <div className="relative">
-        <GorselGezgini ad={u.ad} gorseller={u.gorseller} />
+        <GorselGezgini
+          ad={u.ad}
+          gorseller={u.gorseller}
+          oklar={false}
+          otomatik={onde && !uzerinde}
+        />
         {u.olgunlukAdi && (
           <span
             className={`absolute start-2 bottom-8 z-10 inline-flex items-center bg-card px-2.5 py-0.5 text-body-sm font-medium text-foreground shadow-card ${u.olgunluk ? OLGUNLUK_NOKTASI[u.olgunluk] : ""}`}
@@ -450,19 +496,26 @@ function UrunKarti({ urun: u, onde }: { urun: UrunSatiri; onde: boolean }) {
         )}
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-4">
-        <Link
-          prefetch={false}
-          href={urunDetayiAdresi(u.id)}
-          className="truncate font-heading text-heading-sm text-foreground after:absolute after:inset-0 hover:underline"
-        >
+        <span className="truncate font-heading text-heading-sm text-foreground">
           {u.ad}
-          <span className="sr-only">: ayrıntıyı aç</span>
-        </Link>
+        </span>
         <p className="truncate text-body-sm text-muted-foreground">
           {kartAltYazisi(u)}
         </p>
         {u.platformlar.length > 0 && (
-          <p className="truncate text-body-sm font-medium text-muted-foreground">
+          <p className="flex items-center gap-1.5 truncate text-body-sm font-medium text-muted-foreground">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              className="size-3.5 shrink-0"
+            >
+              <rect x="3" y="4" width="18" height="12" rx="2" />
+              <path d="M8 20h8M12 16v4" />
+            </svg>
             {u.platformlar.join(" · ")}
           </p>
         )}

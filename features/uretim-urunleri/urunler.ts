@@ -298,3 +298,24 @@ export function sprintSecenekleri(
     .filter((s) => kullanilan.has(s.id))
     .sort((a, b) => a.baslangic.localeCompare(b.baslangic));
 }
+
+/** Detaydaki alanlar (E4-T09): ayrıntı sayfası ve vitrin penceresi ortak. */
+export function urunAlanlari(urun: UrunSatiri): [string, string][] {
+  return [
+    ["Ekip", urun.ekipAdi],
+    [
+      "Ekip üyeleri",
+      urun.uyeler.length > 0 ? urun.uyeler.join(", ") : URETIM_METINLERI.uyeYok,
+    ],
+    [
+      "Sprint",
+      urun.sprint.durum === "eslesti"
+        ? urun.sprint.ad
+        : urun.sprint.durum === "eslesmedi"
+          ? URETIM_METINLERI.eslesmedi
+          : "—",
+    ],
+    ["Olgunluk", urun.olgunlukAdi],
+    ["İlk yayın", urun.ilkYayinMetni],
+  ];
+}

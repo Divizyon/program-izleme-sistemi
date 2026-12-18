@@ -26,6 +26,7 @@ import {
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
 import { SEVIYE_KARTI } from "./gorunum";
+import type { VitrinGecmisleri } from "./veri";
 import { Vitrin } from "./Vitrin";
 
 const KART = KUTU;
@@ -49,9 +50,11 @@ function degistir<T>(liste: readonly T[], deger: T): T[] {
 export function UrunGorunumu({
   urunler,
   sprintler,
+  gecmisler,
 }: {
   urunler: readonly UrunSatiri[];
   sprintler: readonly SprintBilgisi[];
+  gecmisler: VitrinGecmisleri;
 }) {
   const [filtre, setFiltre] = useState<UrunFiltresi>(VARSAYILAN_FILTRE);
   const suzulmus = filtrele(urunler, filtre);
@@ -242,7 +245,7 @@ export function UrunGorunumu({
             {M.filtreyeUyanYok}
           </p>
         ) : (
-          <Vitrin urunler={suzulmus} />
+          <Vitrin urunler={suzulmus} gecmisler={gecmisler} />
         )}
       </section>
     </div>

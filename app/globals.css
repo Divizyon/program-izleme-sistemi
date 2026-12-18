@@ -243,6 +243,46 @@
     backwards;
   /* vitrin-suzul: öndeki kart havada hafifçe süzülür. */
   --animate-vitrin-suzul: vitrin-suzul 4s ease-in-out 900ms infinite;
+  /* Vitrin ayrıntı penceresi: kart dönüp büyür, içerik sırayla yükselir,
+     olgunluk çizgisi yukarıdan çizilir, noktalar belirir. */
+  --animate-vitrin-cevir: vitrin-cevir 700ms cubic-bezier(0.2, 0.9, 0.25, 1.05)
+    both;
+  --animate-vitrin-sol: vitrin-sol 300ms ease both;
+  --animate-vitrin-yuksel: vitrin-yuksel 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2)
+    both;
+  --animate-vitrin-ciz: vitrin-ciz 900ms cubic-bezier(0.6, 0, 0.3, 1) 600ms both;
+  --animate-vitrin-pat: vitrin-pat 450ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  @keyframes vitrin-cevir {
+    from {
+      opacity: 0;
+      transform: perspective(1400px) rotateY(-100deg) scale(0.45);
+    }
+    45% {
+      opacity: 1;
+    }
+  }
+  @keyframes vitrin-sol {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes vitrin-yuksel {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes vitrin-ciz {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes vitrin-pat {
+    from {
+      transform: scale(0);
+    }
+  }
 
   @keyframes vitrin-dagit {
     from {

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { UrunSatiri } from "./urunler";
 import { Vitrin } from "./Vitrin";
 
+const GECMIS = { durum: "tamam", satirlar: {} } as const;
+
 const urun = (id: string, ek: Partial<UrunSatiri> = {}): UrunSatiri => ({
   id,
   ad: `Ürün ${id}`,
@@ -30,6 +32,7 @@ describe("Vitrin (Marketplace ürünleri, V2)", () => {
   it("yalnızca öndeki kart etkileşimli; arkadakiler gizli ve öne getirilebilir", () => {
     const html = renderToStaticMarkup(
       <Vitrin
+        gecmisler={GECMIS}
         urunler={[
           urun("a", {
             kategori: "Web",
@@ -54,7 +57,9 @@ describe("Vitrin (Marketplace ürünleri, V2)", () => {
   });
 
   it("platform süzgeci tek seçenekte (yalnızca Tümü) görünmez", () => {
-    const html = renderToStaticMarkup(<Vitrin urunler={[urun("a")]} />);
+    const html = renderToStaticMarkup(
+      <Vitrin urunler={[urun("a")]} gecmisler={GECMIS} />,
+    );
     expect(html).not.toContain("Platforma göre süz");
   });
 });

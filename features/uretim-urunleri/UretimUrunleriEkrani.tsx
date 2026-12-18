@@ -9,7 +9,7 @@ import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
 import { SprintCiktisiBolumu } from "./SprintCiktisi";
 import { UrunGorunumu } from "./UrunGorunumu";
 import { URETIM_METINLERI } from "./urunler";
-import { uretimUrunleriniOku } from "./veri";
+import { olgunlukGecmisleriniOku, uretimUrunleriniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
 
 const KAYIT_YAZILAMADI =
@@ -58,14 +58,18 @@ export async function UretimUrunleriEkrani() {
   // Kural 5: ekip üyelerinin adları gösterilmeden önce erişim kaydı yazılır;
   // kayıt adlarla aynı anda yürür (Performans 7), yazılamazsa ürünler
   // gösterilmez.
-  const veri = await uretimUrunleriniOku((katilimcilar) =>
-    erisimKaydiYaz({
-      kullaniciId: oturum.kullaniciId,
-      katilimcilar,
-      depo: erisimKaydiDeposu,
-      zaman: new Date(),
-    }),
-  );
+  // Olgunluk geçmişi (vitrin penceresi) ürünlerle aynı anda okunur.
+  const [veri, gecmisler] = await Promise.all([
+    uretimUrunleriniOku((katilimcilar) =>
+      erisimKaydiYaz({
+        kullaniciId: oturum.kullaniciId,
+        katilimcilar,
+        depo: erisimKaydiDeposu,
+        zaman: new Date(),
+      }),
+    ),
+    olgunlukGecmisleriniOku(),
+  ]);
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("marketplace");
   if (veri.durum === "yetkisiz") return <Yetkisiz kod={403} />;
@@ -92,7 +96,11 @@ export async function UretimUrunleriEkrani() {
           </p>
         ) : veri.durum === "tamam" ? (
           <>
-            <UrunGorunumu urunler={veri.urunler} sprintler={veri.sprintler} />
+            <UrunGorunumu
+              urunler={veri.urunler}
+              sprintler={veri.sprintler}
+              gecmisler={gecmisler}
+            />
             <SprintCiktisiBolumu satirlar={veri.sprintCiktisi} />
           </>
         ) : null}
