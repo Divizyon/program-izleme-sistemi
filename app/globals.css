@@ -1021,6 +1021,12 @@
   animation-delay: calc(var(--sira, 0) * 1.4s);
 }
 
+/* Üst bardaki zil aynı salınımla (12°) sallanır; tepesinden asılı gibi
+   üst ortadan döner (195). */
+.zil-ikonu {
+  transform-origin: 50% 2px;
+}
+
 /* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ----
  * Kenar menünün başlığı (.kenar-serit, "Program İzleme" yazısının altı) aynı
  * çizgiyi aynı yükseklikte taşır (195). Degrade sayfaya sabitlenir

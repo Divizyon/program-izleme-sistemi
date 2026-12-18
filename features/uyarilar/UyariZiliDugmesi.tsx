@@ -51,7 +51,11 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
         aria-label={zilEtiketi(guncelSayi)}
         className="relative inline-flex size-9 shrink-0 items-center justify-center text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none"
       >
-        <Ikon ad="zil" className="size-5" />
+        {/* Menü ikonlarıyla aynı salınım (12°), tepesinden asılı gibi (195). */}
+        <Ikon
+          ad="zil"
+          className="zil-ikonu size-5 motion-safe:animate-salinim"
+        />
         {rozet ? (
           <span
             aria-hidden="true"
