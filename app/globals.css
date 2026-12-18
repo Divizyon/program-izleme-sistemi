@@ -293,9 +293,11 @@
 /* ---------- Gece: DESIGN_RULES §3 ve §3.1 ---------- */
 [data-mode="gece"] {
   color-scheme: dark;
-  --color-page: #141414;
-  --color-panel: #1a1917;
-  --color-card: #201f1c;
+  /* 195 (Sıla, 18 Ara): gece tam siyah. Sayfa, üst bar ve yan menü #000;
+     kutular eski sayfa tonunda (#141414), çerçeveyle ayrılır. */
+  --color-page: #000000;
+  --color-panel: #000000;
+  --color-card: #141414;
   /* deneme/ui-ux (16 Aralık): gri dolgular kart zemininden belirgin ayrılsın
      (eskiden #2a2925, karttan zor seçiliyordu). */
   --color-muted: #36352f;

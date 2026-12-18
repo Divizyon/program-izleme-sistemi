@@ -39,9 +39,9 @@ colors:
     chart7: "#A86A3C"
     chart8: "#5F7A99"
   gece:
-    page: "#141414"
-    panel: "#1A1917"
-    card: "#201F1C"
+    page: "#000000"
+    panel: "#000000"
+    card: "#141414"
     griDolgu: "#44433C"
     muted: "#36352F"
     krem: "#36352F"

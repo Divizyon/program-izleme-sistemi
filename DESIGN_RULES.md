@@ -46,9 +46,9 @@
 
 | Token | CSS değişkeni | Gündüz | Gece | Kullanım |
 | --- | --- | --- | --- | --- |
-| page | `--color-page` | `#fffcf8` | `#141414` | Sayfa zemini; Gündüz'de yan menü de bu renk |
-| panel | `--color-panel` | `#f4f0e9` | `#1a1917` | Gece yan menü |
-| card | `--color-card` | `#ffffff` | `#201f1c` | Kutu, tablo, liste, girdi zemini |
+| page | `--color-page` | `#fffcf8` | `#000000` | Sayfa zemini; Gündüz'de yan menü de bu renk. Gece tam siyah (195) |
+| panel | `--color-panel` | `#f4f0e9` | `#000000` | Gece yan menü (sayfayla aynı tam siyah) |
+| card | `--color-card` | `#ffffff` | `#141414` | Kutu, tablo, liste, girdi zemini |
 | gri-dolgu | `--color-gri-dolgu` | `#e6e6e8` | `#44433c` | Soluk dolguların kaynağı |
 | text | `--color-text` | `#141414` | `#fffcf8` | Ana metin, başlıklar |
 | text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiket, açıklama |
