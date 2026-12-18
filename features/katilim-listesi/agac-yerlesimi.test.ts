@@ -35,6 +35,24 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
     expect(orta).toBeCloseTo(y.merkezY, 6);
   });
 
+  it("çok squad kişi sütununu aşağı itmez: 11 squad + 12 kişide ilk satır yukarıda; 4 squad + 14 kişide tasarımla aynı; 40 kişide ilk satır kenarda", () => {
+    const cok = agacYerlesimi(11, { kisiSayisi: 12, kartSirasi: null });
+    expect(cok.kisiUst[0]).toBeLessThanOrEqual(100);
+    // Squad kartları yine merkeze göre (değişmedi).
+    expect(cok.merkezY).toBeGreaterThan(370);
+    const dort = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: null });
+    expect(dort.merkezY).toBe(370);
+    expect(dort.kisiUst[0]).toBeCloseTo(370 - (13 * (640 / 14)) / 2 - 18, 6);
+    // 4 squad ve 11 squad aynı kişi sayısında aynı satır konumları.
+    expect(
+      agacYerlesimi(11, { kisiSayisi: 14, kartSirasi: null }).kisiUst,
+    ).toEqual(dort.kisiUst);
+    const kirk = agacYerlesimi(2, { kisiSayisi: 40, kartSirasi: null });
+    expect(kirk.kisiUst[0]).toBe(32);
+    // Satırlar tuvalin içinde, altta fazladan boşluk yok.
+    expect(kirk.kisiUst[39] + 36 + 32).toBeLessThanOrEqual(kirk.yukseklik);
+  });
+
   it("çok kişi: aralık satır yüksekliğinin altına inmez, tuval uzar, satır taşmaz", () => {
     const y = agacYerlesimi(2, { kisiSayisi: 40, kartSirasi: null });
     expect(y.kisiUst[1] - y.kisiUst[0]).toBeGreaterThanOrEqual(

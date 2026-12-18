@@ -94,7 +94,11 @@ export function agacYerlesimi(
       : 0;
   const kartSirasi = secili?.kartSirasi ?? null;
 
-  const merkezY = Math.max(TABAN_MERKEZ_Y, ekipYari, kisiYari);
+  // Merkez daire ve squad kartları squad sayısına göre; kişi sütunu ondan
+  // bağımsız, tasarımdaki gibi tabana göre yerleşir (çok squad kişileri
+  // aşağı itmez; çok kişide sütun yukarıdan başlayıp aşağı uzar).
+  const merkezY = Math.max(TABAN_MERKEZ_Y, ekipYari);
+  const kisiMerkez = Math.max(TABAN_MERKEZ_Y, kisiYari);
   const ekipOrta = Array.from(
     { length: ekipSayisi },
     (_, i) => merkezY + (i - (ekipSayisi - 1) / 2) * ekipAdim,
@@ -102,7 +106,7 @@ export function agacYerlesimi(
   const kisiUst = Array.from(
     { length: kisiSayisi },
     (_, i) =>
-      merkezY + (i - (kisiSayisi - 1) / 2) * kisiAdim - KISI_YUKSEKLIK / 2,
+      kisiMerkez + (i - (kisiSayisi - 1) / 2) * kisiAdim - KISI_YUKSEKLIK / 2,
   );
   const ekipAlt = ekipOrta.length
     ? ekipOrta[ekipOrta.length - 1] + EKIP_YUKSEKLIK / 2 + KENAR
