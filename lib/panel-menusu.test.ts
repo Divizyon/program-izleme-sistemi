@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   aktifOge,
-  ALT_SEKMELER,
+  MENU_DISI,
   MENU_TANIMI,
+  menudekiEkranlar,
+  type MenuDisiYer,
   panelMenusu,
   rozetEkle,
   uyariRozeti,
@@ -16,23 +18,54 @@ import { EKRANLAR, type Ekran } from "./yetki";
 const sayfasiVar = (adres: string) =>
   existsSync(join(process.cwd(), "app", adres, "page.tsx"));
 
-describe("panelMenusu", () => {
-  it("Direktörlük bütün menüyü görür; adresler EKRANLAR'dan", () => {
+describe("panelMenusu (195)", () => {
+  it("Direktörlük yedi başlığı görevdeki sırayla görür; adresler EKRANLAR'dan", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.map((g) => g.baslik)).toEqual([
-      "Özet",
-      "Uyarılar",
+      "Direktörlük Özeti",
+      "Katılımcılar",
+      "Etkinlikler",
+      "Sprint",
+      "Ürünler",
       "Raporlar",
-      "Katılım",
-      "Etkinlik",
-      "Üretim",
-      "Program",
-      "360°",
-      "Veri",
+      "Talep ve Destek",
     ]);
     for (const oge of gruplar.flatMap((g) => g.ogeler)) {
-      expect(oge.adres).toBe(EKRANLAR[oge.ekran].adres);
+      if (oge.ekran) expect(oge.adres).toBe(EKRANLAR[oge.ekran].adres);
+      else expect(oge.adres).toBeUndefined();
     }
+  });
+
+  it("yalnız Katılımcılar, Sprint ve Ürünler açılır (oklu); alt başlıklar sırayla", () => {
+    const gruplar = panelMenusu("direktor");
+    expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
+      "Katılımcılar",
+      "Sprint",
+      "Ürünler",
+    ]);
+    const altlar = Object.fromEntries(
+      gruplar
+        .filter((g) => g.acilir)
+        .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
+    );
+    expect(altlar).toEqual({
+      Katılımcılar: ["Katılım", "Değerlendirme sonuçları"],
+      Sprint: ["Sprint Planı", "Sprint İlerlemesi", "Sprint Sonucu"],
+      Ürünler: ["Marketplace ürünleri", "Sprint ürünleri"],
+    });
+    for (const g of gruplar.filter((g) => !g.acilir)) {
+      expect(g.ogeler, g.baslik).toHaveLength(1);
+    }
+  });
+
+  it("ekranı olmayan Sprint ürünleri ve Talep ve Destek 'yakında'", () => {
+    const yakinda = panelMenusu("direktor")
+      .flatMap((g) => g.ogeler)
+      .filter((o) => o.yakinda);
+    expect(yakinda.map((o) => o.ad)).toEqual([
+      "Sprint ürünleri",
+      "Talep ve Destek",
+    ]);
   });
 
   it("rolü olmayan hesaba menü yok", () => {
@@ -40,62 +73,84 @@ describe("panelMenusu", () => {
   });
 
   it("menüdeki her ekranın sayfası var ve parametresiz açılıyor", () => {
-    for (const { ogeler } of MENU_TANIMI) {
-      for (const [ekran] of ogeler) {
-        const { adres } = EKRANLAR[ekran];
-        expect(adres, ekran).not.toContain("[");
-        expect(sayfasiVar(adres), `${adres} sayfası yok`).toBe(true);
-      }
+    for (const ekran of menudekiEkranlar()) {
+      const { adres } = EKRANLAR[ekran];
+      expect(adres, ekran).not.toContain("[");
+      expect(sayfasiVar(adres), `${adres} sayfası yok`).toBe(true);
     }
   });
 
-  it("sayfası olan, parametresiz her ekran menüde (yeni ekran unutulmasın)", () => {
-    const menude = new Set(
-      MENU_TANIMI.flatMap((g) => g.ogeler.map(([e]) => e)),
-    );
+  it("sayfası olan her ekran menüde ya da MENU_DISI'nda (yeni ekran unutulmasın)", () => {
+    const menude = new Set(menudekiEkranlar());
     const eksik = (Object.keys(EKRANLAR) as Ekran[]).filter(
       (e) =>
         !EKRANLAR[e].adres.includes("[") &&
         sayfasiVar(EKRANLAR[e].adres) &&
         !menude.has(e) &&
-        !(e in ALT_SEKMELER),
+        !(e in MENU_DISI),
     );
     expect(eksik).toEqual([]);
+  });
+
+  it("menüdeki ekran MENU_DISI'nda değil; üst zinciri menüye varır", () => {
+    const menude = new Set(menudekiEkranlar());
+    for (const [ekran, yer] of Object.entries(MENU_DISI)) {
+      expect(menude.has(ekran as Ekran), ekran).toBe(false);
+      if (!yer || !("ust" in yer)) continue;
+      let ust: Ekran | null = yer.ust;
+      for (let i = 0; ust && !menude.has(ust) && i < 8; i++) {
+        const y: MenuDisiYer | undefined = MENU_DISI[ust];
+        ust = y && "ust" in y ? y.ust : null;
+      }
+      expect(ust && menude.has(ust), `${ekran} menüye bağlanmalı`).toBe(true);
+    }
+  });
+
+  it("uyarılar zilde, veri ekranları Ayarlar'da (Sıla, 18 Ara)", () => {
+    expect(MENU_DISI.uyarilar).toEqual({ yer: "zil" });
+    for (const e of [
+      "kaynak_durumu",
+      "eslesmeyen_kayitlar",
+      "erisim_kayitlari",
+    ] as const) {
+      expect(MENU_DISI[e]).toEqual({ yer: "ayarlar" });
+    }
+    expect(MENU_TANIMI.length).toBe(7);
   });
 });
 
 describe("aktifOge", () => {
   const gruplar = panelMenusu("direktor");
 
-  it("alt sekmenin üst ekranı menüde, alt sekmede üst ekran seçili", () => {
-    const menude = new Set(
-      MENU_TANIMI.flatMap((g) => g.ogeler.map(([e]) => e)),
-    );
-    for (const [alt, ust] of Object.entries(ALT_SEKMELER)) {
-      expect(menude.has(ust as Ekran)).toBe(true);
-      expect(
-        aktifOge(gruplar, EKRANLAR[alt as Ekran].adres),
-        `${alt} adresinde ${ust} seçili olmalı`,
-      ).toBe(ust);
-    }
-  });
-
-  it("tam adres ve altındaki sayfalar", () => {
-    expect(aktifOge(gruplar, "/program")).toBe("ekip_listesi");
-    expect(aktifOge(gruplar, "/program/bekleyen")).toBe("bekleyen_isler");
-    expect(aktifOge(gruplar, "/program/tamamlanan")).toBe("tamamlanan_isler");
-    expect(aktifOge(gruplar, "/program/ilerleme")).toBe("program_ilerlemesi");
-    expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(
-      "katilimci_listesi",
-    );
-  });
-
-  it("en uzun eşleşen öğe seçilir", () => {
+  it("menüdeki ekranın kendi adresi ve altındaki sayfalar", () => {
+    expect(aktifOge(gruplar, "/ozet")).toBe("ozet");
     expect(aktifOge(gruplar, "/katilim")).toBe("ekip_ozeti");
-    expect(aktifOge(gruplar, "/katilim/haftalik")).toBe("haftalik_grafik");
+    expect(aktifOge(gruplar, "/program/plan")).toBe("baslangic_plani");
+    expect(aktifOge(gruplar, "/program/ilerleme")).toBe("program_ilerlemesi");
+    expect(aktifOge(gruplar, "/program/ilerleme/ekip/7")).toBe(
+      "program_ilerlemesi",
+    );
+    expect(aktifOge(gruplar, "/uretim/42")).toBe("uretim_urunleri");
   });
 
-  it("menüde olmayan adreste aktif öğe yok; önek benzerliği eşleşmez", () => {
+  it("menü dışı ekranda bağlı olduğu öğe seçili (zincir izlenir)", () => {
+    expect(aktifOge(gruplar, "/katilim/katilimcilar")).toBe("ekip_ozeti");
+    expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe("ekip_ozeti");
+    expect(aktifOge(gruplar, "/katilim/haftalik/ekipler")).toBe("ekip_ozeti");
+    expect(aktifOge(gruplar, "/program")).toBe("program_ilerlemesi");
+    expect(aktifOge(gruplar, "/program/bekleyen")).toBe("program_ilerlemesi");
+    expect(aktifOge(gruplar, "/program/urun-hedefi")).toBe("baslangic_plani");
+    expect(aktifOge(gruplar, "/program/ozet/plan-degisimi")).toBe(
+      "baslangic_plani",
+    );
+    expect(aktifOge(gruplar, "/degerlendirme/esikler")).toBe(
+      "degerlendirme_360",
+    );
+  });
+
+  it("zil ve Ayarlar ekranlarında, menü dışı adreste seçili öğe yok", () => {
+    expect(aktifOge(gruplar, "/uyarilar")).toBeNull();
+    expect(aktifOge(gruplar, "/kaynak-durumu")).toBeNull();
     expect(aktifOge(gruplar, "/")).toBeNull();
     expect(aktifOge(gruplar, "/programlar")).toBeNull();
   });
@@ -111,13 +166,13 @@ describe("uyarı rozeti (E7-T04)", () => {
     expect(uyariRozeti(null)).toBeUndefined();
   });
 
-  it("rozet yalnızca Uyarılar öğesine eklenir", () => {
-    const gruplar = rozetEkle(panelMenusu("direktor"), "uyarilar", "4");
+  it("rozet yalnızca verilen öğeye eklenir", () => {
+    const gruplar = rozetEkle(panelMenusu("direktor"), "raporlar", "4");
     const rozetliler = gruplar
       .flatMap((g) => g.ogeler)
       .filter((o) => o.rozet !== undefined);
     expect(rozetliler.map((o) => [o.ekran, o.rozet])).toEqual([
-      ["uyarilar", "4"],
+      ["raporlar", "4"],
     ]);
   });
 });

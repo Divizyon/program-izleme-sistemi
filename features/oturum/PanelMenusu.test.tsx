@@ -6,16 +6,20 @@ import { panelMenusu } from "@/lib/panel-menusu";
 import { PanelMenusu } from "./PanelMenusu";
 
 describe("PanelMenusu", () => {
-  it("Direktörlük için grupları ve ekran bağlantılarını çizer", () => {
+  it("Direktörlük için başlıkları ve ekran bağlantılarını çizer (195)", () => {
     const html = renderToStaticMarkup(
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
     for (const [ad, adres] of [
-      ["Ekip özeti", "/katilim"],
-      ["Katılımcılar", "/katilim/katilimcilar"],
-      ["Ekipler", "/program"],
+      ["Direktörlük Özeti", "/ozet"],
+      ["Katılım", "/katilim"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
-      ["Eşleşmeyen kayıtlar", "/eslesmeyen-kayitlar"],
+      ["Etkinlikler", "/etkinlikler"],
+      ["Sprint Planı", "/program/plan"],
+      ["Sprint İlerlemesi", "/program/ilerleme"],
+      ["Sprint Sonucu", "/program/kapanis"],
+      ["Marketplace ürünleri", "/uretim"],
+      ["Raporlar", "/raporlar"],
     ]) {
       expect(html).toContain(`href="${adres}"`);
       expect(html).toContain(ad);
@@ -23,13 +27,46 @@ describe("PanelMenusu", () => {
     expect(html).toContain('aria-label="Panel menüsü"');
   });
 
-  it("aktif öğe aria-current ile işaretlenir, yalnızca bir tane", () => {
+  it("yalnız üç grupta ok (açılır düğme) var", () => {
     const html = renderToStaticMarkup(
-      <PanelMenusu gruplar={panelMenusu("direktor")} aktif="ekip_listesi" />,
+      <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
+    );
+    expect(html.match(/aria-expanded=/g)).toHaveLength(3);
+  });
+
+  it("'yakında' öğeler tıklanmaz", () => {
+    const html = renderToStaticMarkup(
+      <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
+    );
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(2);
+    expect(html.match(/>yakında</g)).toHaveLength(2);
+  });
+
+  it("aktif alt başlık aria-current ile işaretlenir; grubu açık ve vurgulu", () => {
+    const html = renderToStaticMarkup(
+      <PanelMenusu
+        gruplar={panelMenusu("direktor")}
+        aktif="program_ilerlemesi"
+      />,
     );
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
-    expect(secili).toContain('href="/program"');
+    expect(secili).toContain('href="/program/ilerleme"');
+    const sprint = html.match(
+      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>).)*>Sprint<\/span>/s,
+    );
+    expect(sprint?.[1]).toBe("true");
+    expect(sprint?.[0]).not.toContain("before:opacity-0");
+  });
+
+  it("aktif tek satırlık başlık vurgulu ve aria-current taşır", () => {
+    const html = renderToStaticMarkup(
+      <PanelMenusu gruplar={panelMenusu("direktor")} aktif="raporlar" />,
+    );
+    const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
+    expect(secili).toContain('href="/raporlar"');
+    expect(secili).not.toContain("before:opacity-0");
+    expect(html.match(/aria-expanded="true"/g)).toBeNull();
   });
 
   it("rolü olmayan hesaba hiçbir şey çizilmez", () => {

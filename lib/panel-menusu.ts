@@ -1,164 +1,225 @@
 import {
   EKRANLAR,
+  ekranBul,
   ekraniGorebilir,
   programIzlemeyeGirebilir,
   type Ekran,
   type Rol,
 } from "./yetki";
 
-// Panel menüsü · T-0.7
+// Panel menüsü · T-0.7, 195
 //
 // Menüdeki ekranlar lib/yetki.ts'teki EKRANLAR'dan gelir; burada yalnızca
 // gruplar, sıra ve kısa menü adları durur. Bir ekran menüde görünmesi için
 // hem buradaki listede olmalı hem de rolün o ekranı görme yetkisi olmalı
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
-// Listede yalnızca sayfası olan ve parametresiz açılan ekranlar var:
-//   - [id] gibi parametreli ekranlar (katılımcı detayı) listeden açılır.
-//   - Gecikmiş kartlar (/program/gecikmis) bir ekip için açılır; ekip
-//     listesindeki satırlardan ulaşılır. Bekleyen işler (deneme/ui-ux) menüde
-//     Ekipler'in alt başlığı; ekipsiz açılınca ekip seçilir.
-//   - Sayfası henüz olmayan ekranlar (kritik devamsızlık, haftalık değişim)
-//     sayfaları gelince eklenir. panel-menusu.test.ts sayfası olup menüde
-//     olmayan ekranı yakalar.
+// 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan üç grup
+// (Katılımcılar, Sprint, Ürünler) okla açılır; ötekiler doğrudan bağlantıdır.
+// Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
+// menü öğesinin içinden (sekme / bağlantı) açılır ya da üst bardaki zilden
+// (uyarılar) veya Ayarlar'dan (veri ekranları). panel-menusu.test.ts
+// sayfası olup ikisinde de olmayan ekranı yakalar.
 // Menü yalnızca yol gösterir; yetki her sayfada sunucuda yeniden kontrol edilir.
 
 export interface MenuOgesi {
-  ekran: Ekran;
+  /** Ekranı henüz olmayan ("yakında") öğede yok. */
+  ekran?: Ekran;
   /** Menüdeki kısa ad. */
   ad: string;
-  adres: string;
-  /** Üstündeki öğenin alt sekmesi; menüde içeriden, küçük yazılır. */
-  alt?: boolean;
-  /** Öğenin yanındaki kısa bilgi (ör. açık uyarı sayısı); yoksa çizilmez. */
+  /** "Yakında" öğede yok; öğe tıklanmaz. */
+  adres?: string;
+  /** Ekranı henüz yok; soluk ve tıklanmaz çizilir. */
+  yakinda?: true;
+  /** Öğenin yanındaki kısa bilgi (ör. sayı); yoksa çizilmez. */
   rozet?: string;
 }
 
 export interface MenuGrubu {
   baslik: string;
+  /**
+   * Alt başlıkları okla açılır mı? Açılmayan grubun tek öğesi vardır ve
+   * başlığın kendisi o öğenin bağlantısıdır.
+   */
+  acilir: boolean;
   ogeler: MenuOgesi[];
 }
 
+/** Menüde olmayan bir ekranın yeri. */
+export type MenuDisiYer =
+  /** Bu menü öğesinin içinden açılır; orada iken o öğe seçili görünür. */
+  | { ust: Ekran }
+  /** Üst bardaki zil (uyarılar modalı). */
+  | { yer: "zil" }
+  /** Ayarlar modalındaki Veri bölümü. */
+  | { yer: "ayarlar" };
+
 /**
- * Menüde ayrı öğesi olmayan, bir ekranın alt sekmesi olan ekranlar → üst
- * ekran. Menüde üst ekran seçili görünür (adres onun altında).
+ * Sayfası olup menüde görünmeyen ekranlar (195). `ust` olanlarda menüde üst
+ * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
-export const ALT_SEKMELER: Readonly<Partial<Record<Ekran, Ekran>>> = {
-  // T-44.1: "Plan ve gerçekleşme"nin alt sekmesi (/program/ozet/plan-degisimi).
-  ilk_guncel_plan: "plan_ozeti",
+export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
+  // Katılımcılar › Katılım
+  katilimci_listesi: { ust: "ekip_ozeti" },
+  katilimci_detayi: { ust: "katilimci_listesi" },
+  direktorluk_ozeti: { ust: "ekip_ozeti" },
+  gunluk_aktiflik: { ust: "ekip_ozeti" },
+  gunluk_talepler: { ust: "ekip_ozeti" },
+  kritik_esik: { ust: "ekip_ozeti" },
+  haftalik_grafik: { ust: "ekip_ozeti" },
+  ekip_haftalik_karsilastirma: { ust: "haftalik_grafik" },
+  ekip_haftalik_degisim: { ust: "ekip_ozeti" },
+  katilimci_haftalik_degisim: { ust: "ekip_haftalik_degisim" },
+  // Katılımcılar › Değerlendirme sonuçları
+  ilerleme_esikleri: { ust: "degerlendirme_360" },
+  // Sprint › Sprint Planı (ürün hedefi bu başlığın içinde, menüde değil)
+  urun_hedefi: { ust: "baslangic_plani" },
+  plan_ozeti: { ust: "baslangic_plani" },
+  ilk_guncel_plan: { ust: "plan_ozeti" },
+  // Sprint › Sprint İlerlemesi
+  ekip_listesi: { ust: "program_ilerlemesi" },
+  ekip_360_detayi: { ust: "program_ilerlemesi" },
+  bekleyen_isler: { ust: "ekip_listesi" },
+  tamamlanan_isler: { ust: "ekip_listesi" },
+  // Ürünler › Marketplace ürünleri
+  urun_detayi: { ust: "uretim_urunleri" },
+  // Zil ve Ayarlar
+  uyarilar: { yer: "zil" },
+  kaynak_durumu: { yer: "ayarlar" },
+  eslesmeyen_kayitlar: { yer: "ayarlar" },
+  erisim_kayitlari: { yer: "ayarlar" },
 };
 
-/**
- * Menüde kendi satırı olan ama bir üst öğenin altında, içeriden gösterilen
- * ekranlar (deneme/ui-ux). Tanımda üst öğenin hemen arkasından gelir.
- */
-export const MENU_ALT_OGELERI: ReadonlySet<Ekran> = new Set<Ekran>([
-  "gunluk_talepler",
-  "tamamlanan_isler",
-  "bekleyen_isler",
-]);
+/** Menü tanımında öğe: ekran + ad ya da ekranı henüz olmayan "yakında". */
+type OgeTanimi = readonly [Ekran, string] | { readonly yakinda: string };
 
-/** Grup → [ekran, kısa ad]; sıra menüdeki sırayla aynı. */
+/** Grup → öğeler; sıra menüdeki sırayla aynı (195). */
 export const MENU_TANIMI: ReadonlyArray<{
   baslik: string;
-  ogeler: ReadonlyArray<readonly [Ekran, string]>;
+  acilir: boolean;
+  ogeler: ReadonlyArray<OgeTanimi>;
 }> = [
   {
-    baslik: "Özet",
-    ogeler: [["ozet", "Direktörlük özeti"]],
+    baslik: "Direktörlük Özeti",
+    acilir: false,
+    ogeler: [["ozet", "Direktörlük Özeti"]],
   },
   {
-    baslik: "Uyarılar",
-    ogeler: [["uyarilar", "Uyarılar"]],
-  },
-  {
-    baslik: "Raporlar",
-    ogeler: [["raporlar", "Raporlar"]],
-  },
-  {
-    baslik: "Katılım",
+    baslik: "Katılımcılar",
+    acilir: true,
     ogeler: [
-      ["ekip_ozeti", "Ekip özeti"],
-      ["katilimci_listesi", "Katılımcılar"],
-      ["direktorluk_ozeti", "Program geneli"],
-      ["haftalik_grafik", "Haftalık devam"],
-      ["gunluk_aktiflik", "Günlük aktifliği"],
-      ["gunluk_talepler", "Talepler"],
-      ["ekip_haftalik_karsilastirma", "Ekip karşılaştırması"],
-      ["kritik_esik", "Kritik eşik"],
+      ["ekip_ozeti", "Katılım"],
+      ["degerlendirme_360", "Değerlendirme sonuçları"],
     ],
   },
   {
-    baslik: "Etkinlik",
+    baslik: "Etkinlikler",
+    acilir: false,
     ogeler: [["etkinlikler", "Etkinlikler"]],
   },
   {
-    baslik: "Üretim",
-    ogeler: [["uretim_urunleri", "Ürünler"]],
-  },
-  {
-    baslik: "Program",
+    baslik: "Sprint",
+    acilir: true,
     ogeler: [
-      ["program_ilerlemesi", "Program İlerlemesi"],
-      ["ekip_listesi", "Ekipler"],
-      ["tamamlanan_isler", "Tamamlanan işler"],
-      ["bekleyen_isler", "Bekleyen işler"],
-      ["plan_ozeti", "Plan ve gerçekleşme"],
-      ["baslangic_plani", "Başlangıç planı"],
-      ["kapanis_sonucu", "Sprint sonucu"],
-      ["urun_hedefi", "Ürün hedefi"],
+      ["baslangic_plani", "Sprint Planı"],
+      ["program_ilerlemesi", "Sprint İlerlemesi"],
+      ["kapanis_sonucu", "Sprint Sonucu"],
     ],
   },
   {
-    baslik: "360°",
+    baslik: "Ürünler",
+    acilir: true,
     ogeler: [
-      ["degerlendirme_360", "Değerlendirme sonuçları"],
-      ["ilerleme_esikleri", "İlerleme yok eşikleri"],
+      ["uretim_urunleri", "Marketplace ürünleri"],
+      { yakinda: "Sprint ürünleri" },
     ],
   },
   {
-    baslik: "Veri",
-    ogeler: [
-      ["kaynak_durumu", "Kaynak durumu"],
-      ["eslesmeyen_kayitlar", "Eşleşmeyen kayıtlar"],
-      ["erisim_kayitlari", "Erişim kayıtları"],
-    ],
+    baslik: "Raporlar",
+    acilir: false,
+    ogeler: [["raporlar", "Raporlar"]],
+  },
+  {
+    baslik: "Talep ve Destek",
+    acilir: false,
+    ogeler: [{ yakinda: "Talep ve Destek" }],
   },
 ];
 
-/** Rolün görebildiği menü; rolü yoksa boş. Boş kalan grup dönmez. */
+/** Tanımdaki gerçek (ekranı olan) öğelerin ekranları. */
+export const menudekiEkranlar = (): Ekran[] =>
+  MENU_TANIMI.flatMap((g) =>
+    g.ogeler.flatMap((o) => ("yakinda" in o ? [] : [o[0]])),
+  );
+
+/**
+ * Rolün görebildiği menü; rolü yoksa boş. Rolün görebildiği ekranı kalmayan
+ * grup dönmez; yalnız "yakında" öğelerden oluşan grup (Talep ve Destek)
+ * programa girebilen herkese görünür.
+ */
 export function panelMenusu(rol: Rol | null): MenuGrubu[] {
   if (!programIzlemeyeGirebilir(rol)) return [];
-  return MENU_TANIMI.map(({ baslik, ogeler }) => ({
-    baslik,
-    ogeler: ogeler
-      .filter(([ekran]) => ekraniGorebilir(rol, ekran))
-      .map(([ekran, ad]) => ({
-        ekran,
-        ad,
-        adres: EKRANLAR[ekran].adres,
-        ...(MENU_ALT_OGELERI.has(ekran) ? { alt: true } : {}),
-      })),
-  })).filter((g) => g.ogeler.length > 0);
+  return MENU_TANIMI.flatMap(({ baslik, acilir, ogeler }) => {
+    const gorunen = ogeler.filter(
+      (o) => "yakinda" in o || ekraniGorebilir(rol, o[0]),
+    );
+    const gercekVar = gorunen.some((o) => !("yakinda" in o));
+    const hepsiYakinda = ogeler.every((o) => "yakinda" in o);
+    if (!gercekVar && !hepsiYakinda) return [];
+    return [
+      {
+        baslik,
+        acilir,
+        ogeler: gorunen.map((o): MenuOgesi =>
+          "yakinda" in o
+            ? { ad: o.yakinda, yakinda: true }
+            : { ekran: o[0], ad: o[1], adres: EKRANLAR[o[0]].adres },
+        ),
+      },
+    ];
+  });
+}
+
+/** Adresin ekranı: tam eşleşme, yoksa adresi en uzun önek olan ekran. */
+function adresinEkrani(yol: string): Ekran | null {
+  const tam = ekranBul(yol);
+  if (tam) return tam;
+  let secilen: Ekran | null = null;
+  for (const [ekran, { adres }] of Object.entries(EKRANLAR) as [
+    Ekran,
+    { adres: string },
+  ][]) {
+    if (adres.includes("[")) continue;
+    if (
+      yol.startsWith(`${adres}/`) &&
+      (!secilen || adres.length > EKRANLAR[secilen].adres.length)
+    ) {
+      secilen = ekran;
+    }
+  }
+  return secilen;
 }
 
 /**
- * Menü öğesi bu adreste aktif mi? Öğenin kendi adresi ya da altındaki bir
- * sayfa (ör. /program/bekleyen → Ekipler). Daha uzun eşleşen başka bir öğe
- * varsa o seçilir (ör. /katilim/katilimcilar → Katılımcılar, Ekip özeti değil).
+ * Bu adreste menüde seçili görünecek öğe. Adresin ekranı menüdeyse o;
+ * menü dışıysa MENU_DISI'ndaki üst öğe zinciri izlenir (ör. /program →
+ * Ekipler → Sprint İlerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
+ * Program İzleme dışı adreste seçili öğe yok.
  */
 export function aktifOge(
   gruplar: readonly MenuGrubu[],
   yol: string,
 ): Ekran | null {
-  let secilen: MenuOgesi | null = null;
-  for (const oge of gruplar.flatMap((g) => g.ogeler)) {
-    const eslesir = yol === oge.adres || yol.startsWith(`${oge.adres}/`);
-    if (eslesir && (!secilen || oge.adres.length > secilen.adres.length)) {
-      secilen = oge;
-    }
+  const menude = new Set(
+    gruplar.flatMap((g) => g.ogeler.flatMap((o) => (o.ekran ? [o.ekran] : []))),
+  );
+  let ekran = adresinEkrani(yol);
+  for (let adim = 0; ekran && adim < 8; adim++) {
+    if (menude.has(ekran)) return ekran;
+    const yer: MenuDisiYer | undefined = MENU_DISI[ekran];
+    ekran = yer && "ust" in yer ? yer.ust : null;
   }
-  return secilen?.ekran ?? null;
+  return null;
 }
 
 /**
