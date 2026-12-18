@@ -118,6 +118,7 @@ export function KatilimciAgaci({
     agac.ekipler.length,
     seciliEkip
       ? {
+          ekipSirasi: secili,
           kisiSayisi: seciliEkip.kisiler.length,
           kartSirasi: kartKisisi ? kartSirasi : null,
         }

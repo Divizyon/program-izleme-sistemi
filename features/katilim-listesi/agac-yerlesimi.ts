@@ -72,7 +72,12 @@ export function kartKonumu(satirUst: number, yukseklik: number): number {
 
 export function agacYerlesimi(
   ekipSayisi: number,
-  secili: { kisiSayisi: number; kartSirasi: number | null } | null,
+  secili: {
+    /** Seçili ekibin sırası (ekip kartlarıyla aynı sıra). */
+    ekipSirasi: number;
+    kisiSayisi: number;
+    kartSirasi: number | null;
+  } | null,
 ): AgacYerlesimi {
   const ekipAdim = Math.max(
     EKIP_YUKSEKLIK + 8,
@@ -94,15 +99,20 @@ export function agacYerlesimi(
       : 0;
   const kartSirasi = secili?.kartSirasi ?? null;
 
-  // Merkez daire ve squad kartları squad sayısına göre; kişi sütunu ondan
-  // bağımsız, tasarımdaki gibi tabana göre yerleşir (çok squad kişileri
-  // aşağı itmez; çok kişide sütun yukarıdan başlayıp aşağı uzar).
+  // Merkez daire ve squad kartları squad sayısına göre yerleşir. Kişi sütunu
+  // ondan bağımsızdır: tasarımdaki durumda (en çok 4 squad) tabana göre; çok
+  // squad varsa seçili squad kartının hizasına gelir (kullanıcı o an oraya
+  // bakıyordur); üstte KENAR'dan yukarı çıkmaz, altta taşarsa tuval uzar.
   const merkezY = Math.max(TABAN_MERKEZ_Y, ekipYari);
-  const kisiMerkez = Math.max(TABAN_MERKEZ_Y, kisiYari);
   const ekipOrta = Array.from(
     { length: ekipSayisi },
     (_, i) => merkezY + (i - (ekipSayisi - 1) / 2) * ekipAdim,
   );
+  const seciliOrta = secili !== null ? ekipOrta[secili.ekipSirasi] : undefined;
+  const kisiMerkez =
+    ekipSayisi > 4 && seciliOrta !== undefined
+      ? Math.max(kisiYari, seciliOrta)
+      : Math.max(TABAN_MERKEZ_Y, kisiYari);
   const kisiUst = Array.from(
     { length: kisiSayisi },
     (_, i) =>
