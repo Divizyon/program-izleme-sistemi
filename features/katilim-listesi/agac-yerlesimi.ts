@@ -37,6 +37,13 @@ export const KART_SOL_PAYI = 96;
 export const KART_KENAR = 16;
 
 const KENAR = 32;
+/**
+ * Ekip kartlarının tuvalin üstünden en az uzaklığı: başlık ve filtre çubuğu
+ * kutunun sol üstünde mutlak konumda durur (KatilimcilarEkrani). Tasarım dört
+ * ekiple bu alana hiç girmiyordu; çok ekipte ilk kart filtrelerin altında
+ * kalıyordu (dev'de 11 squad). Kişi satırları sağda olduğu için etkilenmez.
+ */
+export const EKIP_UST_PAYI = 112;
 
 export interface AgacYerlesimi {
   yukseklik: number;
@@ -72,7 +79,9 @@ export function agacYerlesimi(
     Math.min(660 / Math.max(ekipSayisi, 1), 130),
   );
   const ekipYari =
-    (Math.max(ekipSayisi, 1) - 1) * (ekipAdim / 2) + EKIP_YUKSEKLIK / 2 + KENAR;
+    (Math.max(ekipSayisi, 1) - 1) * (ekipAdim / 2) +
+    EKIP_YUKSEKLIK / 2 +
+    EKIP_UST_PAYI;
 
   const kisiSayisi = secili?.kisiSayisi ?? 0;
   const kisiAdim =

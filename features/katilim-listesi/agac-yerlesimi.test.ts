@@ -5,6 +5,8 @@ import {
   agacYerlesimi,
   baglantiEgrisi,
   ekipKenarlari,
+  EKIP_UST_PAYI,
+  EKIP_YUKSEKLIK,
   EKIP_X,
   KART_KENAR,
   kartKonumu,
@@ -41,6 +43,14 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
     expect(y.yukseklik).toBeGreaterThan(TABAN_YUKSEKLIK);
     expect(y.kisiUst[0]).toBeGreaterThanOrEqual(0);
     expect(y.kisiUst[39] + KISI_YUKSEKLIK).toBeLessThanOrEqual(y.yukseklik);
+  });
+
+  it("çok ekip: ilk kart filtre çubuğunun altında kalmaz, dört ekipte yerleşim değişmez", () => {
+    const on = agacYerlesimi(11, null);
+    expect(on.ekipOrta[0] - EKIP_YUKSEKLIK / 2).toBeGreaterThanOrEqual(
+      EKIP_UST_PAYI,
+    );
+    expect(agacYerlesimi(4, null).merkezY).toBe(370);
   });
 
   it("çok ekip: kartlar üst üste binmez", () => {
