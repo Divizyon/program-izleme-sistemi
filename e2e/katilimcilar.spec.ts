@@ -144,8 +144,9 @@ test.describe("direktör hesabıyla", () => {
 
     const kutuKutusu = (await kutu.boundingBox())!;
     const son = (await satirlar.last().boundingBox())!;
+    // Sağda en az ~16 px nefes payı kalır (yüzde kutunun kenarına yapışmaz).
     expect(son.x + son.width).toBeLessThanOrEqual(
-      kutuKutusu.x + kutuKutusu.width + 1,
+      kutuKutusu.x + kutuKutusu.width - 15,
     );
   });
 

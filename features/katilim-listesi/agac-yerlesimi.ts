@@ -154,11 +154,19 @@ export function merkezBaglantisi(
   return `M${bir(x0)},${bir(y0)} C${bir(c1x)},${bir(c1y)} ${bir(ekipSolX - 40)},${bir(ekipY)} ${bir(ekipSolX)},${bir(ekipY)}`;
 }
 
+/** Ölçekli tuvalin kutunun sağında ve solunda bırakacağı en az boşluk (kart başlığının sol boşluğu: left-4). */
+export const OLCEK_KENAR_BOSLUGU = 16;
+
 /**
- * Tuvalin ölçeği: kutu 1212 px'ten darsa bütün tuval orantılı küçülür
- * (kutu genişliği / 1212), genişse 1. Ölçülemeyen (0 ya da geçersiz) genişlikte 1.
+ * Tuvalin ölçeği: kutu, tuval ve iki yandaki 16 px boşluktan (1244 px) darsa
+ * bütün tuval orantılı küçülür ((kutu - 32) / 1212); böylece satır sonundaki
+ * yüzdeler kutunun kenarına yapışmaz. Genişse 1. Ölçülemeyen (0 ya da
+ * geçersiz) genişlikte 1.
  */
 export function agacOlcegi(kutuGenisligi: number): number {
   if (!Number.isFinite(kutuGenisligi) || kutuGenisligi <= 0) return 1;
-  return Math.min(1, kutuGenisligi / TUVAL_GENISLIK);
+  return Math.min(
+    1,
+    Math.max(0, kutuGenisligi - 2 * OLCEK_KENAR_BOSLUGU) / TUVAL_GENISLIK,
+  );
 }

@@ -94,11 +94,14 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
     expect(d.endsWith("220,370")).toBe(true);
   });
 
-  it("tuval ölçeği: dar kutuda orantılı küçülür, geniş kutuda 1", () => {
-    expect(agacOlcegi(1201)).toBeCloseTo(0.9909, 3);
-    expect(agacOlcegi(1105)).toBeCloseTo(0.9117, 3);
-    expect(agacOlcegi(1031)).toBeCloseTo(0.8506, 3);
-    expect(agacOlcegi(1212)).toBe(1);
+  it("tuval ölçeği: iki yanda 16 px boşluk bırakacak şekilde orantılı küçülür, geniş kutuda 1", () => {
+    expect(agacOlcegi(1201)).toBeCloseTo(1169 / 1212, 6);
+    expect(agacOlcegi(1105)).toBeCloseTo(1073 / 1212, 6);
+    expect(agacOlcegi(1031)).toBeCloseTo(999 / 1212, 6);
+    // Ölçekli tuval + iki yan boşluk kutuya tam sığar: sağda 16 px kalır.
+    for (const kutu of [1031, 1105, 1201])
+      expect(1212 * agacOlcegi(kutu) + 32).toBeCloseTo(kutu, 6);
+    expect(agacOlcegi(1244)).toBe(1);
     expect(agacOlcegi(1600)).toBe(1);
     // Ölçülemeyen genişlikte (ilk çizim, 0) ölçek 1.
     expect(agacOlcegi(0)).toBe(1);
