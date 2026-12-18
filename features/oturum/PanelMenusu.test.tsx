@@ -40,3 +40,28 @@ describe("PanelMenusu", () => {
     ).toBe("");
   });
 });
+
+describe("Menü ikonları (195)", () => {
+  const html = renderToStaticMarkup(
+    <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
+  );
+
+  it("iki renklidir: ana çizgi yazı renginde, vurgu marka sarısında", () => {
+    expect(html).toContain("stroke-brand");
+    expect(html).toContain('stroke="currentColor"');
+  });
+
+  it("sırayla salınır; hareketi azaltma açıkken durur", () => {
+    const ikonlar = html.match(/<svg[^>]*menu-ikonu[^>]*>/g) ?? [];
+    expect(ikonlar.length).toBe(panelMenusu("direktor").length);
+    for (const ikon of ikonlar) {
+      expect(ikon).toContain("motion-safe:animate-salinim");
+    }
+    const siralar = ikonlar.map((i) => i.match(/--sira:\s*(\d+)/)?.[1]);
+    expect(siralar).toEqual(ikonlar.map((_, i) => String(i)));
+  });
+
+  it("menüdeki her başlığın kendi ikonu var (yedek daire yok)", () => {
+    expect(html).not.toContain('<circle cx="12" cy="12" r="8"');
+  });
+});

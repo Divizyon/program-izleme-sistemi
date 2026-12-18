@@ -215,6 +215,26 @@
       transform: rotate(360deg);
     }
   }
+  /* salinim: menü ikonu sağa sola yavaşça salınıp durur (195). Hareket
+     döngünün ilk ~%12'sinde; ikonlar .menu-ikonu ile sırayla başlar. */
+  --animate-salinim: salinim 14s ease-in-out infinite;
+
+  @keyframes salinim {
+    0%,
+    12%,
+    100% {
+      transform: rotate(0deg);
+    }
+    3% {
+      transform: rotate(-12deg);
+    }
+    6% {
+      transform: rotate(10deg);
+    }
+    9% {
+      transform: rotate(-5deg);
+    }
+  }
 
   @keyframes belir {
     from {
@@ -988,6 +1008,15 @@
 /* ---- Tablo başlığı: gri şeritte başlık rengi (gündüz siyah) ---- */
 .bg-krem :is(th, td) {
   color: var(--color-baslik);
+}
+
+/* ---- Menü ikonları sırayla salınır (195) ----
+ * Döngü 14 s; her ikon menüdeki sırasına (--sira, MenuIkonu) göre 1,4 s
+ * arayla başlar: aynı anda değil, yukarıdan aşağı birbiri ardınca. Hareket
+ * döngünün ilk 1,7 s'si; on ikona kadar çakışmaz. */
+.menu-ikonu {
+  transform-origin: center;
+  animation-delay: calc(var(--sira, 0) * 1.4s);
 }
 
 /* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ----

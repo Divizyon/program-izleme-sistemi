@@ -102,7 +102,7 @@ export function PanelMenusu({
     return (
       <nav aria-label="Panel menüsü">
         <ul className="flex flex-col items-center gap-1.5">
-          {gruplar.map((grup) => {
+          {gruplar.map((grup, sira) => {
             const aktifiIcerir = grup.baslik === aktifGrup;
             return (
               <li key={grup.baslik}>
@@ -114,13 +114,18 @@ export function PanelMenusu({
                     setSecilenGrup(grup.baslik);
                     genislet();
                   }}
-                  className={`flex size-10 items-center justify-center transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                  className={`group/dar flex size-10 items-center justify-center transition-colors duration-200 ease-out motion-reduce:transition-none ${
                     aktifiIcerir
                       ? METALIK_ACIK
-                      : `text-muted-foreground ${METALIK_HOVER}`
+                      : `text-foreground ${METALIK_HOVER}`
                   }`}
                 >
-                  <MenuIkonu baslik={grup.baslik} />
+                  <MenuIkonu
+                    baslik={grup.baslik}
+                    sira={sira}
+                    zeminli={aktifiIcerir}
+                    vurguSinifi="group-hover/dar:stroke-current"
+                  />
                 </button>
               </li>
             );
@@ -133,12 +138,13 @@ export function PanelMenusu({
   return (
     <nav aria-label="Panel menüsü">
       <ul className="flex flex-col gap-1">
-        {gruplar.map((grup) => {
+        {gruplar.map((grup, sira) => {
           const acik = acikGrup === grup.baslik;
           return (
             <GrupBolumu
               key={grup.baslik}
               grup={grup}
+              sira={sira}
               aktif={aktif}
               aktifiIcerir={grup.baslik === aktifGrup}
               acik={acik}
@@ -153,12 +159,14 @@ export function PanelMenusu({
 
 function GrupBolumu({
   grup,
+  sira,
   aktif,
   aktifiIcerir,
   acik,
   degistir,
 }: {
   grup: MenuGrubu;
+  sira: number;
   aktif: Ekran | null;
   aktifiIcerir: boolean;
   acik: boolean;
@@ -193,10 +201,15 @@ function GrupBolumu({
           className={`transition-[color,translate] duration-200 ease-out motion-reduce:transition-none ${
             acik
               ? "text-primary-foreground"
-              : "text-muted-foreground group-hover/baslik:translate-x-0.5 group-hover/baslik:text-primary-foreground"
+              : "text-foreground group-hover/baslik:translate-x-0.5 group-hover/baslik:text-primary-foreground"
           }`}
         >
-          <MenuIkonu baslik={grup.baslik} />
+          <MenuIkonu
+            baslik={grup.baslik}
+            sira={sira}
+            zeminli={acik}
+            vurguSinifi="group-hover/baslik:stroke-current"
+          />
         </span>
         <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
         {!acik && sayacRozeti !== undefined ? (
