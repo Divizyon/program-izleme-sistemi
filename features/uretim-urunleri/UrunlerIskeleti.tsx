@@ -4,11 +4,10 @@ import {
   IskeletCubugu,
   IskeletFiltreSatiri,
   IskeletSayfasi,
-  IskeletTablo,
   IskeletYenilemeSatiri,
 } from "@/components/EkranIskeleti";
 
-/** Ürünler yüklenirken düzeni (yazısız): olgunluk dağılımı ve ürün tablosu. */
+/** Ürünler yüklenirken düzeni (yazısız): olgunluk dağılımı ve ürün vitrini. */
 export function UrunlerIskeleti() {
   return (
     <IskeletSayfasi>
@@ -31,9 +30,8 @@ export function UrunlerIskeleti() {
         </ul>
       </section>
       <IskeletFiltreSatiri sol={false} />
-      <section className={`flex flex-col gap-3 ${ISKELET_KUTU}`}>
-        <IskeletTablo sutun={7} satir={7} />
-      </section>
+      <IskeletCubugu className="h-36 w-full" />
+      <IskeletCubugu className="h-112 w-full" />
     </IskeletSayfasi>
   );
 }

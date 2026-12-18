@@ -17,6 +17,7 @@
 | Varsayılan mod | **Gündüz** (açık tema); Gece desteklenir |
 | Yazı tipleri | Başlık **Montserrat**, gövde **Open Sans** |
 | Köşe | **Her yerde 7px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
+| Kabuk köşesi (195) | **İstisna:** yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: menü satırı `rounded-menu` 14px, alt satır `rounded-menu-alt` 10px, ikon düğmesi ve açılır pencere `rounded-kabuk` 12px, pencere öğesi `rounded-kabuk-oge` 8px. Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
 | Seçili hâl ve ana düğme | Gündüz **siyah**, Gece **sarı** (`secili`); hepsi aynı yükseklikte, 40px (§8) |
 | Bölüm başlığı çizgisi | Gündüz siyah, Gece sarı (`baslik-cizgi`) |
 | Soluk dolgu | Açık gri (`gri-dolgu`): tablo başlık şeridi, ikincil düğme, seçili menü |
@@ -46,9 +47,9 @@
 
 | Token | CSS değişkeni | Gündüz | Gece | Kullanım |
 | --- | --- | --- | --- | --- |
-| page | `--color-page` | `#fffcf8` | `#141414` | Sayfa zemini; Gündüz'de yan menü de bu renk |
-| panel | `--color-panel` | `#f4f0e9` | `#1a1917` | Gece yan menü |
-| card | `--color-card` | `#ffffff` | `#201f1c` | Kutu, tablo, liste, girdi zemini |
+| page | `--color-page` | `#fffcf8` | `#000000` | Sayfa zemini; Gündüz'de yan menü de bu renk. Gece tam siyah (195) |
+| panel | `--color-panel` | `#f4f0e9` | `#000000` | Gece yan menü (sayfayla aynı tam siyah) |
+| card | `--color-card` | `#ffffff` | `#141414` | Kutu, tablo, liste, girdi zemini |
 | gri-dolgu | `--color-gri-dolgu` | `#e6e6e8` | `#44433c` | Soluk dolguların kaynağı |
 | text | `--color-text` | `#141414` | `#fffcf8` | Ana metin, başlıklar |
 | text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiket, açıklama |
@@ -250,7 +251,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 
 ## 11. Gündüz / Gece davranışı
 
-- Varsayılan Gündüz; üst bardaki ☀/☾ ile değişir.
+- Varsayılan Gündüz; üst bardaki kaydırmalı Gündüz/Gece anahtarıyla değişir (gündüzde sol, gecede sağ; tuşta marka sarısı güneş/ay simgesi).
 - Mod yalnız renk token'larını değiştirir. Şekil, yazı ve yerleşim aynı kalır.
 - Gündüz'de yapılan bir renk kararı Gece'de kötü durmamalı: anlamsal token'ın Gece değeri aynı PR'da ayarlanır (§3.3).
 

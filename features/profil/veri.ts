@@ -5,7 +5,12 @@ import { cache } from "react";
 import { oturumuOku } from "@/lib/oturum";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { AVATAR_BUCKET, ROL_ETIKETI } from "./profil";
+import {
+  AVATAR_BUCKET,
+  ROL_ETIKETI,
+  veriBaglantilari,
+  type VeriBaglantisi,
+} from "./profil";
 
 // Profil alanının verisi · 181. Kullanıcının oturumuyla okunur; yetkiyi RLS
 // verir ("users: oturum açan okur", "avatars: oturum acan okur"). Rolü
@@ -23,6 +28,8 @@ export interface Profil {
   rolEtiketi: string;
   /** İmzalı adres; fotoğraf yoksa ya da adres alınamazsa null (baş harfler). */
   fotografAdresi: string | null;
+  /** Ayarlar modalının Veri bölümü (195); rolün görebildiği ekranlar. */
+  veriBaglantilari: VeriBaglantisi[];
 }
 
 export const profiliOku = cache(async (): Promise<Profil | null> => {
@@ -56,5 +63,6 @@ export const profiliOku = cache(async (): Promise<Profil | null> => {
     eposta: data.email,
     rolEtiketi: ROL_ETIKETI[oturum.rol],
     fotografAdresi,
+    veriBaglantilari: veriBaglantilari(oturum.rol),
   };
 });

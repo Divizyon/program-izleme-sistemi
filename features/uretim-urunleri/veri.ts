@@ -1,31 +1,44 @@
 import "server-only";
 
+import { istanbulGunu } from "@/lib/devam";
+import type { EkipUyeligi } from "@/lib/ekip-devam-girdisi";
+import { guncelEkipler, urunEkibi } from "@/lib/gerceklesen-urun-sayimi";
 import type {
   OlgunlukGecisi,
   OlgunlukOkumaSonucu,
 } from "@/lib/marketplace-olgunluk-gecmisi";
-import type { MarketplaceOkumaSonucu } from "@/lib/marketplace-urunleri";
-import { marketplaceUrunleriniGetir } from "@/lib/supabase/marketplace-deposu";
+import {
+  kisiVerisiniSuz,
+  marketplaceUrunleriniOku,
+  type MarketplaceOkumaSonucu,
+} from "@/lib/marketplace-urunleri";
+import {
+  marketplaceBagimliliklari,
+  urunGorselleriniImzala,
+} from "@/lib/supabase/marketplace-deposu";
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
-import { istanbulGunu } from "@/lib/devam";
 
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
 import {
-  olgunlukAdi,
+  ekipAdiMetni,
   urunSatiri,
   type SprintBilgisi,
   type UrunSatiri,
 } from "./urunler";
 
-// Üretim görünümü ürün listesinin ve sprint bazında ürün çıktısının verisi
-// (E4-T04, E4-T05).
+// Üretim görünümü ürün listesinin, sprint bazında ürün çıktısının (E4-T04,
+// E4-T05) ve ürün kartı ile detayının (E4-T09) verisi.
 //
-// Ürünler T-4.3/T-4.4/T-4.6'nın tek giriş noktasından
-// (marketplaceUrunleriniGetir: izin, doğrulama, eşleştirme, kişi verisi
-// süzme, import_log). Sprint adları ve ekip üyelerinin adları Ortak Veri'den
-// (ortak.sprints, ortak.users) kullanıcının oturumuyla (RLS). Tarayıcıya
-// üye kimlikleri gitmez; yalnızca adlar ve "Eşleşmedi" gider.
+// Ürünler T-4.3/T-4.4/T-4.6'nın okumasından (marketplaceUrunleriniOku: izin,
+// doğrulama, eşleştirme, import_log). Ekip adı ürün üyelerinin güncel ekibine
+// göre hesaplandığı için okuma kişi verisi süzülmeden yapılır; üye kimlikleri
+// yalnızca sunucuda kullanılır, ekrana gitmeden önce rol matrisine göre
+// süzülür (lib/hedef-gerceklesen-oku.ts ile aynı yol). Sprint adları, ekip
+// üyelerinin adları, üyelikler ve ekip adları Ortak Veri'den kullanıcının
+// oturumuyla (RLS). Görseller kopyalanmaz: depo anahtarları sunucuda süreli
+// bağlantıya çevrilir. Tarayıcıya üye kimlikleri gitmez; yalnızca adlar,
+// "Eşleşmedi" ve ekip adı gider.
 
 /** Bir istekte sorulan kimlik sayısı; URL kısa kalsın. */
 const PARCA = 100;
@@ -52,23 +65,31 @@ export type UretimUrunleriVerisi =
       erisimKaydiYazildi: boolean;
     };
 
-async function sprintleriOku(): Promise<SprintBilgisi[] | null> {
-  const { data, error } = await (
-    await sunucuIstemcisi()
-  )
-    .schema("ortak")
-    .from("sprints")
-    .select("id, name, starts_on, ends_on");
+async function okuVeyaNull<T>(
+  ad: string,
+  is: () => PromiseLike<{ data: T | null; error: { message: string } | null }>,
+): Promise<T | null> {
+  const { data, error } = await is();
   if (error) {
-    console.error(`ortak.sprints okunamadı: ${error.message}`);
+    console.error(`${ad} okunamadı: ${error.message}`);
     return null;
   }
-  return data.map((s) => ({
-    id: String(s.id),
-    ad: s.name,
-    baslangic: s.starts_on,
-    bitis: s.ends_on,
-  }));
+  return data;
+}
+
+async function sprintleriOku(): Promise<SprintBilgisi[] | null> {
+  const ortak = (await sunucuIstemcisi()).schema("ortak");
+  const data = await okuVeyaNull("ortak.sprints", () =>
+    ortak.from("sprints").select("id, name, starts_on, ends_on"),
+  );
+  return (
+    data?.map((s) => ({
+      id: String(s.id),
+      ad: s.name,
+      baslangic: s.starts_on,
+      bitis: s.ends_on,
+    })) ?? null
+  );
 }
 
 async function adlariOku(
@@ -95,18 +116,45 @@ async function adlariOku(
   return adlar;
 }
 
+async function uyelikleriOku(): Promise<EkipUyeligi[] | null> {
+  const ortak = (await sunucuIstemcisi()).schema("ortak");
+  return okuVeyaNull<EkipUyeligi[]>("ortak.squad_members", () =>
+    ortak
+      .from("squad_members")
+      .select("squad_id, user_id, member_role, joined_on, left_on"),
+  );
+}
+
+async function ekipAdlariniOku(): Promise<Map<number, string> | null> {
+  const ortak = (await sunucuIstemcisi()).schema("ortak");
+  const data = await okuVeyaNull("ortak.squads", () =>
+    ortak.from("squads").select("id, name"),
+  );
+  return data ? new Map(data.map((e) => [e.id, e.name])) : null;
+}
+
 /**
- * Ürünler. Erişim kaydı (Kural 5) üye kimlikleri belli olunca, sprint ve ad
- * okumalarıyla aynı anda yazılır (Performans 7); sonuç `erisimKaydiYazildi`.
- * Kimlikler Marketplace okumasından önce belli olmadığı için kayıt o okumayı
- * bekler.
+ * Ürünler. Erişim kaydı (Kural 5) üye kimlikleri belli olunca; sprint, ad,
+ * üyelik, ekip ve görsel okumalarıyla aynı anda yazılır (Performans 7); sonuç
+ * `erisimKaydiYazildi`. Kimlikler Marketplace okumasından önce belli olmadığı
+ * için kayıt o okumayı bekler. `urunId` verilirse yalnızca o ürün işlenir
+ * (detay): erişim kaydı ve görseller yalnızca onun için.
  */
 export async function uretimUrunleriniOku(
   erisimKaydiYaz: (kimlikler: readonly string[]) => Promise<boolean>,
+  urunId?: string,
 ): Promise<UretimUrunleriVerisi> {
   let sonuc: MarketplaceOkumaSonucu;
+  let kisiGorebilir: boolean;
   try {
-    sonuc = await marketplaceUrunleriniGetir();
+    [sonuc, kisiGorebilir] = await Promise.all([
+      marketplaceUrunleriniOku({
+        ...marketplaceBagimliliklari,
+        // Ekip adı için üye kimlikleri gerekli; aşağıda süzülür, tarayıcıya gitmez.
+        kisiGorebilir: async () => true,
+      }),
+      marketplaceBagimliliklari.kisiGorebilir(),
+    ]);
   } catch (hata) {
     console.error(hata);
     return { durum: "hata" };
@@ -115,46 +163,70 @@ export async function uretimUrunleriniOku(
   if (sonuc.durum === "gorunum_yok") return { durum: "gorunum_yok" };
   if (sonuc.durum === "hata") return { durum: "hata" };
 
-  const kimlikler = [...new Set(sonuc.urunler.flatMap((u) => u.uyeKimlikleri))];
-  const [sprintler, adlar, erisimKaydiYazildi] = await Promise.all([
-    sprintleriOku(),
-    adlariOku(kimlikler),
-    erisimKaydiYaz(kimlikler),
-  ]);
-  if (sprintler === null || adlar === null) return { durum: "hata" };
+  const hepsi =
+    urunId === undefined
+      ? sonuc.urunler
+      : sonuc.urunler.filter((u) => u.id === urunId);
+  const urunler = kisiVerisiniSuz(hepsi, kisiGorebilir);
+  const kimlikler = [...new Set(urunler.flatMap((u) => u.uyeKimlikleri))];
+  const [sprintler, adlar, erisimKaydiYazildi, uyelikler, ekipAdlari, gorsel] =
+    await Promise.all([
+      sprintleriOku(),
+      adlariOku(kimlikler),
+      erisimKaydiYaz(kimlikler),
+      uyelikleriOku(),
+      ekipAdlariniOku(),
+      // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
+      urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
+        (hata: unknown) => {
+          console.error(hata);
+          return new Map<string, string>();
+        },
+      ),
+    ]);
+  if (
+    sprintler === null ||
+    adlar === null ||
+    uyelikler === null ||
+    ekipAdlari === null
+  ) {
+    return { durum: "hata" };
+  }
 
+  const bugun = istanbulGunu(new Date());
+  const ekipleri = guncelEkipler(uyelikler, bugun);
+  // Ekip, süzülmemiş üyelerden (hepsi) hesaplanır; ekrana yalnızca adı gider.
+  const ekipAdi = new Map(
+    hepsi.map((u) => [u.id, ekipAdiMetni(urunEkibi(u, ekipleri), ekipAdlari)]),
+  );
   const harita = new Map(sprintler.map((s) => [s.id, s]));
   return {
     durum: "tamam",
-    urunler: sonuc.urunler.map((u) => urunSatiri(u, harita, adlar)),
-    sprintler,
-    sprintCiktisi: sprintCiktisi(
-      sonuc.urunler,
-      sprintler,
-      istanbulGunu(new Date()),
+    urunler: urunler.map((u) =>
+      urunSatiri(u, harita, adlar, {
+        ekipAdi: ekipAdi.get(u.id) ?? "",
+        gorselBaglantilari: gorsel,
+      }),
     ),
+    sprintler,
+    sprintCiktisi: sprintCiktisi(urunler, sprintler, bugun),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };
 }
 
-/* ------------------------------------------------------ Ürün detayı (E4-T06) */
-
-export interface UrunDetayi {
-  id: string;
-  ad: string;
-  baglanti: string | null;
-  olgunlukAdi: string;
-}
+/* ------------------------------------------------- Ürün detayı (E4-T06, E4-T09) */
 
 export type UrunDetayiVerisi =
   | { durum: "yetkisiz" }
   | { durum: "gorunum_yok" }
   | { durum: "hata" }
   | { durum: "bulunamadi" }
+  /** Erişim kaydı yazılamadı; ekip üyeleri gösterilmez (503). */
+  | { durum: "kayit_yazilamadi" }
   | {
       durum: "tamam";
-      urun: UrunDetayi;
+      urun: UrunSatiri;
       /** Ürünün geçişleri (T-4.5 okuması); geçmiş okunamadıysa null. */
       gecmis:
         | { durum: "tamam"; gecisler: OlgunlukGecisi[] }
@@ -163,18 +235,20 @@ export type UrunDetayiVerisi =
     };
 
 /**
- * Ürün detayının verisi: ürün T-4.3 okumasından, olgunluk geçmişi T-4.5
- * okumasından (ikisi de izin kontrolü ve service_role ile, K4). Detayda kişi
- * gösterilmez: ekip üyeleri ve değişikliği yapan kişi okunmaz.
+ * Ürün detayının verisi: ürün, listeyle aynı okumadan yalnızca bu ürün için
+ * (kategori, platform, etiket, görseller, ekip üyeleri, sprint, olgunluk,
+ * ilk yayın; E4-T09), olgunluk geçmişi T-4.5 okumasından. İkisi aynı anda
+ * okunur. Ekip üyeleri gösterildiği için erişim kaydı yazılır (Kural 5).
  */
 export async function urunDetayiniOku(
   urunId: string,
+  erisimKaydiYaz: (kimlikler: readonly string[]) => Promise<boolean>,
 ): Promise<UrunDetayiVerisi> {
-  let urunler: MarketplaceOkumaSonucu;
+  let urunler: UretimUrunleriVerisi;
   let gecmis: OlgunlukOkumaSonucu;
   try {
     [urunler, gecmis] = await Promise.all([
-      marketplaceUrunleriniGetir(),
+      uretimUrunleriniOku(erisimKaydiYaz, urunId),
       marketplaceOlgunlukGecmisiniGetir(),
     ]);
   } catch (hata) {
@@ -186,18 +260,14 @@ export async function urunDetayiniOku(
   }
   if (urunler.durum === "gorunum_yok") return { durum: "gorunum_yok" };
   if (urunler.durum === "hata") return { durum: "hata" };
+  if (!urunler.erisimKaydiYazildi) return { durum: "kayit_yazilamadi" };
 
-  const u = urunler.urunler.find((x) => x.id === urunId);
-  if (!u) return { durum: "bulunamadi" };
+  const urun = urunler.urunler[0];
+  if (!urun) return { durum: "bulunamadi" };
 
   return {
     durum: "tamam",
-    urun: {
-      id: u.id,
-      ad: u.ad,
-      baglanti: u.baglanti,
-      olgunlukAdi: olgunlukAdi(u.olgunluk),
-    },
+    urun,
     gecmis:
       gecmis.durum === "tamam"
         ? {

@@ -33,6 +33,10 @@ function urun(
     baglanti: null,
     gecmisDonem: false,
     guncellemeTarihi: "2026-12-10T10:00:00Z",
+    kategori: null,
+    platformlar: [],
+    teknolojiler: [],
+    gorselAnahtarlari: [],
     ...ek,
   };
 }

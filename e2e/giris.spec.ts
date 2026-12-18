@@ -147,9 +147,11 @@ test.describe("dev hesaplarıyla", () => {
 
     await expect(page).toHaveURL(/\/$/, { timeout: GIRIS_SURESI });
     await expect(
-      page.getByText("Direktörlük olarak giriş yaptınız."),
+      page.getByRole("heading", { name: "Program İzleme Sistemi" }),
     ).toBeVisible();
 
+    // Çıkış üst bardaki hesap penceresinde (195).
+    await page.getByRole("button", { name: /hesap penceresi/ }).click();
     await page.getByRole("button", { name: "Çıkış yap" }).click();
     await expect(page).toHaveURL(/\/giris$/);
   });
@@ -165,6 +167,7 @@ test.describe("dev hesaplarıyla", () => {
     const a = await girisYapmisSayfa(browser);
     const b = await girisYapmisSayfa(browser);
 
+    await a.getByRole("button", { name: /hesap penceresi/ }).click();
     await a.getByRole("button", { name: "Çıkış yap" }).click();
     await expect(a).toHaveURL(/\/giris$/);
 

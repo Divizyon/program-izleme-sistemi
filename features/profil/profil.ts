@@ -14,9 +14,37 @@
 import { z } from "zod";
 
 import { AVATAR_BUCKET, basHarfler } from "@/lib/avatar";
+import { EKRANLAR, ekraniGorebilir, type Ekran, type Rol } from "@/lib/yetki";
 
 // Bucket adı ve baş harfler Katılımcılar ekranıyla ortaktır (lib/avatar.ts).
 export { AVATAR_BUCKET, basHarfler };
+
+/**
+ * Ayarlar modalının Veri bölümündeki ekranlar · 195 (Sıla, 18 Aralık:
+ * "Veriyi Ayarlar'a geçir"). Menüden çıktılar; sayfalar duruyor.
+ */
+const VERI_EKRANLARI = [
+  "kaynak_durumu",
+  "eslesmeyen_kayitlar",
+  "erisim_kayitlari",
+] as const satisfies readonly Ekran[];
+
+export interface VeriBaglantisi {
+  ad: string;
+  adres: string;
+}
+
+/**
+ * Veri bölümünde görünecek bağlantılar: yalnız rolün görebildiği ekranlar
+ * (lib/yetki.ts · ekraniGorebilir). Boşsa bölüm çizilmez. Sayfaların kendi
+ * yetki kontrolü yine geçerlidir; bu yalnız görünürlük.
+ */
+export function veriBaglantilari(rol: Rol | null): VeriBaglantisi[] {
+  return VERI_EKRANLARI.filter((e) => ekraniGorebilir(rol, e)).map((e) => ({
+    ad: EKRANLAR[e].ad,
+    adres: EKRANLAR[e].adres,
+  }));
+}
 
 /** Bucket'ın dosya sınırı: 2 MiB. */
 export const FOTOGRAF_EN_BUYUK_BAYT = 2 * 1024 * 1024;

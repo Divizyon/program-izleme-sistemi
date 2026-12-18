@@ -15,8 +15,8 @@ export function uretimUrunleriErisimi(oturum: Oturum): ErisimDurumu {
 }
 
 /**
- * Ürün detayı (E4-T06) de yalnızca Direktörlük'e açıktır. Detayda kişi
- * gösterilmediği için erişim kaydı yazılmaz.
+ * Ürün detayı (E4-T06) de yalnızca Direktörlük'e açıktır. E4-T09'dan beri
+ * detay ekip üyelerini gösterir; erişim kaydı listeyle aynı yoldan yazılır.
  */
 export function urunDetayiErisimi(oturum: Oturum): ErisimDurumu {
   return erisimDurumu(oturum, EKRANLAR.urun_detayi.adres);
