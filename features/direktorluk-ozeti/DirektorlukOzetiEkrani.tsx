@@ -27,7 +27,7 @@ import { UretimKarti } from "./UretimKarti";
 import { urunHedefiKarti } from "./urun-hedefi-karti";
 import { UrunHedefiKarti } from "./UrunHedefiKarti";
 import { kartOkumalari, ozetModeli } from "./kart-durumu";
-import { EN_ESKI_VERI_ETIKETI, type OzetKartKodu } from "./ozet";
+import type { OzetKartKodu } from "./ozet";
 import { ozetVerisiniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
 
@@ -161,7 +161,6 @@ export async function DirektorlukOzetiEkrani() {
       <OzetUstBilgisi
         donem={ustBilgi.donemAdi}
         aralik={ustBilgi.tarihAraligi}
-        enEskiVeri={ustBilgi.enEskiVeri}
       />
 
       <div className={KART_IZGARASI}>
@@ -188,11 +187,9 @@ export async function DirektorlukOzetiEkrani() {
 export function OzetUstBilgisi({
   donem,
   aralik,
-  enEskiVeri,
 }: {
   donem: ReactNode;
   aralik: ReactNode;
-  enEskiVeri: ReactNode;
 }) {
   return (
     <header className="flex flex-col gap-3">
@@ -211,14 +208,6 @@ export function OzetUstBilgisi({
           <dt className="text-label text-muted-foreground">Tarih aralığı</dt>
           <dd data-ozet-bilgi="aralik" className="text-foreground">
             {aralik}
-          </dd>
-        </div>
-        <div className="flex flex-col">
-          <dt className="text-label text-muted-foreground">
-            {EN_ESKI_VERI_ETIKETI}
-          </dt>
-          <dd data-ozet-bilgi="en-eski-veri" className="text-foreground">
-            {enEskiVeri}
           </dd>
         </div>
       </dl>

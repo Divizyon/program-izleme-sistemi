@@ -46,9 +46,9 @@ test.describe("direktör hesabıyla", () => {
       page.getByRole("heading", { name: "Direktörlük Özeti", level: 1 }),
     ).toBeVisible();
 
-    // Üst bilgi: dönem adı, tarih aralığı, en eski veri.
-    await expect(page.getByText("En eski veri")).toBeVisible();
-    for (const bilgi of ["donem", "aralik", "en-eski-veri"]) {
+    // Üst bilgi: dönem adı ve tarih aralığı; veri zamanı gösterilmez (197).
+    await expect(page.getByText("En eski veri")).toHaveCount(0);
+    for (const bilgi of ["donem", "aralik"]) {
       await expect(
         page.locator(`[data-ozet-bilgi="${bilgi}"]`),
       ).not.toBeEmpty();

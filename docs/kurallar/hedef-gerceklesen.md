@@ -26,4 +26,4 @@
 | Olgunluk dağılımı | Demo · Beta · Yayında · Durduruldu her zaman (0 olsa da); boş ya da bilinmeyen seviye "Belirtilmemiş".                                                |
 | Toplam            | Her dağılımın toplamı gerçekleşen ürün sayısına eşittir.                                                                                              |
 | Tarihsiz ürün     | Yayın tarihi boş ürün sayılmaz; bölümün altında kaç ürün olduğu yazılır (E6-T10, PO Ayşegül 13 Aralık).                                               |
-| Son güncelleme    | Marketplace'in son güncellemesi (`okumaGuncellemesi("marketplace")`); veri yoksa gösterilmez.                                                         |
+| Son güncelleme    | Gösterilmez (197).                                                                                                                                    |

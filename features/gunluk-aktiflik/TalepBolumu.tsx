@@ -12,7 +12,7 @@ import {
 } from "@/components/tablo";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
-import { formatKisaGun, formatTarihSaat } from "@/lib/tarih";
+import { formatKisaGun } from "@/lib/tarih";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 
 import {
@@ -56,7 +56,6 @@ export async function TalepBolumu({
   baslikli?: boolean;
 }) {
   const okuma = await gunlukTalepVerisiniGetir();
-  const okumaAni = new Date();
   const tur = talepTuruSecimi(parametreler[TALEP_TURU_PARAMETRESI]);
   const { tarih } = ortakFiltreyiOku(parametreler, { ekipler: [] });
   const gorunum =
@@ -68,21 +67,9 @@ export async function TalepBolumu({
       style={{ animationDelay: `${sira * 60}ms` }}
       className={`${KUTU} flex flex-col gap-5`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {baslikli ? (
-          <BaslikIpucu duzey={2} baslik={M.baslik} aciklama={[M.aciklama]} />
-        ) : (
-          <span />
-        )}
-        {gorunum && (
-          <p className="inline-flex items-center gap-1.5 py-1 text-body-sm text-muted-foreground">
-            {M.sonOkuma}:{" "}
-            <span className="font-medium tabular-nums text-foreground">
-              {formatTarihSaat(okumaAni)}
-            </span>
-          </p>
-        )}
-      </div>
+      {baslikli && (
+        <BaslikIpucu duzey={2} baslik={M.baslik} aciklama={[M.aciklama]} />
+      )}
 
       {okuma.durum === "yetkisiz" ? (
         <p
