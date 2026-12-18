@@ -47,8 +47,13 @@ export interface MenuGrubu {
 
 /** Menüde olmayan bir ekranın yeri. */
 export type MenuDisiYer =
-  /** Bu menü öğesinin içinden açılır; orada iken o öğe seçili görünür. */
-  | { ust: Ekran }
+  /**
+   * Bu menü öğesinin içinden açılır; orada iken o öğe seçili görünür.
+   * `sekme`: üst menü öğesinin sayfa sekmelerindeki adı (SayfaSekmeleri).
+   * Sekmesi olmayan ekran üst sayfanın içinden bağlantıyla açılır (ör.
+   * bekleyen işler Ekipler'deki geçişten, katılımcı detayı listeden).
+   */
+  | { ust: Ekran; sekme?: string }
   /** Üst bardaki zil (uyarılar modalı). */
   | { yer: "zil" }
   /** Ayarlar modalındaki Veri bölümü. */
@@ -60,24 +65,30 @@ export type MenuDisiYer =
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   // Katılımcılar › Katılım
-  katilimci_listesi: { ust: "ekip_ozeti" },
+  katilimci_listesi: { ust: "ekip_ozeti", sekme: "Katılımcılar" },
   katilimci_detayi: { ust: "katilimci_listesi" },
-  direktorluk_ozeti: { ust: "ekip_ozeti" },
-  gunluk_aktiflik: { ust: "ekip_ozeti" },
-  gunluk_talepler: { ust: "ekip_ozeti" },
-  kritik_esik: { ust: "ekip_ozeti" },
-  haftalik_grafik: { ust: "ekip_ozeti" },
-  ekip_haftalik_karsilastirma: { ust: "haftalik_grafik" },
+  direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
+  gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
+  gunluk_talepler: { ust: "ekip_ozeti", sekme: "Talepler" },
+  kritik_esik: { ust: "ekip_ozeti", sekme: "Kritik eşik" },
+  haftalik_grafik: { ust: "ekip_ozeti", sekme: "Haftalık devam" },
+  ekip_haftalik_karsilastirma: {
+    ust: "haftalik_grafik",
+    sekme: "Ekip karşılaştırması",
+  },
   ekip_haftalik_degisim: { ust: "ekip_ozeti" },
   katilimci_haftalik_degisim: { ust: "ekip_haftalik_degisim" },
   // Katılımcılar › Değerlendirme sonuçları
-  ilerleme_esikleri: { ust: "degerlendirme_360" },
+  ilerleme_esikleri: {
+    ust: "degerlendirme_360",
+    sekme: "İlerleme yok eşikleri",
+  },
   // Sprint › Sprint Planı (ürün hedefi bu başlığın içinde, menüde değil)
-  urun_hedefi: { ust: "baslangic_plani" },
-  plan_ozeti: { ust: "baslangic_plani" },
+  urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün hedefi" },
+  plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve gerçekleşme" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
   // Sprint › Sprint İlerlemesi
-  ekip_listesi: { ust: "program_ilerlemesi" },
+  ekip_listesi: { ust: "program_ilerlemesi", sekme: "Ekipler" },
   ekip_360_detayi: { ust: "program_ilerlemesi" },
   bekleyen_isler: { ust: "ekip_listesi" },
   tamamlanan_isler: { ust: "ekip_listesi" },
@@ -89,6 +100,69 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   eslesmeyen_kayitlar: { yer: "ayarlar" },
   erisim_kayitlari: { yer: "ayarlar" },
 };
+
+/** Bir menü öğesinin sayfa sekmesi (195). */
+export interface Sekme {
+  ekran: Ekran;
+  ad: string;
+  adres: string;
+}
+
+/** Menü dışı ekranın menüdeki üst öğesi (zincir izlenir); yoksa null. */
+function menudekiUst(ekran: Ekran, menude: ReadonlySet<Ekran>): Ekran | null {
+  let e: Ekran | null = ekran;
+  for (let adim = 0; e && adim < 8; adim++) {
+    if (menude.has(e)) return e;
+    const yer: MenuDisiYer | undefined = MENU_DISI[e];
+    e = yer && "ust" in yer ? yer.ust : null;
+  }
+  return null;
+}
+
+/**
+ * Rolün menüsündeki her öğenin sayfa sekmeleri (195): öğenin kendisi ve
+ * menü dışında kalıp ona bağlanan, sekme adı olan ekranlar (MENU_DISI
+ * sırasıyla). Rolün göremediği ekran sekmeye girmez; tek sekmesi kalan öğe
+ * listede yer almaz.
+ */
+export function sayfaSekmeleri(
+  rol: Rol | null,
+  gruplar: readonly MenuGrubu[],
+): Partial<Record<Ekran, Sekme[]>> {
+  const ogeler = gruplar.flatMap((g) => g.ogeler);
+  const menude = new Set(ogeler.flatMap((o) => (o.ekran ? [o.ekran] : [])));
+  const sonuc: Partial<Record<Ekran, Sekme[]>> = {};
+  for (const oge of ogeler) {
+    if (!oge.ekran || !oge.adres) continue;
+    const liste: Sekme[] = [{ ekran: oge.ekran, ad: oge.ad, adres: oge.adres }];
+    for (const [ekran, yer] of Object.entries(MENU_DISI) as [
+      Ekran,
+      MenuDisiYer,
+    ][]) {
+      if (!("ust" in yer) || !yer.sekme) continue;
+      if (!ekraniGorebilir(rol, ekran)) continue;
+      if (menudekiUst(ekran, menude) !== oge.ekran) continue;
+      liste.push({ ekran, ad: yer.sekme, adres: EKRANLAR[ekran].adres });
+    }
+    if (liste.length > 1) sonuc[oge.ekran] = liste;
+  }
+  return sonuc;
+}
+
+/** Bu adreste seçili sekme: adresi en uzun önek olan sekme; yoksa null. */
+export function seciliSekme(
+  sekmeler: readonly Sekme[],
+  yol: string,
+): Ekran | null {
+  let secilen: Sekme | null = null;
+  for (const s of sekmeler) {
+    const eslesir = yol === s.adres || yol.startsWith(`${s.adres}/`);
+    if (eslesir && (!secilen || s.adres.length > secilen.adres.length)) {
+      secilen = s;
+    }
+  }
+  return secilen?.ekran ?? null;
+}
 
 /** Menü tanımında öğe: ekran + ad ya da ekranı henüz olmayan "yakında". */
 type OgeTanimi = readonly [Ekran, string] | { readonly yakinda: string };
@@ -213,13 +287,8 @@ export function aktifOge(
   const menude = new Set(
     gruplar.flatMap((g) => g.ogeler.flatMap((o) => (o.ekran ? [o.ekran] : []))),
   );
-  let ekran = adresinEkrani(yol);
-  for (let adim = 0; ekran && adim < 8; adim++) {
-    if (menude.has(ekran)) return ekran;
-    const yer: MenuDisiYer | undefined = MENU_DISI[ekran];
-    ekran = yer && "ust" in yer ? yer.ust : null;
-  }
-  return null;
+  const ekran = adresinEkrani(yol);
+  return ekran ? menudekiUst(ekran, menude) : null;
 }
 
 /**

@@ -11,6 +11,8 @@ import {
   type MenuDisiYer,
   panelMenusu,
   rozetEkle,
+  sayfaSekmeleri,
+  seciliSekme,
   uyariRozeti,
 } from "./panel-menusu";
 import { EKRANLAR, type Ekran } from "./yetki";
@@ -174,5 +176,77 @@ describe("uyarı rozeti (E7-T04)", () => {
     expect(rozetliler.map((o) => [o.ekran, o.rozet])).toEqual([
       ["raporlar", "4"],
     ]);
+  });
+});
+
+describe("sayfaSekmeleri (195)", () => {
+  const gruplar = panelMenusu("direktor");
+  const sekmeler = sayfaSekmeleri("direktor", gruplar);
+  const adlar = (e: Ekran) => sekmeler[e]?.map((s) => s.ad);
+
+  it("menüden çıkan ekranlar bağlı oldukları öğenin sekmelerinde", () => {
+    expect(adlar("ekip_ozeti")).toEqual([
+      "Katılım",
+      "Katılımcılar",
+      "Program geneli",
+      "Günlük aktiflik",
+      "Talepler",
+      "Kritik eşik",
+      "Haftalık devam",
+      "Ekip karşılaştırması",
+    ]);
+    expect(adlar("degerlendirme_360")).toEqual([
+      "Değerlendirme sonuçları",
+      "İlerleme yok eşikleri",
+    ]);
+    expect(adlar("baslangic_plani")).toEqual([
+      "Sprint Planı",
+      "Ürün hedefi",
+      "Plan ve gerçekleşme",
+    ]);
+    expect(adlar("program_ilerlemesi")).toEqual([
+      "Sprint İlerlemesi",
+      "Ekipler",
+    ]);
+    expect(sekmeler.raporlar).toBeUndefined();
+  });
+
+  it("sayfası olan, parametresiz her menü dışı ekrana bir yoldan ulaşılır", () => {
+    // Sekmesi olmayanlar üst sayfanın içinden açılır.
+    const icinden = new Set<Ekran>([
+      "bekleyen_isler", // Ekipler · ListeGecisi
+      "tamamlanan_isler", // Ekipler · ListeGecisi
+      "ilk_guncel_plan", // Plan ve gerçekleşme · PlanSekmeleri
+    ]);
+    const sekmede = new Set(
+      Object.values(sekmeler).flatMap((l) => l.map((s) => s.ekran)),
+    );
+    for (const [ekran, yer] of Object.entries(MENU_DISI) as [
+      Ekran,
+      MenuDisiYer,
+    ][]) {
+      const { adres } = EKRANLAR[ekran];
+      if (!("ust" in yer) || adres.includes("[") || !sayfasiVar(adres))
+        continue;
+      expect(sekmede.has(ekran) || icinden.has(ekran), ekran).toBe(true);
+    }
+  });
+
+  it("seçili sekme en uzun eşleşen adres", () => {
+    const liste = sekmeler.ekip_ozeti ?? [];
+    expect(seciliSekme(liste, "/katilim")).toBe("ekip_ozeti");
+    expect(seciliSekme(liste, "/katilim/katilimcilar/abc")).toBe(
+      "katilimci_listesi",
+    );
+    expect(seciliSekme(liste, "/katilim/haftalik/ekipler")).toBe(
+      "ekip_haftalik_karsilastirma",
+    );
+    expect(seciliSekme(liste, "/katilim/gunluk/talepler")).toBe(
+      "gunluk_talepler",
+    );
+  });
+
+  it("rolü olmayana sekme yok", () => {
+    expect(sayfaSekmeleri(null, panelMenusu(null))).toEqual({});
   });
 });

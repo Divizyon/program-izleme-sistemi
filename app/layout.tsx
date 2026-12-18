@@ -7,6 +7,7 @@ import { UST_SERIT_YUVASI } from "@/components/UstSeritBasligi";
 import { TemaGecisi } from "@/components/TemaGecisi";
 import { cikisYap } from "@/features/oturum/actions";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
+import { SayfaSekmeleri } from "@/features/oturum/SayfaSekmeleri";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
 import { UyariZili } from "@/features/uyarilar/UyariZili";
 import { MOD_BETIGI, VARSAYILAN_MOD } from "@/lib/tema";
@@ -84,6 +85,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <ProfilAlani cikis={cikisYap} />
               </Suspense>
             </header>
+            {/* Menüden çıkan ekranlara geçiş: bulunulan menü öğesinin
+                sekmeleri (195). Oturuma bağlı; istek anında çizilir. */}
+            <Suspense fallback={null}>
+              <SayfaSekmeleri />
+            </Suspense>
             {children}
           </div>
         </div>
