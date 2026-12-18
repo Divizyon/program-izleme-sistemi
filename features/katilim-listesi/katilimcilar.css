@@ -73,6 +73,32 @@
     katilimcilar-akis-gir 0.3s ease 0.5s both;
 }
 
+/*
+ * Merkez dairenin kesik halkası (Esad'ın isteği, tasarımda yok): squad seçiliyken
+ * kesikler kablodaki akış gibi halka boyunca doğrusal akar ve halka seçili
+ * bağlantının rengine (brand) geçer; seçim kalkınca renk yumuşakça döner,
+ * kesikler durur. Bir kesik çifti 3+6 = 9 birimdir; bir turda 9 birim kayar.
+ */
+.katilimcilar-halka {
+  transition:
+    stroke 0.4s ease,
+    stroke-width 0.4s ease;
+}
+
+@keyframes katilimcilar-halka-akis {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+.katilimcilar-halka-akis {
+  stroke-width: 2;
+  animation: katilimcilar-halka-akis 0.6s linear infinite;
+}
+
 /* Kişi satırları soldan kayarak belirir (gecikme satırdan). */
 @keyframes katilimcilar-dal-ac {
   from {
@@ -144,5 +170,11 @@
   }
   .katilimcilar-akis {
     opacity: 0.9;
+  }
+  .katilimcilar-halka {
+    transition: none;
+  }
+  .katilimcilar-halka-akis {
+    animation: none;
   }
 }

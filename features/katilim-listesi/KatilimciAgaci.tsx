@@ -176,7 +176,11 @@ export function KatilimciAgaci({
             r={MERKEZ_HALKA}
             fill="none"
             strokeDasharray="3 6"
-            className="stroke-border"
+            className={`katilimcilar-halka ${
+              seciliEkip
+                ? "katilimcilar-halka-akis stroke-brand"
+                : "stroke-border"
+            }`}
           />
           <circle
             cx={MERKEZ_X}

@@ -72,6 +72,11 @@ describe("katılımcı ağacı (ilk çizim)", () => {
     expect(html).not.toContain("data-katilimcilar-dal");
   });
 
+  it("squad seçili değilken merkez halka sakin: akış sınıfı yok", () => {
+    expect(html).toContain("katilimcilar-halka");
+    expect(html).not.toContain("katilimcilar-halka-akis");
+  });
+
   it("kişi ipucu devam ve devamsızlık oranını, verisiz kişi 'veri yok' yazar", () => {
     expect(kisiIpucu(AGAC.ekipler[0].kisiler[0])).toBe(
       "S01: %80,0 devam, %20,0 devamsızlık",
