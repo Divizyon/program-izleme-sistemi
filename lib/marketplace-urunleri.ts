@@ -19,7 +19,8 @@ import {
 // Ürünler Program İzleme'ye kopyalanmaz (K4): ekran açılınca ve "Yenile"de
 // marketplace.pizle_marketplace_v1 okunur.
 // Sözleşme: divizyon-veri 20261211043200_marketplace_izleme_gorunumu.sql (dv#156);
-// product_path ve is_past_period 20261211055900_marketplace_past_period.sql (dv#180).
+// product_path ve is_past_period 20261211055900_marketplace_past_period.sql (dv#180);
+// kategori, platform, teknoloji ve görsel alanları 20261218144500_marketplace_pizle_urun_karti.sql (dv#302).
 // Eşleştirme kuralı: docs/kurallar/marketplace-eslestirme.md.
 //
 // Bu dosya saf mantıktır: satır doğrulama, durum eşlemesi, ortak katılımcı ve
@@ -119,7 +120,20 @@ const urunYolu = () =>
  */
 const gecmisDonemSemasi = () => zorunlu(z.boolean({ error: eksikYaDa("E02") }));
 
-/** marketplace.pizle_marketplace_v1'in bir satırı (dv#156 + dv#180, 11 kolon). */
+/**
+ * Metin listesi (platform, teknoloji, galeri anahtarları; E4-T09, dv#302).
+ * Görünüm boşta boş dizi döner; null da boş sayılır. Dizi değilse E02.
+ */
+const metinListesi = () =>
+  z.preprocess(
+    (d) => (d === null || d === undefined ? [] : d),
+    z.array(z.string({ error: "E02" }), { error: "E02" }),
+  );
+
+/** Ürün kartında en çok gösterilen teknoloji etiketi (E4-T09). */
+export const EN_COK_ETIKET = 5;
+
+/** marketplace.pizle_marketplace_v1'in bir satırı (dv#156 + dv#180 + dv#302, 17 kolon). */
 export const marketplaceUrunSatiriSemasi = z.object({
   product_id: zorunlu(kimlik()),
   name: zorunlu(zorunluMetin()),
@@ -132,6 +146,13 @@ export const marketplaceUrunSatiriSemasi = z.object({
   updated_at: zorunlu(zorunluMetin()),
   product_path: urunYolu(),
   is_past_period: gecmisDonemSemasi(),
+  // E4-T09 (dv#302): kategori kodu ve adı boşsa null; listeler boşsa [].
+  category: secimli(zorunluMetin()),
+  category_label: secimli(zorunluMetin()),
+  platform_labels: metinListesi(),
+  technology_labels: metinListesi(),
+  cover_image_key: secimli(zorunluMetin()),
+  gallery_image_keys: metinListesi(),
 });
 
 export type MarketplaceUrunSatiri = z.infer<typeof marketplaceUrunSatiriSemasi>;
@@ -223,6 +244,17 @@ export interface MarketplaceUrunu {
    */
   gecmisDonem: boolean;
   guncellemeTarihi: string;
+  /** Kategorinin görünen adı (Web, Mobil…); kategori boşsa null (ekranda hiçbir şey yazmaz). */
+  kategori: string | null;
+  /** Platform adları, Marketplace'in sırasıyla. */
+  platformlar: readonly string[];
+  /** Teknoloji etiketleri, en çok EN_COK_ETIKET. */
+  teknolojiler: readonly string[];
+  /**
+   * Görsellerin depo anahtarları: önce kapak, sonra galeri sırasıyla.
+   * Görseller kopyalanmaz; ekran bunları sunucuda süreli bağlantıya çevirir.
+   */
+  gorselAnahtarlari: readonly string[];
 }
 
 export interface EslestirmeListeleri {
@@ -347,6 +379,13 @@ export function urunleriDonustur(
       urunYolu: s.product_path ?? null,
       baglanti: urunBaglantisi(s.product_path ?? null, listeler.siteAdresi),
       gecmisDonem: s.is_past_period,
+      kategori: s.category ? (s.category_label ?? s.category) : null,
+      platformlar: s.platform_labels,
+      teknolojiler: s.technology_labels.slice(0, EN_COK_ETIKET),
+      gorselAnahtarlari: [
+        ...(s.cover_image_key ? [s.cover_image_key] : []),
+        ...s.gallery_image_keys,
+      ],
     };
   });
 

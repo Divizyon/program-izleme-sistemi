@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ekipDagilimi,
+  urunEkibi,
   gerceklesenUrunSayimi,
   type SayimDonemi,
   type SayimUrunu,
@@ -430,5 +431,36 @@ describe("ekip dağılımı (PO kararı, 13 Aralık)", () => {
       { ekipId: 7, sayi: 1 },
       { ekipId: 8, sayi: 1 },
     ]);
+  });
+});
+
+describe("urunEkibi (E4-T09 ürün kartı)", () => {
+  const ekipleri = new Map<string, ReadonlySet<number>>([
+    ["a", new Set([1])],
+    ["b", new Set([2])],
+  ]);
+  it("Ekip projesi ve Partner projesi Bireysel", () => {
+    expect(
+      urunEkibi({ kaynak: "team_project", uyeKimlikleri: ["a"] }, ekipleri),
+    ).toEqual({ tur: "bireysel" });
+    expect(
+      urunEkibi({ kaynak: "partner_project", uyeKimlikleri: [] }, ekipleri),
+    ).toEqual({ tur: "bireysel" });
+  });
+  it("Sprint case ürünü üyelerin ortak ekibinde; farklı ekipler birden fazla", () => {
+    expect(
+      urunEkibi({ kaynak: "sprint_case", uyeKimlikleri: ["a"] }, ekipleri),
+    ).toEqual({ tur: "ekip", ekipId: 1 });
+    expect(
+      urunEkibi({ kaynak: "sprint_case", uyeKimlikleri: ["a", "b"] }, ekipleri),
+    ).toEqual({ tur: "birdenFazlaEkip" });
+  });
+  it("ekibi olmayan üye ya da bilinmeyen kaynak belirlenemez", () => {
+    expect(
+      urunEkibi({ kaynak: "sprint_case", uyeKimlikleri: ["x"] }, ekipleri),
+    ).toEqual({ tur: "ekibiBelirlenemeyen" });
+    expect(urunEkibi({ kaynak: null, uyeKimlikleri: ["a"] }, ekipleri)).toEqual(
+      { tur: "ekibiBelirlenemeyen" },
+    );
   });
 });
