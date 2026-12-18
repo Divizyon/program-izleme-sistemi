@@ -275,9 +275,9 @@ describe("devam trendi", () => {
       ],
     );
     expect(tum.haftalik.map((h) => h.ad)).toEqual([
-      "Hafta 1",
-      "Hafta 2",
-      "Hafta 3",
+      "1. hafta",
+      "2. hafta",
+      "3. hafta",
     ]);
   });
 

@@ -204,7 +204,7 @@ export function agacModeli(
 export interface TrendNoktasi {
   /** Sıra numarası (1'den). */
   no: number;
-  /** "Hafta 3" ya da sprintin adı. */
+  /** "3. hafta" ya da sprintin adı. */
   ad: string;
   baslangic: Gun;
   bitis: Gun;
@@ -264,7 +264,7 @@ export function trendModeli(
       .filter((h) => kesisir(h.baslangic, h.bitis))
       .map((h) => ({
         no: h.no,
-        ad: `Hafta ${h.no}`,
+        ad: `${h.no}. hafta`,
         baslangic: h.baslangic,
         bitis: h.bitis,
         oran: h.oran,

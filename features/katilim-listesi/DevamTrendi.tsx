@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { formatOran } from "@/lib/devam";
-import { formatGun } from "@/lib/tarih";
+import { formatGunAraligi } from "@/lib/tarih";
 
 import type { Esik, TrendModeli, TrendNoktasi } from "./agac";
 
@@ -51,7 +51,7 @@ export function noktaIpucu(n: TrendNoktasi): string {
  * Devam trendi içeriği (196, tasarım: PO-S Katılımcılar V2.1): solda çizgi
  * grafik, sağda hafta (sprint) listesi. Bir noktaya ya da satıra tıklayınca
  * ikisi birlikte vurgulanır. Oran yoksa nokta çizilmez (%0 değil, boşluk).
- * Eşiğin altındaki noktalar kritik renkli çerçeveli; devam eden dönem kesik
+ * Eşik çizgisi çizilmez; eşiğin altındaki noktalar kırmızı çerçeveli; devam eden dönem kesik
  * çizgili. Renk tek başına anlam taşımaz: eşik altı satırda "kritik" yazar.
  * Sekmeler üstteki satırda (DevamTrendiKarti).
  */
@@ -122,15 +122,6 @@ export function DevamTrendi({
             </text>
           </g>
         ))}
-        {/* Kritik eşik çizgisi */}
-        <line
-          x1={SOL}
-          x2={SAG}
-          y1={yDegeri(esik)}
-          y2={yDegeri(esik)}
-          strokeWidth={1.4}
-          className="stroke-destructive"
-        />
         {alan && <path d={alan} className="fill-brand opacity-20" />}
         {cizilen.length > 1 && (
           <polyline
@@ -212,7 +203,7 @@ export function DevamTrendi({
                     {n.ad}
                   </span>
                   <span className="text-label text-muted-foreground tabular-nums">
-                    {formatGun(n.baslangic)} – {formatGun(n.bitis)}
+                    {formatGunAraligi(n.baslangic, n.bitis)}
                   </span>
                   {n.devamEdiyor && (
                     <span className="rounded-md bg-muted px-2 text-label text-muted-foreground">

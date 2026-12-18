@@ -91,3 +91,44 @@ export function formatKisaGun(gun: string): string {
     new Date(Date.UTC(Number(yil), Number(ay) - 1, Number(gunu))),
   );
 }
+
+const AY_ADLARI = [
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık",
+] as const;
+
+function gunParcalari(gun: string) {
+  const parca = GUN_METNI.exec(gun);
+  if (parca === null) throw new RangeError(`Geçersiz gün: ${gun}`);
+  return {
+    yil: Number(parca[1]),
+    ay: Number(parca[2]) - 1,
+    gun: Number(parca[3]),
+  };
+}
+
+/**
+ * İki takvim gününü ("YYYY-AA-GG") kısa, Türkçe ay adıyla aralık yapar:
+ * "16–22 Kasım 2026"; ay değişirse "30 Kasım–6 Aralık 2026"; yıl değişirse
+ * "30 Aralık 2026–5 Ocak 2027". Ay adı sabit listeden gelir (tr-TR); gün
+ * zaten Türkiye saatine göre olduğu için saat dilimi çevrilmez.
+ */
+export function formatGunAraligi(baslangic: string, bitis: string): string {
+  const b = gunParcalari(baslangic);
+  const s = gunParcalari(bitis);
+  if (b.yil === s.yil && b.ay === s.ay)
+    return `${b.gun}–${s.gun} ${AY_ADLARI[s.ay]} ${s.yil}`;
+  if (b.yil === s.yil)
+    return `${b.gun} ${AY_ADLARI[b.ay]}–${s.gun} ${AY_ADLARI[s.ay]} ${s.yil}`;
+  return `${b.gun} ${AY_ADLARI[b.ay]} ${b.yil}–${s.gun} ${AY_ADLARI[s.ay]} ${s.yil}`;
+}

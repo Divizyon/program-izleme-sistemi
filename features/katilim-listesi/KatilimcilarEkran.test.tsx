@@ -84,7 +84,7 @@ const TREND: TrendModeli = {
   haftalik: [
     {
       no: 1,
-      ad: "Hafta 1",
+      ad: "1. hafta",
       baslangic: "2026-11-30",
       bitis: "2026-12-06",
       oran: 75,
@@ -93,7 +93,7 @@ const TREND: TrendModeli = {
     },
     {
       no: 2,
-      ad: "Hafta 2",
+      ad: "2. hafta",
       baslangic: "2026-12-07",
       bitis: "2026-12-13",
       oran: 40,
@@ -102,7 +102,7 @@ const TREND: TrendModeli = {
     },
     {
       no: 3,
-      ad: "Hafta 3",
+      ad: "3. hafta",
       baslangic: "2026-12-14",
       bitis: "2026-12-20",
       oran: null,
@@ -136,7 +136,7 @@ describe("devam trendi (ilk çizim)", () => {
     // Yenile düğmesi kaldırıldı (Esad kararı); son güncelleme bilgisi kalır.
     expect(kart).not.toContain("Yenile");
     expect(kart).toContain("Başarılı");
-    expect(kart).toContain("Hafta 2");
+    expect(kart).toContain("2. hafta");
     expect(kart).not.toContain("Örnek veri");
   });
 
@@ -149,8 +149,8 @@ describe("devam trendi (ilk çizim)", () => {
   });
 
   it("hafta listesi: sıra, ad, aralık, oran; devam eden haftada 'devam ediyor'", () => {
-    expect(html).toContain("Hafta 2");
-    expect(html).toContain("07.12.2026 – 13.12.2026");
+    expect(html).toContain("2. hafta");
+    expect(html).toContain("7–13 Aralık 2026");
     expect(html).toContain("%75,0");
     expect(html).toContain(TREND_METINLERI.devamEdiyor);
   });
@@ -160,8 +160,10 @@ describe("devam trendi (ilk çizim)", () => {
     expect(html).toContain("veri yok");
   });
 
-  it("grafikte eşik çizgisi ve eksen etiketleri; ekran okuyucu açıklaması eşiği söyler", () => {
+  it("grafikte eşik çizgisi çizilmez; eksen etiketleri ve ekran okuyucu açıklaması (eşik) var", () => {
     expect(html).toContain("kritik eşik %60");
+    // Yalnızca ızgara çizgileri var; kırmızı eşik çizgisi yok.
+    expect(html).not.toMatch(/<line[^>]*stroke-destructive/);
     expect(html).toContain("%100");
     expect(html).toContain("%0");
   });
