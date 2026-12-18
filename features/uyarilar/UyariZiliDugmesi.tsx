@@ -571,7 +571,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
               </h2>
               <p className="text-body-md text-muted-foreground">{s.aciklama}</p>
 
-              <div className="flex flex-col gap-2 rounded-menu bg-kabuk-uzerine p-4">
+              <div className="flex flex-col gap-2 rounded-bildirim-kutu bg-kabuk-uzerine p-4">
                 <div className="flex items-baseline justify-between">
                   <span className="text-body-sm text-muted-foreground">
                     Değer
@@ -606,7 +606,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 {ayrintiSatirlari(s).map((r) => (
                   <div
                     key={r.ad}
-                    className="flex flex-col gap-1 rounded-kabuk border border-kabuk-cizgi px-3.5 py-3"
+                    className="flex flex-col gap-1 rounded-bildirim-kutu border border-kabuk-cizgi px-3.5 py-3"
                   >
                     <dt className="text-label text-muted-foreground">{r.ad}</dt>
                     <dd className="text-body-md font-bold text-foreground">
