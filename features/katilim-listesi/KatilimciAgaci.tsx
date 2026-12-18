@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
 import { Ikon } from "@/components/Ikon";
 import { KisiFotografi } from "@/components/KisiFotografi";
@@ -8,6 +14,7 @@ import { formatOran } from "@/lib/devam";
 
 import type { AgacKisisi, AgacModeli, Esik, KisiDurumu } from "./agac";
 import {
+  agacOlcegi,
   agacYerlesimi,
   baglantiEgrisi,
   EKIP_GENISLIK,
@@ -87,6 +94,19 @@ export function KatilimciAgaci({
   /** Her squad tıklamasında artar: bağlantı çizim animasyonu yeniden başlar. */
   const [tur, setTur] = useState(0);
   const kisiDugmeleri = useRef(new Map<string, HTMLButtonElement>());
+  // Tuval ölçeği: kutu genişliği ilk çizimden önce ölçülür, boyut değişince güncellenir.
+  const kutu = useRef<HTMLDivElement>(null);
+  const [kutuGenisligi, setKutuGenisligi] = useState(TUVAL_GENISLIK);
+  useLayoutEffect(() => {
+    const el = kutu.current;
+    if (!el) return;
+    const olc = () => setKutuGenisligi(el.clientWidth);
+    olc();
+    const gozlemci = new ResizeObserver(olc);
+    gozlemci.observe(el);
+    return () => gozlemci.disconnect();
+  }, []);
+  const olcek = agacOlcegi(kutuGenisligi);
 
   const secili = agac.ekipler.findIndex((e) => e.ad === acikEkip);
   const seciliEkip = secili >= 0 ? agac.ekipler[secili] : null;
@@ -158,10 +178,21 @@ export function KatilimciAgaci({
   const seciliKenar = ekipKenarlari(true);
 
   return (
-    <div className="overflow-x-auto" onKeyDown={tus}>
+    <div
+      ref={kutu}
+      className="relative w-full overflow-x-clip"
+      style={{ height: y.yukseklik * olcek }}
+      onKeyDown={tus}
+    >
       <div
-        className="relative mx-auto"
-        style={{ width: TUVAL_GENISLIK, height: y.yukseklik }}
+        className="absolute top-0 left-0 origin-top-left"
+        style={{
+          width: TUVAL_GENISLIK,
+          height: y.yukseklik,
+          // Kutu 1212 px'ten darsa tuval bütün halinde orantılı küçülür;
+          // genişse tasarımdaki gibi ortada durur.
+          transform: `translateX(${Math.max(0, (kutuGenisligi - TUVAL_GENISLIK * olcek) / 2)}px) scale(${olcek})`,
+        }}
         data-katilimcilar-agaci
       >
         <svg

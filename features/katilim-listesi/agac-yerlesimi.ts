@@ -153,3 +153,12 @@ export function merkezBaglantisi(
   const c1y = y0 + 34 * Math.sin(a);
   return `M${bir(x0)},${bir(y0)} C${bir(c1x)},${bir(c1y)} ${bir(ekipSolX - 40)},${bir(ekipY)} ${bir(ekipSolX)},${bir(ekipY)}`;
 }
+
+/**
+ * Tuvalin ölçeği: kutu 1212 px'ten darsa bütün tuval orantılı küçülür
+ * (kutu genişliği / 1212), genişse 1. Ölçülemeyen (0 ya da geçersiz) genişlikte 1.
+ */
+export function agacOlcegi(kutuGenisligi: number): number {
+  if (!Number.isFinite(kutuGenisligi) || kutuGenisligi <= 0) return 1;
+  return Math.min(1, kutuGenisligi / TUVAL_GENISLIK);
+}

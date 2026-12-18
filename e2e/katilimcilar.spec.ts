@@ -121,6 +121,34 @@ test.describe("direktör hesabıyla", () => {
     await expect(kisiler).toHaveCount(0);
   });
 
+  test("1366 px'te ağaç kutuya orantılı sığar: yatay kaydırma yok, son satırın yüzdesi kutunun içinde", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await girisYapVeAc(page);
+    const agac = page.locator("[data-katilimcilar-agaci]");
+    test.skip((await agac.count()) === 0, "Dev'de katılımcı verisi yok");
+    await agac.getByRole("button", { expanded: false }).first().click();
+    const satirlar = page.locator("[data-katilimcilar-dal]");
+    await expect(satirlar.first()).toBeVisible();
+
+    const kutu = page.locator("section[aria-label='Katılımcı ağacı']");
+    const olcu = await kutu.evaluate((el) => ({
+      tasma: el.scrollWidth - el.clientWidth,
+      sayfa:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    }));
+    expect(olcu.tasma).toBeLessThanOrEqual(0);
+    expect(olcu.sayfa).toBeLessThanOrEqual(0);
+
+    const kutuKutusu = (await kutu.boundingBox())!;
+    const son = (await satirlar.last().boundingBox())!;
+    expect(son.x + son.width).toBeLessThanOrEqual(
+      kutuKutusu.x + kutuKutusu.width + 1,
+    );
+  });
+
   test("filtre değişince ağaç değişir: ekip seçimi kaldırılan squad ağaçtan çıkar", async ({
     page,
   }) => {

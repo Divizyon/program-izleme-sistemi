@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  agacOlcegi,
   agacYerlesimi,
   baglantiEgrisi,
   ekipKenarlari,
@@ -91,5 +92,16 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
     const d = merkezBaglantisi(370, 370, 220);
     expect(d.startsWith(`M${MERKEZ_X + 80},370`)).toBe(true);
     expect(d.endsWith("220,370")).toBe(true);
+  });
+
+  it("tuval ölçeği: dar kutuda orantılı küçülür, geniş kutuda 1", () => {
+    expect(agacOlcegi(1201)).toBeCloseTo(0.9909, 3);
+    expect(agacOlcegi(1105)).toBeCloseTo(0.9117, 3);
+    expect(agacOlcegi(1031)).toBeCloseTo(0.8506, 3);
+    expect(agacOlcegi(1212)).toBe(1);
+    expect(agacOlcegi(1600)).toBe(1);
+    // Ölçülemeyen genişlikte (ilk çizim, 0) ölçek 1.
+    expect(agacOlcegi(0)).toBe(1);
+    expect(agacOlcegi(Number.NaN)).toBe(1);
   });
 });
