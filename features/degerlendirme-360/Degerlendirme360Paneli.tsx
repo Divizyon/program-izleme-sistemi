@@ -18,7 +18,6 @@ import {
   type KarsilastirmaSecimi,
 } from "@/lib/donem-karsilastirma";
 import { KAYNAK_ULASILAMIYOR, VERI_YOK } from "@/lib/kaynak-uyarisi";
-import { formatTarihSaat } from "@/lib/tarih";
 
 import { DisaAktarmaDugmeleri } from "./DisaAktarmaDugmeleri";
 import { DonemKarsilastirmasi } from "./DonemKarsilastirmasi";
@@ -179,33 +178,17 @@ export function Degerlendirme360Paneli({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Araç kartı: Yenile, son okuma ve dönem seçici bir arada. */}
+      {/* Araç kartı: son yayımlanan dönem ve dönem seçici bir arada. Yenile
+          ve son okuma zamanı tüm ekranlar düzeltmesiyle kalktı (19 Ara);
+          hatada "Tekrar dene" hata satırındadır. */}
       <div className={`flex flex-col gap-4 ${KART}`}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button
-            type="button"
-            onClick={yenile}
-            disabled={yenileniyor}
-            className={DUGME_BIRINCIL}
-          >
-            <span
-              className={yenileniyor ? "motion-safe:animate-spin" : undefined}
-            >
-              <Ikon ad="yenile" />
-            </span>
-            {yenileniyor ? "Yenileniyor…" : "Yenile"}
-          </button>
-          {veri && (
-            <p className="text-body-sm text-muted-foreground">
-              Son başarılı okuma: {formatTarihSaat(veri.okunduguAn)}
-            </p>
-          )}
-          {veri && (
+        {veri && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="bg-muted px-2.5 py-0.5 text-body-sm text-muted-foreground">
               {sonYayimlananMetni(veri.sonYayimlanan)}
             </p>
-          )}
-        </div>
+          </div>
+        )}
 
         {veri && veri.donemSecenekleri.length > 0 && secenek && (
           // Dönem filtresi (deneme/ui-ux, ortak filtre kavramı): "Filtrele"
@@ -304,12 +287,27 @@ export function Degerlendirme360Paneli({
       </div>
 
       {hata && (
-        <p
+        <div
           role="alert"
-          className="text-body-md text-foreground nokta-destructive"
+          className="flex flex-wrap items-center justify-between gap-3 bg-destructive-subtle px-3 py-2"
         >
-          {hata}
-        </p>
+          <p className="text-body-md text-foreground nokta-destructive">
+            {hata}
+          </p>
+          <button
+            type="button"
+            onClick={yenile}
+            disabled={yenileniyor}
+            className={DUGME_BIRINCIL}
+          >
+            <span
+              className={yenileniyor ? "motion-safe:animate-spin" : undefined}
+            >
+              <Ikon ad="yenile" />
+            </span>
+            {yenileniyor ? "Yenileniyor…" : "Tekrar dene"}
+          </button>
+        </div>
       )}
 
       {seciliVeri ? (
@@ -461,8 +459,7 @@ function Sonuclar({
             <header className="flex flex-col gap-1">
               <h2 className={H2}>{d.baslik}</h2>
               <p className="text-body-md text-muted-foreground">
-                Kaynak: {DONEM_KAYNAKLARI[d.kaynak]} · Güncellendi:{" "}
-                {formatTarihSaat(d.guncellenme)}
+                Kaynak: {DONEM_KAYNAKLARI[d.kaynak]}
               </p>
             </header>
             <SeviyeTablosu

@@ -62,16 +62,6 @@ export async function EtkinliklerEkrani() {
     <main className={SAYFA}>
       <header className="flex flex-col gap-3 motion-safe:animate-belir">
         <BaslikIpucu {...ETKINLIKLER_BASLIGI} />
-        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-body-sm text-muted-foreground">
-          {veri.kaynaklar.map((k) => (
-            <li key={k.kaynak} className="inline-flex items-center gap-1">
-              {k.ad}:{" "}
-              <span className="text-foreground tabular-nums">
-                {k.sonGuncellemeMetni}
-              </span>
-            </li>
-          ))}
-        </ul>
         {veri.uyarilar.length > 0 && (
           <ul className="flex flex-col gap-2">
             {veri.uyarilar.map((u) => (

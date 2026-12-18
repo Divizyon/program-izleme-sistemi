@@ -161,7 +161,6 @@ export const TALEP_METINLERI = {
   toplam: "Programın başından bu yana",
   haftalik: "Haftalık",
   grafik: "Seçilen aralıkta haftalık",
-  sonOkuma: "Son okuma",
   veriYok: "Talep verisi henüz yok.",
   yetkisiz: "Talep verisini görme izniniz yok.",
   haftaYok: "Bu aralıkta hafta yok.",

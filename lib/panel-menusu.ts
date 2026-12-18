@@ -14,8 +14,10 @@ import {
 // hem buradaki listede olmalı hem de rolün o ekranı görme yetkisi olmalı
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
-// 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan dört grup
-// (Direktörlük Özeti, Katılımcılar, Sprint, Ürünler) okla açılır; ötekiler doğrudan bağlantıdır.
+// 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan üç grup
+// (Direktörlük Özeti, Katılımcılar, Sprint) okla açılır; ötekiler doğrudan
+// bağlantıdır (Ürünler'in alt başlıkları 19 Ara'da kalktı). Sayfa başlıkları
+// menüdeki adla aynıdır (tüm ekranlar düzeltmesi, 19 Ara).
 // Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
 // menü öğesinin içinden (sekme / bağlantı) açılır ya da üst bardaki zilden
 // (uyarılar) veya Ayarlar'dan (veri ekranları). panel-menusu.test.ts
@@ -188,6 +190,8 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [
       // Sıla'nın görseli: "Katılım → Katılımcılar ekranı" (yeni tasarım sonra).
       ["katilimci_listesi", "Katılım"],
+      // Sıla, 19 Ara: kendi sayfası; içi sonra dolacak.
+      ["katilimci_tum_listesi", "Katılımcı listesi"],
       ["degerlendirme_360", "Değerlendirme sonuçları"],
     ],
   },
@@ -206,12 +210,11 @@ export const MENU_TANIMI: ReadonlyArray<{
     ],
   },
   {
+    // Sıla, 19 Ara: Marketplace ve Sprint ürünleri bize ayrı gelmiyor; alt
+    // başlıklar kalktı, tek "Ürünler" bağlantısı (sayfa başlığı da "Ürünler").
     baslik: "Ürünler",
-    acilir: true,
-    ogeler: [
-      ["uretim_urunleri", "Marketplace ürünleri"],
-      { yakinda: "Sprint ürünleri" },
-    ],
+    acilir: false,
+    ogeler: [["uretim_urunleri", "Ürünler"]],
   },
   {
     baslik: "Raporlar",

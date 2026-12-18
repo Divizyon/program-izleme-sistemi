@@ -6,7 +6,7 @@
 - **Kullanan ekranlar:** ekip listesi (`/program`, US-52); Tamamlanan ve Bekleyen işler listeleri (US-58, T-58.1); Dijital Günlük ekranları (T-13.1): ekip özeti (`/katilim`), katılımcı devam listesi (`/katilim/katilimcilar`), haftalık ve sprint bazlı devam (`/katilim/haftalik`), toplu katılım (`/katilim/toplu`). 360 paneli (`/degerlendirme`) aynı davranışı kendi "Yenile"siyle yapar (T-3.3).
 - **Kaynak uyarı alanı (T-13.1, E4-T07):** ekran okunan kaynağı verirse (`kaynak="gunluk" | "marketplace" | "degerlendirme"`) uyarı kaynağı söyler. Metinler tek yerde: [`lib/kaynak-uyarisi.ts`](../../lib/kaynak-uyarisi.ts). "Yenile" yalnızca ekranın kaynağını yeniden okur; ClickUp aktarımı başlatmaz.
   - Başarısız okuma: "Dijital Günlük'e / Marketplace'e / 360° Değerlendirme'ye şu an ulaşılamıyor. Önceki veri gösteriliyor." ve **Tekrar dene**.
-  - Hiç başarılı okuma yoksa: "… şu an ulaşılamıyor. Veri yok." Son başarılı güncelleme **—** yazar.
+  - Hiç başarılı okuma yoksa: "… şu an ulaşılamıyor. Veri yok."
   - Kısmi okuma: "x kayıt alınamadı." x, `import_log.rejected`; eşleşmeyen kayıtlar bu sayıya girmez. Sayı bilinmiyorsa "Bazı kayıtlar alınamadı."
   - Okuma başarılı olunca uyarı kalkar. Her ekran yalnızca kendi kaynağını verir; bir kaynağın hatası öteki kaynağın görünümünü etkilemez.
   - Ortak boş metni `VERI_YOK` ("Veri yok"): boş durum gösteren kartlar ve ekranlar bunu kullanır.
@@ -14,10 +14,12 @@
 
 ## Kural
 
-1. **Son başarılı güncelleme:** Ekranın üstünde, kaynağın `izleme.import_log`'daki son `result` değeri `success` ya da `partial` olan satırın zamanı yazar (GG.AA.YYYY SS:dd, Türkiye saati). Kayıt yoksa "Henüz güncelleme kaydı yok".
+> Tüm ekranlar düzeltmesi (197 · [CU-z8r3fedprw](https://app.clickup.com/t/z8r3fedprw), 19 Aralık 2026, PO Sıla Aktaş ve Sıla Ergezen): ekranlarda son güncelleme / son okuma zamanı gösterilmez ve normal **Yenile** düğmesi yoktur; sayfa yenilenince veri yeniden okunur. Hata durumundaki **Tekrar dene** kalır. Kaynak durumu ekranı (Ayarlar › Veri) ve Raporlar bu karardan etkilenmez.
+
+1. ~~**Son başarılı güncelleme:**~~ Ekranda gösterilmez (197). Aşağıdaki okuma, kısmi başarı uyarısı için kullanılmaya devam eder: Ekranın üstünde, kaynağın `izleme.import_log`'daki son `result` değeri `success` ya da `partial` olan satırın zamanı yazar (GG.AA.YYYY SS:dd, Türkiye saati). Kayıt yoksa "Henüz güncelleme kaydı yok".
    - ClickUp için yalnızca saatlik (`hourly`) ve gece tam (`full`) senkronu sayılır; webhook satırları karışmaz (`lib/kaynak-durumu.ts` · `SAYILAN_MODLAR`, kaynak durumu ekranıyla aynı).
    - Günlük, Marketplace ve 360 için mod süzgeci yok; o kaynakların satırları görünümler okundukça kendiliğinden eklenir.
-2. **Yenile:** Ekranın tamamı tek düğmeyle sunucudan yeniden okunur (`router.refresh`).
+2. ~~**Yenile:**~~ Düğme kaldırıldı (197). **Tekrar dene** ekranın tamamını sunucudan yeniden okur (`router.refresh`).
 3. **Veri alınamazsa:** "Veri alınamadı. Önceki veri gösteriliyor." ve **Tekrar dene**. Son başarılı okumanın içeriği ekranda kalır.
 4. **İlk yükleme hatası** (önceki veri yok): "Veri alınamadı. Sayılar gösterilemiyor.", **Tekrar dene** ve tablo sayılar **—** ile görünür.
 
@@ -29,7 +31,7 @@
 ## Tamamlanan ve Bekleyen listeleri (T-58.1)
 
 - **Karşıladığı AC'ler:** AC-58.1, AC-58.2, AC-58.3
-- İki liste de aynı `OrtakYenileme` bileşenini kullanır: son başarılı güncelleme, **Yenile**, hata ve **Tekrar dene** ekip listesindeki gibidir. İlk yükleme hatasında tablo **—** ile görünür.
+- İki liste de aynı `OrtakYenileme` bileşenini kullanır: hata ve **Tekrar dene** ekip listesindeki gibidir (son güncelleme ve Yenile 197'de kalktı). İlk yükleme hatasında tablo **—** ile görünür.
 - Yenilemede liste ve sekmelerdeki sayılar sunucudan yeniden okunur:
   - Kart CLOSED yapılınca Bekleyen'den Tamamlanan'a geçer; toplam değişmez.
   - Sprinte kart eklenince toplam 1 artar, çıkarılınca 1 azalır.

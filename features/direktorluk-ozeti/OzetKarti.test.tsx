@@ -17,7 +17,7 @@ function ciz(durum: OzetKartDurumu, icerik?: string) {
 }
 
 describe("OzetKarti (E8-T06)", () => {
-  it("hatada veri yok; E4'ün uyarısı, Tekrar dene ve son başarılı zaman", () => {
+  it("hatada veri yok; E4'ün uyarısı ve Tekrar dene; zaman satırı yok (19 Ara)", () => {
     const html = ciz(
       {
         tur: "hata",
@@ -33,30 +33,30 @@ describe("OzetKarti (E8-T06)", () => {
     );
     expect(html).toContain("Dijital Günlük&#x27;e şu an ulaşılamıyor.");
     expect(html).toContain("Tekrar dene");
-    expect(html).toContain("Son başarılı güncelleme:");
-    expect(html).toContain("14.12.2026 08:00");
+    expect(html).not.toContain("Son başarılı güncelleme");
+    expect(html).not.toContain("14.12.2026 08:00");
     expect(html).not.toContain("Devam %87");
     expect(html).not.toContain("Önceki veri gösteriliyor");
   });
 
-  it("hatada hiç başarılı okuma yoksa son başarılı '—'", () => {
+  it("hatada hiç başarılı okuma yoksa da zaman satırı yok; Tekrar dene var", () => {
     const html = ciz({
       tur: "hata",
       kaynak: null,
       sonGuncelleme: { durum: "yok", metin: "—" },
     });
-    expect(html).toContain("Son başarılı güncelleme: —");
+    expect(html).not.toContain("Son başarılı güncelleme");
     expect(html).toContain("Tekrar dene");
   });
 
-  it("boş durumda ortak 'Veri yok' ve Yenile", () => {
+  it("boş durumda ortak 'Veri yok'; Yenile yok (19 Ara)", () => {
     const html = ciz({
       tur: "bos",
       kaynak: "marketplace",
       sonGuncelleme: { durum: "yok", metin: "—" },
     });
     expect(html).toContain("Veri yok");
-    expect(html).toContain("Yenile");
+    expect(html).not.toContain("Yenile");
     expect(html).not.toContain('role="alert"');
   });
 
@@ -76,6 +76,6 @@ describe("OzetKarti (E8-T06)", () => {
     );
     expect(html).toContain("Ürünler");
     expect(html).toContain("Bazı kayıtlar alınamadı.");
-    expect(html).toContain("Yenile");
+    expect(html).not.toContain("Yenile");
   });
 });

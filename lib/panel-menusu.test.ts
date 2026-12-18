@@ -38,13 +38,12 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("Direktörlük Özeti, Katılımcılar, Sprint ve Ürünler açılır (oklu); alt başlıklar sırayla", () => {
+  it("Direktörlük Özeti, Katılımcılar ve Sprint açılır (oklu); alt başlıklar sırayla", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
       "Direktörlük Özeti",
       "Katılımcılar",
       "Sprint",
-      "Ürünler",
     ]);
     const altlar = Object.fromEntries(
       gruplar
@@ -53,23 +52,26 @@ describe("panelMenusu (195)", () => {
     );
     expect(altlar).toEqual({
       "Direktörlük Özeti": ["Direktörlük Özeti", "Ekip özeti"],
-      Katılımcılar: ["Katılım", "Değerlendirme sonuçları"],
+      Katılımcılar: ["Katılım", "Katılımcı listesi", "Değerlendirme sonuçları"],
       Sprint: ["Sprint Planı", "Sprint İlerlemesi", "Sprint Sonucu"],
-      Ürünler: ["Marketplace ürünleri", "Sprint ürünleri"],
     });
     for (const g of gruplar.filter((g) => !g.acilir)) {
       expect(g.ogeler, g.baslik).toHaveLength(1);
     }
   });
 
-  it("ekranı olmayan Sprint ürünleri ve Talep ve Destek 'yakında'", () => {
-    const yakinda = panelMenusu("direktor")
-      .flatMap((g) => g.ogeler)
-      .filter((o) => o.yakinda);
-    expect(yakinda.map((o) => o.ad)).toEqual([
-      "Sprint ürünleri",
-      "Talep ve Destek",
-    ]);
+  it("ekranı olmayan Talep ve Destek 'yakında'; Ürünler tek bağlantı (19 Ara)", () => {
+    const gruplar = panelMenusu("direktor");
+    const yakinda = gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda);
+    expect(yakinda.map((o) => o.ad)).toEqual(["Talep ve Destek"]);
+    const urunler = gruplar.find((g) => g.baslik === "Ürünler");
+    expect(urunler?.acilir).toBe(false);
+    expect(urunler?.ogeler.map((o) => o.adres)).toEqual(["/uretim"]);
+  });
+
+  it("Katılımcı listesi kendi sayfasında seçili (19 Ara)", () => {
+    const gruplar = panelMenusu("direktor");
+    expect(aktifOge(gruplar, "/katilim/liste")).toBe("katilimci_tum_listesi");
   });
 
   it("rolü olmayan hesaba menü yok", () => {

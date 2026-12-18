@@ -32,7 +32,7 @@ Epic 6 yeni hesap yapmaz; Epic 2 ve 3'ün ortak kurallarını ve satırlarını 
 4. **Kaynak yoksa yalnızca o sütun "Veri yok"** olur, diğeri çalışır (AC-04).
    - Katılım: Dijital Günlük okuması tamam değilse (görünüm yok, izin yok ya da hata) ya da programlar, üyelikler veya etkinlikler okunamazsa.
    - Üretim: ekip listesinin verisi okunamazsa ya da ekibin `app_id`'si yoksa.
-5. **Son güncelleme (AC-03):** her sütunun başlığında, kendi kaynağından gösterilir.
+5. ~~**Son güncelleme (AC-03):**~~ 197'de sütun başlıklarından kalktı; AC-03 bu karara göre güncellenmeli. Eski kural:
    - Katılım: Günlük'ün son güncellemesi (`sonGuncellemeyiOku("gunluk")`), katılım ekranlarındaki gibi.
    - Üretim: ClickUp'ın son başarılı güncellemesi (`sonBasariliGuncellemeyiOku("clickup")`), ekip listesindeki gibi.
 6. **Hücre bağlantıları:** değeri olan hücre, ilgili epicin görünümünü aynı ekip ve sprint seçili açar. "Veri yok" hücresi bağlantı değildir.

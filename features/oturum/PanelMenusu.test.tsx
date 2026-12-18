@@ -14,12 +14,13 @@ describe("PanelMenusu", () => {
       ["Direktörlük Özeti", "/ozet"],
       ["Ekip özeti", "/katilim"],
       ["Katılım", "/katilim/katilimcilar"],
+      ["Katılımcı listesi", "/katilim/liste"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
       ["Etkinlikler", "/etkinlikler"],
       ["Sprint Planı", "/program/plan"],
       ["Sprint İlerlemesi", "/program/ilerleme"],
       ["Sprint Sonucu", "/program/kapanis"],
-      ["Marketplace ürünleri", "/uretim"],
+      ["Ürünler", "/uretim"],
       ["Raporlar", "/raporlar"],
     ]) {
       expect(html).toContain(`href="${adres}"`);
@@ -28,18 +29,18 @@ describe("PanelMenusu", () => {
     expect(html).toContain('aria-label="Panel menüsü"');
   });
 
-  it("yalnız dört grupta ok (açılır düğme) var", () => {
+  it("yalnız üç grupta ok (açılır düğme) var", () => {
     const html = renderToStaticMarkup(
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
-    expect(html.match(/aria-expanded=/g)).toHaveLength(4);
+    expect(html.match(/aria-expanded=/g)).toHaveLength(3);
   });
 
   it("'yakında' öğeler tıklanmaz; rozetsiz ve soluk değil (195)", () => {
     const html = renderToStaticMarkup(
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
-    expect(html.match(/aria-disabled="true"/g)).toHaveLength(2);
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(1);
     expect(html).not.toContain(">yakında<");
     expect(html).not.toContain("opacity-60");
   });

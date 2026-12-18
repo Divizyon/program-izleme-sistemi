@@ -19,8 +19,6 @@ export const ETKINLIK_METINLERI = {
   guncellenemedi: "Etkinlik verisi güncellenemedi",
   belirtilmemis: "Belirtilmemiş",
   kayitYok: "Kayıt yok",
-  sonBasarili: "Son başarılı güncelleme",
-  sonBasariliYok: "yok",
   henuzGuncellenmedi: "Henüz güncellenmedi",
 } as const;
 
@@ -200,7 +198,7 @@ function hicAlinmadi(okunabildi: boolean, gecmis: KaynakGecmisi): boolean {
  * - Liste yalnızca Günlük etkinlikleridir, gün ve başlangıç sırasıyla.
  * - Luma'da karşılığı olmayan etkinlikte "Kayıt yok".
  * - Güncellenemeyen kaynak için "Etkinlik verisi güncellenemedi" uyarısı,
- *   kaynağın adı ve son başarılı güncellemesinin zamanıyla. Günlük için bu
+ *   kaynağın adıyla; zaman yazılmaz (197). Günlük için bu
  *   uyarı yazılmaz: ekranın ortak uyarı alanı (OrtakYenileme, E4-T07) aynı
  *   şeyi "Dijital Günlük'e şu an ulaşılamıyor." ile söyler.
  * - Günlük verisi hiç alınmadıysa "Etkinlik verisi henüz alınmadı".
@@ -236,11 +234,8 @@ export function etkinlikVerisi(girdi: {
     }
     // Günlük hatası ortak uyarı alanında (E4-T07); burada tekrar yazılmaz.
     if (kaynak === "gunluk") continue;
-    const sonBasarili = g.durum === "tamam" ? zamanMetni(g.sonBasarili) : null;
-    uyarilar.push(
-      `${ETKINLIK_METINLERI.guncellenemedi}: ${ad}. ` +
-        `${ETKINLIK_METINLERI.sonBasarili}: ${sonBasarili ?? ETKINLIK_METINLERI.sonBasariliYok}.`,
-    );
+    // Son güncelleme zamanı ekranda gösterilmez (197).
+    uyarilar.push(`${ETKINLIK_METINLERI.guncellenemedi}: ${ad}.`);
   }
 
   if (gunluk.durum !== "tamam") {

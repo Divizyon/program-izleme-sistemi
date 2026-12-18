@@ -5,7 +5,7 @@ import { DirektorlukOzetiEkrani } from "@/features/direktorluk-ozeti/Direktorluk
 import { DirektorlukOzetiIskeleti } from "@/features/direktorluk-ozeti/DirektorlukOzetiIskeleti";
 
 export const metadata: Metadata = {
-  title: "Direktörlük özeti · Program İzleme Sistemi",
+  title: "Direktörlük Özeti · Program İzleme Sistemi",
 };
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

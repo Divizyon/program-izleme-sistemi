@@ -57,9 +57,9 @@ test.describe("direktör hesabıyla", () => {
       page.getByRole("button", { name: "Haftalık", exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Örnek veri")).toHaveCount(0);
-    // Yenile düğmesi Esad'ın kararıyla kalktı; son güncelleme bilgisi kalır.
+    // Yenile ve son güncelleme tüm ekranlardan kalktı (19 Ara).
     await expect(page.getByRole("button", { name: "Yenile" })).toHaveCount(0);
-    await expect(page.getByText("Son başarılı güncelleme")).toBeVisible();
+    await expect(page.getByText("Son başarılı güncelleme")).toHaveCount(0);
 
     const agac = page.locator("[data-katilimcilar-agaci]");
     test.skip((await agac.count()) === 0, "Dev'de katılımcı verisi yok");
