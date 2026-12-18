@@ -28,10 +28,21 @@ function ciz(profil = PROFIL) {
 }
 
 describe("ProfilDugmesi", () => {
-  it("ad soyad ve Direktörlük görünür (181 · AC-1)", () => {
+  it("ad avatarın solunda görünür; rol düğmenin ekran okuyucu adında (195 · 2)", () => {
     const html = ciz();
-    expect(html).toContain("Ayşe Yılmaz");
-    expect(html).toContain("Direktörlük");
+    const ad = html.indexOf(">Ayşe Yılmaz<");
+    const halka = html.indexOf('data-halka="kapali"');
+    expect(ad).toBeGreaterThan(-1);
+    expect(halka).toBeGreaterThan(ad);
+    expect(html).toMatch(
+      /aria-label="Ayşe Yılmaz, Direktörlük: hesap penceresi"/,
+    );
+  });
+
+  it("baş harfler kehribar zeminde, koyu yazıyla (tuvaldeki tasarım)", () => {
+    expect(ciz()).toMatch(
+      /class="[^"]*bg-kehribar[^"]*text-kehribar-yazi[^"]*">AY</,
+    );
   });
 
   it("fotoğraf yoksa baş harfler görünür (181 · AC-2)", () => {
@@ -51,7 +62,7 @@ describe("ProfilDugmesi", () => {
     const halka = html.match(/<span[^>]*data-halka="kapali"[^>]*>/)?.[0];
     expect(halka).toBeDefined();
     expect(halka).toContain("border-dashed");
-    expect(halka).toContain("border-brand");
+    expect(halka).toContain("border-kehribar");
     // Animasyon yalnız motion-safe altında: hareketi azaltma tercihinde durur.
     expect(halka).toContain("motion-safe:animate-halka");
     expect(halka).not.toMatch(/(?<![\w:-])animate-halka/);

@@ -7,7 +7,8 @@ import { UstSeritBasligi } from "./UstSeritBasligi";
 // Bölüm başlığı (h2): solda marka renkli kısa bir çubukla öne çıkar.
 const BASLIK_SINIFI = {
   // Sayfa başlığı üst şeritte (deneme/ui-ux): şeride sığacak boyda.
-  1: "font-heading text-heading-sm",
+  // 195: tuvaldeki üst bar başlığı gibi büyük ve kalın.
+  1: "font-heading text-heading-lg font-bold",
   // tasarim-kurallari-yoksay: BaslikIpucu kendi düzeyli başlığını kurar (ipucu kutusu başlığın yanında).
   2: "font-heading text-heading-md before:h-5 before:w-1 before:bg-baslik-cizgi",
 } as const;

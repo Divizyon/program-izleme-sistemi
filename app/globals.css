@@ -105,6 +105,28 @@
   --color-chart-7: #a86a3c;
   --color-chart-8: #5f7a99;
 
+  /* ---------- Kabuk: yan menü, üst bar, hesap penceresi (195) ----------
+   * Tuvaldeki "Üst bar ile sayfa" tasarımı (gündüz / koyu). Yalnız kabukta
+   * kullanılır; sayfa içi kutular eski token'larla kalır. Gece değerleri
+   * [data-mode="gece"] bloğunda. */
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #f4f4f6;
+  --color-kabuk-cizgi: #ececf0;
+  --color-menu-secili: #fff6e8;
+  --color-menu-alt-secili: #fff1dc;
+  --color-menu-secili-yazi: #8a4200;
+  --color-kehribar: #f5a01a;
+  --color-kehribar-yazi: #1b1b1f;
+  /* Kabuk köşeleri (DESIGN_RULES §7 istisnası, 195): menü satırı 14 px,
+     alt satır 10 px, ikon düğmesi ve açılır pencere 12 px, pencere öğesi
+     8 px. Sayfa içi kutu ve düğmeler 7 px kalır. */
+  --radius-menu: 14px;
+  --radius-menu-alt: 10px;
+  --radius-kabuk: 12px;
+  --radius-kabuk-oge: 8px;
+  /* Hesap penceresinin gölgesi (tuval tasarımı). */
+  --shadow-kabuk: 0 8px 24px rgb(27 27 31 / 0.12);
+
   /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
   --color-background: var(--color-page);
   /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
@@ -218,6 +240,25 @@
   /* salinim: menü ikonu sağa sola yavaşça salınıp durur (195). Hareket
      döngünün ilk ~%12'sinde; ikonlar .menu-ikonu ile sırayla başlar. */
   --animate-salinim: salinim 14s ease-in-out infinite;
+  /* donus: menü ikonu sağa sola yavaşça döner (195, tuval tasarımı;
+     sinüs dalgasına yakın, 8,8 s). */
+  --animate-donus: donus 8.8s ease-in-out infinite;
+
+  @keyframes donus {
+    0%,
+    100% {
+      transform: rotateY(0deg) rotateX(11deg);
+    }
+    25% {
+      transform: rotateY(30deg) rotateX(6deg);
+    }
+    50% {
+      transform: rotateY(0deg) rotateX(-7deg);
+    }
+    75% {
+      transform: rotateY(-30deg) rotateX(-2deg);
+    }
+  }
 
   @keyframes salinim {
     0%,
@@ -298,6 +339,13 @@
   --color-page: #000000;
   --color-panel: #000000;
   --color-card: #141414;
+  /* Kabuk (195): menü ve üst bar tam siyah. */
+  --color-kabuk: #000000;
+  --color-kabuk-uzerine: #18181d;
+  --color-kabuk-cizgi: #202027;
+  --color-menu-secili: #22150a;
+  --color-menu-alt-secili: #2d1b08;
+  --color-menu-secili-yazi: #ffb547;
   /* deneme/ui-ux (16 Aralık): gri dolgular kart zemininden belirgin ayrılsın
      (eskiden #2a2925, karttan zor seçiliyordu). */
   --color-muted: #36352f;
@@ -1012,51 +1060,40 @@
   color: var(--color-baslik);
 }
 
-/* ---- Menü ikonları sırayla salınır (195) ----
- * Döngü 14 s; her ikon menüdeki sırasına (--sira, MenuIkonu) göre 1,4 s
- * arayla başlar: aynı anda değil, yukarıdan aşağı birbiri ardınca. Hareket
- * döngünün ilk 1,7 s'si; on ikona kadar çakışmaz. */
+/* ---- Menü ikonları (195): sağa sola yavaşça döner, sırayla ----
+ * Çerçeve perspektif verir; ikon rotateY ile döner, beş katman arka arkaya
+ * (translateZ) koyulaşarak derinlik verir. Her ikon menüdeki sırasına
+ * (--sira, MenuIkonu) göre 0,84 s geç başlar: aynı anda değil, dalga gibi.
+ * Hareketi azaltma açıkken hafif yan duruşta sabit kalır. */
+.menu-ikonu-cerceve {
+  perspective: 120px;
+}
 .menu-ikonu {
-  transform-origin: center;
-  animation-delay: calc(var(--sira, 0) * 1.4s);
+  transform-style: preserve-3d;
+  transform: rotateY(-22deg) rotateX(8deg);
+  animation-delay: calc(var(--sira, 0) * 0.84s);
+}
+.menu-ikonu-katman:nth-child(1) {
+  transform: translateZ(-6px);
+  filter: brightness(0.45);
+}
+.menu-ikonu-katman:nth-child(2) {
+  transform: translateZ(-4.5px);
+  filter: brightness(0.5);
+}
+.menu-ikonu-katman:nth-child(3) {
+  transform: translateZ(-3px);
+  filter: brightness(0.58);
+}
+.menu-ikonu-katman:nth-child(4) {
+  transform: translateZ(-1.5px);
+  filter: brightness(0.7);
 }
 
 /* Üst bardaki zil aynı salınımla (12°) sallanır; tepesinden asılı gibi
    üst ortadan döner (195). */
 .zil-ikonu {
   transform-origin: 50% 2px;
-}
-
-/* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ----
- * Kenar menünün başlığı (.kenar-serit, "Program İzleme" yazısının altı) aynı
- * çizgiyi aynı yükseklikte taşır (195). Degrade sayfaya sabitlenir
- * (background-attachment: fixed): iki parça yan yana tek çizgi gibi görünür.
- * Dar ekranda menü üstte durduğu için çizgi yalnız üst bardadır. */
-.ust-serit,
-.kenar-serit {
-  position: relative;
-}
-.ust-serit::after,
-.kenar-serit::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    var(--color-turuncu),
-    var(--color-brand) 45%,
-    transparent 85%
-  );
-  background-size: 200% 100%;
-  background-attachment: fixed;
-  animation: parilti 9s ease-in-out infinite alternate;
-}
-@media (width < 48rem) {
-  .kenar-serit::after {
-    content: none;
-  }
 }
 
 /* ---- Bölünmüş başlık (components/BolunmusMetin.tsx): kelimeler alttan,
@@ -1123,13 +1160,6 @@ main > header:first-child {
 @keyframes zemin-paralaks {
   to {
     translate: 0 -10%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ust-serit::after,
-  .kenar-serit::after {
-    animation: none;
   }
 }
 

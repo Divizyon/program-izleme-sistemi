@@ -49,17 +49,26 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
         aria-haspopup="dialog"
         aria-expanded={acik}
         aria-label={zilEtiketi(guncelSayi)}
-        className="relative inline-flex size-9 shrink-0 items-center justify-center text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none"
+        className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-kabuk text-foreground transition-colors duration-200 hover:bg-kabuk-uzerine motion-reduce:transition-none"
       >
-        {/* Menü ikonlarıyla aynı salınım (12°), tepesinden asılı gibi (195). */}
-        <Ikon
-          ad="zil"
-          className="zil-ikonu size-5 motion-safe:animate-salinim"
-        />
+        {/* Tuvaldeki dolu, iki renkli zil (195): gövde yazı renginde, dil
+            kehribar. Menü ikonlarıyla aynı salınım (12°), tepesinden asılı
+            gibi; hareketi azaltmada durur. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="zil-ikonu size-6.5 shrink-0 motion-safe:animate-salinim"
+        >
+          <path
+            d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z"
+            className="fill-current"
+          />
+          <path d="M9.5 19h5a2.5 2.5 0 0 1-5 0z" className="fill-kehribar" />
+        </svg>
         {rozet ? (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center bg-primary px-1 text-label text-primary-foreground tabular-nums"
+            className="absolute top-1 right-1 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-menu-alt border-2 border-kabuk bg-destructive px-1 text-label font-bold text-page-acik tabular-nums"
           >
             {rozet}
           </span>

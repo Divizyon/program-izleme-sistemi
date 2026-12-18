@@ -63,10 +63,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PanelKenarMenusu />
           </Suspense>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* Üst bar: Gündüz/Gece anahtarı (DESIGN_RULES §11) ve profil
-                alanı (181, 195). Alt çizgisi kenar menünün başlığıyla aynı
-                yükseklikte (h-12, globals.css .ust-serit / .kenar-serit). */}
-            <header className="ust-serit relative z-40 flex h-12 shrink-0 items-center gap-4 border-b border-border bg-sidebar px-4">
+            {/* Üst bar (195, tuval "Üst bar ile sayfa"): başlık, zil, ayırıcı,
+                Gündüz/Gece anahtarı (DESIGN_RULES §11) ve hesap. 68 px; altındaki
+                2 px kehribar çizgi kenar menünün başlığıyla aynı yükseklikte,
+                ikisi tek çizgi gibi görünür (KenarMenuKabugu). */}
+            <header className="relative z-40 flex h-17 shrink-0 items-center gap-5 border-b-2 border-kehribar bg-kabuk ps-8 pe-6">
               {/* Sayfa başlığının yuvası (components/UstSeritBasligi.tsx). */}
               <div
                 id={UST_SERIT_YUVASI}
@@ -77,6 +78,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Suspense fallback={null}>
                 <UyariZili />
               </Suspense>
+              <span
+                aria-hidden="true"
+                className="h-7 w-px shrink-0 bg-kabuk-cizgi"
+              />
               <TemaGecisi />
               {/* Profil oturuma bağlı; istek anında çizilir. Çıkış hesap
                   penceresinde (195); action oturum özelliğinden prop olarak

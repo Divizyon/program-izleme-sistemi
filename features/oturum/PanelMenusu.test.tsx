@@ -57,7 +57,7 @@ describe("PanelMenusu", () => {
       /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Sprint<\/span>/,
     );
     expect(sprint?.[1]).toBe("true");
-    expect(sprint?.[0]).not.toContain("before:opacity-0");
+    expect(sprint?.[0]).toContain("bg-menu-secili");
   });
 
   it("aktif tek satırlık başlık vurgulu ve aria-current taşır", () => {
@@ -66,7 +66,7 @@ describe("PanelMenusu", () => {
     );
     const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
     expect(secili).toContain('href="/raporlar"');
-    expect(secili).not.toContain("before:opacity-0");
+    expect(secili).toContain("bg-menu-secili");
     expect(html.match(/aria-expanded="true"/g)).toBeNull();
   });
 
@@ -84,19 +84,20 @@ describe("Menü ikonları (195)", () => {
     <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
   );
 
-  it("iki renklidir: ana çizgi yazı renginde, vurgu marka sarısında", () => {
-    expect(html).toContain("stroke-brand");
-    expect(html).toContain('stroke="currentColor"');
+  it("iki renklidir: koyu kısım yazı renginde, vurgu kehribar", () => {
+    expect(html).toContain("fill-current");
+    expect(html).toContain("fill-kehribar");
   });
 
-  it("sırayla salınır; hareketi azaltma açıkken durur", () => {
-    const ikonlar = html.match(/<svg[^>]*menu-ikonu[^>]*>/g) ?? [];
+  it("sırayla döner (beş katmanlı); hareketi azaltma açıkken durur", () => {
+    const ikonlar = html.match(/<span class="menu-ikonu [^"]*"[^>]*>/g) ?? [];
     expect(ikonlar.length).toBe(panelMenusu("direktor").length);
     for (const ikon of ikonlar) {
-      expect(ikon).toContain("motion-safe:animate-salinim");
+      expect(ikon).toContain("motion-safe:animate-donus");
     }
     const siralar = ikonlar.map((i) => i.match(/--sira:\s*(\d+)/)?.[1]);
     expect(siralar).toEqual(ikonlar.map((_, i) => String(i)));
+    expect(html.match(/menu-ikonu-katman/g)?.length).toBe(ikonlar.length * 5);
   });
 
   it("menüdeki her başlığın kendi ikonu var (yedek daire yok)", () => {

@@ -17,6 +17,7 @@
 | Varsayılan mod | **Gündüz** (açık tema); Gece desteklenir |
 | Yazı tipleri | Başlık **Montserrat**, gövde **Open Sans** |
 | Köşe | **Her yerde 7px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
+| Kabuk köşesi (195) | **İstisna:** yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: menü satırı `rounded-menu` 14px, alt satır `rounded-menu-alt` 10px, ikon düğmesi ve açılır pencere `rounded-kabuk` 12px, pencere öğesi `rounded-kabuk-oge` 8px. Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
 | Seçili hâl ve ana düğme | Gündüz **siyah**, Gece **sarı** (`secili`); hepsi aynı yükseklikte, 40px (§8) |
 | Bölüm başlığı çizgisi | Gündüz siyah, Gece sarı (`baslik-cizgi`) |
 | Soluk dolgu | Açık gri (`gri-dolgu`): tablo başlık şeridi, ikincil düğme, seçili menü |

@@ -83,14 +83,13 @@ export function KenarMenuKabugu({
     >
       <aside
         data-dar={etkinDar}
-        className={`group/yan flex shrink-0 flex-col border-b border-border bg-sidebar md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-r md:border-b-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
-          dar ? "md:w-16" : "md:w-64"
+        className={`group/yan flex shrink-0 flex-col border-b border-kabuk-cizgi bg-kabuk md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-r md:border-b-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
+          dar ? "md:w-18" : "md:w-85"
         }`}
       >
-        {/* Alt çizgisi üst bardaki sarı çizgiyle aynı yükseklikte (h-12) ve
-            aynı degradede: ikisi tek çizgi gibi görünür (globals.css
-            .kenar-serit, 195). */}
-        <div className="kenar-serit flex h-12 shrink-0 items-center gap-2.5 px-3.5 md:border-b md:border-border">
+        {/* Başlık üst barla aynı yükseklikte (68 px) ve altında aynı 2 px
+            kehribar çizgi: ikisi yan yana tek çizgi gibi görünür (195). */}
+        <div className="flex h-17 shrink-0 items-center gap-3.5 px-5 md:border-b-2 md:border-kehribar">
           <button
             type="button"
             aria-label={acik ? "Menüyü kapat" : "Menüyü aç"}
@@ -100,7 +99,7 @@ export function KenarMenuKabugu({
             onClick={() =>
               masaustu ? darligiYaz(!dar) : setMobilAcik((a) => !a)
             }
-            className="flex size-9 shrink-0 items-center justify-center text-foreground transition-colors duration-150 hover:bg-muted active:bg-muted-hover motion-reduce:transition-none"
+            className="flex size-9 shrink-0 items-center justify-center rounded-kabuk text-foreground transition-colors duration-150 hover:bg-kabuk-uzerine motion-reduce:transition-none"
           >
             <Ikon>
               <path d="M4 6h16M4 12h16M4 18h16" />
@@ -140,7 +139,7 @@ export function KenarMenuKabugu({
           id={govdeKimligi}
           className={`${
             mobilAcik ? "flex" : "hidden"
-          } min-h-0 flex-1 flex-col gap-4 px-3 py-4 md:flex md:overflow-x-hidden md:overflow-y-auto`}
+          } min-h-0 flex-1 flex-col gap-1 px-3 py-4 md:flex md:overflow-x-hidden md:overflow-y-auto`}
         >
           {children}
         </div>

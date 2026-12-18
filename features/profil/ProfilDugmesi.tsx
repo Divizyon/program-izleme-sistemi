@@ -9,10 +9,11 @@ import { tamAd } from "./profil";
 import type { Profil } from "./veri";
 
 /**
- * Sağ üstteki profil alanı: halkalı fotoğraf (yoksa baş harfler), yanında
- * ad soyad ve rol (181 · AC-1, AC-2; 195 · 2). Tıklanınca altında küçük
- * hesap penceresi açılır (195 · 3); pencerenin "Profil" ve "Ayarlar"
- * seçenekleri ayarlar modalını (181) açar.
+ * Sağ üstteki profil alanı: solda ad soyad, sağda halkalı fotoğraf (yoksa
+ * baş harfler); tuvaldeki tasarım (195 · 2). Rol görünmez, düğmenin
+ * ekran okuyucu adında kalır. Tıklanınca altında küçük hesap penceresi
+ * açılır (195 · 3); pencerenin "Profil" ve "Ayarlar" seçenekleri ayarlar
+ * modalını (181) açar.
  */
 export function ProfilDugmesi({
   profil,
@@ -31,20 +32,15 @@ export function ProfilDugmesi({
         ayarlariAc={() => setAyarlarAcik(true)}
         dugme={(acik) => (
           <>
+            <span className="hidden truncate font-heading text-body-md font-semibold whitespace-nowrap text-foreground sm:inline">
+              {ad}
+            </span>
             <HalkaliAvatar
               ad={profil.ad}
               soyad={profil.soyad}
               fotografAdresi={profil.fotografAdresi}
               acik={acik}
             />
-            <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-              <span className="truncate text-body-sm font-medium text-foreground">
-                {ad}
-              </span>
-              <span className="truncate text-body-sm text-muted-foreground">
-                {profil.rolEtiketi}
-              </span>
-            </span>
           </>
         )}
       />
