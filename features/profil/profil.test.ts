@@ -28,8 +28,13 @@ describe("basHarfler", () => {
     expect(basHarfler("irem", "işık")).toBe("İİ");
   });
 
-  it("çok kelimeli adda ilk kelime", () => {
-    expect(basHarfler("Ali Rıza", "Kaya")).toBe("AK");
+  it("iki kelimeli adda iki ad da (195): Ömer Faruk Demiral → ÖFD", () => {
+    expect(basHarfler("Ali Rıza", "Kaya")).toBe("ARK");
+    expect(basHarfler("ömer faruk", "demiral")).toBe("ÖFD");
+  });
+
+  it("en çok üç harf: adın ilk iki kelimesi, soyadın ilki", () => {
+    expect(basHarfler("Ali Rıza Can", "Kaya Demir")).toBe("ARK");
   });
 
   it("soyad boşsa yalnız adın harfi", () => {

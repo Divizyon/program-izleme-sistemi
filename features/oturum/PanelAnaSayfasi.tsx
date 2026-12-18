@@ -67,14 +67,9 @@ export async function PanelAnaSayfasi({
           (deneme/ui-ux); pano doğrudan en üstten başlar. */}
       <UstSeritBasligi>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
-          <div className="flex min-w-0 items-baseline gap-3">
-            <h1 className="truncate font-heading text-heading-sm text-foreground">
-              Program İzleme Sistemi
-            </h1>
-            <p className="hidden truncate text-body-sm text-muted-foreground sm:block">
-              Direktörlük olarak giriş yaptınız.
-            </p>
-          </div>
+          <h1 className="truncate font-heading text-heading-lg font-bold text-foreground">
+            Program İzleme Sistemi
+          </h1>
           {baslikSag && (
             <div className="hidden shrink-0 md:block">{baslikSag}</div>
           )}

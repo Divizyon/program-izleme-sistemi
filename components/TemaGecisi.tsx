@@ -25,14 +25,18 @@ export function TemaGecisi() {
       onClick={() => moduSec(digerMod(mod))}
       className="group/anahtar inline-flex h-11 shrink-0 items-center px-1"
     >
+      {/* Oval anahtar ve yuvarlak tuş (195, kullanıcı revizesi; görevdeki
+          öneri "beyaz yuvarlak"). */}
       <span
         aria-hidden="true"
-        className={`flex h-8 w-14 items-center rounded-md border border-border p-0.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
+        // tasarim-kurallari-yoksay: anahtar oval (195, kullanıcı isteği; görevde "beyaz yuvarlak")
+        className={`flex h-8 w-14 items-center rounded-full border border-border p-0.5 transition-colors duration-200 ease-out motion-reduce:transition-none ${
           gece ? "bg-siyah" : "bg-gri-dolgu group-hover/anahtar:bg-muted-hover"
         }`}
       >
         <span
-          className={`flex size-6 items-center justify-center rounded-md bg-page-acik transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          // tasarim-kurallari-yoksay: anahtarın tuşu yuvarlak (195, kullanıcı isteği)
+          className={`flex size-6 items-center justify-center rounded-full bg-page-acik transition-transform duration-300 ease-out motion-reduce:transition-none ${
             gece ? "translate-x-6.5" : "translate-x-0"
           }`}
         >

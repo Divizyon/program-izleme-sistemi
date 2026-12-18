@@ -73,15 +73,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 id={UST_SERIT_YUVASI}
                 className="flex min-w-0 flex-1 items-center"
               />
+              {/* Başlık ile zil arasındaki ayırıcı (195, kullanıcı revizesi). */}
+              <span
+                aria-hidden="true"
+                className="h-7 w-px shrink-0 bg-kabuk-cizgi"
+              />
               {/* Zil oturuma bağlı; istek anında çizilir (195). Açık uyarılar
                   modalda; Uyarılar menüde değil. */}
               <Suspense fallback={null}>
                 <UyariZili />
               </Suspense>
-              <span
-                aria-hidden="true"
-                className="h-7 w-px shrink-0 bg-kabuk-cizgi"
-              />
               <TemaGecisi />
               {/* Profil oturuma bağlı; istek anında çizilir. Çıkış hesap
                   penceresinde (195); action oturum özelliğinden prop olarak
