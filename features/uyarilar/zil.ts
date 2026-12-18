@@ -3,10 +3,10 @@ import type { UyariOkumaSonucu } from "@/lib/uyari-kayit";
 import { ekraniGorebilir, type Oturum } from "@/lib/yetki";
 
 // Üst bardaki zil ve uyarılar modalı · 195 (Sıla, 18 Aralık). Zil, Uyarılar
-// ekranını görebilen role çizilir; modal açılınca açık uyarılar okunur.
-// Hesaplama tetiklenmez (menüdeki sayı gibi): modal son hesaplamanın
-// bıraktığı durumu gösterir, hesaplama Uyarılar sayfasında ve "Yenile"de
-// çalışır.
+// ekranını görebilen role çizilir. Modal açılınca önce hesaplama çalışır
+// (Uyarılar sayfası açılışıyla aynı; Selçuk, 18 Aralık: Uyarılar menüden
+// kalkınca zil eski hesaplamada kalıyordu), sonra açık uyarılar okunur.
+// Rozet sayısı hesaplama tetiklemez.
 //
 // Modalda kişi adı yok: istemciye yalnız tür, açıklama, değer / eşik, ilk
 // görülme, karar durumu ve kaynak bağlantısı gider (detay ekranlarındaki
@@ -37,18 +37,23 @@ export function zilGorunur(oturum: Oturum): boolean {
 }
 
 /**
- * Modalın verisi. Önce rol; izin (has_permission · alerts · read) okumanın
- * içinde aranır. Fırlatmaz.
+ * Modalın verisi. Önce rol, sonra hesaplama, sonra okuma; izin
+ * (has_permission · alerts · read) okumanın içinde aranır. Hesaplama hata
+ * verirse son hesaplamanın sonuçları okunur. Fırlatmaz.
  */
 export async function zilUyarilariniOku({
   oturum,
+  hesapla,
   oku,
 }: {
   oturum: Oturum;
+  /** lib/supabase/uyari-deposu.ts · uyarilariYenile */
+  hesapla?: (kullaniciId: string) => Promise<unknown>;
   /** lib/supabase/uyari-deposu.ts · uyarilariOku */
   oku: () => Promise<UyariOkumaSonucu>;
 }): Promise<ZilOkumasi> {
-  if (!zilGorunur(oturum)) return { durum: "yetkisiz" };
+  if (!zilGorunur(oturum) || oturum === null) return { durum: "yetkisiz" };
+  if (hesapla) await hesapla(oturum.kullaniciId).catch(() => undefined);
   try {
     const sonuc = await oku();
     if (sonuc.durum !== "tamam") return { durum: sonuc.durum };

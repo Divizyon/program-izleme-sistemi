@@ -10,6 +10,7 @@ import {
   uyariAyarGuncellemeIzniVar,
   uyariGuncellemeIzniVar,
   uyarilariOku,
+  uyarilariYenile,
   uyariTurAyariniOku,
   uyariTurunuGuncelle,
 } from "@/lib/supabase/uyari-deposu";
@@ -24,11 +25,12 @@ import { zilSayisiniOku, zilUyarilariniOku, type ZilOkumasi } from "./zil";
 /**
  * Üst bardaki uyarılar modalının okuması (195). Girdi almaz; rol ve izin
  * burada yeniden kontrol edilir (zil yalnız yetkili role çizilse de).
- * Hesaplamayı tetiklemez; son hesaplamanın açık uyarılarını döner.
+ * Uyarılar sayfası açılışı gibi önce hesaplar, sonra açık uyarıları döner.
  */
 export async function zilUyarilariniGetir(): Promise<ZilOkumasi> {
   return zilUyarilariniOku({
     oturum: await oturumuOku(),
+    hesapla: (kullaniciId) => uyarilariYenile({ kullaniciId }),
     oku: () => uyarilariOku(),
   });
 }

@@ -49,6 +49,33 @@ describe("zilGorunur", () => {
 });
 
 describe("zilUyarilariniOku", () => {
+  it("önce hesaplar, sonra okur; hesaplama hata verirse yine okur", async () => {
+    const sira: string[] = [];
+    const sonuc = await zilUyarilariniOku({
+      oturum: DIREKTOR,
+      hesapla: async (k) => {
+        sira.push(`hesapla:${k}`);
+        throw new Error("hesap");
+      },
+      oku: async () => {
+        sira.push("oku");
+        return tamam([]);
+      },
+    });
+    expect(sira).toEqual(["hesapla:k1", "oku"]);
+    expect(sonuc).toEqual({ durum: "tamam", uyarilar: [] });
+  });
+
+  it("rol yoksa hesaplamaz", async () => {
+    const hesapla = vi.fn();
+    await zilUyarilariniOku({
+      oturum: { kullaniciId: "k", rol: null },
+      hesapla,
+      oku: vi.fn(),
+    });
+    expect(hesapla).not.toHaveBeenCalled();
+  });
+
   it("rol yoksa okumaya gitmez", async () => {
     const oku = vi.fn();
     expect(
