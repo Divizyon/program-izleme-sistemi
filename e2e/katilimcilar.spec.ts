@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Katılım → Katılımcılar (196): filtreler, katılımcı ağacı, kişi kartı, trend.
-// Kişi kartı satırın altında açılır ve hiçbir satırı örtmez.
+// Kişi kartı tasarım (V2.1) gibi satırların üstünde açılır; satırlar yerinde kalır.
 //
 // Oturumsuz erişimin girişe yönlenmesi her zaman çalışır. Direktör hesabıyla
 // yapılan kontroller hesap bilgisi ortam değişkeniyle verilmezse atlanır
@@ -83,6 +83,7 @@ test.describe("direktör hesabıyla", () => {
     await expect(kisiler.first()).toBeVisible();
 
     // Kişi kartı
+    const sonYOnce = (await kisiler.last().boundingBox())!.y;
     const kisi = kisiler.first().getByRole("button");
     await kisi.click();
     const kart = page.getByRole("dialog");
@@ -92,20 +93,14 @@ test.describe("direktör hesabıyla", () => {
     await expect(kart.getByText("Sprint katılımı")).toBeVisible();
     await expect(kart.getByText(/^Kritik eşik %(50|60|70)$/)).toBeVisible();
 
-    // Kart hiçbir kişi satırını örtmez ve ağacın dışına taşmaz.
+    // Kart satırların üstünde açılır (satırlar kaymaz) ve ağacın dışına taşmaz.
     const kutu = await kart.boundingBox();
     const agacKutu = await agac.boundingBox();
     expect(kutu).not.toBeNull();
-    for (const satir of await kisiler.all()) {
-      const b = await satir.boundingBox();
-      if (!b || !kutu) continue;
-      const kesisir =
-        b.x < kutu.x + kutu.width &&
-        b.x + b.width > kutu.x &&
-        b.y < kutu.y + kutu.height &&
-        b.y + b.height > kutu.y;
-      expect(kesisir).toBe(false);
-    }
+    const sonSatir = kisiler.last();
+    const sonOnce = sonYOnce;
+    expect((await sonSatir.boundingBox())!.y).toBeCloseTo(sonOnce, 0);
+    expect(kutu!.y).toBeGreaterThanOrEqual(agacKutu!.y);
     expect(kutu!.y + kutu!.height).toBeLessThanOrEqual(
       agacKutu!.y + agacKutu!.height + 1,
     );

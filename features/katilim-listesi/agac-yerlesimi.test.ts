@@ -5,7 +5,8 @@ import {
   baglantiEgrisi,
   ekipKenarlari,
   EKIP_X,
-  KART_BOSLUK,
+  KART_KENAR,
+  kartKonumu,
   KART_YUKSEKLIK,
   KISI_YUKSEKLIK,
   merkezBaglantisi,
@@ -49,21 +50,28 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
     expect(y.ekipOrta[11] + 38).toBeLessThanOrEqual(y.yukseklik);
   });
 
-  it("kişi kartı satırın hemen altında; altındaki satırlar kart kadar iner, hiçbir satırı örtmez", () => {
+  it("kişi kartı tasarımdaki gibi satırların üstünde açılır: satırlar yerinde kalır, kart satıra ortalanır ve tuvalin içinde kalır", () => {
     const kapali = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: null });
-    const acik = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: 5 });
-    expect(acik.kartUst).toBe(acik.kisiUst[5] + KISI_YUKSEKLIK + KART_BOSLUK);
-    const kartAlt = acik.kartUst! + KART_YUKSEKLIK;
-    // Seçili satıra kadar yerinde; sonrası kartın altından başlar.
-    expect(acik.kisiUst[5]).toBe(kapali.kisiUst[5]);
-    expect(acik.kisiUst[6]).toBeGreaterThanOrEqual(kartAlt);
-    // Kart tuvalin içinde.
-    expect(kartAlt).toBeLessThanOrEqual(acik.yukseklik);
-    // Satırlar kart bölgesine girmez.
-    for (const ust of acik.kisiUst)
-      expect(ust + KISI_YUKSEKLIK <= acik.kartUst! || ust >= kartAlt).toBe(
-        true,
+    for (const sira of [0, 5, 13]) {
+      const acik = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: sira });
+      // Satırlar ve tuval kart yüzünden değişmez.
+      expect(acik.kisiUst).toEqual(kapali.kisiUst);
+      expect(acik.yukseklik).toBe(kapali.yukseklik);
+      const ust = acik.kartUst!;
+      expect(ust).toBeGreaterThanOrEqual(KART_KENAR);
+      expect(ust + KART_YUKSEKLIK).toBeLessThanOrEqual(
+        acik.yukseklik - KART_KENAR,
       );
+    }
+    // Ortadaki satırda kart satırın ortasına hizalı.
+    const orta = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: 6 });
+    expect(orta.kartUst! + KART_YUKSEKLIK / 2).toBeCloseTo(
+      orta.kisiUst[6] + KISI_YUKSEKLIK / 2,
+      6,
+    );
+    // Kenar satırlarında kart tuvale yaslanır.
+    expect(kartKonumu(0, 700)).toBe(KART_KENAR);
+    expect(kartKonumu(690, 700)).toBe(700 - KART_YUKSEKLIK - KART_KENAR);
   });
 
   it("seçili ekip sağa kayıp büyür, ötekiler sola kayıp küçülür", () => {

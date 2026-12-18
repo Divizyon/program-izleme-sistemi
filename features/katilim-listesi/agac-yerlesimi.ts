@@ -33,8 +33,8 @@ export const KART_GENISLIK = 380;
 export const KART_YUKSEKLIK = 300;
 /** Kartın sol kenarı, satırın başından bu kadar içeride (fotoğraf ve kodun sağı). */
 export const KART_SOL_PAYI = 96;
-/** Kart satırın hemen altına açılır; altındaki satırlar kart kadar aşağı iner. */
-export const KART_BOSLUK = 8;
+/** Kartın tuval kenarından en az uzaklığı. */
+export const KART_KENAR = 16;
 
 const KENAR = 32;
 
@@ -45,8 +45,22 @@ export interface AgacYerlesimi {
   ekipOrta: number[];
   /** Seçili ekibin kişi satırlarının üst kenarları; seçili ekip yoksa boş. */
   kisiUst: number[];
-  /** Açık kişi kartının üst kenarı; kart yoksa null. */
+  /** Açık kişi kartının üst kenarı; kart yoksa null. Kart satırların üstünde açılır. */
   kartUst: number | null;
+}
+
+/**
+ * Kişi kartının üst kenarı (tasarım): kart seçili satırın ortasına dikey
+ * ortalanır, tuvalin içinde kalacak şekilde sınırlanır. Satırların üstünde açılır.
+ */
+export function kartKonumu(satirUst: number, yukseklik: number): number {
+  return Math.max(
+    KART_KENAR,
+    Math.min(
+      yukseklik - KART_YUKSEKLIK - KART_KENAR,
+      satirUst + KISI_YUKSEKLIK / 2 - KART_YUKSEKLIK / 2,
+    ),
+  );
 }
 
 export function agacYerlesimi(
@@ -70,8 +84,6 @@ export function agacYerlesimi(
       ? ((kisiSayisi - 1) * kisiAdim) / 2 + KISI_YUKSEKLIK / 2 + KENAR
       : 0;
   const kartSirasi = secili?.kartSirasi ?? null;
-  const kayma =
-    kartSirasi === null ? 0 : KART_YUKSEKLIK + 2 * KART_BOSLUK - KENAR / 2;
 
   const merkezY = Math.max(TABAN_MERKEZ_Y, ekipYari, kisiYari);
   const ekipOrta = Array.from(
@@ -81,24 +93,13 @@ export function agacYerlesimi(
   const kisiUst = Array.from(
     { length: kisiSayisi },
     (_, i) =>
-      merkezY +
-      (i - (kisiSayisi - 1) / 2) * kisiAdim -
-      KISI_YUKSEKLIK / 2 +
-      (kartSirasi !== null && i > kartSirasi ? kayma : 0),
+      merkezY + (i - (kisiSayisi - 1) / 2) * kisiAdim - KISI_YUKSEKLIK / 2,
   );
-  const kartUst =
-    kartSirasi !== null && kisiUst[kartSirasi] !== undefined
-      ? kisiUst[kartSirasi] + KISI_YUKSEKLIK + KART_BOSLUK
-      : null;
-
   const ekipAlt = ekipOrta.length
     ? ekipOrta[ekipOrta.length - 1] + EKIP_YUKSEKLIK / 2 + KENAR
     : 0;
   const kisiAlt = kisiUst.length
-    ? Math.max(
-        kisiUst[kisiUst.length - 1] + KISI_YUKSEKLIK + KENAR,
-        kartUst === null ? 0 : kartUst + KART_YUKSEKLIK + KENAR,
-      )
+    ? kisiUst[kisiUst.length - 1] + KISI_YUKSEKLIK + KENAR
     : 0;
   const yukseklik = Math.max(
     TABAN_YUKSEKLIK,
@@ -106,6 +107,10 @@ export function agacYerlesimi(
     ekipAlt,
     kisiAlt,
   );
+  const kartUst =
+    kartSirasi !== null && kisiUst[kartSirasi] !== undefined
+      ? kartKonumu(kisiUst[kartSirasi], yukseklik)
+      : null;
   return { yukseklik, merkezY, ekipOrta, kisiUst, kartUst };
 }
 

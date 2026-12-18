@@ -16,6 +16,7 @@ import {
   ekipDonusumu,
   ekipKenarlari,
   KART_GENISLIK,
+  KART_YUKSEKLIK,
   KART_SOL_PAYI,
   KISI_GENISLIK,
   KISI_X,
@@ -78,7 +79,11 @@ export function KatilimciAgaci({
   yalnizcaKritik: boolean;
 }) {
   const [acikEkip, setAcikEkip] = useState<string | null>(null);
+  /** Kişi kartı: bağlı kişi (kapanış animasyonu bitene kadar durur) ve açık mı. */
   const [acikKisi, setAcikKisi] = useState<string | null>(null);
+  const [kartAcik, setKartAcik] = useState(false);
+  const kartZamani = useRef<number | undefined>(undefined);
+  const kartKaresi = useRef<number | undefined>(undefined);
   /** Her squad tıklamasında artar: bağlantı çizim animasyonu yeniden başlar. */
   const [tur, setTur] = useState(0);
   const kisiDugmeleri = useRef(new Map<string, HTMLButtonElement>());
@@ -99,16 +104,48 @@ export function KatilimciAgaci({
       : null,
   );
 
+  useEffect(
+    () => () => {
+      clearTimeout(kartZamani.current);
+      cancelAnimationFrame(kartKaresi.current ?? 0);
+    },
+    [],
+  );
+  const azaltilmis = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Kartı kapatır: önce küçülür, sonra kaldırılır (tasarım). */
+  const kartiKapat = (odakVer = true) => {
+    const id = acikKisi;
+    cancelAnimationFrame(kartKaresi.current ?? 0);
+    clearTimeout(kartZamani.current);
+    setKartAcik(false);
+    kartZamani.current = window.setTimeout(
+      () => setAcikKisi(null),
+      azaltilmis() ? 0 : 560,
+    );
+    // Odak, kartı açan kişi düğmesine döner.
+    if (odakVer && id)
+      requestAnimationFrame(() => kisiDugmeleri.current.get(id)?.focus());
+  };
+  /** Tasarımdaki davranış: aynı kişi kapatır, başka kişi kartı oraya taşır. */
+  const kisiTikla = (id: string) => {
+    if (acikKisi === id && kartAcik) return kartiKapat(false);
+    clearTimeout(kartZamani.current);
+    cancelAnimationFrame(kartKaresi.current ?? 0);
+    if (acikKisi !== null && kartAcik) return setAcikKisi(id);
+    setAcikKisi(id);
+    setKartAcik(false);
+    kartKaresi.current = requestAnimationFrame(() => {
+      kartKaresi.current = requestAnimationFrame(() => setKartAcik(true));
+    });
+  };
+
   const ekipTikla = (ad: string) => {
+    clearTimeout(kartZamani.current);
     setAcikKisi(null);
+    setKartAcik(false);
     setAcikEkip((a) => (a === ad ? null : ad));
     setTur((t) => t + 1);
-  };
-  const kartiKapat = () => {
-    const id = acikKisi;
-    setAcikKisi(null);
-    // Odak, kartı açan kişi düğmesine döner.
-    if (id) requestAnimationFrame(() => kisiDugmeleri.current.get(id)?.focus());
   };
   const tus = (e: KeyboardEvent) => {
     if (e.key === "Escape" && acikKisi) {
@@ -301,7 +338,7 @@ export function KatilimciAgaci({
         {seciliEkip?.kisiler.map((k, i) => {
           const kritik = k.durum === "kritik";
           const soluk = yalnizcaKritik && !kritik;
-          const acik = acikKisi === k.id;
+          const acik = acikKisi === k.id && kartAcik;
           return (
             <div
               key={`${tur}-${k.id}`}
@@ -325,7 +362,7 @@ export function KatilimciAgaci({
                 }}
                 aria-label={`${k.ad}, ${k.kod}: kişi kartını aç`}
                 aria-expanded={acik}
-                onClick={() => setAcikKisi((a) => (a === k.id ? null : k.id))}
+                onClick={() => kisiTikla(k.id)}
                 className={`katilimcilar-daire shrink-0 transition-transform duration-200 hover:scale-115 motion-reduce:transition-none ${ERISILEBILIR_DUGME} ${
                   acik
                     ? `scale-110 ring-4 ${kritik ? "ring-destructive/15" : "ring-brand/20"}`
@@ -372,14 +409,16 @@ export function KatilimciAgaci({
           );
         })}
 
-        {/* Kişi kartı: seçili satırın hemen altında. */}
+        {/* Kişi kartı (tasarım): satırların üstünde, seçili satıra ortalı açılır. */}
         {kartKisisi && y.kartUst !== null && (
           <KisiKarti
             kisi={kartKisisi}
             esik={esik}
             sprintAdi={agac.sprintAdi}
             ust={y.kartUst}
-            kapat={kartiKapat}
+            satirUst={y.kisiUst[kartSirasi]}
+            acik={kartAcik}
+            kapat={() => kartiKapat()}
           />
         )}
       </div>
@@ -445,12 +484,18 @@ function KisiKarti({
   esik,
   sprintAdi,
   ust,
+  satirUst,
+  acik,
   kapat,
 }: {
   kisi: AgacKisisi;
   esik: Esik;
   sprintAdi: string | null;
+  /** Açıkken kartın üst kenarı. */
   ust: number;
+  /** Kapalıyken kart satırdaki fotoğrafın üstünde 36 px'lik daire olarak durur. */
+  satirUst: number;
+  acik: boolean;
   kapat: () => void;
 }) {
   const kritik = kisi.durum === "kritik";
@@ -460,83 +505,92 @@ function KisiKarti({
       role="dialog"
       aria-label={`${kisi.ad} kişi kartı`}
       data-katilimcilar-kart
-      className={`absolute z-20 flex flex-col gap-3.5 rounded-md border-2 bg-card p-5 shadow-md ${
+      className={`katilimcilar-kart absolute z-20 overflow-hidden border-2 bg-card shadow-md ${
         kritik ? "border-destructive" : "border-brand"
       }`}
       style={{
-        left: KISI_X + KART_SOL_PAYI,
-        top: ust,
-        width: KART_GENISLIK,
-        height: 300,
-        // Büyüme kökeni: satırdaki fotoğrafın ortası.
-        transformOrigin: `${-(KART_SOL_PAYI - KISI_YUKSEKLIK / 2)}px -${KISI_YUKSEKLIK / 2 + 8}px`,
+        left: acik ? KISI_X + KART_SOL_PAYI : KISI_X,
+        top: acik ? ust : satirUst,
+        width: acik ? KART_GENISLIK : KISI_YUKSEKLIK,
+        height: acik ? KART_YUKSEKLIK : KISI_YUKSEKLIK,
+        borderRadius: acik ? 5 : KISI_YUKSEKLIK / 2,
+        opacity: acik ? 1 : 0,
       }}
     >
-      <div className="flex items-center gap-3.5 pr-10">
-        <KisiFotografi
-          ad={kisi.ad}
-          fotografAdresi={kisi.fotografAdresi}
-          piksel={64}
-          sinif={`size-16 border-2 ${
-            kritik
-              ? "border-destructive"
-              : veriYok
-                ? "border-dashed border-border"
-                : "border-brand"
-          }`}
-        />
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="truncate font-heading text-heading-md font-bold text-foreground">
-            {kisi.ad}
-          </span>
-          <span className="truncate text-body-sm text-muted-foreground">
-            {kisi.kod} · {kisi.ekip}
-          </span>
-          <span
-            className={`w-fit rounded-md px-2.5 py-0.5 text-label font-semibold ${
+      <div
+        className="katilimcilar-kart-ic absolute top-0 left-0 flex flex-col gap-3.5 p-5"
+        style={{
+          width: KART_GENISLIK,
+          height: KART_YUKSEKLIK,
+          opacity: acik ? 1 : 0,
+        }}
+      >
+        <div className="flex items-center gap-3.5 pr-10">
+          <KisiFotografi
+            ad={kisi.ad}
+            fotografAdresi={kisi.fotografAdresi}
+            piksel={64}
+            sinif={`size-16 border-2 ${
               kritik
-                ? "nokta-destructive bg-destructive-subtle text-foreground"
+                ? "border-destructive"
                 : veriYok
-                  ? "bg-muted text-muted-foreground"
-                  : "bg-brand/20 text-foreground"
+                  ? "border-dashed border-border"
+                  : "border-brand"
             }`}
-          >
-            {DURUM_ETIKETI[kisi.durum]}
+          />
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="truncate font-heading text-heading-md font-bold text-foreground">
+              {kisi.ad}
+            </span>
+            <span className="truncate text-body-sm text-muted-foreground">
+              {kisi.kod} · {kisi.ekip}
+            </span>
+            <span
+              className={`w-fit rounded-md px-2.5 py-0.5 text-label font-semibold ${
+                kritik
+                  ? "nokta-destructive bg-destructive-subtle text-foreground"
+                  : veriYok
+                    ? "bg-muted text-muted-foreground"
+                    : "bg-brand/20 text-foreground"
+              }`}
+            >
+              {DURUM_ETIKETI[kisi.durum]}
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          autoFocus
+          aria-label="Kişi kartını kapat"
+          onClick={kapat}
+          className={`katilimcilar-daire absolute top-2.5 right-2.5 flex size-10 items-center justify-center text-foreground hover:bg-muted ${ERISILEBILIR_DUGME}`}
+        >
+          <Ikon ad="kapat" className="size-4" />
+        </button>
+        <div className="flex items-baseline justify-between gap-2.5">
+          <span className="font-heading text-heading-sm font-bold text-foreground">
+            Katılım oranları
+          </span>
+          <span className="text-label text-muted-foreground">
+            Genel devam{" "}
+            <b className="font-bold text-foreground">{yuzde(kisi.oran)}</b>
           </span>
         </div>
-      </div>
-      <button
-        type="button"
-        autoFocus
-        aria-label="Kişi kartını kapat"
-        onClick={kapat}
-        className={`katilimcilar-daire absolute top-2.5 right-2.5 flex size-10 items-center justify-center text-foreground hover:bg-muted ${ERISILEBILIR_DUGME}`}
-      >
-        <Ikon ad="kapat" className="size-4" />
-      </button>
-      <div className="flex items-baseline justify-between gap-2.5">
-        <span className="font-heading text-heading-sm font-bold text-foreground">
-          Katılım oranları
-        </span>
-        <span className="text-label text-muted-foreground">
-          Genel devam{" "}
-          <b className="font-bold text-foreground">{yuzde(kisi.oran)}</b>
-        </span>
-      </div>
-      <Cubuk etiket="Etkinlik katılımı" oran={kisi.oran} esik={esik} />
-      <Cubuk
-        etiket={
-          sprintAdi ? `Sprint katılımı · ${sprintAdi}` : "Sprint katılımı"
-        }
-        oran={kisi.sprintOrani}
-        esik={esik}
-      />
-      <div className="mt-auto flex items-center gap-2 text-label text-muted-foreground">
-        <span
-          aria-hidden="true"
-          className="h-3 w-0.5 rounded-sm bg-foreground"
+        <Cubuk etiket="Etkinlik katılımı" oran={kisi.oran} esik={esik} />
+        <Cubuk
+          etiket={
+            sprintAdi ? `Sprint katılımı · ${sprintAdi}` : "Sprint katılımı"
+          }
+          oran={kisi.sprintOrani}
+          esik={esik}
         />
-        Kritik eşik %{esik}
+        <div className="mt-auto flex items-center gap-2 text-label text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="h-3 w-0.5 rounded-sm bg-foreground"
+          />
+          Kritik eşik %{esik}
+        </div>
       </div>
     </div>
   );

@@ -89,20 +89,19 @@
   animation: katilimcilar-dal-ac 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Kişi kartı fotoğraftan büyüyerek açılır; köken satırın fotoğrafına verilir. */
-@keyframes katilimcilar-kart-ac {
-  from {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Kişi kartı satırdaki fotoğraftan büyüyerek açılır, kapanırken geri küçülür. */
+.katilimcilar-kart {
+  transition:
+    left 0.55s cubic-bezier(0.3, 1.25, 0.5, 1),
+    top 0.55s cubic-bezier(0.3, 1.25, 0.5, 1),
+    width 0.55s cubic-bezier(0.3, 1.25, 0.5, 1),
+    height 0.55s cubic-bezier(0.3, 1.25, 0.5, 1),
+    border-radius 0.45s ease,
+    opacity 0.25s ease;
 }
 
-[data-katilimcilar-kart] {
-  animation: katilimcilar-kart-ac 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) both;
+.katilimcilar-kart-ic {
+  transition: opacity 0.3s ease;
 }
 
 /* Kart çubukları dolar. */
@@ -136,9 +135,12 @@
   .katilimcilar-merkez-ciz,
   .katilimcilar-akis,
   .katilimcilar-pencere,
-  [data-katilimcilar-dal],
-  [data-katilimcilar-kart] {
+  [data-katilimcilar-dal] {
     animation: none;
+  }
+  .katilimcilar-kart,
+  .katilimcilar-kart-ic {
+    transition: none;
   }
   .katilimcilar-akis {
     opacity: 0.9;

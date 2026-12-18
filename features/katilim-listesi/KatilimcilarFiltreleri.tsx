@@ -11,7 +11,6 @@ import {
 } from "@/lib/donem-kisayollari";
 import {
   ekibiDegistir,
-  ekipleriAra,
   isaretliEkipler,
   tumuIsaretliMi,
 } from "@/lib/ekip-secimi";
@@ -25,7 +24,6 @@ import {
   seciciSinirlari,
   type ProgramSiniri,
 } from "@/lib/tarih-araligi";
-import { formatGun } from "@/lib/tarih";
 
 import {
   ESIK_PARAMETRESI,
@@ -45,7 +43,7 @@ const CIP_ACIK = "border-secili bg-secili text-secili-yazi hover:bg-secili-2";
 const CIP_DEGER = "text-body-sm font-medium text-muted-foreground";
 const CIP_DEGER_ACIK = "text-secili-yazi/70";
 const PENCERE =
-  "katilimcilar-pencere absolute left-0 top-full z-30 mt-2 flex flex-col gap-2 rounded-md border border-border bg-card p-3 shadow-md";
+  "katilimcilar-pencere absolute left-0 top-full z-30 mt-2 flex flex-col rounded-md border border-border bg-card p-3 shadow-md";
 const SATIR =
   "flex h-11 w-full items-center gap-2.5 rounded-md border border-border bg-card px-3.5 text-left text-body-md font-semibold text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2";
 const GRUP = "flex flex-col gap-1 rounded-md bg-muted p-1";
@@ -78,7 +76,6 @@ export function KatilimcilarFiltreleri({
   const router = useRouter();
   const [, baslat] = useTransition();
   const [acik, setAcik] = useState<Pencere | null>(null);
-  const [arama, setArama] = useState("");
   const kok = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -119,7 +116,6 @@ export function KatilimcilarFiltreleri({
     );
   const ac = (p: Pencere) => setAcik((a) => (a === p ? null : p));
 
-  const gorunenEkipler = ekipleriAra(adlar, arama);
   const tarihMetni = aralikMetni(filtre.tarih);
   const [bas, setBas] = useState(
     filtre.tarih.tur === "aralik" ? filtre.tarih.baslangic : "",
@@ -128,6 +124,17 @@ export function KatilimcilarFiltreleri({
     filtre.tarih.tur === "aralik" ? filtre.tarih.bitis : "",
   );
   const sinirlar = seciciSinirlari(sinir, bas, bit);
+  /** Tasarımda "Uygula" yok: iki tarih de geçerliyse aralık hemen uygulanır. */
+  const aralikYaz = (yeniBas: string, yeniBit: string) => {
+    setBas(yeniBas);
+    setBit(yeniBit);
+    if (yeniBas && yeniBit && yeniBas <= yeniBit)
+      git(
+        filtreyiDegistir(filtre, {
+          tarih: { tur: "aralik", baslangic: yeniBas, bitis: yeniBit },
+        }),
+      );
+  };
 
   return (
     <div
@@ -156,16 +163,8 @@ export function KatilimcilarFiltreleri({
           <div
             role="group"
             aria-label="Ekip filtresi"
-            className={`${PENCERE} w-75`}
+            className={`${PENCERE} w-75 gap-2`}
           >
-            <input
-              type="search"
-              value={arama}
-              onChange={(e) => setArama(e.target.value)}
-              placeholder="Ekip ara"
-              aria-label="Ekip ara"
-              className={ALAN}
-            />
             <button
               type="button"
               role="checkbox"
@@ -176,26 +175,24 @@ export function KatilimcilarFiltreleri({
               <Kutu isaretli={tumu} />
               Tümünü seç
             </button>
-            {secenekler
-              .filter((s) => gorunenEkipler.includes(s.ad))
-              .map((s) => (
-                <button
-                  key={s.ad}
-                  type="button"
-                  role="checkbox"
-                  aria-checked={isaretli.includes(s.ad)}
-                  onClick={() =>
-                    ekipleriYaz(ekibiDegistir(adlar, isaretli, s.ad))
-                  }
-                  className={SATIR}
-                >
-                  <Kutu isaretli={isaretli.includes(s.ad)} />
-                  <span className="flex-1 truncate">{s.ad}</span>
-                  <span className="tabular-nums text-body-sm font-normal text-muted-foreground">
-                    {s.kisiSayisi}
-                  </span>
-                </button>
-              ))}
+            {secenekler.map((s) => (
+              <button
+                key={s.ad}
+                type="button"
+                role="checkbox"
+                aria-checked={isaretli.includes(s.ad)}
+                onClick={() =>
+                  ekipleriYaz(ekibiDegistir(adlar, isaretli, s.ad))
+                }
+                className={SATIR}
+              >
+                <Kutu isaretli={isaretli.includes(s.ad)} />
+                <span className="flex-1 truncate">{s.ad}</span>
+                <span className="tabular-nums text-body-sm font-normal text-muted-foreground">
+                  {s.kisiSayisi}
+                </span>
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -220,7 +217,7 @@ export function KatilimcilarFiltreleri({
           <div
             role="group"
             aria-label="Tarih filtresi"
-            className={`${PENCERE} w-70`}
+            className={`${PENCERE} w-70 gap-3`}
           >
             <div className={GRUP}>
               {donemKisayollari(filtre, kisayol).map((k) =>
@@ -258,7 +255,7 @@ export function KatilimcilarFiltreleri({
                   value={bas}
                   min={sinirlar.baslangic.min}
                   max={sinirlar.baslangic.max}
-                  onChange={(e) => setBas(e.target.value)}
+                  onChange={(e) => aralikYaz(e.target.value, bit)}
                   className={ALAN}
                 />
               </label>
@@ -270,30 +267,10 @@ export function KatilimcilarFiltreleri({
                   value={bit}
                   min={sinirlar.bitis.min}
                   max={sinirlar.bitis.max}
-                  onChange={(e) => setBit(e.target.value)}
+                  onChange={(e) => aralikYaz(bas, e.target.value)}
                   className={ALAN}
                 />
               </label>
-              {sinir && (
-                <p className="text-label text-muted-foreground tabular-nums">
-                  Program: {formatGun(sinir.ilk)} – {formatGun(sinir.son)}
-                </p>
-              )}
-              <button
-                type="button"
-                disabled={!bas || !bit || bas > bit}
-                onClick={() => {
-                  git(
-                    filtreyiDegistir(filtre, {
-                      tarih: { tur: "aralik", baslangic: bas, bitis: bit },
-                    }),
-                  );
-                  setAcik(null);
-                }}
-                className="inline-flex h-11 items-center justify-center rounded-md bg-secili px-4 text-body-md font-semibold text-secili-yazi hover:bg-secili-2 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Uygula
-              </button>
             </div>
           </div>
         )}
@@ -325,7 +302,7 @@ export function KatilimcilarFiltreleri({
           <div
             role="group"
             aria-label="Kritik eşik"
-            className={`${PENCERE} w-60`}
+            className={`${PENCERE} w-60 gap-2`}
           >
             <span className="text-body-md font-semibold text-foreground">
               Devam oranı eşiği
