@@ -5,15 +5,14 @@ import { oturumuOku } from "@/lib/oturum";
 import { panelMenusu, rozetEkle, uyariRozeti } from "@/lib/panel-menusu";
 import { acikUyariSayisiniOku } from "@/lib/supabase/uyari-deposu";
 
-import { CikisButonu } from "./CikisButonu";
 import { KENAR_MENU_CEREZI, KENAR_MENU_DAR } from "./kenar-menu";
 import { KenarMenuKabugu } from "./KenarMenuKabugu";
 import { PanelMenusu } from "./PanelMenusu";
 import { PanelMenusuIstemci } from "./PanelMenusuIstemci";
 
 /**
- * Bütün panel sayfalarının solundaki menü: aç/kapa düğmesi, uygulama adı,
- * ekranlar ve çıkış (T-0.7, T-0.9). Rol sunucuda okunur; rolü olmayan ya da
+ * Bütün panel sayfalarının solundaki menü: aç/kapa düğmesi, uygulama adı ve
+ * ekranlar (T-0.7). Çıkış üst bardaki hesap penceresinde (195). Rol sunucuda okunur; rolü olmayan ya da
  * oturumu olmayan hesaba hiçbir şey çizilmez (giriş ekranı, 403). Menü
  * yalnızca yol gösterir; yetki her sayfada sunucuda ayrıca kontrol edilir.
  * Dar/geniş seçimi çerezden okunur; dar ekranda menü üstte açılır/kapanır.
@@ -34,7 +33,6 @@ export async function PanelKenarMenusu() {
   return (
     <KenarMenuKabugu
       baslangicDar={cerezler.get(KENAR_MENU_CEREZI)?.value === KENAR_MENU_DAR}
-      alt={<CikisButonu />}
     >
       {/* Aktif öğe adresten bulunur; adresi henüz bilinmeyen sayfalarda
           menü işaretsiz çizilir. */}

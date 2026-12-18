@@ -207,6 +207,14 @@
      geçer ve son yerine yükselir (ana sayfa, kritik ekipler). Bitişte kartın
      kendi transform'u (inline) geçerli olur. */
   --animate-deste-arkaya: deste-arkaya 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* halka: üst bardaki profil fotoğrafının parçalı halkası yavaşça döner (195). */
+  --animate-halka: halka 12s linear infinite;
+
+  @keyframes halka {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 
   @keyframes belir {
     from {
@@ -982,11 +990,17 @@
   color: var(--color-baslik);
 }
 
-/* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ---- */
-.ust-serit {
+/* ---- Üst şerit: altında turuncu → sarı ince ışık çizgisi ----
+ * Kenar menünün başlığı (.kenar-serit, "Program İzleme" yazısının altı) aynı
+ * çizgiyi aynı yükseklikte taşır (195). Degrade sayfaya sabitlenir
+ * (background-attachment: fixed): iki parça yan yana tek çizgi gibi görünür.
+ * Dar ekranda menü üstte durduğu için çizgi yalnız üst bardadır. */
+.ust-serit,
+.kenar-serit {
   position: relative;
 }
-.ust-serit::after {
+.ust-serit::after,
+.kenar-serit::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -999,7 +1013,13 @@
     transparent 85%
   );
   background-size: 200% 100%;
+  background-attachment: fixed;
   animation: parilti 9s ease-in-out infinite alternate;
+}
+@media (width < 48rem) {
+  .kenar-serit::after {
+    content: none;
+  }
 }
 
 /* ---- Bölünmüş başlık (components/BolunmusMetin.tsx): kelimeler alttan,
@@ -1070,7 +1090,8 @@ main > header:first-child {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ust-serit::after {
+  .ust-serit::after,
+  .kenar-serit::after {
     animation: none;
   }
 }

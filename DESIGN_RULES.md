@@ -250,7 +250,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 
 ## 11. Gündüz / Gece davranışı
 
-- Varsayılan Gündüz; üst bardaki ☀/☾ ile değişir.
+- Varsayılan Gündüz; üst bardaki kaydırmalı Gündüz/Gece anahtarıyla değişir (gündüzde sol, gecede sağ; tuşta marka sarısı güneş/ay simgesi).
 - Mod yalnız renk token'larını değiştirir. Şekil, yazı ve yerleşim aynı kalır.
 - Gündüz'de yapılan bir renk kararı Gece'de kötü durmamalı: anlamsal token'ın Gece değeri aynı PR'da ayarlanır (§3.3).
 

@@ -45,18 +45,16 @@ export function useKenarMenu() {
 
 /**
  * Kenar menüsünün kabuğu: üstte üç çizgili aç/kapa düğmesi ve uygulama adı,
- * ortada menü, altta çıkış. Masaüstünde düğme menüyü daraltır (ikon şeridi)
+ * altında menü (çıkış üst bardaki hesap penceresinde, 195). Masaüstünde düğme menüyü daraltır (ikon şeridi)
  * ya da genişletir; seçim çerezde saklanır. Dar ekranda menü kapalı başlar,
  * düğmeyle açılır.
  */
 export function KenarMenuKabugu({
   baslangicDar,
   children,
-  alt,
 }: {
   baslangicDar: boolean;
   children: ReactNode;
-  alt: ReactNode;
 }) {
   const govdeKimligi = useId();
   const [dar, setDar] = useState(baslangicDar);
@@ -89,7 +87,10 @@ export function KenarMenuKabugu({
           dar ? "md:w-16" : "md:w-64"
         }`}
       >
-        <div className="flex h-12 shrink-0 items-center gap-2.5 px-3.5 md:border-b md:border-border">
+        {/* Alt çizgisi üst bardaki sarı çizgiyle aynı yükseklikte (h-12) ve
+            aynı degradede: ikisi tek çizgi gibi görünür (globals.css
+            .kenar-serit, 195). */}
+        <div className="kenar-serit flex h-12 shrink-0 items-center gap-2.5 px-3.5 md:border-b md:border-border">
           <button
             type="button"
             aria-label={acik ? "Menüyü kapat" : "Menüyü aç"}
@@ -142,7 +143,6 @@ export function KenarMenuKabugu({
           } min-h-0 flex-1 flex-col gap-4 px-3 py-4 md:flex md:overflow-x-hidden md:overflow-y-auto`}
         >
           {children}
-          <div className="mt-auto border-t border-border pt-3">{alt}</div>
         </div>
       </aside>
     </Durum>
