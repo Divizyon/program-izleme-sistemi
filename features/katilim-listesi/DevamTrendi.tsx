@@ -199,19 +199,22 @@ export function DevamTrendi({
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="flex items-baseline gap-2.5">
-                  <span className="font-heading text-heading-sm font-bold text-foreground">
+                  <span className="shrink-0 font-heading text-heading-sm font-bold whitespace-nowrap text-foreground">
                     {n.ad}
                   </span>
-                  <span className="text-label text-muted-foreground tabular-nums">
+                  <span
+                    title={formatGunAraligi(n.baslangic, n.bitis)}
+                    className="min-w-0 truncate text-label whitespace-nowrap text-muted-foreground tabular-nums"
+                  >
                     {formatGunAraligi(n.baslangic, n.bitis)}
                   </span>
                   {n.devamEdiyor && (
-                    <span className="rounded-md bg-muted px-2 text-label text-muted-foreground">
+                    <span className="shrink-0 rounded-md bg-muted px-2 text-label whitespace-nowrap text-muted-foreground">
                       {TREND_METINLERI.devamEdiyor}
                     </span>
                   )}
                   <span
-                    className={`ml-auto font-heading text-heading-sm font-bold text-foreground tabular-nums ${
+                    className={`ml-auto shrink-0 font-heading text-heading-sm font-bold whitespace-nowrap text-foreground tabular-nums ${
                       n.esikAltinda ? "nokta-destructive" : ""
                     }`}
                   >
