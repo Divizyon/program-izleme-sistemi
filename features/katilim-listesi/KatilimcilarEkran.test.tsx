@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AGAC_METINLERI, KatilimciAgaci, kisiIpucu } from "./KatilimciAgaci";
-import { DevamTrendi, TREND_METINLERI } from "./DevamTrendi";
+import { DevamTrendi, noktaX, TREND_METINLERI } from "./DevamTrendi";
+import { DevamTrendiKarti } from "./DevamTrendiKarti";
 import type { AgacModeli, TrendModeli } from "./agac";
 
 const AGAC: AgacModeli = {
@@ -44,6 +45,10 @@ const AGAC: AgacModeli = {
     { ad: "Güney", kisiSayisi: 1, ortalama: null, kisiler: [] },
   ],
 };
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 
 describe("katılımcı ağacı (ilk çizim)", () => {
   const html = renderToStaticMarkup(
@@ -111,10 +116,36 @@ const TREND: TrendModeli = {
 describe("devam trendi (ilk çizim)", () => {
   const html = renderToStaticMarkup(<DevamTrendi trend={TREND} esik={60} />);
 
-  it("Haftalık ve Sprint sekmeleri; gerçek veri olduğu için 'Örnek veri' etiketi yok", () => {
-    expect(html).toContain(TREND_METINLERI.haftalik);
-    expect(html).toContain(TREND_METINLERI.sprint);
-    expect(html).not.toContain("Örnek veri");
+  it("kart: üst satırda Haftalık ve Sprint sekmeleri, son güncelleme (Yenile yok); gerçek veri olduğu için 'Örnek veri' etiketi yok", () => {
+    const kart = renderToStaticMarkup(
+      <DevamTrendiKarti
+        trend={TREND}
+        esik={60}
+        hata={false}
+        sonGuncelleme={{
+          durum: "var",
+          zamanMetni: "18.12.2026 02:39",
+          sonuc: "success",
+          sonucMetni: "Başarılı",
+        }}
+      />,
+    );
+    expect(kart).toContain(TREND_METINLERI.haftalik);
+    expect(kart).toContain(TREND_METINLERI.sprint);
+    expect(kart).toContain("Son başarılı güncelleme:");
+    // Yenile düğmesi kaldırıldı (Esad kararı); son güncelleme bilgisi kalır.
+    expect(kart).not.toContain("Yenile");
+    expect(kart).toContain("Başarılı");
+    expect(kart).toContain("Hafta 2");
+    expect(kart).not.toContain("Örnek veri");
+  });
+
+  it("noktalar tasarımdaki gibi 138 birim aralıkla dizilir; tek nokta ortada", () => {
+    expect(noktaX(0, 5)).toBe(64);
+    expect(noktaX(1, 5) - noktaX(0, 5)).toBe(138);
+    expect(noktaX(0, 1)).toBe(340);
+    // Çok nokta grafiğe sığar.
+    expect(noktaX(19, 20)).toBeLessThanOrEqual(616);
   });
 
   it("hafta listesi: sıra, ad, aralık, oran; devam eden haftada 'devam ediyor'", () => {

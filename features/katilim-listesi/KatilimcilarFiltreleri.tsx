@@ -37,15 +37,23 @@ import {
 
 type Pencere = "ekip" | "tarih" | "kritik";
 
+// Tasarım (PO-S Katılımcılar V2.1): 44 px yüksekliğinde çipler, açık olan çip
+// siyah dolgulu; pencereler 12 px iç boşluklu, seçenekler 44 px yüksekliğinde.
 const CIP =
-  "inline-flex h-9 items-center gap-2 border border-border bg-card px-3 text-body-sm font-medium text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
-const CIP_ACIK = "bg-muted";
+  "inline-flex h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 font-heading text-body-md font-semibold text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2";
+const CIP_ACIK = "border-secili bg-secili text-secili-yazi hover:bg-secili-2";
+const CIP_DEGER = "text-body-sm font-medium text-muted-foreground";
+const CIP_DEGER_ACIK = "text-secili-yazi/70";
 const PENCERE =
-  "absolute left-0 top-full z-30 mt-2 flex flex-col gap-2 rounded-md border border-border bg-card p-3 shadow-card motion-safe:animate-belir";
+  "katilimcilar-pencere absolute left-0 top-full z-30 mt-2 flex flex-col gap-2 rounded-md border border-border bg-card p-3 shadow-md";
 const SATIR =
-  "flex h-9 w-full items-center gap-2 rounded-md px-2 text-left text-body-md text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
+  "flex h-11 w-full items-center gap-2.5 rounded-md border border-border bg-card px-3.5 text-left text-body-md font-semibold text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2";
+const GRUP = "flex flex-col gap-1 rounded-md bg-muted p-1";
+const ONAYAR =
+  "flex h-10 w-full items-center rounded-md px-4 text-left text-body-md font-semibold text-muted-foreground hover:bg-card/60 focus-visible:outline-2 focus-visible:outline-offset-2";
+const ONAYAR_ACIK = "bg-secili text-secili-yazi hover:bg-secili";
 const ALAN =
-  "h-9 w-full rounded-md border border-border bg-card px-2 text-body-sm text-foreground";
+  "h-11 w-full rounded-md border border-border bg-muted px-3 text-body-md text-foreground";
 
 /**
  * Ağaç kartının filtreleri (196). Durum adreste tutulur: ekip, tarih ve
@@ -136,18 +144,19 @@ export function KatilimcilarFiltreleri({
           onClick={() => ac("ekip")}
           className={`${CIP} ${acik === "ekip" ? CIP_ACIK : ""}`}
         >
-          <Ikon ad="ekip" className="size-4" />
           Ekip
-          <span className="tabular-nums text-muted-foreground">
+          <span
+            className={`tabular-nums ${CIP_DEGER} ${acik === "ekip" ? CIP_DEGER_ACIK : ""}`}
+          >
             {isaretli.length}/{adlar.length}
           </span>
-          <Ikon ad="asagi" className="size-3.5" />
+          <Ikon ad="asagi" className="ml-auto size-3.5" />
         </button>
         {acik === "ekip" && (
           <div
             role="group"
             aria-label="Ekip filtresi"
-            className={`${PENCERE} w-72`}
+            className={`${PENCERE} w-75`}
           >
             <input
               type="search"
@@ -182,7 +191,7 @@ export function KatilimcilarFiltreleri({
                 >
                   <Kutu isaretli={isaretli.includes(s.ad)} />
                   <span className="flex-1 truncate">{s.ad}</span>
-                  <span className="tabular-nums text-muted-foreground">
+                  <span className="tabular-nums text-body-sm font-normal text-muted-foreground">
                     {s.kisiSayisi}
                   </span>
                 </button>
@@ -199,47 +208,49 @@ export function KatilimcilarFiltreleri({
           onClick={() => ac("tarih")}
           className={`${CIP} ${acik === "tarih" ? CIP_ACIK : ""}`}
         >
-          <Ikon ad="takvim" className="size-4" />
           Tarih
-          <span className="tabular-nums text-muted-foreground">
+          <span
+            className={`tabular-nums ${CIP_DEGER} ${acik === "tarih" ? CIP_DEGER_ACIK : ""}`}
+          >
             {tarihMetni}
           </span>
-          <Ikon ad="asagi" className="size-3.5" />
+          <Ikon ad="asagi" className="ml-auto size-3.5" />
         </button>
         {acik === "tarih" && (
           <div
             role="group"
             aria-label="Tarih filtresi"
-            className={`${PENCERE} w-80`}
+            className={`${PENCERE} w-70`}
           >
-            {donemKisayollari(filtre, kisayol).map((k) =>
-              k.sorgu === null ? (
-                <span
-                  key={k.kod}
-                  aria-disabled="true"
-                  className={`${SATIR} cursor-not-allowed text-muted-foreground opacity-50`}
-                >
-                  {k.ad}
-                </span>
-              ) : (
-                <button
-                  key={k.kod}
-                  type="button"
-                  aria-pressed={k.secili}
-                  onClick={() => {
-                    const tarih = kisayolTarihi(k.kod, kisayol);
-                    if (tarih) git(filtreyiDegistir(filtre, { tarih }));
-                    setAcik(null);
-                  }}
-                  className={`${SATIR} ${k.secili ? "bg-muted font-semibold" : ""}`}
-                >
-                  <span className="flex-1">{k.ad}</span>
-                  {k.secili && <Ikon ad="tik" className="size-3.5" />}
-                </button>
-              ),
-            )}
-            <div className="flex flex-col gap-2 border-t border-border pt-2">
-              <label className="flex flex-col gap-1 text-label text-muted-foreground">
+            <div className={GRUP}>
+              {donemKisayollari(filtre, kisayol).map((k) =>
+                k.sorgu === null ? (
+                  <span
+                    key={k.kod}
+                    aria-disabled="true"
+                    className={`${ONAYAR} cursor-not-allowed opacity-50`}
+                  >
+                    {k.ad}
+                  </span>
+                ) : (
+                  <button
+                    key={k.kod}
+                    type="button"
+                    aria-pressed={k.secili}
+                    onClick={() => {
+                      const tarih = kisayolTarihi(k.kod, kisayol);
+                      if (tarih) git(filtreyiDegistir(filtre, { tarih }));
+                      setAcik(null);
+                    }}
+                    className={`${ONAYAR} ${k.secili ? ONAYAR_ACIK : ""}`}
+                  >
+                    {k.ad}
+                  </button>
+                ),
+              )}
+            </div>
+            <div className="flex flex-col gap-3">
+              <label className="flex flex-col gap-1.5 text-body-sm text-muted-foreground">
                 Başlangıç
                 <input
                   type="date"
@@ -251,7 +262,7 @@ export function KatilimcilarFiltreleri({
                   className={ALAN}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-label text-muted-foreground">
+              <label className="flex flex-col gap-1.5 text-body-sm text-muted-foreground">
                 Bitiş
                 <input
                   type="date"
@@ -279,7 +290,7 @@ export function KatilimcilarFiltreleri({
                   );
                   setAcik(null);
                 }}
-                className="inline-flex h-9 items-center justify-center bg-secili px-4 text-body-sm font-medium text-secili-yazi shadow-card hover:bg-secili-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 items-center justify-center rounded-md bg-secili px-4 text-body-md font-semibold text-secili-yazi hover:bg-secili-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Uygula
               </button>
@@ -291,61 +302,47 @@ export function KatilimcilarFiltreleri({
       <div className="relative">
         <button
           type="button"
-          aria-expanded={acik === "kritik"}
-          aria-haspopup="true"
-          onClick={() => ac("kritik")}
-          className={`${CIP} ${acik === "kritik" ? CIP_ACIK : ""}`}
+          aria-pressed={filtre.devamFiltresi}
+          onClick={() => {
+            // Çip anahtardır: açınca eşik penceresi de açılır (tasarım).
+            setAcik(filtre.devamFiltresi ? null : "kritik");
+            git(
+              filtreyiDegistir(filtre, {
+                devamFiltresi: !filtre.devamFiltresi,
+              }),
+            );
+          }}
+          className={`${CIP} ${filtre.devamFiltresi ? CIP_ACIK : ""}`}
         >
           Yalnızca kritik
-          <span className="text-muted-foreground">
+          <span
+            className={`${CIP_DEGER} ${filtre.devamFiltresi ? CIP_DEGER_ACIK : ""}`}
+          >
             {filtre.devamFiltresi ? "Açık" : "Kapalı"}
           </span>
-          <Ikon ad="asagi" className="size-3.5" />
         </button>
-        {acik === "kritik" && (
+        {acik === "kritik" && filtre.devamFiltresi && (
           <div
             role="group"
-            aria-label="Yalnızca kritik filtresi"
-            className={`${PENCERE} w-64`}
+            aria-label="Kritik eşik"
+            className={`${PENCERE} w-60`}
           >
-            <button
-              type="button"
-              role="switch"
-              aria-checked={filtre.devamFiltresi}
-              onClick={() =>
-                git(
-                  filtreyiDegistir(filtre, {
-                    devamFiltresi: !filtre.devamFiltresi,
-                  }),
-                )
-              }
-              className={SATIR}
-            >
-              <Kutu isaretli={filtre.devamFiltresi} />
-              <span className="flex-1">Yalnızca kritik</span>
-              <span className="text-muted-foreground">
-                {filtre.devamFiltresi ? "Açık" : "Kapalı"}
-              </span>
-            </button>
-            {filtre.devamFiltresi && (
-              <fieldset className="flex flex-col gap-1">
-                <legend className="px-2 pb-1 text-label text-muted-foreground">
-                  Devam oranı eşiği
-                </legend>
-                {ESIKLER.map((e) => (
-                  <button
-                    key={e}
-                    type="button"
-                    aria-pressed={e === esik}
-                    onClick={() => git(filtre, e)}
-                    className={`${SATIR} ${e === esik ? "bg-muted font-semibold" : ""}`}
-                  >
-                    <span className="flex-1">%{e} altı</span>
-                    {e === esik && <Ikon ad="tik" className="size-3.5" />}
-                  </button>
-                ))}
-              </fieldset>
-            )}
+            <span className="text-body-md font-semibold text-foreground">
+              Devam oranı eşiği
+            </span>
+            <div className={GRUP}>
+              {ESIKLER.map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  aria-pressed={e === esik}
+                  onClick={() => git(filtre, e)}
+                  className={`${ONAYAR} ${e === esik ? ONAYAR_ACIK : ""}`}
+                >
+                  %{e} altı
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -357,8 +354,8 @@ function Kutu({ isaretli }: { isaretli: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`flex size-4 shrink-0 items-center justify-center rounded-sm border border-border ${
-        isaretli ? "bg-secili text-secili-yazi" : "bg-card"
+      className={`flex size-5 shrink-0 items-center justify-center rounded-sm border-2 ${
+        isaretli ? "border-brand bg-brand text-siyah" : "border-border bg-card"
       }`}
     >
       {isaretli && <Ikon ad="tik" className="size-3" />}

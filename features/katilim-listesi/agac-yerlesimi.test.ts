@@ -3,61 +3,85 @@ import { describe, expect, it } from "vitest";
 import {
   agacYerlesimi,
   baglantiEgrisi,
-  EKIP_ARALIK,
-  EKIP_YUKSEKLIK,
-  EN_AZ_YUKSEKLIK,
+  ekipKenarlari,
+  EKIP_X,
+  KART_BOSLUK,
   KART_YUKSEKLIK,
-  kartUst,
-  KENAR,
-  KISI_ARALIK,
   KISI_YUKSEKLIK,
+  merkezBaglantisi,
+  MERKEZ_X,
+  TABAN_YUKSEKLIK,
 } from "./agac-yerlesimi";
 
-describe("ağaç yerleşimi", () => {
-  it("başlangıçta hiçbir dal açık değil: kişi satırı yok, ekipler ortalı", () => {
+describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
+  it("dört ekip, dal kapalı: tabanda 700 px, merkez 370; ekipler 130 px aralıkla ortalı", () => {
     const y = agacYerlesimi(4, null);
+    expect(y.yukseklik).toBe(TABAN_YUKSEKLIK);
+    expect(y.merkezY).toBe(370);
+    expect(y.ekipOrta).toEqual([175, 305, 435, 565]);
     expect(y.kisiUst).toEqual([]);
-    expect(y.yukseklik).toBe(EN_AZ_YUKSEKLIK);
-    const ilk = y.ekipUst[0];
-    const son = y.ekipUst[3] + EKIP_YUKSEKLIK;
-    // Üst ve alt boşluk eşit: ekipler tuvalde ortalı.
-    expect(ilk).toBeCloseTo(y.yukseklik - son, 6);
+    expect(y.kartUst).toBeNull();
   });
 
-  it("seçili ekibin kişileri sıralı, aralıklı ve tuvalin içinde", () => {
-    const y = agacYerlesimi(4, { sira: 0, kisiSayisi: 14 });
+  it("14 kişi: 640/14 px aralık (en çok 46), merkeze ortalı; satır yüksekliği 36", () => {
+    const y = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: null });
     expect(y.kisiUst).toHaveLength(14);
-    expect(y.kisiUst[1] - y.kisiUst[0]).toBe(KISI_YUKSEKLIK + KISI_ARALIK);
-    expect(y.kisiUst[0]).toBeGreaterThanOrEqual(KENAR);
-    expect(y.kisiUst[13] + KISI_YUKSEKLIK).toBeLessThanOrEqual(
-      y.yukseklik - KENAR,
+    expect(y.kisiUst[1] - y.kisiUst[0]).toBeCloseTo(640 / 14, 6);
+    const orta = (y.kisiUst[0] + y.kisiUst[13] + KISI_YUKSEKLIK) / 2;
+    expect(orta).toBeCloseTo(y.merkezY, 6);
+  });
+
+  it("çok kişi: aralık satır yüksekliğinin altına inmez, tuval uzar, satır taşmaz", () => {
+    const y = agacYerlesimi(2, { kisiSayisi: 40, kartSirasi: null });
+    expect(y.kisiUst[1] - y.kisiUst[0]).toBeGreaterThanOrEqual(
+      KISI_YUKSEKLIK + 2,
     );
+    expect(y.yukseklik).toBeGreaterThan(TABAN_YUKSEKLIK);
+    expect(y.kisiUst[0]).toBeGreaterThanOrEqual(0);
+    expect(y.kisiUst[39] + KISI_YUKSEKLIK).toBeLessThanOrEqual(y.yukseklik);
   });
 
-  it("çok kişili ekip tuvali uzatır; satırlar taşmaz", () => {
-    const y = agacYerlesimi(2, { sira: 1, kisiSayisi: 40 });
-    expect(y.yukseklik).toBeGreaterThan(EN_AZ_YUKSEKLIK);
-    expect(y.kisiUst[39] + KISI_YUKSEKLIK).toBeLessThanOrEqual(
-      y.yukseklik - KENAR,
-    );
+  it("çok ekip: kartlar üst üste binmez", () => {
+    const y = agacYerlesimi(12, null);
+    for (let i = 1; i < y.ekipOrta.length; i++)
+      expect(y.ekipOrta[i] - y.ekipOrta[i - 1]).toBeGreaterThanOrEqual(76);
+    expect(y.ekipOrta[0]).toBeGreaterThan(0);
+    expect(y.ekipOrta[11] + 38).toBeLessThanOrEqual(y.yukseklik);
   });
 
-  it("ekip kartları arasındaki boşluk sabit", () => {
-    const y = agacYerlesimi(3, null);
-    expect(y.ekipUst[1] - y.ekipUst[0]).toBe(EKIP_YUKSEKLIK + EKIP_ARALIK);
+  it("kişi kartı satırın hemen altında; altındaki satırlar kart kadar iner, hiçbir satırı örtmez", () => {
+    const kapali = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: null });
+    const acik = agacYerlesimi(4, { kisiSayisi: 14, kartSirasi: 5 });
+    expect(acik.kartUst).toBe(acik.kisiUst[5] + KISI_YUKSEKLIK + KART_BOSLUK);
+    const kartAlt = acik.kartUst! + KART_YUKSEKLIK;
+    // Seçili satıra kadar yerinde; sonrası kartın altından başlar.
+    expect(acik.kisiUst[5]).toBe(kapali.kisiUst[5]);
+    expect(acik.kisiUst[6]).toBeGreaterThanOrEqual(kartAlt);
+    // Kart tuvalin içinde.
+    expect(kartAlt).toBeLessThanOrEqual(acik.yukseklik);
+    // Satırlar kart bölgesine girmez.
+    for (const ust of acik.kisiUst)
+      expect(ust + KISI_YUKSEKLIK <= acik.kartUst! || ust >= kartAlt).toBe(
+        true,
+      );
   });
 
-  it("kişi kartı satıra hizalanır ama tuvalin dışına taşmaz", () => {
-    const y = agacYerlesimi(4, { sira: 0, kisiSayisi: 14 });
-    const ilk = kartUst(y.kisiUst[0], y.yukseklik);
-    const son = kartUst(y.kisiUst[13], y.yukseklik);
-    expect(ilk).toBeGreaterThanOrEqual(16);
-    expect(son + KART_YUKSEKLIK).toBeLessThanOrEqual(y.yukseklik - 16);
+  it("seçili ekip sağa kayıp büyür, ötekiler sola kayıp küçülür", () => {
+    expect(ekipKenarlari(true)).toEqual({
+      sol: EKIP_X + 36,
+      sag: EKIP_X + 36 + 236 * 1.1,
+    });
+    expect(ekipKenarlari(false).sol).toBe(EKIP_X - 24);
+    expect(ekipKenarlari(false).sag).toBeCloseTo(EKIP_X - 24 + 236 * 0.9, 6);
   });
 
-  it("bağlantı eğrisi iki noktayı birleştirir", () => {
-    expect(baglantiEgrisi(0, 10, 100, 50)).toBe(
-      "M 0 10 C 50 10, 50 50, 100 50",
-    );
+  it("kişi bağlantısı iki noktayı yatay teğetle birleştirir", () => {
+    expect(baglantiEgrisi(0, 10, 100, 50)).toBe("M0,10 C55,10 45,50 100,50");
+  });
+
+  it("merkez bağlantısı dairenin kenarından başlar ve ekibin kenarında biter", () => {
+    const d = merkezBaglantisi(370, 370, 220);
+    expect(d.startsWith(`M${MERKEZ_X + 80},370`)).toBe(true);
+    expect(d.endsWith("220,370")).toBe(true);
   });
 });

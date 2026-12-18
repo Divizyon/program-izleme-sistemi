@@ -14,7 +14,7 @@
 4. **Sprint.** Gerçek sprint verisi var (`ortak.sprints`, T-34.1 ile aynı kaynak), bu yüzden Sprint sekmesinde ve kişi kartındaki "Sprint katılımı"nda "Örnek veri" etiketi **yok**. Sprint verisi okunamazsa ya da program henüz sprint başlatmadıysa ekran açılır; sprint trendi boş mesaj verir, kişi kartında sprint barı "veri yok" yazar. Örnek veri üretilmez.
 5. **Kişi kodu (S01, S02…).** Veride kod alanı yok. Ekibin aktif üyeleri ada göre (Türkçe alfabe) sıralanıp 1'den numaralanır; kod filtreden bağımsızdır (kişinin ekibindeki sırası). Bir kişi ekip değiştirirse ya da yeni biri eklenirse kodlar kayabilir.
 6. **Fotoğraf.** `ortak.users.avatar_url`, `avatars` bucket'ından imzalı adres (1 saat; kullanıcının oturumuyla, RLS). Ortak parça `lib/avatar.ts` (bucket adı, imza süresi, baş harfler) ve `components/KisiFotografi.tsx`; `features/profil` aynı sabitleri artık oradan alır. Fotoğraf yoksa ya da adres alınamazsa baş harfler.
-7. **Köşe 5px, yalnız bu ekran.** `katilimcilar.css`, ekranın kök öğesinde (`[data-katilimcilar-ekrani]`) `--radius-sm/md/lg: 5px` tanımlar; ortak token'lar, DESIGN_RULES, DESIGN.md ve `check:tasarim` değişmedi. Ekranın içindeki açılır listeler portal kullanmaz, bu yüzden değişkeni miras alır.
+7. **Köşe 5px; daireler hariç, yalnız bu ekran.** `katilimcilar.css`, ekranın kök öğesinde (`[data-katilimcilar-ekrani]`) `--radius-sm/md/lg: 5px` tanımlar; ortak token'lar, DESIGN_RULES, DESIGN.md ve `check:tasarim` değişmedi. Ekranın içindeki açılır listeler portal kullanmaz, bu yüzden değişkeni miras alır.
 8. **Trend kapsamı.** Devam trendi seçili ekipleri ve tarih filtresini izler: seçili (boşsa tüm) ekiplerin aktif katılımcıları tek grup, aralığa değen haftalar ve sprintler, oran aralıktaki etkinliklerle.
 
 ## Hesap kuralları
@@ -38,8 +38,15 @@
 - Kişi kartı fotoğraftan büyüyerek açılır; başka kişiye tıklayınca geçer; kapatma düğmesi, Esc ve aynı kişiye tekrar tıklama kapatır, odak kişi düğmesine döner. Kart ağaç tuvalinin içinde kalır.
 - `prefers-reduced-motion` açıkken animasyonlar kapalıdır. Ekip ve kişi düğmeleri klavye ile odaklanır (Enter / Boşluk).
 
-## Tasarımdan ayrılanlar (rapora yazıldı)
+## Tasarım revizesi (V2.1'in aynısı)
 
-- Merkez düğüm ve kapatma düğmesi daire değil 5px köşeli kare: DESIGN_RULES §7 tam yuvarlağı yalnız nokta, madde işareti ve avatar için bırakıyor. Fotoğraflar yuvarlak.
-- Tasarımdaki "Örnek veri" etiketleri gerçek veri olduğu için yok (karar 4).
-- Durum metni renkle birlikte metinle de verilir ("kritik" noktası, "Kritik eşiğin altında").
+Esad kararıyla ekran "PO-S Katılımcılar V2.1" tasarımının aynısıdır; kabul kriterleri esastır, çelişirse kriter kazanır.
+
+- Filtreler "Katılımcı ağacı" başlığının altında, solda. Çipler 44 px; açık çip siyah dolgulu. "Yalnızca kritik" çipi anahtardır: açınca eşik penceresi de açılır.
+- Ağaç tasarımdaki sabit tuvalde (1212 px; dar ekranda yatay kayar): merkez **daire** (açık turuncu hale, kesik halka, turuncu daire ve ikon), squad kartları yay şeklinde 130 px aralıkla. Seçili squad sağa 36 px kayıp 1,1 büyür, ötekiler sola kayıp 0,9 küçülür ve sönükleşir; merkezden seçili karta turuncu, noktaları akan bağlantı; kişiler yelpaze eğrilerle (kritik kırmızı, ötekiler turuncu) sağ sütunda açılır.
+- **Daireler:** merkez düğüm, kişi fotoğrafı düğmesi ve kişi kartı kapatma düğmesi tam yuvarlaktır; bu yalnız `katilimcilar.css` içindeki `.katilimcilar-daire` ile verilir. Ortak token, DESIGN_RULES ve `check:tasarim` değişmedi. PR notu: "196: merkez düğüm ve kişi kartı kapatma düğmesi tasarım gereği daire, yalnız bu ekranda."
+- **Kişi kartı satırları örtmez** (kriter, tasarımdan üstün): kart seçili satırın hemen altında açılır, altındaki satırlar kart kadar aşağı iner, tuval uzar. Görünüşü tasarımdaki karttır; fotoğraftan büyüyerek açılır.
+- **Yenile düğmesi kaldırıldı** (Esad kararı; kriter 4'ün "Yenile düğmesi" kısmı kalktı). "Son başarılı güncelleme … Başarılı" kalır. `components/OrtakYenileme` geriye uyumlu iki isteğe bağlı seçenek aldı: `basta` (üst satırın soluna öğe, sekmeler için) ve `yenileDugmesi` (varsayılan true). Başka ekranlar değişmedi. Hata durumundaki "Tekrar dene" kalır.
+- Devam trendi kartı tasarımdaki gibi başlıksız: solda sekmeler, sağda son güncelleme; grafik 640×270 birim, noktalar 138 birim aralıkla, altı t2 dolgulu; liste 36 px sıra kutulu.
+- Renkler token'lardan (turuncu = `brand`, kritik = `destructive`); durum yazı renginde değil nokta ve "(kritik)" metniyle.
+- "Örnek veri" etiketleri gerçek veri olduğu için yok (karar 4).

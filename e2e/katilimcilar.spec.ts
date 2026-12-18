@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Katılım → Katılımcılar (196): filtreler, katılımcı ağacı, kişi kartı, trend.
+// Kişi kartı satırın altında açılır ve hiçbir satırı örtmez.
 //
 // Oturumsuz erişimin girişe yönlenmesi her zaman çalışır. Direktör hesabıyla
 // yapılan kontroller hesap bilgisi ortam değişkeniyle verilmezse atlanır
@@ -48,9 +49,7 @@ test.describe("direktör hesabıyla", () => {
     await expect(
       page.getByRole("heading", { name: "Katılımcı ağacı", level: 2 }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Devam trendi", level: 2 }),
-    ).toBeVisible();
+    await expect(page.locator('[aria-label="Devam trendi"]')).toBeVisible();
     const filtreler = page.getByRole("toolbar", { name: "Filtreler" });
     for (const ad of ["Ekip", "Tarih", "Yalnızca kritik"])
       await expect(filtreler.getByRole("button", { name: ad })).toBeVisible();
@@ -58,6 +57,9 @@ test.describe("direktör hesabıyla", () => {
       page.getByRole("button", { name: "Haftalık", exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Örnek veri")).toHaveCount(0);
+    // Yenile düğmesi Esad'ın kararıyla kalktı; son güncelleme bilgisi kalır.
+    await expect(page.getByRole("button", { name: "Yenile" })).toHaveCount(0);
+    await expect(page.getByText("Son başarılı güncelleme")).toBeVisible();
 
     const agac = page.locator("[data-katilimcilar-agaci]");
     test.skip((await agac.count()) === 0, "Dev'de katılımcı verisi yok");
@@ -89,6 +91,24 @@ test.describe("direktör hesabıyla", () => {
     await expect(kart.getByText("Etkinlik katılımı")).toBeVisible();
     await expect(kart.getByText("Sprint katılımı")).toBeVisible();
     await expect(kart.getByText(/^Kritik eşik %(50|60|70)$/)).toBeVisible();
+
+    // Kart hiçbir kişi satırını örtmez ve ağacın dışına taşmaz.
+    const kutu = await kart.boundingBox();
+    const agacKutu = await agac.boundingBox();
+    expect(kutu).not.toBeNull();
+    for (const satir of await kisiler.all()) {
+      const b = await satir.boundingBox();
+      if (!b || !kutu) continue;
+      const kesisir =
+        b.x < kutu.x + kutu.width &&
+        b.x + b.width > kutu.x &&
+        b.y < kutu.y + kutu.height &&
+        b.y + b.height > kutu.y;
+      expect(kesisir).toBe(false);
+    }
+    expect(kutu!.y + kutu!.height).toBeLessThanOrEqual(
+      agacKutu!.y + agacKutu!.height + 1,
+    );
     await page.keyboard.press("Escape");
     await expect(kart).toHaveCount(0);
 
@@ -131,22 +151,19 @@ test.describe("direktör hesabıyla", () => {
     ).toContainText(`${once - 1}/${once}`);
   });
 
-  test("'Yalnızca kritik' açılınca eşik seçimi görünür; eşik adrese yazılır", async ({
+  test("'Yalnızca kritik' çipi anahtardır: açınca eşik penceresi görünür, eşik adrese yazılır", async ({
     page,
   }) => {
     await girisYapVeAc(page);
     const filtreler = page.getByRole("toolbar", { name: "Filtreler" });
-    await filtreler.getByRole("button", { name: /Yalnızca kritik/ }).click();
-    const pencere = page.getByRole("group", {
-      name: "Yalnızca kritik filtresi",
-    });
-    await expect(pencere.getByText("%70 altı")).toHaveCount(0);
-    await pencere.getByRole("switch").click();
+    const cip = filtreler.getByRole("button", { name: /Yalnızca kritik/ });
+    await expect(cip).toHaveAttribute("aria-pressed", "false");
+    await cip.click();
     await expect(page).toHaveURL(/[?&]devam=kritik/);
-    await page
-      .getByRole("group", { name: "Yalnızca kritik filtresi" })
-      .getByRole("button", { name: "%70 altı" })
-      .click();
+    await expect(cip).toHaveAttribute("aria-pressed", "true");
+    const pencere = page.getByRole("group", { name: "Kritik eşik" });
+    await expect(pencere.getByText("Devam oranı eşiği")).toBeVisible();
+    await pencere.getByRole("button", { name: "%70 altı" }).click();
     await expect(page).toHaveURL(/[?&]esik=70/);
   });
 

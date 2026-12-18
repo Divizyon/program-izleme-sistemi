@@ -217,4 +217,19 @@ describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
     expect(uretim).not.toContain("ulaşılamıyor");
     expect(uretim).toContain("Ürünler");
   });
+
+  it("yenileDugmesi false ise Yenile düğmesi yok, son güncelleme kalır", () => {
+    const html = renderToStaticMarkup(
+      <OrtakYenileme
+        hata={false}
+        sonGuncelleme={GUNCELLEME}
+        bos={<p>—</p>}
+        yenileDugmesi={false}
+      >
+        <p>Tablo</p>
+      </OrtakYenileme>,
+    );
+    expect(html).toContain("10.12.2026 02:05");
+    expect(html).not.toContain("Yenile");
+  });
 });

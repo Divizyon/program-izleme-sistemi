@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Ikon } from "@/components/Ikon";
 import { KisiFotografi } from "@/components/KisiFotografi";
@@ -13,13 +13,21 @@ import {
   EKIP_GENISLIK,
   EKIP_X,
   EKIP_YUKSEKLIK,
+  ekipDonusumu,
+  ekipKenarlari,
   KART_GENISLIK,
   KART_SOL_PAYI,
-  kartUst,
+  KISI_GENISLIK,
   KISI_X,
   KISI_YUKSEKLIK,
   MERKEZ_DAIRE,
-  MERKEZ_GENISLIK,
+  MERKEZ_HALE,
+  MERKEZ_HALKA,
+  MERKEZ_X,
+  MERKEZ_YAZI_ALTI,
+  MERKEZ_YAZI_GENISLIK,
+  merkezBaglantisi,
+  TUVAL_GENISLIK,
 } from "./agac-yerlesimi";
 
 export const AGAC_METINLERI = {
@@ -46,18 +54,18 @@ export function kisiIpucu(k: AgacKisisi): string {
     : `${k.kod}: ${formatOran(k.oran)} devam, ${formatOran(100 - k.oran)} devamsızlık`;
 }
 
-// tasarim-kurallari-yoksay: kişi düğmesi avatarı sarar; odak halkası avatar gibi tam yuvarlaktır (DESIGN_RULES §7).
-const AVATAR_DUGMESI = "shrink-0 rounded-full";
-
 const ERISILEBILIR_DUGME =
   "focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /**
- * Katılımcı ağacı (196): solda "Katılımcılar" düğümü, ondan her ekibe dal;
- * ekibe tıklanınca kişileri sağda açılır, kişiye tıklanınca kişi kartı
- * fotoğraftan büyüyerek açılır. Durum (açık ekip, açık kişi) tarayıcıda
- * tutulur; veri ve eşik sunucudan gelir. Klavye: ekip ve kişi düğmeleri
- * odaklanır, Enter ve Boşluk çalışır, Esc kartı kapatır.
+ * Katılımcı ağacı (196, tasarım: PO-S Katılımcılar V2.1). Solda merkez daire,
+ * ondan sağa squad kartları; squad'a tıklayınca kart sağa kayıp büyür, ötekiler
+ * geri çekilir, merkezden seçili karta noktalı bir bağlantı akar ve kişiler
+ * yelpaze eğrilerle sağda açılır. Kişiye tıklayınca kişi kartı fotoğraftan
+ * büyüyerek satırın hemen altında açılır; altındaki satırlar kart kadar iner,
+ * hiçbir satır örtülmez. Durum (açık squad, açık kişi) tarayıcıda tutulur;
+ * veri ve eşik sunucudan gelir. Klavye: squad ve kişi düğmeleri odaklanır,
+ * Enter ve Boşluk çalışır, Esc kartı kapatır.
  */
 export function KatilimciAgaci({
   agac,
@@ -71,20 +79,30 @@ export function KatilimciAgaci({
 }) {
   const [acikEkip, setAcikEkip] = useState<string | null>(null);
   const [acikKisi, setAcikKisi] = useState<string | null>(null);
+  /** Her squad tıklamasında artar: bağlantı çizim animasyonu yeniden başlar. */
+  const [tur, setTur] = useState(0);
   const kisiDugmeleri = useRef(new Map<string, HTMLButtonElement>());
 
   const secili = agac.ekipler.findIndex((e) => e.ad === acikEkip);
   const seciliEkip = secili >= 0 ? agac.ekipler[secili] : null;
-  const yerlesim = agacYerlesimi(
+  const kartSirasi = seciliEkip
+    ? seciliEkip.kisiler.findIndex((k) => k.id === acikKisi)
+    : -1;
+  const kartKisisi = kartSirasi >= 0 ? seciliEkip!.kisiler[kartSirasi] : null;
+  const y = agacYerlesimi(
     agac.ekipler.length,
-    seciliEkip ? { sira: secili, kisiSayisi: seciliEkip.kisiler.length } : null,
+    seciliEkip
+      ? {
+          kisiSayisi: seciliEkip.kisiler.length,
+          kartSirasi: kartKisisi ? kartSirasi : null,
+        }
+      : null,
   );
-  const kartKisisi = seciliEkip?.kisiler.find((k) => k.id === acikKisi) ?? null;
-  const kartSirasi = kartKisisi ? seciliEkip!.kisiler.indexOf(kartKisisi) : -1;
 
   const ekipTikla = (ad: string) => {
     setAcikKisi(null);
     setAcikEkip((a) => (a === ad ? null : ad));
+    setTur((t) => t + 1);
   };
   const kartiKapat = () => {
     const id = acikKisi;
@@ -100,119 +118,166 @@ export function KatilimciAgaci({
   };
 
   const toplamMetni = `${agac.kisiSayisi} kişi · ${agac.ekipSayisi} squad`;
-  const ekipSayisi = agac.ekipler.length;
+  const seciliKenar = ekipKenarlari(true);
 
   return (
     <div className="overflow-x-auto" onKeyDown={tus}>
       <div
-        className="relative flex"
-        style={{ height: yerlesim.yukseklik, minWidth: KISI_X + 520 }}
+        className="relative mx-auto"
+        style={{ width: TUVAL_GENISLIK, height: y.yukseklik }}
         data-katilimcilar-agaci
       >
-        {/* Bağlantı çizgileri: merkez → ekip ve (seçili) ekip → kişi. */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0"
-          width={KISI_X}
-          height={yerlesim.yukseklik}
+          className="pointer-events-none absolute inset-0"
+          width={TUVAL_GENISLIK}
+          height={y.yukseklik}
         >
+          <circle
+            cx={MERKEZ_X}
+            cy={y.merkezY}
+            r={MERKEZ_HALKA}
+            fill="none"
+            strokeDasharray="3 6"
+            className="stroke-border"
+          />
+          <circle
+            cx={MERKEZ_X}
+            cy={y.merkezY}
+            r={MERKEZ_HALE}
+            className="fill-brand/10 stroke-border"
+          />
           {agac.ekipler.map((e, i) => {
-            const y = yerlesim.ekipUst[i] + EKIP_YUKSEKLIK / 2;
             const on = i === secili;
             return (
               <path
                 key={e.ad}
-                d={baglantiEgrisi(
-                  MERKEZ_GENISLIK / 2 + MERKEZ_DAIRE / 2,
-                  yerlesim.merkezY,
-                  EKIP_X,
-                  y,
+                d={merkezBaglantisi(
+                  y.merkezY,
+                  y.ekipOrta[i],
+                  ekipKenarlari(on).sol,
                 )}
                 fill="none"
-                strokeWidth={on ? 2.6 : 1.4}
+                strokeWidth={1.4}
                 strokeLinecap="round"
-                className={on ? "stroke-brand" : "stroke-border"}
+                className="stroke-border"
+                style={{
+                  opacity: on ? 0 : secili >= 0 ? 0.6 : 1,
+                  transition: "opacity 0.4s ease",
+                }}
               />
             );
           })}
+          {seciliEkip && (
+            <g key={`merkez-${tur}`}>
+              <path
+                d={merkezBaglantisi(
+                  y.merkezY,
+                  y.ekipOrta[secili],
+                  seciliKenar.sol,
+                )}
+                pathLength={1}
+                fill="none"
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                className="katilimcilar-merkez-ciz stroke-brand"
+              />
+              <path
+                d={merkezBaglantisi(
+                  y.merkezY,
+                  y.ekipOrta[secili],
+                  seciliEkip ? seciliKenar.sol : 0,
+                )}
+                fill="none"
+                strokeWidth={5}
+                strokeLinecap="round"
+                className="katilimcilar-akis stroke-brand"
+              />
+            </g>
+          )}
           {seciliEkip?.kisiler.map((k, i) => (
             <path
-              key={k.id}
+              key={`${tur}-${k.id}`}
               d={baglantiEgrisi(
-                EKIP_X + EKIP_GENISLIK,
-                yerlesim.ekipUst[secili] + EKIP_YUKSEKLIK / 2,
+                seciliKenar.sag,
+                y.ekipOrta[secili],
                 KISI_X,
-                yerlesim.kisiUst[i] + KISI_YUKSEKLIK / 2,
+                y.kisiUst[i] + KISI_YUKSEKLIK / 2,
               )}
+              pathLength={1}
               fill="none"
               strokeWidth={1.6}
               strokeLinecap="round"
-              className={
+              className={`katilimcilar-ciz ${
                 k.durum === "kritik"
                   ? "stroke-destructive"
                   : k.durum === "veri_yok"
                     ? "stroke-border"
                     : "stroke-brand"
-              }
+              }`}
+              style={{ animationDelay: `${20 + Math.min(i, 30) * 35}ms` }}
             />
           ))}
         </svg>
 
         {/* Merkez düğüm */}
         <div
-          className="absolute flex flex-col items-center gap-3 text-center"
+          aria-hidden="true"
+          className="katilimcilar-daire absolute flex items-center justify-center bg-brand text-siyah"
           style={{
-            left: 0,
-            width: MERKEZ_GENISLIK,
-            top: yerlesim.merkezY - MERKEZ_DAIRE / 2,
+            left: MERKEZ_X - MERKEZ_DAIRE / 2,
+            top: y.merkezY - MERKEZ_DAIRE / 2,
+            width: MERKEZ_DAIRE,
+            height: MERKEZ_DAIRE,
           }}
         >
-          <span
-            aria-hidden="true"
-            className="flex items-center justify-center rounded-md bg-brand text-siyah"
-            style={{ width: MERKEZ_DAIRE, height: MERKEZ_DAIRE }}
-          >
-            <Ikon ad="ekip" className="size-10" />
+          <Ikon ad="ekip" className="size-11" />
+        </div>
+        <div
+          className="absolute flex flex-col items-center text-center"
+          style={{
+            left: MERKEZ_X - MERKEZ_YAZI_GENISLIK / 2,
+            top: y.merkezY + MERKEZ_YAZI_ALTI,
+            width: MERKEZ_YAZI_GENISLIK,
+          }}
+        >
+          <span className="font-heading text-heading-md font-bold text-foreground">
+            Katılımcılar
           </span>
-          <span className="flex flex-col">
-            <span className="font-heading text-heading-md text-foreground">
-              Katılımcılar
-            </span>
-            <span className="text-body-sm text-muted-foreground">
-              {toplamMetni}
-            </span>
+          <span className="text-body-sm text-muted-foreground">
+            {toplamMetni}
           </span>
         </div>
 
-        {/* Ekip kartları */}
+        {/* Squad kartları */}
         {agac.ekipler.map((e, i) => {
           const on = i === secili;
           const geride = secili >= 0 && !on;
+          const { kayma, olcek } = ekipDonusumu(on);
           return (
             <button
               key={e.ad}
               type="button"
               aria-expanded={on}
               onClick={() => ekipTikla(e.ad)}
-              className={`absolute flex items-center gap-3 border bg-card px-4 text-left shadow-card transition-[transform,opacity,background-color] duration-500 ease-out hover:bg-muted motion-reduce:transition-none ${ERISILEBILIR_DUGME} rounded-md ${
+              className={`katilimcilar-ekip absolute flex origin-left items-center gap-2.5 bg-card px-3.5 text-left hover:bg-muted ${ERISILEBILIR_DUGME} ${
                 on
-                  ? "z-10 scale-105 border-2 border-brand"
-                  : geride
-                    ? "scale-95 border-border opacity-60"
-                    : "border-border"
-              }`}
+                  ? "z-10 border-2 border-brand ring-4 ring-brand/20"
+                  : "border border-border"
+              } ${geride ? "opacity-60" : ""}`}
               style={{
                 left: EKIP_X,
-                top: yerlesim.ekipUst[i],
+                top: y.ekipOrta[i] - EKIP_YUKSEKLIK / 2,
                 width: EKIP_GENISLIK,
                 height: EKIP_YUKSEKLIK,
+                transform: `translateX(${kayma}px) scale(${olcek})`,
               }}
             >
-              <span className="min-w-9 font-heading text-display text-foreground tabular-nums">
+              <span className="min-w-9 font-heading text-display font-extrabold text-foreground tabular-nums">
                 {e.kisiSayisi}
               </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate font-heading text-heading-sm text-foreground">
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="truncate font-heading text-heading-sm font-bold whitespace-nowrap text-foreground">
                   {e.ad}
                 </span>
                 <span className="text-label text-muted-foreground">
@@ -223,14 +288,10 @@ export function KatilimciAgaci({
           );
         })}
 
-        {ekipSayisi > 0 && seciliEkip === null && (
+        {agac.ekipler.length > 0 && seciliEkip === null && (
           <p
             className="absolute text-center text-body-md text-muted-foreground"
-            style={{
-              left: KISI_X,
-              right: 16,
-              top: yerlesim.merkezY - 12,
-            }}
+            style={{ left: 660, top: y.merkezY - 40, width: 440 }}
           >
             {AGAC_METINLERI.ipucu}
           </p>
@@ -240,20 +301,20 @@ export function KatilimciAgaci({
         {seciliEkip?.kisiler.map((k, i) => {
           const kritik = k.durum === "kritik";
           const soluk = yalnizcaKritik && !kritik;
+          const acik = acikKisi === k.id;
           return (
             <div
-              key={k.id}
+              key={`${tur}-${k.id}`}
               data-katilimcilar-dal
               title={kisiIpucu(k)}
-              className={`absolute flex items-center gap-3 pr-4 transition-opacity duration-300 motion-reduce:transition-none ${
-                soluk ? "opacity-35" : ""
-              }`}
+              className="absolute flex items-center gap-3"
               style={{
                 left: KISI_X,
-                right: 0,
-                top: yerlesim.kisiUst[i],
+                top: y.kisiUst[i],
+                width: KISI_GENISLIK,
                 height: KISI_YUKSEKLIK,
-                animationDelay: `${Math.min(i, 20) * 30}ms`,
+                opacity: soluk ? 0.35 : 1,
+                animationDelay: `${60 + Math.min(i, 30) * 35}ms`,
               }}
             >
               <button
@@ -263,9 +324,13 @@ export function KatilimciAgaci({
                   else kisiDugmeleri.current.delete(k.id);
                 }}
                 aria-label={`${k.ad}, ${k.kod}: kişi kartını aç`}
-                aria-expanded={acikKisi === k.id}
+                aria-expanded={acik}
                 onClick={() => setAcikKisi((a) => (a === k.id ? null : k.id))}
-                className={`${AVATAR_DUGMESI} transition-transform duration-200 hover:scale-110 motion-reduce:transition-none ${ERISILEBILIR_DUGME}`}
+                className={`katilimcilar-daire shrink-0 transition-transform duration-200 hover:scale-115 motion-reduce:transition-none ${ERISILEBILIR_DUGME} ${
+                  acik
+                    ? `scale-110 ring-4 ${kritik ? "ring-destructive/15" : "ring-brand/20"}`
+                    : ""
+                }`}
               >
                 <KisiFotografi
                   ad={k.ad}
@@ -275,12 +340,12 @@ export function KatilimciAgaci({
                     kritik
                       ? "border-destructive"
                       : k.durum === "veri_yok"
-                        ? "border-dashed border-muted-foreground"
-                        : "border-border"
+                        ? "border-dashed border-border"
+                        : "border-brand"
                   }`}
                 />
               </button>
-              <span className="w-8 shrink-0 text-label text-muted-foreground tabular-nums">
+              <span className="w-8 shrink-0 text-label font-semibold text-muted-foreground">
                 {k.kod}
               </span>
               <span className="h-2 flex-1 overflow-hidden rounded-sm bg-muted">
@@ -294,10 +359,10 @@ export function KatilimciAgaci({
                 )}
               </span>
               <span
-                className={`w-24 shrink-0 text-right text-body-sm tabular-nums ${
+                className={`w-14 shrink-0 text-right text-body-sm font-semibold tabular-nums ${
                   k.durum === "veri_yok"
                     ? "text-muted-foreground"
-                    : "font-semibold text-foreground"
+                    : "text-foreground"
                 } ${kritik ? "nokta-destructive justify-end" : ""}`}
               >
                 {yuzde(k.oran)}
@@ -307,18 +372,13 @@ export function KatilimciAgaci({
           );
         })}
 
-        {/* Kişi kartı */}
-        {kartKisisi && (
+        {/* Kişi kartı: seçili satırın hemen altında. */}
+        {kartKisisi && y.kartUst !== null && (
           <KisiKarti
             kisi={kartKisisi}
             esik={esik}
             sprintAdi={agac.sprintAdi}
-            ust={kartUst(yerlesim.kisiUst[kartSirasi], yerlesim.yukseklik)}
-            satirOrta={
-              yerlesim.kisiUst[kartSirasi] +
-              KISI_YUKSEKLIK / 2 -
-              kartUst(yerlesim.kisiUst[kartSirasi], yerlesim.yukseklik)
-            }
+            ust={y.kartUst}
             kapat={kartiKapat}
           />
         )}
@@ -337,12 +397,18 @@ function Cubuk({
   esik: Esik;
 }) {
   const kritik = oran !== null && oran < esik;
+  // Çubuk açılışta dolar: ilk çizimde 0, sonraki karede gerçek değer.
+  const [dolu, setDolu] = useState(false);
+  useEffect(() => {
+    const kare = requestAnimationFrame(() => setDolu(true));
+    return () => cancelAnimationFrame(kare);
+  }, []);
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between text-body-sm text-muted-foreground">
         <span>{etiket}</span>
         <b
-          className={`font-semibold text-foreground ${kritik ? "nokta-destructive" : ""}`}
+          className={`font-bold text-foreground ${kritik ? "nokta-destructive" : ""}`}
         >
           {yuzde(oran)}
           {kritik && <span className="sr-only"> (kritik)</span>}
@@ -355,16 +421,18 @@ function Cubuk({
       >
         {oran !== null && (
           <span
-            className={`absolute inset-y-0 left-0 rounded-sm ${
+            className={`katilimcilar-doluluk absolute inset-y-0 left-0 rounded-sm ${
               kritik ? "bg-destructive" : "bg-brand"
             }`}
-            style={{ width: `${Math.min(100, Math.max(0, oran))}%` }}
+            style={{
+              width: dolu ? `${Math.min(100, Math.max(0, oran))}%` : 0,
+            }}
           />
         )}
         {/* Kritik eşik çizgisi */}
         <span
           aria-hidden="true"
-          className="absolute -top-1 -bottom-1 w-0.5 bg-foreground"
+          className="absolute -top-1 -bottom-1 -ml-px w-0.5 rounded-sm bg-foreground"
           style={{ left: `${esik}%` }}
         />
       </div>
@@ -377,31 +445,31 @@ function KisiKarti({
   esik,
   sprintAdi,
   ust,
-  satirOrta,
   kapat,
 }: {
   kisi: AgacKisisi;
   esik: Esik;
   sprintAdi: string | null;
   ust: number;
-  /** Satırın ortası, kartın üstünden (büyüme kökeni). */
-  satirOrta: number;
   kapat: () => void;
 }) {
   const kritik = kisi.durum === "kritik";
+  const veriYok = kisi.durum === "veri_yok";
   return (
     <div
       role="dialog"
       aria-label={`${kisi.ad} kişi kartı`}
       data-katilimcilar-kart
-      className={`absolute z-20 flex flex-col gap-3.5 rounded-md border-2 bg-card p-5 shadow-card ${
+      className={`absolute z-20 flex flex-col gap-3.5 rounded-md border-2 bg-card p-5 shadow-md ${
         kritik ? "border-destructive" : "border-brand"
       }`}
       style={{
         left: KISI_X + KART_SOL_PAYI,
         top: ust,
         width: KART_GENISLIK,
-        transformOrigin: `0 ${satirOrta}px`,
+        height: 300,
+        // Büyüme kökeni: satırdaki fotoğrafın ortası.
+        transformOrigin: `${-(KART_SOL_PAYI - KISI_YUKSEKLIK / 2)}px -${KISI_YUKSEKLIK / 2 + 8}px`,
       }}
     >
       <div className="flex items-center gap-3.5 pr-10">
@@ -409,18 +477,28 @@ function KisiKarti({
           ad={kisi.ad}
           fotografAdresi={kisi.fotografAdresi}
           piksel={64}
-          sinif={`size-16 border-2 ${kritik ? "border-destructive" : "border-border"}`}
+          sinif={`size-16 border-2 ${
+            kritik
+              ? "border-destructive"
+              : veriYok
+                ? "border-dashed border-border"
+                : "border-brand"
+          }`}
         />
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="truncate font-heading text-heading-md text-foreground">
+          <span className="truncate font-heading text-heading-md font-bold text-foreground">
             {kisi.ad}
           </span>
           <span className="truncate text-body-sm text-muted-foreground">
             {kisi.kod} · {kisi.ekip}
           </span>
           <span
-            className={`w-fit border border-border px-2 py-0.5 text-label text-foreground ${
-              kritik ? "nokta-destructive" : ""
+            className={`w-fit rounded-md px-2.5 py-0.5 text-label font-semibold ${
+              kritik
+                ? "nokta-destructive bg-destructive-subtle text-foreground"
+                : veriYok
+                  ? "bg-muted text-muted-foreground"
+                  : "bg-brand/20 text-foreground"
             }`}
           >
             {DURUM_ETIKETI[kisi.durum]}
@@ -432,17 +510,17 @@ function KisiKarti({
         autoFocus
         aria-label="Kişi kartını kapat"
         onClick={kapat}
-        className={`absolute top-2.5 right-2.5 flex size-10 items-center justify-center rounded-md text-foreground hover:bg-muted ${ERISILEBILIR_DUGME}`}
+        className={`katilimcilar-daire absolute top-2.5 right-2.5 flex size-10 items-center justify-center text-foreground hover:bg-muted ${ERISILEBILIR_DUGME}`}
       >
         <Ikon ad="kapat" className="size-4" />
       </button>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-heading text-heading-sm text-foreground">
+      <div className="flex items-baseline justify-between gap-2.5">
+        <span className="font-heading text-heading-sm font-bold text-foreground">
           Katılım oranları
         </span>
         <span className="text-label text-muted-foreground">
           Genel devam{" "}
-          <b className="font-semibold text-foreground">{yuzde(kisi.oran)}</b>
+          <b className="font-bold text-foreground">{yuzde(kisi.oran)}</b>
         </span>
       </div>
       <Cubuk etiket="Etkinlik katılımı" oran={kisi.oran} esik={esik} />
@@ -454,7 +532,10 @@ function KisiKarti({
         esik={esik}
       />
       <div className="mt-auto flex items-center gap-2 text-label text-muted-foreground">
-        <span aria-hidden="true" className="h-3 w-0.5 bg-foreground" />
+        <span
+          aria-hidden="true"
+          className="h-3 w-0.5 rounded-sm bg-foreground"
+        />
         Kritik eşik %{esik}
       </div>
     </div>
