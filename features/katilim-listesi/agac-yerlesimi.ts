@@ -60,14 +60,53 @@ export interface AgacYerlesimi {
  * Kişi kartının üst kenarı (tasarım): kart seçili satırın ortasına dikey
  * ortalanır, tuvalin içinde kalacak şekilde sınırlanır. Satırların üstünde açılır.
  */
-export function kartKonumu(satirUst: number, yukseklik: number): number {
-  return Math.max(
-    KART_KENAR,
-    Math.min(
-      yukseklik - KART_YUKSEKLIK - KART_KENAR,
-      satirUst + KISI_YUKSEKLIK / 2 - KART_YUKSEKLIK / 2,
-    ),
-  );
+export function kartKonumu(
+  satirUst: number,
+  yukseklik: number,
+  gorunur?: GorunurAralik,
+): number {
+  const istenen = satirUst + KISI_YUKSEKLIK / 2 - KART_YUKSEKLIK / 2;
+  let en = KART_KENAR;
+  let cok = yukseklik - KART_YUKSEKLIK - KART_KENAR;
+  // Seçim anında görünen alan kartı da içine alabiliyorsa onunla sınırla.
+  if (gorunur) {
+    const gEn = Math.max(en, gorunur.ust);
+    const gCok = Math.min(cok, gorunur.alt - KART_YUKSEKLIK);
+    if (gEn <= gCok) {
+      en = gEn;
+      cok = gCok;
+    }
+  }
+  return Math.max(en, Math.min(cok, istenen));
+}
+
+/** Tuval koordinatında, kullanıcının o an gördüğü dikey aralık. */
+export interface GorunurAralik {
+  ust: number;
+  alt: number;
+}
+
+/** Görünür alanın kenarlarından bırakılan pay (tuval px). */
+export const GORUNUR_PAY = 16;
+
+/**
+ * Seçim anındaki görünen alanı tuval koordinatına çevirir.
+ * @param tuvalUst tuvalin pencere üstüne göre üst kenarı (getBoundingClientRect().top)
+ * @param pencereYuksekligi window.innerHeight
+ * @param ustEngel sayfanın üstünde görünür kalan sabit üst bar yüksekliği (yoksa 0)
+ * @param olcek tuval ölçeği (agacOlcegi)
+ */
+export function gorunurAraligi(
+  tuvalUst: number,
+  pencereYuksekligi: number,
+  ustEngel: number,
+  olcek: number,
+): GorunurAralik {
+  const o = olcek > 0 ? olcek : 1;
+  return {
+    ust: (Math.max(0, ustEngel) + GORUNUR_PAY - tuvalUst) / o,
+    alt: (pencereYuksekligi - GORUNUR_PAY - tuvalUst) / o,
+  };
 }
 
 export function agacYerlesimi(
@@ -78,6 +117,8 @@ export function agacYerlesimi(
     kisiSayisi: number;
     kartSirasi: number | null;
   } | null,
+  /** Seçim anında görünen alan; yalnız 4'ten çok squad'da kişi sütununu içine alır. */
+  gorunur?: GorunurAralik,
 ): AgacYerlesimi {
   const ekipAdim = Math.max(
     EKIP_YUKSEKLIK + 8,
@@ -109,10 +150,24 @@ export function agacYerlesimi(
     (_, i) => merkezY + (i - (ekipSayisi - 1) / 2) * ekipAdim,
   );
   const seciliOrta = secili !== null ? ekipOrta[secili.ekipSirasi] : undefined;
-  const kisiMerkez =
+  let kisiMerkez =
     ekipSayisi > 4 && seciliOrta !== undefined
       ? Math.max(kisiYari, seciliOrta)
       : Math.max(TABAN_MERKEZ_Y, kisiYari);
+  if (ekipSayisi > 4 && gorunur && kisiSayisi > 0) {
+    // Sütunu görünür aralığın içine kaydır: alttan taşıyorsa yukarı, üstten
+    // taşıyorsa aşağı; sütun aralıktan uzunsa ilk satır aralığın üstünden başlar.
+    const yari = ((kisiSayisi - 1) * kisiAdim) / 2 + KISI_YUKSEKLIK / 2;
+    const ilkUst = kisiMerkez - yari;
+    const sonAlt = kisiMerkez + yari;
+    let kayma = 0;
+    if (sonAlt - ilkUst > gorunur.alt - gorunur.ust)
+      kayma = gorunur.ust - ilkUst;
+    else if (sonAlt > gorunur.alt) kayma = gorunur.alt - sonAlt;
+    else if (ilkUst < gorunur.ust) kayma = gorunur.ust - ilkUst;
+    // Tuvalin üst sınırı (kenar boşluğu) her zaman geçerli.
+    kisiMerkez = Math.max(kisiYari, kisiMerkez + kayma);
+  }
   const kisiUst = Array.from(
     { length: kisiSayisi },
     (_, i) =>
@@ -132,7 +187,7 @@ export function agacYerlesimi(
   );
   const kartUst =
     kartSirasi !== null && kisiUst[kartSirasi] !== undefined
-      ? kartKonumu(kisiUst[kartSirasi], yukseklik)
+      ? kartKonumu(kisiUst[kartSirasi], yukseklik, gorunur)
       : null;
   return { yukseklik, merkezY, ekipOrta, kisiUst, kartUst };
 }

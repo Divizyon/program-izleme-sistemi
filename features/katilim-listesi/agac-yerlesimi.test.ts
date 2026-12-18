@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   agacOlcegi,
+  gorunurAraligi,
   agacYerlesimi,
   baglantiEgrisi,
   ekipKenarlari,
@@ -210,5 +211,60 @@ describe("ağaç yerleşimi (tasarım ölçüleri)", () => {
     // Ölçülemeyen genişlikte (ilk çizim, 0) ölçek 1.
     expect(agacOlcegi(0)).toBe(1);
     expect(agacOlcegi(Number.NaN)).toBe(1);
+  });
+
+  describe("görünür alan (seçim anında ölçülür)", () => {
+    const sec = (sira: number, kisi: number, kart: number | null = null) => ({
+      ekipSirasi: sira,
+      kisiSayisi: kisi,
+      kartSirasi: kart,
+    });
+
+    it("tarayıcı koordinatını tuval koordinatına çevirir (üst bar ve pay düşülür, ölçekle bölünür)", () => {
+      // Tuval pencerenin 300 px üstünde başlıyor (sayfa aşağı kaydırılmış), üst bar yok.
+      expect(gorunurAraligi(-300, 900, 0, 1)).toEqual({ ust: 316, alt: 1184 });
+      // Üst bar 68 px görünüyorsa üst sınır onun altından başlar; ölçek 0.5.
+      expect(gorunurAraligi(0, 800, 68, 0.5)).toEqual({ ust: 168, alt: 1568 });
+      // Üst bar kaydırılıp çıkmışsa (negatif alt kenar) 0 sayılır.
+      expect(gorunurAraligi(-100, 800, -40, 1).ust).toBe(116);
+    });
+
+    it("alttaki squad seçilince satırların hepsi aralığın içinde açılır", () => {
+      const aralik = { ust: 600, alt: 1100 };
+      const y = agacYerlesimi(11, sec(10, 10), aralik);
+      expect(y.kisiUst[0]).toBeGreaterThanOrEqual(aralik.ust);
+      expect(y.kisiUst[9] + KISI_YUKSEKLIK).toBeLessThanOrEqual(aralik.alt);
+      // Aralık yoksa revize-7 davranışı (seçili squad hizası).
+      const yok = agacYerlesimi(11, sec(10, 10));
+      expect(yok.kisiUst[9] + KISI_YUKSEKLIK).toBeGreaterThan(aralik.alt);
+    });
+
+    it("üstten taşıyorsa aşağı kayar; tuval kenarı yine geçerli", () => {
+      const aralik = { ust: 400, alt: 900 };
+      const y = agacYerlesimi(11, sec(0, 5), aralik);
+      expect(y.kisiUst[0]).toBeGreaterThanOrEqual(aralik.ust);
+      const ustte = agacYerlesimi(11, sec(0, 5), { ust: -500, alt: 100 });
+      expect(ustte.kisiUst[0]).toBeGreaterThanOrEqual(32);
+    });
+
+    it("sütun aralıktan uzunsa ilk satır aralığın üstünden başlar", () => {
+      const aralik = { ust: 500, alt: 700 };
+      const y = agacYerlesimi(11, sec(5, 20), aralik);
+      expect(y.kisiUst[0]).toBeCloseTo(aralik.ust, 6);
+    });
+
+    it("kişi kartı da görünür aralıkta kalır", () => {
+      const aralik = { ust: 600, alt: 1100 };
+      const y = agacYerlesimi(11, sec(10, 10, 9), aralik);
+      expect(y.kartUst!).toBeGreaterThanOrEqual(aralik.ust);
+      expect(y.kartUst! + KART_YUKSEKLIK).toBeLessThanOrEqual(aralik.alt);
+    });
+
+    it("aralık yoksa ya da ≤ 4 squad varsa sonuç değişmez (tasarım)", () => {
+      const a = agacYerlesimi(4, sec(3, 14), { ust: 900, alt: 1200 });
+      const b = agacYerlesimi(4, sec(3, 14));
+      expect(a).toEqual(b);
+      expect(a.kisiUst[0]).toBeCloseTo(370 - (13 * (640 / 14)) / 2 - 18, 6);
+    });
   });
 });
