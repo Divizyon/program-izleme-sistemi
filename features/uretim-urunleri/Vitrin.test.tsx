@@ -56,10 +56,11 @@ describe("Vitrin (Marketplace ürünleri, V2)", () => {
     expect(html).toContain("Kategorisiz");
   });
 
-  it("platform süzgeci tek seçenekte (yalnızca Tümü) görünmez", () => {
+  it("platform ve kategori düğmeleri Marketplace'in sabit listesinden", () => {
     const html = renderToStaticMarkup(
       <Vitrin urunler={[urun("a")]} gecmisler={GECMIS} />,
     );
-    expect(html).not.toContain("Platforma göre süz");
+    for (const ad of ["Masaüstü", "Araç/Kütüphane", "Blockchain"])
+      expect(html).toContain(ad);
   });
 });

@@ -111,7 +111,7 @@ export function GorselGezgini({
         <>
           <span
             aria-hidden="true"
-            className="absolute start-2 top-2 z-10 bg-secili/75 px-2.5 py-0.5 text-body-sm font-medium text-secili-yazi tabular-nums"
+            className="vitrin-hap absolute start-2 top-2 z-10 bg-secili/75 px-2.5 py-0.5 text-body-sm font-medium text-secili-yazi tabular-nums"
           >
             {sira + 1} / {n}
           </span>

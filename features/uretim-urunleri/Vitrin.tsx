@@ -2,7 +2,6 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 
-import { Ikon } from "@/components/Ikon";
 import { GERCEKLESEN_METINLERI } from "@/lib/gerceklesen-urun-sayimi";
 
 import { GorselGezgini } from "./GorselGezgini";
@@ -68,7 +67,7 @@ const OLGUNLUK_NOKTASI: Record<string, string> = {
 };
 
 const YUVARLAK_DUGME =
-  "inline-flex size-13 shrink-0 items-center justify-center bg-secili text-heading-md text-secili-yazi shadow-card transition-transform duration-300 hover:scale-105 active:scale-95 motion-reduce:transition-none";
+  "vitrin-hap inline-flex size-13 shrink-0 items-center justify-center bg-secili text-heading-md text-secili-yazi shadow-card transition-transform duration-300 hover:scale-105 active:scale-95 motion-reduce:transition-none";
 
 export function Vitrin({
   urunler,
@@ -127,7 +126,7 @@ export function Vitrin({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <h2
           id="vitrin-basligi"
-          className="font-heading text-heading-lg text-foreground"
+          className="font-heading text-heading-lg font-extrabold text-foreground"
         >
           Vitrin
         </h2>
@@ -159,7 +158,7 @@ export function Vitrin({
           <div
             role="group"
             aria-label="Platforma göre süz"
-            className="ms-auto inline-flex flex-wrap gap-1 bg-muted p-1"
+            className="vitrin-kose-14 ms-auto inline-flex flex-wrap gap-1 bg-muted p-1"
           >
             {platformlar.map((p) => (
               <button
@@ -167,7 +166,7 @@ export function Vitrin({
                 type="button"
                 aria-pressed={secim.platform === p}
                 onClick={() => sec({ ...secim, platform: p })}
-                className="h-11 px-3.5 text-body-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card motion-reduce:transition-none"
+                className="vitrin-kose-10 h-11 px-3.5 text-body-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card motion-reduce:transition-none"
               >
                 {p}
               </button>
@@ -238,7 +237,7 @@ export function Vitrin({
               type="button"
               aria-pressed={d["aria-pressed"]}
               onClick={d.onClick}
-              className="inline-flex h-11 items-center gap-2 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground aria-pressed:border-secili"
+              className="vitrin-hap inline-flex h-11 items-center gap-2 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground aria-pressed:border-secili"
             >
               <span className={d.nokta} />
               {k.ad} · {k.sayi}
@@ -248,14 +247,14 @@ export function Vitrin({
       </div>
 
       {n === 0 ? (
-        <div className="flex flex-col items-center gap-3 border-2 border-dashed border-border px-4 py-12 text-center">
+        <div className="vitrin-kose-24 flex flex-col items-center gap-3 border-2 border-dashed border-border px-4 py-12 text-center">
           <p className="font-heading text-heading-sm text-foreground">
             {M.filtreyeUyanYok}
           </p>
           <button
             type="button"
             onClick={() => sec(VARSAYILAN_SECIM)}
-            className="inline-flex h-11 items-center border border-border bg-card px-4 text-body-sm font-medium text-foreground hover:bg-muted"
+            className="vitrin-hap inline-flex h-11 items-center border border-border bg-card px-4 text-body-sm font-medium text-foreground hover:bg-muted"
           >
             Süzgeci temizle
           </button>
@@ -322,11 +321,11 @@ export function Vitrin({
                 e.stopPropagation();
               }
             }}
-            className="group relative h-112 cursor-grab touch-pan-y overflow-hidden border border-border vitrin-sahne perspective-distant data-surukle:cursor-grabbing"
+            className="vitrin-kose-24 group relative h-112 cursor-grab touch-pan-y overflow-hidden border border-border vitrin-sahne perspective-distant data-surukle:cursor-grabbing"
           >
             <span
               aria-hidden="true"
-              className="vitrin-zemin pointer-events-none absolute bottom-6 left-1/2 h-18 w-160 -translate-x-1/2"
+              className="vitrin-zemin vitrin-hap pointer-events-none absolute bottom-6 left-1/2 h-18 w-160 -translate-x-1/2"
             />
             <div
               style={{
@@ -364,7 +363,7 @@ export function Vitrin({
                           tabIndex={-1}
                           aria-label={`${u.ad} ürününü öne getir`}
                           onClick={() => dondur(uzaklik)}
-                          className="absolute inset-0 z-30"
+                          className="vitrin-kose-20 absolute inset-0 z-30"
                         />
                       )}
                     </div>
@@ -446,7 +445,7 @@ function UrunKarti({
       inert={!onde}
       onMouseEnter={() => setUzerinde(true)}
       onMouseLeave={() => setUzerinde(false)}
-      className={`kart relative flex h-full flex-col overflow-hidden border bg-card shadow-card transition-[scale,border-color,box-shadow] duration-500 motion-reduce:transition-none ${
+      className={`kart vitrin-kose-20 relative flex h-full flex-col overflow-hidden border bg-card shadow-card transition-[scale,border-color,box-shadow] duration-500 motion-reduce:transition-none ${
         onde
           ? "scale-107 border-brand shadow-md motion-safe:animate-vitrin-suzul"
           : "border-border"
@@ -475,7 +474,7 @@ function UrunKarti({
         />
         {u.olgunlukAdi && (
           <span
-            className={`absolute start-2 bottom-8 z-10 inline-flex items-center bg-card px-2.5 py-0.5 text-body-sm font-medium text-foreground shadow-card ${u.olgunluk ? OLGUNLUK_NOKTASI[u.olgunluk] : ""}`}
+            className={`vitrin-hap absolute start-2 bottom-8 z-10 inline-flex items-center bg-card px-2.5 py-0.5 text-body-sm font-medium text-foreground shadow-card ${u.olgunluk ? OLGUNLUK_NOKTASI[u.olgunluk] : ""}`}
           >
             {u.olgunlukAdi}
           </span>
@@ -488,15 +487,26 @@ function UrunKarti({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${u.ad} Marketplace sayfasını yeni sekmede aç`}
-              className="inline-flex size-11 items-center justify-center bg-brand text-heading-sm text-siyah shadow-card transition-transform duration-300 hover:scale-110 motion-reduce:transition-none"
+              className="vitrin-hap inline-flex size-11 items-center justify-center bg-brand text-heading-sm text-siyah shadow-card transition-transform duration-300 hover:scale-110 motion-reduce:transition-none"
             >
-              <Ikon ad="ok" className="size-4" />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4.5"
+              >
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
             </a>
           </span>
         )}
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-4">
-        <span className="truncate font-heading text-heading-sm text-foreground">
+        <span className="truncate font-heading text-heading-sm font-bold text-foreground">
           {u.ad}
         </span>
         <p className="truncate text-body-sm text-muted-foreground">
@@ -519,16 +529,16 @@ function UrunKarti({
             {u.platformlar.join(" · ")}
           </p>
         )}
-        <div className="mt-auto flex max-h-16 flex-wrap gap-1.5 overflow-hidden">
+        <div className="flex max-h-16 flex-wrap gap-1.5 overflow-hidden">
           {u.gecmisDonem && (
-            <span className="bg-muted px-2 py-0.5 text-body-sm text-foreground">
+            <span className="vitrin-kose-8 bg-muted px-2 py-0.5 text-body-sm text-foreground">
               {M.gecmisDonem}
             </span>
           )}
           {etiketler.map((t) => (
             <span
               key={t}
-              className={`px-2 py-0.5 text-body-sm text-foreground ${
+              className={`vitrin-kose-8 border border-border px-2.5 py-0.5 text-body-sm font-medium text-foreground ${
                 onde ? "bg-brand/15" : "bg-muted"
               }`}
             >
