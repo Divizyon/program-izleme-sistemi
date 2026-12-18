@@ -14,11 +14,11 @@ import { Ikon, MenuIkonu } from "./MenuIkonu";
 // (menu-secili). Alt satır 38 px, 10 px köşe; seçili alt satır daha koyu
 // kehribar zeminde kahverengi yazı (menu-alt-secili / menu-secili-yazi).
 const SATIR =
-  "flex h-12 w-full items-center gap-3 rounded-menu px-3 text-left font-heading text-heading-sm text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none";
+  "flex h-11 w-full items-center gap-2.5 rounded-menu px-2.5 text-left font-heading text-heading-sm text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none";
 const SATIR_SECILI = "bg-menu-secili";
 const SATIR_UZERINE = "hover:bg-kabuk-uzerine";
 const ALT_SATIR =
-  "flex h-9.5 w-full items-center justify-between gap-2 rounded-menu-alt ps-15 pe-3 text-body-md font-medium transition-colors duration-150 motion-reduce:transition-none";
+  "flex h-9 w-full items-center justify-between gap-2 rounded-menu-alt ps-14 pe-3 text-body-md font-medium transition-colors duration-150 motion-reduce:transition-none";
 
 // Ekranı henüz olmayan ("yakında") satır: öteki satırlar gibi görünür ama
 // tıklanmaz; rozeti ve soluk görünümü yok (195, kullanıcı isteği). Ekran
@@ -64,11 +64,11 @@ export function PanelMenusu({
   if (dar) {
     return (
       <nav aria-label="Panel menüsü">
-        <ul className="flex flex-col items-center gap-1">
+        <ul className="flex flex-col items-center gap-0.5">
           {gruplar.map((grup, sira) => {
             const aktifiIcerir = grup.baslik === aktifGrup;
             const ilk = grup.ogeler[0];
-            const sinif = `flex size-12 items-center justify-center rounded-menu text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none ${
+            const sinif = `flex size-11 items-center justify-center rounded-menu text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none ${
               aktifiIcerir ? SATIR_SECILI : SATIR_UZERINE
             }`;
             const ikon = <MenuIkonu baslik={grup.baslik} sira={sira} />;
@@ -103,7 +103,7 @@ export function PanelMenusu({
                     aria-disabled="true"
                     aria-label={`${grup.baslik} · yakında`}
                     title={`${grup.baslik} · yakında`}
-                    className={`flex size-12 items-center justify-center ${YAKINDA}`}
+                    className={`flex size-11 items-center justify-center ${YAKINDA}`}
                   >
                     {ikon}
                   </span>
@@ -118,7 +118,7 @@ export function PanelMenusu({
 
   return (
     <nav aria-label="Panel menüsü">
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-0.5">
         {gruplar.map((grup, sira) =>
           grup.acilir ? (
             <GrupBolumu
@@ -244,7 +244,7 @@ function GrupBolumu({
         }`}
       >
         <div className="overflow-hidden">
-          <ul className="flex flex-col gap-0.5 pt-0.5 pb-2" data-acik={acik}>
+          <ul className="flex flex-col gap-0.5 pt-0.5 pb-1" data-acik={acik}>
             {grup.ogeler.map((oge, k) => {
               const secili = oge.ekran !== undefined && oge.ekran === aktif;
               return (

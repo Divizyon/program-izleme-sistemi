@@ -84,7 +84,7 @@ export function KenarMenuKabugu({
       <aside
         data-dar={etkinDar}
         className={`group/yan flex shrink-0 flex-col border-b border-kabuk-cizgi bg-kabuk md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-r md:border-b-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
-          dar ? "md:w-18" : "md:w-85"
+          dar ? "md:w-18" : "md:w-68"
         }`}
       >
         {/* Başlık üst barla aynı yükseklikte (68 px) ve altında aynı 2 px
@@ -139,7 +139,7 @@ export function KenarMenuKabugu({
           id={govdeKimligi}
           className={`${
             mobilAcik ? "flex" : "hidden"
-          } min-h-0 flex-1 flex-col gap-1 px-3 py-4 md:flex md:overflow-x-hidden md:overflow-y-auto`}
+          } min-h-0 flex-1 flex-col gap-1 px-3 py-3 md:flex md:overflow-x-hidden md:overflow-y-auto kaydirma-cubugu-yok`}
         >
           {children}
         </div>

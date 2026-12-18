@@ -1085,6 +1085,15 @@
   color: var(--color-baslik);
 }
 
+/* Kaydırma çubuğu görünmez (195, yan menü): kısa ekranda tekerlekle yine
+ * kayar, çubuk yer kaplamaz. */
+.kaydirma-cubugu-yok {
+  scrollbar-width: none;
+}
+.kaydirma-cubugu-yok::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---- Menü ikonları (195): sağa sola yavaşça döner, sırayla ----
  * Çerçeve perspektif verir; ikon rotateY ile döner, beş katman arka arkaya
  * (translateZ) koyulaşarak derinlik verir. Her ikon menüdeki sırasına
