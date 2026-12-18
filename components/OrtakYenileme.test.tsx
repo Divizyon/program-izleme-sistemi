@@ -29,11 +29,12 @@ function ciz(hata: boolean, icerik: string | null) {
 }
 
 describe("OrtakYenileme (T-52.2)", () => {
-  it("son başarılı güncellemenin tarih ve saati ve Yenile düğmesi görünüyor", () => {
+  it("son güncelleme zamanı ve Yenile düğmesi görünmüyor (tüm ekranlar düzeltmesi)", () => {
     const html = ciz(false, "Tablo");
-    expect(html).toContain("Son başarılı güncelleme:");
-    expect(html).toContain("10.12.2026 02:05");
-    expect(html).toContain("Yenile");
+    expect(html).not.toContain("Son başarılı güncelleme");
+    expect(html).not.toContain("10.12.2026 02:05");
+    expect(html).not.toContain("Yenile");
+    expect(html).not.toContain("<button");
     expect(html).toContain("Tablo");
     expect(html).not.toContain('role="alert"');
   });
@@ -61,14 +62,13 @@ describe("OrtakYenileme (T-52.2)", () => {
         <p>Tablo</p>
       </OrtakYenileme>,
     );
-    expect(html).toContain("10.12.2026 03:05");
-    expect(html).toContain("Kısmi başarılı");
+    expect(html).not.toContain("10.12.2026 03:05");
     expect(html).toContain("Bazı kayıtlar alınamadı.");
     // Tam başarılıda uyarı yok.
     expect(ciz(false, "Tablo")).not.toContain("Bazı kayıtlar alınamadı.");
   });
 
-  it("güncelleme kaydı yoksa bunu söylüyor", () => {
+  it("güncelleme kaydı yoksa da zaman satırı çizilmiyor", () => {
     const html = renderToStaticMarkup(
       <OrtakYenileme
         hata={false}
@@ -78,9 +78,8 @@ describe("OrtakYenileme (T-52.2)", () => {
         <p>Tablo</p>
       </OrtakYenileme>,
     );
-    expect(html).toContain(
-      "Son başarılı güncelleme: Henüz güncelleme kaydı yok",
-    );
+    expect(html).not.toContain("Henüz güncelleme kaydı yok");
+    expect(html).toContain("Tablo");
   });
 });
 
@@ -101,14 +100,13 @@ describe("OrtakYenileme · ClickUp güncelleme uyarısı (E4-T08)", () => {
     );
   }
 
-  it("son senkron başarısızsa uyarı çıkar; veri ve son başarılı zaman kalır", () => {
+  it("son senkron başarısızsa uyarı çıkar; veri kalır", () => {
     const html = cizUyari({
       tur: "basarisiz",
       metin: "ClickUp verisi güncellenemedi.",
     });
     expect(html).toContain("ClickUp verisi güncellenemedi.");
-    expect(html).toContain("Son başarılı güncelleme:");
-    expect(html).toContain("10.12.2026 02:05");
+    expect(html).not.toContain("Son başarılı güncelleme");
     expect(html).toContain("Tablo");
   });
 
@@ -167,10 +165,10 @@ describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
     );
   }
 
-  it("başarısız okumada her kaynak kendi uyarısını ve son başarılı zamanı gösterir", () => {
+  it("başarısız okumada her kaynak kendi uyarısını ve Tekrar dene'yi gösterir", () => {
     const gunluk = kaynakla("gunluk", true, GUNCELLEME, null);
     expect(gunluk).toContain("Dijital Günlük&#x27;e şu an ulaşılamıyor.");
-    expect(gunluk).toContain("10.12.2026 02:05");
+    expect(gunluk).not.toContain("10.12.2026 02:05");
     expect(gunluk).toContain("Tekrar dene");
     expect(kaynakla("marketplace", true, GUNCELLEME, null)).toContain(
       "Marketplace&#x27;e şu an ulaşılamıyor.",
@@ -180,7 +178,7 @@ describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
     );
   });
 
-  it("hiç başarılı okuma yoksa 'Veri yok' ve son başarılı güncelleme '—'", () => {
+  it("hiç başarılı okuma yoksa 'Veri yok'; zaman satırı yok", () => {
     const html = kaynakla(
       "gunluk",
       true,
@@ -188,7 +186,7 @@ describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
       null,
     );
     expect(html).toContain("Veri yok.");
-    expect(html).toContain("Son başarılı güncelleme: —");
+    expect(html).not.toContain("Son başarılı güncelleme");
     expect(html).not.toContain("Henüz güncelleme kaydı yok");
   });
 
@@ -201,11 +199,12 @@ describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
     ).toContain("Bazı kayıtlar alınamadı.");
   });
 
-  it("okuma başarılı olunca uyarı kalkar, Yenile görünür", () => {
+  it("okuma başarılı olunca uyarı ve Tekrar dene kalkar; Yenile yok", () => {
     const html = kaynakla("gunluk", false, GUNCELLEME, "Tablo");
     expect(html).not.toContain('role="alert"');
     expect(html).not.toContain("ulaşılamıyor");
-    expect(html).toContain("Yenile");
+    expect(html).not.toContain("Tekrar dene");
+    expect(html).not.toContain("Yenile");
     expect(html).toContain("Tablo");
   });
 
@@ -216,20 +215,5 @@ describe("OrtakYenileme · kaynak uyarı alanı (E4-T07)", () => {
     expect(gunluk).toContain("ulaşılamıyor");
     expect(uretim).not.toContain("ulaşılamıyor");
     expect(uretim).toContain("Ürünler");
-  });
-
-  it("yenileDugmesi false ise Yenile düğmesi yok, son güncelleme kalır", () => {
-    const html = renderToStaticMarkup(
-      <OrtakYenileme
-        hata={false}
-        sonGuncelleme={GUNCELLEME}
-        bos={<p>—</p>}
-        yenileDugmesi={false}
-      >
-        <p>Tablo</p>
-      </OrtakYenileme>,
-    );
-    expect(html).toContain("10.12.2026 02:05");
-    expect(html).not.toContain("Yenile");
   });
 });

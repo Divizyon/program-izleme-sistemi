@@ -43,7 +43,7 @@ test.describe("direktör hesabıyla", () => {
 
     await expect(page).toHaveURL(/\/ozet$/, { timeout: GIRIS_SURESI });
     await expect(
-      page.getByRole("heading", { name: "Direktörlük özeti", level: 1 }),
+      page.getByRole("heading", { name: "Direktörlük Özeti", level: 1 }),
     ).toBeVisible();
 
     // Üst bilgi: dönem adı, tarih aralığı, en eski veri.
@@ -62,12 +62,14 @@ test.describe("direktör hesabıyla", () => {
     }
     await expect(page.locator("[data-ozet-karti]")).toHaveCount(5);
 
-    // E8-T06: her kartta son güncelleme satırı ve bir durum var (AC-5).
+    // E8-T06: her kartta bir durum var. Son güncelleme satırı ve Yenile
+    // tüm ekranlardan kalktı (19 Ara).
     await expect(
       page
         .locator("[data-ozet-karti]")
         .filter({ hasText: "Son başarılı güncelleme" }),
-    ).toHaveCount(5);
+    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Yenile" })).toHaveCount(0);
     await expect(page.locator("[data-kart-durumu]")).toHaveCount(5);
 
     // Sayfa dikey kaydırma gerektirmez; her kart pencerenin içinde.

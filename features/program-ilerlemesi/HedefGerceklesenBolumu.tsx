@@ -41,17 +41,6 @@ export function HedefGerceklesenBolumu({
             </p>
           )}
         </div>
-        {veri.durum === "tamam" && veri.sonGuncelleme && (
-          <p className="inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-body-sm text-muted-foreground">
-            <Ikon ad="yenile" className="size-3.5" />
-            Son güncelleme:{" "}
-            <span className="text-foreground tabular-nums">
-              {veri.sonGuncelleme.durum === "var"
-                ? veri.sonGuncelleme.zamanMetni
-                : veri.sonGuncelleme.metin}
-            </span>
-          </p>
-        )}
       </div>
 
       {veri.durum === "program_yok" ? (

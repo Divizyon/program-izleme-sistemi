@@ -5,7 +5,7 @@ import { Degerlendirme360Ekrani } from "@/features/degerlendirme-360/Degerlendir
 import { Degerlendirme360Iskeleti } from "@/features/degerlendirme-360/Degerlendirme360Iskeleti";
 
 export const metadata: Metadata = {
-  title: "360° değerlendirme sonuçları · Program İzleme Sistemi",
+  title: "Değerlendirme sonuçları · Program İzleme Sistemi",
 };
 
 // Ekran oturuma bağlı ve her açılışta görünümleri okur; istek anında

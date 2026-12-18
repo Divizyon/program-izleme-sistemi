@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { KapanisSonucuEkrani } from "@/features/kapanis-sonucu/KapanisSonucuEkrani";
 
 export const metadata: Metadata = {
-  title: "Sprint sonucu · Program İzleme Sistemi",
+  title: "Sprint Sonucu · Program İzleme Sistemi",
 };
 
 // Sprint adresten (?sprint=) okunduğu için sayfa isteğe göre oluşur;

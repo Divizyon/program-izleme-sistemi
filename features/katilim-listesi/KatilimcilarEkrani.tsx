@@ -23,7 +23,7 @@ const UYARILAR = {
 
 /** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
 export const KATILIMCILAR_BASLIGI = {
-  baslik: "Katılımcılar",
+  baslik: "Katılım",
   aciklama: [
     "Katılımcılar ekiplerine göre bir ağaçta görünür; ekibe tıklayınca kişileri açılır, kişiye tıklayınca kişi kartı açılır.",
     "Oranlar seçili tarih aralığındaki etkinliklerle hesaplanır; her katılımcı için yalnızca programa başladığı tarihten sonraki etkinlikler sayılır.",

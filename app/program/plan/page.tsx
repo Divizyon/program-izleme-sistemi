@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { BaslangicPlaniEkrani } from "@/features/baslangic-plani/BaslangicPlaniEkrani";
 
 export const metadata: Metadata = {
-  title: "Başlangıç planı · Program İzleme Sistemi",
+  title: "Sprint Planı · Program İzleme Sistemi",
 };
 
 // Sprint ve hafta adresten (?sprint=&hafta=) okunduğu için sayfa isteğe göre

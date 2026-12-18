@@ -196,7 +196,7 @@ export function OzetUstBilgisi({
 }) {
   return (
     <header className="flex flex-col gap-3">
-      <h1 className="font-heading text-heading-lg">Direktörlük özeti</h1>
+      <h1 className="font-heading text-heading-lg">Direktörlük Özeti</h1>
       <dl
         aria-label="Özet bilgisi"
         className="flex flex-wrap gap-x-8 gap-y-2 text-body-md"
