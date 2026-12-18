@@ -5,7 +5,6 @@ import {
   aySonuKayitAni,
   aySonuSatirlari,
   ayinSonGunuMu,
-  kayitAnininAyi,
   kayitAyi,
 } from "./ay-sonu-kaydi";
 
@@ -55,12 +54,6 @@ describe("kayitAyi", () => {
   it("geçersiz ay hata verir", () => {
     expect(() => kayitAyi("2026-13")).toThrow();
     expect(() => kayitAyi("2026-1")).toThrow();
-  });
-});
-
-describe("kayitAnininAyi", () => {
-  it("kayıt anındaki TR takvim ayı", () => {
-    expect(kayitAnininAyi(new Date("2026-12-31T20:00:00Z"))).toBe("2026-12");
   });
 });
 

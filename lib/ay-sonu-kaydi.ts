@@ -5,8 +5,12 @@
 // sonraki adımda bağlanır; bu dosya veritabanına dokunmaz.
 //
 //   - Değer ayın son günü 23:00–23:59 arasında (Europe/Istanbul) alınır
-//     (PO, 16 Aralık). Cron her gün 20:00 UTC'de (= 23:00 TR) çalışır;
-//     rota yalnızca `aySonuKayitAni` doğruysa yazar.
+//     (PO, 16 Aralık). Aynı rotanın iki günlük cron kaydı var (20:00 ve
+//     20:30 UTC); Hobby planında ikisi de 20:00–20:59 UTC (= 23:00–23:59
+//     TR) içinde bir dakikada çalışır. Rota yalnızca `aySonuKayitAni`
+//     doğruysa yazar.
+//     Aynı satır ikinci kez yazılmadığı için ikinci çalıştırma, ilkinde
+//     okunamayan metrikleri tamamlar (Selçuk, 17 Aralık).
 //   - Tabloda ay, ayın ilk günüdür ("2026-11-01"); (ay, metrik) tekildir,
 //     satır yalnızca eklenir.
 //   - Kaynağı okunamayan metriğin satırı yazılmaz; ekranda E8-T08'in
@@ -14,7 +18,7 @@
 //   - Kasım 2026'nın ay sonu değeri yok: devreye alınırken bir kez
 //     hesaplanıp kısmi olarak işaretlenir.
 
-import { type Ay, istanbulAyi } from "@/lib/aylik-degisim";
+import type { Ay } from "@/lib/aylik-degisim";
 
 /** Kasım 2026: saklanmış değeri olmayan ilk ay; bir kez, kısmi yazılır. */
 export const KISMI_ILK_AY: Ay = "2026-11";
@@ -103,9 +107,4 @@ export function aySonuSatirlari(
     });
   }
   return satirlar;
-}
-
-/** Ay sonu işinin yazacağı ay: kayıt anındaki takvim ayı (TR). */
-export function kayitAnininAyi(an: Date): Ay {
-  return istanbulAyi(an);
 }

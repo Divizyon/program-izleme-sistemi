@@ -1,10 +1,9 @@
 import "server-only";
 
-import type { Ay } from "@/lib/aylik-degisim";
+import { type Ay, istanbulAyi } from "@/lib/aylik-degisim";
 import {
   aySonuKayitAni,
   aySonuSatirlari,
-  kayitAnininAyi,
   kayitAyi,
   KISMI_ILK_AY,
   type AySonuSatiri,
@@ -179,7 +178,7 @@ export async function aySonuKaydiniYap(an: Date): Promise<AySonuSonucu> {
   }
 
   if (aySonuKayitAni(an)) {
-    const ay = kayitAnininAyi(an);
+    const ay = istanbulAyi(an);
     satirlar.push(
       ...(await ayinSatirlari(
         servis,
