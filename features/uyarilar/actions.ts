@@ -5,9 +5,11 @@ import { refresh } from "next/cache";
 import { oturumuOku } from "@/lib/oturum";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import {
+  acikUyariSayisiniOku,
   kararNotuYaz,
   uyariAyarGuncellemeIzniVar,
   uyariGuncellemeIzniVar,
+  uyarilariOku,
   uyariTurAyariniOku,
   uyariTurunuGuncelle,
 } from "@/lib/supabase/uyari-deposu";
@@ -17,6 +19,31 @@ import {
 } from "@/lib/uyari-ayarlari";
 
 import { kararNotuKaydet, type KararNotuSonucu } from "./karar-notu";
+import { zilSayisiniOku, zilUyarilariniOku, type ZilOkumasi } from "./zil";
+
+/**
+ * Üst bardaki uyarılar modalının okuması (195). Girdi almaz; rol ve izin
+ * burada yeniden kontrol edilir (zil yalnız yetkili role çizilse de).
+ * Hesaplamayı tetiklemez; son hesaplamanın açık uyarılarını döner.
+ */
+export async function zilUyarilariniGetir(): Promise<ZilOkumasi> {
+  return zilUyarilariniOku({
+    oturum: await oturumuOku(),
+    oku: () => uyarilariOku(),
+  });
+}
+
+/**
+ * Zilin aralıklı sayı okuması (195): açık uyarı sayısı artınca zil sallanır.
+ * Girdi almaz; rol burada, izin okumanın içinde yeniden kontrol edilir.
+ * Hesaplamayı tetiklemez; yalnız sayı döner, kişi verisi yok.
+ */
+export async function zilSayisiniGetir(): Promise<number | null> {
+  return zilSayisiniOku({
+    oturum: await oturumuOku(),
+    oku: acikUyariSayisiniOku,
+  });
+}
 
 /**
  * Uyarılar sayfasının ayarlar bölümünün Server Action'ı (E7-T06). Rol ve

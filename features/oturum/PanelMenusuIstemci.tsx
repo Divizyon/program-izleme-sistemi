@@ -22,7 +22,7 @@ export function PanelMenusuIstemci({
   // varsayılanı, veri okumaz) bir kez önceden yüklenir.
   useEffect(() => {
     for (const grup of gruplar)
-      for (const oge of grup.ogeler) router.prefetch(oge.adres);
+      for (const oge of grup.ogeler) if (oge.adres) router.prefetch(oge.adres);
   }, [router, gruplar]);
 
   return <PanelMenusu gruplar={gruplar} aktif={aktifOge(gruplar, yol)} />;

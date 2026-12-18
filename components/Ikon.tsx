@@ -45,6 +45,12 @@ const CIZGILER = {
     </>
   ),
   kapat: <path d="M18 6 6 18M6 6l12 12" />,
+  zil: (
+    <>
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </>
+  ),
   ok: <path d="M5 12h14m-6-6 6 6-6 6" />,
   yukari: <path d="m7 14 5-5 5 5" />,
   asagi: <path d="m7 10 5 5 5-5" />,

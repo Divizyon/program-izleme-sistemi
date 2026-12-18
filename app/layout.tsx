@@ -5,8 +5,11 @@ import { Suspense } from "react";
 import { EtkilesimKatmani } from "@/components/EtkilesimKatmani";
 import { UST_SERIT_YUVASI } from "@/components/UstSeritBasligi";
 import { TemaGecisi } from "@/components/TemaGecisi";
+import { cikisYap } from "@/features/oturum/actions";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
+import { SayfaSekmeleri } from "@/features/oturum/SayfaSekmeleri";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
+import { UyariZili } from "@/features/uyarilar/UyariZili";
 import { MOD_BETIGI, VARSAYILAN_MOD } from "@/lib/tema";
 
 import "./globals.css";
@@ -60,19 +63,39 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PanelKenarMenusu />
           </Suspense>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* Üst bar: Gündüz/Gece geçişi (DESIGN_RULES §11) ve profil alanı (181) */}
-            <header className="ust-serit relative z-40 flex h-12 shrink-0 items-center gap-4 border-b border-border bg-sidebar px-4">
+            {/* Üst bar (195, tuval "Üst bar ile sayfa"): başlık, zil, ayırıcı,
+                Gündüz/Gece anahtarı (DESIGN_RULES §11) ve hesap. 68 px; altındaki
+                2 px kehribar çizgi kenar menünün başlığıyla aynı yükseklikte,
+                ikisi tek çizgi gibi görünür (KenarMenuKabugu). */}
+            <header className="relative z-40 flex h-17 shrink-0 items-center gap-5 border-b-2 border-kehribar bg-kabuk ps-8 pe-6">
               {/* Sayfa başlığının yuvası (components/UstSeritBasligi.tsx). */}
               <div
                 id={UST_SERIT_YUVASI}
                 className="flex min-w-0 flex-1 items-center"
               />
-              <TemaGecisi />
-              {/* Profil oturuma bağlı; istek anında çizilir. */}
+              {/* Başlık ile zil arasındaki ayırıcı (195, kullanıcı revizesi). */}
+              <span
+                aria-hidden="true"
+                className="h-7 w-px shrink-0 bg-kabuk-cizgi"
+              />
+              {/* Zil oturuma bağlı; istek anında çizilir (195). Açık uyarılar
+                  modalda; Uyarılar menüde değil. */}
               <Suspense fallback={null}>
-                <ProfilAlani />
+                <UyariZili />
+              </Suspense>
+              <TemaGecisi />
+              {/* Profil oturuma bağlı; istek anında çizilir. Çıkış hesap
+                  penceresinde (195); action oturum özelliğinden prop olarak
+                  geçer (özellikler birbirini içe aktarmaz). */}
+              <Suspense fallback={null}>
+                <ProfilAlani cikis={cikisYap} />
               </Suspense>
             </header>
+            {/* Menüden çıkan ekranlara geçiş: bulunulan menü öğesinin
+                sekmeleri (195). Oturuma bağlı; istek anında çizilir. */}
+            <Suspense fallback={null}>
+              <SayfaSekmeleri />
+            </Suspense>
             {children}
           </div>
         </div>

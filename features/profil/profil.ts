@@ -13,6 +13,35 @@
 
 import { z } from "zod";
 
+import { EKRANLAR, ekraniGorebilir, type Ekran, type Rol } from "@/lib/yetki";
+
+/**
+ * Ayarlar modalının Veri bölümündeki ekranlar · 195 (Sıla, 18 Aralık:
+ * "Veriyi Ayarlar'a geçir"). Menüden çıktılar; sayfalar duruyor.
+ */
+const VERI_EKRANLARI = [
+  "kaynak_durumu",
+  "eslesmeyen_kayitlar",
+  "erisim_kayitlari",
+] as const satisfies readonly Ekran[];
+
+export interface VeriBaglantisi {
+  ad: string;
+  adres: string;
+}
+
+/**
+ * Veri bölümünde görünecek bağlantılar: yalnız rolün görebildiği ekranlar
+ * (lib/yetki.ts · ekraniGorebilir). Boşsa bölüm çizilmez. Sayfaların kendi
+ * yetki kontrolü yine geçerlidir; bu yalnız görünürlük.
+ */
+export function veriBaglantilari(rol: Rol | null): VeriBaglantisi[] {
+  return VERI_EKRANLARI.filter((e) => ekraniGorebilir(rol, e)).map((e) => ({
+    ad: EKRANLAR[e].ad,
+    adres: EKRANLAR[e].adres,
+  }));
+}
+
 /** Bucket adı (divizyon-veri 20261215100000_ortak_profil_resmi.sql). */
 export const AVATAR_BUCKET = "avatars";
 
@@ -31,14 +60,19 @@ export const FOTOGRAF_BUYUK = "Fotoğraf en çok 2 MB olabilir.";
 /** Rolün ekranda görünen adı. Uygulamada tek rol var (lib/yetki.ts). */
 export const ROL_ETIKETI = { direktor: "Direktörlük" } as const;
 
-/** Fotoğrafı olmayan kullanıcı için baş harfler: "Ayşe Yılmaz" → "AY". */
+/**
+ * Fotoğrafı olmayan kullanıcı için baş harfler: "Ayşe Yılmaz" → "AY",
+ * "Ömer Faruk Demiral" → "ÖFD" (195: iki adın ikisi de görünür). Adın en
+ * çok iki kelimesi ve soyadın ilk kelimesi alınır; en çok üç harf.
+ */
 export function basHarfler(ad: string, soyad: string): string {
-  const harf = (s: string) => {
-    const ilk = s.trim().split(/\s+/)[0] ?? "";
-    // Birleşik karakteri bölmemek için ilk "harf" Array.from ile alınır.
-    return (Array.from(ilk)[0] ?? "").toLocaleUpperCase("tr-TR");
-  };
-  const sonuc = harf(ad) + harf(soyad);
+  // Birleşik karakteri bölmemek için ilk "harf" Array.from ile alınır.
+  const harf = (kelime: string) =>
+    (Array.from(kelime)[0] ?? "").toLocaleUpperCase("tr-TR");
+  const kelimeler = (s: string) => s.trim().split(/\s+/).filter(Boolean);
+  const sonuc = [...kelimeler(ad).slice(0, 2), ...kelimeler(soyad).slice(0, 1)]
+    .map(harf)
+    .join("");
   return sonuc || "?";
 }
 
