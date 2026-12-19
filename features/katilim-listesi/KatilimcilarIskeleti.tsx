@@ -6,6 +6,8 @@ import {
   IskeletSayfasi,
 } from "@/components/EkranIskeleti";
 
+import { IskeletBoyutuUygula } from "./IskeletBoyutu";
+import { ISKELET_BETIGI } from "./iskelet-boyutu";
 import {
   AGAC_KUTUSU_EN_AZ_YUKSEKLIK,
   EKIP_GENISLIK,
@@ -39,6 +41,8 @@ export function KatilimcilarIskeleti() {
       <header />
       <section
         data-katilimcilar-ekrani
+        data-iskelet-agac
+        suppressHydrationWarning
         className={`${ISKELET_KUTU} relative overflow-hidden p-0!`}
         style={{ minHeight: AGAC_KUTUSU_EN_AZ_YUKSEKLIK }}
       >
@@ -94,6 +98,8 @@ export function KatilimcilarIskeleti() {
       </section>
       <section
         data-katilimcilar-ekrani
+        data-iskelet-trend
+        suppressHydrationWarning
         className={`${ISKELET_KUTU} px-5.5 pt-4.5 pb-5`}
       >
         <div className="flex flex-col gap-4">
@@ -111,6 +117,9 @@ export function KatilimcilarIskeleti() {
           </div>
         </div>
       </section>
+      {/* Kayıtlı gerçek boyutu boyamadan önce uygular (ilk yükleme: betik; istemci geçişi: bileşen). */}
+      <script dangerouslySetInnerHTML={{ __html: ISKELET_BETIGI }} />
+      <IskeletBoyutuUygula />
     </IskeletSayfasi>
   );
 }

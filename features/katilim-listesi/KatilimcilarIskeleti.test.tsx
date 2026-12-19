@@ -31,8 +31,15 @@ describe("Katılımcılar iskeleti (196)", () => {
     expect(html).toContain("h-77.5");
   });
 
+  it("kayıtlı boyutu uygulayan betik ve işaretler var", () => {
+    expect(html).toContain("data-iskelet-agac");
+    expect(html).toContain("data-iskelet-trend");
+    expect(html).toContain("pizle:katilimcilar:iskelet");
+  });
+
   it("yazı içermez; ekran okuyucuya yalnız 'Yükleniyor'", () => {
     const yazi = html
+      .replace(/<script[\s\S]*?<\/script>/g, "")
       .replace(/<[^>]*>/g, "|")
       .split("|")
       .map((t) => t.trim())
