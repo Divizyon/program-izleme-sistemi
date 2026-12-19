@@ -9,6 +9,7 @@ import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import type { AdresParametreleri } from "@/lib/ortak-filtre";
 
+import { AGAC_KUTUSU_EN_AZ_YUKSEKLIK } from "./agac-yerlesimi";
 import { katilimcilarAgaciniKur } from "./agac-erisim";
 import { DevamTrendiKarti } from "./DevamTrendiKarti";
 import { KatilimciAgaci } from "./KatilimciAgaci";
@@ -85,7 +86,7 @@ export async function KatilimcilarEkrani({
       <section
         aria-label="Katılımcı ağacı"
         className={`${KUTU} relative p-0!`}
-        style={{ minHeight: 720 }}
+        style={{ minHeight: AGAC_KUTUSU_EN_AZ_YUKSEKLIK }}
       >
         <h2 className="absolute top-3.5 left-4 font-heading text-heading-md font-bold text-foreground">
           Katılımcı ağacı

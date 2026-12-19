@@ -5,6 +5,12 @@
 // squad ve kişi sayısına göre uzar. Saf hesap, testi var.
 
 export const TUVAL_GENISLIK = 1212;
+/**
+ * Ağaç kutusunun en az yüksekliği (tasarım: 720 px). Ekran ve yüklenirken
+ * gösterilen iskelet aynı değeri kullanır; yüklenince kutu küçükten büyüğe
+ * zıplamaz.
+ */
+export const AGAC_KUTUSU_EN_AZ_YUKSEKLIK = 720;
 export const TABAN_YUKSEKLIK = 700;
 /** Merkez dairenin merkezi (yatay) ve tabandaki dikey konumu. */
 export const MERKEZ_X = 112;
