@@ -16,6 +16,8 @@ import type { AgacKisisi, AgacModeli, Esik, KisiDurumu } from "./agac";
 import {
   agacOlcegi,
   agacYerlesimi,
+  type GorunurAralik,
+  gorunurAraligi,
   baglantiEgrisi,
   EKIP_GENISLIK,
   EKIP_X,
@@ -107,6 +109,8 @@ export function KatilimciAgaci({
     return () => gozlemci.disconnect();
   }, []);
   const olcek = agacOlcegi(kutuGenisligi);
+  /** Squad seçildiği andaki görünen dikey alan (tuval koordinatı); sonra güncellenmez. */
+  const [gorunur, setGorunur] = useState<GorunurAralik | undefined>(undefined);
 
   const secili = agac.ekipler.findIndex((e) => e.ad === acikEkip);
   const seciliEkip = secili >= 0 ? agac.ekipler[secili] : null;
@@ -118,10 +122,12 @@ export function KatilimciAgaci({
     agac.ekipler.length,
     seciliEkip
       ? {
+          ekipSirasi: secili,
           kisiSayisi: seciliEkip.kisiler.length,
           kartSirasi: kartKisisi ? kartSirasi : null,
         }
       : null,
+    gorunur,
   );
 
   useEffect(
@@ -165,6 +171,19 @@ export function KatilimciAgaci({
     setAcikKisi(null);
     setKartAcik(false);
     setAcikEkip((a) => (a === ad ? null : ad));
+    // Ölçüm yalnız seçim anında: kullanıcı sonra kaydırırsa satırlar yerinde kalır.
+    const el = kutu.current;
+    if (el && acikEkip !== ad) {
+      const ustBar = document.querySelector("header")?.getBoundingClientRect();
+      setGorunur(
+        gorunurAraligi(
+          el.getBoundingClientRect().top,
+          window.innerHeight,
+          ustBar ? ustBar.bottom : 0,
+          olcek,
+        ),
+      );
+    }
     setTur((t) => t + 1);
   };
   const tus = (e: KeyboardEvent) => {
