@@ -23,9 +23,9 @@
 - **Sıra:** en yeni üstte; sprintin başlangıç günü yeniden eskiye, gün bilinmiyorsa yayım zamanı.
 - **Açılış:** listenin ilki (sonucu gelmiş en son dönem) seçili; altında sprintin tarih aralığı (GG.AA.YYYY – GG.AA.YYYY).
 - **Dönem değişince:** ekip, kişi ve ilişki sonuçları yalnızca seçilen seçeneğin dönemlerinden gösterilir (istemcide, yeni okuma yok).
-- **Yenile:** seçili seçenek listede kaldıysa korunur; kalktıysa (yayından kaldırıldı) en son döneme dönülür. Yeni yayımlanan dönem Yenile'den sonra listeye girer.
+- **Yeniden okuma (Tekrar dene ya da sayfa yenileme; Yenile düğmesi 197'de kalktı):** seçili seçenek listede kaldıysa korunur; kalktıysa (yayından kaldırıldı) en son döneme dönülür. Yeni yayımlanan dönem yeniden okumadan sonra listeye girer.
 - **Boş:** yayımlanmış dönem yoksa "Yayımlanmış 360° dönemi yok." (hata değil).
-- **Güncellik:** "Son yayımlanan dönem: <ad> · <yayım tarihi>" ve "Son başarılı okuma: <zaman>".
-- **360°'a ulaşılamazsa (F4.4):** son başarılı okumanın verisi ve zamanı ekranda kalır, hata mesajı çıkar; hiç başarılı okuma yoksa "360° verisi yok.". Son başarılı okuma yalnızca tarayıcıda, sayfa açıkken tutulur; kalıcı saklanmaz.
+- **Güncellik:** "Son yayımlanan dönem: <ad> · <yayım tarihi>". "Son başarılı okuma" ve dönem başlığındaki "Güncellendi" 197'de kalktı.
+- **360°'a ulaşılamazsa (F4.4):** son başarılı okumanın verisi ekranda kalır, hata mesajı ve **Tekrar dene** çıkar; hiç başarılı okuma yoksa "360° verisi yok.". Son başarılı okuma yalnızca tarayıcıda, sayfa açıkken tutulur; kalıcı saklanmaz.
 - **Başlığı girilmemiş dönem:** dönem kartının başlığında ve "Kim kimi değerlendirdi" tablosunun Dönem sütununda sprint adı gösterilir; sprint adı da bilinmiyorsa "Adsız dönem" (QA, 13 Aralık).
 - Dönem satırı hatalıysa hata raporunda "Dönem bilgisi" olarak görünür; sonuçlar yine gösterilir.

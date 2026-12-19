@@ -14,17 +14,19 @@
 
 ## Üst bilgi (AC-4)
 
-| Alan          | Kural                                                                                                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dönem         | Aktif programın adı: `programKapsami(...).guncel.ad`. Ad boşsa "Adsız program dönemi".                                                                     |
-| Tarih aralığı | `kapsam.baslangic – kapsam.bitis`, GG.AA.YYYY. Programın bitişik iterasyon zincirinin ilk ve son günü; E6-T10'daki program dönemi ile aynıdır.             |
-| En eski veri  | Kartların kaynaklarının son güncellemelerinin **en eskisi**, `lib/tarih.ts` ile GG.AA.YYYY SS:DD, Europe/Istanbul; etiket "En eski veri". Ayrıntı aşağıda. |
+| Alan             | Kural                                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dönem            | Aktif programın adı: `programKapsami(...).guncel.ad`. Ad boşsa "Adsız program dönemi".                                                         |
+| Tarih aralığı    | `kapsam.baslangic – kapsam.bitis`, GG.AA.YYYY. Programın bitişik iterasyon zincirinin ilk ve son günü; E6-T10'daki program dönemi ile aynıdır. |
+| ~~En eski veri~~ | Ekranda gösterilmez (197). Hesap (`ozet.ts` · `enEskiVeri`) modelde kalır.                                                                     |
 
 - **Aktif program yoksa:** Dönem "Aktif program yok", tarih aralığı "—". En eski veri ve kart alanları yine görünür.
 - **Program okunamazsa:** Dönem "Program bilgisi okunamadı", tarih aralığı "—". Kart alanları yine görünür.
 - Program, kullanıcının oturumuyla (RLS) `ortak.iterations`'tan okunur; `service_role` kullanılmaz.
 
 ### En eski veri
+
+> Tüm ekranlar düzeltmesi (197 · [CU-z8r3fedprw](https://app.clickup.com/t/z8r3fedprw), 19 Aralık 2026, PO Sıla Aktaş ve Sıla Ergezen): ekranlarda son güncelleme / son okuma zamanı gösterilmez ve normal **Yenile** düğmesi yoktur; sayfa yenilenince veri yeniden okunur. Hata durumundaki **Tekrar dene** kalır. Kaynak durumu ekranı (Ayarlar › Veri) ve Raporlar bu karardan etkilenmez. "En eski veri" bu yüzden ekrandan kalktı; aşağıdaki kural yalnızca hesabı anlatır.
 
 PO kararı (Ayşegül, 14 Aralık): üstte, kartlardaki kaynakların **en eski** son güncellemesi "En eski veri" etiketiyle görünür. Sayfanın açılma zamanı gösterilmez: veri canlı okunduğu için hep "şimdi" çıkar, bir şey anlatmaz.
 
@@ -62,16 +64,16 @@ Katılım ve Üretim ayrı iki karttır (E8-T02). E8-T01'de kartların içeriği
 
 Her kart kendi kaynağına (yukarıdaki tablo) göre üç durumdan birindedir. Bir kartın durumu yalnızca kendi kaynağından ve kendi okumasından gelir; bir kaynak kapandığında yalnızca o kaynağın kartları hata gösterir, diğerleri çalışır (AC-1).
 
-| Durum  | Ne zaman                                                                                                                                   | Kartta                                                                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hata   | Kaynağa ulaşılamadı (import_log okunamadı ya da son çalışma `failed`; "En eski veri" ile aynı kural) ya da kartın kendi okuması hata verdi | Veri yok: 0 da, önceden alınmış veri de gösterilmez (AC-2). E4'ün ortak hata satırı ve "Tekrar dene". Son başarılı güncelleme import_log'daki son başarılı okumadan; hiç yoksa "—". |
-| Boş    | Kaynakta henüz veri yok: import_log'da kaydı yok, ya da kartın kendi okuması boş döndü                                                     | E4'ün ortak "Veri yok" metni (`lib/kaynak-uyarisi.ts` · `VERI_YOK`; hata değil, AC-3). Son başarılı güncelleme "—".                                                                 |
-| İçerik | Diğer her durum                                                                                                                            | Kartın içeriği (E8-T02…T05); bağlanmamışsa yer tutucu.                                                                                                                              |
+| Durum  | Ne zaman                                                                                                                                   | Kartta                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Hata   | Kaynağa ulaşılamadı (import_log okunamadı ya da son çalışma `failed`; "En eski veri" ile aynı kural) ya da kartın kendi okuması hata verdi | Veri yok: 0 da, önceden alınmış veri de gösterilmez (AC-2). E4'ün ortak hata satırı ve "Tekrar dene". |
+| Boş    | Kaynakta henüz veri yok: import_log'da kaydı yok, ya da kartın kendi okuması boş döndü                                                     | E4'ün ortak "Veri yok" metni (`lib/kaynak-uyarisi.ts` · `VERI_YOK`; hata değil, AC-3).                |
+| İçerik | Diğer her durum                                                                                                                            | Kartın içeriği (E8-T02…T05); bağlanmamışsa yer tutucu.                                                |
 
 Selçuk'un kararları (16 Aralık):
 
-- **Hata metni ve düğme:** E8 kendi metnini ya da düğmesini yazmaz. Kart, E4'ün `OrtakYenileme` bileşenini kullanır: normalde "Yenile", hatadan sonra "Tekrar dene". Metinler E4-T07'nin ortak uyarı alanındandır: "Dijital Günlük'e / Marketplace'e / 360° Değerlendirme'ye şu an ulaşılamıyor. Veri yok." ClickUp kartı (Üretim) için genel metin: "Veri alınamadı. Sayılar gösterilemiyor." Kartta `oncekiVeriyiTut={false}` verilir: başarısız bir yenilemeden sonra da önceki veri görünmez.
-- **Son başarılı güncelleme:** hata durumunda da yazar; import_log'daki son `success`/`partial` satırından gelir (`sonBasariliGuncellemeyiOku`). Hiç başarılı okuma yoksa "—".
+- **Hata metni ve düğme:** E8 kendi metnini ya da düğmesini yazmaz. Kart, E4'ün `OrtakYenileme` bileşenini kullanır: hatadan sonra "Tekrar dene" (normal "Yenile" 197'de kalktı). Metinler E4-T07'nin ortak uyarı alanındandır: "Dijital Günlük'e / Marketplace'e / 360° Değerlendirme'ye şu an ulaşılamıyor. Veri yok." ClickUp kartı (Üretim) için genel metin: "Veri alınamadı. Sayılar gösterilemiyor." Kartta `oncekiVeriyiTut={false}` verilir: başarısız bir yenilemeden sonra da önceki veri görünmez.
+- ~~**Son başarılı güncelleme:**~~ 197'de ekrandan kalktı. Okuma import_log'daki son `success`/`partial` satırından gelir (`sonBasariliGuncellemeyiOku`). Hiç başarılı okuma yoksa "—".
 - **Boş durum:** "Veri yok", mevcut ekranlarla aynı ortak sabit. E4'te değişirse kartlar da değişir.
 
 Kartların kendi okumaları (`kart-durumu.ts` · `kartOkumalari`):
@@ -79,12 +81,12 @@ Kartların kendi okumaları (`kart-durumu.ts` · `kartOkumalari`):
 - Katılım, Üretim, Gelişim, Destek ve Ürün hedefi okuması hata verirse o kart hata durumuna geçer; öteki kartlar etkilenmez.
 - Başarılı okuma "içerik" sayılır; boş verinin metnini (ör. "Bu dönem için talep yok") kartın kendi modeli yazar.
 - Ürün hedefinde program yoksa kartın durumu kaynağın import_log'undan çıkar.
-- Kart tıklanabilir (E8-T10); "Yenile" ve "Tekrar dene" düğmeleri bağlantı katmanının üstündedir (`OrtakYenileme` · `relative z-10`).
+- Kart tıklanabilir (E8-T10); "Tekrar dene" düğmesi bağlantı katmanının üstündedir (`OrtakYenileme` · `relative z-10`).
 - Gelişim kartının kendi zamanı (360° sonucunun içeriğinin son değiştiği an) henüz verilmiyor; zaman import_log'dan gelir.
 - **Kısmi başarılı çalışma:** kartta içerik gösterilir; yanında "Bazı kayıtlar alınamadı." çıkar (T-52.2 kararı; sayı verilmez).
 - **Kaynak o an güncelleniyor** (son çalışmanın sonucu henüz yok): kart boş sayılmaz, içerik gösterilir; zaman bu okumadan bilinmediği için "—".
-- **Son güncelleme zamanı (AC-5):** Türkiye saatiyle GG.AA.YYYY SS:DD. Kart kendi okumasında zaman verirse o geçer: 360°'ta sonucun içeriğinin en son değiştiği an (kart tanımı) E8-T03'ün okumasından gelir.
-- **Yenile / Tekrar dene (AC-4):** sayfayı sunucudan yeniden ister (`router.refresh`); bağlantı geldiyse veri ek işlem gerekmeden görünür.
+- ~~**Son güncelleme zamanı (AC-5):**~~ 197'de ekrandan kalktı; AC-5 bu karara göre güncellenmeli. Türkiye saatiyle GG.AA.YYYY SS:DD. Kart kendi okumasında zaman verirse o geçer: 360°'ta sonucun içeriğinin en son değiştiği an (kart tanımı) E8-T03'ün okumasından gelir.
+- **Tekrar dene (AC-4):** Yenile 197'de kalktı; Tekrar dene sayfayı sunucudan yeniden ister (`router.refresh`); bağlantı geldiyse veri ek işlem gerekmeden görünür.
 - **Kartların bağlanması:** bir kart kendi verisini okuyunca sonucunu `DirektorlukOzetiEkrani.tsx` · `KART_OKUMALARI`'na verir (`hata`, `bos` ya da `var`, isteğe bağlı `zaman`). Verilmeyen kartın durumu kaynağının import_log'undan çıkar.
 
 ## Katılım ve Üretim kartları (E8-T02 · IZL-US8.1.2)
@@ -137,7 +139,7 @@ Kartların kendi okumaları (`kart-durumu.ts` · `kartOkumalari`):
 - **Dashboard farkı:** Dashboard'daki "Destek yanıt süresi" kartı (deneme/ui-ux) yalnız Destek türünü sayıyor; bu kart Öneri ve Destek'i birlikte sayar. İki yerdeki değer bu yüzden farklı çıkabilir. Dashboard'a dokunulmadı.
 - **Tek hesap (PO ve TL Selçuk, 16 Aralık):** sayım ve ortalama `lib/talep-yanit-ortalamasi.ts` · `talepSayilariniHesapla`'dadır. 127 (`talep-sayilari.ts`, Dashboard kartı dahil), 149 (`talep-ozeti.ts`) ve bu kart aynı fonksiyonu çağırır; üçüncü bir kopya yoktur. Davranış değişmedi, yalnız hesap tek yere toplandı; 127 ve 149'un mevcut testleri değişmeden geçer. Tür kapsamı (`OZET_TALEP_KAPSAMI`) fonksiyonun dışında, çağıranda kalır. Eski not: ortak metrikler aynı hesaptan okunmalı. 127 (`features/gunluk-aktiflik/talep-sayilari.ts`) ve 149 (`features/program-ilerlemesi/talep-ozeti.ts`) ortalamayı kendi içinde, aynı kuralla hesaplıyor; yeni `talepYanitOzeti`ye geçirmek bu işin kapsamı dışında bırakıldı (karar bekliyor). Üçü de T-18.7 alanlarından aynı sonucu verir; birim test elle hesapla eşitliği doğrular.
 - **Talep içeriği yok:** karta yalnız süre metni gider. Talep başlığı, açıklaması, mesajı, talep sahibi ve tür kodu modele girmez; `destek-karti.test.ts` model anahtarlarını ve değerini denetler. Talep okuması zaten bu alanları seçmez (`TALEP_OKUMA_SUTUNLARI`).
-- **Kart durumu (E8-T06):** Destek okuması hata verirse kart ortak hata görünümünü gösterir (Günlük'e ulaşılamıyor, son başarılı güncelleme, "Tekrar dene"); okuma başarılıysa içerik ve yukarıdaki metinler kalır. Yetki ya da görünüm yoksa durum import_log'dan çıkar (`destek-karti.ts` · `destekKartOkumasi`).
+- **Kart durumu (E8-T06):** Destek okuması hata verirse kart ortak hata görünümünü gösterir (Günlük'e ulaşılamıyor, "Tekrar dene"); okuma başarılıysa içerik ve yukarıdaki metinler kalır. Yetki ya da görünüm yoksa durum import_log'dan çıkar (`destek-karti.ts` · `destekKartOkumasi`).
 
 ## Ayrıntıya geçiş (E8-T10 · IZL-US8.3.1)
 
@@ -199,4 +201,4 @@ Beşinin adresine de `geri=/ozet` eklenir. Yollar `lib/yetki.ts` `EKRANLAR` adre
 
 ## Kararlar
 
-- Üstteki zaman: kartların kaynaklarının en eski son güncellemesi, "En eski veri" etiketiyle; ulaşılamayan kaynak hesaba girmez, hiçbirine ulaşılamazsa "Veri alınamadı". PO, Ayşegül, 14 Aralık 2026 (Slack).
+- 197 (19 Aralık 2026, PO Sıla Aktaş ve Sıla Ergezen): üstteki zaman ekrandan kalktı. Önceki karar: "En eski veri" etiketiyle; ulaşılamayan kaynak hesaba girmez, hiçbirine ulaşılamazsa "Veri alınamadı". PO, Ayşegül, 14 Aralık 2026 (Slack).

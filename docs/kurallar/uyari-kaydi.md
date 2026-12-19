@@ -8,7 +8,7 @@
 
 ## Hesaplama
 
-Uyarılar sayfası açılınca ya da "Yenile"ye basılınca:
+Uyarılar sayfası açılınca (Yenile düğmesi ve "Son hesaplama" zamanı 197'de kalktı; sayfa yenilenince hesaplama yeniden yapılır):
 
 1. `uyarilariHesapla(kurallar, acikTurler)`: açık türlerin kural fonksiyonları aynı anda çağrılır. Kapalı türün kuralı çağrılmaz. Hata veren kural ötekileri durdurmaz; o tür "hesaplanmadı" sayılır (`alert_runs.failed_types`).
 2. `uyarilariUzlastir(kayitli, durumlar, …)`: sonuç kayıtlı uyarılarla karşılaştırılır.

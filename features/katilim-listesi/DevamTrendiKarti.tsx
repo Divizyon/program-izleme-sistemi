@@ -12,8 +12,8 @@ import { DevamTrendi, TREND_METINLERI, type TrendSekmesi } from "./DevamTrendi";
 
 /**
  * Devam trendi kartı (196, tasarım: PO-S Katılımcılar V2.1): üst satırda solda
- * Haftalık / Sprint sekmeleri, sağda "Son başarılı güncelleme"
- * (Yenile düğmesi Esad'ın kararıyla kaldırıldı; ortak components/OrtakYenileme); altında grafik ve liste.
+ * Haftalık / Sprint sekmeleri, altında grafik ve liste (ortak
+ * components/OrtakYenileme; son güncelleme ve Yenile tüm ekranlardan kalktı).
  */
 export function DevamTrendiKarti({
   trend,
@@ -32,7 +32,6 @@ export function DevamTrendiKarti({
       hata={hata}
       sonGuncelleme={sonGuncelleme}
       kaynak="gunluk"
-      yenileDugmesi={false}
       bos={<IlkYuklemeHatasi metin="Devam trendi" />}
       basta={
         <KayanSecim

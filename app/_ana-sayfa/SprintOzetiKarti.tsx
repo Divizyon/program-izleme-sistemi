@@ -44,7 +44,7 @@ export async function SprintOzetiKarti({ sira = 0 }: { sira?: number }) {
     <PanoKarti
       baslik="Sprint özeti"
       adres={EKRANLAR.program_ilerlemesi.adres}
-      adresAdi="Program İlerlemesi"
+      adresAdi="Sprint İlerlemesi"
       sira={sira}
       sag={
         isler.gecikmis > 0 ? (

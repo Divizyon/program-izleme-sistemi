@@ -5,7 +5,7 @@ import { ProgramIlerlemesiEkrani } from "@/features/program-ilerlemesi/ProgramIl
 import { ProgramIlerlemesiIskeleti } from "@/features/program-ilerlemesi/ProgramIlerlemesiIskeleti";
 
 export const metadata: Metadata = {
-  title: "Program İlerlemesi · Program İzleme Sistemi",
+  title: "Sprint İlerlemesi · Program İzleme Sistemi",
 };
 
 // Sprint seçimi adresten okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

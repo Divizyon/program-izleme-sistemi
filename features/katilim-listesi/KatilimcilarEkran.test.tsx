@@ -121,7 +121,7 @@ const TREND: TrendModeli = {
 describe("devam trendi (ilk çizim)", () => {
   const html = renderToStaticMarkup(<DevamTrendi trend={TREND} esik={60} />);
 
-  it("kart: üst satırda Haftalık ve Sprint sekmeleri, son güncelleme (Yenile yok); gerçek veri olduğu için 'Örnek veri' etiketi yok", () => {
+  it("kart: üst satırda Haftalık ve Sprint sekmeleri; son güncelleme ve Yenile yok; gerçek veri olduğu için 'Örnek veri' etiketi yok", () => {
     const kart = renderToStaticMarkup(
       <DevamTrendiKarti
         trend={TREND}
@@ -137,10 +137,10 @@ describe("devam trendi (ilk çizim)", () => {
     );
     expect(kart).toContain(TREND_METINLERI.haftalik);
     expect(kart).toContain(TREND_METINLERI.sprint);
-    expect(kart).toContain("Son başarılı güncelleme:");
-    // Yenile düğmesi kaldırıldı (Esad kararı); son güncelleme bilgisi kalır.
+    // Son güncelleme ve Yenile tüm ekranlardan kalktı (19 Ara).
+    expect(kart).not.toContain("Son başarılı güncelleme");
+    expect(kart).not.toContain("18.12.2026 02:39");
     expect(kart).not.toContain("Yenile");
-    expect(kart).toContain("Başarılı");
     expect(kart).toContain("2. hafta");
     expect(kart).not.toContain("Örnek veri");
   });

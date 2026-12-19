@@ -26,7 +26,7 @@ export async function UyarilarKarti({ sira = 0 }: { sira?: number }) {
     <PanoKarti
       baslik="Dikkat gerektirenler"
       adres={EKRANLAR.program_ilerlemesi.adres}
-      adresAdi="Program İlerlemesi"
+      adresAdi="Sprint İlerlemesi"
       sira={sira}
       sag={
         <span className="border border-border px-2.5 py-0.5 text-body-sm font-semibold text-foreground tabular-nums">

@@ -75,6 +75,15 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/katilim/katilimcilar",
   },
+  // Katılımcılar › Katılımcı listesi (tüm ekranlar düzeltmesi, Sıla, 19 Ara):
+  // menüde kendi sayfası; içi henüz boş, kişi verisi göstermez. Kişi verisi
+  // eklendiğinde "bireysel" olur ve erişim kaydına girer (lib/erisim-kaydi.ts).
+  katilimci_tum_listesi: {
+    story: "Tüm ekranlar düzeltmesi · Katılımcı listesi",
+    ad: "Katılımcı listesi",
+    veri: "toplu",
+    adres: "/katilim/liste",
+  },
   katilimci_detayi: {
     story: "US-22",
     ad: "Katılımcının etkinlik detayı",

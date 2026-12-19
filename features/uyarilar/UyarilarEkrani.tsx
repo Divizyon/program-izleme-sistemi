@@ -47,7 +47,6 @@ import {
   type UyariVerisi,
 } from "./liste";
 import { uyariVerisiniOku } from "./veri";
-import { YenileDugmesi } from "./YenileDugmesi";
 import { BOLUM_BASLIGI, SAYFA, KUTU } from "@/components/gorunum";
 
 const DURUM_METINLERI = {
@@ -120,17 +119,6 @@ export async function UyarilarEkrani(
     <main className={SAYFA}>
       <header className="flex flex-wrap items-start justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu {...UYARILAR_BASLIGI} />
-        <div className="flex flex-col items-end gap-1.5">
-          <YenileDugmesi />
-          <p className="text-body-sm text-muted-foreground">
-            Son hesaplama:{" "}
-            <span className="tabular-nums">
-              {veri?.sonHesaplama
-                ? formatTarihSaat(veri.sonHesaplama.zaman)
-                : "—"}
-            </span>
-          </p>
-        </div>
       </header>
 
       {!hesaplandi && (

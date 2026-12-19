@@ -143,7 +143,7 @@ describe("etkinlikVerisi", () => {
     });
     expect(veri.durum).toBe("liste");
     expect(veri.uyarilar).toEqual([
-      "Etkinlik verisi güncellenemedi: Luma kayıtları. Son başarılı güncelleme: 11.12.2026 10:00.",
+      "Etkinlik verisi güncellenemedi: Luma kayıtları.",
     ]);
     expect(veri.satirlar?.[0].kayit).toEqual({ durum: "bilinmiyor" });
   });
@@ -181,7 +181,7 @@ describe("etkinlikVerisi", () => {
       gecmis: { gunluk: basarili, luma: { durum: "okunamadi" } },
     });
     expect(veri.uyarilar).toEqual([
-      "Etkinlik verisi güncellenemedi: Luma kayıtları. Son başarılı güncelleme: yok.",
+      "Etkinlik verisi güncellenemedi: Luma kayıtları.",
     ]);
   });
 });

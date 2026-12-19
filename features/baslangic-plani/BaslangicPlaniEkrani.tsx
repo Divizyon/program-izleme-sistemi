@@ -112,7 +112,7 @@ export async function BaslangicPlaniEkrani({
     <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Başlangıç planı"
+          baslik="Sprint Planı"
           aciklama={[
             "Sprint başında teslimi planlanan epic kartları, seçilen haftada ve bugüne kadar beklenen teslimler ve kartların teslim durumu.",
           ]}

@@ -9,8 +9,10 @@ import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import type { AdresParametreleri } from "@/lib/ortak-filtre";
 
+import { AGAC_KUTUSU_EN_AZ_YUKSEKLIK } from "./agac-yerlesimi";
 import { katilimcilarAgaciniKur } from "./agac-erisim";
 import { DevamTrendiKarti } from "./DevamTrendiKarti";
+import { IskeletBoyutuKaydet } from "./IskeletBoyutu";
 import { KatilimciAgaci } from "./KatilimciAgaci";
 import { KatilimcilarFiltreleri } from "./KatilimcilarFiltreleri";
 import { listeVerisiniOku } from "./veri";
@@ -23,7 +25,7 @@ const UYARILAR = {
 
 /** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
 export const KATILIMCILAR_BASLIGI = {
-  baslik: "Katılımcılar",
+  baslik: "Katılım",
   aciklama: [
     "Katılımcılar ekiplerine göre bir ağaçta görünür; ekibe tıklayınca kişileri açılır, kişiye tıklayınca kişi kartı açılır.",
     "Oranlar seçili tarih aralığındaki etkinliklerle hesaplanır; her katılımcı için yalnızca programa başladığı tarihten sonraki etkinlikler sayılır.",
@@ -84,8 +86,9 @@ export async function KatilimcilarEkrani({
 
       <section
         aria-label="Katılımcı ağacı"
+        data-katilimcilar-agac-kutusu
         className={`${KUTU} relative p-0!`}
-        style={{ minHeight: 720 }}
+        style={{ minHeight: AGAC_KUTUSU_EN_AZ_YUKSEKLIK }}
       >
         <h2 className="absolute top-3.5 left-4 font-heading text-heading-md font-bold text-foreground">
           Katılımcı ağacı
@@ -144,6 +147,7 @@ export async function KatilimcilarEkrani({
 
       <section
         aria-label="Devam trendi"
+        data-katilimcilar-trend-kutusu
         className={`${KUTU} px-5.5 pt-4.5 pb-5`}
       >
         <DevamTrendiKarti
@@ -153,6 +157,10 @@ export async function KatilimcilarEkrani({
           sonGuncelleme={sonGuncelleme}
         />
       </section>
+      <IskeletBoyutuKaydet
+        ekipSayisi={agac.ekipSayisi}
+        kisiSayisi={agac.kisiSayisi}
+      />
     </main>
   );
 }

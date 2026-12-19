@@ -49,6 +49,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Raporlar                                 | US-9.1.1    | Toplu    |      ✓      |    ✗     |
 | Ekip özet tablosu                        | US-20       | Toplu    |      ✓      |    ✗     |
 | Katılımcı devam listesi                  | US-21       | Bireysel |      ✓      |    ✗     |
+| Katılımcı listesi (şimdilik boş)         | —           | Toplu    |      ✓      |    ✗     |
 | Katılımcının etkinlik detayı             | US-22       | Bireysel |      ✓      |    ✗     |
 | Program geneli ve squad bazlı toplu oran | US-23       | Toplu    |      ✓      |    ✗     |
 | Günlük aktifliği                         | US-1        | Toplu    |      ✓      |    ✗     |
@@ -100,6 +101,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | Raporlar                         | `/raporlar`                     |
 | Ekip özet tablosu                | `/katilim`                      |
 | Katılımcı devam listesi          | `/katilim/katilimcilar`         |
+| Katılımcı listesi (boş sayfa)    | `/katilim/liste`                |
 | Katılımcı detayı                 | `/katilim/katilimcilar/[id]`    |
 | Direktörlük toplu görünümü       | `/katilim/toplu`                |
 | Günlük aktifliği                 | `/katilim/gunluk`               |

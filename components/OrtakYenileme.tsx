@@ -4,13 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { Ikon } from "@/components/Ikon";
-import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import type { ClickUpUyarisi } from "@/lib/clickup-guncelleme-uyarisi";
-import {
-  alinamayanKayitMetni,
-  type OkunanKaynak,
-  SON_BASARILI_YOK,
-} from "@/lib/kaynak-uyarisi";
+import { alinamayanKayitMetni, type OkunanKaynak } from "@/lib/kaynak-uyarisi";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
 import {
   korunanIcerik,
@@ -21,7 +16,7 @@ import {
 const DUGME_SINIFI =
   "group/yenile relative z-10 inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[background-color,translate,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-muted hover:shadow-card active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none";
 
-/** Yenile ikonu: fare üstündeyken yarım tur döner, yenilenirken sürekli. */
+/** "Tekrar dene" ikonu: fare üstündeyken yarım tur döner, yenilenirken sürekli. */
 function YenileIkonu({ donuyor }: { donuyor: boolean }) {
   return (
     <span
@@ -39,10 +34,15 @@ function YenileIkonu({ donuyor }: { donuyor: boolean }) {
  *
  * Sunucu ekranı veriyi okur ve çizdiği içeriği `children` olarak verir;
  * okuma başarısızsa `hata` true ve `children` null olur. Bileşen son başarılı
- * içeriği tutar: "Yenile" ya da "Tekrar dene" sayfayı sunucudan yeniden ister
+ * içeriği tutar: hatada çıkan "Tekrar dene" sayfayı sunucudan yeniden ister
  * (router.refresh), istemci durumu korunduğu için başarısız yenilemede önceki
  * veri ekranda kalır. Önceki veri yoksa (ilk yükleme hatası) `bos` gösterilir;
  * bos içinde sayılar "—" yazılır.
+ *
+ * Tüm ekranlar düzeltmesi (Ayşegül, 19 Ara): üst satırdaki "Son başarılı
+ * güncelleme" zamanı ve normal "Yenile" düğmesi kaldırıldı. Hata, kısmi okuma
+ * ve ClickUp uyarıları ile "Tekrar dene" yerinde kalır; `sonGuncelleme`
+ * yalnızca kısmi okuma uyarısı için okunur.
  *
  * `kaynakUyarisi` yalnızca ClickUp verisi gösteren ekranlarda verilir
  * (E4-T08): son ClickUp senkronu başarısızsa ya da kısmiyse uyarı çıkar ve
@@ -50,8 +50,8 @@ function YenileIkonu({ donuyor }: { donuyor: boolean }) {
  *
  * `kaynak` Günlük, Marketplace ve 360° görünümlerinde verilir (E4-T07):
  * başarısız okumada "<kaynak> şu an ulaşılamıyor.", hiç başarılı okuma
- * yoksa "Veri yok." ve son başarılı güncelleme "—"; kısmi okumada
- * "x kayıt alınamadı." (metinler lib/kaynak-uyarisi.ts).
+ * yoksa "Veri yok."; kısmi okumada "x kayıt alınamadı." (metinler
+ * lib/kaynak-uyarisi.ts).
  *
  * `oncekiVeriyiTut` false verilirse hata durumunda önceki veri de
  * gösterilmez (Direktörlük özeti kartları, E8-T06 · AC-2): hata hep ilk
@@ -66,16 +66,10 @@ export function OrtakYenileme({
   kaynakUyarisi,
   oncekiVeriyiTut = true,
   basta,
-  yenileDugmesi = true,
 }: {
   /**
-   * false: üst satırdaki "Yenile" düğmesi çizilmez (son güncelleme bilgisi
-   * kalır). Hata uyarısındaki "Tekrar dene" her zaman görünür. Varsayılan true.
-   */
-  yenileDugmesi?: boolean;
-  /**
-   * Üst satırın başına konan öğe (ör. sekmeler); verilirse son güncelleme
-   * bilgisi ve düğme satırın sağına yaslanır.
+   * Üst satırın başına konan öğe (ör. sekmeler); verilirse kısmi okuma ve
+   * ClickUp uyarıları satırın sağına yaslanır.
    */
   basta?: ReactNode;
   /** false: hata durumunda önceki veri de gösterilmez (E8-T06). */
@@ -103,11 +97,6 @@ export function OrtakYenileme({
 
   const gorunum = yenilemeGorunumu(hata, korunan !== null, kaynak);
   const yenile = () => baslat(() => router.refresh());
-  // Kaynak görünümlerinde hiç başarılı okuma yoksa zaman yerine "—" (E4-T07).
-  const sonBasarili =
-    kaynak && sonGuncelleme.durum === "yok"
-      ? { durum: "yok" as const, metin: SON_BASARILI_YOK }
-      : sonGuncelleme;
   const kismiMetni =
     sonGuncelleme.durum === "var" && sonGuncelleme.sonuc === "partial"
       ? ((kaynak
@@ -115,53 +104,43 @@ export function OrtakYenileme({
           : null) ?? YENILEME_METINLERI.kismi)
       : null;
 
+  const durumUyarisi =
+    kaynakUyarisi === undefined
+      ? kismiMetni && (
+          <p
+            role="status"
+            className="text-body-sm text-foreground nokta-warning"
+          >
+            {kismiMetni}
+          </p>
+        )
+      : kaynakUyarisi.tur !== "yok" && (
+          <p
+            role="status"
+            className={`text-body-sm text-foreground ${
+              kaynakUyarisi.tur === "basarisiz"
+                ? "nokta-destructive"
+                : "nokta-warning"
+            }`}
+          >
+            {kaynakUyarisi.metin}
+          </p>
+        );
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {basta}
-        <div
-          className={`flex flex-wrap items-center gap-2 ${basta ? "ml-auto" : ""}`}
-        >
-          <SonGuncellemeBilgisi
-            bilgi={sonBasarili}
-            etiket={YENILEME_METINLERI.sonBasarili}
-          />
-          {kaynakUyarisi === undefined
-            ? kismiMetni && (
-                <p
-                  role="status"
-                  className="text-body-sm text-foreground nokta-warning"
-                >
-                  {kismiMetni}
-                </p>
-              )
-            : kaynakUyarisi.tur !== "yok" && (
-                <p
-                  role="status"
-                  className={`text-body-sm text-foreground ${
-                    kaynakUyarisi.tur === "basarisiz"
-                      ? "nokta-destructive"
-                      : "nokta-warning"
-                  }`}
-                >
-                  {kaynakUyarisi.metin}
-                </p>
-              )}
+      {(basta || durumUyarisi) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {basta}
+          {durumUyarisi && (
+            <div
+              className={`flex flex-wrap items-center gap-2 ${basta ? "ml-auto" : ""}`}
+            >
+              {durumUyarisi}
+            </div>
+          )}
         </div>
-        {!gorunum.uyari && yenileDugmesi && (
-          <button
-            type="button"
-            onClick={yenile}
-            disabled={yenileniyor}
-            className={DUGME_SINIFI}
-          >
-            <YenileIkonu donuyor={yenileniyor} />
-            {yenileniyor
-              ? YENILEME_METINLERI.yenileniyor
-              : YENILEME_METINLERI.yenile}
-          </button>
-        )}
-      </div>
+      )}
 
       {gorunum.uyari && (
         <div

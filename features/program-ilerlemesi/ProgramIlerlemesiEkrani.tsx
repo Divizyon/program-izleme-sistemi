@@ -6,7 +6,6 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
-import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import {
   ILK_HUCRE,
@@ -77,7 +76,7 @@ export const DIKKAT_SUTUNU = "Dikkat";
 
 /** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
 export const PROGRAM_ILERLEMESI_BASLIGI = {
-  baslik: "Program İlerlemesi",
+  baslik: "Sprint İlerlemesi",
   aciklama: [
     "Seçili sprintte aktif ekiplerin katılım, üretim ve gelişim durumu.",
   ],
@@ -182,14 +181,13 @@ export async function ProgramIlerlemesiEkrani({
     );
   }
 
-  const [veri, { kaynaklar, sonGuncelleme }, kritikEsik, ilerlemeVerisi] =
-    await Promise.all([
-      programIlerlemesiVerisiniOku(),
-      ilerlemeKaynaklariniOku(),
-      kritikEsigiOku(),
-      // E5-T06'nın işaretleri; veri bağlanana kadar null (E5-T04).
-      ilerlemeIsaretleriniOku(),
-    ]);
+  const [veri, { kaynaklar }, kritikEsik, ilerlemeVerisi] = await Promise.all([
+    programIlerlemesiVerisiniOku(),
+    ilerlemeKaynaklariniOku(),
+    kritikEsigiOku(),
+    // E5-T06'nın işaretleri; veri bağlanana kadar null (E5-T04).
+    ilerlemeIsaretleriniOku(),
+  ]);
   const ilerleme = veri
     ? programIlerlemesi(veri, parametreler[SPRINT_PARAMETRESI])
     : null;
@@ -376,21 +374,6 @@ export async function ProgramIlerlemesiEkrani({
                           className={`${BASLIK} align-bottom`}
                         >
                           {s}
-                          {s === "Katılım" && (
-                            <div className="mt-1 font-sans font-normal">
-                              <SonGuncellemeBilgisi
-                                bilgi={sonGuncelleme.katilim}
-                              />
-                            </div>
-                          )}
-                          {s === "Üretim" && (
-                            <div className="mt-1 font-sans font-normal">
-                              <SonGuncellemeBilgisi
-                                bilgi={sonGuncelleme.uretim}
-                                etiket="Son başarılı güncelleme"
-                              />
-                            </div>
-                          )}
                         </th>
                       ))}
                     </tr>

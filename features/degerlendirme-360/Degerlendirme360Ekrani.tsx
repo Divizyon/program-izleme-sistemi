@@ -19,7 +19,7 @@ const UYARILAR = {
 
 /** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
 export const DEGERLENDIRME_BASLIGI = {
-  baslik: "360° değerlendirme sonuçları",
+  baslik: "Değerlendirme sonuçları",
   aciklama: [
     "Yalnızca yayımlanmış dönemler gösterilir.",
     "Dönem seçicide her sprint bir kez görünür; o sprintin bütün ekip dönemleri birlikte gelir.",

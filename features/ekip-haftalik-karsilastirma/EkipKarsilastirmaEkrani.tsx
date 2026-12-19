@@ -1,7 +1,5 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { SonGuncellemeBilgisi } from "@/components/SonGuncellemeBilgisi";
 import { oturumuOku } from "@/lib/oturum";
-import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { ekipKarsilastirmaErisimi } from "./erisim";
 import { KarsilastirmaIcerigi } from "./KarsilastirmaIcerigi";
@@ -33,8 +31,6 @@ export async function EkipKarsilastirmaEkrani() {
   }
 
   const veri = await karsilastirmaVerisiniOku();
-  // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
-  const sonGuncelleme = await okumaGuncellemesi("gunluk");
 
   return (
     <main className={SAYFA}>
@@ -46,7 +42,6 @@ export async function EkipKarsilastirmaEkrani() {
             "Katılımcı, etkinliğin gününde hangi ekipteyse o ekipte sayılır. Kişi bazlı veri gösterilmez.",
           ]}
         />
-        <SonGuncellemeBilgisi bilgi={sonGuncelleme} />
       </header>
 
       <section className={`${KUTU} flex w-full max-w-4xl flex-col gap-4`}>

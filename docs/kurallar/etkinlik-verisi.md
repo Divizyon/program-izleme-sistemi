@@ -25,13 +25,13 @@ Luma'da sayılmayanlar: bekleme listesi (`waitlist`), onay bekleyen (`pending_ap
 
 ## Güncellik
 
-Her kaynağın her okuması `izleme.import_log`'a yazılır (`source` `gunluk` ya da `luma`, `mode` `screen`). Ekranda her kaynağın son güncellenme zamanı ayrı görünür.
+Her kaynağın her okuması `izleme.import_log`'a yazılır (`source` `gunluk` ya da `luma`, `mode` `screen`). Kaynakların son güncellenme zamanı ekranda gösterilmez (197); log, kaynak durumu ekranı içindir.
 
-| Durum                                      | Ekranda                                                                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| Kaynak bu yenilemede okunamadı             | "Etkinlik verisi güncellenemedi: <kaynak>. Son başarılı güncelleme: <zaman>." Ekran son başarılı veriyle devam eder. |
-| Kaynaktan hiç veri alınmadı                | "Etkinlik verisi henüz alınmadı"; boş liste ya da 0 gösterilmez                                                      |
-| Etkinliğin bir bilgisi eksik (ör. tür yok) | Etkinlik listede kalır, eksik alanda "Belirtilmemiş"                                                                 |
+| Durum                                      | Ekranda                                                                                                  |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Kaynak bu yenilemede okunamadı             | "Etkinlik verisi güncellenemedi: <kaynak>." (zaman 197'de kalktı) Ekran son başarılı veriyle devam eder. |
+| Kaynaktan hiç veri alınmadı                | "Etkinlik verisi henüz alınmadı"; boş liste ya da 0 gösterilmez                                          |
+| Etkinliğin bir bilgisi eksik (ör. tür yok) | Etkinlik listede kalır, eksik alanda "Belirtilmemiş"                                                     |
 
 Son başarılı güncelleme, sonucu `success` ya da `partial` olan son satırdır (`lib/yenileme.ts` ile aynı). Veri kopyalanmadığı için son başarılı veriyi ekranda tutmak ekranın işidir (`korunanIcerik`).
 

@@ -1,4 +1,3 @@
-import { Ikon } from "@/components/Ikon";
 import {
   ILK_HUCRE,
   ILK_HUCRE_ICERIK,
@@ -6,7 +5,6 @@ import {
   TABLO_BASLIK,
 } from "@/components/tablo";
 import type { Sprint } from "@/lib/program-secimi";
-import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 import { SAYI_YOK } from "@/lib/yenileme";
 
@@ -32,10 +30,6 @@ export async function TalepOzeti({
   sprint: Sprint | null;
 }) {
   const okuma = await talepleriOku();
-  // Talep okunmadıysa Günlük'ün son güncellemesi bu bölüm için yanıltıcı
-  // olur (#194, Selçuk): zaman yalnızca veri varken gösterilir.
-  const sonGuncelleme =
-    okuma.durum === "tamam" ? await okumaGuncellemesi("gunluk") : null;
 
   return (
     <section
@@ -43,22 +37,9 @@ export async function TalepOzeti({
       style={{ animationDelay: "60ms" }}
       className={`${KUTU} flex flex-col gap-4`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="talep-ozeti-baslik" className={BOLUM_BASLIGI}>
-          {M.baslik}
-        </h2>
-        {sonGuncelleme && (
-          <p className="inline-flex items-center gap-1.5 py-1 text-body-sm text-muted-foreground">
-            <Ikon ad="yenile" className="size-3.5" />
-            Son güncelleme:{" "}
-            <span className="text-foreground tabular-nums">
-              {sonGuncelleme.durum === "var"
-                ? sonGuncelleme.zamanMetni
-                : sonGuncelleme.metin}
-            </span>
-          </p>
-        )}
-      </div>
+      <h2 id="talep-ozeti-baslik" className={BOLUM_BASLIGI}>
+        {M.baslik}
+      </h2>
 
       {okuma.durum === "veri_yok" ? (
         <p className="text-body-md text-muted-foreground">{M.veriYok}</p>

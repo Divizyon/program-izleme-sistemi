@@ -5,7 +5,7 @@ import { KatilimcilarEkrani } from "@/features/katilim-listesi/KatilimcilarEkran
 import { KatilimcilarIskeleti } from "@/features/katilim-listesi/KatilimcilarIskeleti";
 
 export const metadata: Metadata = {
-  title: "Katılımcılar · Program İzleme Sistemi",
+  title: "Katılım · Program İzleme Sistemi",
 };
 
 // Filtre adresten (?ekip=A&ekip=B, ortak filtre) okunduğu için sayfa isteğe göre oluşur; Next.js 16
