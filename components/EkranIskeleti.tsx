@@ -21,8 +21,20 @@ const PARCA = "rounded-md bg-muted motion-safe:animate-pulse";
 export const ISKELET_KUTU = KUTU.replace(" motion-safe:animate-belir", "");
 
 /** Nabız gibi atan çubuk (yazı, değer, düğme yerine). */
-export function IskeletCubugu({ className }: { className: string }) {
-  return <span aria-hidden="true" className={`block ${PARCA} ${className}`} />;
+export function IskeletCubugu({
+  className,
+  style,
+}: {
+  className: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`block ${PARCA} ${className}`}
+      style={style}
+    />
+  );
 }
 
 /** Ekran iskeletinin kabuğu: ekranla aynı yerleşim, ekran okuyucuya "Yükleniyor". */

@@ -9,19 +9,26 @@ describe("Katılımcılar iskeleti (196)", () => {
 
   it("ağaç kutusu gerçek ekranla aynı en az yükseklikte ve aynı sınıflarda (yüklenince zıplamaz)", () => {
     expect(html).toContain(`min-height:${AGAC_KUTUSU_EN_AZ_YUKSEKLIK}px`);
-    expect(html).toContain("relative p-0!");
+    expect(html).toContain("relative overflow-hidden p-0!");
   });
 
   it("başlık ve filtre çubukları gerçek konumlarında; merkez daire ve dört squad çubuğu var", () => {
     expect(html).toContain("absolute top-3.5 left-4");
     expect(html).toContain("absolute top-11.5 left-4");
     expect(html).toContain("katilimcilar-daire");
-    expect(html.match(/h-19 w-59/g)).toHaveLength(4);
+    // Squad çubukları tuvaldeki yerde (EKIP_X, 236x76), daire solda (MERKEZ_X).
+    expect(
+      html.match(/left:244px;top:\d+(\.\d+)?px;width:236px;height:76px/g),
+    ).toHaveLength(4);
+    expect(html).toContain("left:64px;top:322px;width:96px;height:96px");
+    // Gerçek sayfadaki boş başlık (<header>) ile aynı gap.
+    expect(html).toContain("<header></header>");
   });
 
   it("trend kartı gerçek kartla aynı iç boşlukta; beş hafta satırı", () => {
     expect(html).toContain("px-5.5 pt-4.5 pb-5");
-    expect(html.match(/h-12 w-full/g)).toHaveLength(5);
+    expect(html.match(/h-14 w-full/g)).toHaveLength(5);
+    expect(html).toContain("h-77.5");
   });
 
   it("yazı içermez; ekran okuyucuya yalnız 'Yükleniyor'", () => {
