@@ -6,11 +6,9 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
-import { SprintCiktisiBolumu } from "./SprintCiktisi";
 import { SprintUrunleriPanosu } from "./SprintUrunleriPanosu";
-import { UrunGorunumu } from "./UrunGorunumu";
 import { URETIM_METINLERI } from "./urunler";
-import { olgunlukGecmisleriniOku, uretimUrunleriniOku } from "./veri";
+import { uretimUrunleriniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
 
 const KAYIT_YAZILAMADI =
@@ -20,8 +18,8 @@ const KAYIT_YAZILAMADI =
 export const URUNLER_BASLIGI = {
   baslik: "Ürünler",
   aciklama: [
-    "Marketplace'te yayımlanan ürünler, ekip ve sprint bilgisiyle.",
-    'Arşivlenmiş ürünler "Arşivlendi" filtresiyle görünür; taslaklar gösterilmez.',
+    "Gelişim programlarına (Yazılım, Animasyon, Yeni Medya) göre dönem dönem başlayan ürünler ve bugünkü aşamaları.",
+    "Aşama: boş → Fikir, Demo → Prototip, Beta → MVP, Yayında → Yayında; durdurulan ürün sayılmaz. Dönemi ya da programı olmayan ürün gösterilmez.",
   ],
 } as const;
 
@@ -60,7 +58,7 @@ export async function UretimUrunleriEkrani() {
   // kayıt adlarla aynı anda yürür (Performans 7), yazılamazsa ürünler
   // gösterilmez.
   // Olgunluk geçmişi (vitrin penceresi) ürünlerle aynı anda okunur.
-  const [veri, gecmisler] = await Promise.all([
+  const [veri] = await Promise.all([
     uretimUrunleriniOku((katilimcilar) =>
       erisimKaydiYaz({
         kullaniciId: oturum.kullaniciId,
@@ -69,7 +67,6 @@ export async function UretimUrunleriEkrani() {
         zaman: new Date(),
       }),
     ),
-    olgunlukGecmisleriniOku(),
   ]);
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("marketplace");
@@ -81,10 +78,11 @@ export async function UretimUrunleriEkrani() {
 
   return (
     <main className={SAYFA}>
-      <header className="motion-safe:animate-belir">
-        <BaslikIpucu {...URUNLER_BASLIGI} />
-      </header>
-
+      {veri.durum !== "tamam" && (
+        <header className="motion-safe:animate-belir">
+          <BaslikIpucu {...URUNLER_BASLIGI} />
+        </header>
+      )}
       <OrtakYenileme
         hata={veri.durum === "hata"}
         sonGuncelleme={sonGuncelleme}
@@ -96,15 +94,12 @@ export async function UretimUrunleriEkrani() {
             {URETIM_METINLERI.veriYok}
           </p>
         ) : veri.durum === "tamam" ? (
-          <>
-            <SprintUrunleriPanosu urunler={veri.sprintUrunleri} />
-            <UrunGorunumu
-              urunler={veri.urunler}
-              sprintler={veri.sprintler}
-              gecmisler={gecmisler}
-            />
-            <SprintCiktisiBolumu satirlar={veri.sprintCiktisi} />
-          </>
+          // brief3 (Selçuk, 20 Ara): sayfada yalnız tuvaldeki pano. Vitrin,
+          // olgunluk dağılımı ve sprint çıktısı sayfadan kalktı (kod duruyor).
+          <SprintUrunleriPanosu
+            urunler={veri.sprintUrunleri}
+            baslik={<BaslikIpucu {...URUNLER_BASLIGI} />}
+          />
         ) : null}
       </OrtakYenileme>
     </main>

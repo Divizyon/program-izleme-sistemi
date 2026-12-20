@@ -1,20 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  DONEMSIZ,
-  VERI_YOK,
-  donemler,
-  oncekiDonem,
-  sprintUrunleri,
-  sutunlar,
-  varsayilanDonem,
-} from "./sprint-urunleri";
+import { donemler, sprintUrunleri } from "./sprint-urunleri";
 
 const ek = new Map([
   ["1", { dal: "yazilim", donem: "2025 Güz" }],
   ["2", { dal: "animasyon", donem: "2024 Güz" }],
   ["3", { dal: "yazilim", donem: "QA Dönem 2026" }],
-  ["4", { dal: null, donem: null }],
+  ["4", { dal: null, donem: "2025 Güz" }],
+  ["6", { dal: "yeni_medya", donem: "2025 Güz" }],
+  ["7", { dal: "yazilim", donem: null }],
 ]);
 
 const urunler = sprintUrunleri(
@@ -24,37 +18,24 @@ const urunler = sprintUrunleri(
     { id: "3", kategori: "Web", olgunluk: "demo" },
     { id: "4", kategori: null, olgunluk: "demo" },
     { id: "5", kategori: "Yapay zekâ", olgunluk: "beta" },
+    { id: "6", kategori: "Video", olgunluk: "discontinued" },
+    { id: "7", kategori: "Web", olgunluk: "beta" },
   ],
   ek,
 );
 
 describe("sprintUrunleri", () => {
-  it("QA dönemini düşürür, dönemsiz ve dalsız ürünü işaretler", () => {
-    expect(urunler.map((u) => u.donem)).toEqual([
-      "2025 Güz",
-      "2024 Güz",
-      DONEMSIZ,
-      DONEMSIZ,
+  it("yalnız gerçek dönemi ve dalı olan, sayılan aşamadaki ürünler", () => {
+    expect(urunler).toEqual([
+      { donem: "2025 Güz", dal: "yazilim", tur: "Web", asama: 3 },
+      { donem: "2024 Güz", dal: "animasyon", tur: "2D animasyon", asama: 0 },
     ]);
-    expect(urunler[0].dal).toBe("Yazılım");
-    expect(urunler[2]).toMatchObject({ dal: VERI_YOK, tur: VERI_YOK });
-    expect(urunler[3].tur).toBe("Yapay zekâ");
   });
 
-  it("dönemler sıralı, Dönemsiz sonda; varsayılan son gerçek dönem", () => {
-    const liste = donemler(urunler);
-    expect(liste).toEqual(["2024 Güz", "2025 Güz", DONEMSIZ]);
-    expect(varsayilanDonem(liste)).toBe("2025 Güz");
-    expect(oncekiDonem(liste, "2025 Güz")).toBe("2024 Güz");
-    expect(oncekiDonem(liste, "2024 Güz")).toBeNull();
-    expect(oncekiDonem(liste, DONEMSIZ)).toBeNull();
-  });
-
-  it("sütunlar aşama sayılarını verir, Veri yok sonda", () => {
-    const s = sutunlar(urunler, "dal");
-    expect(s.map((x) => x.ad)).toEqual(["Animasyon", "Yazılım", VERI_YOK]);
-    // ASAMALAR: Yayında, Beta, Demo, Durduruldu, Veri yok
-    expect(s[1].asamalar).toEqual([1, 0, 0, 0, 0]);
-    expect(s[0].asamalar).toEqual([0, 0, 0, 0, 1]);
+  it("dönemler başlangıç sırasıyla kısa adlı", () => {
+    expect(donemler(urunler)).toEqual([
+      { id: "D1", ad: "2024 Güz" },
+      { id: "D2", ad: "2025 Güz" },
+    ]);
   });
 });
