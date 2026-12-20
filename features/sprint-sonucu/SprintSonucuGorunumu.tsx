@@ -79,7 +79,7 @@ function Halka({
   const etiketler = [...haftalar.map((_, g) => `HF${g + 1}`), "SON"];
   return (
     <svg
-      viewBox="-40 -10 480 420"
+      viewBox="-130 -10 660 420"
       className="mx-auto w-full max-w-md"
       role="img"
       aria-label="Squadların haftalık plana göre tamamlanma oranları"
@@ -511,7 +511,8 @@ export function SprintSonucuGorunumu({
                   x="50"
                   y="64"
                   textAnchor="middle"
-                  className="fill-muted-foreground text-label"
+                  fontSize={8}
+                  className="fill-muted-foreground"
                 >
                   nihai başarı
                 </text>

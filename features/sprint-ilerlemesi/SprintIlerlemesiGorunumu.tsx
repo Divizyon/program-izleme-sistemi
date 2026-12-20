@@ -261,7 +261,8 @@ function SquadKarti({
             x="50"
             y="64"
             textAnchor="middle"
-            className="fill-muted-foreground text-label"
+            fontSize={8}
+            className="fill-muted-foreground"
           >
             tamamlandı
           </text>
