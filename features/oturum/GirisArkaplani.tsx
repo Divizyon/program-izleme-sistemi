@@ -165,8 +165,9 @@ export function GirisArkaplani() {
     document.addEventListener("pointerleave", cik);
 
     const kare = (t: number) => {
-      const intro = yumusat((t - 1.6) / 1.6);
-      const S = (0.25 + 0.75 * yumusat(t / 1.4)) * (1.15 - 0.4 * intro);
+      // Damla baştan son yerinde (yazının üstünde) büyür; tasarımdaki
+      // ortadan yukarı kayma açılışta başlığın üstüne biniyordu.
+      const S = (0.25 + 0.75 * yumusat(t / 1.4)) * 0.75;
       // Gündüz zemini sayfa token'ından (--color-page); okunamazsa krem.
       const bg = hexRgb(
         getComputedStyle(root).getPropertyValue("--color-page"),
@@ -175,7 +176,7 @@ export function GirisArkaplani() {
       gl.uniform1f(U.T, t);
       gl.uniform1f(U.K, 0);
       gl.uniform1f(U.S, S);
-      gl.uniform1f(U.OY, 0.3 * intro);
+      gl.uniform1f(U.OY, 0.3);
       gl.uniform1f(U.CS, 4 * dpr);
       gl.uniform2f(U.M, sx, sy);
       gl.uniform1f(U.D, gunduzRef.current ? 1 : 0);
