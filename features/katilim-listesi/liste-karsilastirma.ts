@@ -202,9 +202,48 @@ export function karsilastir(
   });
 }
 
+/**
+ * Genel profil (radar) başta tüm özellikleri gösterir; köşe sayısı özellik
+ * sayısı kadardır. "Filtrele" ile istenen özellikler grafikten çıkarılır.
+ * En az 3 köşe kalır (daha azında şekil oluşmaz).
+ */
+export const RADAR_EN_AZ = 3;
+
+/** Başta tüm özellikler seçili. */
+export function ilkRadarSecimi(
+  ozellikler: readonly Ozellik[] = KAYNAKLI_OZELLIKLER,
+): string[] {
+  return ozellikler.map((o) => o.anahtar);
+}
+
+/** Seçimi aç/kapat; 3'ün altına düşürmez. */
+export function radarSeciminiDegistir(
+  secili: readonly string[],
+  anahtar: string,
+): string[] {
+  if (secili.includes(anahtar)) {
+    return secili.length <= RADAR_EN_AZ
+      ? [...secili]
+      : secili.filter((a) => a !== anahtar);
+  }
+  return [...secili, anahtar];
+}
+
+/** Seçili özellikler, listedeki sırayla. */
+export function radarOzellikleri(
+  secili: readonly string[],
+  ozellikler: readonly Ozellik[] = KAYNAKLI_OZELLIKLER,
+): Ozellik[] {
+  return ozellikler.filter((o) => secili.includes(o.anahtar));
+}
+
 /** Grafik için 0–100 profil (değer / en büyük); değer yoksa 0. */
-export function profil(k: TumListeKisisi, toplamSprint: number): number[] {
-  return KAYNAKLI_OZELLIKLER.map((o) => {
+export function profil(
+  k: TumListeKisisi,
+  toplamSprint: number,
+  ozellikler: readonly Ozellik[] = KAYNAKLI_OZELLIKLER,
+): number[] {
+  return ozellikler.map((o) => {
     const d = o.deger(k);
     const e = o.enBuyuk(toplamSprint);
     return d !== null && e > 0 ? Math.min(100, Math.max(0, (d / e) * 100)) : 0;

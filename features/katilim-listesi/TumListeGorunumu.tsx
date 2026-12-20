@@ -32,10 +32,14 @@ import {
   EN_COK_SECIM,
   type EkipSuzgeci,
   hucre,
+  ilkRadarSecimi,
   KAYNAKLI_OZELLIKLER,
   karsilastir,
   OZELLIKLER,
   profil,
+  RADAR_EN_AZ,
+  radarOzellikleri,
+  radarSeciminiDegistir,
   sayfa,
   SAYFA_BOYU,
   sayfaSayisi,
@@ -792,7 +796,11 @@ function GenelProfil({
   const R = 100;
   const M = 150;
   const n = useContext(SprintSayisi);
-  const m = KAYNAKLI_OZELLIKLER.length;
+  const [secili, setSecili] = useState(() => ilkRadarSecimi());
+  const [filtreAcik, setFiltreAcik] = useState(false);
+  const filtreId = useId();
+  const eksenler = radarOzellikleri(secili);
+  const m = eksenler.length;
   const nokta = (i: number, oran: number) => {
     const aci = (Math.PI * 2 * i) / m - Math.PI / 2;
     return [
@@ -813,14 +821,66 @@ function GenelProfil({
           0–100 ölçeğine göre
         </span>
       </header>
+      <div className="flex flex-col items-start gap-2">
+        <button
+          type="button"
+          aria-expanded={filtreAcik}
+          aria-controls={filtreId}
+          onClick={() => setFiltreAcik((a) => !a)}
+          className={IKINCIL}
+        >
+          <Ikon ad="filtre" />
+          Filtrele
+          <span className="text-muted-foreground">
+            {secili.length} / {KAYNAKLI_OZELLIKLER.length}
+          </span>
+        </button>
+        {filtreAcik ? (
+          <fieldset
+            id={filtreId}
+            className="flex w-full flex-col gap-2 border border-border p-3 motion-safe:animate-belir"
+          >
+            <legend className="px-1 text-body-sm text-muted-foreground">
+              Grafikte gösterilecek özellikler (en az {RADAR_EN_AZ})
+            </legend>
+            <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+              {KAYNAKLI_OZELLIKLER.map((o) => {
+                const acik = secili.includes(o.anahtar);
+                const kilitli = acik && secili.length <= RADAR_EN_AZ;
+                return (
+                  <label
+                    key={o.anahtar}
+                    className={`flex items-center gap-2 text-body-sm ${
+                      kilitli
+                        ? "cursor-not-allowed opacity-50"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={acik}
+                      disabled={kilitli}
+                      onChange={() =>
+                        setSecili((s) => radarSeciminiDegistir(s, o.anahtar))
+                      }
+                      className="size-4 accent-secili"
+                    />
+                    {o.ad}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        ) : null}
+      </div>
       <svg
         viewBox="-70 -10 440 320"
         role="img"
         aria-label={`Genel profil: ${kisiler
           .map(
             (k) =>
-              `${k.ad} ${profil(k, n)
-                .map((v, i) => `${KAYNAKLI_OZELLIKLER[i]?.ad} ${Math.round(v)}`)
+              `${k.ad} ${profil(k, n, eksenler)
+                .map((v, i) => `${eksenler[i]?.ad} ${Math.round(v)}`)
                 .join(", ")}`,
           )
           .join("; ")}`}
@@ -833,7 +893,7 @@ function GenelProfil({
             className="fill-none stroke-border"
           />
         ))}
-        {KAYNAKLI_OZELLIKLER.map((o, i) => {
+        {eksenler.map((o, i) => {
           const [x, y] = nokta(i, 1);
           const [lx, ly] = nokta(i, 1.2);
           return (
@@ -856,7 +916,7 @@ function GenelProfil({
         {kisiler.map((k, i) => (
           <polygon
             key={k.id}
-            points={cokgen(profil(k, n).map((v) => v / 100))}
+            points={cokgen(profil(k, n, eksenler).map((v) => v / 100))}
             className={`${CIZGI[i + renkSirasi]} ${DOLGU[i + renkSirasi]} stroke-2 motion-safe:animate-belir`}
           />
         ))}

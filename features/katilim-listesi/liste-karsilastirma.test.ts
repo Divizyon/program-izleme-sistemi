@@ -4,9 +4,13 @@ import {
   bicimle,
   EN_COK_SECIM,
   hucre,
+  ilkRadarSecimi,
   karsilastir,
   OZELLIKLER,
   profil,
+  RADAR_EN_AZ,
+  radarOzellikleri,
+  radarSeciminiDegistir,
   sayfa,
   sayfaSayisi,
   secimiDegistir,
@@ -138,5 +142,34 @@ describe("Sprint katılımı", () => {
     });
     expect(o.deger(k)).toBe(50);
     expect(bicimle(o, kisi("2", "Oğuz Çelik", null), 0)).toBe("—");
+  });
+});
+
+describe("radar seçimi", () => {
+  const anahtarlar = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+  const ozellikler = anahtarlar.map((anahtar) => ({
+    ...OZELLIKLER[0]!,
+    anahtar,
+  }));
+
+  it("başta tüm özellikler seçili", () => {
+    expect(ilkRadarSecimi(ozellikler)).toEqual(anahtarlar);
+  });
+
+  it("çıkarır, geri ekler; 3'ün altına düşürmez", () => {
+    expect(radarSeciminiDegistir(anahtarlar, "a")).toEqual(anahtarlar.slice(1));
+    expect(radarSeciminiDegistir(["b", "c", "d"], "a")).toHaveLength(4);
+    expect(radarSeciminiDegistir(["a", "b", "c"], "a")).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(RADAR_EN_AZ).toBe(3);
+  });
+
+  it("seçili özellikler listedeki sırayla gelir", () => {
+    expect(
+      radarOzellikleri(["c", "a"], ozellikler).map((o) => o.anahtar),
+    ).toEqual(["a", "c"]);
   });
 });
