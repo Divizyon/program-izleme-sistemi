@@ -121,6 +121,22 @@ export const OZELLIKLER: readonly Ozellik[] = [
     enBuyuk: () => 0,
     kaynakVar: false,
   },
+  {
+    // Tam katıldığı sprintlerin başlamış sprintlere oranı (Tam: sprint
+    // devamı ≥ %80, SPRINT_ESIKLERI). PO'ya açık nokta: Kısmen sayılsın mı?
+    anahtar: "sprintKatilimi",
+    ad: "Sprint katılımı",
+    kisa: "Sprint katılımı",
+    bicim: "yuzde",
+    deger: (k) =>
+      k.sprintler.length === 0
+        ? null
+        : (k.sprintler.filter((s) => s.durum === "tam").length /
+            k.sprintler.length) *
+          100,
+    enBuyuk: () => 100,
+    kaynakVar: true,
+  },
 ];
 
 /** Grafik ve karşılaştırma yalnız kaynağı olan özelliklerle yapılır. */

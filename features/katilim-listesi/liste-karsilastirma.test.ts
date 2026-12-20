@@ -94,6 +94,7 @@ describe("karsilastir", () => {
       "aktiflik",
       "sprint",
       "devam",
+      "sprintKatilimi",
     ]);
     expect(s[0]!.metin).toBe("Eşit");
     expect(s[1]).toMatchObject({ ondeOlanlar: ["a"], metin: "Oğuz +5 puan" });
@@ -112,7 +113,24 @@ describe("karsilastir", () => {
 describe("profil", () => {
   it("0–100 ölçeğe çevirir; değer yoksa 0, sprint sayısı 0 ise 0", () => {
     const k = kisi("1", "İpek Işık", null, { aktiflik: null });
-    expect(profil(k, 4)).toEqual([50, 0, 50, 50]);
+    expect(profil(k, 4)).toEqual([50, 0, 50, 50, 0]);
     expect(profil(k, 0)[2]).toBe(0);
+  });
+});
+
+describe("Sprint katılımı", () => {
+  const o = OZELLIKLER.find((x) => x.anahtar === "sprintKatilimi")!;
+
+  it("tam katıldığı sprintlerin oranı; sprint yoksa —", () => {
+    const k = kisi("1", "İpek Işık", null, {
+      sprintler: [
+        { ad: "S1", oran: 90, durum: "tam" },
+        { ad: "S2", oran: 50, durum: "kismen" },
+        { ad: "S3", oran: 85, durum: "tam" },
+        { ad: "S4", oran: 0, durum: "katilmadi" },
+      ],
+    });
+    expect(o.deger(k)).toBe(50);
+    expect(bicimle(o, kisi("2", "Oğuz Çelik", null), 0)).toBe("—");
   });
 });
