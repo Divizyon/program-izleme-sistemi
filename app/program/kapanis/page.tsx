@@ -3,25 +3,17 @@ import { Suspense } from "react";
 
 import { EkranIskeleti } from "@/components/EkranIskeleti";
 
-import { KapanisSonucuEkrani } from "@/features/kapanis-sonucu/KapanisSonucuEkrani";
+import { SprintSonucuEkrani } from "@/features/sprint-sonucu/SprintSonucuEkrani";
 
 export const metadata: Metadata = {
   title: "Sprint Sonucu · Program İzleme Sistemi",
 };
 
-// Sprint adresten (?sprint=) okunduğu için sayfa isteğe göre oluşur;
-// Next.js 16 bu okumanın bir Suspense sınırı içinde olmasını ister.
-export default function Page(props: PageProps<"/program/kapanis">) {
+// Sprint sonucu V1 (tuval, 19 Aralık); veri istek anında okunur.
+export default function Page() {
   return (
-    <Suspense fallback={<EkranIskeleti tur="tablo" />}>
-      <Sonuc searchParams={props.searchParams} />
+    <Suspense fallback={<EkranIskeleti tur="ozet" />}>
+      <SprintSonucuEkrani />
     </Suspense>
   );
-}
-
-async function Sonuc({
-  searchParams,
-}: Pick<PageProps<"/program/kapanis">, "searchParams">) {
-  const { sprint } = await searchParams;
-  return <KapanisSonucuEkrani sprint={sprint} />;
 }
