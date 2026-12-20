@@ -2,6 +2,10 @@ import "server-only";
 
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import { planKartBilgileriniOku } from "@/lib/plan-kartlari-oku";
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+} from "@/lib/program-ekipleri";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import {
   sprintBaslangicPlaniniOku,
@@ -41,6 +45,8 @@ export type PlanEkraniVerisi =
       sprint: Sprint | null;
       /** Ekip anahtarı (app_id) → ad. */
       ekipAdlari: Map<string, string>;
+      /** Program ekipleri (squad şeritleri), kimlik sırasıyla. */
+      ekipler: { id: number; ad: string }[];
       /** Sprint seçilmediyse null. */
       plan: PlanOkumaSonucu | null;
       etiketler: Map<string, string[]>;
@@ -58,7 +64,7 @@ export async function planEkraniVerisiniOku(parametreler: {
   const [iterasyonlar, sprintSatirlari, squadlar] = await Promise.all([
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
     ortak.from("sprints").select("id, iteration_id, name, starts_on, ends_on"),
-    ortak.from("squads").select("app_id, name"),
+    ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI).order("id"),
   ]);
   if (iterasyonlar.error || sprintSatirlari.error || squadlar.error) {
     return { durum: "hata" };
@@ -93,6 +99,10 @@ export async function planEkraniVerisiniOku(parametreler: {
     program,
     sprintler,
     sprint,
+    ekipler: programEkipleri(squadlar.data).map((q) => ({
+      id: q.id,
+      ad: q.name,
+    })),
     ekipAdlari: new Map(
       squadlar.data.flatMap((q) =>
         q.app_id === null ? [] : [[q.app_id, q.name] as const],
