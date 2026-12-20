@@ -47,7 +47,11 @@ export async function TalepDestekEkrani() {
           <p className="text-body-md text-muted-foreground">Veri yok</p>
         </section>
       ) : (
-        <TalepDestekGorunumu talepler={veri.talepler} bugun={veri.bugun} />
+        <TalepDestekGorunumu
+          talepler={veri.talepler}
+          bugun={veri.bugun}
+          ilkGun={veri.donemBasi ?? undefined}
+        />
       )}
     </main>
   );

@@ -36,6 +36,8 @@ export type TalepDestekVerisi =
       /** Program ekiplerinin adları, kimlik sırasıyla. */
       ekipler: string[];
       bugun: Gun;
+      /** Program döneminin ilk günü; dönem yoksa null. */
+      donemBasi: Gun | null;
     };
 
 export async function talepDestekVerisiniOku(): Promise<TalepDestekVerisi> {
@@ -107,5 +109,6 @@ export async function talepDestekVerisiniOku(): Promise<TalepDestekVerisi> {
     talepler,
     ekipler: ekipler.map((e) => e.name),
     bugun,
+    donemBasi: kapsam?.donemler[0]?.baslangic ?? null,
   };
 }
