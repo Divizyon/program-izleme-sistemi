@@ -20,6 +20,13 @@ export const KUTU =
 export const BOLUM_BASLIGI =
   "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi";
 
+/**
+ * Başlık + açıklama bloğu, yanında düğme/seçici olan satırlarda (flex-wrap).
+ * Satır kırılırken 20rem sayılır (basis-80): sığmazsa yanındakiler
+ * alt satıra iner, başlık dar sütuna sıkışmaz.
+ */
+export const BASLIK_BLOGU = "min-w-0 grow basis-80";
+
 /** Kutu içindeki alt başlık (çizgisiz, bir boy küçük). */
 export const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 

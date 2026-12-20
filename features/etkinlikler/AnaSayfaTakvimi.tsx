@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { EtkinlikTuruEtiketi } from "@/components/EtkinlikTuruEtiketi";
-import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { BASLIK_BLOGU, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { istanbulGunu } from "@/lib/devam";
 import { ETKINLIK_TURU_GRUPLARI } from "@/lib/etkinlik-turu";
@@ -61,7 +61,7 @@ export function AnaSayfaTakvimi({
         className={`${KUTU} flex min-w-0 flex-col gap-3`}
       >
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-0 flex-1">
+          <div className={BASLIK_BLOGU}>
             <h2 className={BOLUM_BASLIGI} aria-live="polite">
               Etkinlik takvimi · {ayBasligi(ay)}
             </h2>

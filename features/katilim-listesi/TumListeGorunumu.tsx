@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 
-import { ALT_BASLIK, BOLUM_BASLIGI, GIRDI, KUTU } from "@/components/gorunum";
+import {
+  ALT_BASLIK,
+  BASLIK_BLOGU,
+  BOLUM_BASLIGI,
+  GIRDI,
+  KUTU,
+} from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { KayanSecim } from "@/components/KayanSecim";
 import { formatOran } from "@/lib/devam";
@@ -383,7 +389,7 @@ export function TumListeGorunumu({ model }: { model: TumListeModeli }) {
         className={`${KUTU} flex min-w-0 flex-col gap-3.5`}
       >
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-0 flex-1">
+          <div className={BASLIK_BLOGU}>
             <h2 id="katilimcilar-basligi" className={BOLUM_BASLIGI}>
               Katılımcılar
             </h2>
@@ -631,85 +637,98 @@ export function TumListeGorunumu({ model }: { model: TumListeModeli }) {
               <h2 id="ozellik-basligi" className={BOLUM_BASLIGI}>
                 Özellik karşılaştırması
               </h2>
-              <table className="w-full table-fixed border-collapse text-body-sm">
-                <caption className="sr-only">Özellik karşılaştırması</caption>
-                <thead>
-                  <tr className="text-left text-muted-foreground">
-                    <th scope="col" className="w-36 py-2 font-medium">
-                      Özellik
-                    </th>
-                    {secilenler.map((k, i) => (
-                      <th key={k.id} scope="col" className="py-2 font-medium">
-                        <span className="flex items-center gap-1.5">
-                          <span
-                            aria-hidden="true"
-                            className={`size-2.5 shrink-0 ${RENKLER[i].zemin}`}
-                          />
-                          <span className="truncate">{k.ad}</span>
-                        </span>
+              {/* Değerler yan yana yapışmasın: sütun en az 6rem, dar kutuda kayar. */}
+              <div className="-mx-1 overflow-x-auto px-1">
+                <table className="w-full min-w-136 border-collapse text-body-sm">
+                  <caption className="sr-only">Özellik karşılaştırması</caption>
+                  <thead>
+                    <tr className="text-left text-muted-foreground">
+                      <th scope="col" className="w-36 py-2 font-medium">
+                        Özellik
                       </th>
-                    ))}
-                    <th scope="col" className="w-32 py-2 font-medium">
-                      Önde olan
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {OLCUTLER.map((o) => {
-                    const degerler = secilenler.map((k) =>
-                      o.deger ? o.deger(k, n) : null,
-                    );
-                    const sayilar = degerler.filter(
-                      (v): v is number => v !== null,
-                    );
-                    const en = sayilar.length ? Math.max(...sayilar) : null;
-                    const onde = secilenler.filter(
-                      (_, i) => degerler[i] === en,
-                    );
-                    const fark =
-                      en === null || sayilar.length < 2
-                        ? null
-                        : en -
-                          Math.max(...sayilar.filter((v) => v < en), -Infinity);
-                    return (
-                      <tr key={o.ad} className="border-t border-border">
+                      {secilenler.map((k, i) => (
                         <th
-                          scope="row"
-                          className="py-3 text-left font-medium text-muted-foreground"
+                          key={k.id}
+                          scope="col"
+                          title={k.ad}
+                          className="min-w-24 px-2 py-2 font-medium"
                         >
-                          {o.ad}
-                        </th>
-                        {degerler.map((v, i) => (
-                          <td key={secilenler[i].id} className="py-3 pr-3">
+                          <span className="flex max-w-32 items-center gap-1.5">
                             <span
-                              className={`block font-heading text-heading-sm tabular-nums ${v === null ? "text-muted-foreground" : "text-foreground"}`}
-                            >
-                              {o.yazi(v, n)}
-                            </span>
-                            {v !== null && (
-                              <span className="mt-1.5 block h-1.5 bg-muted">
-                                <span
-                                  className={`block h-full ${RENKLER[i].zemin}`}
-                                  style={{
-                                    width: `${Math.min(100, o.olcek(v, n))}%`,
-                                  }}
-                                />
+                              aria-hidden="true"
+                              className={`size-2.5 shrink-0 ${RENKLER[i].zemin}`}
+                            />
+                            <span className="truncate">{k.ad}</span>
+                          </span>
+                        </th>
+                      ))}
+                      <th scope="col" className="w-32 py-2 font-medium">
+                        Önde olan
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {OLCUTLER.map((o) => {
+                      const degerler = secilenler.map((k) =>
+                        o.deger ? o.deger(k, n) : null,
+                      );
+                      const sayilar = degerler.filter(
+                        (v): v is number => v !== null,
+                      );
+                      const en = sayilar.length ? Math.max(...sayilar) : null;
+                      const onde = secilenler.filter(
+                        (_, i) => degerler[i] === en,
+                      );
+                      const fark =
+                        en === null || sayilar.length < 2
+                          ? null
+                          : en -
+                            Math.max(
+                              ...sayilar.filter((v) => v < en),
+                              -Infinity,
+                            );
+                      return (
+                        <tr key={o.ad} className="border-t border-border">
+                          <th
+                            scope="row"
+                            className="py-3 text-left font-medium text-muted-foreground"
+                          >
+                            {o.ad}
+                          </th>
+                          {degerler.map((v, i) => (
+                            <td key={secilenler[i].id} className="px-2 py-3">
+                              <span
+                                className={`block font-heading text-heading-sm whitespace-nowrap tabular-nums ${v === null ? "text-muted-foreground" : "text-foreground"}`}
+                              >
+                                {o.yazi(v, n)}
                               </span>
-                            )}
+                              {v !== null && (
+                                <span className="mt-1.5 block h-1.5 bg-muted">
+                                  <span
+                                    className={`block h-full ${RENKLER[i].zemin}`}
+                                    style={{
+                                      width: `${Math.min(100, o.olcek(v, n))}%`,
+                                    }}
+                                  />
+                                </span>
+                              )}
+                            </td>
+                          ))}
+                          <td className="py-3 font-medium text-foreground">
+                            {fark === null
+                              ? "—"
+                              : !Number.isFinite(fark) || fark === 0
+                                ? "Eşit"
+                                : onde
+                                    .map((k) => k.ad.split(" ")[0])
+                                    .join(", ")}
                           </td>
-                        ))}
-                        <td className="py-3 font-medium text-foreground">
-                          {fark === null
-                            ? "—"
-                            : !Number.isFinite(fark) || fark === 0
-                              ? "Eşit"
-                              : onde.map((k) => k.ad.split(" ")[0]).join(", ")}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </section>
             <section
               aria-labelledby="profil-basligi"

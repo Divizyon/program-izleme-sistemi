@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { BASLIK_BLOGU, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 import { KayanSecim } from "@/components/KayanSecim";
 import { formatOran } from "@/lib/devam";
 
@@ -70,8 +70,7 @@ export function EkipKatilimiGrafigi({ model }: { model: EkipKatilimiModeli }) {
       className={`${KUTU} flex min-w-0 flex-col gap-4`}
     >
       <div className="flex flex-wrap items-center gap-3">
-        {/* Başlık kendi satırında; seçiciler altında (dar sütunda sıkışmasın). */}
-        <div className="flex w-full min-w-0 items-center gap-3">
+        <div className={`flex items-center gap-3 ${BASLIK_BLOGU}`}>
           <span
             aria-hidden="true"
             className="flex size-11 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground"

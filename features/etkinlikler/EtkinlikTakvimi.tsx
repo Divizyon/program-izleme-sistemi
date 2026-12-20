@@ -12,6 +12,7 @@ import {
   ETKINLIK_EKRANI_METINLERI as M,
   etkinlikDurumu,
   HAFTA_GUNLERI,
+  HAFTA_GUNLERI_KISA,
   HUCREDE_EN_COK,
   type EkranEtkinligi,
 } from "./etkinlikler";
@@ -56,13 +57,15 @@ export function EtkinlikTakvimi({
           </caption>
           <thead>
             <tr className="bg-krem">
-              {HAFTA_GUNLERI.map((g) => (
+              {HAFTA_GUNLERI.map((g, i) => (
                 <th
                   key={g}
                   scope="col"
-                  className="border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm text-foreground"
+                  abbr={g}
+                  title={g}
+                  className="truncate border-b-0 px-2 py-2.5 text-left font-heading text-heading-sm text-foreground"
                 >
-                  {g}
+                  {HAFTA_GUNLERI_KISA[i]}
                 </th>
               ))}
             </tr>
@@ -113,7 +116,7 @@ export function EtkinlikTakvimi({
                                 aria-pressed={e.id === seciliId}
                                 aria-label={`${e.baslangicSaati} ${e.ad}, ${turGrubuBilgisi(e.turGrubu).ad}, ${durumAdi(durum)}`}
                                 title={`${e.baslangicSaati} · ${e.ad} · ${turGrubuBilgisi(e.turGrubu).ad} · ${durumAdi(durum)}`}
-                                className={`flex w-full flex-col items-start gap-0.5 border-l-3 ${turGrubuBilgisi(e.turGrubu).kenar} px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                                className={`flex w-full min-w-0 flex-col items-start gap-0.5 overflow-hidden border-l-3 ${turGrubuBilgisi(e.turGrubu).kenar} px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
                                   e.id === seciliId
                                     ? "bg-nav-active"
                                     : "hover:bg-muted"
