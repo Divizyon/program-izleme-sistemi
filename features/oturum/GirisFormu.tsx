@@ -3,7 +3,10 @@
 import { useActionState } from "react";
 
 import { girisYap } from "./actions";
-import { DUGME_BIRINCIL } from "@/components/gorunum";
+
+// Giriş · Damla: marka sarısı düğme (iki modda aynı; sahne hep koyu).
+const DUGME =
+  "inline-flex h-11 items-center justify-center gap-2 bg-brand px-4 text-body-md font-medium text-btn-text shadow-card transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-btn-hover disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 
 const ALAN =
   "border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
@@ -42,8 +45,8 @@ export function GirisFormu({ sonra }: { sonra: string }) {
           {sonuc.hata}
         </p>
       )}
-      <button type="submit" disabled={gonderiliyor} className={DUGME_BIRINCIL}>
-        {gonderiliyor ? "Giriş yapılıyor…" : "Giriş yap"}
+      <button type="submit" disabled={gonderiliyor} className={DUGME}>
+        {gonderiliyor ? "Giriş yapılıyor…" : "Devam et →"}
       </button>
     </form>
   );

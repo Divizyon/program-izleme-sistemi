@@ -30,9 +30,11 @@ test("direktör hesabıyla üç bölüm görünür; ay seçilmeden gösterge yok
   );
 
   await page.goto("/giris?sonra=%2Fraporlar");
+  // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
+  await page.getByRole("button", { name: "Giriş yap" }).click();
   await page.getByLabel("E-posta").fill(direktor.eposta!);
   await page.getByLabel("Parola").fill(direktor.parola!);
-  await page.getByRole("button", { name: "Giriş yap" }).click();
+  await page.getByRole("button", { name: /Devam et/ }).click();
   await expect(page).toHaveURL(/\/raporlar$/, { timeout: GIRIS_SURESI });
 
   for (const baslik of [
