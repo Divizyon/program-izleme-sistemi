@@ -50,6 +50,7 @@ export function AcilirSecim({
   required = false,
   disabled = false,
   className = "",
+  yalnizOk = false,
   id,
   "aria-label": ariaLabel,
 }: {
@@ -69,6 +70,8 @@ export function AcilirSecim({
   className?: string;
   id?: string;
   "aria-label"?: string;
+  /** Düğmede yalnız aşağı ok görünür (seçili etiket ekran okuyucuya kalır). */
+  yalnizOk?: boolean;
 }) {
   const kimlik = useId();
   const [ic, setIc] = useState(varsayilan ?? "");
@@ -242,10 +245,14 @@ export function AcilirSecim({
         disabled={disabled}
         onClick={() => (acik ? kapat() : ac(false))}
         onKeyDown={tus}
-        className={`inline-flex h-10 min-w-40 items-center justify-between gap-2 border border-border bg-card ps-4 pe-3 text-left text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-muted motion-reduce:transition-none ${className}`}
+        className={`inline-flex items-center text-left text-body-md text-foreground transition-colors duration-200 ease-out hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-muted motion-reduce:transition-none ${
+          yalnizOk
+            ? "size-11 justify-center"
+            : "h-10 min-w-40 justify-between gap-2 border border-border bg-card ps-4 pe-3"
+        } ${className}`}
       >
         <span
-          className={`truncate ${secili < 0 ? "text-muted-foreground" : ""}`}
+          className={`truncate ${yalnizOk ? "sr-only" : ""} ${secili < 0 ? "text-muted-foreground" : ""}`}
         >
           {secili >= 0 ? secenekler[secili].etiket : yerTutucu}
         </span>
