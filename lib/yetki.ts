@@ -48,11 +48,13 @@ export const EKRANLAR = {
   // Direktörlük özeti (E8-T01, IZL-US8.1.1): dönem üst bilgisi ve beş kart
   // alanı; kişi adı, e-posta, bireysel puan ya da kişi bazlı kayıt yok.
   // (`direktorluk_ozeti` US-23'ün toplu katılım ekranıdır; bu ondan ayrıdır.)
+  // Selçuk, 20 Ara: açılış panosu (/) artık Direktörlük Özeti; eski /ozet
+  // (aylık özet kartları) /'e yönlenir, kodu duruyor.
   ozet: {
     story: "IZL-US8.1.1",
-    ad: "Direktörlük özeti",
+    ad: "Direktörlük Özeti",
     veri: "toplu",
-    adres: "/ozet",
+    adres: "/",
   },
   // Raporlar (E9-T01, US-9.1.1): aylık gösterge raporu, sprint özeti ve
   // rapor arşivi; toplu, kişi adı ve kişi düzeyi sonuç yok (US-9.1.3,
@@ -110,6 +112,14 @@ export const EKRANLAR = {
     ad: "Talepler",
     veri: "toplu",
     adres: "/katilim/gunluk/talepler",
+  },
+  // Talep ve Destek V2 (tuval, 20 Aralık): Öneri ve Destek talep sayıları,
+  // haftalık gelen / yanıtlanan; talep içeriği ve sahibi yok.
+  talep_destek: {
+    story: "Talep ve Destek V2",
+    ad: "Talep ve Destek",
+    veri: "toplu",
+    adres: "/talep-destek",
   },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {

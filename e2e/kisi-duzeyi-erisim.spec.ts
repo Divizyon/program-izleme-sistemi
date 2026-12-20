@@ -24,7 +24,7 @@ for (const adres of KISI_DUZEYI_ADRESLER) {
     await expect(page).toHaveURL(
       new RegExp(`/giris\\?sonra=${encodeURIComponent(adres)}$`),
     );
-    await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
+    await expect(page.getByLabel("E-posta")).toBeVisible();
     // Kişi düzeyi içerik girişten önce hiç gelmez.
     await expect(page.locator("main")).not.toContainText("Mehmet");
   });
@@ -44,8 +44,6 @@ test("direktör erişim kayıtları ekranını açar; değiştirme ve silme dü�
   );
 
   await page.goto("/giris?sonra=%2Ferisim-kayitlari");
-  // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-  await page.getByRole("button", { name: "Giriş yap" }).click();
   await page.getByLabel("E-posta").fill(direktor.eposta!);
   await page.getByLabel("Parola").fill(direktor.parola!);
   await page.getByRole("button", { name: /Devam et/ }).click();

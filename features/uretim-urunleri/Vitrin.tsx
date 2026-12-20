@@ -179,7 +179,7 @@ export function Vitrin({
       <div
         role="group"
         aria-label="Kategoriye göre süz"
-        className="relative hidden h-36 md:block"
+        className="relative hidden h-56 md:block"
       >
         <svg
           aria-hidden="true"
@@ -215,7 +215,8 @@ export function Vitrin({
               aria-pressed={d["aria-pressed"]}
               onClick={d.onClick}
               style={{ left: `${x / 10}%`, top: `${y}px` }}
-              className="absolute flex w-26 -translate-x-1/2 -translate-y-2 flex-col items-center gap-1.5 pb-1 text-center text-body-sm font-medium text-muted-foreground transition-colors duration-300 hover:text-foreground aria-pressed:text-foreground motion-reduce:transition-none"
+              // Sıradaki etiket bir alt katta: komşular yan yana binmez (QA #313).
+              className={`absolute flex w-24 -translate-x-1/2 ${i % 2 ? "translate-y-16" : "-translate-y-2"} flex-col items-center gap-1.5 pb-1 text-center text-body-sm font-medium text-muted-foreground transition-colors duration-300 hover:text-foreground aria-pressed:text-foreground motion-reduce:transition-none`}
             >
               <span className={d.nokta} />
               <span>{k.ad}</span>

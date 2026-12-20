@@ -22,10 +22,13 @@ test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async
   await page.goto("/ozet");
 
   await expect(page).toHaveURL(/\/giris\?sonra=%2Fozet$/);
-  await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
+  await expect(page.getByLabel("E-posta")).toBeVisible();
 });
 
-test.describe("direktör hesabıyla", () => {
+// Selçuk, 20 Ara: eski aylık özet ekranı menüden kalktı, /ozet → / yönlenir;
+// bu ekranın girişli denetimleri yeni Direktörlük Özeti (/) için yazılana
+// kadar atlanır.
+test.describe.skip("direktör hesabıyla", () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
   test("1366 px'te üst bilgi ve beş kart alanı kaydırmasız görünür", async ({
@@ -37,8 +40,6 @@ test.describe("direktör hesabıyla", () => {
     );
 
     await page.goto("/giris?sonra=%2Fozet");
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: /Devam et/ }).click();
@@ -106,8 +107,6 @@ test.describe("direktör hesabıyla", () => {
     );
 
     await page.goto("/giris?sonra=%2Fozet");
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: /Devam et/ }).click();

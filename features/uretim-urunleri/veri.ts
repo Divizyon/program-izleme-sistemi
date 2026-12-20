@@ -1,6 +1,8 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
+import { olgunlukKodu } from "@/lib/urun-kurallari";
 import type { EkipUyeligi } from "@/lib/ekip-devam-girdisi";
 import { guncelEkipler, urunEkibi } from "@/lib/gerceklesen-urun-sayimi";
 import type {
@@ -14,6 +16,7 @@ import {
 } from "@/lib/marketplace-urunleri";
 import {
   marketplaceBagimliliklari,
+  urunDalDonemleriniOku,
   urunGorselleriniImzala,
 } from "@/lib/supabase/marketplace-deposu";
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
@@ -24,6 +27,7 @@ import {
   type OlgunlukGecmisiSatiri,
 } from "./olgunluk-gecmisi";
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
+import { sprintUrunleri, type SprintUrunu } from "./sprint-urunleri";
 import {
   ekipAdiMetni,
   urunSatiri,
@@ -58,6 +62,11 @@ export type UretimUrunleriVerisi =
       /** Sprint bazında ürün çıktısı (E4-T05); kişi verisi taşımaz. */
       sprintCiktisi: SprintCiktisiSatiri[];
       /**
+       * Sprint ürünleri V8 (dönem, dal, tür, aşama); kişi verisi taşımaz.
+       * Dal ve dönem okunamazsa "Veri yok" / "Dönemsiz".
+       */
+      sprintUrunleri: SprintUrunu[];
+      /**
        * Ekrana adı giden, ortak listede eşleşmiş üyeler (kişi düzeyi; tarayıcıya
        * gitmez). Erişim kaydı bunlar için yazılır.
        */
@@ -81,19 +90,41 @@ async function okuVeyaNull<T>(
   return data;
 }
 
-async function sprintleriOku(): Promise<SprintBilgisi[] | null> {
+async function sprintleriOku(): Promise<{
+  hepsi: SprintBilgisi[];
+  /** Programın sprintleri (iterasyon zinciri; Demo ve Seed sprintleri yok). */
+  program: SprintBilgisi[];
+} | null> {
   const ortak = (await sunucuIstemcisi()).schema("ortak");
-  const data = await okuVeyaNull("ortak.sprints", () =>
-    ortak.from("sprints").select("id, name, starts_on, ends_on"),
+  const [data, iterasyonlar] = await Promise.all([
+    okuVeyaNull("ortak.sprints", () =>
+      ortak
+        .from("sprints")
+        .select("id, name, iteration_id, starts_on, ends_on"),
+    ),
+    okuVeyaNull("ortak.iterations", () =>
+      ortak.from("iterations").select("id, name, starts_on, ends_on"),
+    ),
+  ]);
+  if (data === null || iterasyonlar === null) return null;
+  const kapsam = programKapsami(
+    iterasyonlar.map(iterasyondanProgram),
+    istanbulGunu(new Date()),
   );
-  return (
-    data?.map((s) => ({
-      id: String(s.id),
-      ad: s.name,
-      baslangic: s.starts_on,
-      bitis: s.ends_on,
-    })) ?? null
+  const hepsi = data.map((s) => ({
+    id: String(s.id),
+    ad: s.name,
+    baslangic: s.starts_on,
+    bitis: s.ends_on,
+  }));
+  const programda = new Set(
+    data
+      .filter(
+        (s) => s.iteration_id !== null && kapsam?.kimlikler.has(s.iteration_id),
+      )
+      .map((s) => String(s.id)),
   );
+  return { hepsi, program: hepsi.filter((s) => programda.has(s.id)) };
 }
 
 async function adlariOku(
@@ -173,21 +204,31 @@ export async function uretimUrunleriniOku(
       : sonuc.urunler.filter((u) => u.id === urunId);
   const urunler = kisiVerisiniSuz(hepsi, kisiGorebilir);
   const kimlikler = [...new Set(urunler.flatMap((u) => u.uyeKimlikleri))];
-  const [sprintler, adlar, erisimKaydiYazildi, uyelikler, ekipAdlari, gorsel] =
-    await Promise.all([
-      sprintleriOku(),
-      adlariOku(kimlikler),
-      erisimKaydiYaz(kimlikler),
-      uyelikleriOku(),
-      ekipAdlariniOku(),
-      // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
-      urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
-        (hata: unknown) => {
-          console.error(hata);
-          return new Map<string, string>();
-        },
-      ),
-    ]);
+  const [
+    sprintBilgisi,
+    adlar,
+    erisimKaydiYazildi,
+    uyelikler,
+    ekipAdlari,
+    gorsel,
+    dalDonem,
+  ] = await Promise.all([
+    sprintleriOku(),
+    adlariOku(kimlikler),
+    erisimKaydiYaz(kimlikler),
+    uyelikleriOku(),
+    ekipAdlariniOku(),
+    // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
+    urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
+      (hata: unknown) => {
+        console.error(hata);
+        return new Map<string, string>();
+      },
+    ),
+    // Yalnız liste sayfası (detayda gerekmez).
+    urunId === undefined ? urunDalDonemleriniOku() : null,
+  ]);
+  const sprintler = sprintBilgisi?.hepsi ?? null;
   if (
     sprintler === null ||
     adlar === null ||
@@ -213,7 +254,16 @@ export async function uretimUrunleriniOku(
       }),
     ),
     sprintler,
-    sprintCiktisi: sprintCiktisi(urunler, sprintler, bugun),
+    // Selçuk, 20 Ara: liste yalnız programın sprintleri (Sprint 1–5).
+    sprintCiktisi: sprintCiktisi(urunler, sprintBilgisi?.program ?? [], bugun),
+    sprintUrunleri: sprintUrunleri(
+      urunler.map((u) => ({
+        id: u.id,
+        kategori: u.kategori,
+        olgunluk: olgunlukKodu(u.olgunluk),
+      })),
+      dalDonem ?? new Map(),
+    ),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };

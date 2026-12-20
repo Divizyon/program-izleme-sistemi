@@ -11,7 +11,7 @@ describe("PanelMenusu", () => {
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
     for (const [ad, adres] of [
-      ["Direktörlük Özeti", "/ozet"],
+      ["Direktörlük Özeti", "/"],
       ["Ekip özeti", "/katilim"],
       ["Katılım", "/katilim/katilimcilar"],
       ["Katılımcı listesi", "/katilim/liste"],
@@ -29,16 +29,28 @@ describe("PanelMenusu", () => {
     expect(html).toContain('aria-label="Panel menüsü"');
   });
 
-  it("yalnız üç grupta ok (açılır düğme) var", () => {
+  it("yalnız iki grupta ok (açılır düğme) var", () => {
     const html = renderToStaticMarkup(
       <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
-    expect(html.match(/aria-expanded=/g)).toHaveLength(3);
+    expect(html.match(/aria-expanded=/g)).toHaveLength(2);
   });
 
   it("'yakında' öğeler tıklanmaz; rozetsiz ve soluk değil (195)", () => {
+    // Menüde şu an "yakında" öğe yok (Talep ve Destek açıldı, 20 Ara);
+    // görünüm elle kurulan bir grupla denenir.
     const html = renderToStaticMarkup(
-      <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
+      <PanelMenusu
+        gruplar={[
+          ...panelMenusu("direktor"),
+          {
+            baslik: "Talep ve Destek",
+            acilir: false,
+            ogeler: [{ ad: "Talep ve Destek", yakinda: true }],
+          },
+        ]}
+        aktif={null}
+      />,
     );
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(1);
     expect(html).not.toContain(">yakında<");

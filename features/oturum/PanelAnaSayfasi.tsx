@@ -68,7 +68,7 @@ export async function PanelAnaSayfasi({
       <UstSeritBasligi>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
           <h1 className="truncate font-heading text-heading-lg font-bold text-foreground">
-            Program İzleme Sistemi
+            Direktörlük Özeti
           </h1>
           {baslikSag && (
             <div className="hidden shrink-0 md:block">{baslikSag}</div>

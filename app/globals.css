@@ -131,6 +131,10 @@
   --radius-bildirim-ayrinti: 22px;
   /* Bildirim ayrıntısındaki kutular (değer, bilgi kutuları). */
   --radius-bildirim-kutu: 5px;
+  /* Giriş ekranı (kabuk dışı, DESIGN_RULES §7 istisnası): metin kutusu
+     12 px, düğme hap biçimi (tuval PI_MainD). */
+  --radius-giris: 12px;
+  --radius-giris-dugme: 999px;
   --shadow-bildirim: 0 24px 60px rgb(20 20 30 / 0.2);
   --shadow-bildirim-ayrinti: 0 30px 80px rgb(0 0 0 / 0.3);
 

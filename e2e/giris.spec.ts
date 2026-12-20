@@ -30,7 +30,7 @@ test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async
   await page.goto("/program");
 
   await expect(page).toHaveURL(/\/giris\?sonra=%2Fprogram$/);
-  await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
+  await expect(page.getByLabel("E-posta")).toBeVisible();
 });
 
 test.describe("dev hesaplarıyla", () => {
@@ -45,8 +45,6 @@ test.describe("dev hesaplarıyla", () => {
     );
 
     await page.goto("/program");
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: /Devam et/ }).click();
@@ -59,8 +57,6 @@ test.describe("dev hesaplarıyla", () => {
     test.skip(!direktor.eposta, "E2E_DIREKTOR_EPOSTA tanımlı değil");
 
     await page.goto("/giris");
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill("yanlis-parola");
     await page.getByRole("button", { name: /Devam et/ }).click();
@@ -78,8 +74,6 @@ test.describe("dev hesaplarıyla", () => {
     );
 
     await page.goto("/giris");
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: /Devam et/ }).click();
@@ -124,8 +118,6 @@ test.describe("dev hesaplarıyla", () => {
     );
 
     await page.goto("/giris");
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(rolsuz.eposta!);
     await page.getByLabel("Parola").fill(rolsuz.parola!);
     await page.getByRole("button", { name: /Devam et/ }).click();
@@ -149,8 +141,6 @@ test.describe("dev hesaplarıyla", () => {
 
     await page.goto("/");
     await expect(page).toHaveURL(/\/giris$/);
-    // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-    await page.getByRole("button", { name: "Giriş yap" }).click();
     await page.getByLabel("E-posta").fill(direktor.eposta!);
     await page.getByLabel("Parola").fill(direktor.parola!);
     await page.getByRole("button", { name: /Devam et/ }).click();
@@ -200,8 +190,6 @@ async function girisYapmisSayfa(browser: Browser) {
   const baglam = await browser.newContext();
   const sayfa = await baglam.newPage();
   await sayfa.goto("/giris");
-  // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-  await sayfa.getByRole("button", { name: "Giriş yap" }).click();
   await sayfa.getByLabel("E-posta").fill(direktor.eposta!);
   await sayfa.getByLabel("Parola").fill(direktor.parola!);
   await sayfa.getByRole("button", { name: /Devam et/ }).click();

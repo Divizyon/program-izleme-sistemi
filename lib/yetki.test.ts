@@ -27,6 +27,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   direktorluk_ozeti: { direktor: true },
   gunluk_aktiflik: { direktor: true },
   gunluk_talepler: { direktor: true },
+  talep_destek: { direktor: true },
   kritik_esik: { direktor: true },
   haftalik_grafik: { direktor: true },
   ekip_haftalik_karsilastirma: { direktor: true },
@@ -122,6 +123,8 @@ describe("kisiselVeriyiGorebilir (Kural 5)", () => {
 
 describe("ekranBul", () => {
   it.each([
+    // Selçuk, 20 Ara: açılış panosu Direktörlük Özeti.
+    ["/", "ozet"],
     ["/katilim", "ekip_ozeti"],
     ["/katilim/", "ekip_ozeti"],
     ["/katilim/katilimcilar", "katilimci_listesi"],
@@ -152,7 +155,7 @@ describe("ekranBul", () => {
   });
 
   it.each([
-    "/",
+    "/ozet",
     "/baska",
     "/katilim/katilimcilar/a/b",
     "/katilimxyz",

@@ -25,7 +25,7 @@ describe("Direktörlük özeti erişimi (IZL-US8.1.1, AC-1 ve AC-2)", () => {
 
   it("ekran toplu veri gösterir ve US-23'ün toplu katılım ekranından ayrıdır", () => {
     expect(EKRANLAR.ozet.veri).toBe("toplu");
-    expect(EKRANLAR.ozet.adres).toBe("/ozet");
+    expect(EKRANLAR.ozet.adres).toBe("/"); // açılış panosu (20 Ara)
     expect(EKRANLAR.ozet.adres).not.toBe(EKRANLAR.direktorluk_ozeti.adres);
     expect(ekraniGorebilir("direktor", "ozet")).toBe(true);
     expect(ekraniGorebilir(null, "ozet")).toBe(false);

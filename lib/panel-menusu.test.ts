@@ -38,10 +38,9 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("Direktörlük Özeti, Katılımcılar ve Sprint açılır (oklu); alt başlıklar sırayla", () => {
+  it("Katılımcılar ve Sprint açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
-      "Direktörlük Özeti",
       "Katılımcılar",
       "Sprint",
     ]);
@@ -51,19 +50,26 @@ describe("panelMenusu (195)", () => {
         .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
     );
     expect(altlar).toEqual({
-      "Direktörlük Özeti": ["Direktörlük Özeti", "Ekip özeti"],
       Katılımcılar: ["Katılım", "Katılımcı listesi", "Değerlendirme sonuçları"],
-      Sprint: ["Sprint Planı", "Sprint İlerlemesi", "Sprint Sonucu"],
+      Sprint: [
+        "Sprint Planı",
+        "Sprint İlerlemesi",
+        "Sprint Sonucu",
+        "Ekip özeti",
+      ],
     });
     for (const g of gruplar.filter((g) => !g.acilir)) {
       expect(g.ogeler, g.baslik).toHaveLength(1);
     }
   });
 
-  it("ekranı olmayan Talep ve Destek 'yakında'; Ürünler tek bağlantı (19 Ara)", () => {
+  it("Talep ve Destek açık (V2, 20 Ara); Ürünler tek bağlantı (19 Ara)", () => {
     const gruplar = panelMenusu("direktor");
-    const yakinda = gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda);
-    expect(yakinda.map((o) => o.ad)).toEqual(["Talep ve Destek"]);
+    expect(gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda)).toEqual(
+      [],
+    );
+    const talep = gruplar.find((g) => g.baslik === "Talep ve Destek");
+    expect(talep?.ogeler.map((o) => o.adres)).toEqual(["/talep-destek"]);
     const urunler = gruplar.find((g) => g.baslik === "Ürünler");
     expect(urunler?.acilir).toBe(false);
     expect(urunler?.ogeler.map((o) => o.adres)).toEqual(["/uretim"]);
@@ -129,7 +135,7 @@ describe("aktifOge", () => {
   const gruplar = panelMenusu("direktor");
 
   it("menüdeki ekranın kendi adresi ve altındaki sayfalar", () => {
-    expect(aktifOge(gruplar, "/ozet")).toBe("ozet");
+    expect(aktifOge(gruplar, "/")).toBe("ozet");
     expect(aktifOge(gruplar, "/katilim")).toBe("ekip_ozeti");
     expect(aktifOge(gruplar, "/program/plan")).toBe("baslangic_plani");
     expect(aktifOge(gruplar, "/program/ilerleme")).toBe("program_ilerlemesi");
@@ -161,7 +167,6 @@ describe("aktifOge", () => {
   it("zil ve Ayarlar ekranlarında, menü dışı adreste seçili öğe yok", () => {
     expect(aktifOge(gruplar, "/uyarilar")).toBeNull();
     expect(aktifOge(gruplar, "/kaynak-durumu")).toBeNull();
-    expect(aktifOge(gruplar, "/")).toBeNull();
     expect(aktifOge(gruplar, "/programlar")).toBeNull();
   });
 });
