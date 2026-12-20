@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
-import { ALT_BASLIK, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 import type { Gun } from "@/lib/devam";
 import {
-  ekipToplamlari,
   haftalikTalepler,
   turaGoreSuz,
   type DestekTalebi,
@@ -70,24 +69,23 @@ const geri = (s: ReturnType<typeof egri>) =>
 
 export function TalepDestekGorunumu({
   talepler,
-  ekipler,
   bugun,
+  ilkGun,
 }: {
   talepler: readonly DestekTalebi[];
-  ekipler: readonly string[];
   bugun: Gun;
+  ilkGun?: Gun;
 }) {
   const [tur, setTur] = useState<TurSecimi>("tumu");
   const secili = turaGoreSuz(talepler, tur);
   const k = talepSayilariniHesapla(secili);
   const oran = k.gelen ? Math.round((k.yanitlanan / k.gelen) * 100) : null;
-  const haftalar = haftalikTalepler(secili, bugun);
+  const haftalar = haftalikTalepler(secili, bugun, ilkGun);
   const [sec, setSec] = useState(haftalar.length - 1);
-  const ekipSatirlari = ekipToplamlari(secili, ekipler);
   const digerVar = talepler.some((t) => t.grup === "diger");
 
-  const enCok = Math.max(4, ...haftalar.map((h) => h.gelen));
-  const ust = Math.ceil(enCok * 1.2);
+  // Tasarımda eksen 0–20 sabit; 20'yi aşan hafta varsa ölçek ona göre büyür.
+  const ust = Math.max(20, ...haftalar.map((h) => h.gelen));
   const xs = haftalar.map(
     (_, i) => X0 + (i * (X1 - X0)) / (haftalar.length - 1),
   );
@@ -102,61 +100,67 @@ export function TalepDestekGorunumu({
 
   return (
     <>
-      <div
-        role="group"
-        aria-label="Talep türü"
-        className="flex w-fit gap-1 border border-border bg-muted p-1 motion-safe:animate-belir"
-      >
-        {TURLER.map(([kod, ad]) => (
-          <button
-            key={kod}
-            type="button"
-            aria-pressed={tur === kod}
-            onClick={() => setTur(kod)}
-            className={`px-4 py-1.5 text-body-md font-medium transition-colors duration-200 motion-reduce:transition-none ${
-              tur === kod
-                ? "bg-card text-foreground shadow-card"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {ad}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-4 motion-safe:animate-belir">
+        <p className="min-w-0 flex-1 text-body-sm text-muted-foreground">
+          Program dönemi içinde gelen talepler. Talep içeriği ve talep sahibi
+          gösterilmez.
+        </p>
+        <div
+          role="group"
+          aria-label="Talep türü"
+          className="flex w-fit gap-1 rounded-md bg-muted p-1"
+        >
+          {TURLER.map(([kod, ad]) => (
+            <button
+              key={kod}
+              type="button"
+              aria-pressed={tur === kod}
+              onClick={() => setTur(kod)}
+              className={`h-10 px-4.5 text-body-md font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+                tur === kod
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:bg-card"
+              }`}
+            >
+              {ad}
+            </button>
+          ))}
+        </div>
       </div>
 
       <section aria-label="Özet" className="grid gap-3 md:grid-cols-3">
         <div className={`${KUTU} flex flex-col gap-2`}>
-          <span className="text-body-md font-semibold text-muted-foreground">
+          <span className="text-body-sm font-semibold text-muted-foreground">
             Gelen talep
           </span>
-          <b className="font-heading text-display text-foreground tabular-nums">
+          <b className="font-heading text-display font-extrabold tracking-tight text-foreground tabular-nums">
             {k.gelen}
           </b>
-          <span className="text-body-sm text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             Geri alınan talep sayılmaz
           </span>
         </div>
         <div className={`${KUTU} flex flex-col gap-2`}>
-          <span className="text-body-md font-semibold text-muted-foreground">
+          <span className="text-body-sm font-semibold text-muted-foreground">
             Yanıtlanan
           </span>
-          <b className="font-heading text-display text-foreground tabular-nums">
+          <b className="font-heading text-display font-extrabold tracking-tight text-foreground tabular-nums">
             {k.yanitlanan}
           </b>
-          <span className="text-body-sm text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             {oran === null ? "Veri yok" : `Yanıt oranı %${oran}`} · ilk yanıtı
             olan
           </span>
         </div>
-        <div className={`${KUTU} flex flex-col gap-2 bg-nav-active`}>
-          <span className="flex items-center gap-2 text-body-md font-semibold text-foreground">
+        <div className={`${KUTU} flex flex-col gap-2 bg-brand/15!`}>
+          <span className="flex items-center gap-2 text-body-sm font-semibold text-foreground">
             <i aria-hidden="true" className="size-2 rounded-full bg-brand" />
             Bekleyen
           </span>
-          <b className="font-heading text-display text-foreground tabular-nums">
+          <b className="font-heading text-display font-extrabold tracking-tight text-foreground tabular-nums">
             {k.bekleyen}
           </b>
-          <span className="text-body-sm text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             Henüz ilk yanıtı yok
           </span>
         </div>
@@ -170,14 +174,15 @@ export function TalepDestekGorunumu({
           <h2 id="talep-haftalik" className={BOLUM_BASLIGI}>
             Haftalık gelen talepler
           </h2>
-          <span className="text-body-sm text-muted-foreground">
-            Son 8 hafta · toplam {haftalar.reduce((a, x) => a + x.gelen, 0)}
+          <span className="text-label text-muted-foreground">
+            {haftalar.length} hafta · toplam{" "}
+            {haftalar.reduce((a, x) => a + x.gelen, 0)}
           </span>
         </div>
-        <p className="text-body-md text-muted-foreground">
+        <p className="-mt-1.5 text-body-sm text-muted-foreground">
           Gelen ve yanıtlanan · aradaki açık alan bekleyen talepler
         </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body-md text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body-sm text-muted-foreground">
           <span className="flex items-center gap-2">
             <svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true">
               <line
@@ -187,7 +192,7 @@ export function TalepDestekGorunumu({
                 y2="3"
                 strokeWidth="3.5"
                 strokeLinecap="round"
-                className="stroke-chart-2"
+                className="stroke-chart-1"
               />
             </svg>
             Gelen
@@ -202,7 +207,7 @@ export function TalepDestekGorunumu({
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray="5 4"
-                className="stroke-chart-1"
+                className="stroke-brand"
               />
             </svg>
             Yanıtlanan
@@ -236,6 +241,15 @@ export function TalepDestekGorunumu({
             </linearGradient>
           </defs>
           <line x1={X0} x2={X1} y1={YB} y2={YB} className="stroke-border" />
+          <text
+            x="34"
+            y={YB + 4}
+            textAnchor="end"
+            fontSize="12"
+            className="fill-muted-foreground"
+          >
+            0
+          </text>
           <path d={altYol} fill="url(#talep-alt)" />
           <path d={bekYol} className="fill-chart-1 opacity-30" />
           <path
@@ -244,14 +258,14 @@ export function TalepDestekGorunumu({
             strokeWidth="3"
             strokeLinecap="round"
             strokeDasharray="7 6"
-            className="stroke-chart-1"
+            className="stroke-brand"
           />
           <path
             d={ileri(S1)}
             fill="none"
             strokeWidth="3.5"
             strokeLinecap="round"
-            className="stroke-chart-2"
+            className="stroke-chart-1"
           />
           {haftalar.map((x, i) => (
             <g
@@ -281,14 +295,14 @@ export function TalepDestekGorunumu({
                 cy={yv(x.gelen)}
                 r={i === sec ? 8 : 6.5}
                 strokeWidth="2.5"
-                className="pointer-events-none fill-chart-2 stroke-card"
+                className="pointer-events-none fill-chart-1 stroke-card"
               />
               <circle
                 cx={xs[i]}
                 cy={yv(x.yanitlanan)}
                 r={i === sec ? 8 : 6.5}
                 strokeWidth="3"
-                className="pointer-events-none fill-card stroke-chart-1"
+                className="pointer-events-none fill-card stroke-brand"
               />
               <text
                 x={xs[i]}
@@ -311,67 +325,15 @@ export function TalepDestekGorunumu({
             </g>
           ))}
         </svg>
-        <p className="text-body-md text-muted-foreground" aria-live="polite">
+        <p className="text-body-sm text-muted-foreground" aria-live="polite">
           {haftaAdi(h.baslangic)} haftası · {h.gelen} gelen · {h.yanitlanan}{" "}
           yanıtlandı · {h.bekleyen} bekliyor
         </p>
       </section>
 
-      <section
-        aria-labelledby="talep-ekip"
-        className={`${KUTU} flex flex-col gap-3`}
-      >
-        <h2 id="talep-ekip" className={ALT_BASLIK}>
-          Ekiplere göre
-        </h2>
-        <table className="w-full text-body-md">
-          <caption className="sr-only">Ekip başına talep sayıları</caption>
-          <thead>
-            <tr className="text-right text-body-sm text-muted-foreground">
-              <th scope="col" className="py-2 text-left font-medium">
-                Ekip
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                Gelen
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                Yanıtlanan
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                Bekleyen
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ekipSatirlari.map((e) => (
-              <tr
-                key={e.ekip}
-                className="border-t border-border text-right tabular-nums"
-              >
-                <th scope="row" className="py-2.5 text-left font-normal">
-                  {e.ekip}
-                </th>
-                <td className="py-2.5">{e.gelen}</td>
-                <td className="py-2.5">{e.yanitlanan}</td>
-                <td className="py-2.5">{e.bekleyen}</td>
-              </tr>
-            ))}
-            <tr className="border-t border-border text-right font-semibold tabular-nums">
-              <th scope="row" className="py-2.5 text-left">
-                Toplam
-              </th>
-              <td className="py-2.5">{k.gelen}</td>
-              <td className="py-2.5">{k.yanitlanan}</td>
-              <td className="py-2.5">{k.bekleyen}</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <p className="text-body-sm text-muted-foreground">
-        Talep açıldığı haftada ve talep sahibinin o gün üye olduğu program
-        ekibinde sayılır; sahibi bir program ekibinde değilse
-        &quot;Ekipsiz&quot;. Tür seçimi bütün sayıları süzer.
+      <p className="text-label text-muted-foreground">
+        Talep açıldığı haftada sayılır. Tür seçimi (Öneri / Destek) kartları ve
+        haftalık grafiği süzer.
         {digerVar &&
           ' "Diğer" türündeki talepler yalnız Tümü\'de sayılır; Öneri ve Destek süzgecinde görünmez.'}
       </p>

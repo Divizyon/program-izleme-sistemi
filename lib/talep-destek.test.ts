@@ -34,6 +34,17 @@ describe("talep ve destek", () => {
     t("2026-12-16", "diger", false),
   ];
 
+  it("program dönemi verilince ondan önce biten haftalar çizilmez", () => {
+    const h = haftalikTalepler(liste, "2026-12-20", "2026-11-19");
+    expect(h.map((x) => x.baslangic)).toEqual([
+      "2026-11-16",
+      "2026-11-23",
+      "2026-11-30",
+      "2026-12-07",
+      "2026-12-14",
+    ]);
+  });
+
   it("son 8 hafta, bugünün haftası sonda; açıldığı haftada sayılır", () => {
     const h = haftalikTalepler(liste, "2026-12-20");
     expect(h).toHaveLength(8);
