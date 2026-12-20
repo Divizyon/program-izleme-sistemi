@@ -1,454 +1,631 @@
 "use client";
 
-import { useState } from "react";
-
-import { ALT_BASLIK, GIRDI, KUTU } from "@/components/gorunum";
-
 import {
-  ASAMALAR,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+
+import { URUN_ASAMALARI } from "@/lib/urun-asamasi";
+
+import "./SprintUrunleriPanosu.css";
+import {
   DALLAR,
-  VERI_YOK,
   donemler,
-  oncekiDonem,
-  sutunlar,
-  varsayilanDonem,
   yuzde,
+  type DalKodu,
   type SprintUrunu,
-  type Sutun,
 } from "./sprint-urunleri";
 
-// Sprint ürünleri V8 · gelişim programları (tuval, 20 Aralık): dönem seçici,
-// gösterge kutuları, dal (ya da seçili dalın türleri) × aşama orantılı
-// kutuları, dönem dönem yığılmış sütunlar ve yayına çıkan halkası. Bir dala
-// dokununca o dalın türleri açılır.
+// Sprint ürünleri V8 · gelişim programları: tuvaldeki tasarımın
+// (tasarim2/UrunlerSprintV8.dc.html, draw()) birebir aktarımı. Başlık + dönem
+// seçici, 4 sayı kartı, dal × aşama orantılı kutular (dala dokununca türleri
+// açılır), dönem dönem yığılmış sütunlar, yayına çıkan halkası.
 
-const RENK = [
-  "bg-chart-1",
-  "bg-chart-4",
-  "bg-chart-5",
-  "bg-chart-2",
-  "bg-chart-3",
-  "bg-chart-6",
-  "bg-chart-7",
-  "bg-chart-8",
-] as const;
+/** Dal renkleri (tasarım: Yazılım turuncu, Animasyon camgöbeği, Yeni Medya pembe). */
+const DAL_RENGI: Record<DalKodu, string> = {
+  yazilim: "var(--color-chart-1)",
+  animasyon: "var(--color-chart-4)",
+  yeni_medya: "var(--color-chart-5)",
+};
+/** Türler dalın içinde bu sırayla renk alır (tasarımdaki tür renkleri). */
+const TUR_RENKLERI: Record<DalKodu, number[]> = {
+  yazilim: [1, 2, 3, 6, 7, 8, 4, 5],
+  animasyon: [4, 8, 6, 7, 2, 3, 1, 5],
+  yeni_medya: [5, 7, 8, 2, 3, 6, 1, 4],
+};
+/** Aşama koyuluğu (Fikir → Yayında), tasarımdaki tint katsayıları. */
+const KOYULUK = [0.16, 0.38, 0.66, 1];
+const tint = (renk: string, a: number) =>
+  `color-mix(in srgb, ${renk} ${Math.round(a * 100)}%, var(--color-card))`;
+const degisken = (v: Record<string, string | number>) => v as CSSProperties;
 
-/** Dallar sabit renkte; türler sıralarına göre; "Veri yok" gri. */
-function renk(ad: string, i: number): string {
-  if (ad === VERI_YOK) return "bg-muted-foreground";
-  const d = DALLAR.findIndex((x) => x.ad === ad);
-  return RENK[(d >= 0 ? d : i) % RENK.length];
+interface Kolon {
+  k: string;
+  n: string;
+  c: string;
+  items: SprintUrunu[];
 }
 
-/** Aşama ilerledikçe renk koyulaşır (ASAMALAR sırasıyla). */
-const KOYULUK = [
-  "opacity-100",
-  "opacity-75",
-  "opacity-50",
-  "opacity-30",
-  "opacity-15",
-] as const;
-
-const yuzdeMetni = (y: number | null) => (y === null ? VERI_YOK : `%${y}`);
-
-function fark(simdi: number, once: number | null): string {
-  if (once === null) return "önceki dönem yok";
-  const f = simdi - once;
-  return `önceki döneme göre ${f > 0 ? "+" : ""}${f}`;
+function useGenislik<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
 }
 
-function Gosterge({
+function Kart({
   baslik,
-  sayi,
   alt,
-  vurgu = false,
-  renkSinifi,
-  onClick,
+  children,
 }: {
   baslik: string;
-  sayi: number;
   alt: string;
-  vurgu?: boolean;
-  renkSinifi?: string;
-  onClick?: () => void;
+  children: ReactNode;
 }) {
-  const ic = (
+  return (
+    <section className={"uc"}>
+      <div className={"uh"}>
+        <div>
+          <h3>{baslik}</h3>
+          <p>{alt}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const Lejant = ({ ogeler }: { ogeler: [string, string][] }) => (
+  <div className={"lg2"}>
+    {ogeler.map(([c, n]) => (
+      <span key={n}>
+        <i style={degisken({ "--r": c })} className={"lejantRenk"} />
+        {n}
+      </span>
+    ))}
+  </div>
+);
+
+/** cardsProp: alan ürün sayısıyla orantılı kutular; dala dokununca türleri. */
+function Kutular({
+  kolonlar,
+  H,
+  tiklanir,
+  secilen,
+  girerken,
+  onSec,
+}: {
+  kolonlar: Kolon[];
+  H: number;
+  tiklanir: boolean;
+  secilen: string | null;
+  girerken: boolean;
+  onSec: (k: string) => void;
+}) {
+  const [ref, W] = useGenislik<HTMLDivElement>();
+  const g = 6;
+  const HD = 46;
+  const canli = kolonlar.filter((c) => c.items.length);
+  const tot = canli.reduce((a, c) => a + c.items.length, 0);
+  let x = 0;
+  return (
     <>
-      <span className="flex items-center gap-2 text-label text-muted-foreground">
-        {renkSinifi && (
-          <i
-            aria-hidden="true"
-            className={`size-2.5 rounded-sm ${renkSinifi}`}
-          />
+      <div
+        ref={ref}
+        className={`${"tm"} ${"tmp"} ${secilen ? "picking" : ""}`}
+        style={{ height: H + HD + 6 }}
+      >
+        {tot === 0 ? (
+          <div className={"veriYok"}>Veri yok</div>
+        ) : (
+          W > 0 &&
+          canli.map((col, k) => {
+            const n = col.items.length;
+            const cw = ((W - g * (canli.length - 1)) * n) / tot;
+            const left = x;
+            x += cw + g;
+            const satirlar = [3, 2, 1, 0]
+              .map((si) => [si, col.items.filter((i) => i.asama === si).length])
+              .filter(([, v]) => v);
+            const avail = H - g * (satirlar.length - 1);
+            let y = HD;
+            const ic = (
+              <>
+                <div className={"tmh2"} style={{ width: cw }}>
+                  <span className={"tmhAd"}>
+                    <i
+                      style={degisken({ "--r": col.c })}
+                      className={"lejantRenk"}
+                    />
+                    <b>{col.n}</b>
+                  </span>
+                  <span className={`${"mn"} ${"tmhSayi"}`}>{n}</span>
+                  <span className={`${"mn"} ${"tmhYuzde"}`}>
+                    %{yuzde(n, tot)}
+                  </span>
+                </div>
+                {satirlar.map(([si, v]) => {
+                  const h = (avail * v) / n;
+                  const top = y;
+                  y += h + g;
+                  const kucuk = h < 46;
+                  return (
+                    <div
+                      key={si}
+                      title={`${col.n} · ${URUN_ASAMALARI[si]}: ${v} ürün`}
+                      className={`${"tmc"} ${kucuk ? "tmcKucuk" : "tmcBuyuk"} ${si >= 2 ? "koyu" : ""}`}
+                      style={{
+                        top,
+                        width: cw,
+                        height: h,
+                        ...degisken({
+                          "--r": tint(col.c, KOYULUK[si]),
+                          "--fs": `${Math.min(48, Math.max(14, h * 0.45))}px`,
+                        }),
+                      }}
+                    >
+                      <span>{URUN_ASAMALARI[si]}</span>
+                      <b className={"mn"}>{v}</b>
+                    </div>
+                  );
+                })}
+              </>
+            );
+            const sinif = `${"colg2"} ${tiklanir ? "on" : ""} ${secilen === col.k ? "pick" : ""} ${girerken ? "colIn" : ""}`;
+            const stil = {
+              left,
+              width: cw,
+              height: H + HD,
+              ...degisken({ "--gecikme": `${k * 60}ms` }),
+            };
+            return tiklanir ? (
+              <button
+                key={col.k}
+                type="button"
+                title={`${col.n} · ${n} ürün · türlerini görmek için tıkla`}
+                className={sinif}
+                style={stil}
+                onClick={() => onSec(col.k)}
+              >
+                {ic}
+              </button>
+            ) : (
+              <div key={col.k} className={sinif} style={stil}>
+                {ic}
+              </div>
+            );
+          })
         )}
-        {baslik}
-      </span>
-      <span className="font-mono text-display text-foreground tabular-nums">
-        {sayi}
-      </span>
-      <span className="text-body-sm text-muted-foreground">{alt}</span>
+      </div>
+      <div className={"lg2"}>
+        <span className={"lgBaslik"}>Aşama:</span>
+        {[3, 2, 1, 0].map((si) => (
+          <span key={si}>
+            <i
+              style={degisken({
+                "--r": tint("var(--color-text-2)", KOYULUK[si]),
+              })}
+              className={"lejantRenk"}
+            />
+            {URUN_ASAMALARI[si]}
+          </span>
+        ))}
+        <span>
+          · kutu alanı ürün sayısıyla orantılı · renk koyulaştıkça ürün
+          ilerlemiş
+        </span>
+      </div>
     </>
   );
-  const sinif = `${KUTU} flex flex-col gap-1 text-left ${vurgu ? "border-brand" : ""}`;
-  return onClick ? (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${sinif} transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none`}
-    >
-      {ic}
-    </button>
-  ) : (
-    <div className={sinif}>{ic}</div>
-  );
 }
 
-/** Kutu alanı ürün sayısıyla orantılı: sütun genişliği toplam, kutu yüksekliği aşama payı. */
-function OrantiliKutular({
-  liste,
-  sec,
-}: {
-  liste: readonly Sutun[];
-  sec: ((ad: string) => void) | null;
-}) {
-  const toplam = liste.reduce((a, s) => a + s.toplam, 0);
-  return (
-    <div className="flex h-96 gap-1.5">
-      {liste.map((s, i) => {
-        const ic = (
-          <>
-            <span className="flex flex-wrap items-center gap-x-2 text-body-sm text-foreground">
-              <i
-                aria-hidden="true"
-                className={`size-2.5 rounded-sm ${renk(s.ad, i)}`}
-              />
-              <b className="font-medium">{s.ad}</b>
-              <span className="font-mono tabular-nums">{s.toplam}</span>
-              <span className="font-mono text-muted-foreground tabular-nums">
-                {yuzdeMetni(yuzde(s.toplam, toplam))}
-              </span>
-            </span>
-            <span className="flex min-h-0 flex-1 flex-col gap-1">
-              {ASAMALAR.map((a, j) =>
-                s.asamalar[j] ? (
-                  <span
-                    key={a.ad}
-                    title={`${s.ad} · ${a.ad}: ${s.asamalar[j]} ürün`}
-                    className="relative flex min-h-6 items-center justify-between overflow-hidden rounded-md px-2 text-body-sm text-foreground"
-                    style={{ flexGrow: s.asamalar[j] }}
-                  >
-                    <i
-                      aria-hidden="true"
-                      className={`absolute inset-0 ${renk(s.ad, i)} ${KOYULUK[j]}`}
-                    />
-                    <span className="relative truncate">{a.ad}</span>
-                    <b className="relative font-mono font-medium tabular-nums">
-                      {s.asamalar[j]}
-                    </b>
-                  </span>
-                ) : null,
-              )}
-            </span>
-          </>
-        );
-        const sinif = "flex min-w-16 flex-col gap-2 text-left";
-        return sec && s.ad !== VERI_YOK ? (
-          <button
-            key={s.ad}
-            type="button"
-            onClick={() => sec(s.ad)}
-            title={`${s.ad} · türlerini görmek için tıkla`}
-            className={`${sinif} rounded-md transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none`}
-            style={{ flexGrow: s.toplam, flexBasis: 0 }}
-          >
-            {ic}
-          </button>
-        ) : (
-          <div
-            key={s.ad}
-            className={sinif}
-            style={{ flexGrow: s.toplam, flexBasis: 0 }}
-          >
-            {ic}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function AsamaAciklamasi() {
-  return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-muted-foreground">
-      <span className="font-medium text-foreground">Aşama:</span>
-      {ASAMALAR.map((a, j) => (
-        <span key={a.ad} className="inline-flex items-center gap-1.5">
-          <i
-            aria-hidden="true"
-            className={`size-2.5 rounded-sm bg-foreground ${KOYULUK[j]}`}
-          />
-          {a.ad}
-        </span>
-      ))}
-      <span>· kutu alanı ürün sayısıyla orantılı</span>
-    </p>
-  );
-}
-
+/** perStack: dönem dönem yığılmış sütunlar; seçili dönem dolu, diğerleri soluk. */
 function DonemSutunlari({
-  liste,
-  urunler,
-  alan,
+  donemListesi,
+  seriler,
   secili,
 }: {
-  liste: readonly string[];
-  urunler: readonly SprintUrunu[];
-  alan: "dal" | "tur";
-  secili: string;
+  donemListesi: { id: string; ad: string }[];
+  seriler: { n: string; c: string; v: number[] }[];
+  secili: number;
 }) {
-  const seriler = sutunlar(urunler, alan).map((s) => s.ad);
-  const sayi = (d: string, ad: string) =>
-    urunler.filter((u) => u.donem === d && u[alan] === ad).length;
-  const toplamlar = liste.map(
-    (d) => urunler.filter((u) => u.donem === d).length,
+  const [ref, olculen] = useGenislik<HTMLDivElement>();
+  const w = olculen || 560;
+  const h = 260;
+  const adet = Math.max(donemListesi.length, 1);
+  const step = (w - 70) / adet;
+  const bw = Math.min(70, step * 0.55);
+  const X = (i: number) => 50 + i * step + (step - bw) / 2;
+  const tots = donemListesi.map((_, i) =>
+    seriler.reduce((a, se) => a + se.v[i], 0),
   );
-  const en = Math.max(1, ...toplamlar);
+  const mx = Math.max(20, Math.ceil(Math.max(0, ...tots) / 20) * 20);
+  const Y = (v: number) => h - 34 - (v / mx) * (h - 56);
   return (
-    <>
-      <div className="flex h-52 items-end gap-4 border-b border-border px-2">
-        {liste.map((d, i) => (
-          <div
-            key={d}
-            className={`flex h-full flex-1 flex-col items-center justify-end gap-1 ${d === secili ? "" : "opacity-40"}`}
-          >
-            <span className="font-mono text-body-sm text-foreground tabular-nums">
-              {toplamlar[i]}
-            </span>
-            <div
-              className="flex w-full max-w-16 flex-col-reverse overflow-hidden rounded-sm"
-              style={{ height: `${(toplamlar[i] / en) * 85}%` }}
-            >
-              {seriler.map((ad, k) =>
-                sayi(d, ad) ? (
-                  <i
-                    key={ad}
-                    title={`${d} · ${ad}: ${sayi(d, ad)}`}
-                    className={renk(ad, k)}
-                    style={{ flexGrow: sayi(d, ad) }}
-                  />
-                ) : null,
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex gap-4 px-2 pt-1">
-        {liste.map((d) => (
-          <span
-            key={d}
-            className={`flex-1 text-center font-mono text-label ${d === secili ? "text-foreground" : "text-muted-foreground"}`}
-          >
-            {d}
-          </span>
-        ))}
-      </div>
-      <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-body-sm text-muted-foreground">
-        {seriler.map((ad, k) => (
-          <span key={ad} className="inline-flex items-center gap-1.5">
-            <i
-              aria-hidden="true"
-              className={`size-2.5 rounded-sm ${renk(ad, k)}`}
-            />
-            {ad}
-          </span>
-        ))}
-      </p>
-    </>
-  );
-}
-
-function YayinHalkasi({
-  yayinda,
-  toplam,
-}: {
-  yayinda: number;
-  toplam: number;
-}) {
-  const cevre = 2 * Math.PI * 48;
-  const y = yuzde(yayinda, toplam);
-  return (
-    <div className="flex items-center gap-5">
-      <svg
-        viewBox="0 0 120 120"
-        className="size-28 shrink-0"
-        aria-hidden="true"
-      >
-        <circle
-          cx="60"
-          cy="60"
-          r="48"
-          fill="none"
-          strokeWidth="14"
-          className="stroke-muted"
-        />
-        <circle
-          cx="60"
-          cy="60"
-          r="48"
-          fill="none"
-          strokeWidth="14"
-          strokeLinecap="round"
-          className="stroke-brand"
-          strokeDasharray={`${((y ?? 0) / 100) * cevre} ${cevre}`}
-          transform="rotate(-90 60 60)"
-        />
-        <text
-          x="60"
-          y="67"
-          textAnchor="middle"
-          fontSize="20"
-          className="fill-foreground font-mono"
-        >
-          {yuzdeMetni(y)}
-        </text>
+    <div ref={ref}>
+      <svg viewBox={`0 0 ${w} ${h}`} width="100%" className="block">
+        {[0, 1, 2, 3, 4].map((k) => {
+          const v = (mx / 4) * k;
+          return (
+            <g key={k}>
+              <line
+                x1={40}
+                x2={w - 10}
+                y1={Y(v)}
+                y2={Y(v)}
+                className={"cizgi"}
+              />
+              <text x={34} y={Y(v) + 4} textAnchor="end" className={"ax"}>
+                {v}
+              </text>
+            </g>
+          );
+        })}
+        {donemListesi.map((p, i) => {
+          const on = secili === i;
+          let acc = 0;
+          return (
+            <g key={p.id}>
+              {seriler.map((se) => {
+                const v = se.v[i];
+                const y0 = Y(acc + v);
+                const hh = Y(acc) - Y(acc + v);
+                acc += v;
+                return (
+                  <rect
+                    key={se.n}
+                    x={X(i)}
+                    y={y0}
+                    width={bw}
+                    height={hh}
+                    rx={2}
+                    style={degisken({ "--r": se.c })}
+                    className={"sutun"}
+                    opacity={on ? 1 : 0.28}
+                  >
+                    <title>{`${p.id} · ${se.n}: ${v}`}</title>
+                  </rect>
+                );
+              })}
+              <text
+                x={X(i) + bw / 2}
+                y={Y(tots[i]) - 8}
+                textAnchor="middle"
+                className={"vl"}
+                opacity={on ? 1 : 0.5}
+              >
+                {tots[i]}
+              </text>
+              <text
+                x={X(i) + bw / 2}
+                y={h - 16}
+                textAnchor="middle"
+                className={`${"ax"} ${on ? "axOn" : ""}`}
+              >
+                {p.id}
+              </text>
+              <text
+                x={X(i) + bw / 2}
+                y={h - 3}
+                textAnchor="middle"
+                className={"ax2"}
+              >
+                {p.ad}
+              </text>
+            </g>
+          );
+        })}
       </svg>
-      <p className="font-mono text-heading-md text-foreground tabular-nums">
-        {yayinda}
-        <span className="text-body-md text-muted-foreground"> / {toplam}</span>
-      </p>
+      <Lejant ogeler={seriler.map((se) => [se.c, se.n])} />
     </div>
   );
 }
 
 export function SprintUrunleriPanosu({
   urunler,
+  baslik,
 }: {
   urunler: readonly SprintUrunu[];
+  baslik: ReactNode;
 }) {
-  const liste = donemler(urunler);
-  const [donem, setDonem] = useState(varsayilanDonem(liste));
-  const [dal, setDal] = useState<string | null>(null);
+  const donemListesi = donemler(urunler);
+  const [sel, setSel] = useState(Math.max(0, donemListesi.length - 1));
+  const [acik, setAcik] = useState(false);
+  const [dal, setDal] = useState<DalKodu | null>(null);
+  const [secilen, setSecilen] = useState<string | null>(null);
+  const [girerken, setGirerken] = useState(false);
 
-  if (donem === null) {
-    return <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>;
+  const p = donemListesi[sel];
+  const prev = sel > 0 ? donemListesi[sel - 1] : null;
+  const B = dal ? DALLAR.find((d) => d.kod === dal)! : null;
+  const donemde = (d: { ad: string } | null | undefined) =>
+    d ? urunler.filter((u) => u.donem === d.ad) : [];
+  const buDonem = donemde(p);
+
+  // Seçili dalın türleri ya da üç dal.
+  const turler = B
+    ? [...new Set(urunler.filter((u) => u.dal === B.kod).map((u) => u.tur))]
+        .map((t) => ({
+          t,
+          n: urunler.filter((u) => u.dal === B.kod && u.tur === t).length,
+        }))
+        .sort((a, b) => b.n - a.n || a.t.localeCompare(b.t, "tr"))
+        .map((x, i) => ({
+          k: x.t,
+          n: x.t,
+          c: `var(--color-chart-${TUR_RENKLERI[B.kod][i % 8]})`,
+        }))
+    : [];
+  const kolonlariKur = (liste: readonly SprintUrunu[]): Kolon[] =>
+    B
+      ? turler.map((t) => ({
+          ...t,
+          items: liste.filter((u) => u.dal === B.kod && u.tur === t.k),
+        }))
+      : DALLAR.map((d) => ({
+          k: d.kod,
+          n: d.ad,
+          c: DAL_RENGI[d.kod],
+          items: liste.filter((u) => u.dal === d.kod),
+        }));
+  const cols = kolonlariKur(buDonem);
+  const prevCols = prev ? kolonlariKur(donemde(prev)) : null;
+  const all = cols.reduce((a, c) => a + c.items.length, 0);
+  const prevAll = prevCols?.reduce((a, c) => a + c.items.length, 0) ?? null;
+  const dlt = (a: number, b: number | null) =>
+    b === null
+      ? "ilk dönem"
+      : `önceki döneme göre ${a - b > 0 ? "+" : ""}${a - b}`;
+  const seriler = cols.map((c) => ({
+    n: c.n,
+    c: c.c,
+    v: donemListesi.map(
+      (d) =>
+        kolonlariKur(donemde(d)).find((x) => x.k === c.k)?.items.length ?? 0,
+    ),
+  }));
+  const yayinda = cols
+    .flatMap((c) => c.items)
+    .filter((u) => u.asama === 3).length;
+  const sonDonem = sel === donemListesi.length - 1;
+
+  function dalSec(k: string) {
+    if (secilen) return;
+    setSecilen(k);
+    const az = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(
+      () => {
+        setDal(k as DalKodu);
+        setSecilen(null);
+        setGirerken(!az);
+      },
+      az ? 0 : 380,
+    );
   }
 
-  const dalda = dal ? urunler.filter((u) => u.dal === dal) : urunler;
-  const alan = dal ? "tur" : "dal";
-  const bu = dalda.filter((u) => u.donem === donem);
-  const onceki = oncekiDonem(liste, donem);
-  const once = onceki ? dalda.filter((u) => u.donem === onceki) : null;
-  const sutun = sutunlar(bu, alan);
-  const oncekiSayi = (ad: string) =>
-    once ? once.filter((u) => u[alan] === ad).length : null;
-  const yayinda = bu.filter((u) => u.asama === "live").length;
+  const etiket = p ? `${p.id} · ${p.ad}` : "Veri yok";
 
   return (
-    <section aria-label="Sprint ürünleri" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {dal ? (
-          <div className="flex items-center gap-2 text-body-md">
-            <button
-              type="button"
-              onClick={() => setDal(null)}
-              className={GIRDI}
-            >
-              ← Tüm gelişim programları
-            </button>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ›
-            </span>
-            <span className="font-medium text-foreground">{dal}</span>
-          </div>
-        ) : (
-          <span />
-        )}
-        <label className="flex items-center gap-2 text-body-md text-muted-foreground">
-          Dönem
-          <select
-            value={donem}
-            onChange={(e) => setDonem(e.target.value)}
-            className={`${GIRDI} text-foreground`}
-          >
-            {liste.map((d) => (
-              <option key={d} value={d}>
-                {d} · {urunler.filter((u) => u.donem === d).length} ürün
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Gosterge
-          vurgu
-          baslik={`${donem} · ${dal ? `${dal} · ` : ""}ürün`}
-          sayi={bu.length}
-          alt={fark(bu.length, once?.length ?? null)}
-        />
-        {sutun.map((s, i) => (
-          <Gosterge
-            key={s.ad}
-            baslik={s.ad}
-            sayi={s.toplam}
-            renkSinifi={renk(s.ad, i)}
-            alt={`${yuzdeMetni(yuzde(s.toplam, bu.length))} · ${fark(s.toplam, oncekiSayi(s.ad))}`}
-            onClick={!dal && s.ad !== VERI_YOK ? () => setDal(s.ad) : undefined}
-          />
-        ))}
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-5">
-        <div className={`${KUTU} xl:col-span-3`}>
-          <h3 className={ALT_BASLIK}>
-            {dal
-              ? `${dal} · ürün türleri ve bugünkü aşama`
-              : "Seçili dönemin ürünleri · gelişim programı ve bugünkü aşama"}
-          </h3>
-          <p className="mb-4 text-body-sm text-muted-foreground">
-            {donem} · {bu.length} ürün
-            {dal ? "" : " · bir programa dokun, türleri açılsın"}
-          </p>
-          {bu.length ? (
-            <>
-              <OrantiliKutular liste={sutun} sec={dal ? null : setDal} />
-              <AsamaAciklamasi />
-            </>
-          ) : (
-            <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>
+    <div className="uroot">
+      <div className={"ust"}>
+        <div className={"ustSol"}>
+          {baslik}
+          {B && (
+            <div className={"crumbs"}>
+              <button
+                type="button"
+                className={"crumb"}
+                onClick={() => {
+                  setDal(null);
+                  setGirerken(false);
+                }}
+              >
+                ← Tüm gelişim programları
+              </button>
+              <span className={"ayrac"}>›</span>
+              <span
+                className={`${"crumb"} ${"crumbOn"}`}
+                style={degisken({
+                  "--r": tint(DAL_RENGI[B.kod], 0.18),
+                  "--k": DAL_RENGI[B.kod],
+                })}
+              >
+                {B.ad}
+              </span>
+            </div>
           )}
         </div>
-        <div className="flex flex-col gap-4 xl:col-span-2">
-          <div className={KUTU}>
-            <h3 className={ALT_BASLIK}>
-              {dal
-                ? `${dal} · dönem dönem`
-                : "Gelişim programları · dönem dönem"}
-            </h3>
-            <p className="mb-4 text-body-sm text-muted-foreground">
-              {dal ? "Türlere göre ürün" : "Gelişim programlarına göre ürün"}
-            </p>
-            <DonemSutunlari
-              liste={liste}
-              urunler={dalda}
-              alan={alan}
-              secili={donem}
-            />
-          </div>
-          <div className={KUTU}>
-            <h3 className={ALT_BASLIK}>Yayına çıkan</h3>
-            <p className="mb-4 text-body-sm text-muted-foreground">
-              {dal ? `${dal} · ` : ""}bu dönemin ürünlerinden aşaması Yayında
-              olan
-            </p>
-            <YayinHalkasi yayinda={yayinda} toplam={bu.length} />
-          </div>
+        <div className="relative">
+          <button
+            type="button"
+            className={"dd"}
+            aria-expanded={acik}
+            aria-haspopup="listbox"
+            onClick={() => setAcik(!acik)}
+          >
+            <span className={"ddEt"}>Dönem</span>
+            <b>{etiket}</b>
+            <span className={"ddOk"} aria-hidden="true">
+              ▾
+            </span>
+          </button>
+          {acik && (
+            <div className={"ddm"} role="listbox" aria-label="Dönem">
+              {donemListesi.map((d, i) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="option"
+                  aria-selected={i === sel}
+                  className={`${"ddi"} ${i === sel ? "ddiOn" : ""}`}
+                  onClick={() => {
+                    setSel(i);
+                    setAcik(false);
+                  }}
+                >
+                  <span>
+                    {d.id} · {d.ad}
+                  </span>
+                  <span className={`${"mn"} ${"ddiSayi"}`}>
+                    {donemde(d).length} ürün
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-      <p className="text-body-sm text-muted-foreground">
-        Aşamalar Marketplace olgunluk seviyeleridir; aşaması girilmemiş ürün
-        &ldquo;{VERI_YOK}&rdquo;. QA test dönemlerinin ürünleri gösterilmez.
-      </p>
-    </section>
+
+      <div className={"g4"}>
+        <div className={`${"kq"} ${"hl"}`}>
+          <div className={"kqL"}>
+            {p ? `${p.id} · ` : ""}
+            {B ? `${B.ad} · ` : ""}başlayan ürün
+          </div>
+          <div className={"kqV"}>
+            <span className={"mn"}>{all}</span>
+          </div>
+          <div className={"kqN"}>{dlt(all, prevAll)}</div>
+        </div>
+        {cols.map((c) => {
+          const n = c.items.length;
+          const ic = (
+            <>
+              <div className={"kqL"}>
+                <i style={degisken({ "--r": c.c })} className={"lejantRenk"} />
+                {c.n}
+              </div>
+              <div className={"kqV"}>
+                <span className={"mn"}>{n}</span>
+                <span>%{yuzde(n, all)}</span>
+              </div>
+              <div className={"kqN"}>
+                {dlt(
+                  n,
+                  prevCols
+                    ? (prevCols.find((x) => x.k === c.k)?.items.length ?? 0)
+                    : null,
+                )}
+              </div>
+            </>
+          );
+          return B ? (
+            <div key={c.k} className={"kq"}>
+              {ic}
+            </div>
+          ) : (
+            <button
+              key={c.k}
+              type="button"
+              className={`${"kq"} ${"ck2"}`}
+              onClick={() => setDal(c.k as DalKodu)}
+            >
+              {ic}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={"g2"}>
+        <Kart
+          baslik={
+            B
+              ? `${B.ad} · ürün türleri ve bugünkü aşama`
+              : "Seçili dönemin ürünleri · gelişim programı ve bugünkü aşama"
+          }
+          alt={`${etiket} · ${all} ürün · kutu alanı ürün sayısıyla orantılı${B ? "" : " · bir programa dokun, türleri açılsın"}`}
+        >
+          <Kutular
+            key={dal ?? "dallar"}
+            kolonlar={cols}
+            H={380}
+            tiklanir={!B}
+            secilen={secilen}
+            girerken={girerken}
+            onSec={dalSec}
+          />
+        </Kart>
+        <div className={"col"}>
+          <Kart
+            baslik={
+              B ? `${B.ad} · dönem dönem` : "Gelişim programları · dönem dönem"
+            }
+            alt={
+              B
+                ? "Türlere göre başlayan ürün"
+                : "Gelişim programlarına göre başlayan ürün"
+            }
+          >
+            {donemListesi.length ? (
+              <DonemSutunlari
+                donemListesi={donemListesi}
+                seriler={seriler}
+                secili={sel}
+              />
+            ) : (
+              <div className={"veriYok"}>Veri yok</div>
+            )}
+          </Kart>
+          <Kart
+            baslik="Yayına çıkan"
+            alt={`${B ? `${B.ad} · ` : ""}bu dönemin ürünlerinden yayında olan`}
+          >
+            <div className={"halkaSatir"}>
+              <svg
+                width={110}
+                height={110}
+                viewBox="0 0 120 120"
+                aria-hidden="true"
+              >
+                <circle
+                  cx={60}
+                  cy={60}
+                  r={48}
+                  fill="none"
+                  strokeWidth={14}
+                  className={"halkaZemin"}
+                />
+                <circle
+                  cx={60}
+                  cy={60}
+                  r={48}
+                  fill="none"
+                  strokeWidth={14}
+                  strokeLinecap="round"
+                  strokeDasharray={`${((yayinda / Math.max(1, all)) * 301.6).toFixed(1)} 301.6`}
+                  transform="rotate(-90 60 60)"
+                  className={"halkaDolu"}
+                />
+                <text
+                  x={60}
+                  y={66}
+                  textAnchor="middle"
+                  className={`${"vl"} ${"halkaYazi"}`}
+                >
+                  %{yuzde(yayinda, all)}
+                </text>
+              </svg>
+              <div>
+                <span className={`${"mn"} ${"yayinSayi"}`}>{yayinda}</span>
+                <span className={`${"mn"} ${"yayinToplam"}`}> / {all}</span>
+                <div className={"not"}>
+                  {sonDonem ? "Dönem sürüyor" : "Dönem tamamlandı"}
+                </div>
+              </div>
+            </div>
+          </Kart>
+        </div>
+      </div>
+    </div>
   );
 }
