@@ -29,17 +29,12 @@ describe("TumListeGorunumu", () => {
     expect(html).toContain("1–10 / 12 katılımcı");
   });
 
-  it("sütunlar ve değerler: sprint x / n, ekipsiz ve aktifliksiz —", () => {
-    for (const b of [
-      "Etkinlik katılımı",
-      "Aktiflik",
-      "Sprint",
-      "Ort. devam",
-      "Task",
-      "Teslime",
-    ]) {
+  it("sütunlar ve değerler: sprint x / n, ekipsiz —", () => {
+    for (const b of ["Etkinlik katılımı", "Sprint", "Ort. devam", "Task"]) {
       expect(html).toContain(`>${b}</th>`);
     }
+    expect(html).not.toContain(">Aktiflik</th>");
+    expect(html).not.toContain(">Teslime</th>");
     expect(html).toContain("1 / 3");
     expect(html).toContain(">—<");
   });

@@ -4,8 +4,9 @@ import type { TumListeKisisi } from "./tum-liste";
 
 // Katılımcı listesi ekranının (TumListeGorunumu) saf kuralları: arama, ekip
 // süzgeci, sayfalama, 2–4 kişi seçimi, özellikler ve karşılaştırma.
-// Değerler tumListeModeli'nden gelir; kaynağı olmayan özellik (task,
-// zamanında teslim) "Veri yok" yazar, karşılaştırmaya ve grafiğe girmez.
+// Değerler tumListeModeli'nden gelir; kaynağı olmayan özellik (task)
+// "Veri yok" yazar, karşılaştırmaya ve grafiğe girmez. Aktiflik skoru ve
+// zamanında teslim ekranda gösterilmez (PO kararı, 20 Aralık 2026).
 
 export const EN_AZ_SECIM = 2;
 export const EN_COK_SECIM = 4;
@@ -77,15 +78,6 @@ export const OZELLIKLER: readonly Ozellik[] = [
     kaynakVar: true,
   },
   {
-    anahtar: "aktiflik",
-    ad: "Aktiflik skoru",
-    kisa: "Aktiflik",
-    bicim: "puan",
-    deger: (k) => k.aktiflik,
-    enBuyuk: () => 100,
-    kaynakVar: true,
-  },
-  {
     anahtar: "sprint",
     ad: "Katıldığı sprint",
     kisa: "Sprint",
@@ -108,15 +100,6 @@ export const OZELLIKLER: readonly Ozellik[] = [
     ad: "Tamamlanan task",
     kisa: "Task",
     bicim: "puan",
-    deger: VERISIZ,
-    enBuyuk: () => 0,
-    kaynakVar: false,
-  },
-  {
-    anahtar: "teslime",
-    ad: "Zamanında teslim",
-    kisa: "Teslime",
-    bicim: "yuzde",
     deger: VERISIZ,
     enBuyuk: () => 0,
     kaynakVar: false,
