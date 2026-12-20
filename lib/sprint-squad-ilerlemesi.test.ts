@@ -59,6 +59,16 @@ describe("squadIlerlemesi", () => {
     expect(gerideMi(d, 1)).toBe(true);
   });
 
+  it("hafta sayısı: kartı olan son sprint + 1; kartı yoksa bütün haftalar", () => {
+    expect(g.haftaSayisi).toBe(2);
+    expect(d.haftaSayisi).toBe(2);
+    const [kisa, bos] = squadIlerlemesi(haftalar, squadlar, [
+      k("gunluk", 2, false, null),
+    ]);
+    expect(kisa.haftaSayisi).toBe(1);
+    expect(bos.haftaSayisi).toBe(2);
+  });
+
   it("haftalık artış", () => {
     expect(haftalikArtis(g.plan, 0)).toBe(2);
     expect(haftalikArtis(g.plan, 1)).toBe(3);
