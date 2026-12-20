@@ -3,13 +3,15 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Json } from "@/lib/database.types";
-import type {
-  EslesmeyenAnahtari,
-  Izinler,
-  Kisi,
-  OkumaBagimliliklari,
+import {
+  type EslesmeyenAnahtari,
+  GORUNEN_SONUC_DURUMU,
+  type Izinler,
+  type Kisi,
+  type OkumaBagimliliklari,
 } from "@/lib/degerlendirme-360/okuma";
 import type { HamEnvanter } from "@/lib/envanter-ilerlemesi";
+import { sayfaliOku } from "@/lib/sayfali-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -312,3 +314,30 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
 
   erisimDeposu: erisimKaydiDeposu,
 };
+
+/** Katılımcı listesi radarının kolonları: dönem ve yetkinlik adı, puan yok. */
+const YETKINLIK_DONEMI_KOLONLARI =
+  "period_id, period_title, participant_id, competency_id, competency_name, source_updated_at";
+
+/**
+ * Katılımcı listesi · Genel profil: kişilerin yayımlanmış dönemlerindeki
+ * yetkinlik adları (pizle_360_v1, indicator = 'level', kişi satırları).
+ * Puan kolonu okunmaz (PO: puan türü henüz kesin değil). Çağıran önce kişi
+ * düzeyi izni (degerlendirme_kisi_sonuc) kontrol eder.
+ */
+export async function yetkinlikDonemSatirlariniOku(): Promise<unknown[]> {
+  const { satirlar, hata } = await sayfaliOku((bas, son) =>
+    deg360()
+      .from("pizle_360_v1")
+      .select(YETKINLIK_DONEMI_KOLONLARI)
+      .eq("result_status", GORUNEN_SONUC_DURUMU)
+      .eq("indicator", "level")
+      .not("participant_id", "is", null)
+      .order("period_id", { ascending: true })
+      .order("participant_id", { ascending: true })
+      .order("competency_id", { ascending: true, nullsFirst: true })
+      .range(bas, son),
+  );
+  if (hata) throw new Error(`pizle_360_v1 okunamadı: ${hata.message}`);
+  return satirlar;
+}

@@ -7,9 +7,7 @@ import {
   ilkRadarSecimi,
   karsilastir,
   OZELLIKLER,
-  profil,
   RADAR_EN_AZ,
-  radarOzellikleri,
   radarSeciminiDegistir,
   sayfa,
   sayfaSayisi,
@@ -112,14 +110,6 @@ describe("karsilastir", () => {
   });
 });
 
-describe("profil", () => {
-  it("0–100 ölçeğe çevirir; değer yoksa 0, sprint sayısı 0 ise 0", () => {
-    const k = kisi("1", "İpek Işık", null, { ortalamaDevam: null });
-    expect(profil(k, 4)).toEqual([50, 50, 0, 0]);
-    expect(profil(k, 0)[1]).toBe(0);
-  });
-});
-
 describe("ekrandan kaldırılanlar", () => {
   it("aktiflik skoru ve zamanında teslim gösterilmez", () => {
     const anahtarlar = OZELLIKLER.map((o) => o.anahtar);
@@ -146,18 +136,14 @@ describe("Sprint katılımı", () => {
 });
 
 describe("radar seçimi", () => {
-  const anahtarlar = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
-  const ozellikler = anahtarlar.map((anahtar) => ({
-    ...OZELLIKLER[0]!,
-    anahtar,
-  }));
+  const eksenler = ["a", "b", "c", "d", "e"];
 
-  it("başta tüm özellikler seçili", () => {
-    expect(ilkRadarSecimi(ozellikler)).toEqual(anahtarlar);
+  it("başta tüm eksenler seçili", () => {
+    expect(ilkRadarSecimi(eksenler)).toEqual(eksenler);
   });
 
   it("çıkarır, geri ekler; 3'ün altına düşürmez", () => {
-    expect(radarSeciminiDegistir(anahtarlar, "a")).toEqual(anahtarlar.slice(1));
+    expect(radarSeciminiDegistir(eksenler, "a")).toEqual(eksenler.slice(1));
     expect(radarSeciminiDegistir(["b", "c", "d"], "a")).toHaveLength(4);
     expect(radarSeciminiDegistir(["a", "b", "c"], "a")).toEqual([
       "a",
@@ -165,11 +151,5 @@ describe("radar seçimi", () => {
       "c",
     ]);
     expect(RADAR_EN_AZ).toBe(3);
-  });
-
-  it("seçili özellikler listedeki sırayla gelir", () => {
-    expect(
-      radarOzellikleri(["c", "a"], ozellikler).map((o) => o.anahtar),
-    ).toEqual(["a", "c"]);
   });
 });

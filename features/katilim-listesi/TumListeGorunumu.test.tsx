@@ -20,7 +20,12 @@ const model: TumListeModeli = {
 };
 
 describe("TumListeGorunumu", () => {
-  const html = renderToStaticMarkup(<TumListeGorunumu model={model} />);
+  const html = renderToStaticMarkup(
+    <TumListeGorunumu
+      model={model}
+      yetkinlik={{ durum: "tamam", kisiler: {} }}
+    />,
+  );
 
   it("ekip sekmeleri modelden, sayfa başına 10 kişi", () => {
     expect(html).toContain(">Tümü<");

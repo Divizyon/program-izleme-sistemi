@@ -5,7 +5,8 @@ import type { TumListeKisisi } from "./tum-liste";
 // Katılımcı listesi ekranının (TumListeGorunumu) saf kuralları: arama, ekip
 // süzgeci, sayfalama, 2–4 kişi seçimi, özellikler ve karşılaştırma.
 // Değerler tumListeModeli'nden gelir; kaynağı olmayan özellik (task)
-// "Veri yok" yazar, karşılaştırmaya ve grafiğe girmez. Aktiflik skoru ve
+// "Veri yok" yazar, karşılaştırmaya girmez. Genel profil grafiği bu
+// özellikleri değil 360° yetkinliklerini gösterir (yetkinlik.ts). Aktiflik skoru ve
 // zamanında teslim ekranda gösterilmez (PO kararı, 20 Aralık 2026).
 
 export const EN_AZ_SECIM = 2;
@@ -122,7 +123,7 @@ export const OZELLIKLER: readonly Ozellik[] = [
   },
 ];
 
-/** Grafik ve karşılaştırma yalnız kaynağı olan özelliklerle yapılır. */
+/** Karşılaştırma yalnız kaynağı olan özelliklerle yapılır. */
 export const KAYNAKLI_OZELLIKLER = OZELLIKLER.filter((o) => o.kaynakVar);
 
 const ondalik = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
@@ -203,49 +204,27 @@ export function karsilastir(
 }
 
 /**
- * Genel profil (radar) başta tüm özellikleri gösterir; köşe sayısı özellik
- * sayısı kadardır. "Filtrele" ile istenen özellikler grafikten çıkarılır.
- * En az 3 köşe kalır (daha azında şekil oluşmaz).
+ * Genel profil (radar) eksenleri 360° yetkinlikleridir (yetkinlik.ts); başta
+ * hepsi gösterilir, köşe sayısı yetkinlik sayısı kadardır. "Filtrele" ile
+ * istenenler grafikten çıkarılır; en az 3 köşe kalır (daha azında şekil
+ * oluşmaz).
  */
 export const RADAR_EN_AZ = 3;
 
-/** Başta tüm özellikler seçili. */
-export function ilkRadarSecimi(
-  ozellikler: readonly Ozellik[] = KAYNAKLI_OZELLIKLER,
-): string[] {
-  return ozellikler.map((o) => o.anahtar);
+/** Başta tüm eksenler seçili. */
+export function ilkRadarSecimi(eksenler: readonly string[]): string[] {
+  return [...eksenler];
 }
 
 /** Seçimi aç/kapat; 3'ün altına düşürmez. */
 export function radarSeciminiDegistir(
   secili: readonly string[],
-  anahtar: string,
+  eksen: string,
 ): string[] {
-  if (secili.includes(anahtar)) {
+  if (secili.includes(eksen)) {
     return secili.length <= RADAR_EN_AZ
       ? [...secili]
-      : secili.filter((a) => a !== anahtar);
+      : secili.filter((a) => a !== eksen);
   }
-  return [...secili, anahtar];
-}
-
-/** Seçili özellikler, listedeki sırayla. */
-export function radarOzellikleri(
-  secili: readonly string[],
-  ozellikler: readonly Ozellik[] = KAYNAKLI_OZELLIKLER,
-): Ozellik[] {
-  return ozellikler.filter((o) => secili.includes(o.anahtar));
-}
-
-/** Grafik için 0–100 profil (değer / en büyük); değer yoksa 0. */
-export function profil(
-  k: TumListeKisisi,
-  toplamSprint: number,
-  ozellikler: readonly Ozellik[] = KAYNAKLI_OZELLIKLER,
-): number[] {
-  return ozellikler.map((o) => {
-    const d = o.deger(k);
-    const e = o.enBuyuk(toplamSprint);
-    return d !== null && e > 0 ? Math.min(100, Math.max(0, (d / e) * 100)) : 0;
-  });
+  return [...secili, eksen];
 }
