@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+  programUyelikleri,
+} from "@/lib/program-ekipleri";
+
 import { istanbulGunu } from "@/lib/devam";
 import type { EkipHaftalikGirdisi } from "@/lib/ekip-haftalik-devam";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
@@ -24,7 +30,7 @@ export async function karsilastirmaVerisiniOku(): Promise<EkipHaftalikGirdisi | 
   const [programlar, olaylar, ekipler, uyelikler, katilim] = await Promise.all([
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
     ortak.from("events").select("id, iteration_id, starts_at"),
-    ortak.from("squads").select("id, name"),
+    ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
     ortak
       .from("squad_members")
       .select("squad_id, user_id, member_role, joined_on, left_on")
@@ -45,8 +51,11 @@ export async function karsilastirmaVerisiniOku(): Promise<EkipHaftalikGirdisi | 
     {
       programlar: programlar.data,
       olaylar: olaylar.data,
-      ekipler: ekipler.data,
-      uyelikler: uyelikler.data,
+      ekipler: programEkipleri(ekipler.data),
+      uyelikler: programUyelikleri(
+        uyelikler.data,
+        programEkipleri(ekipler.data),
+      ),
     },
     { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar },
     bugun,

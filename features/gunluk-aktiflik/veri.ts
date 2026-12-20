@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+  programUyelikleri,
+} from "@/lib/program-ekipleri";
+
 import type { OranKatilimcisi } from "@/lib/gunluk-aktiflik-orani";
 import { gunlukAktifliginiGetir } from "@/lib/supabase/gunluk-aktiflik-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -28,7 +34,7 @@ export async function gunlukAktiflikVerisiniOku(): Promise<GunlukAktiflikVerisi>
   const ortak = (await sunucuIstemcisi()).schema("ortak");
   const [aktiflik, ekipler, uyelikler, kullanicilar] = await Promise.all([
     gunlukAktifliginiGetir(),
-    ortak.from("squads").select("id, name"),
+    ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
     ortak
       .from("squad_members")
       .select("squad_id, user_id, joined_on, left_on")
@@ -47,7 +53,8 @@ export async function gunlukAktiflikVerisiniOku(): Promise<GunlukAktiflikVerisi>
 
   const katilimcilar = new Map<string, OranKatilimcisi>();
   const etkin = new Map(kullanicilar.data.map((k) => [k.id, k.is_active]));
-  for (const u of uyelikler.data) {
+  const programEkipleriListesi = programEkipleri(ekipler.data);
+  for (const u of programUyelikleri(uyelikler.data, programEkipleriListesi)) {
     if (!etkin.has(u.user_id)) continue;
     const k = katilimcilar.get(u.user_id) ?? {
       id: u.user_id,
@@ -70,7 +77,10 @@ export async function gunlukAktiflikVerisiniOku(): Promise<GunlukAktiflikVerisi>
       bugun: aktiflik.bugun,
       kisiler: aktiflik.kisiler,
       katilimcilar: [...katilimcilar.values()],
-      ekipler: ekipler.data.map((e) => ({ id: String(e.id), ad: e.name })),
+      ekipler: programEkipleriListesi.map((e) => ({
+        id: String(e.id),
+        ad: e.name,
+      })),
     },
   };
 }
