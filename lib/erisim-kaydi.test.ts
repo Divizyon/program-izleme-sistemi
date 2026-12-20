@@ -17,6 +17,8 @@ const VERITABANI_EKRANLARI = [
   "uyarilar",
   // divizyon-veri#270 (20261215180000): erişim kayıtları ekranının kendi kaydı.
   "erisim_kayitlari",
+  // Katılımcı listesi V1 (z8r3fedvdk): divizyon-veri migration'ı ile eklenir.
+  "katilimci_tum_listesi",
 ];
 
 const bireysel = (Object.keys(EKRANLAR) as Ekran[]).filter(
