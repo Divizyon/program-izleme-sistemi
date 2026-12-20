@@ -13,15 +13,18 @@ const BOS = "Veri yok";
 const yuzdeMetni = (y: number | null) => (y === null ? BOS : `%${y}`);
 const kod = (id: number) => String(id).padStart(2, "0");
 
-const RENK = [
-  "bg-chart-1",
-  "bg-chart-2",
-  "bg-chart-3",
-  "bg-chart-4",
-  "bg-chart-5",
-  "bg-chart-6",
-];
+// Tuvaldeki squad paleti (01–04 sırasıyla).
+const RENK = ["bg-squad-1", "bg-squad-2", "bg-squad-3", "bg-squad-4"] as const;
+const KENAR = [
+  "border-l-squad-1",
+  "border-l-squad-2",
+  "border-l-squad-3",
+  "border-l-squad-4",
+] as const;
 const renk = (i: number) => RENK[i % RENK.length];
+const kenar = (i: number) => KENAR[i % KENAR.length];
+/** Göstergelerin sol çizgisi (tuval: toplam, sonunda, bitmeyen, sonradan). */
+const GOSTERGE_RENGI = [3, 0, 2, 1] as const;
 
 /** Tasarımdaki kritik eşik ve renk basamakları. */
 export const KRITIK_ESIK = 80;
@@ -36,16 +39,20 @@ export function basamak(
 }
 const DOLGU = {
   bos: "fill-muted",
-  cok_iyi: "fill-chart-1",
-  iyi: "fill-chart-7",
-  orta: "fill-chart-8",
+  cok_iyi: "fill-squad-1",
+  iyi: "fill-squad-2",
+  orta: "fill-squad-3",
   esik_alti: "fill-card",
 } as const;
 const LEJANT = [
-  ["cok_iyi", "≥%95", "bg-chart-1"],
-  ["iyi", "%90–94", "bg-chart-7"],
-  ["orta", "%80–89", "bg-chart-8"],
-  ["esik_alti", "<%80 eşik altı", "bg-card border border-muted-foreground"],
+  ["cok_iyi", "≥%95", "bg-squad-1"],
+  ["iyi", "%90–94", "bg-squad-2"],
+  ["orta", "%80–89", "bg-squad-3"],
+  [
+    "esik_alti",
+    "<%80 eşik altı",
+    "geride-tarama border border-squad-4 bg-squad-4/60",
+  ],
 ] as const;
 
 function Halka({
@@ -80,7 +87,7 @@ function Halka({
   return (
     <svg
       viewBox="-130 -10 660 420"
-      className="mx-auto w-full max-w-md"
+      className="mx-auto w-full max-w-xl"
       role="img"
       aria-label="Squadların haftalık plana göre tamamlanma oranları"
     >
@@ -231,35 +238,50 @@ export function SprintSonucuGorunumu({
     {
       ad: "Sprint sonunda tamamlanan",
       n: son,
-      sinif: "stroke-chart-1",
-      zemin: "bg-chart-1",
+      sinif: "stroke-squad-1",
+      zemin: "bg-squad-1",
     },
     {
       ad: "Sonradan tamamlanan",
       n: nihaiSayi - son,
-      sinif: "stroke-chart-7",
-      zemin: "bg-chart-7",
+      sinif: "stroke-squad-2",
+      zemin: "bg-squad-2",
     },
-    { ad: "Hâlâ açık", n: acik, sinif: "stroke-chart-8", zemin: "bg-chart-8" },
+    { ad: "Hâlâ açık", n: acik, sinif: "stroke-squad-3", zemin: "bg-squad-3" },
   ];
   let birikim = 0;
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
-        {gostergeler.map((k) => (
-          <section key={k.ad} className={`${KUTU} flex flex-col gap-1`}>
-            <span className="text-body-sm text-muted-foreground">{k.ad}</span>
-            <span className="font-heading text-heading-lg text-foreground tabular-nums">
-              {k.deger}{" "}
-              <span className="text-body-md text-muted-foreground">iş</span>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {gostergeler.map((k, i) => (
+          <section
+            key={k.ad}
+            aria-label={k.ad}
+            className={`${KUTU} relative flex flex-col justify-center gap-0.5 overflow-hidden py-2.5! pr-4.5! pl-5.5!`}
+            style={{ animationDelay: `${i * 80}ms` }}
+          >
+            <i
+              aria-hidden="true"
+              className={`absolute inset-y-0 left-0 block w-1.5 ${renk(GOSTERGE_RENGI[i])}`}
+            />
+            <span className="sp-gosterge-ad truncate text-muted-foreground">
+              {k.ad}
             </span>
-            <span className="text-body-sm text-muted-foreground">{k.alt}</span>
+            <span className="sp-gosterge-deger text-foreground tabular-nums">
+              {k.deger}
+              <span className="ml-1.5 font-sans text-body-sm font-medium text-muted-foreground">
+                iş
+              </span>
+            </span>
+            <span className="truncate text-body-sm text-muted-foreground">
+              {k.alt}
+            </span>
           </section>
         ))}
       </div>
 
-      <div className="grid gap-5 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 2xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex min-w-0 flex-col gap-5">
           <section
             aria-labelledby="squad-sonucu"
@@ -269,7 +291,7 @@ export function SprintSonucuGorunumu({
               <h2 id="squad-sonucu" className={BOLUM_BASLIGI}>
                 Squad bazında iş sonucu
               </h2>
-              <span className="ml-auto bg-muted px-2.5 py-0.5 text-body-sm text-foreground">
+              <span className="ml-auto border border-border px-2.5 py-1 font-heading text-label font-semibold text-foreground">
                 Kritik eşik · %{KRITIK_ESIK}
               </span>
             </div>
@@ -278,7 +300,7 @@ export function SprintSonucuGorunumu({
               tamamlananlar dahil nihai oran. Hücrelerde plana göre tamamlanma
               %.
             </p>
-            <div className="grid items-center gap-5 xl:grid-cols-2">
+            <div className="grid items-center gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
               <div className="flex flex-col gap-2">
                 <Halka haftalar={haftalar} squadlar={squadlar} nihai={nihai} />
                 <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm text-muted-foreground">
@@ -290,23 +312,35 @@ export function SprintSonucuGorunumu({
                   ))}
                 </ul>
               </div>
-              <table className="w-full text-body-md">
+              <table className="w-full table-fixed text-body-md">
                 <caption className="sr-only">Squad bazında iş sonucu</caption>
                 <thead>
                   <tr className="text-right text-body-sm text-muted-foreground">
                     <th scope="col" className="py-2 text-left font-medium">
                       <span className="sr-only">Squad</span>
                     </th>
-                    <th scope="col" className="py-2 font-medium">
+                    <th
+                      scope="col"
+                      className="w-20 py-2 text-label font-medium"
+                    >
                       Tamamlanan
                     </th>
-                    <th scope="col" className="py-2 font-medium">
+                    <th
+                      scope="col"
+                      className="w-18 py-2 text-label font-medium"
+                    >
                       Sonradan
                     </th>
-                    <th scope="col" className="py-2 font-medium">
+                    <th
+                      scope="col"
+                      className="w-14 py-2 text-label font-medium"
+                    >
                       Açık
                     </th>
-                    <th scope="col" className="py-2 font-medium">
+                    <th
+                      scope="col"
+                      className="w-16 py-2 text-label font-medium"
+                    >
                       Toplam
                     </th>
                   </tr>
@@ -321,13 +355,13 @@ export function SprintSonucuGorunumu({
                         <span className="flex items-center gap-2">
                           <i
                             aria-hidden="true"
-                            className={`size-2.5 shrink-0 ${renk(i)}`}
+                            className={`h-8.5 w-1.5 shrink-0 ${renk(i)}`}
                           />
                           <span>
-                            <span className="block text-label text-muted-foreground">
+                            <span className="sp-ust block text-muted-foreground">
                               SQUAD {kod(s.id)}
                             </span>
-                            <b className="font-heading text-heading-sm text-foreground">
+                            <b className="font-heading text-heading-sm font-bold text-foreground">
                               {s.ad}
                             </b>
                           </span>
@@ -359,16 +393,19 @@ export function SprintSonucuGorunumu({
                 Başarı oranı karşılaştırması
               </h2>
               <span className="ml-auto flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                <i aria-hidden="true" className="size-2.5 bg-chart-8" />
+                <i aria-hidden="true" className="size-2.5 bg-border" />
                 Sprint sonu
               </span>
               <span className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                <i aria-hidden="true" className="size-2.5 bg-chart-1" />
+                <i
+                  aria-hidden="true"
+                  className="size-2.5 bg-muted-foreground"
+                />
                 Sonradan tamamlananlarla
               </span>
             </div>
             <div className="flex h-56 items-end gap-5">
-              {squadlar.map((s) => {
+              {squadlar.map((s, i) => {
                 const p1 = yuzde(s.sprintSonu, s.toplam);
                 const p2 = yuzde(s.tamamlananToplam, s.toplam);
                 return (
@@ -378,26 +415,29 @@ export function SprintSonucuGorunumu({
                   >
                     <div className="flex w-full flex-1 items-end justify-center gap-1">
                       {[
-                        [p1, "bg-chart-8", "Sprint sonu"],
-                        [p2, "bg-chart-1", "Sonradan tamamlananlarla"],
+                        [p1, "bg-border", "Sprint sonu"],
+                        [p2, renk(i), "Sonradan tamamlananlarla"],
                       ].map(([p, sinif, ad]) => (
                         <div
                           key={ad as string}
                           className="flex h-full w-1/3 flex-col items-center justify-end gap-1"
                         >
-                          <span className="text-label text-foreground tabular-nums">
+                          <span className="font-heading text-label font-semibold text-foreground tabular-nums">
                             {yuzdeMetni(p as number | null)}
                           </span>
                           <i
                             title={`${s.ad} · ${ad}: ${yuzdeMetni(p as number | null)}`}
-                            className={`block w-full ${sinif}`}
-                            style={{ height: `${(p as number | null) ?? 0}%` }}
+                            className={`block w-full max-w-11 origin-bottom motion-safe:animate-sutun-yuksel ${sinif}`}
+                            style={{
+                              height: `${(p as number | null) ?? 0}%`,
+                              animationDelay: `${i * 90 + 300}ms`,
+                            }}
                           />
                         </div>
                       ))}
                     </div>
                     <span
-                      className="w-full truncate text-center text-body-sm text-muted-foreground"
+                      className="w-full truncate text-center text-label font-semibold text-foreground"
                       title={s.ad}
                     >
                       {s.ad}
@@ -424,30 +464,32 @@ export function SprintSonucuGorunumu({
               {sirali.map((s, k) => {
                 const p2 = yuzde(s.tamamlananToplam, s.toplam);
                 const p1 = yuzde(s.sprintSonu, s.toplam);
+                const i = squadlar.indexOf(s);
                 return (
                   <li
                     key={s.id}
-                    className="flex flex-col gap-1.5 border-t border-border pt-3"
+                    className={`flex flex-col gap-1.5 border border-l-4 border-border bg-muted px-3 py-2 ${kenar(i)}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="flex size-6 items-center justify-center bg-muted text-label font-semibold text-foreground">
+                      <span className="flex size-6 shrink-0 items-center justify-center bg-foreground font-heading text-label font-extrabold text-background">
                         {k + 1}
                       </span>
-                      <b className="font-heading text-heading-sm text-foreground">
+                      <b className="min-w-0 flex-1 truncate font-heading text-heading-sm font-bold text-foreground">
                         {s.ad}
                       </b>
-                      <b className="ml-auto font-heading text-heading-sm tabular-nums">
+                      <b className="sp-oran shrink-0 text-right tabular-nums">
                         {yuzdeMetni(p2)}
                       </b>
                     </div>
-                    <div className="relative h-2 bg-muted" aria-hidden="true">
+                    <div className="relative h-2.5 bg-card" aria-hidden="true">
                       <i
-                        className="absolute inset-y-0 left-0 block bg-chart-1"
+                        className={`absolute inset-y-0 left-0 block origin-left motion-safe:animate-cubuk-dol ${renk(i)}`}
                         style={{ width: `${p2 ?? 0}%` }}
                       />
                       <i
-                        className="absolute inset-y-0 left-0 block bg-chart-8"
-                        style={{ width: `${p1 ?? 0}%` }}
+                        title="Sprint sonu"
+                        className="absolute -inset-y-1 block w-0.5 bg-foreground"
+                        style={{ left: `${p1 ?? 0}%` }}
                       />
                     </div>
                   </li>

@@ -216,10 +216,8 @@ describe("sayfaSekmeleri (195)", () => {
       "Ürün hedefi",
       "Plan ve gerçekleşme",
     ]);
-    expect(adlar("program_ilerlemesi")).toEqual([
-      "Sprint İlerlemesi",
-      "Ekipler",
-    ]);
+    // Sprint ilerlemesi tuvalinde sekme yok (20 Aralık): tek sekme kalmaz.
+    expect(adlar("program_ilerlemesi")).toBeUndefined();
     expect(sekmeler.raporlar).toBeUndefined();
   });
 
@@ -229,6 +227,7 @@ describe("sayfaSekmeleri (195)", () => {
       "bekleyen_isler", // Ekipler · ListeGecisi
       "tamamlanan_isler", // Ekipler · ListeGecisi
       "ilk_guncel_plan", // Plan ve gerçekleşme · PlanSekmeleri
+      "ekip_listesi", // tuvalde sekmesi yok (20 Aralık); adresle açılır
     ]);
     const sekmede = new Set(
       Object.values(sekmeler).flatMap((l) => l.map((s) => s.ekran)),
