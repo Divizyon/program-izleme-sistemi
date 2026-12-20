@@ -1,6 +1,7 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import { olgunlukKodu } from "@/lib/urun-kurallari";
 import type { EkipUyeligi } from "@/lib/ekip-devam-girdisi";
 import { guncelEkipler, urunEkibi } from "@/lib/gerceklesen-urun-sayimi";
 import type {
@@ -14,6 +15,7 @@ import {
 } from "@/lib/marketplace-urunleri";
 import {
   marketplaceBagimliliklari,
+  urunDalDonemleriniOku,
   urunGorselleriniImzala,
 } from "@/lib/supabase/marketplace-deposu";
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
@@ -24,6 +26,7 @@ import {
   type OlgunlukGecmisiSatiri,
 } from "./olgunluk-gecmisi";
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
+import { sprintUrunleri, type SprintUrunu } from "./sprint-urunleri";
 import {
   ekipAdiMetni,
   urunSatiri,
@@ -57,6 +60,11 @@ export type UretimUrunleriVerisi =
       sprintler: SprintBilgisi[];
       /** Sprint bazında ürün çıktısı (E4-T05); kişi verisi taşımaz. */
       sprintCiktisi: SprintCiktisiSatiri[];
+      /**
+       * Sprint ürünleri V8 (dönem, dal, tür, aşama); kişi verisi taşımaz.
+       * Dal ve dönem okunamazsa "Veri yok" / "Dönemsiz".
+       */
+      sprintUrunleri: SprintUrunu[];
       /**
        * Ekrana adı giden, ortak listede eşleşmiş üyeler (kişi düzeyi; tarayıcıya
        * gitmez). Erişim kaydı bunlar için yazılır.
@@ -173,21 +181,30 @@ export async function uretimUrunleriniOku(
       : sonuc.urunler.filter((u) => u.id === urunId);
   const urunler = kisiVerisiniSuz(hepsi, kisiGorebilir);
   const kimlikler = [...new Set(urunler.flatMap((u) => u.uyeKimlikleri))];
-  const [sprintler, adlar, erisimKaydiYazildi, uyelikler, ekipAdlari, gorsel] =
-    await Promise.all([
-      sprintleriOku(),
-      adlariOku(kimlikler),
-      erisimKaydiYaz(kimlikler),
-      uyelikleriOku(),
-      ekipAdlariniOku(),
-      // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
-      urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
-        (hata: unknown) => {
-          console.error(hata);
-          return new Map<string, string>();
-        },
-      ),
-    ]);
+  const [
+    sprintler,
+    adlar,
+    erisimKaydiYazildi,
+    uyelikler,
+    ekipAdlari,
+    gorsel,
+    dalDonem,
+  ] = await Promise.all([
+    sprintleriOku(),
+    adlariOku(kimlikler),
+    erisimKaydiYaz(kimlikler),
+    uyelikleriOku(),
+    ekipAdlariniOku(),
+    // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
+    urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
+      (hata: unknown) => {
+        console.error(hata);
+        return new Map<string, string>();
+      },
+    ),
+    // Yalnız liste sayfası (detayda gerekmez).
+    urunId === undefined ? urunDalDonemleriniOku() : null,
+  ]);
   if (
     sprintler === null ||
     adlar === null ||
@@ -214,6 +231,14 @@ export async function uretimUrunleriniOku(
     ),
     sprintler,
     sprintCiktisi: sprintCiktisi(urunler, sprintler, bugun),
+    sprintUrunleri: sprintUrunleri(
+      urunler.map((u) => ({
+        id: u.id,
+        kategori: u.kategori,
+        olgunluk: olgunlukKodu(u.olgunluk),
+      })),
+      dalDonem ?? new Map(),
+    ),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };

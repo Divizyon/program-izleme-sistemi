@@ -7,6 +7,7 @@ import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
 import { SprintCiktisiBolumu } from "./SprintCiktisi";
+import { SprintUrunleriPanosu } from "./SprintUrunleriPanosu";
 import { UrunGorunumu } from "./UrunGorunumu";
 import { URETIM_METINLERI } from "./urunler";
 import { olgunlukGecmisleriniOku, uretimUrunleriniOku } from "./veri";
@@ -96,6 +97,7 @@ export async function UretimUrunleriEkrani() {
           </p>
         ) : veri.durum === "tamam" ? (
           <>
+            <SprintUrunleriPanosu urunler={veri.sprintUrunleri} />
             <UrunGorunumu
               urunler={veri.urunler}
               sprintler={veri.sprintler}
