@@ -3,7 +3,7 @@ import { GirisSahnesi } from "./GirisSahnesi";
 
 /**
  * Giriş ekranı (tuval "Giriş · Damla"): koyu sahne, başlık ve "Giriş yap";
- * form aynı sayfada açılır. Sahne iki modda da koyu (yuzey-siyah: açık yazı token'ları).
+ * form aynı sayfada açılır. Gece modunda koyu sahne (globals.css: main[data-giris] yuzey-siyah token'ları), Gündüz modunda açık zemin.
  * Kayıt kapalı; hesaplar davetle açılır. Giriş mantığı GirisFormu'nda.
  */
 export async function GirisEkrani({
@@ -16,7 +16,7 @@ export async function GirisEkrani({
   return (
     <main
       data-giris
-      className="relative flex min-h-dvh flex-1 flex-col items-center overflow-hidden bg-siyah text-foreground yuzey-siyah"
+      className="relative flex min-h-dvh flex-1 flex-col items-center overflow-hidden bg-background text-foreground"
     >
       {/* Başlık ve form ekranın alt yarısında (tasarım); üst boşluk 3 pay. */}
       <div aria-hidden="true" className="flex-3" />
