@@ -15,7 +15,7 @@ import {
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
 // 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan üç grup
-// (Direktörlük Özeti, Katılımcılar, Sprint) okla açılır; ötekiler doğrudan
+// (Katılımcılar, Sprint) okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
 // bağlantıdır (Ürünler'in alt başlıkları 19 Ara'da kalktı). Sayfa başlıkları
 // menüdeki adla aynıdır (tüm ekranlar düzeltmesi, 19 Ara).
 // Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
@@ -66,7 +66,7 @@ export type MenuDisiYer =
  * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
-  // Direktörlük Özeti › Ekip özeti
+  // Sprint › Ekip özeti
   katilimci_detayi: { ust: "katilimci_listesi" },
   direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
   gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
@@ -175,14 +175,11 @@ export const MENU_TANIMI: ReadonlyArray<{
   ogeler: ReadonlyArray<OgeTanimi>;
 }> = [
   {
+    // Selçuk, 20 Ara: tek bağlantı, açılış panosu (/). Ekip özeti Sprint'e
+    // taşındı.
     baslik: "Direktörlük Özeti",
-    acilir: true,
-    // Görevde alt başlık yalnız "Ekip özeti"; özet sayfasının kendisi de
-    // menüde kalsın diye en üstte (kullanıcı kararı, 18 Ara · PR'da soru).
-    ogeler: [
-      ["ozet", "Direktörlük Özeti"],
-      ["ekip_ozeti", "Ekip özeti"],
-    ],
+    acilir: false,
+    ogeler: [["ozet", "Direktörlük Özeti"]],
   },
   {
     baslik: "Katılımcılar",
@@ -207,6 +204,7 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["baslangic_plani", "Sprint Planı"],
       ["program_ilerlemesi", "Sprint İlerlemesi"],
       ["kapanis_sonucu", "Sprint Sonucu"],
+      ["ekip_ozeti", "Ekip özeti"],
     ],
   },
   {

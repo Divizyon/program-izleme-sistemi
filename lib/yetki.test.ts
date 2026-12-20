@@ -122,6 +122,8 @@ describe("kisiselVeriyiGorebilir (Kural 5)", () => {
 
 describe("ekranBul", () => {
   it.each([
+    // Selçuk, 20 Ara: açılış panosu Direktörlük Özeti.
+    ["/", "ozet"],
     ["/katilim", "ekip_ozeti"],
     ["/katilim/", "ekip_ozeti"],
     ["/katilim/katilimcilar", "katilimci_listesi"],
@@ -152,7 +154,7 @@ describe("ekranBul", () => {
   });
 
   it.each([
-    "/",
+    "/ozet",
     "/baska",
     "/katilim/katilimcilar/a/b",
     "/katilimxyz",
