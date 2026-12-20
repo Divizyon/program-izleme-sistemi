@@ -1,25 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ProgramIlerlemesiEkrani } from "@/features/program-ilerlemesi/ProgramIlerlemesiEkrani";
-import { ProgramIlerlemesiIskeleti } from "@/features/program-ilerlemesi/ProgramIlerlemesiIskeleti";
+import { EkranIskeleti } from "@/components/EkranIskeleti";
+
+import { SprintIlerlemesiEkrani } from "@/features/sprint-ilerlemesi/SprintIlerlemesiEkrani";
 
 export const metadata: Metadata = {
   title: "Sprint İlerlemesi · Program İzleme Sistemi",
 };
 
-// Sprint seçimi adresten okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu
-// okumanın bir Suspense sınırı içinde olmasını ister.
-export default function Page(props: PageProps<"/program/ilerleme">) {
+// Sprint ilerlemesi V1 (tuval, 19 Aralık); veri istek anında okunur.
+export default function Page() {
   return (
-    <Suspense fallback={<ProgramIlerlemesiIskeleti />}>
-      <Ilerleme searchParams={props.searchParams} />
+    <Suspense fallback={<EkranIskeleti tur="ozet" />}>
+      <SprintIlerlemesiEkrani />
     </Suspense>
   );
-}
-
-async function Ilerleme({
-  searchParams,
-}: Pick<PageProps<"/program/ilerleme">, "searchParams">) {
-  return <ProgramIlerlemesiEkrani parametreler={await searchParams} />;
 }
