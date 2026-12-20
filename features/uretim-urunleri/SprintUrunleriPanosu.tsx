@@ -170,7 +170,8 @@ function Kutular({
                         height: h,
                         ...degisken({
                           "--r": tint(col.c, KOYULUK[si]),
-                          "--fs": `${Math.min(48, Math.max(14, h * 0.45))}px`,
+                          // Dar sütunda sayı kutudan taşmasın: genişlik de sınırlar.
+                          "--fs": `${Math.min(48, Math.max(14, Math.min(h * 0.45, cw * 0.3)))}px`,
                         }),
                       }}
                     >
