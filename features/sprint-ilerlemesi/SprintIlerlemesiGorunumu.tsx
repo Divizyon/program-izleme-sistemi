@@ -149,7 +149,7 @@ export function SprintIlerlemesiGorunumu({
             type="button"
             aria-pressed={w === g}
             onClick={() => setW(g)}
-            className={`relative flex min-w-0 flex-col items-start gap-0.5 rounded-none border-r border-border pt-4 pb-2.5 text-left transition-colors duration-150 last:border-r-0 motion-reduce:transition-none ${
+            className={`relative flex min-w-0 flex-col items-start gap-0.5 rounded-none scale-none! border-r border-border pt-4 pb-2.5 text-left transition-colors duration-150 last:border-r-0 motion-reduce:transition-none ${
               dar ? "px-2.5" : "px-4"
             } ${w === g ? "bg-menu-secili" : "hover:bg-muted"}`}
           >

@@ -90,17 +90,64 @@ export function SprintSonucuGorunumu({
       ad: "Sprint sonunda tamamlanan",
       n: son,
       sinif: "stroke-squad-1",
+      dolgu: "fill-squad-1",
       zemin: "bg-squad-1",
     },
     {
       ad: "Sonradan tamamlanan",
       n: nihaiSayi - son,
       sinif: "stroke-squad-2",
+      dolgu: "fill-squad-2",
       zemin: "bg-squad-2",
     },
-    { ad: "Hâlâ açık", n: acik, sinif: "stroke-squad-3", zemin: "bg-squad-3" },
+    {
+      ad: "Hâlâ açık",
+      n: acik,
+      sinif: "stroke-squad-3",
+      dolgu: "fill-squad-3",
+      zemin: "bg-squad-3",
+    },
   ];
   let birikim = 0;
+  // Tuvaldeki halka (SprintSonucu · Genel sonuç): ilk dilimin ortası alta
+  // döner; her dilime kesik çizgili, oklu etiket (alt, sol üst, sağ üst).
+  const ortalar: number[] = [];
+  let aci = 0;
+  for (const d of dilimler) {
+    const genislik = toplam > 0 ? (d.n / toplam) * 360 : 0;
+    ortalar.push(aci + genislik / 2);
+    aci += genislik;
+  }
+  const donus = 180 - ortalar[0];
+  const f = (n: number) => n.toFixed(1);
+  const cagrilar = dilimler.map((d, i) => {
+    const a = ((ortalar[i] + donus) * Math.PI) / 180;
+    const px = 200 + 97 * Math.sin(a);
+    const py = 190 - 97 * Math.cos(a);
+    if (i === 0)
+      return {
+        cizgi: `M${f(px)} ${f(py)} V324`,
+        ok: `M${f(px)} 336 L${f(px - 4)} 324 L${f(px + 4)} 324 Z`,
+        x: px,
+        y: 354,
+        hiza: "middle" as const,
+      };
+    if (i === 1)
+      return {
+        cizgi: `M${f(px)} ${f(py)} L${f(px - 26)} 70 H138`,
+        ok: "M126 70 L138 66 L138 74 Z",
+        x: 116,
+        y: 67,
+        hiza: "end" as const,
+      };
+    return {
+      cizgi: `M${f(px)} ${f(py)} L${f(px + 26)} 70 H262`,
+      ok: "M274 70 L262 66 L262 74 Z",
+      x: 284,
+      y: 67,
+      hiza: "start" as const,
+    };
+  });
 
   return (
     <>
@@ -331,14 +378,14 @@ export function SprintSonucuGorunumu({
           </h2>
           <div className="flex flex-1 flex-col items-center justify-evenly gap-6">
             <svg
-              viewBox="0 0 200 200"
-              className="w-full max-w-64"
+              viewBox="-30 44 430 338"
+              className="max-h-108 w-full"
               role="img"
               aria-label={`Toplam ${toplam} işin ${son} tanesi sprint sonunda, ${nihaiSayi - son} tanesi sonradan tamamlandı, ${acik} tanesi açık`}
             >
               <circle
-                cx="100"
-                cy="100"
+                cx="200"
+                cy="190"
                 r="80"
                 fill="none"
                 strokeWidth="24"
@@ -352,36 +399,74 @@ export function SprintSonucuGorunumu({
                   return (
                     <circle
                       key={d.ad}
-                      cx="100"
-                      cy="100"
+                      cx="200"
+                      cy="190"
                       r="80"
                       fill="none"
                       strokeWidth="24"
                       pathLength={100}
                       strokeDasharray={`${uz} 100`}
                       strokeDashoffset={ofset}
-                      transform="rotate(-90 100 100)"
+                      transform={`rotate(${f(donus - 90)} 200 190)`}
                       style={{ animationDelay: `${i * 130 + 150}ms` }}
                       className={`${d.sinif} motion-safe:animate-halka-ciz`}
                     />
                   );
                 })}
               <text
-                x="100"
-                y="106"
+                x="200"
+                y="198"
                 textAnchor="middle"
-                className="fill-foreground font-heading text-heading-lg tabular-nums"
+                fontSize="34"
+                className="fill-foreground font-heading font-extrabold tabular-nums"
               >
                 {yuzdeMetni(nihai)}
               </text>
               <text
-                x="100"
-                y="126"
+                x="200"
+                y="218"
                 textAnchor="middle"
-                className="fill-muted-foreground text-label"
+                fontSize="11"
+                className="fill-muted-foreground font-semibold"
               >
                 nihai başarı
               </text>
+              {toplam > 0 &&
+                cagrilar.map((c, i) => (
+                  <g
+                    key={dilimler[i].ad}
+                    aria-hidden="true"
+                    style={{ animationDelay: `${(i + 2) * 70 + 150}ms` }}
+                    className="motion-safe:animate-belir"
+                  >
+                    <path
+                      d={c.cizgi}
+                      fill="none"
+                      strokeWidth="1.4"
+                      strokeDasharray="4 3"
+                      className={dilimler[i].sinif}
+                    />
+                    <path d={c.ok} className={dilimler[i].dolgu} />
+                    <text
+                      x={f(c.x)}
+                      y={c.y}
+                      textAnchor={c.hiza}
+                      fontSize="12.5"
+                      className="fill-muted-foreground font-semibold"
+                    >
+                      {dilimler[i].ad}
+                    </text>
+                    <text
+                      x={f(c.x)}
+                      y={c.y + 19}
+                      textAnchor={c.hiza}
+                      fontSize="17"
+                      className="fill-foreground font-heading font-extrabold tabular-nums"
+                    >
+                      {dilimler[i].n}
+                    </text>
+                  </g>
+                ))}
             </svg>
             <dl className="flex w-full flex-col gap-5 text-body-md text-foreground">
               {dilimler.map((d) => (

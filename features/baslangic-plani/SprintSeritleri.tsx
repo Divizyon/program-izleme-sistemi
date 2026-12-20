@@ -58,7 +58,7 @@ export function SprintSeritleri({
                 key={s.id}
                 href={`?sprint=${s.id}`}
                 aria-current={secili ? "page" : undefined}
-                className={`relative flex min-w-0 flex-col justify-center gap-1.5 border-r border-border px-3 py-4 transition-colors duration-150 last:border-r-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${secili ? "bg-krem" : ""}`}
+                className={`relative flex min-w-0 flex-col justify-center gap-1.5 border-r border-border px-3 py-4 transition-colors duration-150 last:border-r-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${secili ? "bg-menu-secili" : ""}`}
               >
                 <i
                   aria-hidden="true"
@@ -70,7 +70,7 @@ export function SprintSeritleri({
                 >
                   {s.ad}
                 </span>
-                <span className="truncate text-body-sm font-semibold text-muted-foreground tabular-nums">
+                <span className="truncate text-body-sm font-semibold text-menu-secili-yazi tabular-nums">
                   {formatGunAraligi(s.baslangic, s.bitis)}
                 </span>
               </Link>
