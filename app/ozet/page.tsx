@@ -1,19 +1,8 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { DirektorlukOzetiEkrani } from "@/features/direktorluk-ozeti/DirektorlukOzetiEkrani";
-import { DirektorlukOzetiIskeleti } from "@/features/direktorluk-ozeti/DirektorlukOzetiIskeleti";
-
-export const metadata: Metadata = {
-  title: "Direktörlük Özeti · Program İzleme Sistemi",
-};
-
-// Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu
-// okumanın bir Suspense sınırı içinde olmasını ister.
+// Selçuk, 20 Ara: Direktörlük Özeti artık açılış panosu (/). Eski aylık
+// özet ekranı (features/direktorluk-ozeti) menüden kalktı; zil, rapor ve kart
+// bağlantıları kırılmasın diye bu adres /'e yönlenir.
 export default function Page() {
-  return (
-    <Suspense fallback={<DirektorlukOzetiIskeleti />}>
-      <DirektorlukOzetiEkrani />
-    </Suspense>
-  );
+  redirect("/");
 }

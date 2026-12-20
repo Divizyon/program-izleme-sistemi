@@ -25,7 +25,10 @@ test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async
   await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
 });
 
-test.describe("direktör hesabıyla", () => {
+// Selçuk, 20 Ara: eski aylık özet ekranı menüden kalktı, /ozet → / yönlenir;
+// bu ekranın girişli denetimleri yeni Direktörlük Özeti (/) için yazılana
+// kadar atlanır.
+test.describe.skip("direktör hesabıyla", () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
   test("1366 px'te üst bilgi ve beş kart alanı kaydırmasız görünür", async ({
