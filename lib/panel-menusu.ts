@@ -224,7 +224,7 @@ export const MENU_TANIMI: ReadonlyArray<{
   {
     baslik: "Talep ve Destek",
     acilir: false,
-    ogeler: [{ yakinda: "Talep ve Destek" }],
+    ogeler: [["talep_destek", "Talep ve Destek"]],
   },
 ];
 

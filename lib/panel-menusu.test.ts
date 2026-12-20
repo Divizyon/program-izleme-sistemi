@@ -60,10 +60,13 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("ekranı olmayan Talep ve Destek 'yakında'; Ürünler tek bağlantı (19 Ara)", () => {
+  it("Talep ve Destek açık (V2, 20 Ara); Ürünler tek bağlantı (19 Ara)", () => {
     const gruplar = panelMenusu("direktor");
-    const yakinda = gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda);
-    expect(yakinda.map((o) => o.ad)).toEqual(["Talep ve Destek"]);
+    expect(gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda)).toEqual(
+      [],
+    );
+    const talep = gruplar.find((g) => g.baslik === "Talep ve Destek");
+    expect(talep?.ogeler.map((o) => o.adres)).toEqual(["/talep-destek"]);
     const urunler = gruplar.find((g) => g.baslik === "Ürünler");
     expect(urunler?.acilir).toBe(false);
     expect(urunler?.ogeler.map((o) => o.adres)).toEqual(["/uretim"]);
