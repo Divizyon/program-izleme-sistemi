@@ -18,8 +18,6 @@ const direktor = {
 
 async function girisYapVeAc(page: Page) {
   await page.goto("/giris");
-  // İki aşamalı giriş (Damla): önce "Giriş yap" formu açar.
-  await page.getByRole("button", { name: "Giriş yap" }).click();
   await page.getByLabel("E-posta").fill(direktor.eposta!);
   await page.getByLabel("Parola").fill(direktor.parola!);
   await page.getByRole("button", { name: /Devam et/ }).click();

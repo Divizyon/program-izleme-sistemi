@@ -159,7 +159,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 
 | Konu | Kural |
 | --- | --- |
-| Köşe | **7px her yerde** (`rounded-sm` = `rounded-md` = `rounded-lg` = 7px): kutu, düğme, girdi, açılır liste, tablo başlık şeridinin uçları, rozet ve sayaç. `button`, sekme ve düğme gibi bağlantılar köşesini `globals.css`'ten alır. `rounded-xl` ve üstü yazılmaz. Tam yuvarlak (`rounded-full`) yalnız durum noktası, madde işareti ve avatar. |
+| Köşe | **7px her yerde** (`rounded-sm` = `rounded-md` = `rounded-lg` = 7px): kutu, düğme, girdi, açılır liste, tablo başlık şeridinin uçları, rozet ve sayaç. `button`, sekme ve düğme gibi bağlantılar köşesini `globals.css`'ten alır. `rounded-xl` ve üstü yazılmaz. Tam yuvarlak (`rounded-full`) yalnız durum noktası, madde işareti ve avatar. **İstisna, giriş ekranı** (kabuk dışında): metin kutuları `rounded-giris` (12px), "Devam et" düğmesi `rounded-giris-dugme` (hap); tuval PI_MainD. |
 | Sayfa | Kenar boşluğu 24px, kutular arası **20px** (`SAYFA`: `p-6 gap-5`); bütün panel sayfalarında aynı. |
 | Kutu | `card` zemin, 1px `--line`, Atlassian gölgesi, 7px köşe, 20px iç boşluk, açılışta belirir (`KUTU`). |
 | Kutu genişliği | İçeriğe göre makul, sabit genişlik; tek kutu ekran enine gerilmez. Yan yana kutular ekranı oranlı doldurabilir, alt kenarları eşit olur. |
