@@ -89,7 +89,7 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve gerçekleşme" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
   // Sprint › Sprint İlerlemesi
-  ekip_listesi: { ust: "program_ilerlemesi", sekme: "Ekipler" },
+  ekip_listesi: { ust: "program_ilerlemesi" },
   ekip_360_detayi: { ust: "program_ilerlemesi" },
   bekleyen_isler: { ust: "ekip_listesi" },
   tamamlanan_isler: { ust: "ekip_listesi" },

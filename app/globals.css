@@ -105,6 +105,14 @@
   --color-chart-7: #a86a3c;
   --color-chart-8: #5f7a99;
 
+  /* ---------- Squad paleti (tuval: Sprint ilerlemesi / Sprint sonucu) ----------
+   * Squad sırasıyla 01–04; hafta şeridi ve gösterge kartları da aynı dört
+   * rengi kullanır. Gece'de yalnız squad-4 açılır (siyah zeminde görünsün). */
+  --color-squad-1: #e4bb4f;
+  --color-squad-2: #ca7a28;
+  --color-squad-3: #8e3d03;
+  --color-squad-4: #535955;
+
   /* ---------- Kabuk: yan menü, üst bar, hesap penceresi (195) ----------
    * Tuvaldeki "Üst bar ile sayfa" tasarımı (gündüz / koyu). Yalnız kabukta
    * kullanılır; sayfa içi kutular eski token'larla kalır. Gece değerleri
@@ -335,6 +343,22 @@
   --animate-bildirim-oge: bildirim-oge 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-ayrinti-ac: ayrinti-ac 450ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
   --animate-cubuk-dol: cubuk-dol 800ms cubic-bezier(0.25, 0.9, 0.3, 1) both;
+  /* Sprint ekranları (tuval): sütun alttan yükselir, halka çizilir. */
+  --animate-sutun-yuksel: sutun-yuksel 700ms cubic-bezier(0.25, 0.8, 0.25, 1)
+    backwards;
+  --animate-halka-ciz: halka-ciz 1100ms cubic-bezier(0.25, 0.8, 0.25, 1)
+    backwards;
+
+  @keyframes sutun-yuksel {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes halka-ciz {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
 
   @keyframes bildirim-ac {
     from {
@@ -474,6 +498,7 @@
 
 /* ---------- Gece: DESIGN_RULES §3 ve §3.1 ---------- */
 [data-mode="gece"] {
+  --color-squad-4: #8c918e;
   color-scheme: dark;
   /* 195 (Sıla, 18 Ara): gece tam siyah. Sayfa, üst bar ve yan menü #000;
      kutular eski sayfa tonunda (#141414), çerçeveyle ayrılır. */
@@ -1493,4 +1518,74 @@ thead > tr.bg-krem > th:last-child {
 }
 .vitrin-kose-24 {
   border-radius: 24px;
+}
+
+/* Sprint ekranları: plana göre geride kalan sütun / çubuk taralı (tuval). */
+.geride-tarama {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.55) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+/* Sprint ekranlarının tuvaldeki yazı ölçüleri (Sprint ilerlemesi / sonucu).
+ * Tasarım dosyasından birebir; sınıf adlarında keyfi değer yazılmasın diye
+ * burada. */
+.sp-ust {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.sp-hafta {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+}
+.sp-kucuk {
+  font-size: 11.5px;
+}
+.sp-hf {
+  font-size: 11px;
+}
+.sp-lejant {
+  font-size: 10.5px;
+}
+.sp-gosterge-ad {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.sp-gosterge-deger {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.sp-squad-ad {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+.sp-sayi {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 17px;
+}
+.sp-sayac {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 13px;
+}
+.sp-oran {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 18px;
+  min-width: 48px;
 }
