@@ -70,15 +70,17 @@ const geri = (s: ReturnType<typeof egri>) =>
 export function TalepDestekGorunumu({
   talepler,
   bugun,
+  ilkGun,
 }: {
   talepler: readonly DestekTalebi[];
   bugun: Gun;
+  ilkGun?: Gun;
 }) {
   const [tur, setTur] = useState<TurSecimi>("tumu");
   const secili = turaGoreSuz(talepler, tur);
   const k = talepSayilariniHesapla(secili);
   const oran = k.gelen ? Math.round((k.yanitlanan / k.gelen) * 100) : null;
-  const haftalar = haftalikTalepler(secili, bugun);
+  const haftalar = haftalikTalepler(secili, bugun, ilkGun);
   const [sec, setSec] = useState(haftalar.length - 1);
   const digerVar = talepler.some((t) => t.grup === "diger");
 
@@ -173,7 +175,8 @@ export function TalepDestekGorunumu({
             Haftalık gelen talepler
           </h2>
           <span className="text-label text-muted-foreground">
-            Son 8 hafta · toplam {haftalar.reduce((a, x) => a + x.gelen, 0)}
+            {haftalar.length} hafta · toplam{" "}
+            {haftalar.reduce((a, x) => a + x.gelen, 0)}
           </span>
         </div>
         <p className="-mt-1.5 text-body-sm text-muted-foreground">

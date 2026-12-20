@@ -73,9 +73,11 @@ export function ekipToplamlari(
 export function haftalikTalepler(
   talepler: readonly DestekTalebi[],
   bugun: Gun,
+  /** Program döneminin ilk günü: bitişi bundan önce olan haftalar çizilmez. */
+  ilkGun?: Gun,
 ): DestekHaftasi[] {
   const buHafta = haftaAraligi(bugun).baslangic;
-  return Array.from({ length: HAFTA_SAYISI }, (_, i) => {
+  const haftalar = Array.from({ length: HAFTA_SAYISI }, (_, i) => {
     const baslangic = gunEkle(buHafta, (i - HAFTA_SAYISI + 1) * 7);
     const bitis = gunEkle(baslangic, 6);
     return {
@@ -87,6 +89,9 @@ export function haftalikTalepler(
       ),
     };
   });
+  return ilkGun
+    ? haftalar.filter((h) => gunEkle(h.baslangic, 6) >= ilkGun)
+    : haftalar;
 }
 
 /** pizle_gunluk_talep_v1'den other türü için seçilen sütunlar. */
