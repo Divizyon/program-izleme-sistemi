@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { programEkipleri, programUyelikleri } from "./program-ekipleri";
+import {
+  programEkipleri,
+  programUyelikleri,
+  programUyesiKimlikleri,
+} from "./program-ekipleri";
 
 describe("program ekipleri", () => {
   const squadlar = [
@@ -20,5 +24,13 @@ describe("program ekipleri", () => {
     expect(
       programUyelikleri(u, programEkipleri(squadlar)).map((x) => x.user_id),
     ).toEqual(["a", "c"]);
+  });
+  it("program üyesi kimlikleri", () => {
+    expect([
+      ...programUyesiKimlikleri(squadlar, [
+        { squad_id: 12, user_id: "demo" },
+        { squad_id: 2, user_id: "c" },
+      ]),
+    ]).toEqual(["c"]);
   });
 });

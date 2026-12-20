@@ -19,3 +19,15 @@ export function programUyelikleri<U extends { squad_id: number }>(
   const kimlikler = new Set(ekipler.map((e) => e.id));
   return uyelikler.filter((u) => kimlikler.has(u.squad_id));
 }
+
+/** Program ekiplerinden birinde üyeliği olan kullanıcılar. */
+export function programUyesiKimlikleri(
+  squadlar: readonly { id: number; app_id: string | null }[],
+  uyelikler: readonly { squad_id: number; user_id: string }[],
+): Set<string> {
+  return new Set(
+    programUyelikleri(uyelikler, programEkipleri(squadlar)).map(
+      (u) => u.user_id,
+    ),
+  );
+}
