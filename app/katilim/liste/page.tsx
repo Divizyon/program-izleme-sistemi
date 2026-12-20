@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { EkranIskeleti } from "@/components/EkranIskeleti";
 
-import { KatilimciTumListesiEkrani } from "@/features/katilimci-tum-listesi/KatilimciTumListesiEkrani";
+import { KatilimciTumListesiEkrani } from "@/features/katilim-listesi/KatilimciTumListesiEkrani";
 
 export const metadata: Metadata = {
   title: "Katılımcı listesi · Program İzleme Sistemi",

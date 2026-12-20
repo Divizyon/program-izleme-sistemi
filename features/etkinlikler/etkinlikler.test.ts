@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EtkinlikSatiri } from "@/lib/etkinlik-verisi";
 
 import {
+  ayinEtkinlikleri,
   ayIzgarasi,
   ayKaydir,
   aySec,
@@ -12,6 +13,7 @@ import {
   filtrele,
   filtreCipleri,
   haftalaraGrupla,
+  haftaninEtkinlikleri,
   haftalikKatilim,
   konumlanilacakHafta,
   ozetEtkinligi,
@@ -20,6 +22,7 @@ import {
   sprintEtiketi,
   sprintSec,
   tarihSec,
+  turKatilimlari,
   turKodu,
   varsayilanFiltre,
   type EkranEtkinligi,
@@ -418,5 +421,83 @@ describe("haftalikKatilim (182)", () => {
       ["07.12", 12],
       ["21.12", null],
     ]);
+  });
+});
+
+describe("Etkinlikler V1 (z8r3fedvdj)", () => {
+  const simdi = new Date("2026-12-20T12:00:00+03:00");
+  const v1 = [
+    satir("10", "2026-12-14", "10:00", "12:00", {
+      tur: "program_gunu",
+      kayit: { durum: "var", sayi: 0, adlar: [] } as never,
+      katilim: { katilan: 3, eslesmeyen: 0, katilanEkipleri: ["1", "2", null] },
+    }),
+    satir("11", "2026-12-16", "14:00", "15:00", {
+      tur: "toplanti",
+      kayit: { durum: "var", sayi: 10, adlar: [] } as never,
+      katilim: { katilan: 4, eslesmeyen: 0, katilanEkipleri: [] },
+    }),
+    satir("12", "2026-12-22", "10:00", "11:00", { tur: "ders" }),
+    satir("13", "2026-11-30", "10:00", "11:00", { tur: "demo" }),
+  ].map(ekranEtkinligi);
+
+  it("kind koduyla sprint sayılır (program_gunu, demo)", () => {
+    expect(v1.map((e) => e.turGrubu)).toEqual([
+      "sprint",
+      "toplanti",
+      "ders",
+      "sprint",
+    ]);
+    expect(ozetEtkinligi(v1[0], simdi).sprint).toBe(true);
+    expect(ozetEtkinligi(v1[1], simdi).sprint).toBe(false);
+  });
+
+  it("ayın etkinlikleri yalnız o ay, sırayla", () => {
+    expect(ayinEtkinlikleri(v1, "2026-12-01").map((e) => e.id)).toEqual([
+      "10",
+      "11",
+      "12",
+    ]);
+    expect(ayinEtkinlikleri(v1, "2026-11-01").map((e) => e.id)).toEqual(["13"]);
+  });
+
+  it("haftanın etkinlikleri günüyle ve katılanıyla", () => {
+    const h = haftaninEtkinlikleri(v1, "2026-12-20", simdi);
+    expect(h.baslangic).toBe("2026-12-14");
+    expect(h.bitis).toBe("2026-12-20");
+    expect(h.satirlar).toEqual([
+      {
+        id: "10",
+        ad: "Etkinlik 10",
+        gunSirasi: 0,
+        katilan: 3,
+        durum: "gerceklesti",
+      },
+      {
+        id: "11",
+        ad: "Etkinlik 11",
+        gunSirasi: 2,
+        katilan: 4,
+        durum: "gerceklesti",
+      },
+    ]);
+  });
+
+  it("tür katılımı dört tür: sprintte katılan, diğerlerinde oran mevcut hesaptan", () => {
+    const t = turKatilimlari(ayinEtkinlikleri(v1, "2026-12-01"), simdi);
+    expect(t.map((x) => x.grup.kod)).toEqual([
+      "sprint",
+      "toplanti",
+      "ders",
+      "diger",
+    ]);
+    expect(t[0].oran).toBeNull();
+    expect(typeof t[0].sprintKatilan).toBe("number");
+    expect(t[1]).toMatchObject({
+      gerceklesenler: ["Etkinlik 11"],
+      oran: 40,
+      sprintKatilan: null,
+    });
+    expect(t[2]).toMatchObject({ gerceklesenler: [], oran: null });
   });
 });

@@ -10,8 +10,13 @@ import {
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
 import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
+import { eksikEtkinlikleriEkle } from "@/lib/gunluk-katilim";
 import { lumaKayitlariniOku } from "@/lib/luma";
 import { buIstektekiOkuma } from "@/lib/okuma-logu";
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programUyesiKimlikleri,
+} from "@/lib/program-ekipleri";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { lumaOkumaBagimliliklari } from "@/lib/supabase/luma-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -33,6 +38,45 @@ export type EtkinlikVerisiSonucu =
   { durum: "yetkisiz" } | { durum: "tamam"; veri: EtkinlikVerisi };
 
 /** Kaynağın son import_log satırı ve son başarılı (success/partial) satırı. */
+/**
+ * Program ekibi üyeleri (lib/program-ekipleri.ts, Beyin 20 Aralık): üyesi
+ * olmayan eşleşmiş kişinin katılımı (ör. 360 Demo ekipleri) sayılmaz.
+ * Okunamazsa null.
+ */
+async function programUyeleriniOku(): Promise<Set<string> | null> {
+  try {
+    const ortak = (await sunucuIstemcisi()).schema("ortak");
+    const [squadlar, uyelikler] = await Promise.all([
+      ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
+      ortak.from("squad_members").select("squad_id, user_id"),
+    ]);
+    if (squadlar.error || uyelikler.error) return null;
+    return programUyesiKimlikleri(squadlar.data, uyelikler.data);
+  } catch {
+    return null;
+  }
+}
+
+/** Henüz başlamamış etkinlikler (ortak.events, RLS); okunamazsa boş. */
+async function takvimOlaylariniOku() {
+  try {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("events")
+      .select("id, title, kind, starts_at, ends_at");
+    if (error) {
+      console.error(`ortak.events okunamadı: ${error.message}`);
+      return [];
+    }
+    return data;
+  } catch (hata) {
+    console.error(hata);
+    return [];
+  }
+}
+
 async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
   try {
     const supabase = await sunucuIstemcisi();
@@ -67,28 +111,38 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
       async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
     ),
   );
-  const okuma = await gunlukKatiliminiOku();
+  const [okuma, uyeler, gelecek] = await Promise.all([
+    gunlukKatiliminiOku(),
+    programUyeleriniOku(),
+    takvimOlaylariniOku(),
+  ]);
   if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
 
   const gunluk: GunlukOkumasi =
-    okuma.durum === "tamam"
-      ? {
-          durum: "tamam",
-          etkinlikler: okuma.etkinlikler,
-          // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
-          // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
-          katilim: etkinlikKatilimlari(
-            okuma.satirlar.map((s, i) => ({
-              etkinlikId: s.event_id,
-              kisiId: s.user_id,
-              eslesti: okuma.kayitlar[i]?.katilimciId != null,
-              durum: s.status,
-              // Ekip kırılımı (E10-T05): yalnızca ekip kimliği modele girer.
-              ekipId: s.squad_id ?? null,
-            })),
-          ),
-        }
-      : { durum: okuma.durum };
+    okuma.durum === "tamam" && uyeler === null
+      ? { durum: "hata" }
+      : okuma.durum === "tamam"
+        ? {
+            durum: "tamam",
+            etkinlikler: eksikEtkinlikleriEkle(okuma.etkinlikler, gelecek),
+            // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
+            // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
+            katilim: etkinlikKatilimlari(
+              okuma.satirlar
+                .map((s, i) => ({
+                  etkinlikId: s.event_id,
+                  kisiId: s.user_id,
+                  eslesti: okuma.kayitlar[i]?.katilimciId != null,
+                  durum: s.status,
+                  // Ekip kırılımı (E10-T05): yalnızca ekip kimliği modele girer.
+                  ekipId: s.squad_id ?? null,
+                }))
+                // Eşleşmiş ama program ekibinde olmayan kişi sayılmaz;
+                // eşleşmeyen kayıt ayrıca sayılmaya devam eder.
+                .filter((k) => !k.eslesti || uyeler!.has(k.kisiId)),
+            ),
+          }
+        : { durum: okuma.durum };
 
   // Luma (service_role) izin kontrolünden sonra okunur (AGENTS.md K4 kuralı).
   const luma = await lumaKayitlariniOku(lumaOkumaBagimliliklari);

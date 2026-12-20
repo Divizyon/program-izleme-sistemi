@@ -94,7 +94,6 @@ export async function EtkinliklerEkrani() {
         ) : (
           <EtkinlikGorunumu
             etkinlikler={veri.etkinlikler}
-            sprintler={veri.sprintler}
             ekipAdlari={veri.ekipAdlari}
             simdiIlk={simdi.toISOString()}
             acikUyarilar={
@@ -102,7 +101,9 @@ export async function EtkinliklerEkrani() {
                 ? etkinlikUyarilari(uyariOkumasi.acik)
                 : undefined
             }
-            solEki={<LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />}
+            iceAktarFormu={
+              <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+            }
           />
         )}
       </OrtakYenileme>

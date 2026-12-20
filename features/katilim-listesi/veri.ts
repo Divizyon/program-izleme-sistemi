@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+  programUyelikleri,
+} from "@/lib/program-ekipleri";
+
 import { AVATAR_BUCKET, AVATAR_IMZA_SURESI_SN } from "@/lib/avatar";
 import { istanbulGunu } from "@/lib/devam";
 import { okumaHatasiniKaydet } from "@/lib/gunluk-katilim";
@@ -130,7 +136,7 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
   ] = await Promise.all([
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
     ortak.from("events").select("id, iteration_id, starts_at"),
-    ortak.from("squads").select("id, name"),
+    ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
     uyelikSozu,
     gunlukKatiliminiOku(),
     kritikEsigiOku(),
@@ -160,14 +166,18 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
     return hata("kullanicilar", kullaniciOkumasi.hata);
   const { kullanicilar } = kullaniciOkumasi;
 
-  const fotograflar = await fotografAdresleri(kullanicilar);
+  const ekipler = programEkipleri(squadlar.data);
+  const uyeler = programUyelikleri(uyelikler.data, ekipler);
+  const uyeKimlikleri = new Set(uyeler.map((u) => u.user_id));
+  const programKisileri = kullanicilar.filter((k) => uyeKimlikleri.has(k.id));
+  const fotograflar = await fotografAdresleri(programKisileri);
   const girdi = listeGirdisiniKur(
     {
       programlar: programlar.data,
       olaylar: olaylar.data,
-      squadlar: squadlar.data,
-      uyelikler: uyelikler.data,
-      kullanicilar,
+      squadlar: ekipler,
+      uyelikler: uyeler,
+      kullanicilar: programKisileri,
       sprintler: sprintler.error ? [] : sprintler.data,
     },
     gunluk,

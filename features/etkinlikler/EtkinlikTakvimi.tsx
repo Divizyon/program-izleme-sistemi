@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Ikon } from "@/components/Ikon";
+import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
 import { DurumRozeti } from "./DurumRozeti";
 import {
@@ -12,20 +12,17 @@ import {
   ETKINLIK_EKRANI_METINLERI as M,
   etkinlikDurumu,
   HAFTA_GUNLERI,
+  HAFTA_GUNLERI_KISA,
   HUCREDE_EN_COK,
   type EkranEtkinligi,
 } from "./etkinlikler";
-import { BOLUM_BASLIGI, DUGME_BIRINCIL } from "@/components/gorunum";
-
-const DUGME =
-  "inline-flex h-9 items-center justify-center gap-1.5 border border-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none";
 
 /**
  * Takvim görünümü (US-10.1.5): ay takvimi, gün hücresinde başlangıç saati ve
  * ad, gün içinde saat sırası; sığmayanlar "+N etkinlik daha" ile açılır.
- * Önceki ay / Sonraki ay / Bugün gösterilen ayı değiştirir ve tarih
- * filtresinin yerine geçer (ayDegistir). Durum yazıyla görünür. Etkinliğe
- * tıklayınca listedekiyle aynı detay açılır.
+ * Ay geçişi üstteki kartın başlığında (Etkinlikler V1). Durum yazıyla,
+ * tür sol kenar rengiyle ve adıyla (ipucu) görünür. Etkinliğe tıklayınca
+ * listedekiyle aynı detay açılır.
  */
 export function EtkinlikTakvimi({
   ay,
@@ -34,7 +31,6 @@ export function EtkinlikTakvimi({
   bugun,
   seciliId,
   sec,
-  ayDegistir,
 }: {
   /** Gösterilen ayın ilk günü. */
   ay: string;
@@ -43,7 +39,6 @@ export function EtkinlikTakvimi({
   bugun: string;
   seciliId: string | null;
   sec: (id: string) => void;
-  ayDegistir: (yon: -1 | 1 | "bugun") => void;
 }) {
   const [acikGunler, setAcikGunler] = useState<ReadonlySet<string>>(new Set());
   const izgara = ayIzgarasi(ay, etkinlikler);
@@ -51,53 +46,26 @@ export function EtkinlikTakvimi({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className={BOLUM_BASLIGI} aria-live="polite">
-          {ayBasligi(ay)}
-        </h3>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className={DUGME}
-            onClick={() => ayDegistir(-1)}
-          >
-            <span className="rotate-180">
-              <Ikon ad="ok" className="size-3.5" />
-            </span>
-            Önceki ay
-          </button>
-          <button
-            type="button"
-            className={DUGME_BIRINCIL}
-            onClick={() => ayDegistir("bugun")}
-          >
-            Bugün
-          </button>
-          <button type="button" className={DUGME} onClick={() => ayDegistir(1)}>
-            Sonraki ay
-            <Ikon ad="ok" className="size-3.5" />
-          </button>
-        </div>
-      </div>
-
       {!aydaVar && (
         <p className="text-body-md text-muted-foreground">{M.aydaYok}</p>
       )}
 
-      <div className="-mx-1 overflow-x-auto px-1">
-        <table className="w-full min-w-176 table-fixed border-separate border-spacing-1 text-body-sm">
+      <div>
+        <table className="w-full table-fixed border-separate border-spacing-1 text-body-sm">
           <caption className="sr-only">
             {ayBasligi(ay)} etkinlik takvimi
           </caption>
           <thead>
             <tr className="bg-krem">
-              {HAFTA_GUNLERI.map((g) => (
+              {HAFTA_GUNLERI.map((g, i) => (
                 <th
                   key={g}
                   scope="col"
-                  className="border-b-0 px-3 py-2.5 text-left font-heading text-heading-sm text-foreground"
+                  abbr={g}
+                  title={g}
+                  className="truncate border-b-0 px-1.5 py-2.5 text-left font-heading text-heading-sm text-foreground"
                 >
-                  {g}
+                  {HAFTA_GUNLERI_KISA[i]}
                 </th>
               ))}
             </tr>
@@ -115,7 +83,7 @@ export function EtkinlikTakvimi({
                   return (
                     <td
                       key={h.gun}
-                      className={`h-28 border p-1.5 align-top transition-colors duration-200 motion-reduce:transition-none ${
+                      className={`h-28 overflow-hidden border p-1.5 align-top transition-colors duration-200 motion-reduce:transition-none ${
                         h.gun === bugun
                           ? "border-primary bg-card"
                           : h.buAy
@@ -146,8 +114,9 @@ export function EtkinlikTakvimi({
                                 type="button"
                                 onClick={() => sec(e.id)}
                                 aria-pressed={e.id === seciliId}
-                                aria-label={`${e.baslangicSaati} ${e.ad}, ${durumAdi(durum)}`}
-                                className={`flex w-full flex-col items-start gap-0.5 px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                                aria-label={`${e.baslangicSaati} ${e.ad}, ${turGrubuBilgisi(e.turGrubu).ad}, ${e.katilim === null && durum === "gerceklesti" ? "Kayıt yok" : durumAdi(durum)}`}
+                                title={`${e.baslangicSaati} · ${e.ad} · ${turGrubuBilgisi(e.turGrubu).ad} · ${durumAdi(durum)}`}
+                                className={`flex w-full min-w-0 flex-col items-start gap-0.5 overflow-hidden border-l-3 ${turGrubuBilgisi(e.turGrubu).kenar} px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
                                   e.id === seciliId
                                     ? "bg-nav-active"
                                     : "hover:bg-muted"
@@ -161,7 +130,10 @@ export function EtkinlikTakvimi({
                                     {e.ad}
                                   </span>
                                 </span>
-                                <DurumRozeti durum={durum} />
+                                <DurumRozeti
+                                  durum={durum}
+                                  kayitYok={e.katilim === null}
+                                />
                               </button>
                             </li>
                           );

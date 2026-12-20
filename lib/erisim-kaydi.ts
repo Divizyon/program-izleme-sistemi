@@ -76,7 +76,7 @@ export interface AcilisErisimKaydi {
   /** Ekranı açan kullanıcı. */
   kullaniciId: string;
   /** Uyarılar (E7-T04): katılımcı adları görünür; PO Sıla Ergezen, 15 Aralık. */
-  ekran: "erisim_kayitlari" | "uyarilar";
+  ekran: "erisim_kayitlari" | "uyarilar" | "katilimci_tum_listesi";
   zaman: Date;
 }
 
@@ -108,4 +108,7 @@ export const ERISIM_KAYDI_EKRANI = {
   // Uyarılar (E7-T04): katılımcı uyarısında kişi adı görünür; açılış başına
   // tek satır, kişi kolonları boş (divizyon-veri#267, 20261215150000).
   uyarilar: "uyarilar",
+  // Katılımcı listesi V1 (z8r3fedvdk): adlar ve oranlar; açılış başına tek
+  // satır, kişi kolonları boş (divizyon-veri migration'ı gerekli).
+  katilimci_tum_listesi: "katilimci_tum_listesi",
 } as const satisfies Partial<Record<Ekran, string | null>>;

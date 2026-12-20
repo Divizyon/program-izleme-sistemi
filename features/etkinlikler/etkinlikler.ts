@@ -4,8 +4,17 @@ import {
   type EtkinlikKatilimi,
   type KayitSayisi,
 } from "@/lib/etkinlik-katilimi";
-import type { OzetEtkinligi } from "@/lib/etkinlik-katilim-ozeti";
+import {
+  katilimToplamlari,
+  type OzetEtkinligi,
+} from "@/lib/etkinlik-katilim-ozeti";
 import type { EtkinlikSatiri } from "@/lib/etkinlik-verisi";
+import {
+  ETKINLIK_TURU_GRUPLARI,
+  etkinlikTuruGrubu,
+  type EtkinlikTuruGrubu,
+  type EtkinlikTuruGrupKodu,
+} from "@/lib/etkinlik-turu";
 import { formatGun } from "@/lib/tarih";
 
 // Etkinlikler ekranının kuralları · T10.2
@@ -120,6 +129,8 @@ export interface EkranEtkinligi {
   /** Ekranda görünen tür: dört türden biriyse onun adı, değilse Günlük'teki değer. */
   turAdi: string;
   turKodu: EtkinlikTuru | null;
+  /** Takvim türü (ortak.events.kind → lib/etkinlik-turu.ts). */
+  turGrubu: EtkinlikTuruGrupKodu;
   baslangicAni: string;
   bitisAni: string | null;
   /** "GG.AA.YYYY" */
@@ -129,7 +140,8 @@ export interface EkranEtkinligi {
   bitisSaati: string;
   /** Luma kayıt sayısı, adlar olmadan. */
   kayit: KayitSayisi;
-  katilim: EtkinlikKatilimi;
+  /** Günlük'te katılım kaydı yoksa null (ortak.events'ten eklenen). */
+  katilim: EtkinlikKatilimi | null;
 }
 
 export function ekranEtkinligi(s: EtkinlikSatiri): EkranEtkinligi {
@@ -140,6 +152,7 @@ export function ekranEtkinligi(s: EtkinlikSatiri): EkranEtkinligi {
     ad: s.ad,
     turAdi: kod ? ETKINLIK_TURLERI.find((t) => t.kod === kod)!.ad : s.tur,
     turKodu: kod,
+    turGrubu: etkinlikTuruGrubu(s.tur).kod,
     baslangicAni: s.baslangicAni,
     bitisAni: s.bitisAni,
     tarihMetni: s.tarihMetni,
@@ -351,10 +364,11 @@ export function ozetEtkinligi(e: EkranEtkinligi, simdi: Date): OzetEtkinligi {
     id: e.id,
     gerceklesti,
     kesinlesti: gerceklesti && katilimKesinlesti(e.gun, simdi),
-    sprint: e.turKodu === "teknik_atolye",
-    katilan: gerceklesti ? e.katilim.katilan : null,
+    // Günlük kind gönderiyor (program_gunu…); PO'nun "Teknik Atölye" adı da sayılır.
+    sprint: e.turKodu === "teknik_atolye" || e.turGrubu === "sprint",
+    katilan: gerceklesti ? (e.katilim?.katilan ?? null) : null,
     kayit: e.kayit.durum === "var" && e.kayit.sayi > 0 ? e.kayit.sayi : null,
-    katilanEkipleri: e.katilim.katilanEkipleri,
+    katilanEkipleri: e.katilim?.katilanEkipleri ?? [],
   };
 }
 
@@ -430,6 +444,17 @@ export const HAFTA_GUNLERI = [
   "Cuma",
   "Cumartesi",
   "Pazar",
+] as const;
+
+/** Dar başlıklar için (Haftalık sprint katılımı). */
+export const HAFTA_GUNLERI_KISA = [
+  "Pzt",
+  "Sal",
+  "Çar",
+  "Per",
+  "Cum",
+  "Cmt",
+  "Paz",
 ] as const;
 
 const AY_ADLARI = [
@@ -520,6 +545,88 @@ export function haftalikKatilim(
       etiket: formatGun(g.baslangic).slice(0, 5),
       baslik: g.baslik,
       katilan: sayilar.length === 0 ? null : sayilar.reduce((a, b) => a + b, 0),
+    };
+  });
+}
+
+/* ------------------------------------------- Etkinlikler V1 (z8r3fedvdj) */
+
+/** Gösterilen ayın etkinlikleri, gün ve saat sırasıyla. */
+export function ayinEtkinlikleri(
+  etkinlikler: readonly EkranEtkinligi[],
+  ayinBirGunu: Gun,
+): EkranEtkinligi[] {
+  const { baslangic, bitis } = ayAraligi(ayinBirGunu);
+  return etkinlikler
+    .filter((e) => e.gun >= baslangic && e.gun <= bitis)
+    .sort(etkinlikSirasi);
+}
+
+export interface HaftaninEtkinligi {
+  id: string;
+  ad: string;
+  /** 0 = Pazartesi … 6 = Pazar */
+  gunSirasi: number;
+  /** Gerçekleşmişse katılan sayısı (T10.3), değilse null. */
+  katilan: number | null;
+  durum: EtkinlikDurumu;
+}
+
+/** Bugünün haftasındaki (Pazartesi–Pazar) etkinlikler, sırasıyla. */
+export function haftaninEtkinlikleri(
+  etkinlikler: readonly EkranEtkinligi[],
+  bugun: Gun,
+  simdi: Date,
+): { baslangic: Gun; bitis: Gun; satirlar: HaftaninEtkinligi[] } {
+  const { baslangic, bitis } = haftaAraligi(bugun);
+  const satirlar = etkinlikler
+    .filter((e) => e.gun >= baslangic && e.gun <= bitis)
+    .sort(etkinlikSirasi)
+    .map((e) => {
+      const durum = etkinlikDurumu(e, simdi);
+      return {
+        id: e.id,
+        ad: e.ad,
+        gunSirasi: Math.round(
+          (Date.parse(e.gun) - Date.parse(baslangic)) / 86_400_000,
+        ),
+        katilan: ozetEtkinligi(e, simdi).katilan,
+        durum,
+      };
+    });
+  return { baslangic, bitis, satirlar };
+}
+
+export interface TurKatilimi {
+  grup: EtkinlikTuruGrubu;
+  /** Gerçekleşen etkinliklerin adları (ipucu). */
+  gerceklesenler: string[];
+  /** katilimToplamlari'nın genel oranı (bir ondalık); hesaplanamıyorsa null. */
+  oran: number | null;
+  /** Sprint türünde katılan toplamı (T10.3: sprintte kayıt ve oran yok); diğerlerinde null. */
+  sprintKatilan: number | null;
+}
+
+/**
+ * Tür başına katılım: sprint dışı türlerde oran (kayıt → katılan), sprintte
+ * yalnız katılan sayısı (T10.3). Sayılar T10.3/E10-T05'in hesabıdır
+ * (katilimToplamlari), burada yeniden yazılmaz.
+ */
+export function turKatilimlari(
+  etkinlikler: readonly EkranEtkinligi[],
+  simdi: Date,
+): TurKatilimi[] {
+  return ETKINLIK_TURU_GRUPLARI.map((grup) => {
+    const alt = etkinlikler.filter((e) => e.turGrubu === grup.kod);
+    const t = katilimToplamlari(alt.map((e) => ozetEtkinligi(e, simdi)));
+    const sprint = grup.kod === "sprint";
+    return {
+      grup,
+      gerceklesenler: alt
+        .filter((e) => etkinlikDurumu(e, simdi) === "gerceklesti")
+        .map((e) => e.ad),
+      oran: sprint ? null : t.genelOran,
+      sprintKatilan: sprint ? t.sprintKatilan : null,
     };
   });
 }

@@ -122,6 +122,25 @@ describe("gunlukOranlar · program günü (US-1)", () => {
   });
 });
 
+describe("gunlukOranlar · ekipten ayrılan", () => {
+  it("ayrıldığı günden sonra program geneli paydasına girmez", () => {
+    const gunler = gunlukOranlar(
+      girdi({
+        katilimcilar: [
+          katilimci("a1", "A", "2026-12-01"),
+          katilimci("a2", "A", "2026-12-01", {
+            uyelikler: [
+              { ekipId: "A", giris: "2026-12-01", cikis: "2026-12-02" },
+            ],
+          }),
+        ],
+        kisiler: [kisi("a1", ["2026-12-01", "2026-12-02"])],
+      }),
+    );
+    expect(gunler.slice(0, 2).map((g) => g.payda)).toEqual([2, 1]);
+  });
+});
+
 describe("gunlukOranlar · ekip seçimi (US-2)", () => {
   it("ekip seçilince göstergeler o ekibe daralır, eşleşmeyen girmez", () => {
     const g = girdi();

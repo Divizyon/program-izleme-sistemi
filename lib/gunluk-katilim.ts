@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import type { Etkinlik, EtkinlikKaydi, KayitDurumu } from "@/lib/devam";
+import {
+  istanbulGunu,
+  type Etkinlik,
+  type EtkinlikKaydi,
+  type KayitDurumu,
+} from "@/lib/devam";
 import {
   dogrula,
   izinliDeger,
@@ -192,6 +197,8 @@ export interface GunlukEtkinligi extends Etkinlik {
   baslangic: string;
   /** Bitiş anı (ISO); eksikse null. */
   bitis: string | null;
+  /** Günlük'te katılım satırı yok (ortak.events'ten eklendi); katılan bilinmez, 0 sayılmaz. */
+  katilimKaydiYok?: true;
 }
 
 /**
@@ -218,6 +225,40 @@ export function etkinlikleriCikar(
     });
   }
   return [...etkinlikler.values()].sort(
+    (a, b) => a.gun.localeCompare(b.gun) || Number(a.id) - Number(b.id),
+  );
+}
+
+/**
+ * Günlük görünümü yalnız katılım satırı olan etkinlikleri verir; takvimdeki
+ * öteki etkinlikler (henüz başlamamış ya da katılım alınmamış, ör. Showcase)
+ * Ortak Veri takviminden (ortak.events) eklenir (Beyin QA, 20 Aralık).
+ * Eklenenler `katilimKaydiYok` taşır: katılan bilinmez, 0 sayılmaz.
+ */
+export function eksikEtkinlikleriEkle(
+  etkinlikler: readonly GunlukEtkinligi[],
+  olaylar: readonly {
+    id: number;
+    title: string;
+    kind: string;
+    starts_at: string;
+    ends_at: string | null;
+  }[],
+): GunlukEtkinligi[] {
+  const var_ = new Set(etkinlikler.map((e) => e.id));
+  const ekler = olaylar
+    .filter((o) => !var_.has(String(o.id)))
+    .map((o) => ({
+      id: String(o.id),
+      gun: istanbulGunu(new Date(o.starts_at)),
+      senkronBasarili: true,
+      baslik: o.title,
+      tur: o.kind,
+      baslangic: o.starts_at,
+      bitis: o.ends_at,
+      katilimKaydiYok: true as const,
+    }));
+  return [...etkinlikler, ...ekler].sort(
     (a, b) => a.gun.localeCompare(b.gun) || Number(a.id) - Number(b.id),
   );
 }

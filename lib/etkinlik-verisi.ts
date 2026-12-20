@@ -99,8 +99,8 @@ export interface EtkinlikSatiri {
   /** Planlanan bitiş anı (ISO); eksikse null. */
   bitisAni: string | null;
   kayit: KayitBilgisi;
-  /** Günlük'ten katılan ve eşleşmeyen sayısı (T10.3). */
-  katilim: EtkinlikKatilimi;
+  /** Günlük'ten katılan ve eşleşmeyen sayısı (T10.3); Günlük'te katılım kaydı yoksa null. */
+  katilim: EtkinlikKatilimi | null;
 }
 
 export interface KaynakGuncelligi {
@@ -166,7 +166,7 @@ export function etkinlikSatiri(
     baslangicAni: e.baslangic,
     bitisAni: e.bitis,
     kayit: kayitBilgisi(luma, e.id),
-    katilim,
+    katilim: e.katilimKaydiYok ? null : katilim,
   };
 }
 

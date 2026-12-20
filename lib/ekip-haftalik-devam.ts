@@ -49,6 +49,8 @@ export interface EkipHaftalikGirdisi extends EtkinlikDevamGirdisi {
   /** Ortak Veri'deki ekipler (ortak.squads). */
   ekipler: readonly Ekip[];
   uyelikler: readonly EkipUyeligi[];
+  /** Programın sprintleri (ana sayfa sprint görünümü); yoksa boş sayılır. */
+  sprintler?: readonly { ad: string; baslangic: Gun; bitis: Gun }[];
 }
 
 export interface EkipSerisi extends Ekip {
@@ -93,42 +95,60 @@ export function ekipHaftalikDevam(girdi: EkipHaftalikGirdisi): EkipSerisi[] {
     haftalar.push({ no, baslangic, bitis: gunEkle(baslangic, 6) });
   }
 
-  return ekipler.map((ekip) => {
-    const uyelikler = girdi.uyelikler.filter((u) => u.ekipId === ekip.id);
-    const katilimcilar = [...new Set(uyelikler.map((u) => u.katilimciId))];
-    const noktalar = haftalar.map((hafta) => {
-      const haftaEtkinlikleri = girdi.etkinlikler.filter(
-        (e) => hafta.baslangic <= e.gun && e.gun <= hafta.bitis,
+  return ekipler.map((ekip) => ({
+    id: ekip.id,
+    ad: ekip.ad,
+    noktalar: aralikDevami(
+      girdi,
+      girdi.uyelikler.filter((u) => u.ekipId === ekip.id),
+      haftalar,
+    ).map((n) => ({ ...n, devamEdiyor: n.baslangic === sonHafta })),
+  }));
+}
+
+export interface AralikNoktasi {
+  baslangic: Gun;
+  bitis: Gun;
+  oran: number | null;
+  payda: number;
+}
+
+/**
+ * Verilen üyeliklerdeki katılımcıların her aralıktaki toplu devamı (haftalık
+ * hesapla aynı kural). Ekip için o ekibin üyelikleri, program ortalaması için
+ * bütün üyelikler verilir; aralık hafta ya da sprint olabilir.
+ */
+export function aralikDevami<T extends { baslangic: Gun; bitis: Gun }>(
+  girdi: EtkinlikDevamGirdisi,
+  uyelikler: readonly EkipUyeligi[],
+  araliklar: readonly T[],
+): (T & { oran: number | null; payda: number })[] {
+  const katilimcilar = [...new Set(uyelikler.map((u) => u.katilimciId))];
+  return araliklar.map((aralik) => {
+    const aralikEtkinlikleri = girdi.etkinlikler.filter(
+      (e) => aralik.baslangic <= e.gun && e.gun <= aralik.bitis,
+    );
+    let katildi = 0;
+    let payda = 0;
+    for (const katilimciId of katilimcilar) {
+      const kendi = uyelikler.filter((u) => u.katilimciId === katilimciId);
+      const etkinlikler = aralikEtkinlikleri.filter((e) =>
+        kendi.some((u) => uyelikGecerli(u, e.gun)),
       );
-      let katildi = 0;
-      let payda = 0;
-      for (const katilimciId of katilimcilar) {
-        const kendi = uyelikler.filter((u) => u.katilimciId === katilimciId);
-        // Katılımcının bu ekipte olduğu günlerdeki etkinlikler.
-        const etkinlikler = haftaEtkinlikleri.filter((e) =>
-          kendi.some((u) => uyelikGecerli(u, e.gun)),
-        );
-        if (etkinlikler.length === 0) continue;
-        const ilkGiris = kendi.reduce(
-          (en, u) => (u.giris < en ? u.giris : en),
-          kendi[0].giris,
-        );
-        const sonuc = bireyselEtkinlikDevami(katilimciId, ilkGiris, {
-          etkinlikler,
-          kayitlar: girdi.kayitlar,
-          bugun: girdi.bugun,
-        });
-        katildi += sonuc.katildi;
-        payda += sonuc.payda;
-      }
-      return {
-        ...hafta,
-        oran: oranHesapla(katildi, payda),
-        payda,
-        devamEdiyor: hafta.baslangic === sonHafta,
-      };
-    });
-    return { id: ekip.id, ad: ekip.ad, noktalar };
+      if (etkinlikler.length === 0) continue;
+      const ilkGiris = kendi.reduce(
+        (en, u) => (u.giris < en ? u.giris : en),
+        kendi[0].giris,
+      );
+      const sonuc = bireyselEtkinlikDevami(katilimciId, ilkGiris, {
+        etkinlikler,
+        kayitlar: girdi.kayitlar,
+        bugun: girdi.bugun,
+      });
+      katildi += sonuc.katildi;
+      payda += sonuc.payda;
+    }
+    return { ...aralik, oran: oranHesapla(katildi, payda), payda };
   });
 }
 

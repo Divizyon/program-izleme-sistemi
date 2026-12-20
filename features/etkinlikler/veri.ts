@@ -1,5 +1,10 @@
 import "server-only";
 
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+} from "@/lib/program-ekipleri";
+
 import { etkinlikVerisiniOku } from "@/lib/etkinlik-verisi-oku";
 import type { EtkinlikVerisi } from "@/lib/etkinlik-verisi";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -51,12 +56,14 @@ async function ekipAdlariniOku(): Promise<Record<string, string>> {
     )
       .schema("ortak")
       .from("squads")
-      .select("id, name");
+      .select(PROGRAM_EKIBI_KOLONLARI);
     if (error) {
       console.error(`ortak.squads okunamadı: ${error.message}`);
       return {};
     }
-    return Object.fromEntries(data.map((e) => [String(e.id), e.name]));
+    return Object.fromEntries(
+      programEkipleri(data).map((e) => [String(e.id), e.name]),
+    );
   } catch (hata) {
     console.error(hata);
     return {};

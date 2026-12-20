@@ -77,6 +77,8 @@ const AÇIK_UCLU_ISTISNALARI: Record<string, string[]> = {
 const ETKINLIK_ADI: Record<string, string[]> = {
   "features/katilimci-detayi/veri.ts": ["title"],
   "features/etkinlikler/veri.ts": ["title"],
+  // Gelecek etkinlikler takvime ortak.events'ten (20 Aralık QA).
+  "lib/etkinlik-verisi-oku.ts": ["title"],
   "lib/supabase/uyari-deposu.ts": ["description"],
 };
 

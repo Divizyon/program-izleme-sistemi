@@ -5,6 +5,7 @@ import {
   durumAdi,
   ESLESMEYEN_NEDENI,
   etkinlikleriCikar,
+  eksikEtkinlikleriEkle,
   katilimcilarlaEslestir,
   katilimiOku,
   OKUMA_HATASI_MESAJI,
@@ -381,5 +382,42 @@ describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
       // Günlük kişisi ClickUp kaynağıyla yazılmıyor (no_clickup_person).
       expect(k.kaynak).not.toBe("clickup");
     }
+  });
+});
+
+describe("eksikEtkinlikleriEkle", () => {
+  const var_ = {
+    id: "1",
+    gun: "2026-12-18",
+    senkronBasarili: true,
+    baslik: "Program günü",
+    tur: "program_gunu",
+    baslangic: "2026-12-18T06:30:00Z",
+    bitis: null,
+  };
+  const olay = (id: number, starts_at: string) => ({
+    id,
+    title: `E${id}`,
+    kind: "ders",
+    starts_at,
+    ends_at: null,
+  });
+  it("görünümde olmayan geçmiş ve gelecek etkinlikler katılım kaydı yok olarak eklenir", () => {
+    const sonuc = eksikEtkinlikleriEkle(
+      [var_],
+      [
+        olay(1, "2026-12-25T07:00:00Z"),
+        olay(13, "2026-12-19T16:00:00Z"),
+        olay(3, "2026-12-22T21:30:00Z"),
+      ],
+    );
+    // 3: 22 Aralık 21:30 UTC = 23 Aralık Türkiye günü; 1 görünümde var, eklenmez.
+    expect(sonuc.map((e) => [e.id, e.gun, e.katilimKaydiYok ?? false])).toEqual(
+      [
+        ["1", "2026-12-18", false],
+        ["13", "2026-12-19", true],
+        ["3", "2026-12-23", true],
+      ],
+    );
   });
 });
