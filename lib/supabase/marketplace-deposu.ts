@@ -199,3 +199,60 @@ export async function urunGorselleriniImzala(
 export function marketplaceUrunleriniGetir(): Promise<MarketplaceOkumaSonucu> {
   return marketplaceUrunleriniOku(marketplaceBagimliliklari);
 }
+
+/** Ürünün gelişim programı (categories.unit) ve dönem adı (periods.name). */
+export interface UrunDalDonemi {
+  dal: string | null;
+  donem: string | null;
+}
+
+/**
+ * Sprint ürünleri V8 için dal ve dönem (veri-kontrol2, 20 Aralık): görünümde
+ * bu iki bilgi yok; categories.unit ve products.period_id → periods.name
+ * service_role ile ayrıca okunur. İzin kontrolü marketplaceUrunleriniOku'da
+ * yapılmış olmalı (çağıran yalnız "tamam" sonuçtan sonra çağırır). Okunamazsa
+ * null; ekran dal ve dönemi "Veri yok" gösterir.
+ */
+export async function urunDalDonemleriniOku(): Promise<ReadonlyMap<
+  string,
+  UrunDalDonemi
+> | null> {
+  const mp = marketplace();
+  const [urunler, kategoriler, donemler] = await Promise.all([
+    sayfaliOku((bas, son) =>
+      mp
+        .from("products")
+        .select("id, category, period_id")
+        .order("id", { ascending: true })
+        .range(bas, son),
+    ),
+    mp.from("categories").select("code, unit"),
+    mp.from("periods").select("id, name"),
+  ]);
+  const hata = urunler.hata ?? kategoriler.error ?? donemler.error;
+  if (hata) {
+    console.error(`[marketplace] Dal ve dönem okunamadı: ${hata.message}`);
+    return null;
+  }
+  const dal = new Map<string, string>();
+  for (const k of (kategoriler.data ?? []) as {
+    code: string;
+    unit: string | null;
+  }[])
+    if (k.unit) dal.set(k.code, k.unit);
+  const donem = new Map<string, string>();
+  for (const d of (donemler.data ?? []) as { id: unknown; name: string }[])
+    donem.set(String(d.id), d.name);
+  const harita = new Map<string, UrunDalDonemi>();
+  for (const u of (urunler.satirlar ?? []) as {
+    id: unknown;
+    category: string | null;
+    period_id: unknown;
+  }[])
+    harita.set(String(u.id), {
+      dal: (u.category && dal.get(u.category)) ?? null,
+      donem:
+        u.period_id == null ? null : (donem.get(String(u.period_id)) ?? null),
+    });
+  return harita;
+}
