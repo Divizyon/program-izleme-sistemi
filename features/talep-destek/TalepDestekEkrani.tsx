@@ -1,5 +1,5 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { KUTU, SAYFA } from "@/components/gorunum";
+import { KUTU } from "@/components/gorunum";
 import { oturumuOku } from "@/lib/oturum";
 import { talepDestekVerisiniOku } from "@/lib/supabase/talep-destek-deposu";
 import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
@@ -38,8 +38,8 @@ export async function TalepDestekEkrani() {
 
   const veri = await talepDestekVerisiniOku();
   return (
-    <main className={SAYFA}>
-      <header className="flex flex-col gap-3 motion-safe:animate-belir">
+    <main className="flex flex-1 flex-col gap-3 p-4">
+      <header className="motion-safe:animate-belir">
         <BaslikIpucu {...TALEP_DESTEK_BASLIGI} />
       </header>
       {veri.durum !== "tamam" || veri.talepler.length === 0 ? (
@@ -47,11 +47,7 @@ export async function TalepDestekEkrani() {
           <p className="text-body-md text-muted-foreground">Veri yok</p>
         </section>
       ) : (
-        <TalepDestekGorunumu
-          talepler={veri.talepler}
-          ekipler={veri.ekipler}
-          bugun={veri.bugun}
-        />
+        <TalepDestekGorunumu talepler={veri.talepler} bugun={veri.bugun} />
       )}
     </main>
   );
