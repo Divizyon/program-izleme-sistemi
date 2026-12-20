@@ -167,7 +167,10 @@ export function GirisArkaplani() {
     const kare = (t: number) => {
       // Damla baştan son yerinde (yazının üstünde) büyür; tasarımdaki
       // ortadan yukarı kayma açılışta başlığın üstüne biniyordu.
-      const S = (0.25 + 0.75 * yumusat(t / 1.4)) * 0.75;
+      // Boyut ekran yüksekliğine göre; dar ekranda (mobil) genişliğe de
+      // sığsın, form başlığıyla arada net boşluk kalsın (QA #313).
+      const sigdir = Math.min(1, cv.width / cv.height / 0.85);
+      const S = (0.25 + 0.75 * yumusat(t / 1.4)) * 0.62 * sigdir;
       // Gündüz zemini sayfa token'ından (--color-page); okunamazsa krem.
       const bg = hexRgb(
         getComputedStyle(root).getPropertyValue("--color-page"),
@@ -176,7 +179,7 @@ export function GirisArkaplani() {
       gl.uniform1f(U.T, t);
       gl.uniform1f(U.K, 0);
       gl.uniform1f(U.S, S);
-      gl.uniform1f(U.OY, 0.3);
+      gl.uniform1f(U.OY, 0.55);
       gl.uniform1f(U.CS, 4 * dpr);
       gl.uniform2f(U.M, sx, sy);
       gl.uniform1f(U.D, gunduzRef.current ? 1 : 0);

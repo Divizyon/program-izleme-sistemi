@@ -9,7 +9,7 @@ import { TalepDestekGorunumu } from "./TalepDestekGorunumu";
 export const TALEP_DESTEK_BASLIGI = {
   baslik: "Talep ve Destek",
   aciklama: [
-    "Programın başından bu yana Dijital Günlük'ten gelen talepler. Talep içeriği ve talep sahibi gösterilmez.",
+    "Program dönemi içinde Dijital Günlük'ten gelen talepler; programın bitişinden sonra açılanlar ve iptal edilenler sayılmaz. Talep içeriği ve talep sahibi gösterilmez.",
     "Öneri = proje önerisi; Destek = teknik destek, mentorluk ve mekân talepleri.",
   ],
 } as const;
