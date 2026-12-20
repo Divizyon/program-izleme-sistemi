@@ -217,12 +217,18 @@
     filter 0.28s;
 }
 .uroot .tmc span {
+  /* Dar kutuda etiket kısalır, sayıyı kutunun dışına itmez. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.85;
 }
 .uroot .tmc b {
+  flex: none;
   margin-left: auto;
   line-height: 1;
   font-weight: 700;
