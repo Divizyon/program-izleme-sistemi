@@ -227,3 +227,21 @@ describe("birOndalik ve yuzdeMetni (#205)", () => {
     expect(yuzdeMetni(1234.5)).toBe("%1.234,5");
   });
 });
+
+describe("katilimGorunumu · Günlük'te katılım kaydı yok", () => {
+  it("gerçekleşmiş etkinlikte katılan 'Kayıt yok', 0 sayılmaz, oran yok", () => {
+    const g = katilimGorunumu(
+      {
+        gun: "2026-12-19",
+        gerceklesti: true,
+        sprint: false,
+        kayit: { durum: "var", sayi: 40 },
+        katilim: null,
+      },
+      new Date("2026-12-21T12:00:00Z"),
+    );
+    expect(g.katilan).toEqual({ durum: "kayit_yok" });
+    expect(g.oran).toBeNull();
+    expect(g.sayilar.katilan).toBeNull();
+  });
+});

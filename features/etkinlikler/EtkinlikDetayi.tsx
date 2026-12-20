@@ -62,7 +62,10 @@ export function EtkinlikDetayi({
         <dd className="tabular-nums">{planlananZamanMetni(etkinlik)}</dd>
         <dt className="text-muted-foreground">Durum</dt>
         <dd>
-          <DurumRozeti durum={etkinlikDurumu(etkinlik, simdi)} />
+          <DurumRozeti
+            durum={etkinlikDurumu(etkinlik, simdi)}
+            kayitYok={etkinlik.katilim === null}
+          />
         </dd>
       </dl>
       <section

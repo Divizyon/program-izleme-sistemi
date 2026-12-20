@@ -10,7 +10,7 @@ import {
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
 import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
-import { planlananEtkinlikleriEkle } from "@/lib/gunluk-katilim";
+import { eksikEtkinlikleriEkle } from "@/lib/gunluk-katilim";
 import { lumaKayitlariniOku } from "@/lib/luma";
 import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import {
@@ -58,15 +58,14 @@ async function programUyeleriniOku(): Promise<Set<string> | null> {
 }
 
 /** Henüz başlamamış etkinlikler (ortak.events, RLS); okunamazsa boş. */
-async function gelecekOlaylariOku() {
+async function takvimOlaylariniOku() {
   try {
     const { data, error } = await (
       await sunucuIstemcisi()
     )
       .schema("ortak")
       .from("events")
-      .select("id, title, kind, starts_at, ends_at")
-      .gt("starts_at", new Date().toISOString());
+      .select("id, title, kind, starts_at, ends_at");
     if (error) {
       console.error(`ortak.events okunamadı: ${error.message}`);
       return [];
@@ -115,7 +114,7 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
   const [okuma, uyeler, gelecek] = await Promise.all([
     gunlukKatiliminiOku(),
     programUyeleriniOku(),
-    gelecekOlaylariOku(),
+    takvimOlaylariniOku(),
   ]);
   if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
 
@@ -125,11 +124,7 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
       : okuma.durum === "tamam"
         ? {
             durum: "tamam",
-            etkinlikler: planlananEtkinlikleriEkle(
-              okuma.etkinlikler,
-              gelecek,
-              new Date(),
-            ),
+            etkinlikler: eksikEtkinlikleriEkle(okuma.etkinlikler, gelecek),
             // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
             // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
             katilim: etkinlikKatilimlari(

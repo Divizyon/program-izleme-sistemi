@@ -50,8 +50,8 @@ export function EtkinlikTakvimi({
         <p className="text-body-md text-muted-foreground">{M.aydaYok}</p>
       )}
 
-      <div className="-mx-1 overflow-x-auto px-1">
-        <table className="w-full min-w-140 table-fixed border-separate border-spacing-1 text-body-sm">
+      <div>
+        <table className="w-full table-fixed border-separate border-spacing-1 text-body-sm">
           <caption className="sr-only">
             {ayBasligi(ay)} etkinlik takvimi
           </caption>
@@ -63,7 +63,7 @@ export function EtkinlikTakvimi({
                   scope="col"
                   abbr={g}
                   title={g}
-                  className="truncate border-b-0 px-2 py-2.5 text-left font-heading text-heading-sm text-foreground"
+                  className="truncate border-b-0 px-1.5 py-2.5 text-left font-heading text-heading-sm text-foreground"
                 >
                   {HAFTA_GUNLERI_KISA[i]}
                 </th>
@@ -83,7 +83,7 @@ export function EtkinlikTakvimi({
                   return (
                     <td
                       key={h.gun}
-                      className={`h-28 border p-1.5 align-top transition-colors duration-200 motion-reduce:transition-none ${
+                      className={`h-28 overflow-hidden border p-1.5 align-top transition-colors duration-200 motion-reduce:transition-none ${
                         h.gun === bugun
                           ? "border-primary bg-card"
                           : h.buAy
@@ -114,7 +114,7 @@ export function EtkinlikTakvimi({
                                 type="button"
                                 onClick={() => sec(e.id)}
                                 aria-pressed={e.id === seciliId}
-                                aria-label={`${e.baslangicSaati} ${e.ad}, ${turGrubuBilgisi(e.turGrubu).ad}, ${durumAdi(durum)}`}
+                                aria-label={`${e.baslangicSaati} ${e.ad}, ${turGrubuBilgisi(e.turGrubu).ad}, ${e.katilim === null && durum === "gerceklesti" ? "Kayıt yok" : durumAdi(durum)}`}
                                 title={`${e.baslangicSaati} · ${e.ad} · ${turGrubuBilgisi(e.turGrubu).ad} · ${durumAdi(durum)}`}
                                 className={`flex w-full min-w-0 flex-col items-start gap-0.5 overflow-hidden border-l-3 ${turGrubuBilgisi(e.turGrubu).kenar} px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
                                   e.id === seciliId
@@ -130,7 +130,10 @@ export function EtkinlikTakvimi({
                                     {e.ad}
                                   </span>
                                 </span>
-                                <DurumRozeti durum={durum} />
+                                <DurumRozeti
+                                  durum={durum}
+                                  kayitYok={e.katilim === null}
+                                />
                               </button>
                             </li>
                           );

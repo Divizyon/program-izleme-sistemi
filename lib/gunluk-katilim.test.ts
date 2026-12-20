@@ -5,7 +5,7 @@ import {
   durumAdi,
   ESLESMEYEN_NEDENI,
   etkinlikleriCikar,
-  planlananEtkinlikleriEkle,
+  eksikEtkinlikleriEkle,
   katilimcilarlaEslestir,
   katilimiOku,
   OKUMA_HATASI_MESAJI,
@@ -385,7 +385,7 @@ describe("eşleşmeyen kayıt unmatched_records kısıtlarına uyuyor", () => {
   });
 });
 
-describe("planlananEtkinlikleriEkle", () => {
+describe("eksikEtkinlikleriEkle", () => {
   const var_ = {
     id: "1",
     gun: "2026-12-18",
@@ -402,20 +402,22 @@ describe("planlananEtkinlikleriEkle", () => {
     starts_at,
     ends_at: null,
   });
-  it("yalnız gelecekteki ve görünümde olmayan etkinlikler eklenir", () => {
-    const sonuc = planlananEtkinlikleriEkle(
+  it("görünümde olmayan geçmiş ve gelecek etkinlikler katılım kaydı yok olarak eklenir", () => {
+    const sonuc = eksikEtkinlikleriEkle(
       [var_],
       [
         olay(1, "2026-12-25T07:00:00Z"),
-        olay(2, "2026-12-10T07:00:00Z"),
+        olay(13, "2026-12-19T16:00:00Z"),
         olay(3, "2026-12-22T21:30:00Z"),
       ],
-      new Date("2026-12-20T09:00:00Z"),
     );
-    // 3: 22 Aralık 21:30 UTC = 23 Aralık Türkiye günü.
-    expect(sonuc.map((e) => [e.id, e.gun])).toEqual([
-      ["1", "2026-12-18"],
-      ["3", "2026-12-23"],
-    ]);
+    // 3: 22 Aralık 21:30 UTC = 23 Aralık Türkiye günü; 1 görünümde var, eklenmez.
+    expect(sonuc.map((e) => [e.id, e.gun, e.katilimKaydiYok ?? false])).toEqual(
+      [
+        ["1", "2026-12-18", false],
+        ["13", "2026-12-19", true],
+        ["3", "2026-12-23", true],
+      ],
+    );
   });
 });

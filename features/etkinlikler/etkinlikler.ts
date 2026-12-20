@@ -140,7 +140,8 @@ export interface EkranEtkinligi {
   bitisSaati: string;
   /** Luma kayıt sayısı, adlar olmadan. */
   kayit: KayitSayisi;
-  katilim: EtkinlikKatilimi;
+  /** Günlük'te katılım kaydı yoksa null (ortak.events'ten eklenen). */
+  katilim: EtkinlikKatilimi | null;
 }
 
 export function ekranEtkinligi(s: EtkinlikSatiri): EkranEtkinligi {
@@ -365,9 +366,9 @@ export function ozetEtkinligi(e: EkranEtkinligi, simdi: Date): OzetEtkinligi {
     kesinlesti: gerceklesti && katilimKesinlesti(e.gun, simdi),
     // Günlük kind gönderiyor (program_gunu…); PO'nun "Teknik Atölye" adı da sayılır.
     sprint: e.turKodu === "teknik_atolye" || e.turGrubu === "sprint",
-    katilan: gerceklesti ? e.katilim.katilan : null,
+    katilan: gerceklesti ? (e.katilim?.katilan ?? null) : null,
     kayit: e.kayit.durum === "var" && e.kayit.sayi > 0 ? e.kayit.sayi : null,
-    katilanEkipleri: e.katilim.katilanEkipleri,
+    katilanEkipleri: e.katilim?.katilanEkipleri ?? [],
   };
 }
 

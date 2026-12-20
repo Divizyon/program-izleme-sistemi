@@ -131,7 +131,8 @@ export interface KatilimGirdisi {
   /** Teknik Atölye: yalnızca katılan sayısı. */
   sprint: boolean;
   kayit: KayitSayisi;
-  katilim: EtkinlikKatilimi;
+  /** Günlük'te katılım kaydı yoksa null: katılan "Kayıt yok", oran yok. */
+  katilim: EtkinlikKatilimi | null;
 }
 
 /** Ekranın göstereceği alanlar; metinler KATILIM_METINLERI'nden. */
@@ -139,7 +140,10 @@ export interface KatilimGorunumu {
   sayilar: KatilimSayilari;
   /** Sprint etkinliğinde gösterilmez. */
   kayit: KayitSayisi | null;
-  katilan: { durum: "sayi"; sayi: number } | { durum: "gerceklesmedi" };
+  katilan:
+    | { durum: "sayi"; sayi: number }
+    | { durum: "gerceklesmedi" }
+    | { durum: "kayit_yok" };
   /** Gerçekleşmemiş ve sprint etkinliğinde gösterilmez. */
   oran:
     | { durum: "yuzde"; yuzde: number }
@@ -186,11 +190,11 @@ export function katilimGorunumu(
       : g.kayit;
   const kayitSayi = g.sprint ? null : kayitSayisi(g.kayit);
 
-  if (!g.gerceklesti) {
+  if (!g.gerceklesti || g.katilim === null) {
     return {
       sayilar: { katilan: null, kayit: kayitSayi, oran: null, kesinlesti },
       kayit,
-      katilan: { durum: "gerceklesmedi" },
+      katilan: { durum: g.gerceklesti ? "kayit_yok" : "gerceklesmedi" },
       oran: null,
       eslesmeyen: 0,
     };

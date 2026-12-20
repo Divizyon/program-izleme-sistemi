@@ -89,7 +89,7 @@ export function AyListesi({
                   </span>
                 </span>
                 <EtkinlikTuruEtiketi kod={e.turGrubu} />
-                <DurumRozeti durum={durum} />
+                <DurumRozeti durum={durum} kayitYok={e.katilim === null} />
                 <span className="text-body-sm text-foreground tabular-nums">
                   {ozet.katilan === null ? "—" : `Katılan ${ozet.katilan}`}
                   {ozet.katilan !== null && ozet.kayit !== null && (

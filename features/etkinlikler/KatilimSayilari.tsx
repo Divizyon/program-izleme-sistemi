@@ -51,7 +51,8 @@ function kayitMetni(k: NonNullable<KatilimGorunumu["kayit"]>): string {
 }
 
 function katilanMetni(k: KatilimGorunumu["katilan"]): string {
-  return k.durum === "sayi" ? String(k.sayi) : M.gerceklesmedi;
+  if (k.durum === "sayi") return String(k.sayi);
+  return k.durum === "kayit_yok" ? M.kayitYok : M.gerceklesmedi;
 }
 
 function oranMetni(o: NonNullable<KatilimGorunumu["oran"]>): string {
@@ -137,7 +138,7 @@ export function KatilimHucresi({
   parcalar.push(
     g.katilan.durum === "sayi"
       ? `${M.etkinlikKatilimi}: ${g.katilan.sayi}`
-      : M.gerceklesmedi,
+      : katilanMetni(g.katilan),
   );
   if (g.oran?.durum === "yuzde") parcalar.push(yuzdeMetni(g.oran.yuzde));
   return (
