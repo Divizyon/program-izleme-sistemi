@@ -83,9 +83,10 @@ function ekipteMi(
   gun: Gun,
   ekipler: ReadonlySet<string> | null,
 ): boolean {
-  if (ekipler === null) return true;
+  // Program genelinde de o gün geçerli bir üyelik gerekir: ekipten
+  // ayrılmış kişi paydaya girmez (Beyin QA, 20 Aralık).
   return k.uyelikler.some(
-    (u) => ekipler.has(u.ekipId) && uyelikGecerli(u, gun),
+    (u) => (ekipler === null || ekipler.has(u.ekipId)) && uyelikGecerli(u, gun),
   );
 }
 

@@ -50,7 +50,7 @@ export function EtkinlikTakvimi({
       )}
 
       <div className="-mx-1 overflow-x-auto px-1">
-        <table className="w-full min-w-176 table-fixed border-separate border-spacing-1 text-body-sm">
+        <table className="w-full min-w-140 table-fixed border-separate border-spacing-1 text-body-sm">
           <caption className="sr-only">
             {ayBasligi(ay)} etkinlik takvimi
           </caption>

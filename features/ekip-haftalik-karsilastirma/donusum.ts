@@ -36,6 +36,13 @@ export interface HamVeri {
     joined_on: string;
     left_on: string | null;
   }[];
+  /** ortak.sprints; verilirse yalnız programın iterasyonlarındakiler döner. */
+  sprintler?: readonly {
+    name: string;
+    iteration_id: number;
+    starts_on: string;
+    ends_on: string;
+  }[];
 }
 
 export interface GunlukKatilimi {
@@ -77,5 +84,9 @@ export function karsilastirmaGirdisiniKur(
       })),
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
+    // Başka iterasyonların (ör. 360 Demo) sprintleri girmez.
+    sprintler: (ham.sprintler ?? [])
+      .filter((s) => kapsam.kimlikler.has(s.iteration_id))
+      .map((s) => ({ ad: s.name, baslangic: s.starts_on, bitis: s.ends_on })),
   };
 }

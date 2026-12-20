@@ -10,6 +10,7 @@ import {
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
 import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
+import { planlananEtkinlikleriEkle } from "@/lib/gunluk-katilim";
 import { lumaKayitlariniOku } from "@/lib/luma";
 import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import {
@@ -56,6 +57,27 @@ async function programUyeleriniOku(): Promise<Set<string> | null> {
   }
 }
 
+/** Henüz başlamamış etkinlikler (ortak.events, RLS); okunamazsa boş. */
+async function gelecekOlaylariOku() {
+  try {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("events")
+      .select("id, title, kind, starts_at, ends_at")
+      .gt("starts_at", new Date().toISOString());
+    if (error) {
+      console.error(`ortak.events okunamadı: ${error.message}`);
+      return [];
+    }
+    return data;
+  } catch (hata) {
+    console.error(hata);
+    return [];
+  }
+}
+
 async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
   try {
     const supabase = await sunucuIstemcisi();
@@ -90,9 +112,10 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
       async ({ kaynak }) => [kaynak, await gecmisiOku(kaynak)] as const,
     ),
   );
-  const [okuma, uyeler] = await Promise.all([
+  const [okuma, uyeler, gelecek] = await Promise.all([
     gunlukKatiliminiOku(),
     programUyeleriniOku(),
+    gelecekOlaylariOku(),
   ]);
   if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
 
@@ -102,7 +125,11 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
       : okuma.durum === "tamam"
         ? {
             durum: "tamam",
-            etkinlikler: okuma.etkinlikler,
+            etkinlikler: planlananEtkinlikleriEkle(
+              okuma.etkinlikler,
+              gelecek,
+              new Date(),
+            ),
             // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
             // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
             katilim: etkinlikKatilimlari(

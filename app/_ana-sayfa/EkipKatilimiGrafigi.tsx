@@ -70,30 +70,33 @@ export function EkipKatilimiGrafigi({ model }: { model: EkipKatilimiModeli }) {
       className={`${KUTU} flex min-w-0 flex-col gap-4`}
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center bg-secili font-heading text-label text-secili-yazi"
-        >
-          {ekip?.kisa}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="ekip-katilimi-basligi" className={BOLUM_BASLIGI}>
-            Ekiplerin toplam etkinlik katılımı
-            {ekip ? ` · ${ekip.ad}` : ""}
-          </h2>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 text-body-sm text-muted-foreground">
-            <span className="font-heading text-heading-lg text-foreground tabular-nums">
-              {formatOran(deger)}
-            </span>
-            {fark !== null && (
-              <span
-                className={`font-semibold text-foreground ${fark < 0 ? "nokta-destructive" : "nokta-success"}`}
-              >
-                {fark >= 0 ? `▲ +${fark}` : `▼ ${fark}`} puan
+        {/* Başlık kendi satırında; seçiciler altında (dar sütunda sıkışmasın). */}
+        <div className="flex w-full min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex size-11 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground"
+          >
+            {ekip?.kisa}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="ekip-katilimi-basligi" className={BOLUM_BASLIGI}>
+              Ekiplerin toplam etkinlik katılımı
+              {ekip ? ` · ${ekip.ad}` : ""}
+            </h2>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 text-body-sm text-muted-foreground">
+              <span className="font-heading text-heading-lg text-foreground tabular-nums">
+                {formatOran(deger)}
               </span>
-            )}
-            <span>etkinlik katılımı · {etiket}</span>
-          </p>
+              {fark !== null && (
+                <span
+                  className={`font-semibold text-foreground ${fark < 0 ? "nokta-destructive" : "nokta-success"}`}
+                >
+                  {fark >= 0 ? `▲ +${fark}` : `▼ ${fark}`} puan
+                </span>
+              )}
+              <span>etkinlik katılımı · {etiket}</span>
+            </p>
+          </div>
         </div>
         <KayanSecim
           as="div"
@@ -184,16 +187,6 @@ export function EkipKatilimiGrafigi({ model }: { model: EkipKatilimiModeli }) {
               strokeDasharray="6 5"
               className="stroke-muted-foreground"
             />
-            {deger !== null && (
-              <line
-                x1={x(secili)}
-                x2={x(secili)}
-                y1={Y(deger)}
-                y2={200}
-                strokeWidth="3"
-                className="stroke-chart-1"
-              />
-            )}
             <path
               d={yol(ekip.oranlar, x)}
               fill="none"

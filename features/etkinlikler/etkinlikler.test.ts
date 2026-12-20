@@ -483,10 +483,21 @@ describe("Etkinlikler V1 (z8r3fedvdj)", () => {
     ]);
   });
 
-  it("tür katılımı sprint dışı üç tür, oran mevcut hesaptan", () => {
+  it("tür katılımı dört tür: sprintte katılan, diğerlerinde oran mevcut hesaptan", () => {
     const t = turKatilimlari(ayinEtkinlikleri(v1, "2026-12-01"), simdi);
-    expect(t.map((x) => x.grup.kod)).toEqual(["toplanti", "ders", "diger"]);
-    expect(t[0]).toMatchObject({ gerceklesenler: ["Etkinlik 11"], oran: 40 });
-    expect(t[1]).toMatchObject({ gerceklesenler: [], oran: null });
+    expect(t.map((x) => x.grup.kod)).toEqual([
+      "sprint",
+      "toplanti",
+      "ders",
+      "diger",
+    ]);
+    expect(t[0].oran).toBeNull();
+    expect(typeof t[0].sprintKatilan).toBe("number");
+    expect(t[1]).toMatchObject({
+      gerceklesenler: ["Etkinlik 11"],
+      oran: 40,
+      sprintKatilan: null,
+    });
+    expect(t[2]).toMatchObject({ gerceklesenler: [], oran: null });
   });
 });

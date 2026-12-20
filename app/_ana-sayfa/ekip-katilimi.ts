@@ -39,8 +39,8 @@ export interface SprintAraligi {
 
 export function ekipKatilimiModeli(
   girdi: EkipHaftalikGirdisi,
-  sprintler: readonly SprintAraligi[],
 ): EkipKatilimiModeli {
+  const sprintler: readonly SprintAraligi[] = girdi.sprintler ?? [];
   const haftalik = ekipHaftalikDevam(girdi);
   const haftalar = haftalik[0]?.noktalar ?? [];
   const ekipKimlikleri = new Set(haftalik.map((e) => e.id));

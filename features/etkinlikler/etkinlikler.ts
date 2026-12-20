@@ -445,6 +445,17 @@ export const HAFTA_GUNLERI = [
   "Pazar",
 ] as const;
 
+/** Dar başlıklar için (Haftalık sprint katılımı). */
+export const HAFTA_GUNLERI_KISA = [
+  "Pzt",
+  "Sal",
+  "Çar",
+  "Per",
+  "Cum",
+  "Cmt",
+  "Paz",
+] as const;
+
 const AY_ADLARI = [
   "Ocak",
   "Şubat",
@@ -591,27 +602,30 @@ export interface TurKatilimi {
   gerceklesenler: string[];
   /** katilimToplamlari'nın genel oranı (bir ondalık); hesaplanamıyorsa null. */
   oran: number | null;
+  /** Sprint türünde katılan toplamı (T10.3: sprintte kayıt ve oran yok); diğerlerinde null. */
+  sprintKatilan: number | null;
 }
 
 /**
- * Sprint dışı türlerin her biri için katılım oranı (kayıt → katılan). Oran
- * T10.3/E10-T05'in hesabıdır (katilimToplamlari), burada yeniden yazılmaz.
+ * Tür başına katılım: sprint dışı türlerde oran (kayıt → katılan), sprintte
+ * yalnız katılan sayısı (T10.3). Sayılar T10.3/E10-T05'in hesabıdır
+ * (katilimToplamlari), burada yeniden yazılmaz.
  */
 export function turKatilimlari(
   etkinlikler: readonly EkranEtkinligi[],
   simdi: Date,
 ): TurKatilimi[] {
-  return ETKINLIK_TURU_GRUPLARI.filter((g) => g.kod !== "sprint").map(
-    (grup) => {
-      const alt = etkinlikler.filter((e) => e.turGrubu === grup.kod);
-      return {
-        grup,
-        gerceklesenler: alt
-          .filter((e) => etkinlikDurumu(e, simdi) === "gerceklesti")
-          .map((e) => e.ad),
-        oran: katilimToplamlari(alt.map((e) => ozetEtkinligi(e, simdi)))
-          .genelOran,
-      };
-    },
-  );
+  return ETKINLIK_TURU_GRUPLARI.map((grup) => {
+    const alt = etkinlikler.filter((e) => e.turGrubu === grup.kod);
+    const t = katilimToplamlari(alt.map((e) => ozetEtkinligi(e, simdi)));
+    const sprint = grup.kod === "sprint";
+    return {
+      grup,
+      gerceklesenler: alt
+        .filter((e) => etkinlikDurumu(e, simdi) === "gerceklesti")
+        .map((e) => e.ad),
+      oran: sprint ? null : t.genelOran,
+      sprintKatilan: sprint ? t.sprintKatilan : null,
+    };
+  });
 }

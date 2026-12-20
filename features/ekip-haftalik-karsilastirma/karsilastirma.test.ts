@@ -331,6 +331,33 @@ describe("Ortak Veri dönüşümü", () => {
     ]);
   });
 
+  it("sprintler yalnız programın iterasyonlarından (Demo sprinti girmez)", () => {
+    const g = karsilastirmaGirdisiniKur(
+      {
+        ...ham,
+        sprintler: [
+          {
+            name: "Sprint 1",
+            iteration_id: 1,
+            starts_on: "2026-11-02",
+            ends_on: "2026-11-08",
+          },
+          {
+            name: "Demo · Sprint 2",
+            iteration_id: 99,
+            starts_on: "2026-12-07",
+            ends_on: "2026-12-25",
+          },
+        ],
+      },
+      katilim,
+      "2026-12-09",
+    );
+    expect(g?.sprintler).toEqual([
+      { ad: "Sprint 1", baslangic: "2026-11-02", bitis: "2026-11-08" },
+    ]);
+  });
+
   it("dönem programın tamamı: bitişik iterasyon zinciri; seed girmez (T-1.1)", () => {
     // Gerçek takvim 19 Kasım–18 Aralık üç bitişik iterasyon; seed 7–11 Aralık,
     // gerçek iterasyonla aynı gün başlar ama daha erken biter.

@@ -66,23 +66,9 @@ export function AnaSayfaTakvimi({
               Etkinlik takvimi · {ayBasligi(ay)}
             </h2>
             <p className="mt-0.5 text-body-sm text-muted-foreground">
-              Gerçekleşenler işaretli, ileri tarihliler kesik çizgili.
+              Etkinliğe tıklayınca o günün etkinlikleri sağda listelenir.
             </p>
           </div>
-          <ul
-            aria-label="Etkinlik türleri"
-            className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-muted-foreground"
-          >
-            {ETKINLIK_TURU_GRUPLARI.map((g) => (
-              <li key={g.kod} className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`size-2.5 shrink-0 ${g.zemin}`}
-                />
-                {g.ad}
-              </li>
-            ))}
-          </ul>
           <div className="flex gap-1.5">
             <button
               type="button"
@@ -124,6 +110,20 @@ export function AnaSayfaTakvimi({
             setSeciliGun(etkinlikler.find((e) => e.id === id)?.gun ?? null)
           }
         />
+        <ul
+          aria-label="Etkinlik türleri"
+          className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-muted-foreground"
+        >
+          {ETKINLIK_TURU_GRUPLARI.map((g) => (
+            <li key={g.kod} className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className={`size-2.5 shrink-0 ${g.zemin}`}
+              />
+              {g.ad}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="flex min-w-0 flex-col gap-4">

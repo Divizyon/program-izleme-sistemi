@@ -1,7 +1,11 @@
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 import { formatGun } from "@/lib/tarih";
 
-import { HAFTA_GUNLERI, type HaftaninEtkinligi } from "./etkinlikler";
+import {
+  HAFTA_GUNLERI,
+  HAFTA_GUNLERI_KISA,
+  type HaftaninEtkinligi,
+} from "./etkinlikler";
 
 /**
  * Haftalık sprint katılımı (tasarım: Etkinlikler V1). Tasarımdaki örnek
@@ -37,13 +41,14 @@ export function HaftaKarti({
       ) : (
         <div className="grid grid-cols-[8rem_repeat(7,minmax(0,1fr))] items-center gap-y-2 text-body-sm">
           <span />
-          {HAFTA_GUNLERI.map((g) => (
-            <span
+          {HAFTA_GUNLERI.map((g, i) => (
+            <abbr
               key={g}
-              className="text-center font-medium text-muted-foreground"
+              title={g}
+              className="truncate text-center font-medium text-muted-foreground no-underline"
             >
-              {g}
-            </span>
+              {HAFTA_GUNLERI_KISA[i]}
+            </abbr>
           ))}
           {satirlar.map((s) => {
             const ipucu =

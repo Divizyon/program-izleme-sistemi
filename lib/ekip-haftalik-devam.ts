@@ -49,6 +49,8 @@ export interface EkipHaftalikGirdisi extends EtkinlikDevamGirdisi {
   /** Ortak Veri'deki ekipler (ortak.squads). */
   ekipler: readonly Ekip[];
   uyelikler: readonly EkipUyeligi[];
+  /** Programın sprintleri (ana sayfa sprint görünümü); yoksa boş sayılır. */
+  sprintler?: readonly { ad: string; baslangic: Gun; bitis: Gun }[];
 }
 
 export interface EkipSerisi extends Ekip {

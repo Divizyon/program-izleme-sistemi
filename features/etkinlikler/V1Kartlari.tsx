@@ -124,14 +124,22 @@ export function PlanKarti({
 
 /** Yarım daire gösterge: tür başına katılım oranı (kayıt → katılan). */
 function Gosterge({ tur }: { tur: TurKatilimi }) {
-  const metin = tur.oran === null ? "—" : yuzdeMetni(tur.oran);
+  // Sprintte oran yok, katılan sayısı; kaydı olmayan türde "Kayıt yok" (T10.3).
+  const metin =
+    tur.sprintKatilan !== null
+      ? String(tur.sprintKatilan)
+      : tur.oran !== null
+        ? yuzdeMetni(tur.oran)
+        : tur.gerceklesenler.length > 0
+          ? "Kayıt yok"
+          : "—";
   return (
     <li className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
       <svg
         viewBox="0 0 120 68"
         className="w-full max-w-28"
         role="img"
-        aria-label={`${tur.grup.ad}: ${tur.oran === null ? BOS : metin}`}
+        aria-label={`${tur.grup.ad}: ${metin === "—" ? BOS : metin}${tur.sprintKatilan !== null ? " katılan" : ""}`}
       >
         <path
           d="M10 62 A50 50 0 0 1 110 62"
@@ -167,6 +175,7 @@ function Gosterge({ tur }: { tur: TurKatilimi }) {
         title={tur.gerceklesenler.join("\n") || "Etkinlik yok"}
       >
         {tur.gerceklesenler.length} etkinlik
+        {tur.sprintKatilan !== null && " · katılan"}
       </span>
     </li>
   );

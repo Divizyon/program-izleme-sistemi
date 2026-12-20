@@ -19,6 +19,7 @@ Oran = o gün kayıt bırakan katılımcı sayısı ÷ o gün programa başlamı
 - **Devre dışı katılımcı** (`ortak.users.is_active = false`, T-19.1) ne paya ne paydaya girer; bütün günlerde _(öneri: devre dışı kalma günü `is_active_changed_at` kullanılmadı)_.
 - Aynı kişinin aynı gündeki kayıtları bir kez sayılır. Gizli kayıtlar da sayılır; kayıt içeriği hiçbir yerde gösterilmez.
 - **Silinen girdi** hiçbir sayıya ve orana girmez. Kişinin aynı gün silinmemiş başka girdisi varsa o gün sayılır (T-2.2/T-2.4 okuması).
+- Payda yalnız o gün bir ekipte üyeliği geçerli olanları sayar (`joined_on ≤ gün < left_on`); ekipten ayrılan, ayrıldığı günden sonra paydaya girmez (20 Aralık QA).
 - Payda 0 ise oran **—**.
 
 ## Program günü (US-1)

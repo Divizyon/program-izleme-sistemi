@@ -34,11 +34,14 @@ const GIRDI: EkipHaftalikGirdisi = {
 };
 
 describe("ekipKatilimiModeli", () => {
-  const m = ekipKatilimiModeli(GIRDI, [
-    { ad: "Sprint 2", baslangic: "2026-12-07", bitis: "2026-12-13" },
-    { ad: "Sprint 1", baslangic: "2026-11-30", bitis: "2026-12-06" },
-    { ad: "Sprint 3", baslangic: "2026-12-14", bitis: "2026-12-20" },
-  ]);
+  const m = ekipKatilimiModeli({
+    ...GIRDI,
+    sprintler: [
+      { ad: "Sprint 2", baslangic: "2026-12-07", bitis: "2026-12-13" },
+      { ad: "Sprint 1", baslangic: "2026-11-30", bitis: "2026-12-06" },
+      { ad: "Sprint 3", baslangic: "2026-12-14", bitis: "2026-12-20" },
+    ],
+  });
 
   it("haftalık: yalnız aktif ekipler, program = toplu devam", () => {
     expect(m.hafta.ekipler.map((x) => x.ad)).toEqual(["Ekip A", "Ekip B"]);
