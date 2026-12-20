@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type CSSProperties } from "react";
 
 import { girisYap } from "./actions";
 
@@ -11,13 +11,31 @@ const DUGME =
 const ALAN =
   "border-2 border-border bg-muted px-3 py-1.5 text-body-md text-foreground focus-visible:border-ring";
 
-export function GirisFormu({ sonra }: { sonra: string }) {
+/** Alan başına geçiş (sıra numarasıyla); verilmezse geçiş yok. */
+export type AlanGecisi = (sira: number) => {
+  className: string;
+  style: CSSProperties;
+};
+
+const GECISSIZ: AlanGecisi = () => ({ className: "", style: {} });
+
+export function GirisFormu({
+  sonra,
+  gecis = GECISSIZ,
+}: {
+  sonra: string;
+  gecis?: AlanGecisi;
+}) {
   const [sonuc, gonder, gonderiliyor] = useActionState(girisYap, null);
+  const [g1, g2, g3] = [gecis(1), gecis(2), gecis(3)];
 
   return (
     <form action={gonder} className="flex flex-col gap-4">
       <input type="hidden" name="sonra" value={sonra} />
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label
+        className={`flex flex-col gap-1 text-label text-muted-foreground ${g1.className}`}
+        style={g1.style}
+      >
         E-posta
         <input
           type="email"
@@ -27,7 +45,10 @@ export function GirisFormu({ sonra }: { sonra: string }) {
           className={ALAN}
         />
       </label>
-      <label className="flex flex-col gap-1 text-label text-muted-foreground">
+      <label
+        className={`flex flex-col gap-1 text-label text-muted-foreground ${g2.className}`}
+        style={g2.style}
+      >
         Parola
         <input
           type="password"
@@ -45,7 +66,12 @@ export function GirisFormu({ sonra }: { sonra: string }) {
           {sonuc.hata}
         </p>
       )}
-      <button type="submit" disabled={gonderiliyor} className={DUGME}>
+      <button
+        type="submit"
+        disabled={gonderiliyor}
+        className={`${DUGME} ${g3.className}`}
+        style={g3.style}
+      >
         {gonderiliyor ? "Giriş yapılıyor…" : "Devam et →"}
       </button>
     </form>

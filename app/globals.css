@@ -1046,7 +1046,8 @@
 /* Dikkat gerektirenler: metalik siyah (kenar menüsüyle aynı yüzey), yazılar
  * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi, kart ışığı). İçteki satırlar yarı saydam açık katman. */
 .yuzey-siyah,
-[data-mode="gece"] .deste-onde {
+[data-mode="gece"] .deste-onde,
+[data-mode="gece"] main[data-giris] {
   --color-foreground: var(--color-page-acik);
   --color-baslik: var(--color-page-acik);
   --color-muted-foreground: color-mix(
@@ -1063,6 +1064,11 @@
   --color-baslik-cizgi: var(--color-brand);
 
   color: var(--color-foreground);
+}
+
+/* Giriş · Damla: Gece modunda sahne koyu (tasarım); Gündüz'de sayfa zemini. */
+[data-mode="gece"] main[data-giris] {
+  background-color: var(--color-siyah);
 }
 
 /* Metalik siyah zemin: kenar menüsü ve Dikkat gerektirenler kartı. Koyu

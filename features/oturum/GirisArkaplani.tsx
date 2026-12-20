@@ -2,15 +2,17 @@
 
 import { useEffect, useRef } from "react";
 
-// Giriş arka planı (tuval "Giriş · Damla"): WebGL ile ışıltılı bir damla;
-// form açılınca damla söner ve yerine formül karakterlerinden bir daire
-// belirir. WebGL açılmazsa hiçbir şey çizilmez, sayfanın düz zemini kalır.
-// prefers-reduced-motion'da sürekli çizim yok: tek kare çizilir (form
-// açılıp kapanınca yeniden).
+import { useMod } from "@/components/useMod";
+
+// Giriş arka planı (tuval "Giriş · Damla"): WebGL ile dönen ışıltılı damla.
+// Form açılıp kapanınca sahne değişmez. Gece modunda koyu zemin (tasarım),
+// Gündüz modunda açık zemin ve moda göre karışım. WebGL açılmazsa çizim yok,
+// sayfanın moda uygun düz zemini kalır. prefers-reduced-motion'da sürekli
+// çizim yok: tek kare (mod ya da boyut değişince yeniden).
 
 const VS = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;
-uniform vec2 R;uniform float T,K,S,OY,CS;uniform vec2 M;
+uniform vec2 R;uniform float T,K,S,OY,CS,D;uniform vec2 M;uniform vec3 BG;
 const vec3 A=vec3(.98,.698,.345);
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float sdf(vec3 p){
@@ -54,75 +56,53 @@ void main(){
   col*=(1.-K*.9);
   col=1.-exp(-col*1.6);
   float vg=1.-length((2.*fc-R)/R.y)*.35;
+  vec2 f=fract(fc/CS)-.5;float dm=smoothstep(.44,.2,length(f));
+  if(D>.5){
+    // Gündüz: açık zeminde parlama yerine doygun, koyulaştırılmış kabuk;
+    // noktalar arası zemin rengi (aydınlık zeminde kirli görünmesin).
+    float e=clamp(dot(col,vec3(.299,.587,.114))*1.5,0.,1.);
+    vec3 s=pow(clamp(col,0.,1.),vec3(1.7))*1.08;
+    vec3 c=mix(BG,s,e*e);
+    c=mix(BG,c,mix(.45,1.,dm));
+    gl_FragColor=vec4(c,1.);
+    return;
+  }
   vec3 bg=vec3(.024,.02,.026)+A*.018*vg;
   col+=bg;
-  vec2 f=fract(fc/CS)-.5;float dm=smoothstep(.44,.2,length(f));
   col*=mix(.28,1.18,dm);
   col+=A*.03*dm*vg;
   gl_FragColor=vec4(col,1.);
 }`;
 
-// Formül dairesinin karakterleri ve satırları (tasarımdaki metinler).
-const GLIF = "∑∫≈∆√∞πλμσ≠≤≥⊕⊗∂∇∈∀∃⇒→×·±∧∨¬⊂∘∝".split("");
-// Canvas'a CSS sınıfı geçmez: renkler çalışırken token'lardan okunur.
-const PALET_TOKENLARI = [
-  "--color-brand",
-  "--color-chart-1",
-  "--color-chart-5",
-  "--color-chart-3",
-  "--color-buz",
-  "--color-foreground",
-];
-const CEKIRDEK = [
-  "Σ günlük(t) = 53 hafta",
-  "360° → ort(puan) = 4,2",
-  "katılım = aktif / toplam",
-  "squad₀₄ · ekip = 12",
-  "üretim : 44 / 53",
-  "■program izleme■",
-  "%85 katılım ≥ hedef",
-  "Δ gelişim = +0,4",
-  "marketplace : ürün × satış",
-  "etkinlik(ay) = 6",
-  "e(direktör) ↦ ham veri",
-  "yorum = 0",
-  "Divizyon · 2026",
-];
-
-interface Satir {
-  y: number;
-  adet: number;
-  cekirdek: string;
-  yan: { c: string; renk: string; kutu: boolean }[];
-}
-
 const yumusat = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
 
-export function GirisArkaplani({ form }: { form: boolean }) {
+/** "#rrggbb" → 0..1 RGB; çözülemezse null. */
+export function hexRgb(renk: string): [number, number, number] | null {
+  const m = /^#([0-9a-f]{6})$/i.exec(renk.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+export function GirisArkaplani() {
   const kok = useRef<HTMLDivElement>(null);
-  const formRef = useRef(form);
+  const gunduz = useMod() !== "gece";
+  const gunduzRef = useRef(gunduz);
   const ciz = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    formRef.current = form;
+    gunduzRef.current = gunduz;
     ciz.current?.();
-  }, [form]);
+  }, [gunduz]);
 
   useEffect(() => {
     const root = kok.current!;
-    const cv = root.querySelector<HTMLCanvasElement>("canvas[data-gl]")!;
-    const gx = root.querySelector<HTMLCanvasElement>("canvas[data-gx]")!;
+    const cv = root.querySelector("canvas")!;
     const gl = cv.getContext("webgl", {
       antialias: false,
       premultipliedAlpha: false,
     });
-    const cx = gx.getContext("2d");
-    if (!gl || !cx) return;
-    const css = getComputedStyle(root);
-    const tok = (n: string) => css.getPropertyValue(n).trim();
-    const marka = tok("--color-brand");
-    const metin = tok("--color-foreground");
-    const PALET = PALET_TOKENLARI.map(tok);
+    if (!gl) return;
     let pr: WebGLProgram;
     try {
       const sh = (t: number, s: string) => {
@@ -152,26 +132,19 @@ export function GirisArkaplani({ form }: { form: boolean }) {
     gl.enableVertexAttribArray(pl);
     gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
     const U = Object.fromEntries(
-      ["R", "T", "K", "S", "OY", "CS", "M"].map((n) => [
+      ["R", "T", "K", "S", "OY", "CS", "M", "D", "BG"].map((n) => [
         n,
         gl.getUniformLocation(pr, n),
       ]),
     );
-    root.dataset.hazir = "";
+    cv.dataset.hazir = "";
 
     let dpr = 1;
-    let W = 0;
-    let H = 0;
     const boyut = () => {
       dpr = Math.min(devicePixelRatio || 1, 1.5);
-      W = root.clientWidth;
-      H = root.clientHeight;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
+      cv.width = root.clientWidth * dpr;
+      cv.height = root.clientHeight * dpr;
       gl.viewport(0, 0, cv.width, cv.height);
-      gx.width = W * devicePixelRatio;
-      gx.height = H * devicePixelRatio;
-      cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     };
     boyut();
 
@@ -191,139 +164,23 @@ export function GirisArkaplani({ form }: { form: boolean }) {
     window.addEventListener("pointermove", hareket);
     document.addEventListener("pointerleave", cik);
 
-    let satirlar: Satir[] = [];
-    let geo = "";
-    let sonGlif = 0;
-    const doldur = (r: Satir, p: number) => {
-      const uz = r.cekirdek.replace(/■/g, "").length;
-      const yan = Math.max(0, r.adet - (uz ? uz + 2 : 0));
-      for (let j = 0; j < yan; j++) {
-        if (!r.yan[j] || Math.random() < p)
-          r.yan[j] = {
-            c: GLIF[(Math.random() * GLIF.length) | 0],
-            renk: PALET[(Math.random() * PALET.length) | 0],
-            kutu: Math.random() < 0.07,
-          };
-      }
-      r.yan.length = yan;
-    };
-    const satirKur = (R: number, lh: number, cw: number) => {
-      satirlar = [];
-      const n = Math.floor((2 * R) / lh);
-      for (let i = 0; i < n; i++) {
-        const y = -R + lh * (i + 0.5);
-        const ch = 2 * Math.sqrt(Math.max(R * R - y * y, 0));
-        satirlar.push({ y, adet: Math.floor(ch / cw), cekirdek: "", yan: [] });
-      }
-      let ci = 0;
-      for (const r of satirlar) {
-        if (r.adet >= 19)
-          r.cekirdek =
-            CEKIRDEK.find(
-              (c, j) => j >= ci && c.replace(/■/g, "").length + 4 <= r.adet,
-            ) ?? "";
-        const j = CEKIRDEK.indexOf(r.cekirdek);
-        if (j >= 0) ci = (j + 1) % CEKIRDEK.length;
-      }
-      satirlar.forEach((r) => doldur(r, 1));
-    };
-
-    let k = 0;
-    const glifCiz = (simdi: number) => {
-      cx.clearRect(0, 0, W, H);
-      if (k < 0.01) return;
-      const R = H * 0.2; // tasarımda 0.24; form başlığıyla çakışmasın
-      const cxp = W / 2;
-      const cyp = H * 0.32;
-      const lh = Math.max(20, R / 8.6);
-      cx.font = `500 ${lh * 0.68}px ui-monospace, monospace`;
-      const cw = cx.measureText("M").width;
-      const key = [R | 0, lh | 0, cw | 0].join();
-      if (key !== geo) {
-        geo = key;
-        satirKur(R, lh, cw);
-      }
-      if (simdi - sonGlif > 90) {
-        sonGlif = simdi;
-        satirlar.forEach((r) => doldur(r, 0.18));
-      }
-      cx.save();
-      cx.globalAlpha = k;
-      cx.globalAlpha = k * 0.1;
-      cx.fillStyle = marka;
-      cx.beginPath();
-      cx.arc(cxp, cyp, R * 1.08, 0, 7);
-      cx.fill();
-      cx.textBaseline = "middle";
-      const acilis = yumusat((k - 0.1) / 0.9);
-      for (const r of satirlar) {
-        const gor = yumusat(acilis * 1.6 - (Math.abs(r.y) / R) * 0.6);
-        if (gor <= 0) continue;
-        const cekirdek = r.cekirdek.replace(/■/g, "");
-        const vurgu = r.cekirdek.includes("■");
-        const yari = r.yan.length >> 1;
-        const ara = cekirdek.length ? 2 : 0;
-        let x = cxp - ((r.yan.length + cekirdek.length + ara) * cw) / 2;
-        const y = cyp + r.y;
-        const koy = (ch: string, renk: string, kutu: boolean) => {
-          const dx = (x + cw / 2 - cxp) / (Math.sqrt(R * R - r.y * r.y) + 1);
-          cx.globalAlpha =
-            k * gor * (0.25 + 0.75 * Math.max(0, 1 - Math.abs(dx) ** 6));
-          if (kutu) {
-            cx.strokeStyle = renk;
-            cx.lineWidth = 1;
-            cx.strokeRect(x + 1, y - lh * 0.38, cw - 2, lh * 0.76);
-          }
-          cx.fillStyle = renk;
-          cx.fillText(ch, x, y);
-          x += cw;
-        };
-        for (let j = 0; j < yari; j++)
-          koy(r.yan[j].c, r.yan[j].renk, r.yan[j].kutu);
-        if (ara) x += cw;
-        if (vurgu) {
-          cx.globalAlpha = k * gor * 0.85;
-          cx.strokeStyle = marka;
-          cx.lineWidth = 1.4;
-          cx.beginPath();
-          cx.roundRect(
-            x - cw * 0.35,
-            y - lh * 0.44,
-            cekirdek.length * cw + cw * 0.7,
-            lh * 0.88,
-            4,
-          );
-          cx.stroke();
-        }
-        for (const ch of cekirdek) koy(ch, vurgu ? marka : metin, false);
-        if (ara) x += cw;
-        for (let j = yari; j < r.yan.length; j++)
-          koy(r.yan[j].c, r.yan[j].renk, r.yan[j].kutu);
-      }
-      cx.globalAlpha = k * 0.3;
-      cx.strokeStyle = marka;
-      cx.lineWidth = 1.2;
-      cx.beginPath();
-      cx.arc(cxp, cyp, R * 1.02, 0, 7);
-      cx.stroke();
-      cx.restore();
-    };
-
-    const kare = (t: number, simdi: number) => {
+    const kare = (t: number) => {
       const intro = yumusat((t - 1.6) / 1.6);
-      const S =
-        (0.25 + 0.75 * yumusat(t / 1.4)) *
-        (1.15 - 0.4 * intro) *
-        (1 - 0.12 * k);
+      const S = (0.25 + 0.75 * yumusat(t / 1.4)) * (1.15 - 0.4 * intro);
+      // Gündüz zemini sayfa token'ından (--color-page); okunamazsa krem.
+      const bg = hexRgb(
+        getComputedStyle(root).getPropertyValue("--color-page"),
+      ) ?? [1, 0.988, 0.973];
       gl.uniform2f(U.R, cv.width, cv.height);
       gl.uniform1f(U.T, t);
-      gl.uniform1f(U.K, k);
+      gl.uniform1f(U.K, 0);
       gl.uniform1f(U.S, S);
       gl.uniform1f(U.OY, 0.3 * intro);
       gl.uniform1f(U.CS, 4 * dpr);
       gl.uniform2f(U.M, sx, sy);
+      gl.uniform1f(U.D, gunduzRef.current ? 1 : 0);
+      gl.uniform3f(U.BG, bg[0], bg[1], bg[2]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      glifCiz(simdi);
     };
 
     const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -331,31 +188,24 @@ export function GirisArkaplani({ form }: { form: boolean }) {
     const t0 = performance.now();
     let once = t0;
     const dongu = (simdi: number) => {
-      const t = (simdi - t0) / 1000;
       const dt = Math.min(0.05, (simdi - once) / 1000);
       once = simdi;
       sx += (mx - sx) * Math.min(1, dt * 2.5);
       sy += (my - sy) * Math.min(1, dt * 2.5);
-      k += ((formRef.current ? 1 : 0) - k) * Math.min(1, dt * 2.2);
-      kare(t, simdi);
+      kare((simdi - t0) / 1000);
       raf = requestAnimationFrame(dongu);
     };
     const baslat = () => {
       cancelAnimationFrame(raf);
-      if (azHareket.matches) {
-        // Hareketsiz: girişin son hâli, tek kare.
-        k = formRef.current ? 1 : 0;
-        kare(3.2, performance.now());
-      } else {
-        raf = requestAnimationFrame(dongu);
-      }
+      if (azHareket.matches) kare(3.2);
+      else raf = requestAnimationFrame(dongu);
     };
     ciz.current = () => {
-      if (azHareket.matches) baslat();
+      if (azHareket.matches) kare(3.2);
     };
     const yenidenBoyut = new ResizeObserver(() => {
       boyut();
-      if (azHareket.matches) baslat();
+      if (azHareket.matches) kare(3.2);
     });
     yenidenBoyut.observe(root);
     azHareket.addEventListener("change", baslat);
@@ -373,11 +223,7 @@ export function GirisArkaplani({ form }: { form: boolean }) {
 
   return (
     <div ref={kok} aria-hidden="true" className="absolute inset-0">
-      <canvas data-gl className="absolute inset-0 block size-full" />
-      <canvas
-        data-gx
-        className="pointer-events-none absolute inset-0 block size-full"
-      />
+      <canvas className="absolute inset-0 block size-full" />
     </div>
   );
 }
