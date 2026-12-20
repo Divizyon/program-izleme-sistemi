@@ -113,6 +113,14 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/katilim/gunluk/talepler",
   },
+  // Talep ve Destek V2 (tuval, 20 Aralık): Öneri ve Destek talep sayıları,
+  // haftalık gelen / yanıtlanan; talep içeriği ve sahibi yok.
+  talep_destek: {
+    story: "Talep ve Destek V2",
+    ad: "Talep ve Destek",
+    veri: "toplu",
+    adres: "/talep-destek",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",
