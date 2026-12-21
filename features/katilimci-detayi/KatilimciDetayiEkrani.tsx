@@ -1,0 +1,460 @@
+import Link from "next/link";
+
+import { AcikUyarilar } from "@/components/AcikUyarilar";
+import { BaslikIpucu } from "@/components/BaslikIpucu";
+import { Ikon } from "@/components/Ikon";
+import { SayacKarti } from "@/components/SayacKarti";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
+
+import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
+import { formatGun, formatTarihSaat } from "@/lib/tarih";
+
+import { katilimciDetayinaEris } from "./detay";
+import type { EtkinlikDetayi, SonucEtiketi } from "./etkinlikler";
+import { katilimciAktifliginiKur } from "./gunluk-aktiflik";
+import {
+  type AktiflikDetayVerisi,
+  aktiflikDetayiniOku,
+  detayVerisiniOku,
+} from "./veri";
+import { KUTU, SAYFA } from "@/components/gorunum";
+
+// Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
+const KART = `${KUTU} flex min-w-0 flex-col gap-4`;
+
+// Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
+// globals.css'teki thead taban stilinin yerine geçer.
+const TABLO_BASLIK = TABLO_BASLIK_SIKI;
+
+const TABLO_HUCRE = "border-b border-border px-2.5 py-2";
+
+// Tarih, durum ve sayı sütunları içerik kadar dar; kalan genişlik etkinlik
+// adına kalır.
+const DAR = "w-px whitespace-nowrap";
+
+const UYARILAR = {
+  401: "Bu ekranı görmek için giriş yapın.",
+  403: "403 Yetkisiz Erişim",
+  404: "Katılımcı bulunamadı.",
+  503: "Erişim kaydı yazılamadığı için katılımcı bilgisi gösterilemiyor.",
+} as const;
+
+// Renk token'ları DESIGN.md'den; Tailwind sınıfları tam yazılır ki derlemede
+// bulunabilsin. Durum rengi yalnızca ikonda ve tonlu zeminde; yazı text
+// rengindedir (DESIGN_RULES §4, §8 ".state").
+const ZEMIN: Record<SonucEtiketi["renk"], string> = {
+  success: "bg-success-subtle",
+  warning: "bg-warning-subtle",
+  destructive: "bg-destructive-subtle",
+  notr: "bg-muted",
+};
+
+const IKON: Record<SonucEtiketi["renk"], string> = {
+  success: "text-success",
+  warning: "text-warning",
+  destructive: "text-destructive",
+  notr: "text-muted-foreground",
+};
+
+/** Etkinliğin durum etiketi; metin her zaman yazılır (AC-22.2). */
+function SonucRozeti({ etiket }: { etiket: SonucEtiketi | null }) {
+  if (etiket === null) {
+    return (
+      <span className="text-muted-foreground">
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">Henüz gerçekleşmedi</span>
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-body-sm font-medium text-foreground ${ZEMIN[etiket.renk]}`}
+    >
+      <span aria-hidden="true" className={IKON[etiket.renk]}>
+        {etiket.ikon}
+      </span>
+      {etiket.metin}
+    </span>
+  );
+}
+
+/**
+ * Dijital Günlük aktifliği (E4-T02): programa başladığından bu yana kayıt
+ * bıraktığı program günü sayısı ve gün gün girdi sayısı. Girdilerin saati ve
+ * içeriği gösterilmez; girdi sayısı orana girmez.
+ */
+function GunlukAktifligi({
+  detay,
+  veri,
+}: {
+  detay: EtkinlikDetayi;
+  veri: AktiflikDetayVerisi;
+}) {
+  if (veri.durum === "hata") {
+    return (
+      <p
+        role="alert"
+        className="text-body-md text-foreground nokta-destructive"
+      >
+        Dijital Günlük verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+      </p>
+    );
+  }
+  if (veri.durum === "yetkisiz") {
+    return (
+      <p
+        role="alert"
+        className="text-body-md text-foreground nokta-destructive"
+      >
+        Günlük verisini görme izniniz yok.
+      </p>
+    );
+  }
+  if (veri.durum === "gorunum_yok") {
+    return (
+      <p role="status" className="text-body-md text-muted-foreground">
+        Dijital Günlük aktiflik görünümü henüz yok.
+      </p>
+    );
+  }
+  const aktiflik = katilimciAktifliginiKur({
+    ...veri,
+    programaBaslangic: detay.programaBaslangic,
+  });
+  return (
+    <>
+      <p className="text-body-md">
+        <span className="text-muted-foreground">
+          Kayıt bıraktığı program günü:
+        </span>{" "}
+        <span className="tabular-nums">
+          {aktiflik.kayitliGun}/{aktiflik.toplamGun}
+        </span>
+      </p>
+      {aktiflik.satirlar.length === 0 ? (
+        <p role="status" className="text-body-md text-muted-foreground">
+          Programa başladığı tarihten bu yana program günü yok.
+        </p>
+      ) : (
+        <div className="-mx-1 overflow-x-auto px-1">
+          <table className="w-full xl:w-auto border-separate border-spacing-0 text-left text-body-md">
+            <caption className="sr-only">Gün gün Dijital Günlük kaydı</caption>
+            <thead>
+              <tr className="bg-krem">
+                <th scope="col" className={TABLO_BASLIK}>
+                  Gün
+                </th>
+                <th scope="col" className={TABLO_BASLIK}>
+                  Durum
+                </th>
+                <th scope="col" className={`${TABLO_BASLIK} text-right`}>
+                  Girdi
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {aktiflik.satirlar.map((s) => (
+                <tr key={s.gun} className={SATIR}>
+                  <th
+                    scope="row"
+                    className={`${TABLO_HUCRE} ${DAR} font-normal tabular-nums ${ILK_HUCRE}`}
+                  >
+                    <span className={`block ${ILK_HUCRE_ICERIK}`}>
+                      {formatGun(s.gun)}
+                    </span>
+                  </th>
+                  <td className={`${TABLO_HUCRE} whitespace-nowrap`}>
+                    {!s.programGunu
+                      ? `Program dışı · ${s.girdiSayisi} girdi`
+                      : s.girdiSayisi > 0
+                        ? "Kayıt var"
+                        : "Kayıt yok"}
+                  </td>
+                  <td
+                    className={`${TABLO_HUCRE} ${DAR} text-right tabular-nums`}
+                  >
+                    {s.girdiSayisi} girdi
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+function EtkinlikTablosu({ detay }: { detay: EtkinlikDetayi }) {
+  if (detay.satirlar.length === 0) {
+    return (
+      <p role="status" className="text-body-md text-muted-foreground">
+        Programa başladığı tarihten sonra katılım alınan etkinlik yok.
+      </p>
+    );
+  }
+  return (
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+        <caption className="sr-only">Katılım alınan etkinlikler</caption>
+        <thead>
+          <tr className="bg-krem">
+            <th scope="col" className={TABLO_BASLIK}>
+              Tarih
+            </th>
+            <th scope="col" className={TABLO_BASLIK}>
+              Etkinlik
+            </th>
+            <th scope="col" className={TABLO_BASLIK}>
+              Durum
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {detay.satirlar.map((s) => (
+            <tr key={s.id} className={SATIR}>
+              <td className={`${TABLO_HUCRE} ${DAR} tabular-nums ${ILK_HUCRE}`}>
+                <span className={`block ${ILK_HUCRE_ICERIK}`}>
+                  {formatTarihSaat(s.baslangic)}
+                </span>
+              </td>
+              <td className={`${TABLO_HUCRE} font-medium`}>{s.baslik}</td>
+              <td className={`${TABLO_HUCRE} ${DAR}`}>
+                <SonucRozeti etiket={s.etiket} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Aktiflik okuması yetki kontrolü ve erişim kaydından sonra, katılım
+ * okumasıyla aynı anda başlar (Performans 4); ikisi birbirini beklemez.
+ * Okuma, erişim kontrolü veriOku'yu çağırınca başlar; çağrılmadıysa (401,
+ * 403, 404, 503) aktiflik "hata" döner ve gösterilmez.
+ */
+function aktiflikleBirlikteOku() {
+  let aktiflikSozu: Promise<AktiflikDetayVerisi> | null = null;
+  return {
+    veriOku(katilimciId: string) {
+      aktiflikSozu = aktiflikDetayiniOku(katilimciId).catch(
+        (): AktiflikDetayVerisi => ({ durum: "hata" }),
+      );
+      return detayVerisiniOku(katilimciId);
+    },
+    async aktiflik(): Promise<AktiflikDetayVerisi> {
+      return (await aktiflikSozu) ?? { durum: "hata" };
+    },
+  };
+}
+
+/**
+ * Katılımcı detay ekranı (T-23.2) ve etkinlik bazlı katılım detayı (T-22.1).
+ * Rol sunucuda kontrol edilir; yetkisi olmayan role ekran hiç render edilmez.
+ * Her açılış erişim kaydına yazılır.
+ */
+export async function KatilimciDetayiEkrani({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const okuma = aktiflikleBirlikteOku();
+  // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder;
+  // yalnızca erişim kaydı yazıldıktan sonra gösterilir.
+  const uyariSozu = uyarilariOku({ konu: { tur: "katilimci", id } });
+  const sonuc = await katilimciDetayinaEris({
+    oturum: await oturumuOku(),
+    katilimciId: id,
+    depo: erisimKaydiDeposu,
+    veriOku: okuma.veriOku,
+  });
+
+  if (sonuc.durum !== 200) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <p
+          role="alert"
+          className="text-heading-md text-foreground nokta-destructive"
+        >
+          {UYARILAR[sonuc.durum]}
+        </p>
+      </main>
+    );
+  }
+
+  const { veri } = sonuc.detay;
+  const [aktiflik, uyariOkumasi] = await Promise.all([
+    okuma.aktiflik(),
+    uyariSozu,
+  ]);
+  const detay =
+    veri.durum === "tamam" || veri.durum === "gorunum_yok" ? veri.detay : null;
+
+  const ad = detay?.ad ?? "Katılımcı detayı";
+  const durumMetni = detay
+    ? detay.devreDisi
+      ? "Devre dışı"
+      : !detay.aktif
+        ? "Pasif"
+        : null
+    : null;
+
+  return (
+    <main className={SAYFA}>
+      <Link
+        href="/katilim/katilimcilar"
+        className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
+      >
+        <Ikon
+          ad="ok"
+          className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
+        />
+        Katılımcı devam listesi
+      </Link>
+
+      <header className="flex items-center gap-4 motion-safe:animate-belir">
+        <span
+          aria-hidden="true"
+          className="flex size-12 shrink-0 items-center justify-center bg-secili font-heading text-heading-lg text-secili-yazi"
+        >
+          {ad.charAt(0).toLocaleUpperCase("tr")}
+        </span>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-heading text-heading-lg text-foreground">{ad}</h1>
+          {detay && (
+            <ul className="flex flex-wrap items-center gap-2 text-body-sm text-foreground">
+              <li className="inline-flex items-center gap-1.5 py-0.5">
+                <Ikon ad="ekip" className="size-3.5 text-muted-foreground" />
+                {detay.ekip ?? "Ekibi yok"}
+              </li>
+              <li className="inline-flex items-center gap-1.5 py-0.5">
+                <Ikon ad="takvim" className="size-3.5 text-muted-foreground" />
+                <span>
+                  <span className="text-muted-foreground">
+                    Programa başlama:
+                  </span>{" "}
+                  <span className="tabular-nums">
+                    {formatGun(detay.programaBaslangic)}
+                  </span>
+                </span>
+              </li>
+              {durumMetni && (
+                <li className="inline-flex items-center py-0.5">
+                  {durumMetni}
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+      </header>
+
+      {uyariOkumasi.durum === "tamam" && (
+        <section className={KART}>
+          <h2 className="font-heading text-heading-md text-foreground">
+            Açık uyarılar
+          </h2>
+          <AcikUyarilar uyarilar={uyariOkumasi.acik} />
+        </section>
+      )}
+
+      {/* Geniş ekranda iki kart yan yana: günlük kartı içeriği kadar dar,
+          kalan genişlik etkinlik tablosunun. */}
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
+        <section className={`${KART} xl:flex-1`}>
+          <BaslikIpucu
+            duzey={2}
+            baslik="Katılım alınan etkinlikler"
+            aciklama={[
+              "Programa başladığı tarihten sonraki etkinlikler, tarih sırasıyla.",
+              "Gelecek etkinliklerin durumu yok.",
+            ]}
+          />
+
+          {veri.durum === "hata" ? (
+            <p
+              role="alert"
+              className="text-body-md text-foreground nokta-destructive"
+            >
+              Katılım verisi okunamadı. Sayfayı yenileyip tekrar deneyin.
+            </p>
+          ) : veri.durum === "yetkisiz" ? (
+            <p
+              role="alert"
+              className="text-body-md text-foreground nokta-destructive"
+            >
+              Katılım verisini görme izniniz yok.
+            </p>
+          ) : veri.durum === "program_yok" || detay === null ? (
+            <p role="status" className="text-body-md text-muted-foreground">
+              Gösterilecek program yok.
+            </p>
+          ) : (
+            <>
+              {veri.durum === "gorunum_yok" && (
+                <p className="text-body-sm text-muted-foreground">
+                  Dijital Günlük katılım görünümü henüz yok; yalnızca gelecek
+                  etkinlikler görünüyor.
+                </p>
+              )}
+              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <SayacKarti
+                  sira={0}
+                  etiket="Katıldığı"
+                  deger={detay.katildi}
+                  ek={detay.online > 0 ? `${detay.online} Online` : null}
+                />
+                <SayacKarti
+                  sira={1}
+                  etiket="Devamsız"
+                  deger={detay.katilmadi}
+                  ek={
+                    detay.mazeretli > 0 ? `${detay.mazeretli} Mazeretli` : null
+                  }
+                />
+                <SayacKarti
+                  sira={2}
+                  etiket="Devam oranı"
+                  deger={detay.oranMetni}
+                  ek={null}
+                />
+              </dl>
+              <EtkinlikTablosu detay={detay} />
+              {detay.kayitEksik > 0 && (
+                <p className="text-body-sm text-muted-foreground">
+                  Kayıt eksik etkinlikler (kaynağın o etkinlik için başarılı
+                  senkronu yok) katıldığı ya da devamsız etkinliklere ve orana
+                  sayılmaz.
+                </p>
+              )}
+            </>
+          )}
+        </section>
+
+        {detay && (
+          <section className={`${KART} xl:w-fit xl:shrink-0`}>
+            <BaslikIpucu
+              duzey={2}
+              baslik="Günlük aktifliği"
+              aciklama={[
+                "Programa başladığı tarihten bu yana her program günü.",
+                "Girdisi olan program dışı günler de listede, sayıya girmez.",
+              ]}
+            />
+            <GunlukAktifligi detay={detay} veri={aktiflik} />
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

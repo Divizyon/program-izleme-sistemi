@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["dub1"],
   "git": {
     "deploymentEnabled": {
       "**": false,
@@ -8,5 +9,15 @@
       "dev": true,
       "main": true
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/ay-sonu",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/ay-sonu",
+      "schedule": "30 20 * * *"
+    }
+  ]
 }

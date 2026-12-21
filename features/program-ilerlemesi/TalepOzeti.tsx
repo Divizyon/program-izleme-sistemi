@@ -1,0 +1,112 @@
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK,
+} from "@/components/tablo";
+import type { Sprint } from "@/lib/program-secimi";
+import { yanitSuresiMetni } from "@/lib/yanit-suresi";
+import { SAYI_YOK } from "@/lib/yenileme";
+
+import type { EkipSatiri } from "@/lib/program-ilerlemesi-secimi";
+import { ekipTalepOzeti, TALEP_OZETI_METINLERI as M } from "./talep-ozeti";
+import { talepleriOku } from "./talep-veri";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+
+// Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
+const BASLIK = TABLO_BASLIK;
+
+/**
+ * Ekip bazında talep özeti (E6-T08 · F6.3 AC-02–05). Ekip tablosunun altında
+ * ayrı bölüm; sprint ve ekip sırası tabloyla aynı. Günlük'e ulaşılamazsa
+ * yalnızca bu bölümde "Veri yok" yazar. Talep içeriği ve talep sahibi
+ * gösterilmez; yalnızca sayı ve süre.
+ */
+export async function TalepOzeti({
+  ekipler,
+  sprint,
+}: {
+  ekipler: readonly EkipSatiri[];
+  sprint: Sprint | null;
+}) {
+  const okuma = await talepleriOku();
+
+  return (
+    <section
+      aria-labelledby="talep-ozeti-baslik"
+      style={{ animationDelay: "60ms" }}
+      className={`${KUTU} flex flex-col gap-4`}
+    >
+      <h2 id="talep-ozeti-baslik" className={BOLUM_BASLIGI}>
+        {M.baslik}
+      </h2>
+
+      {okuma.durum === "veri_yok" ? (
+        <p className="text-body-md text-muted-foreground">{M.veriYok}</p>
+      ) : sprint === null ? (
+        <p className="text-body-md text-muted-foreground">{M.sprintYok}</p>
+      ) : (
+        <div className="-mx-1 overflow-x-auto px-1">
+          <table className="w-full border-separate border-spacing-0 text-left text-body-md">
+            <caption className="sr-only">
+              Seçili sprintte ekiplerin talep sayıları ve ortalama ilk yanıt
+              süresi
+            </caption>
+            <thead>
+              <tr className="bg-krem">
+                <th scope="col" className={BASLIK}>
+                  {M.ekip}
+                </th>
+                <th scope="col" className={`${BASLIK} text-right`}>
+                  {M.toplam}
+                </th>
+                <th scope="col" className={`${BASLIK} text-right`}>
+                  {M.yanitlanan}
+                </th>
+                <th scope="col" className={`${BASLIK} text-right`}>
+                  {M.bekleyen}
+                </th>
+                <th scope="col" className={`${BASLIK} text-right`}>
+                  {M.ortalama}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {ekipTalepOzeti(okuma.talepler, ekipler, sprint).map((e, i) => (
+                <tr
+                  key={e.ekipId}
+                  style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
+                  className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3 [&>th]:border-b [&>th]:border-border [&>th]:px-3 [&>th]:py-3`}
+                >
+                  <th scope="row" className={`font-normal ${ILK_HUCRE}`}>
+                    <span
+                      className={`flex items-center gap-2 font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
+                    >
+                      {e.ekipAdi}
+                    </span>
+                  </th>
+                  <td className="text-right tabular-nums">{e.toplam}</td>
+                  <td className="text-right tabular-nums">{e.yanitlanan}</td>
+                  <td className="text-right tabular-nums">
+                    {e.bekleyen > 0 ? (
+                      <span className="inline-flex items-center text-body-sm text-foreground">
+                        {e.bekleyen}
+                      </span>
+                    ) : (
+                      e.bekleyen
+                    )}
+                  </td>
+                  <td className="text-right font-medium tabular-nums">
+                    {e.ortalamaYanitMs === null
+                      ? SAYI_YOK
+                      : yanitSuresiMetni(e.ortalamaYanitMs)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -11,3 +11,6 @@ package-lock.json
 # Üretilen dosyalar
 next-env.d.ts
 *.tsbuildinfo
+
+# Niyazi'nin tasarım kuralları dosyası; olduğu gibi tutulur (T-0.11)
+DESIGN_RULES.md

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { formatTarih, formatTarihSaat } from "./tarih";
+import {
+  formatGun,
+  formatGunAraligi,
+  formatKisaGun,
+  formatSaat,
+  formatTarih,
+  formatTarihSaat,
+} from "./tarih";
 
 describe("formatTarih", () => {
   it("gün, Türkçe ay adı ve yılı yazar", () => {
@@ -39,5 +46,62 @@ describe("formatTarihSaat", () => {
 
   it("geçersiz tarihte RangeError atar", () => {
     expect(() => formatTarihSaat(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe("formatGun", () => {
+  it("günü yalnızca sayıyla GG.AA.YYYY yazar, ay adı yok", () => {
+    expect(formatGun("2026-12-07")).toBe("07.12.2026");
+    expect(formatGun("2027-01-31")).toBe("31.01.2027");
+  });
+
+  it("geçersiz girdide hata verir", () => {
+    expect(() => formatGun("7.12.2026")).toThrow(RangeError);
+  });
+});
+
+describe("formatSaat", () => {
+  it("İstanbul saatine göre 24 saatlik saat", () => {
+    expect(formatSaat("2026-11-29T11:30:00Z")).toBe("14:30");
+    expect(formatSaat("2026-11-29T21:05:00Z")).toBe("00:05");
+  });
+
+  it("geçersiz tarihte hata verir", () => {
+    expect(() => formatSaat("bozuk")).toThrow(RangeError);
+  });
+});
+
+describe("formatKisaGun", () => {
+  it("gün ve kısa ay adı", () => {
+    expect(formatKisaGun("2026-12-07")).toBe("7 Ara");
+    expect(formatKisaGun("2026-10-05")).toBe("5 Eki");
+  });
+
+  it("geçersiz günde hata verir", () => {
+    expect(() => formatKisaGun("7.12.2026")).toThrow(RangeError);
+  });
+});
+
+describe("formatGunAraligi", () => {
+  it("aynı ayda: '16–22 Kasım 2026'", () => {
+    expect(formatGunAraligi("2026-11-16", "2026-11-22")).toBe(
+      "16–22 Kasım 2026",
+    );
+  });
+
+  it("ay değişirse: '30 Kasım–6 Aralık 2026'", () => {
+    expect(formatGunAraligi("2026-11-30", "2026-12-06")).toBe(
+      "30 Kasım–6 Aralık 2026",
+    );
+  });
+
+  it("yıl değişirse iki yılı da yazar", () => {
+    expect(formatGunAraligi("2026-12-28", "2027-01-03")).toBe(
+      "28 Aralık 2026–3 Ocak 2027",
+    );
+  });
+
+  it("geçersiz günde hata verir", () => {
+    expect(() => formatGunAraligi("bozuk", "2026-11-22")).toThrow(RangeError);
   });
 });

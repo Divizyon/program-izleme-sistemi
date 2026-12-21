@@ -1,0 +1,978 @@
+"use client";
+
+import {
+  createContext,
+  type ReactNode,
+  useEffect,
+  useContext,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { Ikon } from "@/components/Ikon";
+import {
+  ALT_BASLIK,
+  BOLUM_BASLIGI,
+  DUGME_BIRINCIL,
+  GIRDI,
+  KUTU,
+} from "@/components/gorunum";
+import {
+  ILK_HUCRE,
+  ILK_HUCRE_ICERIK,
+  SATIR,
+  TABLO_BASLIK_SIKI,
+} from "@/components/tablo";
+
+import {
+  bicimle,
+  EN_AZ_SECIM,
+  EN_COK_SECIM,
+  type EkipSuzgeci,
+  hucre,
+  ilkRadarSecimi,
+  karsilastir,
+  OZELLIKLER,
+  RADAR_EN_AZ,
+  radarSeciminiDegistir,
+  sayfa,
+  SAYFA_BOYU,
+  sayfaSayisi,
+  secimiDegistir,
+  suz,
+  TUMU,
+} from "./liste-karsilastirma";
+import type { TumListeKisisi, TumListeModeli } from "./tum-liste";
+import {
+  donemYetkinlikleri,
+  type KisiYetkinlikleri,
+  ortakDonemler,
+  type YetkinlikVerisi,
+} from "./yetkinlik";
+
+// Katılımcı listesi ekranının içi (z8r3fedvdk modelinin yeni tasarımı).
+//   - Ada basınca kişinin kartı tıklanan yerden büyüyerek ekranın ortasına
+//     gelir: özellikler ve Genel profil.
+//   - "Karşılaştır" → seçim kutuları; 2–4 kişi seçip yeniden "Karşılaştır" →
+//     kişi kartları ve karşılaştırma kartı yan yana, ekranın ortasında.
+//   - Task ve zamanında teslim için veri kaynağı yok: "Veri yok".
+
+// tasarim-kurallari-yoksay: avatar tam yuvarlaktır (DESIGN_RULES §7 izin verir).
+const YUVARLAK = "rounded-full";
+
+const RENK = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4"] as const;
+
+/** Yan yana kart sayısına göre sütun (kişi kartları + karşılaştırma). */
+const SUTUN: Record<number, string> = {
+  3: "xl:grid-cols-3",
+  4: "xl:grid-cols-4",
+  5: "xl:grid-cols-5",
+};
+
+/** Programda başlamış sprint sayısı (Katıldığı sprint "x / n"). */
+const SprintSayisi = createContext(0);
+
+/** Genel profil radarının 360° dönem ve yetkinlik adları. */
+const Yetkinlikler = createContext<YetkinlikVerisi>({ durum: "hata" });
+
+const IKINCIL =
+  "inline-flex h-10 items-center justify-center gap-2 border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+
+function basHarfler(ad: string): string {
+  return ad
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => (Array.from(p)[0] ?? "").toLocaleUpperCase("tr-TR"))
+    .join("");
+}
+
+function Avatar({ ad, renk }: { ad: string; renk?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex size-8 shrink-0 items-center justify-center ${YUVARLAK} font-heading text-label font-semibold ${
+        renk ? `${renk} text-secili-yazi` : "bg-muted text-foreground"
+      }`}
+    >
+      {basHarfler(ad)}
+    </span>
+  );
+}
+
+function Cubuk({
+  deger,
+  enBuyuk,
+  renk,
+  ad,
+}: {
+  deger: number;
+  enBuyuk: number;
+  renk: string;
+  ad: string;
+}) {
+  const genislik = enBuyuk > 0 ? Math.min(100, (deger / enBuyuk) * 100) : 0;
+  return (
+    <span role="img" aria-label={ad} className="block h-1.5 w-full bg-muted">
+      <span
+        className={`block h-full origin-left motion-safe:animate-dolum ${renk}`}
+        style={{ width: `${genislik}%` }}
+      />
+    </span>
+  );
+}
+
+export function TumListeGorunumu({
+  model,
+  yetkinlik,
+}: {
+  model: TumListeModeli;
+  yetkinlik: YetkinlikVerisi;
+}) {
+  const { kisiler } = model;
+  const toplamSprint = model.sprintAdlari.length;
+  const ekipSecenekleri = [
+    { deger: TUMU, ad: "Tümü" },
+    ...model.ekipler.map((e) => ({ deger: e, ad: e })),
+  ];
+  const [squad, setSquad] = useState<EkipSuzgeci>(TUMU);
+  const [arama, setArama] = useState("");
+  const [sayfaNo, setSayfaNo] = useState(1);
+  const [secimModu, setSecimModu] = useState(false);
+  const [secili, setSecili] = useState<string[]>([]);
+  // Karşılaştır'a basınca kartlar düğmeden büyüyerek ekranın ortasına gelir.
+  const [karsilastirma, setKarsilastirma] = useState<{
+    kaynak: DOMRect;
+  } | null>(null);
+  // Ada basınca kart ekranın ortasına gelir; kaynak, tıklanan satırın yeri.
+  const [acikKisi, setAcikKisi] = useState<{
+    id: string;
+    kaynak: DOMRect;
+  } | null>(null);
+  const aramaId = useId();
+
+  const harita = useMemo(
+    () => new Map(kisiler.map((k) => [k.id, k])),
+    [kisiler],
+  );
+  const suzulen = useMemo(
+    () => suz(kisiler, squad, arama),
+    [kisiler, squad, arama],
+  );
+
+  const seciliKisiler = secili
+    .map((id) => harita.get(id))
+    .filter((k): k is TumListeKisisi => !!k);
+  const pencereKisisi = acikKisi ? harita.get(acikKisi.id) : undefined;
+
+  const boy = SAYFA_BOYU;
+  const toplamSayfa = sayfaSayisi(suzulen.length, boy);
+  const etkinSayfa = Math.min(sayfaNo, toplamSayfa);
+  const gorunen = sayfa(suzulen, etkinSayfa, boy);
+
+  function karsilastirDugmesi(kaynak: DOMRect) {
+    if (!secimModu) {
+      setSecimModu(true);
+      return;
+    }
+    if (secili.length >= EN_AZ_SECIM) setKarsilastirma({ kaynak });
+  }
+
+  function vazgec() {
+    setSecimModu(false);
+    setSecili([]);
+    setKarsilastirma(null);
+  }
+
+  function kisiyiAc(id: string, kaynak: DOMRect) {
+    setAcikKisi({ id, kaynak });
+  }
+
+  return (
+    <SprintSayisi.Provider value={toplamSprint}>
+      <Yetkinlikler.Provider value={yetkinlik}>
+        {/* Katılımcılar */}
+        <section
+          aria-labelledby="liste-baslik"
+          className={`${KUTU} flex flex-col gap-4`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="liste-baslik" className={BOLUM_BASLIGI}>
+                Katılımcılar
+              </h2>
+              <p
+                className="mt-1 text-body-sm text-muted-foreground"
+                aria-live="polite"
+              >
+                {secimModu
+                  ? `Karşılaştırmak için ${EN_AZ_SECIM}–${EN_COK_SECIM} kişi seçin · ${secili.length} / ${EN_COK_SECIM} seçili`
+                  : "Kartını görmek için kişinin adına basın; karşılaştırmak için Karşılaştır'a basın."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor={aramaId} className="sr-only">
+                İsimle ara
+              </label>
+              <input
+                id={aramaId}
+                type="search"
+                placeholder="İsimle ara"
+                value={arama}
+                onChange={(e) => {
+                  setArama(e.target.value);
+                  setSayfaNo(1);
+                }}
+                className={`${GIRDI} w-44`}
+              />
+              <div
+                role="group"
+                aria-label="Squad"
+                className="flex flex-wrap border border-border"
+              >
+                {ekipSecenekleri.map((s) => (
+                  <button
+                    key={s.deger}
+                    type="button"
+                    aria-pressed={s.deger === squad}
+                    onClick={() => {
+                      setSquad(s.deger);
+                      setSayfaNo(1);
+                    }}
+                    className={`h-10 px-3 text-body-sm transition-colors duration-200 motion-reduce:transition-none ${
+                      s.deger === squad
+                        ? "bg-secili font-medium text-secili-yazi"
+                        : "text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {s.ad}
+                  </button>
+                ))}
+              </div>
+              {secimModu ? (
+                <button type="button" className={IKINCIL} onClick={vazgec}>
+                  Vazgeç
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className={DUGME_BIRINCIL}
+                disabled={secimModu && secili.length < EN_AZ_SECIM}
+                onClick={(e) =>
+                  karsilastirDugmesi(e.currentTarget.getBoundingClientRect())
+                }
+              >
+                Karşılaştır{secimModu ? ` (${secili.length})` : ""}
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-body-sm">
+              <thead>
+                <tr className="bg-krem">
+                  {secimModu ? (
+                    <th className={`${TABLO_BASLIK_SIKI} w-10`}>
+                      <span className="sr-only">Seç</span>
+                    </th>
+                  ) : null}
+                  <th className={`${TABLO_BASLIK_SIKI} text-left`}>Ad Soyad</th>
+                  <th className={`${TABLO_BASLIK_SIKI} text-left`}>Squad</th>
+                  {OZELLIKLER.map((o) => (
+                    <th
+                      key={o.anahtar}
+                      className={`${TABLO_BASLIK_SIKI} text-right whitespace-nowrap`}
+                    >
+                      {o.kisa}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {gorunen.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={9}
+                      className="px-3 py-6 text-center text-muted-foreground"
+                    >
+                      Aramaya uyan katılımcı yok.
+                    </td>
+                  </tr>
+                ) : (
+                  gorunen.map((k) => {
+                    const sira = secili.indexOf(k.id);
+                    const seciliMi = secili.includes(k.id);
+                    return (
+                      <tr
+                        key={k.id}
+                        className={`${SATIR} border-t border-border ${seciliMi || sira >= 0 ? "bg-uzerine" : ""}`}
+                      >
+                        {secimModu ? (
+                          <td className="px-2.5 py-2">
+                            <input
+                              type="checkbox"
+                              checked={seciliMi}
+                              disabled={
+                                !seciliMi && secili.length >= EN_COK_SECIM
+                              }
+                              onChange={() =>
+                                setSecili((s) => secimiDegistir(s, k.id))
+                              }
+                              aria-label={`${k.ad} kişisini karşılaştırmaya ${seciliMi ? "çıkar" : "ekle"}`}
+                              className="size-4 accent-secili"
+                            />
+                          </td>
+                        ) : null}
+                        <td className={`px-2.5 py-2 ${ILK_HUCRE}`}>
+                          <button
+                            type="button"
+                            onClick={(e) =>
+                              kisiyiAc(
+                                k.id,
+                                e.currentTarget.getBoundingClientRect(),
+                              )
+                            }
+                            aria-haspopup="dialog"
+                            className={`flex items-center gap-2 text-left font-medium whitespace-nowrap underline-offset-4 hover:underline ${ILK_HUCRE_ICERIK}`}
+                          >
+                            <Avatar
+                              ad={k.ad}
+                              renk={sira >= 0 ? RENK[sira] : undefined}
+                            />
+                            {k.ad}
+                          </button>
+                        </td>
+                        <td className="px-2.5 py-2 whitespace-nowrap text-muted-foreground">
+                          {k.ekip ?? "—"}
+                        </td>
+                        {OZELLIKLER.map((o) => (
+                          <td
+                            key={o.anahtar}
+                            className={`px-2.5 py-2 text-right whitespace-nowrap tabular-nums ${o.kaynakVar ? "" : "text-muted-foreground"}`}
+                          >
+                            {hucre(o, k, toplamSprint)}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <nav
+            aria-label="Sayfalar"
+            className="flex items-center justify-between gap-3"
+          >
+            <span className="text-body-sm text-muted-foreground">
+              {suzulen.length === 0
+                ? "0 katılımcı"
+                : `${(etkinSayfa - 1) * boy + 1}–${Math.min(etkinSayfa * boy, suzulen.length)} / ${suzulen.length} katılımcı`}
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                className={`${IKINCIL} h-9 px-2.5`}
+                disabled={etkinSayfa <= 1}
+                onClick={() => setSayfaNo(etkinSayfa - 1)}
+                aria-label="Önceki sayfa"
+              >
+                <Ikon ad="ok" className="size-4 rotate-180" />
+              </button>
+              {Array.from({ length: toplamSayfa }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-current={n === etkinSayfa ? "page" : undefined}
+                  onClick={() => setSayfaNo(n)}
+                  className={`h-9 min-w-9 px-2 text-body-sm ${
+                    n === etkinSayfa
+                      ? "bg-secili font-medium text-secili-yazi"
+                      : "border border-border bg-card hover:bg-muted"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`${IKINCIL} h-9 px-2.5`}
+                disabled={etkinSayfa >= toplamSayfa}
+                onClick={() => setSayfaNo(etkinSayfa + 1)}
+                aria-label="Sonraki sayfa"
+              >
+                <Ikon ad="ok" className="size-4" />
+              </button>
+            </div>
+          </nav>
+        </section>
+
+        {karsilastirma && seciliKisiler.length >= EN_AZ_SECIM ? (
+          <OrtayaGelenPencere
+            kaynak={karsilastirma.kaynak}
+            etiket="Seçilenlerin karşılaştırması"
+            genislik="max-w-7xl"
+            kapat={() => setKarsilastirma(null)}
+          >
+            <div className="flex flex-col gap-5 border border-border bg-page p-5">
+              <div className="flex flex-wrap items-center gap-3 pe-12">
+                <h2 className={BOLUM_BASLIGI}>Seçilenlerin karşılaştırması</h2>
+                <Lejant kisiler={seciliKisiler} />
+              </div>
+              {/* Yan yana dikey kartlar: her kişinin kartı, en sonda karşılaştırma. */}
+              <div
+                className={`grid gap-5 sm:grid-cols-2 ${SUTUN[seciliKisiler.length + 1] ?? ""}`}
+              >
+                {seciliKisiler.map((k, i) => (
+                  <KisiKarti key={k.id} kisi={k} sira={i} />
+                ))}
+                <KarsilastirmaKarti kisiler={seciliKisiler} />
+              </div>
+            </div>
+          </OrtayaGelenPencere>
+        ) : null}
+
+        {pencereKisisi && acikKisi ? (
+          <OrtayaGelenPencere
+            key={acikKisi.id}
+            kaynak={acikKisi.kaynak}
+            etiket={`${pencereKisisi.ad} kartı`}
+            genislik="max-w-5xl"
+            kapat={() => setAcikKisi(null)}
+          >
+            <Kart kisiler={[pencereKisisi]} tek />
+          </OrtayaGelenPencere>
+        ) : null}
+      </Yetkinlikler.Provider>
+    </SprintSayisi.Provider>
+  );
+}
+
+/**
+ * Tek kart (geniş, dikey): üstte kişiler, altında özellikler, en altta
+ * Genel profil.
+ */
+function Kart({
+  kisiler,
+  tek,
+}: {
+  kisiler: readonly TumListeKisisi[];
+  tek: boolean;
+}) {
+  return (
+    <article
+      aria-label={tek ? "Kişi kartı" : "Karşılaştırma kartı"}
+      className={`${KUTU} flex w-full flex-col gap-5`}
+    >
+      <header className="flex flex-wrap gap-x-8 gap-y-3 border-b border-border pb-4">
+        {kisiler.map((k, i) => (
+          <div key={k.id} className="flex items-center gap-3">
+            <Avatar ad={k.ad} renk={RENK[i] ?? "bg-brand"} />
+            <div className="min-w-0">
+              <h3 className={`${ALT_BASLIK} truncate`}>{k.ad}</h3>
+              <p className="text-body-sm text-muted-foreground">
+                {k.ekip ?? "—"}
+              </p>
+            </div>
+          </div>
+        ))}
+      </header>
+      <OzellikKarsilastirmasi kisiler={kisiler} tek={tek} />
+      <GenelProfil kisiler={kisiler} />
+    </article>
+  );
+}
+
+/**
+ * Ekrana doğru gelen pencere: tıklanan yerden (isim ya da Karşılaştır)
+ * büyüyerek ekranın ortasına gelir, arka plan kararır. Esc, ✕ ya da dışına
+ * tıklama kapatır; kapanırken geri küçülür. Hareketi azaltma tercihinde
+ * animasyon yoktur.
+ */
+function OrtayaGelenPencere({
+  kaynak,
+  etiket,
+  genislik,
+  kapat,
+  children,
+}: {
+  kaynak: DOMRect;
+  etiket: string;
+  /** Tailwind en çok genişlik sınıfı, ör. "max-w-5xl". */
+  genislik: string;
+  kapat: () => void;
+  children: ReactNode;
+}) {
+  const pencere = useRef<HTMLDialogElement>(null);
+  const kapaniyor = useRef(false);
+
+  const hareketAzalt = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function kaynaktanDonusum(d: HTMLDialogElement): string {
+    const r = d.getBoundingClientRect();
+    const dx = kaynak.left + kaynak.width / 2 - (r.left + r.width / 2);
+    const dy = kaynak.top + kaynak.height / 2 - (r.top + r.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(0.15)`;
+  }
+
+  useEffect(() => {
+    const d = pencere.current;
+    if (!d) return;
+    d.showModal();
+    if (hareketAzalt()) return;
+    d.animate(
+      [
+        { transform: kaynaktanDonusum(d), opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    // Yalnız açılışta bir kez çalışır.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function kapatAnimasyonlu() {
+    const d = pencere.current;
+    if (!d || kapaniyor.current) return;
+    kapaniyor.current = true;
+    if (hareketAzalt()) {
+      kapat();
+      return;
+    }
+    const a = d.animate(
+      [
+        { transform: "none", opacity: 1 },
+        { transform: kaynaktanDonusum(d), opacity: 0 },
+      ],
+      { duration: 300, easing: "ease-in", fill: "forwards" },
+    );
+    a.onfinish = () => kapat();
+  }
+
+  return (
+    <dialog
+      ref={pencere}
+      aria-label={etiket}
+      onCancel={(e) => {
+        e.preventDefault();
+        kapatAnimasyonlu();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) kapatAnimasyonlu();
+      }}
+      className={`m-auto max-h-screen w-11/12 overflow-y-auto bg-transparent p-0 backdrop:bg-siyah/50 ${genislik}`}
+    >
+      <div className="relative">
+        <button
+          type="button"
+          onClick={kapatAnimasyonlu}
+          aria-label="Kapat"
+          className="absolute end-3 top-3 z-10 inline-flex size-9 items-center justify-center bg-card text-foreground hover:bg-muted"
+        >
+          <Ikon ad="kapat" />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+/** Karşılaştırmada bir kişinin dikey kartı: kişi, özellikler, Genel profil. */
+function KisiKarti({ kisi, sira }: { kisi: TumListeKisisi; sira: number }) {
+  const n = useContext(SprintSayisi);
+  const renk = RENK[sira] ?? "bg-brand";
+  return (
+    <article
+      aria-label={`${kisi.ad} kartı`}
+      className={`${KUTU} flex flex-col gap-4`}
+    >
+      <header className="flex items-center gap-3 border-b border-border pb-4">
+        <Avatar ad={kisi.ad} renk={renk} />
+        <div className="min-w-0">
+          <h3 className={`${ALT_BASLIK} truncate`}>{kisi.ad}</h3>
+          <p className="text-body-sm text-muted-foreground">
+            {kisi.ekip ?? "—"}
+          </p>
+        </div>
+      </header>
+      <dl className="flex flex-col gap-2.5">
+        {OZELLIKLER.map((o) => (
+          <div key={o.anahtar} className="flex flex-col gap-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <dt className="text-body-sm text-muted-foreground">{o.ad}</dt>
+              <dd className="font-medium tabular-nums">
+                {bicimle(o, kisi, n)}
+              </dd>
+            </div>
+            {o.kaynakVar ? (
+              <Cubuk
+                deger={o.deger(kisi) ?? 0}
+                enBuyuk={o.enBuyuk(n)}
+                renk={renk}
+                ad={`${o.ad}: ${bicimle(o, kisi, n)}`}
+              />
+            ) : null}
+          </div>
+        ))}
+      </dl>
+      <GenelProfil kisiler={[kisi]} />
+    </article>
+  );
+}
+
+/**
+ * Karşılaştırma kartı (dikey): her özellikte kişilerin çubukları alt alta ve
+ * önde olan; en altta herkesin Genel profili üst üste.
+ */
+function KarsilastirmaKarti({
+  kisiler,
+}: {
+  kisiler: readonly TumListeKisisi[];
+}) {
+  const n = useContext(SprintSayisi);
+  const sonuclar = karsilastir(kisiler);
+  return (
+    <article
+      aria-label="Karşılaştırma kartı"
+      className={`${KUTU} flex flex-col gap-4`}
+    >
+      <header className="flex flex-col gap-2 border-b border-border pb-4">
+        <h3 className={ALT_BASLIK}>Karşılaştırma</h3>
+        <Lejant kisiler={kisiler} />
+      </header>
+      <dl className="flex flex-col gap-3">
+        {sonuclar.map((s) => (
+          <div key={s.ozellik.anahtar} className="flex flex-col gap-1">
+            <dt className="flex items-baseline justify-between gap-2 text-body-sm">
+              <span className="text-muted-foreground">{s.ozellik.ad}</span>
+              <span className="font-medium">{s.metin}</span>
+            </dt>
+            {kisiler.map((k, i) => (
+              <dd
+                key={k.id}
+                className="grid grid-cols-[1fr_auto] items-center gap-2"
+              >
+                <Cubuk
+                  deger={s.ozellik.deger(k) ?? 0}
+                  enBuyuk={s.ozellik.enBuyuk(n)}
+                  renk={RENK[i] ?? "bg-brand"}
+                  ad={`${k.ad}, ${s.ozellik.ad}: ${bicimle(s.ozellik, k, n)}`}
+                />
+                <span
+                  className={`w-16 text-right text-body-sm tabular-nums ${s.ondeOlanlar.includes(k.id) ? "font-semibold" : ""}`}
+                >
+                  {bicimle(s.ozellik, k, n)}
+                </span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <GenelProfil kisiler={kisiler} />
+    </article>
+  );
+}
+
+function OzellikKarsilastirmasi({
+  kisiler,
+  tek,
+}: {
+  kisiler: readonly TumListeKisisi[];
+  tek: boolean;
+}) {
+  const sonuclar = tek ? [] : karsilastir(kisiler);
+  const n = useContext(SprintSayisi);
+  return (
+    <section
+      aria-label="Özellik karşılaştırması"
+      className="flex flex-col gap-3"
+    >
+      <h3 className={ALT_BASLIK}>
+        {tek ? "Özellikler" : "Özellik karşılaştırması"}
+      </h3>
+      <div className="overflow-x-auto">
+        <table className="w-full text-body-sm">
+          <thead>
+            <tr className="bg-krem">
+              <th className={`${TABLO_BASLIK_SIKI} text-left`}>Özellik</th>
+              {kisiler.map((k, i) => (
+                <th key={k.id} className={`${TABLO_BASLIK_SIKI} text-left`}>
+                  <span className="flex items-center gap-1.5 whitespace-nowrap">
+                    <span
+                      aria-hidden="true"
+                      className={`size-2 ${YUVARLAK} ${RENK[i]}`}
+                    />
+                    {k.ad}
+                  </span>
+                </th>
+              ))}
+              {tek ? null : (
+                <th className={`${TABLO_BASLIK_SIKI} text-left`}>Önde olan</th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {OZELLIKLER.map((o) => {
+              const s = sonuclar.find((x) => x.ozellik.anahtar === o.anahtar);
+              return (
+                <tr key={o.anahtar} className="border-t border-border">
+                  <td className="px-2.5 py-2 whitespace-nowrap text-muted-foreground">
+                    {o.ad}
+                  </td>
+                  {kisiler.map((k, i) => {
+                    const onde = s?.ondeOlanlar.includes(k.id) ?? false;
+                    return (
+                      <td key={k.id} className="min-w-28 px-2.5 py-2">
+                        <span
+                          className={`block tabular-nums ${onde ? "font-semibold" : ""}`}
+                        >
+                          {bicimle(o, k, n)}
+                          {onde && s?.ondeOlanlar.length === 1 ? (
+                            <span aria-label="önde" className="ms-1">
+                              ★
+                            </span>
+                          ) : null}
+                        </span>
+                        {o.kaynakVar ? (
+                          <span className="mt-1 block">
+                            <Cubuk
+                              deger={o.deger(k) ?? 0}
+                              enBuyuk={o.enBuyuk(n)}
+                              renk={RENK[i] ?? "bg-brand"}
+                              ad={`${k.ad}, ${o.ad}: ${bicimle(o, k, n)}`}
+                            />
+                          </span>
+                        ) : null}
+                      </td>
+                    );
+                  })}
+                  {tek ? null : (
+                    <td className="px-2.5 py-2 font-medium whitespace-nowrap">
+                      {s?.metin}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function Lejant({
+  kisiler,
+  ilk = 0,
+}: {
+  kisiler: readonly TumListeKisisi[];
+  /** İlk kişinin renk sırası. */
+  ilk?: number;
+}) {
+  return (
+    <ul
+      className="flex flex-wrap justify-center gap-3 text-body-sm"
+      aria-label="Renkler"
+    >
+      {kisiler.map((k, i) => (
+        <li key={k.id} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className={`size-2.5 ${RENK[i + ilk]}`} />
+          {k.ad}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GenelProfil({ kisiler }: { kisiler: readonly TumListeKisisi[] }) {
+  const veri = useContext(Yetkinlikler);
+  return (
+    <section
+      aria-label="Genel profil"
+      className="flex flex-col gap-3 border-t border-border pt-5"
+    >
+      <h3 className={ALT_BASLIK}>Genel profil</h3>
+      {veri.durum === "tamam" ? (
+        <YetkinlikRadari kisiler={kisiler} veri={veri.kisiler} />
+      ) : (
+        <p className="text-body-sm text-muted-foreground">
+          {veri.durum === "yetkisiz"
+            ? "360° yetkinliklerini görme yetkiniz yok."
+            : "360° yetkinlikleri okunamadı."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Radar: eksenler seçili 360° dönemindeki yetkinlikler. Puan henüz yok (PO
+ * puan türüne karar verecek); şekil çizilmez, "Puan bekleniyor" yazar.
+ */
+function YetkinlikRadari({
+  kisiler,
+  veri,
+}: {
+  kisiler: readonly TumListeKisisi[];
+  veri: KisiYetkinlikleri;
+}) {
+  const kimlikler = kisiler.map((k) => k.id);
+  const donemler = ortakDonemler(veri, kimlikler);
+  const [donemId, setDonemId] = useState(donemler[0]?.id ?? "");
+  const eksenAdlari = donemYetkinlikleri(veri, kimlikler, donemId);
+  const [secili, setSecili] = useState(() => ilkRadarSecimi(eksenAdlari));
+  const [filtreAcik, setFiltreAcik] = useState(false);
+  const donemSeciciId = useId();
+  const filtreId = useId();
+
+  if (donemler.length === 0) {
+    return (
+      <p className="text-body-sm text-muted-foreground">
+        Yayımlanmış 360° dönemi yok.
+      </p>
+    );
+  }
+
+  const eksenler = eksenAdlari.filter((a) => secili.includes(a));
+  const R = 100;
+  const M = 150;
+  const m = eksenler.length;
+  const nokta = (i: number, oran: number) => {
+    const aci = (Math.PI * 2 * i) / m - Math.PI / 2;
+    return [
+      M + Math.cos(aci) * R * oran,
+      M + Math.sin(aci) * R * oran,
+    ] as const;
+  };
+  const cokgen = (oranlar: readonly number[]) =>
+    oranlar.map((o, i) => nokta(i, o).join(",")).join(" ");
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor={donemSeciciId} className="text-body-sm">
+          Dönem
+        </label>
+        <select
+          id={donemSeciciId}
+          value={donemId}
+          onChange={(e) => {
+            setDonemId(e.target.value);
+            setSecili(
+              ilkRadarSecimi(
+                donemYetkinlikleri(veri, kimlikler, e.target.value),
+              ),
+            );
+          }}
+          className={`${GIRDI} w-auto`}
+        >
+          {donemler.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.baslik}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          aria-expanded={filtreAcik}
+          aria-controls={filtreId}
+          onClick={() => setFiltreAcik((a) => !a)}
+          className={IKINCIL}
+        >
+          <Ikon ad="filtre" />
+          Filtrele
+          <span className="text-muted-foreground">
+            {eksenler.length} / {eksenAdlari.length}
+          </span>
+        </button>
+      </div>
+      {filtreAcik ? (
+        <fieldset
+          id={filtreId}
+          className="flex w-full flex-col gap-2 border border-border p-3 motion-safe:animate-belir"
+        >
+          <legend className="px-1 text-body-sm text-muted-foreground">
+            Grafikte gösterilecek yetkinlikler (en az {RADAR_EN_AZ})
+          </legend>
+          <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+            {eksenAdlari.map((ad) => {
+              const acik = secili.includes(ad);
+              const kilitli = acik && eksenler.length <= RADAR_EN_AZ;
+              return (
+                <label
+                  key={ad}
+                  className={`flex items-center gap-2 text-body-sm ${
+                    kilitli ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={acik}
+                    disabled={kilitli}
+                    onChange={() =>
+                      setSecili((s) => radarSeciminiDegistir(s, ad))
+                    }
+                    className="size-4 accent-secili"
+                  />
+                  {ad}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      ) : null}
+      {m < RADAR_EN_AZ ? (
+        <p className="text-body-sm text-muted-foreground">
+          Bu dönemde grafik için en az {RADAR_EN_AZ} yetkinlik gerekir.
+        </p>
+      ) : (
+        <svg
+          viewBox="-70 -10 440 320"
+          role="img"
+          aria-label={`Genel profil: ${eksenler.join(", ")}. Puan bekleniyor.`}
+          className="mx-auto w-full max-w-md"
+        >
+          {[0.25, 0.5, 0.75, 1].map((h) => (
+            <polygon
+              key={h}
+              points={cokgen(Array(m).fill(h))}
+              className="fill-none stroke-border"
+            />
+          ))}
+          {eksenler.map((ad, i) => {
+            const [x, y] = nokta(i, 1);
+            const [lx, ly] = nokta(i, 1.2);
+            return (
+              <g key={ad}>
+                <line x1={M} y1={M} x2={x} y2={y} className="stroke-border" />
+                <text
+                  x={lx}
+                  y={ly}
+                  textAnchor={
+                    Math.abs(lx - M) < 5 ? "middle" : lx > M ? "start" : "end"
+                  }
+                  dominantBaseline="middle"
+                  className="fill-muted-foreground text-body-sm"
+                >
+                  {ad}
+                </text>
+              </g>
+            );
+          })}
+          <text
+            x={M}
+            y={M}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className="fill-foreground text-body-sm"
+          >
+            Puan bekleniyor
+          </text>
+        </svg>
+      )}
+    </>
+  );
+}

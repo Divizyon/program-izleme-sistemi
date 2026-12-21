@@ -1,136 +1,1992 @@
 @import "tailwindcss";
 
-/* Karanlık tema: <html class="dark"> ile açılır */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Gece modu: <html data-mode="gece"> ile açılır (DESIGN_RULES §11) */
+@custom-variant dark (&:where([data-mode="gece"], [data-mode="gece"] *));
 
 /*
- * Tasarım token'ları — açıklamaları ve kaynakları için bkz. DESIGN.md
+ * Tasarım token'ları. Tek doğru kaynak DESIGN_RULES.md (1.1, 9 Aralık 2026);
+ * açıklamalar ve Tailwind sınıf eşlemesi DESIGN.md'de.
  *
- * ⚠️ GEÇİCİ DEĞERLER: Tasarım dosyası ve programın ortak teması netleşene
- * kadar NVIDIA Elements renkleri ile Newsreader/Inter yazı tipleri yer tutucu
- * olarak kullanılmaktadır. Token adları kalıcıdır; yalnızca değerler değişecektir.
+ * Varsayılan mod Gündüz. Gece modu aynı token adlarını farklı değerlerle
+ * kullanır (aşağıdaki [data-mode="gece"] bloğu); marka, buton ve durum
+ * renkleri iki modda aynıdır.
  *
  * Bileşenlerde ham renk kodu ya da piksel değeri yazılmaz, token kullanılır.
- * Bu dosya ve DESIGN.md aynı PR'da birlikte güncellenir.
+ * Bu dosya, DESIGN.md ve DESIGN_RULES.md aynı PR'da birlikte güncellenir.
  */
 
 @theme {
-  /* ---------- Renkler (aydınlık tema) ---------- */
-
-  /* Marka */
-  --color-primary: #0071df;
-  --color-primary-hover: #0060bd;
-  --color-primary-foreground: #ffffff;
-
-  /* Zemin ve metin */
-  --color-background: #ebeff2;
-  --color-foreground: #141619;
+  /* ---------- Renkler: DESIGN_RULES §3 (Gündüz) ---------- */
+  --color-page: #fffcf8;
+  --color-panel: #f4f0e9;
   --color-card: #ffffff;
-  --color-muted: #f3f5f7;
-  --color-muted-foreground: #696c6f;
+  /* deneme/ui-ux (16 Aralık): soluk dolgu bütün sayfalarda açık gri
+     (gri-dolgu, #e6e6e8); önce bej, sonra soluk sarıydı. Bölümlü seçici
+     zemini, arama kutusu, baş harf kutusu, ikincil düğme. Gece değeri aşağıda
+     değişmedi. */
+  --color-muted: var(--color-gri-dolgu);
+  /* deneme/ui-ux: tablo başlık şeridi. Eskiden Milky Cream (#f5ebd7), sonra
+     açık sarı; 16 Aralık'tan beri bütün sayfalarda açık gri (gri-dolgu).
+     Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-krem: var(--color-gri-dolgu);
+  /* deneme/ui-ux (16 Aralık): işe göre adlı mavi zeminler. Rengi değiştirmek
+     için yalnız burası ve gece bloğundaki karşılığı değişir.
+     uzerine: tablo satırı, seçilebilir kutu ve grafik gününün üzerine
+     gelince; etiket-zemin: açık mavi bilgi etiketi. */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 20%, transparent);
+  --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 30%, transparent);
+  /* deneme/ui-ux (15 Aralık): ana sayfa ve kenar menüsü yalnız Divizyon
+     sarısı ile siyah. siyah = DESIGN_RULES text (#141414), siyah-2 = text2
+     (#474741), page-acik = gündüz page (#fffcf8); üçü de iki modda sabit
+     (metalik siyah yüzey ve üstündeki açık yazı). */
+  --color-siyah: #141414;
+  --color-siyah-2: #474741;
+  --color-page-acik: #fffcf8;
+  /* deneme/ui-ux (16 Aralık): seçili durum, satır hover kutusu, sayfalama ve
+     başlık çizgisi gündüz siyah; gecede marka sarısı (koyu zeminde siyah
+     kaybolur). Gece değerleri [data-mode="gece"] bloğunda. */
+  --color-secili: var(--color-siyah);
+  --color-secili-2: var(--color-siyah-2);
+  --color-secili-yazi: var(--color-page-acik);
+  --color-baslik-cizgi: var(--color-siyah);
+  /* deneme/ui-ux (15 Aralık): Petrol mavisi. Yalnız küçük eylem noktaları:
+     ana sayfa düğmeleri, olumlu durum (pano içinde success yerine), çubuk.
+     Üstünde yazı petrol-metin (6:1). Kart zemini ya da geniş alan olmaz.
+     Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-petrol: #356b70;
+  --color-petrol-hover: #2b585c;
+  --color-petrol-metin: #fffcf8;
+  /* Marka turuncusu (Pantone 1505 C Pumpkin): grafik çizgisi ve metalik
+     kenar menüsü. Üstünde yazı siyah (7,4:1). */
+  --color-turuncu: #fd7304;
+  /* deneme/ui-ux (16 Aralık): Füme Mavi. Ana sayfada siyah ve sarının
+     yanında üçüncü renk (aşağıda "Ana sayfa paleti"). Üstünde yazı açık
+     (page-acik, 4,6:1). Tasarım kesinleşince DESIGN dosyalarına işlenecek. */
+  --color-fume: #64748b;
+  /* deneme/ui-ux (16 Aralık): Kritik etiketinin, çubuğunun ve noktasının
+     zemini. #e60000'ın birkaç ton açığı, doygunluğu korunmuş (pastel değil);
+     #cf3a2e solgun bulundu. Üstünde yazı ve işaret page-acik (yaklaşık
+     3,9:1; etiket yazısı kalın). */
+  --color-kritik-zemin: #f52a2a;
+  /* deneme/ui-ux (16 Aralık): ana sayfada soluk dolgu, tablo şeridi ve
+     seçili menü; açık gri. Üstünde yazı siyah. */
+  --color-gri-dolgu: #e6e6e8;
+  /* deneme/ui-ux (16 Aralık): Buz Mavisi. Yalnız soluk hover ve seçili satır
+     tonlarında (%5–30 saydam): satır hover'ı, kart hover geçişi. Eskiden
+     marka turuncusunun saydam tonuydu. */
+  --color-buz: #8ccfff;
+  /* deneme/ui-ux (16 Aralık): ClickUp mor (#7B68EE), yalnız "ClickUp'ta aç"
+     bağlantısında. Zemin soluk ton; yazı okunsun diye koyulaştırılmış tonu. */
+  --color-clickup: #7b68ee;
+  --color-clickup-metin: color-mix(in srgb, var(--color-clickup) 70%, black);
+  --color-accent: #bcb4a4;
+  --color-text: #141414;
+  --color-text-2: #474741;
+  --color-brand: #fab758;
+  --color-btn: #fab758;
+  --color-btn-hover: #e9a441;
+  --color-btn-text: #161616;
+  --color-success: #4faf76;
+  --color-warning: #ca974c;
+  /* DESIGN_RULES: #ff6b6b. deneme/ui-ux (16 Aralık): sitedeki bütün
+     kırmızılar tek ton, Kritik zemini (#f52a2a) ile aynı. */
+  --color-danger: var(--color-kritik-zemin);
 
-  /* Çizgi */
-  --color-border: #dbdee2;
-  --color-ring: #0071df;
+  /* ---------- Grafik serisi paleti: DESIGN_RULES §3.2 ----------
+   * Çok serili grafiklerde (ör. ekip karşılaştırması, T-32.1) her seriye bir
+   * renk. Gündüz ve Gece'de aynı kodlar (iki modda da kart ve sayfada ≥ 3:1);
+   * bu yüzden Gece bloğunda yeniden tanımlanmaz. */
+  --color-chart-1: #c97a12;
+  --color-chart-2: #2f7fd1;
+  --color-chart-3: #8a5cd6;
+  --color-chart-4: #1f9a8a;
+  --color-chart-5: #d14f8f;
+  --color-chart-6: #7f8f1f;
+  --color-chart-7: #a86a3c;
+  --color-chart-8: #5f7a99;
 
-  /* Durum renkleri */
-  --color-success: #237033;
-  --color-success-subtle: #dff1e0;
-  --color-warning: #7a5f00;
-  --color-warning-subtle: #fff9d3;
-  --color-destructive: #b82a40;
-  --color-destructive-subtle: #fce0e0;
-  --color-info: #0060bd;
-  --color-info-subtle: #e0f1ff;
+  /* ---------- Squad paleti (tuval: Sprint ilerlemesi / Sprint sonucu) ----------
+   * Squad sırasıyla 01–04; hafta şeridi ve gösterge kartları da aynı dört
+   * rengi kullanır. Gece'de yalnız squad-4 açılır (siyah zeminde görünsün). */
+  --color-squad-1: #e4bb4f;
+  --color-squad-2: #ca7a28;
+  --color-squad-3: #8e3d03;
+  --color-squad-4: #535955;
 
-  /* ---------- Yazı boyutu ölçeği ---------- */
-  --text-display: 1.75rem; /* 28px — özet kartı sayısı */
-  --text-display--line-height: 2.125rem;
-  --text-display--font-weight: 600;
+  /* ---------- Kabuk: yan menü, üst bar, hesap penceresi (195) ----------
+   * Tuvaldeki "Üst bar ile sayfa" tasarımı (gündüz / koyu). Yalnız kabukta
+   * kullanılır; sayfa içi kutular eski token'larla kalır. Gece değerleri
+   * [data-mode="gece"] bloğunda. */
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #f4f4f6;
+  --color-kabuk-cizgi: #ececf0;
+  --color-menu-secili: #fff6e8;
+  --color-menu-alt-secili: #fff1dc;
+  --color-menu-secili-yazi: #8a4200;
+  --color-kehribar: #f5a01a;
+  --color-kehribar-yazi: #1b1b1f;
+  /* Kabuk köşeleri (DESIGN_RULES §7 istisnası, 195): menü satırı 14 px,
+     alt satır 10 px, ikon düğmesi ve açılır pencere 12 px, pencere öğesi
+     8 px. Sayfa içi kutu ve düğmeler 7 px kalır. */
+  --radius-menu: 14px;
+  --radius-menu-alt: 10px;
+  --radius-kabuk: 12px;
+  --radius-kabuk-oge: 8px;
+  /* Hesap penceresinin gölgesi (tuval tasarımı). */
+  --shadow-kabuk: 0 8px 24px rgb(27 27 31 / 0.12);
+  /* Zil penceresi ve bildirim ayrıntısı (195, tuval "Bildirimler"). */
+  --radius-bildirim: 18px;
+  --radius-bildirim-ayrinti: 22px;
+  /* Bildirim ayrıntısındaki kutular (değer, bilgi kutuları). */
+  --radius-bildirim-kutu: 5px;
+  /* Sprint ilerlemesi (tuval "squad seçimli" V1): kutular, rozetler, çubuklar. */
+  --radius-sprint: 5px;
+  /* Giriş ekranı (kabuk dışı, DESIGN_RULES §7 istisnası): metin kutusu
+     12 px, düğme hap biçimi (tuval PI_MainD). */
+  --radius-giris: 12px;
+  --radius-giris-dugme: 999px;
+  --shadow-bildirim: 0 24px 60px rgb(20 20 30 / 0.2);
+  --shadow-bildirim-ayrinti: 0 30px 80px rgb(0 0 0 / 0.3);
 
-  --text-heading-lg: 1.75rem; /* 28px — sayfa başlığı (font-serif ile) */
-  --text-heading-lg--line-height: 2.125rem;
+  /* ---------- Ekranlarda kullanılan adlar → DESIGN_RULES token'ları ---------- */
+  --color-background: var(--color-page);
+  /* deneme/ui-ux: kenar menüsü krem; sayfa zemininden belirgin ayrılır. */
+  --color-sidebar: var(--color-page);
+  --color-foreground: var(--color-text);
+  /* Sayfa ve bölüm başlıkları, tablo başlığı: gündüz Riviera Blue, gece metin. */
+  /* Başlık ve tablo başlığı yazısı: gündüz siyah (16 Aralık; lacivert kalktı). */
+  --color-baslik: var(--color-text);
+  --color-muted-foreground: var(--color-text-2);
+  /* Sayfa bandı, kart zemini gibi geniş alanlarda kullanılmaz (§4). */
+  --color-primary: var(--color-btn);
+  --color-primary-hover: var(--color-btn-hover);
+  --color-primary-foreground: var(--color-btn-text);
+  --color-border: var(--line);
+  --color-ring: var(--color-focus);
+  --color-destructive: var(--color-danger);
+
+  /* İkincil buton ve satır hover'ı: muted'ın bir ton koyusu */
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-text) 6%,
+    var(--color-muted)
+  );
+  /* Yan menüde aktif öğe. DESIGN_RULES §7: marka %16; deneme/ui-ux (16
+     Aralık) açık gri (gri-dolgu). */
+  --color-nav-active: var(--color-gri-dolgu);
+
+  /* Durum renkleri metin olarak kullanılmaz (§4): yalnızca nokta ve %16 tonlu
+     zemin. Etiket yazısı text-foreground. */
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-success) 16%,
+    transparent
+  );
+  --color-warning-subtle: color-mix(
+    in srgb,
+    var(--color-warning) 16%,
+    transparent
+  );
+  --color-destructive-subtle: color-mix(
+    in srgb,
+    var(--color-danger) 16%,
+    transparent
+  );
+
+  /* ---------- Yazı boyutu ölçeği: DESIGN_RULES §6 ---------- */
+  --text-display: 1.875rem; /* 30px — KPI değeri */
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 500;
+
+  --text-heading-lg: 1.5rem; /* 24px — H1, sayfa başlığı */
+  --text-heading-lg--line-height: 1.25;
   --text-heading-lg--font-weight: 500;
 
-  --text-heading-md: 1.125rem; /* 18px */
-  --text-heading-md--line-height: 1.5rem;
+  --text-heading-md: 1rem; /* 16px — H2, bölüm ve kart başlığı */
+  --text-heading-md--line-height: 1.3;
   --text-heading-md--font-weight: 600;
 
-  --text-heading-sm: 0.875rem; /* 14px */
-  --text-heading-sm--line-height: 1.25rem;
+  --text-heading-sm: 0.875rem; /* 14px — alt başlık */
+  --text-heading-sm--line-height: 1.3;
   --text-heading-sm--font-weight: 600;
 
-  --text-body-md: 0.875rem; /* 14px */
-  --text-body-md--line-height: 1.25rem;
+  --text-body-md: 0.875rem; /* 14px — gövde, buton */
+  --text-body-md--line-height: 1.45;
   --text-body-md--font-weight: 400;
 
-  --text-body-sm: 0.8125rem; /* 13px */
-  --text-body-sm--line-height: 1.125rem;
+  --text-body-sm: 0.8125rem; /* 13px — küçük metin */
+  --text-body-sm--line-height: 1.4;
   --text-body-sm--font-weight: 400;
 
-  --text-label: 0.75rem; /* 12px */
-  --text-label--line-height: 1rem;
+  --text-label: 0.75rem; /* 12px — etiket, tablo başlığı; daha küçüğü yok */
+  --text-label--line-height: 1.4;
   --text-label--font-weight: 500;
 
-  /* ---------- Köşe yarıçapı ---------- */
-  --radius-sm: 0.375rem; /* 6px — buton, input */
-  --radius-md: 0.5rem; /* 8px — kutu, panel */
-  --radius-lg: 0.875rem; /* 14px — modal */
-  --radius-full: 9999px; /* badge, avatar */
+  /* ---------- Köşe yarıçapı (§7) ----------
+     deneme/ui-ux (15 Aralık): kutular (kartlar) 7px; DESIGN_RULES'taki 3px
+     tasarım kesinleşince güncellenecek. */
+  --radius-sm: 7px;
+  --radius-md: 7px;
+  --radius-lg: 7px;
 
-  /* ---------- Gölge ---------- */
-  /* Kutular gölge kullanmaz; yalnızca açılır öğeler için.
-     Renk :root / .dark içinde, çünkü Tailwind gölge değerini sınıfa gömer. */
-  --shadow-md: 0 4px 16px var(--shadow-md-color);
+  /* ---------- Gölge: yalnızca kartlarda, Atlassian çift gölgesi (§7) ---------- */
+  --shadow-card: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
+  /* Açılır öğeler (tarih seçici vb.) */
+  --shadow-md: 0 4px 16px rgb(9 30 66 / 0.25);
 
-  /* ---------- Boşluk ---------- */
-  --spacing: 0.25rem; /* 4px — p-4 = 16px */
+  /* ---------- Boşluk: 8px tabanlı ızgara; p-4 = 16px (§7) ---------- */
+  --spacing: 0.25rem;
+
+  /* ---------- Hareket (deneme/ui-ux; DESIGN.md'ye sonra işlenecek) ----------
+   * belir: aşağıdan hafifçe yükselerek görünür (satır, kart). Dolgu
+   *   "backwards": bitince transform kalmaz; yoksa her kart ayrı bir katman
+   *   olur ve sonraki kart, öncekinden taşan ipucu kutusunu örter.
+   * dolum: çubuk soldan sağa dolar (oran çubuğu). */
+  --animate-belir: belir 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  /* Raporlar · görünümler arası geçiş (app/raporlar/_aylik/gecis.tsx). */
+  --animate-rapor-cik-ileri: rapor-cik-ileri 260ms
+    cubic-bezier(0.55, 0, 1, 0.45) both;
+  --animate-rapor-cik-geri: rapor-cik-geri 260ms cubic-bezier(0.55, 0, 1, 0.45)
+    both;
+  --animate-rapor-gir-ileri: rapor-gir-ileri 380ms
+    cubic-bezier(0, 0.55, 0.45, 1) both;
+  --animate-rapor-gir-geri: rapor-gir-geri 380ms cubic-bezier(0, 0.55, 0.45, 1)
+    both;
+  --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* parilti: zemindeki geçiş soldan sağa yavaşça kayar (ana sayfa kartları). */
+  --animate-parilti: parilti 3s ease-in-out infinite alternate;
+  /* deste-arkaya: kart destesinde öndeki kart aşağı kayar, destenin arkasına
+     geçer ve son yerine yükselir (ana sayfa, kritik ekipler). Bitişte kartın
+     kendi transform'u (inline) geçerli olur. */
+  --animate-deste-arkaya: deste-arkaya 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* vitrin-yay: Marketplace vitrinindeki kategori yayında ışık soldan sağa akar. */
+  --animate-vitrin-yay: vitrin-yay 6s linear infinite;
+  /* vitrin-dagit: kartlar yukarıdan dönerek halkaya düşer (--rz: açı). */
+  --animate-vitrin-dagit: vitrin-dagit 900ms cubic-bezier(0.2, 0.9, 0.3, 1.15)
+    backwards;
+  /* vitrin-suzul: öndeki kart havada hafifçe süzülür. */
+  --animate-vitrin-suzul: vitrin-suzul 4s ease-in-out 900ms infinite;
+  /* Vitrin ayrıntı penceresi: kart dönüp büyür, içerik sırayla yükselir,
+     olgunluk çizgisi yukarıdan çizilir, noktalar belirir. */
+  --animate-vitrin-cevir: vitrin-cevir 700ms cubic-bezier(0.2, 0.9, 0.25, 1.05)
+    both;
+  --animate-vitrin-sol: vitrin-sol 300ms ease both;
+  --animate-vitrin-yuksel: vitrin-yuksel 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2)
+    both;
+  --animate-vitrin-ciz: vitrin-ciz 900ms cubic-bezier(0.6, 0, 0.3, 1) 600ms both;
+  --animate-vitrin-pat: vitrin-pat 450ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  @keyframes vitrin-cevir {
+    from {
+      opacity: 0;
+      transform: perspective(1400px) rotateY(-100deg) scale(0.45);
+    }
+    45% {
+      opacity: 1;
+    }
+  }
+  @keyframes vitrin-sol {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes vitrin-yuksel {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes vitrin-ciz {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes vitrin-pat {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes vitrin-dagit {
+    from {
+      opacity: 0;
+      transform: translateY(-220px) rotate(var(--rz, 0deg)) scale(0.35);
+    }
+    55% {
+      opacity: 1;
+    }
+  }
+  @keyframes vitrin-suzul {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
+  }
+
+  @keyframes vitrin-yay {
+    from {
+      stroke-dashoffset: 1500;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* halka: üst bardaki profil fotoğrafının parçalı halkası yavaşça döner (195). */
+  --animate-halka: halka 12s linear infinite;
+
+  @keyframes halka {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* salinim: menü ikonu sağa sola yavaşça salınıp durur (195). Hareket
+     döngünün ilk ~%12'sinde; ikonlar .menu-ikonu ile sırayla başlar. */
+  --animate-salinim: salinim 14s ease-in-out infinite;
+  /* zil-salla: zil üstüne gelince ve yeni uyarı gelince bir kez, kısa ve
+     güçlü sallanır (195). */
+  --animate-zil-salla: zil-salla 900ms ease-in-out;
+  /* Zil penceresi açılışı, liste öğeleri ve ayrıntı penceresi (195). */
+  --animate-bildirim-ac: bildirim-ac 380ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  --animate-bildirim-oge: bildirim-oge 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-ayrinti-ac: ayrinti-ac 450ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  --animate-cubuk-dol: cubuk-dol 800ms cubic-bezier(0.25, 0.9, 0.3, 1) both;
+  /* Sprint ekranları (tuval): sütun alttan yükselir, halka çizilir. */
+  --animate-sutun-yuksel: sutun-yuksel 700ms cubic-bezier(0.25, 0.8, 0.25, 1)
+    backwards;
+  --animate-halka-ciz: halka-ciz 1100ms cubic-bezier(0.25, 0.8, 0.25, 1)
+    backwards;
+
+  @keyframes sutun-yuksel {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes halka-ciz {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+
+  @keyframes bildirim-ac {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.92);
+    }
+  }
+  @keyframes bildirim-oge {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes ayrinti-ac {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+    }
+  }
+  @keyframes cubuk-dol {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes zil-salla {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    15% {
+      transform: rotate(-16deg);
+    }
+    30% {
+      transform: rotate(14deg);
+    }
+    45% {
+      transform: rotate(-10deg);
+    }
+    60% {
+      transform: rotate(6deg);
+    }
+    75% {
+      transform: rotate(-3deg);
+    }
+  }
+  /* donus: menü ikonu sağa sola yavaşça döner (195, tuval tasarımı;
+     sinüs dalgasına yakın, 8,8 s). */
+  --animate-donus: donus 8.8s ease-in-out infinite;
+
+  @keyframes donus {
+    0%,
+    100% {
+      transform: rotateY(0deg) rotateX(11deg);
+    }
+    25% {
+      transform: rotateY(30deg) rotateX(6deg);
+    }
+    50% {
+      transform: rotateY(0deg) rotateX(-7deg);
+    }
+    75% {
+      transform: rotateY(-30deg) rotateX(-2deg);
+    }
+  }
+
+  @keyframes salinim {
+    0%,
+    12%,
+    100% {
+      transform: rotate(0deg);
+    }
+    3% {
+      transform: rotate(-12deg);
+    }
+    6% {
+      transform: rotate(10deg);
+    }
+    9% {
+      transform: rotate(-5deg);
+    }
+  }
+
+  @keyframes belir {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes dolum {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes deste-arkaya {
+    0% {
+      transform: translateY(0) scale(1);
+      z-index: 60;
+    }
+    45% {
+      transform: translateY(55%) rotate(-2deg) scale(0.97);
+      z-index: 60;
+    }
+    55% {
+      z-index: 0;
+    }
+    100% {
+      z-index: 0;
+    }
+  }
+
+  @keyframes parilti {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
 }
 
 /* Yazı tipleri: next/font'un tanımladığı değişkenlere bağlanır (layout.tsx) */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), system-ui, sans-serif;
   --font-mono: var(--font-roboto-mono), ui-monospace, Menlo, monospace;
 }
 
-/* Gölge rengi (aydınlık tema) */
+/* Türetilen token'lar (§3). :root'ta tanımlı oldukları için mod değişince
+   yeniden hesaplanır. */
 :root {
-  --shadow-md-color: rgb(20 22 25 / 0.12);
+  --line: color-mix(in srgb, var(--color-text) 11%, transparent);
+  --color-focus: var(--color-brand);
 }
 
-/* ---------- Karanlık tema: aynı token adları, farklı değerler ---------- */
-.dark {
-  --color-primary: #3d95f0;
-  --color-primary-hover: #5aa7f3;
-  --color-primary-foreground: #0f1114;
-
-  --color-background: #0f1114;
-  --color-foreground: #eceff2;
-  --color-card: #1a1d21;
-  --color-muted: #24282d;
-  --color-muted-foreground: #9ba0a6;
-
-  --color-border: #2e3238;
-  --color-ring: #3d95f0;
-
-  --color-success: #5fbf6e;
-  --color-success-subtle: #16301b;
-  --color-warning: #e3be00;
-  --color-warning-subtle: #332b05;
-  --color-destructive: #f0707f;
-  --color-destructive-subtle: #3d1820;
-  --color-info: #6ab0f5;
-  --color-info-subtle: #12263d;
-
-  --shadow-md-color: rgb(0 0 0 / 0.5);
+/* ---------- Gece: DESIGN_RULES §3 ve §3.1 ---------- */
+[data-mode="gece"] {
+  --color-squad-4: #8c918e;
+  color-scheme: dark;
+  /* 195 (Sıla, 18 Ara): gece tam siyah. Sayfa, üst bar ve yan menü #000;
+     kutular eski sayfa tonunda (#141414), çerçeveyle ayrılır. */
+  --color-page: #000000;
+  --color-panel: #000000;
+  --color-card: #141414;
+  /* Kabuk (195): menü ve üst bar tam siyah. */
+  --color-kabuk: #000000;
+  --color-kabuk-uzerine: #18181d;
+  --color-kabuk-cizgi: #202027;
+  --color-menu-secili: #22150a;
+  --color-menu-alt-secili: #2d1b08;
+  --color-menu-secili-yazi: #ffb547;
+  /* deneme/ui-ux (16 Aralık): gri dolgular kart zemininden belirgin ayrılsın
+     (eskiden #2a2925, karttan zor seçiliyordu). */
+  --color-muted: #36352f;
+  --color-krem: #36352f;
+  --color-gri-dolgu: #44433c;
+  --color-secili: var(--color-brand);
+  --color-secili-2: color-mix(in srgb, var(--color-brand) 80%, white);
+  --color-secili-yazi: var(--color-siyah);
+  --color-baslik-cizgi: var(--color-brand);
+  /* Koyu zeminde etiket zemini daha yoğun. Üzerine gelme zemini %22: gri
+     yazı (text-2) üstünde 4.76:1 kalsın (TL, PR #261; %34'te 3.46:1'di). */
+  --color-uzerine: color-mix(in oklab, var(--color-buz) 22%, transparent);
+  --color-etiket-zemin: color-mix(in oklab, var(--color-buz) 45%, transparent);
+  /* Gece kenar menüsü eskisi gibi panel renginde. */
+  --color-sidebar: var(--color-panel);
+  /* Gündüzde gri; gecede DESIGN_RULES §7 marka %16. */
+  --color-nav-active: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  /* Gece: ClickUp mor yazısı koyu zeminde açık tonla okunur. */
+  --color-clickup-metin: color-mix(in srgb, var(--color-clickup) 60%, white);
+  --color-accent: #474741;
+  --color-text: #fffcf8;
+  --color-text-2: #bcb4a4;
+  --color-baslik: var(--color-text);
 }
 
-/* Varsayılan sayfa görünümü */
+/* Durum rozeti ve durum noktası (§8 ".state"): durum renginde nokta +
+   text renginde yazı. Rozette ayrıca bg-*-subtle (%16 ton) kullanılır. */
+@utility nokta-success {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-success);
+  }
+}
+
+@utility nokta-warning {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-warning);
+  }
+}
+
+@utility nokta-destructive {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-danger);
+  }
+}
+
+@utility nokta-notr {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-text-2);
+  }
+}
+
+/* Metalik turuncu (deneme/ui-ux): marka renginden açık bir parlama, koyu
+   bir gölge ve üstte ince ışık çizgisi. Kenar menüsü başlıklarının hover'ı;
+   yalnızca ::before katmanında kullanılır, opaklıkla yumuşak geçer. Tasarım
+   kesinleşince DESIGN.md'ye işlenecek. */
+/* Kayan geçiş için zemin iki kat geniş (animate-parilti ile, deneme/ui-ux). */
+@utility zemin-genis {
+  background-size: 200% 100%;
+}
+
+@utility metalik-turuncu {
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-brand) 55%, white) 0%,
+    var(--color-brand) 38%,
+    var(--color-btn-hover) 74%,
+    color-mix(in srgb, var(--color-brand) 80%, white) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.08),
+    0 1px 3px color-mix(in srgb, var(--color-btn-hover) 45%, transparent);
+}
+
 @layer base {
+  /* fieldset varsayılan olarak içeriğinden dar olamaz (min-inline-size:
+     min-content); filtre kutusunda uzun seçenek adı kutuyu taşırıyordu
+     (deneme/ui-ux). */
+  fieldset {
+    min-inline-size: 0;
+  }
+
+  /* deneme/ui-ux (15 Aralık): düğmelerin köşesi kutularla aynı (7px):
+     <button>, sekmeler, düğme gibi görünen bağlantılar (inline-flex ve sabit
+     yükseklik), kartların ok düğmesi ve bölümlü seçiciler (kutusu ve kayan
+     beyaz seçim tuşu dahil). Base katmanında: bir bileşen
+     rounded-* ile kendi köşesini yazarsa o geçerli olur. */
+  button,
+  [role="tab"],
+  [role="tablist"],
+  a.inline-flex:is(.h-8, .h-9, .h-10, .h-11),
+  .pano-ok,
+  .kayan-secim,
+  .kayan-secim > [data-kayan-tus] {
+    border-radius: var(--radius-md);
+  }
+
+  /* deneme/ui-ux: gündüz zemini düz sayfa rengi (#fffcf8); kenar menüsü ve
+     üst şerit de aynı renk (15 Aralık). Kayan renk lekeleri (body::before)
+     yalnız gecede. */
   body {
-    background-color: var(--color-background);
+    --zemin-ton: 14%;
+    background-color: var(--color-page);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+  }
+  [data-mode="gece"] body {
+    --zemin-ton: 6%;
+    background-color: var(--color-background);
+  }
+
+  [data-mode="gece"] body::before {
+    content: "";
+    position: fixed;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        circle at 22% 18%,
+        color-mix(in srgb, var(--color-brand) var(--zemin-ton), transparent) 0%,
+        transparent 32%
+      ),
+      radial-gradient(
+        circle at 78% 30%,
+        color-mix(in srgb, var(--color-krem) 70%, transparent) 0%,
+        transparent 36%
+      ),
+      radial-gradient(
+        circle at 60% 82%,
+        color-mix(in srgb, var(--color-brand) var(--zemin-ton), transparent) 0%,
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 15% 75%,
+        color-mix(in srgb, var(--color-krem) 60%, transparent) 0%,
+        transparent 34%
+      );
+    will-change: transform;
+  }
+
+  /* Lekeler yalnız giriş ekranında kayar; öbür sayfalarda durağan. */
+  [data-mode="gece"] body:has(main[data-giris])::before {
+    animation: zemin-kayma 40s ease-in-out infinite alternate;
+  }
+
+  /* Sayfa zeminindeki renk lekelerinin yavaş kayması (deneme/ui-ux). */
+  @keyframes zemin-kayma {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+      transform: translate3d(-4%, 3%, 0) rotate(8deg) scale(1.05);
+    }
+    100% {
+      transform: translate3d(3%, -2%, 0) rotate(-6deg) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+    }
+  }
+
+  /* Başlıklar Montserrat (§6) */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+
+  /* Odak halkası (§9): 2px marka, 2px boşluk; kaldırılmaz. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Tablo (§8): başlık 12px/600 text2 + 2px alt çizgi, satır 40px, ilk
+     sütun tek satır, satır hover muted. */
+  thead th {
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+    border-bottom: 2px solid var(--line);
+  }
+
+  tbody tr {
+    height: 2.5rem;
+  }
+
+  tbody tr:hover {
+    background-color: var(--color-muted);
+  }
+
+  thead tr > :first-child,
+  tbody tr > :first-child {
+    white-space: nowrap;
+  }
+}
+
+/* Öne çıkma (deneme/ui-ux; React Bits "JellyRadio"daki büyüme / küçülme
+ * fikri, zıplamasız): üzerine gelinen düğme hafifçe büyüyüp öne çıkar, aynı
+ * gruptaki (kardeş) düğmeler hafifçe küçülür. Kartlar hareket etmez. Kenar menüsü (aside) ve pasif
+ * düğmeler hariç; dokunmatik ekranda ve hareketi azaltma tercihinde yok.
+ * Grafik (svg) içindeki tıklanabilir alanlar da hariç: SVG'de scale öğenin
+ * ortasından değil çizimin sol üst köşesinden işler, noktaları ve etiketleri
+ * yerinden kaydırırdı (Talep ve Destek haftalık grafiği).
+ *
+ * Katmansız (unlayered) yazıldı: Tailwind'in transition-* yardımcıları
+ * katman içinde olduğu için `scale` geçişini silerdi. Burada geçiş listesi
+ * yardımcıların canlandırdığı özellikleri de içerir. */
+/* Düğme gibi görünen bağlantı ve özet (summary): zemini ya da çerçevesi olan.
+ * Köşeler kare olduğundan (deneme/ui-ux) artık rounded-full ile seçilmez. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(
+    button:not(:disabled),
+    [role="button"],
+    a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border),
+    summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border),
+    .one-cikan-kart,
+    .kart
+  ):not(aside *, .kayan-secim *, svg *) {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, translate,
+      rotate, transform, scale;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Kardeşler: grupta biri öne çıkınca ötekiler küçülür. */
+  :has(
+      > :is(
+          button:not(:disabled, .kart),
+          [role="button"],
+          a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+          summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
+        ):not(aside *, .kayan-secim *, svg *):hover
+    )
+    > :is(
+      button:not(:disabled, .kart),
+      [role="button"],
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+      summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
+    ):not(:hover) {
+    scale: 0.95;
+  }
+
+  /* Öne çıkan: büyür, kardeşlerinin üstünde durur (flex / grid öğesinde
+   * z-index konumlandırma gerektirmez). */
+  :is(
+      button:not(:disabled, .kart),
+      [role="button"],
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart),
+      summary:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border)
+    ):not(aside *, .kayan-secim *, svg *):hover {
+    scale: 1.06;
+    z-index: 1;
+  }
+
+  /* Basınca: düğme hafifçe içe göçer (tıklama geri bildirimi). */
+  :is(
+      button:not(:disabled, .kart),
+      [role="button"],
+      a:is(.bg-brand, .bg-primary, .bg-card, .bg-muted, .border):not(.kart)
+    ):not(aside *, svg *):active {
+    scale: 0.96;
+    transition-duration: 90ms;
+  }
+}
+
+/* ======================================================================
+ * Etkileşim dili (deneme/ui-ux, 14 Aralık): kare köşe, Riviera Blue derinlik,
+ * marka turuncusu ışık. JavaScript tarafı components/EtkilesimKatmani.tsx:
+ * zemin ağı (canvas) ve imlecin kart üzerindeki yeri (--mx / --my). Hepsi
+ * hareketi azaltma tercihinde kapanır.
+ * ====================================================================== */
+
+/* ---- Kart: imleci izleyen ışık çerçevesi ve derinlik gölgesi ---- */
+.kart {
+  position: relative;
+}
+/* Kutuların köşesi (deneme/ui-ux, 15 Aralık): bütün kartlar ve ana sayfanın
+ * çerçeveli kutuları 7px; kart ışığı çerçevesi de aynı köşeyi izler. */
+.kart,
+.cerceve-pano {
+  border-radius: var(--radius-md);
+}
+.kart::after {
+  border-radius: inherit;
+}
+/* İçinde açılır liste (AcilirFiltre) açık olan kart öne çıkar. Kartlar
+ * kaydırma animasyonuyla ayrı katman olduğu için listenin z-index'i kartın
+ * dışına geçmez; kart öne alınmazsa sonraki kart listenin üstünü örter. */
+.kart:has([data-acik="true"]) {
+  z-index: 20;
+}
+.kart::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  padding: 1px;
+  background: radial-gradient(
+    18rem circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 75%, transparent) 0%,
+    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 25%, transparent)
+      40%,
+    transparent 72%
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* deneme/ui-ux (16 Aralık): üzerine gelince sarı ışık çerçevesi kapalı
+     (kullanıcı kararı); .kart::after hep opacity 0. Gölge kalır. */
+  .kart:hover {
+    box-shadow:
+      0 18px 40px -22px color-mix(in srgb, var(--color-siyah) 30%, transparent),
+      0 2px 6px -2px color-mix(in srgb, var(--color-siyah) 12%, transparent);
+  }
+}
+
+/* Kutular üzerine gelince yerinden oynamaz (kullanıcı kararı): eğilme,
+ * büyüme ve yükselme yok; yalnızca ışık çerçevesi ve gölge değişir. */
+:is(.kart, .one-cikan-kart):hover {
+  translate: none;
+  scale: none;
+}
+
+/* ---- Birincil düğme: üzerine gelince ışık süzülür, alttan turuncu parlar ---- */
+:is(button, a):is(.bg-brand, .bg-primary):not(aside *) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(button, a):is(.bg-brand, .bg-primary):not(aside *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-page-acik) 55%, transparent) 50%,
+    transparent 70%
+  );
+  translate: -110% 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(button, a):is(.bg-brand, .bg-primary):not(aside *)::after {
+    transition: translate 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(button, a):is(.bg-brand, .bg-primary):not(aside *, :disabled):hover {
+    box-shadow: 0 10px 24px -10px
+      color-mix(in srgb, var(--color-btn-hover) 85%, transparent);
+  }
+  :is(button, a):is(.bg-brand, .bg-primary):not(
+      aside *,
+      :disabled
+    ):hover::after {
+    translate: 110% 0;
+  }
+}
+
+/* ---- Metal yüzeyler (ana sayfa; sarı ve siyah) ----
+ * İçindeki token'lar yüzeye göre yeniden tanımlanır; içerideki
+ * text-foreground, bg-muted, bg-card, border-border … kendiliğinden uyar.
+ * --kart-isik: imleci izleyen çerçeve ışığının rengi (.kart::after).
+ * Arada bir yüzeyden yumuşak, çapraz bir parıltı geçer (::before). */
+.metal-yuzey {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.metal-yuzey::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in srgb, var(--parilti-rengi, white) 14%, transparent) 50%,
+    transparent 60%
+  );
+  translate: -100% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .metal-yuzey::before {
+    animation: metal-parilti 10s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+}
+
+/* ---- Ana sayfa renkleri (deneme/ui-ux, 15 Aralık): yalnız Divizyon
+ * sarısı (brand) ve siyah. Pano (.pano-renk) içinde soluk dolgular ve tablo
+ * şeridi sarının açık tonu, başlıklar siyah. Gündüz ve gecede kart zeminiyle
+ * karıştığı için iki modda da uyar. */
+.pano-renk {
+  --color-baslik: var(--color-foreground);
+  --color-muted: color-mix(in srgb, var(--color-brand) 14%, var(--color-card));
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-brand) 26%,
+    var(--color-card)
+  );
+  --color-krem: color-mix(in srgb, var(--color-brand) 24%, var(--color-card));
+  /* Ana sayfada olumlu durum (Normal, Planında, sorun yok) petrol mavisi;
+     kırmızıdan açıklıkla da ayrılır. */
+  --color-success: var(--pano-olumlu, var(--color-petrol));
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--pano-olumlu, var(--color-petrol)) 14%,
+    transparent
+  );
+}
+
+/* ---- Sayfa zemini (deneme/ui-ux, 16 Aralık): gündüzde bütün sayfalarda
+ * ana sayfadaki gibi düz beyaz (card); kenar menüsü ve üst şerit de aynı.
+ * Gece modu eskisi gibi. */
+:root:not([data-mode="gece"]) body {
+  --color-page: var(--color-card);
+  --color-background: var(--color-page);
+  --color-sidebar: var(--color-page);
+}
+
+/* ---- Ana sayfa paleti (deneme/ui-ux, 16 Aralık): DESIGN_RULES'taki siyah
+ * (text) ve Divizyon sarısı (brand), yanında Füme Mavi. Ana sayfa açıkken
+ * (body içinde .pano-renk varken) ve yalnız gündüz modunda; kenar menüsü ve
+ * üst şerit dahil bütün ekranın token'larını değiştirir. Öbür sayfalar ve
+ * gece modu eskisi gibi.
+ *   Zemin, menü, üst şerit · düz beyaz (bütün sayfalarda, yukarıda)
+ *   Koyu kartlar, başlıklar · siyah
+ *   Marka, düğmeler, çubuklar · sarı (üstünde yazı siyah)
+ *   Soluk dolgu, tablo şeridi, seçili menü · gri-dolgu (#e6e6e8)
+ *   Olumlu durum, ikincil düğmeler, grafikte ikinci seri · Füme Mavi
+ *   Geride / kritik · danger (kırmızı) */
+:root:not([data-mode="gece"]) body:has(.pano-renk) {
+  --color-petrol: var(--color-fume);
+  --color-petrol-hover: color-mix(in srgb, var(--color-fume) 82%, black);
+  --color-petrol-metin: var(--color-page-acik);
+  --pano-olumlu: var(--color-fume);
+
+  --color-muted: var(--color-gri-dolgu);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-gri-dolgu) 92%,
+    var(--color-siyah)
+  );
+  --color-krem: var(--color-gri-dolgu);
+  --color-nav-active: var(--color-gri-dolgu);
+  --color-baslik: var(--color-siyah);
+
+  --color-chart-2: var(--color-fume);
+}
+/* .pano-renk kendi soluk dolgusunu tanımladığı için (yukarıda, iki mod)
+ * gündüzde pano içinde de gri-dolgu geçerli olsun. */
+:root:not([data-mode="gece"]) .pano-renk {
+  --color-muted: var(--color-gri-dolgu);
+  --color-muted-hover: color-mix(
+    in srgb,
+    var(--color-gri-dolgu) 92%,
+    var(--color-siyah)
+  );
+  --color-krem: var(--color-gri-dolgu);
+}
+/* Siyah kartların içinde olumlu durum Füme Mavi'nin açık tonu; koyu zeminde
+ * okunur kalsın. */
+:root:not([data-mode="gece"]) body:has(.pano-renk) .yuzey-siyah {
+  --color-success: color-mix(in srgb, var(--color-fume) 55%, white);
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-fume) 30%,
+    transparent
+  );
+}
+
+/* Sprint kartı: metalik Divizyon sarısı. Sol üstte açık parlama, sağ altta
+ * bir ton koyu sarı (btn-hover); yazılar siyah. Düğme siyah, yazısı açık
+ * (marka rengi yazı rengi olmaz, DESIGN_RULES §4). */
+.yuzey-sprint {
+  --color-foreground: var(--color-siyah);
+  --color-baslik: var(--color-siyah);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-siyah) 78%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 35%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 55%, transparent);
+  --color-card: color-mix(in srgb, white 28%, transparent);
+  --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
+  --kart-isik: var(--color-siyah);
+
+  color: var(--color-foreground);
+  background-color: var(--color-brand);
+  background-image:
+    radial-gradient(
+      90% 70% at 0% 0%,
+      color-mix(in srgb, white 38%, transparent) 0%,
+      transparent 65%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-brand) 80%, white) 0%,
+      var(--color-brand) 45%,
+      var(--color-btn-hover) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 60%, transparent),
+    0 14px 30px -20px
+      color-mix(in srgb, var(--color-btn-hover) 80%, transparent);
+}
+
+/* Uyarı destesinin öndeki kartı (PO, 17 Aralık): gündüz beyaz ve gölgeli, gece
+ * siyah yüzey (aşağıdaki .yuzey-siyah). */
+.deste-onde {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+}
+[data-mode="gece"] .deste-onde {
+  border-color: transparent;
+  background-color: var(--color-siyah);
+}
+
+/* Dikkat gerektirenler: metalik siyah (kenar menüsüyle aynı yüzey), yazılar
+ * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi, kart ışığı). İçteki satırlar yarı saydam açık katman. */
+.yuzey-siyah,
+[data-mode="gece"] .deste-onde,
+[data-mode="gece"] main[data-giris] {
+  --color-foreground: var(--color-page-acik);
+  --color-baslik: var(--color-page-acik);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-page-acik) 70%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 9%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 15%, transparent);
+  --color-card: color-mix(in srgb, white 5%, transparent);
+  --color-border: color-mix(in srgb, white 12%, transparent);
+  --kart-isik: var(--color-brand);
+  --parilti-rengi: var(--color-brand);
+  --color-baslik-cizgi: var(--color-brand);
+
+  color: var(--color-foreground);
+}
+
+/* Giriş · Damla: Gece modunda sahne koyu (tasarım); Gündüz'de sayfa zemini. */
+[data-mode="gece"] main[data-giris] {
+  background-color: var(--color-siyah);
+}
+
+/* Metalik siyah zemin: kenar menüsü ve Dikkat gerektirenler kartı. Koyu
+ * gövdede çapraz, çok hafif açık bir parlama ve üstte ince ışık çizgisi. */
+@utility metalik-siyah {
+  background-color: var(--color-siyah);
+  background-image:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, white 9%, transparent) 0%,
+      transparent 28%,
+      transparent 62%,
+      color-mix(in srgb, white 5%, transparent) 80%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-siyah-2) -60%,
+      var(--color-siyah) 45%,
+      var(--color-siyah) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+}
+
+/* Metalik turuncu (Pumpkin) zemin: kenar menüsü. Üstte açık parlama, altta
+ * bir ton koyu turuncu, çapraz yumuşak ışık ve üstte ince ışık çizgisi. */
+@utility metalik-pumpkin {
+  background-color: var(--color-turuncu);
+  background-image:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, white 22%, transparent) 0%,
+      transparent 30%,
+      transparent 60%,
+      color-mix(in srgb, white 10%, transparent) 78%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-turuncu) 82%, white) 0%,
+      var(--color-turuncu) 40%,
+      color-mix(in srgb, var(--color-turuncu) 86%, var(--color-siyah)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 40%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--color-siyah) 12%, transparent);
+}
+
+/* Kenar menüsü: metalik turuncu. Zemin turuncu olduğu için yazılar siyah;
+ * açık ve üzerine gelinen başlık metalik siyah, yazısı açık (primary-
+ * foreground). Dallanan çizgide vurgu siyah (primary). */
+.kenar-metal {
+  --color-foreground: var(--color-siyah);
+  --color-muted-foreground: color-mix(
+    in srgb,
+    var(--color-siyah) 74%,
+    transparent
+  );
+  --color-muted: color-mix(in srgb, white 20%, transparent);
+  --color-muted-hover: color-mix(in srgb, white 30%, transparent);
+  --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
+  --color-nav-active: color-mix(in srgb, var(--color-siyah) 14%, transparent);
+  --color-primary: var(--color-siyah);
+  --color-primary-foreground: var(--color-page-acik);
+
+  color: var(--color-foreground);
+}
+
+/* Ana sayfa beyaz kartlarının ince çerçevesi ve gölgesi. */
+.cerceve-pano {
+  border: 1px solid color-mix(in srgb, var(--color-siyah) 10%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-siyah) 8%, transparent);
+}
+[data-mode="gece"] .cerceve-pano {
+  border-color: var(--line);
+}
+
+/* Kart başlığının yanındaki ok: beyaz ve sarı kartta siyah zemin + sarı ok,
+ * siyah kartta sarı zemin + siyah ok. */
+/* deneme/ui-ux (16 Aralık): siyah düğmede ok beyaz (eskiden sarı). */
+.pano-ok {
+  background-color: var(--color-siyah);
+  color: var(--color-page-acik);
+}
+.pano-ok:hover {
+  background-color: var(--color-siyah-2);
+}
+.yuzey-siyah .pano-ok {
+  background-color: var(--color-brand);
+  color: var(--color-siyah);
+}
+.yuzey-siyah .pano-ok:hover {
+  background-color: var(--color-btn-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.yuzey-sprint, .yuzey-siyah, .cerceve-pano).kart:hover {
+    box-shadow: 0 20px 40px -24px
+      color-mix(in srgb, var(--color-siyah) 55%, transparent);
+  }
+}
+
+/* Grafik çubukları: koyu sarıdan (btn-hover) sarıya. Yatay çubukta soldan
+ * sağa, dikey çubukta alttan üste. */
+@utility cubuk-marka {
+  background-image: linear-gradient(
+    to right,
+    var(--color-btn-hover),
+    var(--color-brand)
+  );
+}
+@utility cubuk-marka-dikey {
+  background-image: linear-gradient(
+    to top,
+    var(--color-btn-hover),
+    var(--color-brand)
+  );
+}
+
+@keyframes metal-parilti {
+  0% {
+    translate: -100% 0;
+  }
+  32%,
+  100% {
+    translate: 100% 0;
+  }
+}
+
+/* ---- Tablo başlığı: gri şeritte başlık rengi (gündüz siyah) ---- */
+.bg-krem :is(th, td) {
+  color: var(--color-baslik);
+}
+
+/* Kaydırma çubuğu görünmez (195, yan menü): kısa ekranda tekerlekle yine
+ * kayar, çubuk yer kaplamaz. */
+.kaydirma-cubugu-yok {
+  scrollbar-width: none;
+}
+.kaydirma-cubugu-yok::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Menü ikonları (195): sağa sola yavaşça döner, sırayla ----
+ * Çerçeve perspektif verir; ikon rotateY ile döner, beş katman arka arkaya
+ * (translateZ) koyulaşarak derinlik verir. Her ikon menüdeki sırasına
+ * (--sira, MenuIkonu) göre 0,84 s geç başlar: aynı anda değil, dalga gibi.
+ * Hareketi azaltma açıkken hafif yan duruşta sabit kalır. */
+.menu-ikonu-cerceve {
+  perspective: 120px;
+}
+.menu-ikonu {
+  transform-style: preserve-3d;
+  transform: rotateY(-22deg) rotateX(8deg);
+  animation-delay: calc(var(--sira, 0) * 0.84s);
+}
+.menu-ikonu-katman:nth-child(1) {
+  transform: translateZ(-6px);
+  filter: brightness(0.45);
+}
+.menu-ikonu-katman:nth-child(2) {
+  transform: translateZ(-4.5px);
+  filter: brightness(0.5);
+}
+.menu-ikonu-katman:nth-child(3) {
+  transform: translateZ(-3px);
+  filter: brightness(0.58);
+}
+.menu-ikonu-katman:nth-child(4) {
+  transform: translateZ(-1.5px);
+  filter: brightness(0.7);
+}
+
+/* Üst bardaki zil aynı salınımla (12°) sallanır; tepesinden asılı gibi
+   üst ortadan döner (195). */
+.zil-ikonu {
+  transform-origin: 50% 2px;
+}
+
+/* ---- Bölünmüş başlık (components/BolunmusMetin.tsx): kelimeler alttan,
+ * maskenin içinden sırayla yükselir. ---- */
+.kelime-kap {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+  vertical-align: bottom;
+}
+.kelime {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kelime {
+    animation: kelime-yuksel 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--k, 0) * 55ms + var(--gecikme, 0ms));
+  }
+}
+@keyframes kelime-yuksel {
+  from {
+    translate: 0 105%;
+    rotate: 4deg;
+    opacity: 0;
+  }
+}
+
+/* Sayfa başlığı kartların üstünde durur: ipucu kutusu aşağı taşarsa
+ * kartların altında kalmaz (başlık kaydırmada katman olur). */
+main > header:first-child {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---- Kaydırma (kartların kaydırınca soluktan netleşmesi deneme/ui-ux'ta
+ * kaldırıldı; kartlar her zaman net): sayfa başlığı çıkarken yavaşça geride kalır; zemin lekeleri sayfayla yavaş kayar
+ * (parallax). Yalnızca kaydırmaya bağlı animasyonu destekleyen
+ * tarayıcılarda; dolgu "backwards": ekrana tam girince etki kalkar, kart
+ * kalıcı katman olmaz. ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > header:first-child {
+      animation: baslik-geri linear backwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    body::before {
+      animation:
+        zemin-kayma 40s ease-in-out infinite alternate,
+        zemin-paralaks linear both;
+      animation-timeline: auto, scroll(root);
+    }
+  }
+}
+
+@keyframes baslik-geri {
+  to {
+    translate: 0 40%;
+    opacity: 0;
+  }
+}
+
+@keyframes zemin-paralaks {
+  to {
+    translate: 0 -10%;
+  }
+}
+
+/* Kayan seçim (components/KayanSecim.tsx, deneme/ui-ux): seçili seçeneğin
+ * zeminini ve gölgesini kayan tuş verir; seçeneğin kendisi şeffaf kalır.
+ * Katmansız: seçeneklerdeki bg-* / shadow-* yardımcılarını ezmesi gerekir. */
+.kayan-secim
+  > :not([data-kayan-tus]):is(
+    [aria-current]:not([aria-current="false"]),
+    [aria-pressed="true"]
+  ) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Açılan listede öğelerin sırayla belirmesi (deneme/ui-ux; React Bits
+ * "AnimatedList" pop animasyonu, bağımlılıksız). Liste açılınca
+ * ([data-acik="true"]) her .liste-ogesi küçükten büyüyüp belirir; sırası
+ * --sira ile verilir (35 ms arayla, en çok 12 adım). Liste kapalıyken
+ * animasyon kalkar; yeniden açılınca baştan oynar. */
+@keyframes liste-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-acik="true"] .liste-ogesi {
+    animation: liste-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(min(var(--sira, 0), 12) * 35ms);
+  }
+}
+
+/* Kaydırılan listenin üst ve alt kenarı yumuşakça solar (AnimatedList'teki
+ * kenar geçişleri). */
+.liste-kaydirma {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 12px,
+    black calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+/* Açılır seçim listesi (components/AcilirSecim.tsx) köşesinden büyüyerek
+ * açılır; satırları liste-ogesi ile sırayla belirir. */
+@media (prefers-reduced-motion: no-preference) {
+  .acilir-secim-liste {
+    animation: acilir-secim-ac 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes acilir-secim-ac {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* Yazdırma (E5-T08): 360° ekranında yazdırma raporu varken yalnız o basılır;
+   sayfanın geri kalanı (kişi düzeyi tablolar dahil) kâğıda çıkmaz. */
+@media print {
+  body:has(> [data-yazdirma-raporu]) > :not([data-yazdirma-raporu]) {
+    display: none;
+  }
+}
+
+/* Tablo başlık satırı (deneme/ui-ux, 16 Aralık): gri zemin hücrelerde,
+ * satırın iki ucunda 7px köşe (kutularla aynı). Satıra bg-krem yazmak
+ * yeterli; zemin satırdan hücrelere taşınır ki köşe görünsün. */
+thead > tr.bg-krem {
+  background-color: transparent;
+}
+thead > tr.bg-krem > th {
+  background-color: var(--color-krem);
+}
+thead > tr.bg-krem > th:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+thead > tr.bg-krem > th:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+/* Grafik serisi: paletin 8 rengini aşan ekiplerin rengi (deneme/ui-ux,
+ * 16 Aralık). Bileşen yalnız ton açısını verir (--seri-ton, derece); parlaklık
+ * ve doygunluk burada sabit, gece biraz açık. Bkz. ekip-haftalik-karsilastirma/grafik.ts. */
+.seri-ton {
+  --seri: oklch(0.6 0.15 calc(var(--seri-ton) * 1deg));
+}
+[data-mode="gece"] .seri-ton {
+  --seri: oklch(0.72 0.14 calc(var(--seri-ton) * 1deg));
+}
+
+/* Logo (KenarMenuKabugu): moda göre Divizyon'un iki ayrı sürümü gösterilir;
+ * renk filtresi yok (DESIGN_RULES §10: logo yeniden renklendirilmez). */
+.logo-gece {
+  display: none;
+}
+[data-mode="gece"] .logo-gunduz {
+  display: none;
+}
+[data-mode="gece"] .logo-gece {
+  display: block;
+}
+
+/* ---- Marketplace vitrini (V2): sahne zemini, zemin gölgesi, kart parıltısı ---- */
+.vitrin-sahne {
+  background:
+    radial-gradient(
+      ellipse 60% 40% at 50% 92%,
+      color-mix(in srgb, var(--color-brand) 20%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--color-card), var(--color-background));
+}
+.vitrin-zemin {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-siyah) 16%, transparent),
+    transparent
+  );
+}
+/* Öndeki kartın üstünden geçen ışık; hareketi azaltma tercihinde yok. */
+.vitrin-parilti {
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, white 55%, transparent) 50%,
+    transparent 62%
+  );
+  transform: translateX(-130%);
+  animation: vitrin-parilti 5s ease-in-out 1.2s infinite;
+}
+@keyframes vitrin-parilti {
+  0%,
+  60% {
+    transform: translateX(-130%);
+  }
+  85%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrin-parilti {
+    display: none;
+  }
+}
+
+/* Marketplace vitrini köşeleri: V2 tasarımıyla birebir (Sıla Aktaş, 18 Aralık).
+ * 7px kuralından bilerek ayrılır; yalnızca vitrin ve ayrıntı penceresinde. */
+.vitrin-hap,
+.kart.vitrin-hap {
+  border-radius: 9999px;
+}
+.vitrin-kose-8 {
+  border-radius: 8px;
+}
+.vitrin-kose-10 {
+  border-radius: 10px;
+}
+.vitrin-kose-14 {
+  border-radius: 14px;
+}
+.vitrin-kose-16 {
+  border-radius: 16px;
+}
+.vitrin-kose-20,
+.kart.vitrin-kose-20 {
+  border-radius: 20px;
+}
+.vitrin-kose-24 {
+  border-radius: 24px;
+}
+
+/* Sprint ekranları: plana göre geride kalan sütun / çubuk taralı (tuval). */
+.geride-tarama {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.55) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+/* Sprint ekranlarının tuvaldeki yazı ölçüleri (Sprint ilerlemesi / sonucu).
+ * Tasarım dosyasından birebir; sınıf adlarında keyfi değer yazılmasın diye
+ * burada. */
+.sp-ust {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.sp-hafta {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+}
+.sp-kucuk {
+  font-size: 11.5px;
+}
+.sp-hf {
+  font-size: 11px;
+}
+.sp-lejant {
+  font-size: 10.5px;
+}
+.sp-gosterge-ad {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.sp-gosterge-deger {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.sp-squad-ad {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+.sp-sayi {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 17px;
+}
+.sp-sayac {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 13px;
+}
+.sp-oran {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 18px;
+  min-width: 48px;
+}
+
+/* Raporlar · Aylık rapor · PDF önizleme kâğıdı (tuval "PDF önizleme").
+ * Sayfa kâğıt oranındadır (A4 ve A3 aynı oran, 1:√2); içindeki her ölçü
+ * kâğıt genişliğine göre (cqw, --u) ölçeklenir, böylece önizleme ile kâğıda
+ * çıkan sayfa aynıdır. A3'te birim küçülür, sayfaya daha çok satır sığar.
+ * Renkler gündüz token'larından; önizleme açıkken sayfa gündüz modundadır. */
+.pdf-kagit {
+  --u: 1.5cqw;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 47.5rem;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  container-type: size;
+  padding: 4cqw;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--u);
+  box-shadow: var(--shadow-md);
+}
+.pdf-kagit[data-boyut="A3"] {
+  --u: 1.06cqw;
+}
+.pdf-kagit i {
+  display: block;
+  flex: none;
+}
+.pdf-ust {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: calc(var(--u) * 1.2);
+  border-bottom: calc(var(--u) * 0.3) solid var(--color-kehribar);
+}
+.pdf-ust-etiket {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 0.8);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-chart-7);
+}
+.pdf-ust-baslik {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pdf-ust-ay {
+  margin-top: calc(var(--u) * 0.2);
+  font-size: calc(var(--u) * 1.1);
+  color: var(--color-muted-foreground);
+}
+.pdf-ust-tarih {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: calc(var(--u) * 0.8);
+  color: var(--color-muted-foreground);
+}
+.pdf-ust-tarih b {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 1.1);
+  color: var(--color-foreground);
+}
+.pdf-kartlar {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--u) * 0.8);
+  margin-top: calc(var(--u) * 1.2);
+}
+.pdf-kart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.2);
+  padding: calc(var(--u) * 1) calc(var(--u) * 0.7) calc(var(--u) * 0.7);
+  border: 1px solid var(--color-border);
+}
+.pdf-kart-serit {
+  position: absolute;
+  inset: -1px -1px auto;
+  height: calc(var(--u) * 0.3);
+}
+.pdf-kucuk {
+  font-size: calc(var(--u) * 0.72);
+  line-height: 1.25;
+  color: var(--color-muted-foreground);
+}
+.pdf-kart-deger {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 2);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pdf-kart-deger em {
+  margin-left: calc(var(--u) * 0.3);
+  font-size: calc(var(--u) * 0.9);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+.pdf-iki {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.2fr 1fr;
+  gap: calc(var(--u) * 1.6);
+  margin-top: calc(var(--u) * 1.4);
+}
+.pdf-bolum {
+  flex: none;
+  margin-bottom: calc(var(--u) * 0.4);
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 1.05);
+  font-weight: 700;
+}
+.pdf-bolum-bosluk {
+  margin-top: calc(var(--u) * 1.4);
+}
+.pdf-ekip,
+.pdf-etkinlik {
+  display: grid;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 0.4);
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.85);
+  line-height: 1;
+  color: var(--color-muted-foreground);
+}
+.pdf-ekip {
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1.2fr;
+  height: calc(var(--u) * 2.1);
+}
+.pdf-ekip b {
+  color: var(--color-foreground);
+}
+.pdf-etkinlik {
+  grid-template-columns:
+    calc(var(--u) * 4.6) calc(var(--u) * 3.4) minmax(0, 1fr)
+    calc(var(--u) * 6);
+  gap: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 0.82);
+}
+.pdf-baslik-satiri {
+  height: calc(var(--u) * 1.6);
+  border-top: 0;
+  font-size: calc(var(--u) * 0.75);
+  font-weight: 700;
+}
+.pdf-toplam {
+  border-top-color: var(--color-muted-foreground);
+  font-weight: 600;
+}
+.pdf-ad {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-foreground);
+}
+.pdf-ad i,
+.pdf-tur-satir i {
+  width: calc(var(--u) * 0.75);
+  height: calc(var(--u) * 0.75);
+}
+.pdf-durum {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+.pdf-durum::before {
+  width: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 0.6);
+  margin-inline-end: calc(var(--u) * 0.35);
+}
+.pdf-tur {
+  margin-bottom: calc(var(--u) * 0.9);
+}
+.pdf-tur-satir {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 0.85);
+}
+.pdf-tur-satir span {
+  flex: 1;
+}
+.pdf-tur-satir b {
+  font-family: var(--font-heading);
+}
+.pdf-tur-cubuk {
+  height: calc(var(--u) * 0.5);
+  margin-top: calc(var(--u) * 0.35);
+  overflow: hidden;
+  background: var(--color-muted);
+}
+.pdf-tur-cubuk i {
+  height: 100%;
+}
+.pdf-alt {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: calc(var(--u) * 0.6);
+  border-top: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.72);
+  color: var(--color-muted-foreground);
+}
+/* Raporlar · Sprint raporu · PDF sayfası (tuval "Sprint raporu V1"). Aylık
+ * raporun kâğıdını kullanır; bölümler sayfanın boş yüksekliğine yayılır. A4'te
+ * iki sayfa olduğu için birim büyük, A3'te tek sayfa. */
+.pdf-kagit[data-rapor="sprint"] {
+  --u: 1.95cqw;
+}
+.pdf-kagit[data-rapor="sprint"][data-boyut="A3"] {
+  --u: 1.1cqw;
+}
+.pdf-sprint-bolum {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  margin-top: calc(var(--u) * 1.2);
+}
+.pdf-sprint-bolum .pdf-kartlar {
+  margin-top: calc(var(--u) * 0.3);
+}
+.pdf-kart-deger-kucuk {
+  font-size: calc(var(--u) * 1.5);
+}
+.pdf-alt-baslik {
+  flex: none;
+  margin: calc(var(--u) * 0.8) 0 calc(var(--u) * 0.35);
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 0.9);
+  font-weight: 700;
+}
+.pdf-yigin {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  height: calc(var(--u) * 1.4);
+  overflow: hidden;
+}
+.pdf-yigin i {
+  flex-basis: 0;
+  height: 100%;
+}
+.pdf-lejant {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 0.3) calc(var(--u) * 1.4);
+  margin-top: calc(var(--u) * 0.6);
+}
+.pdf-lejant div {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 0.82);
+  color: var(--color-muted-foreground);
+}
+.pdf-lejant i {
+  width: calc(var(--u) * 0.75);
+  height: calc(var(--u) * 0.75);
+}
+.pdf-lejant span {
+  flex: 1;
+}
+.pdf-lejant b {
+  font-family: var(--font-heading);
+  color: var(--color-foreground);
+}
+.pdf-satir {
+  display: grid;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 2);
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.82);
+  line-height: 1.15;
+  color: var(--color-muted-foreground);
+}
+.pdf-satir > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdf-satir b {
+  color: var(--color-foreground);
+}
+.pdf-satir-iki {
+  grid-template-columns: 1.4fr 1fr;
+}
+.pdf-satir-ekip {
+  grid-template-columns: 1.8fr 0.8fr 1fr 1fr 1.2fr;
+}
+.pdf-metin {
+  flex: none;
+  font-size: calc(var(--u) * 0.9);
+  line-height: 1.4;
+}
+.pdf-yorum {
+  flex: none;
+  min-height: calc(var(--u) * 4);
+  padding: calc(var(--u) * 0.7);
+  border: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.9);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+@media print {
+  [data-yazdirma-raporu] .pdf-kagit {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    box-shadow: none;
+    break-after: page;
+    print-color-adjust: exact;
+  }
+  [data-yazdirma-raporu] .pdf-kagit:last-child {
+    break-after: auto;
+  }
+}
+
+/* Raporlar · görünümler arası geçiş: kart çevirme. Düğmeye basınca içerik
+ * dikey eksende dönerek arkaya kapanır (çıkış), yeni görünüm arka yüzden
+ * dönerek açılır (giriş). Sıradaki görünüme (Aylık rapor → Sprint özeti →
+ * Arşiv) giderken sola, geri dönerken sağa döner. Hareketi azaltma
+ * tercihinde oynamaz (gecis.tsx). */
+@keyframes rapor-cik-ileri {
+  from {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(-90deg);
+  }
+}
+@keyframes rapor-cik-geri {
+  from {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(90deg);
+  }
+}
+@keyframes rapor-gir-ileri {
+  from {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
+}
+@keyframes rapor-gir-geri {
+  from {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
   }
 }

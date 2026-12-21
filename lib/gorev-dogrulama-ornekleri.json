@@ -1,0 +1,207 @@
+[
+  {
+    "ad": "geçerli görev",
+    "gorev": {
+      "id": "abc123",
+      "name": "Görev"
+    },
+    "beklenen": []
+  },
+  {
+    "ad": "kimlik yok",
+    "gorev": {
+      "name": "Görev"
+    },
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E09"
+      }
+    ]
+  },
+  {
+    "ad": "kimlik boş metin",
+    "gorev": {
+      "id": "",
+      "name": "Görev"
+    },
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E09"
+      }
+    ]
+  },
+  {
+    "ad": "kimlik yalnızca boşluk",
+    "gorev": {
+      "id": "   ",
+      "name": "Görev"
+    },
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E09"
+      }
+    ]
+  },
+  {
+    "ad": "kimlik sayı",
+    "gorev": {
+      "id": 123,
+      "name": "Görev"
+    },
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "kimlik null",
+    "gorev": {
+      "id": null,
+      "name": "Görev"
+    },
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "ad yok",
+    "gorev": {
+      "id": "abc123"
+    },
+    "beklenen": [
+      {
+        "alan": "name",
+        "kod": "E10"
+      }
+    ]
+  },
+  {
+    "ad": "ad boş metin",
+    "gorev": {
+      "id": "abc123",
+      "name": ""
+    },
+    "beklenen": [
+      {
+        "alan": "name",
+        "kod": "E10"
+      }
+    ]
+  },
+  {
+    "ad": "ad yalnızca boşluk",
+    "gorev": {
+      "id": "abc123",
+      "name": "  \t "
+    },
+    "beklenen": [
+      {
+        "alan": "name",
+        "kod": "E10"
+      }
+    ]
+  },
+  {
+    "ad": "ad sayı",
+    "gorev": {
+      "id": "abc123",
+      "name": 5
+    },
+    "beklenen": [
+      {
+        "alan": "name",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "ad null",
+    "gorev": {
+      "id": "abc123",
+      "name": null
+    },
+    "beklenen": [
+      {
+        "alan": "name",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "kimlik ve ad yok",
+    "gorev": {},
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E09"
+      },
+      {
+        "alan": "name",
+        "kod": "E10"
+      }
+    ]
+  },
+  {
+    "ad": "kimlik boşluk, ad sayı",
+    "gorev": {
+      "id": " ",
+      "name": 7
+    },
+    "beklenen": [
+      {
+        "alan": "id",
+        "kod": "E09"
+      },
+      {
+        "alan": "name",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "görev nesne değil (null)",
+    "gorev": null,
+    "beklenen": [
+      {
+        "alan": "",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "görev nesne değil (metin)",
+    "gorev": "abc",
+    "beklenen": [
+      {
+        "alan": "",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "görev dizi",
+    "gorev": [],
+    "beklenen": [
+      {
+        "alan": "",
+        "kod": "E02"
+      }
+    ]
+  },
+  {
+    "ad": "baştaki ve sondaki boşluk kabul",
+    "gorev": {
+      "id": " abc123 ",
+      "name": " Görev "
+    },
+    "beklenen": []
+  }
+]

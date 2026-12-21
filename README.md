@@ -42,11 +42,12 @@ Sonra <http://localhost:3000> adresini aç.
 
 `.env.local` içindeki değerleri doldur. Değişkenlerin listesi ve açıklaması [`.env.example`](.env.example)'da:
 
-| Değişken                               | Nereden alınır                              |
-| -------------------------------------- | ------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase dev projesi, TL'den                |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dev projesi, TL'den                |
-| `SUPABASE_SECRET_KEY`                  | Geliştiricilere verilmez; yerelde boş bırak |
+| Değişken                               | Nereden alınır                                               |
+| -------------------------------------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase dev projesi, TL'den                                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dev projesi, TL'den                                 |
+| `SUPABASE_SECRET_KEY`                  | Geliştiricilere verilmez; yerelde boş bırak                  |
+| `MARKETPLACE_SITE_URL`                 | Marketplace sitesinin kök adresi; boşsa ürün adı bağlantısız |
 
 Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, değişkenin adını söyleyen bir hatayla durur ([`lib/env.ts`](lib/env.ts)).
 
@@ -54,18 +55,28 @@ Eksik ya da hatalı bir değişken varsa `npm run dev` ve `npm run build`, deği
 
 ## Komutlar
 
-| Komut                  | Ne yapar                                                    |
-| ---------------------- | ----------------------------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>)    |
-| `npm run build`        | Üretim derlemesi alır                                       |
-| `npm run lint`         | ESLint ile kodu denetler                                    |
-| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir                  |
-| `npm run format:check` | Prettier biçimini denetler                                  |
-| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar      |
-| `npm test`             | Vitest birim testlerini çalıştırır                          |
-| `npm run e2e`          | Uçtan uca testleri çalıştırır _(e2e kurulumuyla eklenecek)_ |
+| Komut                  | Ne yapar                                                 |
+| ---------------------- | -------------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır (<http://localhost:3000>) |
+| `npm run build`        | Üretim derlemesi alır                                    |
+| `npm run lint`         | ESLint ile kodu denetler                                 |
+| `npm run format`       | Prettier ile bütün dosyaları biçimlendirir               |
+| `npm run format:check` | Prettier biçimini denetler                               |
+| `npm run typecheck`    | Rota tiplerini üretir ve TypeScript tip kontrolü yapar   |
+| `npm test`             | Vitest birim testlerini çalıştırır                       |
+| `npm run e2e`          | Playwright uçtan uca testlerini çalıştırır               |
 
-PR açmadan önce `lint`, `format:check`, `typecheck`, `test` ve `build` yeşil olmalı.
+### Uçtan uca testler (Playwright)
+
+Playwright yalnızca Chromium kullanır. `npm ci`'dan sonra tarayıcıyı bir kez kur:
+
+```bash
+npx playwright install chromium
+```
+
+`npm run e2e` uygulamayı o anki koddan kurup (`next build && next start`) 3100 portunda kendisi başlatır (`E2E_PORT` ile değişir); bu yüzden `.env.local` dolu olmalı. Açık bir `npm run dev`'e bağlanmaz; 3100 doluysa açık bir hatayla durur. Testler `e2e/` altında `*.spec.ts` olarak durur.
+
+PR açmadan önce `lint`, `format:check`, `typecheck`, `test`, `build` ve `e2e` yeşil olmalı.
 
 ## Klasör düzeni
 
@@ -96,7 +107,8 @@ Ayrıntılı kurallar [CONTRIBUTING.md](CONTRIBUTING.md)'de. Katkı veren herkes
 | [CLAUDE.md](CLAUDE.md)                   | Claude Code'a özel proje notları                                |
 | [CONTRIBUTING.md](CONTRIBUTING.md)       | Katkı kuralları ve PR süreci                                    |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Davranış kuralları                                              |
-| [DESIGN.md](DESIGN.md)                   | Tasarım dili, design token'ları ve arayüz kuralları             |
+| [DESIGN_RULES.md](DESIGN_RULES.md)       | Tasarım kuralları; renk, yazı ve bileşenlerin tek doğru kaynağı |
+| [DESIGN.md](DESIGN.md)                   | DESIGN_RULES'un Tailwind token'ları ve kullanım eşlemesi        |
 | [ADR.md](ADR.md)                         | Mimari karar kayıtları                                          |
 
 ## Lisans

@@ -1,0 +1,46 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import type { TumListeModeli } from "./tum-liste";
+import { TumListeGorunumu } from "./TumListeGorunumu";
+
+const model: TumListeModeli = {
+  sprintAdlari: ["S1", "S2", "S3"],
+  ekipler: ["360", "Marketplace"],
+  kisiler: Array.from({ length: 12 }, (_, i) => ({
+    id: `k${i}`,
+    ad: `Kişi ${i} Soyad`,
+    ekip: i % 2 ? "360" : null,
+    etkinlikOrani: 50 + i,
+    aktiflik: i === 0 ? null : 40 + i,
+    sprintler: [],
+    katildigiSprint: i % 4,
+    ortalamaDevam: 60,
+  })),
+};
+
+describe("TumListeGorunumu", () => {
+  const html = renderToStaticMarkup(
+    <TumListeGorunumu
+      model={model}
+      yetkinlik={{ durum: "tamam", kisiler: {} }}
+    />,
+  );
+
+  it("ekip sekmeleri modelden, sayfa başına 10 kişi", () => {
+    expect(html).toContain(">Tümü<");
+    expect(html).toContain(">Marketplace<");
+    expect((html.match(/aria-haspopup="dialog"/g) ?? []).length).toBe(10);
+    expect(html).toContain("1–10 / 12 katılımcı");
+  });
+
+  it("sütunlar ve değerler: sprint x / n, ekipsiz —", () => {
+    for (const b of ["Etkinlik katılımı", "Sprint", "Ort. devam", "Task"]) {
+      expect(html).toContain(`>${b}</th>`);
+    }
+    expect(html).not.toContain(">Aktiflik</th>");
+    expect(html).not.toContain(">Teslime</th>");
+    expect(html).toContain("1 / 3");
+    expect(html).toContain(">—<");
+  });
+});
