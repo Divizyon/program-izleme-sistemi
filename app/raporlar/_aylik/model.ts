@@ -298,9 +298,9 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
       etiket: "Aktif katılımcı",
       deger: aktif ? String(aktif.son.kisi) : null,
       ek: aktif ? `/ ${aktif.son.payda}` : "",
-      alt: aktif
-        ? `${aktif.son.gun} program günü · ${formatOran(aktif.son.oran)}`
-        : "Bu ay program günü verisi yok",
+      // Alt yazı yok: "18 Ara program günü · %65,2" kaldırıldı (Sıla Aktaş,
+      // 22 Aralık). Veri yoksa uyarı kalır.
+      alt: aktif ? "" : "Bu ay program günü verisi yok",
     },
     {
       etiket: "Çıkan ürün",

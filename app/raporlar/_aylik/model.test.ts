@@ -164,7 +164,7 @@ describe("aktif katılımcı", () => {
     expect(m.aktif?.gunler.map((g) => g.kisi)).toEqual([30, 35, 32, 35, 30]);
     expect(m.aktif?.son).toMatchObject({ gun: "18 Ara", kisi: 30, payda: 46 });
     expect(m.kartlar[0]).toMatchObject({ deger: "30", ek: "/ 46" });
-    expect(m.kartlar[0].alt).toBe("18 Ara program günü · %65,2");
+    expect(m.kartlar[0].alt).toBe("");
   });
 
   it("veri yoksa kart Veri yok, ay boşsa rapor yok", () => {

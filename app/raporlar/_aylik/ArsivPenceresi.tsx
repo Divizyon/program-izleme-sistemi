@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
 
 import { IKINCIL_DUGME } from "./dugmeler";
 
@@ -127,7 +127,7 @@ export function ArsivPenceresi({
                       onClick={() => setAcik(false)}
                       aria-current={o.secili ? "page" : undefined}
                       aria-label={`${o.ad} raporunu aç`}
-                      className={`${ILK_HUCRE} flex h-14 items-center gap-3 border-b border-border px-3 ${
+                      className={`flex h-14 items-center gap-3 border-b border-border px-3 ${
                         o.secili ? "bg-muted" : ""
                       }`}
                     >
