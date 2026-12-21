@@ -55,7 +55,9 @@ export interface Donem {
 }
 
 /** Dönemler başlangıç sırasıyla (ad: "2024 Güz", "2025 Bahar" …). */
-export function donemler(urunler: readonly SprintUrunu[]): Donem[] {
+export function donemler(
+  urunler: readonly Pick<SprintUrunu, "donem">[],
+): Donem[] {
   const sira = (ad: string) => {
     const [yil, mevsim] = ad.split(" ");
     return Number(yil) * 2 + (/bahar/i.test(mevsim ?? "") ? 0 : 1);
