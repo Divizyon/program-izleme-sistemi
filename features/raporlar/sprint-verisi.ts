@@ -11,6 +11,7 @@ import {
   iterasyondanProgram,
   programEtkinlikleri,
   programKapsami,
+  type Program,
 } from "@/lib/program-secimi";
 import { programEkipleri, programUyelikleri } from "@/lib/program-ekipleri";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
@@ -24,7 +25,11 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 
-import { seciliSprint, sprintEkipDevamlari } from "./sprint-ozeti";
+import {
+  raporSprintleri,
+  seciliSprint,
+  sprintEkipDevamlari,
+} from "./sprint-ozeti";
 
 // Sprint özetinin verisi (E9-T04). Hepsi kullanıcının oturumuyla, RLS altında
 // okunur; uyarılar E7'nin deposundan, kendi izin kontrolüyle. Kişi verisi
@@ -56,6 +61,22 @@ export async function sprintleriOku(): Promise<Sprint[]> {
       baslangic: s.starts_on,
       bitis: s.ends_on,
     }));
+  } catch {
+    return [];
+  }
+}
+
+/** ortak.iterations dönemleri; okunamazsa boş (sprint raporu boş görünür). */
+async function programlariOku(): Promise<Program[]> {
+  try {
+    const { data, error } = await (
+      await sunucuIstemcisi()
+    )
+      .schema("ortak")
+      .from("iterations")
+      .select("id, name, starts_on, ends_on");
+    if (error || !data) return [];
+    return data.map(iterasyondanProgram);
   } catch {
     return [];
   }
@@ -220,9 +241,9 @@ export async function sprintOzetiVerisiniOku(
 }
 
 export interface SprintRaporuVerisi {
-  /** Okunamazsa boş. */
+  /** Bugünkü programın başlamış sprintleri, en yenisi önce; okunamazsa boş. */
   sprintler: Sprint[];
-  /** Gösterilen sprint; başlamış sprint yoksa null. */
+  /** Gösterilen sprint; programda başlamış sprint yoksa null. */
   sprint: Sprint | null;
   uretim: EkipListesiGirdisi | null;
   plan: SprintPlanSayilari | null;
@@ -239,16 +260,14 @@ export interface SprintRaporuVerisi {
 export async function sprintRaporuVerisiniOku(
   parametre: string | string[] | undefined,
 ): Promise<SprintRaporuVerisi> {
-  const sprintler = await sprintleriOku();
   const bugun = istanbulGunu(new Date());
-  const baslamis = sprintler.filter((s) => s.baslangic <= bugun);
-  const secilen = seciliSprint(parametre, baslamis);
-  const sprint =
-    secilen ??
-    [...baslamis].sort(
-      (a, b) => b.baslangic.localeCompare(a.baslangic) || b.id - a.id,
-    )[0] ??
-    null;
+  const [tumSprintler, programlar] = await Promise.all([
+    sprintleriOku(),
+    programlariOku(),
+  ]);
+  // Yalnız bugünkü programın başlamış sprintleri (Demo/Seed dönemleri girmez).
+  const sprintler = raporSprintleri(tumSprintler, programlar, bugun);
+  const sprint = seciliSprint(parametre, sprintler) ?? sprintler[0] ?? null;
   const bos = {
     sprintler,
     sprint,
