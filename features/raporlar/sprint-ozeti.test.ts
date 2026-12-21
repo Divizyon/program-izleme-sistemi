@@ -6,6 +6,7 @@ import type { OkunanUyari } from "@/lib/uyari-kayit";
 
 import {
   GERIDE_EKIP_YOK,
+  raporSprintleri,
   SPRINTTE_IS_YOK,
   SPRINTTE_UYARI_YOK,
   seciliSprint,
@@ -131,6 +132,46 @@ describe("sprint listesi", () => {
     expect(seciliSprint("9", [S3, S4])).toBeNull();
     expect(seciliSprint("abc", [S3, S4])).toBeNull();
     expect(seciliSprint(undefined, [S3, S4])).toBeNull();
+  });
+});
+
+describe("raporSprintleri", () => {
+  const sprint = (
+    id: number,
+    programId: number,
+    baslangic: string,
+    bitis: string,
+  ): Sprint => ({ id, programId, ad: `S${id}`, baslangic, bitis });
+  // 1 ve 2 bitişik program dönemleri; 9, 2 ile aynı gün başlayan kısa Demo dönemi.
+  const programlar = [
+    { id: 1, ad: "Dönem 1", baslangic: "2026-11-01", bitis: "2026-11-30" },
+    { id: 2, ad: "Dönem 2", baslangic: "2026-12-01", bitis: "2027-01-31" },
+    { id: 9, ad: "Demo", baslangic: "2026-12-01", bitis: "2026-12-14" },
+  ];
+
+  it("yalnız programın başlamış sprintleri, en yenisi önce; Demo girmez", () => {
+    const liste = raporSprintleri(
+      [
+        sprint(10, 1, "2026-11-02", "2026-11-13"),
+        sprint(11, 2, "2026-12-07", "2026-12-18"),
+        sprint(12, 2, "2026-12-21", "2027-01-01"),
+        sprint(13, 2, "2027-01-04", "2027-01-15"),
+        sprint(90, 9, "2026-12-09", "2026-12-14"),
+      ],
+      programlar,
+      "2026-12-20",
+    );
+    expect(liste.map((s) => s.id)).toEqual([11, 10]);
+  });
+
+  it("program yoksa boş", () => {
+    expect(
+      raporSprintleri(
+        [sprint(10, 1, "2026-11-02", "2026-11-13")],
+        [],
+        "2026-12-20",
+      ),
+    ).toEqual([]);
   });
 });
 

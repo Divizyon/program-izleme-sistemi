@@ -250,6 +250,14 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
   );
 }
 
+// Sütunlar tuvaldeki gibi sabit genişlikte (US 60, İlerleme 100, Devam 64,
+// Durum 112 px: tuvalde 104, rozetin noktası tasarım sisteminde daha geniş).
+// Ekip adı kalan yeri alır, sığmazsa alt satıra geçer; kutu 448 px'ten darsa
+// İlerleme'de yalnız yüzde görünür. Böylece yarım genişlikte, kenar menüsü
+// açıkken de tablo yatay kaymaz (Selçuk, 21 Aralık).
+const EKIP_BASLIK = `${TABLO_BASLIK.replace("px-3", "px-1.5")} text-label`;
+const EKIP_HUCRE = "px-1.5 py-2.5";
+
 function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
   if (model.ekipler.length === 0)
     return (
@@ -258,23 +266,30 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
       </p>
     );
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-body-md">
+    <div className="@container">
+      <table className="w-full table-fixed text-body-sm">
+        <colgroup>
+          <col />
+          <col className="w-15" />
+          <col className="w-14 @md:w-25" />
+          <col className="w-16" />
+          <col className="w-28" />
+        </colgroup>
         <thead>
           <tr className="bg-krem">
-            <th scope="col" className={`${TABLO_BASLIK} text-start`}>
+            <th scope="col" className={`${EKIP_BASLIK} text-start`}>
               Ekip
             </th>
-            <th scope="col" className={`${TABLO_BASLIK} text-end`}>
+            <th scope="col" className={`${EKIP_BASLIK} text-end`}>
               US
             </th>
-            <th scope="col" className={`${TABLO_BASLIK} text-start`}>
+            <th scope="col" className={`${EKIP_BASLIK} text-start`}>
               İlerleme
             </th>
-            <th scope="col" className={`${TABLO_BASLIK} text-end`}>
+            <th scope="col" className={`${EKIP_BASLIK} text-end`}>
               Devam
             </th>
-            <th scope="col" className={`${TABLO_BASLIK} text-start`}>
+            <th scope="col" className={`${EKIP_BASLIK} text-start`}>
               Durum
             </th>
           </tr>
@@ -284,33 +299,39 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
             <tr key={e.anahtar} className={`${SATIR} border-b border-border`}>
               <th
                 scope="row"
-                className={`${ILK_HUCRE} px-3 py-2.5 text-start font-normal`}
+                className={`${ILK_HUCRE} ${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground`}
               >
                 <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
                   <span
                     aria-hidden="true"
                     className={`size-2.5 shrink-0 ${ekipZemini(i)}`}
                   />
-                  {e.ad}
+                  <span className="min-w-0 break-words">{e.ad}</span>
                 </span>
               </th>
-              <td className="px-3 py-2.5 text-end whitespace-nowrap text-muted-foreground tabular-nums">
+              <td
+                className={`${EKIP_HUCRE} text-end whitespace-nowrap text-muted-foreground tabular-nums`}
+              >
                 {e.kapanan} / {e.toplam}
               </td>
-              <td className="px-3 py-2.5">
-                <span className="flex min-w-28 items-center gap-2">
-                  <Ilerleme oran={e.ilerleme} zemin={ekipZemini(i)} />
-                  <b className="w-12 shrink-0 text-end text-body-sm text-foreground tabular-nums">
+              <td className={EKIP_HUCRE}>
+                <span className="flex items-center gap-1.5">
+                  <span className="hidden min-w-0 flex-1 @md:block">
+                    <Ilerleme oran={e.ilerleme} zemin={ekipZemini(i)} />
+                  </span>
+                  <b className="shrink-0 text-label text-foreground tabular-nums">
                     {formatOran(e.ilerleme)}
                   </b>
                 </span>
               </td>
-              <td className="px-3 py-2.5 text-end font-semibold text-foreground tabular-nums">
+              <td
+                className={`${EKIP_HUCRE} text-end font-semibold text-foreground tabular-nums`}
+              >
                 {formatOran(e.devam)}
               </td>
-              <td className="px-3 py-2.5">
+              <td className="py-2.5 ps-1.5">
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground ${EKIP_DURUMU[e.durum].rozet}`}
+                  className={`inline-flex items-center px-1.5 py-0.5 text-label font-semibold whitespace-nowrap text-foreground ${EKIP_DURUMU[e.durum].rozet}`}
                 >
                   {e.durum}
                 </span>
@@ -320,19 +341,28 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
         </tbody>
         <tfoot>
           <tr className="border-t-2 border-foreground">
-            <th scope="row" className="px-3 py-2.5 text-start font-semibold">
+            <th
+              scope="row"
+              className={`${EKIP_HUCRE} text-start font-semibold text-foreground`}
+            >
               Program ortalaması
             </th>
-            <td className="px-3 py-2.5 text-end whitespace-nowrap text-muted-foreground tabular-nums">
+            <td
+              className={`${EKIP_HUCRE} text-end whitespace-nowrap text-muted-foreground tabular-nums`}
+            >
               {model.tamamlanan} / {model.toplam}
             </td>
-            <td className="px-3 py-2.5 font-semibold text-foreground tabular-nums">
+            <td
+              className={`${EKIP_HUCRE} font-semibold text-foreground tabular-nums`}
+            >
               {formatOran(model.ilerleme)}
             </td>
-            <td className="px-3 py-2.5 text-end font-semibold text-foreground tabular-nums">
+            <td
+              className={`${EKIP_HUCRE} text-end font-semibold text-foreground tabular-nums`}
+            >
               {formatOran(model.programDevam)}
             </td>
-            <td />
+            <td className={EKIP_HUCRE} />
           </tr>
         </tfoot>
       </table>

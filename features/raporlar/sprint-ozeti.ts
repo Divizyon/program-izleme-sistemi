@@ -13,6 +13,7 @@ import {
   type EkipListesiGirdisi,
   type Sprint,
 } from "@/lib/ekip-listesi";
+import { programKapsami, type Program } from "@/lib/program-secimi";
 import {
   sprintDevamNotu,
   VERI_YOK,
@@ -80,6 +81,23 @@ export function seciliSprint(
   if (typeof parametre !== "string" || !/^[1-9]\d*$/.test(parametre))
     return null;
   return sprintler.find((s) => s.id === Number(parametre)) ?? null;
+}
+
+/**
+ * Sprint raporunun sprintleri: bugünkü programın dönemlerindeki (programKapsami,
+ * T-1.1) başlamış sprintler, en yenisi önce. Demo/Seed dönemlerinin sprintleri
+ * girmez; program yoksa liste boş.
+ */
+export function raporSprintleri(
+  sprintler: readonly Sprint[],
+  programlar: readonly Program[],
+  bugun: Gun,
+): Sprint[] {
+  const kapsam = programKapsami(programlar, bugun);
+  if (kapsam === null) return [];
+  return sprintler
+    .filter((s) => kapsam.kimlikler.has(s.programId) && s.baslangic <= bugun)
+    .sort((a, b) => b.baslangic.localeCompare(a.baslangic) || b.id - a.id);
 }
 
 export interface UyariSayilari {

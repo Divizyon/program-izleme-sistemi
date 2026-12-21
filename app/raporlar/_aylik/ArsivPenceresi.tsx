@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+
 import { IKINCIL_DUGME } from "./dugmeler";
 
 // Rapor arşivi penceresi (tuvaldeki "Rapor arşivi"; aylık ve sprint raporu).
@@ -117,17 +119,21 @@ export function ArsivPenceresi({
                 className="max-h-90 overflow-y-auto overscroll-contain px-5 py-3"
               >
                 {ogeler.map((o) => (
-                  <li key={o.anahtar}>
+                  // Üzerine gelince ekip karşılaştırmasındaki satırlar gibi:
+                  // solda çizgi, içerik hafifçe sağa kayar.
+                  <li key={o.anahtar} className={SATIR}>
                     <Link
                       href={o.href}
                       onClick={() => setAcik(false)}
                       aria-current={o.secili ? "page" : undefined}
                       aria-label={`${o.ad} raporunu aç`}
-                      className={`flex h-14 items-center gap-3 border-b border-border px-1 transition-colors duration-200 hover:bg-muted motion-reduce:transition-none ${
+                      className={`${ILK_HUCRE} flex h-14 items-center gap-3 border-b border-border px-3 ${
                         o.secili ? "bg-muted" : ""
                       }`}
                     >
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span
+                        className={`flex min-w-0 flex-1 flex-col gap-0.5 ${ILK_HUCRE_ICERIK}`}
+                      >
                         <b className="font-heading text-body-md font-bold text-foreground">
                           {o.ad}
                         </b>

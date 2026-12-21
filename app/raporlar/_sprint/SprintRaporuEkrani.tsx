@@ -22,8 +22,9 @@ import { SprintRaporuIcerigi } from "./SprintRaporuIcerigi";
 /**
  * Raporlar · Sprint raporu V1 (PO-S tuvali, 21 Aralık). Rol sunucuda kontrol
  * edilir; yetkisi olmayan role ekran ve veri hiç render edilmez. Sprint
- * adresten (?sprint=) okunur; yoksa başlamış en son sprint. Geçmiş sprintler
- * Rapor arşivi'nden açılır.
+ * adresten (?sprint=) okunur; yoksa bugünkü programın başlamış en son sprinti
+ * (programKapsami; Demo/Seed dönemleri girmez). Geçmiş sprintler Rapor
+ * arşivi'nden açılır.
  */
 export async function SprintRaporuEkrani({
   sprint: sprintParametresi,
@@ -43,17 +44,15 @@ export async function SprintRaporuEkrani({
   const { sprint } = veri;
   const model = sprint ? sprintRaporuModeli({ ...veri, sprint, simdi }) : null;
 
-  const arsiv: ArsivOgesi[] = veri.sprintler
-    .filter((s) => s.baslangic <= bugun)
-    .sort((a, b) => b.baslangic.localeCompare(a.baslangic) || b.id - a.id)
-    .map((s) => ({
-      anahtar: String(s.id),
-      ad: s.ad,
-      alt: sprintAraligiMetni(s),
-      href: raporAdresi("sprint", { ay: seciliAy, sprint: s.id }),
-      guncel: s.baslangic <= bugun && bugun <= s.bitis,
-      secili: s.id === sprint?.id,
-    }));
+  // Liste zaten programın başlamış sprintleri, en yenisi önce.
+  const arsiv: ArsivOgesi[] = veri.sprintler.map((s) => ({
+    anahtar: String(s.id),
+    ad: s.ad,
+    alt: sprintAraligiMetni(s),
+    href: raporAdresi("sprint", { ay: seciliAy, sprint: s.id }),
+    guncel: s.baslangic <= bugun && bugun <= s.bitis,
+    secili: s.id === sprint?.id,
+  }));
 
   return (
     <YorumSaglayici>
