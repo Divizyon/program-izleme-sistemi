@@ -106,14 +106,15 @@ export function sprintUyarilari(
 }
 
 /**
- * Sprint tarihleri içindeki etkinliklerle program geneli devam oranı (E2
- * kuralı, Katılım ekranıyla aynı girdi). Sayılan etkinlik yoksa null.
+ * Sprint tarihleri içindeki etkinliklerle ekip ekip ve program geneli devam
+ * oranı (E2 kuralı, Katılım ekranıyla aynı girdi). Ekip anahtarı squad
+ * kimliğidir (ortak.squads.id). Sayılan etkinlik yoksa oran null.
  */
-export function sprintDevamOrani(
+export function sprintEkipDevamlari(
   uyelikler: readonly EkipUyeligi[],
   devam: EtkinlikDevamGirdisi,
   sprint: Pick<Sprint, "baslangic" | "bitis">,
-): number | null {
+): { program: number | null; ekipler: Map<number, number | null> } {
   const sprintteki: EtkinlikDevamGirdisi = {
     ...devam,
     etkinlikler: devam.etkinlikler.filter(
@@ -122,15 +123,29 @@ export function sprintDevamOrani(
   };
   let katildi = 0;
   let payda = 0;
-  for (const uyeler of ekipKatilimcilari(uyelikler, devam.bugun).values()) {
+  const ekipler = new Map<number, number | null>();
+  for (const [ekip, uyeler] of ekipKatilimcilari(uyelikler, devam.bugun)) {
     const sonuc = ekipEtkinlikDevami(
       uyeler.map((u) => ({ ...u, aktif: true })),
       sprintteki,
     );
+    ekipler.set(ekip, oranHesapla(sonuc.katildi, sonuc.payda));
     katildi += sonuc.katildi;
     payda += sonuc.payda;
   }
-  return oranHesapla(katildi, payda);
+  return { program: oranHesapla(katildi, payda), ekipler };
+}
+
+/**
+ * Sprint tarihleri içindeki etkinliklerle program geneli devam oranı (E2
+ * kuralı, Katılım ekranıyla aynı girdi). Sayılan etkinlik yoksa null.
+ */
+export function sprintDevamOrani(
+  uyelikler: readonly EkipUyeligi[],
+  devam: EtkinlikDevamGirdisi,
+  sprint: Pick<Sprint, "baslangic" | "bitis">,
+): number | null {
+  return sprintEkipDevamlari(uyelikler, devam, sprint).program;
 }
 
 export interface EkipIsSatiri {
