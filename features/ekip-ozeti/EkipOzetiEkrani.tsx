@@ -20,6 +20,8 @@ import { EKRANLAR } from "@/lib/yetki";
 
 import { DurumSayaclari } from "./DurumSayaclari";
 import { ekipOzetiErisimi } from "./erisim";
+import { devamla } from "@/lib/devam-sayilari";
+
 import { durumluEkipOzeti } from "./ozet";
 import { OzetTablosu } from "./OzetTablosu";
 import { ekipOzetiVerisiniOku } from "./veri";
@@ -102,7 +104,7 @@ export async function EkipOzetiEkrani({
     veri === null
       ? null
       : kritikFiltresiUygula(
-          durumluEkipOzeti(veri, esik),
+          await devamla(veri.devam, () => durumluEkipOzeti(veri, esik)),
           filtre.devamFiltresi,
         );
 

@@ -10,6 +10,7 @@ import {
 } from "@/lib/devam";
 import { durumAdi } from "@/lib/gunluk-katilim";
 import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
+import type { DevamSayilari } from "@/lib/devam-sayilari";
 
 // Katılımcının etkinlik bazlı katılım detayı · T-22.1 (US-22, AC-22.1, 22.2)
 //
@@ -57,6 +58,8 @@ export interface DetayHamVeri {
 export interface DetayKatilimi {
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /** Devam sayıları divizyon-veri'den (lib/devam-sayilari.ts); varsa kayitlar kullanılmaz. */
+  sayilar?: DevamSayilari;
 }
 
 /** Etiketin görünümü. Metin her zaman yazılır; ikon ve renk tek başına anlam taşımaz. */
@@ -178,7 +181,12 @@ export function etkinlikDetayiniKur(
   const etkinlikler: Etkinlik[] = programOlaylari.map(
     (o) => gunluk.get(o.id) ?? { id: o.id, gun: o.gun, senkronBasarili: false },
   );
-  const girdi = { etkinlikler, kayitlar: katilim.kayitlar, bugun };
+  const girdi = {
+    etkinlikler,
+    kayitlar: katilim.kayitlar,
+    sayilar: katilim.sayilar,
+    bugun,
+  };
   const sonuclar = new Map(
     bireyselEtkinlikSonuclari(katilimciId, programaBaslangic, girdi).map(
       (s) => [s.etkinlikId, s.sonuc],

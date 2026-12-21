@@ -2,6 +2,7 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { KUTU, SAYFA } from "@/components/gorunum";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { devamla } from "@/lib/devam-sayilari";
 import { gunlukAktifliginiGetir } from "@/lib/supabase/gunluk-aktiflik-deposu";
 
 import { tumListeModeli } from "./tum-liste";
@@ -82,12 +83,14 @@ export async function KatilimciTumListesiEkrani() {
     return <Mesaj metin={MESAJLAR[503]} />;
   }
 
-  const model = tumListeModeli(
-    liste.girdi,
-    aktiflik.durum === "tamam"
-      ? new Map(aktiflik.kisiler.map((k) => [k.kullaniciId, k.gunler]))
-      : null,
-    aktiflik.durum === "tamam" ? aktiflik.programGunleri : [],
+  const model = await devamla(liste.girdi, () =>
+    tumListeModeli(
+      liste.girdi,
+      aktiflik.durum === "tamam"
+        ? new Map(aktiflik.kisiler.map((k) => [k.kullaniciId, k.gunler]))
+        : null,
+      aktiflik.durum === "tamam" ? aktiflik.programGunleri : [],
+    ),
   );
 
   return (

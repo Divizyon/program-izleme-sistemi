@@ -1,6 +1,7 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import { devamla } from "@/lib/devam-sayilari";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
 import { ekipListesiVerisiniOku } from "@/lib/ekip-listesi-oku";
 import type { EkipListesiGirdisi, Sprint } from "@/lib/ekip-listesi";
@@ -162,7 +163,9 @@ async function sprintDevamlariniOku(
       programEtkinlikleri(kapsam, olaylar.data),
     );
     if (devam === null) return null;
-    const sonuc = sprintEkipDevamlari(uyelikler.data, devam, sprint);
+    const sonuc = await devamla(devam, () =>
+      sprintEkipDevamlari(uyelikler.data, devam, sprint),
+    );
     const ekipler = new Map<string, number | null>();
     for (const s of squadlar.data) {
       if (s.app_id !== null && sonuc.ekipler.has(s.id))

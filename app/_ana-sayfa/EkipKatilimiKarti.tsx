@@ -1,6 +1,7 @@
 import { KUTU } from "@/components/gorunum";
 import { ekipKarsilastirmaErisimi } from "@/features/ekip-haftalik-karsilastirma/erisim";
 import { karsilastirmaVerisiniOku } from "@/features/ekip-haftalik-karsilastirma/veri";
+import { devamla } from "@/lib/devam-sayilari";
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipKatilimiModeli } from "./ekip-katilimi";
@@ -26,5 +27,6 @@ export async function EkipKatilimiKarti() {
       </section>
     );
   }
-  return <EkipKatilimiGrafigi model={ekipKatilimiModeli(veri)} />;
+  const model = await devamla(veri, () => ekipKatilimiModeli(veri));
+  return <EkipKatilimiGrafigi model={model} />;
 }

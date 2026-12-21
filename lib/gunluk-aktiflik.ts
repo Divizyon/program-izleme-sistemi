@@ -109,6 +109,8 @@ export interface SatirDogrulamaSonucu {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Görünümün satırlarını doğrular ve program takvimiyle karşılaştırır.
  *
  * - Zorunlu alanı eksik ya da biçimi hatalı satır T-1.2'nin kodlarıyla
@@ -182,6 +184,8 @@ export interface GirdiSayisi {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Kişi ve gün başına silinmemiş girdi sayısı; kişi, sonra gün sırasıyla.
  * Program günü olsun olmasın her girdi sayılır. Girdi sayısı aktifliği
  * etkilemez: aynı gündeki üç girdi aktiflikte bir kişidir.
@@ -288,6 +292,8 @@ function kumeyeEkle<K, V>(harita: Map<K, Set<V>>, anahtar: K, deger: V): void {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Kayıtlardan aktifliği hesaplar.
  *
  * - Kişinin o gün en az bir kaydı varsa o gün aktiftir; aynı gün birden çok
@@ -416,6 +422,8 @@ function tekilKimlikler(kayitlar: readonly AktiflikKaydi[]): string[] {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Ekran açılışı ve "Yenile" için tek okuma:
  *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
@@ -509,6 +517,130 @@ export async function gunlukAktifliginiOku(
         baslangic,
         bitis,
         sonuc,
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("aktiflik-okuma", hata)],
+      }),
+    );
+    return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
+  }
+}
+
+// ── Özet okuma (21 Aralık; Selçuk: ekranlar ham satır okumaz) ──────────────
+// Hesap divizyon-veri'de (izleme.gunluk_aktiflik_ozeti). Uygulamada kalanlar:
+// izin, kişi düzeyi süzgeç, eşleşmeyen kayıt yazımı ve import_log.
+
+/** izleme.gunluk_aktiflik_ozeti() sonucu. */
+export interface AktiflikOzeti {
+  islenen: number;
+  reddedilen: number;
+  hatalar: { kod: "E01" | "E12" | "E13"; gun: Gun | null; adet: number }[];
+  gunler: { gun: Gun; aktif_kisi: number }[];
+  kisiler: { id: string; eslesti: boolean; gunler: Gun[] }[];
+  eslesmeyen: string[];
+}
+
+export interface AktiflikOzetiBagimliliklari extends Omit<
+  AktiflikOkumaBagimliliklari,
+  "oku" | "ortakKatilimcilar"
+> {
+  /** Görünüm ya da fonksiyon henüz yoksa null. */
+  ozet(
+    programGunleri: readonly Gun[],
+    bugun: Gun,
+  ): Promise<AktiflikOzeti | null>;
+}
+
+/**
+ * Ekran açılışı ve "Yenile" için aktiflik özeti. Sıra ve hata davranışı eski
+ * gunlukAktifliginiOku ile aynı; kişi ve gün başına girdi sayısı (girdiler)
+ * artık tek kişi için ayrı okunur (gunluk_kisi_girdileri), burada boştur.
+ */
+export async function aktiflikOzetiniOku(
+  b: AktiflikOzetiBagimliliklari,
+): Promise<AktiflikOkumaSonucu> {
+  const simdi = b.simdi ?? (() => new Date());
+  let kisiIzni: boolean;
+  try {
+    if (!(await b.izinVar())) return { durum: "yetkisiz" };
+    kisiIzni = await b.kisiGorebilir();
+  } catch (hata) {
+    okumaHatasiniKaydet("aktiflik-izin", hata);
+    return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
+  }
+
+  const baslangic = simdi();
+  try {
+    const bugun = istanbulGunu(baslangic);
+    const programGunleri = [...(await b.programGunleri(bugun))].sort();
+    const ozet = await b.ozet(programGunleri, bugun);
+    if (ozet === null) return { durum: "gorunum_yok" };
+
+    const eslesmeyenler = eslesmeyenKayitlari(ozet.eslesmeyen, new Set());
+    if (eslesmeyenler.length > 0) await b.eslesmeyenleriYaz(eslesmeyenler);
+    const eslesen = new Set(
+      ozet.kisiler.filter((k) => k.eslesti).map((k) => k.id),
+    );
+    if (eslesen.size > 0) {
+      const kapanacak = (await b.acikEslesmeyenler()).filter((k) =>
+        eslesen.has(k),
+      );
+      if (kapanacak.length > 0) await b.eslesenleriIsaretle(kapanacak);
+    }
+
+    const hatalar: AktiflikOkumaHatasi[] = ozet.hatalar.map((h) => ({
+      alan: h.kod === "E01" ? "" : "entry_day",
+      kod: h.kod,
+      mesaj: `${HATA_KODLARI[h.kod]} (${h.gun ?? "gün yok"}: ${h.adet} kayıt)`,
+      sira: 0,
+    }));
+    const bitis = simdi();
+    const sonuc =
+      ozet.reddedilen === 0
+        ? "success"
+        : ozet.islenen > 0
+          ? "partial"
+          : "failed";
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, sonuc, bitis, ozet.reddedilen);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis,
+        sonuc,
+        islenen: ozet.islenen,
+        reddedilen: ozet.reddedilen,
+        hatalar,
+      }),
+    );
+
+    return {
+      durum: "tamam",
+      gunler: ozet.gunler.map((g) => ({
+        gun: g.gun,
+        aktifKisiSayisi: g.aktif_kisi,
+      })),
+      kisiler: kisiIzni
+        ? ozet.kisiler.map((k) => ({
+            kullaniciId: k.id,
+            eslesti: k.eslesti,
+            gunler: k.gunler,
+          }))
+        : [],
+      hatalar,
+      eslesmeyenSayisi: eslesmeyenler.length,
+      girdiler: [],
+      programGunleri,
+      bugun,
+    };
+  } catch (hata) {
+    okumaHatasiniKaydet("aktiflik-okuma", hata);
+    const bitis = simdi();
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, "failed", bitis);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis,
+        sonuc: "failed",
         islenen: 0,
         reddedilen: 0,
         hatalar: [okumaHatasiKaydi("aktiflik-okuma", hata)],

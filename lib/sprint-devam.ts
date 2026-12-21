@@ -63,6 +63,7 @@ export function sprintBazliDevam(girdi: SprintDevamGirdisi): SprintNoktasi[] {
         (e) => s.baslangic <= e.gun && e.gun <= s.bitis,
       ),
       kayitlar: girdi.kayitlar,
+      sayilar: girdi.sayilar,
       bugun: girdi.bugun,
     });
     const onceki = noktalar.at(-1);

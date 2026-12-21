@@ -10,13 +10,13 @@ import {
 } from "@/lib/ay-sonu-kaydi";
 import { istanbulGunu, type Gun } from "@/lib/devam";
 import { gerceklesenUrunSayimi } from "@/lib/gerceklesen-urun-sayimi";
-import { katilimiOku } from "@/lib/gunluk-katilim";
+import { katilimOzetiniOku } from "@/lib/gunluk-katilim";
 import { gunlukTalepVerisiniOku } from "@/lib/gunluk-talep-okuma";
 import { marketplaceUrunleriniOku } from "@/lib/marketplace-urunleri";
 import { guncelProgramDonemi, type Program } from "@/lib/program-secimi";
 import { sprintBaslangicPlaniniOku } from "@/lib/sprint-baslangic-plani-oku";
 import { gelisimBagimliliklari } from "@/lib/supabase/gelisim-deposu";
-import { gunlukKatilimBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
+import { gunlukKatilimOzetiBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
 import { gunlukTalepBagimliliklari } from "@/lib/supabase/gunluk-talep-deposu";
 import { marketplaceBagimliliklari } from "@/lib/supabase/marketplace-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -63,10 +63,9 @@ function sistemOkuyuculari(servis: Servis): OzetOkuyuculari {
   return {
     istemci,
     katilim: () =>
-      katilimiOku({
-        ...gunlukKatilimBagimliliklari,
+      katilimOzetiniOku({
+        ...gunlukKatilimOzetiBagimliliklari,
         izinVar: async () => true,
-        ortakKatilimcilar: (k) => ortakKullanicilar(servis, k),
       }),
     talep: () =>
       gunlukTalepVerisiniOku({

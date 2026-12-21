@@ -17,7 +17,7 @@ import {
   type EkipListesiGirdisi,
   type Sprint,
 } from "@/lib/ekip-listesi";
-import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
+import type { KatilimOkumaSonucu, KatilimOzeti } from "@/lib/gunluk-katilim";
 import type { IsSayisi } from "@/lib/is-sayim";
 import { FILTRE_PARAMETRELERI } from "@/lib/ortak-filtre";
 import {
@@ -235,7 +235,8 @@ export interface IterasyonSatiri {
  * programKapsami) sınırlanır; katılımcılar ekip özetinin kuralıyla kurulur.
  */
 export function katilimKaynaginiKur(
-  katilim: KatilimOkumaSonucu,
+  // Eski ham okuma (KatilimOkumaSonucu) yalnız birim testlerinde.
+  katilim: KatilimOzeti | KatilimOkumaSonucu,
   uyelikler: readonly EkipUyeligi[],
   iterasyonlar: readonly IterasyonSatiri[],
   olaylar: readonly { id: number | string; iteration_id: number | null }[],

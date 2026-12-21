@@ -250,7 +250,12 @@ export function trendModeli(
   const kesisir = (baslangic: Gun, bitis: Gun) =>
     aralik === null || (baslangic <= aralik.son && bitis >= aralik.ilk);
   const programBaslangic = [...girdi.programGunleri].sort()[0];
-  const ortak = { etkinlikler, kayitlar: girdi.kayitlar, bugun: girdi.bugun };
+  const ortak = {
+    etkinlikler,
+    kayitlar: girdi.kayitlar,
+    sayilar: girdi.sayilar,
+    bugun: girdi.bugun,
+  };
 
   const haftalar: HaftaNoktasi[] =
     programBaslangic === undefined

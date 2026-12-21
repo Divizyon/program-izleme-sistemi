@@ -21,6 +21,7 @@ import {
   okumaHatasiKaydi,
   type OkumaHatasiKaydi,
 } from "@/lib/okuma-logu";
+import { DevamSayilari, type DevamSayisiOkuyucu } from "@/lib/devam-sayilari";
 
 // Dijital Günlük'ten katılım okuma (T-1.1, US-1). Katılım Program İzleme'de
 // tutulmaz (PO, 6 Aralık): ekran açılınca ve "Yenile"de
@@ -128,6 +129,8 @@ export interface KatilimOkumaHatasi extends DogrulamaHatasi {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Görünümün satırlarını doğrular. Geçersiz ya da zorunlu alanı eksik satır
  * T-1.2'nin hata koduyla rapora girer ve atlanır; diğer satırlar okunmaya
  * devam eder (AC-01.x, kart: "diğer kayıtların okunmasını engellemez").
@@ -161,6 +164,8 @@ export interface EslesmeyenKatilimci {
 export const ESLESMEYEN_NEDENI = "no_match";
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Satırları ortak katılımcı listesiyle (ortak.users) eşleştirir.
  * Listede olmayan kişinin kaydı devam hesabında sayılmaz (katilimciId null;
  * lib/devam.ts) ve kişi bir kez eşleşmeyen kayıt olarak döner (T-17.1).
@@ -202,6 +207,8 @@ export interface GunlukEtkinligi extends Etkinlik {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Satırlardaki etkinlikler, tekil ve gün sırasıyla. Görünüm başarıyla
  * okunduğu için her etkinliğin senkronu başarılı sayılır.
  *
@@ -321,6 +328,8 @@ export function okumaHatasiniKaydet(asama: string, hata: unknown): void {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Ekran açılışı ve "Yenile" için tek okuma:
  *   1. İzin (getClaims oturumuyla has_permission); yoksa hiçbir şey okunmaz.
  *   2. Görünüm service_role ile okunur; yoksa "gorunum_yok".
@@ -392,6 +401,136 @@ export async function katilimiOku(
         baslangic,
         bitis,
         sonuc,
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("okuma", hata)],
+      }),
+    );
+    return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
+  }
+}
+
+// ── Özet okuma (21 Aralık; Selçuk: ekranlar ham satır okumaz) ──────────────
+// Hesap divizyon-veri'de (izleme.gunluk_*; docs/izleme/gunluk-ekran-ozetleri.md).
+// Uygulamada kalanlar: izin, eşleşmeyen kayıt yazımı ve import_log.
+
+/** izleme.gunluk_katilim_durumu(): okuma özeti. */
+export interface KatilimDurumu {
+  satir: number;
+  /** ortak.users'ta karşılığı olmayan kişiler. */
+  eslesmeyen: readonly string[];
+}
+
+/** izleme.gunluk_katilim_etkinlikleri() satırı. */
+export interface KatilimEtkinligiSatiri {
+  event_id: number | string;
+  title: string | null;
+  kind: string | null;
+  event_date: string;
+  starts_at: string;
+  ends_at: string | null;
+  katilan: number;
+  eslesmeyen: number;
+  katilan_ekipleri: (string | null)[];
+}
+
+export interface KatilimOzetiBagimliliklari {
+  izinVar(): Promise<boolean>;
+  /** Görünüm henüz yoksa null. */
+  durum(): Promise<KatilimDurumu | null>;
+  etkinlikler(): Promise<readonly KatilimEtkinligiSatiri[]>;
+  devamSayilari: DevamSayisiOkuyucu;
+  eslesmeyenleriYaz(kayitlar: readonly EslesmeyenKatilimci[]): Promise<void>;
+  logYaz(log: KatilimAktarimLogu): Promise<void>;
+  simdi?: () => Date;
+}
+
+export type KatilimOzeti =
+  | { durum: "yetkisiz" }
+  | { durum: "gorunum_yok" }
+  | { durum: "hata"; mesaj: string }
+  | {
+      durum: "tamam";
+      etkinlikler: GunlukEtkinligi[];
+      eslesmeyenSayisi: number;
+      /** Devam sayıları; istek boyunca paylaşılır (lib/devam-sayilari.ts). */
+      sayilar: DevamSayilari;
+    };
+
+/** Etkinlik satırını ekranın etkinliğine çevirir. */
+export function etkinlikSatiriniCevir(
+  s: KatilimEtkinligiSatiri,
+): GunlukEtkinligi {
+  return {
+    id: String(s.event_id),
+    gun: s.event_date,
+    senkronBasarili: true,
+    baslik: s.title ?? null,
+    tur: s.kind ?? null,
+    baslangic: s.starts_at,
+    bitis: s.ends_at ?? null,
+  };
+}
+
+/**
+ * Ekran açılışı ve "Yenile" için katılım özeti: izin, okuma özeti ve
+ * etkinlikler; eşleşmeyenler unmatched_records'a, okuma import_log'a yazılır.
+ * Sıra ve hata davranışı eski katilimiOku ile aynı.
+ */
+export async function katilimOzetiniOku(
+  b: KatilimOzetiBagimliliklari,
+): Promise<KatilimOzeti> {
+  const simdi = b.simdi ?? (() => new Date());
+  let izin: boolean;
+  try {
+    izin = await b.izinVar();
+  } catch (hata) {
+    okumaHatasiniKaydet("izin", hata);
+    return { durum: "hata", mesaj: OKUMA_HATASI_MESAJI };
+  }
+  if (!izin) return { durum: "yetkisiz" };
+
+  const baslangic = simdi();
+  try {
+    const [durum, satirlar] = await Promise.all([b.durum(), b.etkinlikler()]);
+    if (durum === null) return { durum: "gorunum_yok" };
+    const eslesmeyenler = durum.eslesmeyen.map(
+      (kimlik): EslesmeyenKatilimci => ({
+        kaynak: GUNLUK_KAYNAGI,
+        kaynakKayitKimligi: kimlik,
+        alan: "participant",
+        neden: ESLESMEYEN_NEDENI,
+      }),
+    );
+    if (eslesmeyenler.length > 0) await b.eslesmeyenleriYaz(eslesmeyenler);
+
+    const bitis = simdi();
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, "success", bitis, 0);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis,
+        sonuc: "success",
+        islenen: durum.satir,
+        reddedilen: 0,
+        hatalar: [],
+      }),
+    );
+    return {
+      durum: "tamam",
+      etkinlikler: satirlar.map(etkinlikSatiriniCevir),
+      eslesmeyenSayisi: eslesmeyenler.length,
+      sayilar: new DevamSayilari(b.devamSayilari),
+    };
+  } catch (hata) {
+    okumaHatasiniKaydet("okuma", hata);
+    const bitis = simdi();
+    okumaSonucunuKaydet(GUNLUK_KAYNAGI, "failed", bitis);
+    await loguDene(GUNLUK_KAYNAGI, () =>
+      b.logYaz({
+        baslangic,
+        bitis,
+        sonuc: "failed",
         islenen: 0,
         reddedilen: 0,
         hatalar: [okumaHatasiKaydi("okuma", hata)],

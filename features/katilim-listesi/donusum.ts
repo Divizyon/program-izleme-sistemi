@@ -9,6 +9,7 @@ import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 import type { MentorUyeligi } from "@/lib/kritik-devamsizlik";
 
 import type { ListeGirdisi, ListeKatilimcisi } from "./liste";
+import type { DevamSayilari } from "@/lib/devam-sayilari";
 
 // Ortak Veri ve Dijital Günlük satırlarını katılımcı listesinin girdisine
 // çevirir (veri.ts okur, bu dosya çevirir; çeviri test edilebilsin diye ayrı).
@@ -67,6 +68,8 @@ export interface HamVeri {
 export interface GunlukKatilimi {
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /** Devam sayıları divizyon-veri'den (lib/devam-sayilari.ts); varsa kayitlar kullanılmaz. */
+  sayilar?: DevamSayilari;
 }
 
 /** Üyelik bugün geçerli mi? Ayrılış günü ve sonrası geçersiz. */
@@ -158,6 +161,7 @@ export function listeGirdisiniKur(
     programGunleri,
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
+    sayilar: katilim.sayilar,
     bugun,
     sprintler: (ham.sprintler ?? [])
       .filter((sp) => kapsam.kimlikler.has(sp.iteration_id))

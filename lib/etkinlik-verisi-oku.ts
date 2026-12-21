@@ -9,15 +9,20 @@ import {
   type GunlukOkumasi,
   type KaynakGecmisi,
 } from "@/lib/etkinlik-verisi";
-import { etkinlikKatilimlari } from "@/lib/etkinlik-katilimi";
-import { eksikEtkinlikleriEkle } from "@/lib/gunluk-katilim";
+import {
+  eksikEtkinlikleriEkle,
+  okumaHatasiniKaydet,
+} from "@/lib/gunluk-katilim";
 import { lumaKayitlariniOku } from "@/lib/luma";
 import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import {
   PROGRAM_EKIBI_KOLONLARI,
   programUyesiKimlikleri,
 } from "@/lib/program-ekipleri";
-import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
+import {
+  gunlukKatiliminiOku,
+  katilimEtkinlikleriniOku,
+} from "@/lib/supabase/gunluk-katilim-deposu";
 import { lumaOkumaBagimliliklari } from "@/lib/supabase/luma-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -118,31 +123,35 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
   ]);
   if (okuma.durum === "yetkisiz") return { durum: "yetkisiz" };
 
-  const gunluk: GunlukOkumasi =
-    okuma.durum === "tamam" && uyeler === null
-      ? { durum: "hata" }
-      : okuma.durum === "tamam"
-        ? {
-            durum: "tamam",
-            etkinlikler: eksikEtkinlikleriEkle(okuma.etkinlikler, gelecek),
-            // Yalnızca sayılar modele girer (T10.3). `kayitlar`, `satirlar`ın
-            // sırayla eşleşmiş halidir (katilimcilarlaEslestir).
-            katilim: etkinlikKatilimlari(
-              okuma.satirlar
-                .map((s, i) => ({
-                  etkinlikId: s.event_id,
-                  kisiId: s.user_id,
-                  eslesti: okuma.kayitlar[i]?.katilimciId != null,
-                  durum: s.status,
-                  // Ekip kırılımı (E10-T05): yalnızca ekip kimliği modele girer.
-                  ekipId: s.squad_id ?? null,
-                }))
-                // Eşleşmiş ama program ekibinde olmayan kişi sayılmaz;
-                // eşleşmeyen kayıt ayrıca sayılmaya devam eder.
-                .filter((k) => !k.eslesti || uyeler!.has(k.kisiId)),
-            ),
-          }
-        : { durum: okuma.durum };
+  // Etkinlik başına sayılar divizyon-veri'de (T10.3); yalnız program
+  // ekibindeki eşleşmiş kişiler katılan sayılır, eşleşmeyenler ayrıca.
+  let gunluk: GunlukOkumasi;
+  if (okuma.durum !== "tamam") gunluk = { durum: okuma.durum };
+  else if (uyeler === null) gunluk = { durum: "hata" };
+  else {
+    try {
+      const satirlar = await katilimEtkinlikleriniOku([...uyeler]);
+      gunluk = {
+        durum: "tamam",
+        etkinlikler: eksikEtkinlikleriEkle(okuma.etkinlikler, gelecek),
+        katilim: new Map(
+          satirlar
+            .filter((s) => s.katilan > 0 || s.eslesmeyen > 0)
+            .map((s) => [
+              String(s.event_id),
+              {
+                katilan: s.katilan,
+                eslesmeyen: s.eslesmeyen,
+                katilanEkipleri: s.katilan_ekipleri,
+              },
+            ]),
+        ),
+      };
+    } catch (e) {
+      okumaHatasiniKaydet("etkinlik-sayilari", e);
+      gunluk = { durum: "hata" };
+    }
+  }
 
   // Luma (service_role) izin kontrolünden sonra okunur (AGENTS.md K4 kuralı).
   const luma = await lumaKayitlariniOku(lumaOkumaBagimliliklari);

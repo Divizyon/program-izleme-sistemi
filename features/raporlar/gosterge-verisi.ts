@@ -3,6 +3,7 @@ import "server-only";
 import { istanbulAyi, oncekiAy, type Ay } from "@/lib/aylik-degisim";
 import { aylikProgramDevami } from "@/lib/aylik-devam";
 import { istanbulGunu } from "@/lib/devam";
+import { devamla } from "@/lib/devam-sayilari";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
 import type { Sprint } from "@/lib/ekip-listesi";
 import { ekipListesiVerisiniOku } from "@/lib/ekip-listesi-oku";
@@ -129,7 +130,9 @@ async function devamOraniniOku(ay: Ay): Promise<GostergeOkumasi> {
   );
   if (devam === null) return YOK;
 
-  const { oran } = aylikProgramDevami(uyelikler.data, devam, ay);
+  const { oran } = await devamla(devam, () =>
+    aylikProgramDevami(uyelikler.data, devam, ay),
+  );
   // Ayda sayılan etkinlik yoksa oran yoktur; 0 yazılmaz.
   return oran === null
     ? YOK

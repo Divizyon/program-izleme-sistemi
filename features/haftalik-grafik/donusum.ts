@@ -10,6 +10,7 @@ import {
   programEtkinlikleri,
   programKapsami,
 } from "@/lib/program-secimi";
+import type { DevamSayilari } from "@/lib/devam-sayilari";
 
 // Ortak Veri ve Dijital Günlük satırlarını haftalık grafiğin girdisine çevirir
 // (veri.ts okur, bu dosya çevirir; çeviri test edilebilsin diye ayrı).
@@ -46,6 +47,8 @@ export interface HamVeri {
 export interface GunlukKatilimi {
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /** Devam sayıları divizyon-veri'den (lib/devam-sayilari.ts); varsa kayitlar kullanılmaz. */
+  sayilar?: DevamSayilari;
 }
 
 /**
@@ -90,6 +93,7 @@ export function grafikGirdisiniKur(
     katilimcilar,
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
+    sayilar: katilim.sayilar,
     sprintler: (ham.sprintler ?? [])
       .filter((sp) => kapsam.kimlikler.has(sp.iteration_id))
       .map((sp) => ({

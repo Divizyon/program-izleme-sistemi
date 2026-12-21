@@ -1,13 +1,20 @@
 import "server-only";
 
+import { cache } from "react";
+import { z } from "zod";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Gun } from "@/lib/devam";
 
 import {
   AKTIFLIK_GORUNUMU,
   AKTIFLIK_IZIN_KAYNAGI,
-  gunlukAktifliginiOku,
+  aktiflikOzetiniOku,
   programGunleriniSec,
   type AktiflikOkumaBagimliliklari,
+  type AktiflikOzetiBagimliliklari,
+  type GirdiSayisi,
   type AktiflikOkumaSonucu,
 } from "@/lib/gunluk-aktiflik";
 import { GUNLUK_KAYNAGI, GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
@@ -38,7 +45,14 @@ import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 const ESLESMEYEN_ALANI = "participant";
 
 /** Görünüm ya da şema henüz yoksa PostgREST'in döndüğü kodlar. */
-const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
+const GORUNUM_YOK_KODLARI = new Set([
+  "PGRST205",
+  "PGRST106",
+  "42P01",
+  // Fonksiyon henüz yok.
+  "PGRST202",
+  "42883",
+]);
 
 /** gunluk şeması database.types.ts'te yok; satırlar Zod ile doğrulanır. */
 function gunluk(): ReturnType<SupabaseClient["schema"]> {
@@ -96,6 +110,7 @@ export const gunlukAktiflikBagimliliklari: AktiflikOkumaBagimliliklari = {
     return kisiselVeriyiGorebilir(oturum?.rol ?? null);
   },
 
+  /** @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta. */
   async oku() {
     // PostgREST 1000 satırda keser; sayfa sayfa okunur. Sıra kesin
     // (gün, kişi, oluşturulma) olsun ki sayfalar arasında satır atlanmasın.
@@ -143,7 +158,90 @@ export const gunlukAktiflikBagimliliklari: AktiflikOkumaBagimliliklari = {
   },
 };
 
-/** Ekran açılışı ve "Yenile" için tek giriş noktası. */
-export function gunlukAktifliginiGetir(): Promise<AktiflikOkumaSonucu> {
-  return gunlukAktifliginiOku(gunlukAktiflikBagimliliklari);
+/** izleme fonksiyonları database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */
+async function izlemeRpc<T>(
+  ad: string,
+  argumanlar: Record<string, unknown>,
+  sema: z.ZodType<T>,
+): Promise<T> {
+  const { data, error } = await (servisIstemcisi() as unknown as SupabaseClient)
+    .schema("izleme")
+    .rpc(ad, argumanlar);
+  if (error)
+    throw Object.assign(new Error(`izleme.${ad} okunamadı: ${error.message}`), {
+      code: error.code,
+    });
+  return sema.parse(data);
+}
+
+const gun = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const sayi = z.number().int().nonnegative();
+const ozetSemasi = z.object({
+  islenen: sayi,
+  reddedilen: sayi,
+  hatalar: z.array(
+    z.object({
+      kod: z.enum(["E01", "E12", "E13"]),
+      gun: gun.nullable(),
+      adet: sayi,
+    }),
+  ),
+  gunler: z.array(z.object({ gun, aktif_kisi: sayi })),
+  kisiler: z.array(
+    z.object({ id: z.string(), eslesti: z.boolean(), gunler: z.array(gun) }),
+  ),
+  eslesmeyen: z.array(z.string()),
+});
+const girdiSemasi = z.array(
+  z.object({ gun, girdi_sayisi: sayi, program_gunu: z.boolean() }),
+);
+
+export const gunlukAktiflikOzetiBagimliliklari: AktiflikOzetiBagimliliklari = {
+  izinVar: gunlukAktiflikBagimliliklari.izinVar,
+  kisiGorebilir: gunlukAktiflikBagimliliklari.kisiGorebilir,
+  programGunleri: gunlukAktiflikBagimliliklari.programGunleri,
+  eslesmeyenleriYaz: gunlukAktiflikBagimliliklari.eslesmeyenleriYaz,
+  acikEslesmeyenler: gunlukAktiflikBagimliliklari.acikEslesmeyenler,
+  eslesenleriIsaretle: gunlukAktiflikBagimliliklari.eslesenleriIsaretle,
+  logYaz: gunlukAktiflikBagimliliklari.logYaz,
+  async ozet(programGunleri, bugun) {
+    try {
+      return await izlemeRpc(
+        "gunluk_aktiflik_ozeti",
+        { p_program_gunleri: programGunleri, p_bugun: bugun },
+        ozetSemasi,
+      );
+    } catch (hata) {
+      if (GORUNUM_YOK_KODLARI.has((hata as { code?: string }).code ?? ""))
+        return null;
+      throw hata;
+    }
+  },
+};
+
+/** Ekran açılışı ve "Yenile" için tek giriş noktası; istek başına bir kez. */
+export const gunlukAktifliginiGetir = cache((): Promise<AktiflikOkumaSonucu> =>
+  aktiflikOzetiniOku(gunlukAktiflikOzetiBagimliliklari),
+);
+
+/**
+ * Tek kişinin gün başına girdi sayısı (T-2.4, katılımcı detayı). Yalnız
+ * gunlukAktifliginiGetir izin ve kişi düzeyi yetkiyi verdikten sonra çağrılır.
+ */
+export async function kisiGirdileriniOku(
+  kisi: string,
+  programGunleri: readonly Gun[],
+  bugun: Gun,
+): Promise<GirdiSayisi[]> {
+  const satirlar = await izlemeRpc(
+    "gunluk_kisi_girdileri",
+    { p_kisi: kisi, p_program_gunleri: programGunleri, p_bugun: bugun },
+    girdiSemasi,
+  );
+  return satirlar.map((s) => ({
+    kullaniciId: kisi,
+    gun: s.gun,
+    girdiSayisi: s.girdi_sayisi,
+    programGunu: s.program_gunu,
+  }));
 }

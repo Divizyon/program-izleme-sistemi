@@ -7,7 +7,11 @@ import {
 } from "@/lib/program-ekipleri";
 
 import { istanbulGunu } from "@/lib/devam";
-import type { EkipHaftalikGirdisi } from "@/lib/ekip-haftalik-devam";
+import { devamla } from "@/lib/devam-sayilari";
+import {
+  ekipHaftalikDevam,
+  type EkipHaftalikGirdisi,
+} from "@/lib/ekip-haftalik-devam";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -49,7 +53,7 @@ export async function karsilastirmaVerisiniOku(): Promise<EkipHaftalikGirdisi | 
     return null;
   }
 
-  return karsilastirmaGirdisiniKur(
+  const girdi = karsilastirmaGirdisiniKur(
     {
       programlar: programlar.data,
       olaylar: olaylar.data,
@@ -61,7 +65,14 @@ export async function karsilastirmaVerisiniOku(): Promise<EkipHaftalikGirdisi | 
         programEkipleri(ekipler.data),
       ),
     },
-    { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar },
+    {
+      etkinlikler: katilim.etkinlikler,
+      kayitlar: [],
+      sayilar: katilim.sayilar,
+    },
     bugun,
   );
+  // Ekranların sayıları tek okumada (lib/devam-sayilari.ts).
+  if (girdi) await devamla(girdi, () => ekipHaftalikDevam(girdi));
+  return girdi;
 }
