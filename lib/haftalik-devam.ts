@@ -60,6 +60,7 @@ export function haftalikDevam(girdi: HaftalikDevamGirdisi): HaftaNoktasi[] {
         (e) => baslangic <= e.gun && e.gun <= bitis,
       ),
       kayitlar: girdi.kayitlar,
+      sayilar: girdi.sayilar,
       bugun: girdi.bugun,
     });
     noktalar.push({

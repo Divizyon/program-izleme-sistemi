@@ -4,8 +4,10 @@ import type { TumListeKisisi } from "./tum-liste";
 
 // Katılımcı listesi ekranının (TumListeGorunumu) saf kuralları: arama, ekip
 // süzgeci, sayfalama, 2–4 kişi seçimi, özellikler ve karşılaştırma.
-// Değerler tumListeModeli'nden gelir; kaynağı olmayan özellik (task,
-// zamanında teslim) "Veri yok" yazar, karşılaştırmaya ve grafiğe girmez.
+// Değerler tumListeModeli'nden gelir; kaynağı olmayan özellik (task)
+// "Veri yok" yazar, karşılaştırmaya girmez. Genel profil grafiği bu
+// özellikleri değil 360° yetkinliklerini gösterir (yetkinlik.ts). Aktiflik skoru ve
+// zamanında teslim ekranda gösterilmez (PO kararı, 20 Aralık 2026).
 
 export const EN_AZ_SECIM = 2;
 export const EN_COK_SECIM = 4;
@@ -77,15 +79,6 @@ export const OZELLIKLER: readonly Ozellik[] = [
     kaynakVar: true,
   },
   {
-    anahtar: "aktiflik",
-    ad: "Aktiflik skoru",
-    kisa: "Aktiflik",
-    bicim: "puan",
-    deger: (k) => k.aktiflik,
-    enBuyuk: () => 100,
-    kaynakVar: true,
-  },
-  {
     anahtar: "sprint",
     ad: "Katıldığı sprint",
     kisa: "Sprint",
@@ -113,15 +106,6 @@ export const OZELLIKLER: readonly Ozellik[] = [
     kaynakVar: false,
   },
   {
-    anahtar: "teslime",
-    ad: "Zamanında teslim",
-    kisa: "Teslime",
-    bicim: "yuzde",
-    deger: VERISIZ,
-    enBuyuk: () => 0,
-    kaynakVar: false,
-  },
-  {
     // Tam katıldığı sprintlerin başlamış sprintlere oranı (Tam: sprint
     // devamı ≥ %80, SPRINT_ESIKLERI). PO'ya açık nokta: Kısmen sayılsın mı?
     anahtar: "sprintKatilimi",
@@ -139,7 +123,7 @@ export const OZELLIKLER: readonly Ozellik[] = [
   },
 ];
 
-/** Grafik ve karşılaştırma yalnız kaynağı olan özelliklerle yapılır. */
+/** Karşılaştırma yalnız kaynağı olan özelliklerle yapılır. */
 export const KAYNAKLI_OZELLIKLER = OZELLIKLER.filter((o) => o.kaynakVar);
 
 const ondalik = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
@@ -219,11 +203,28 @@ export function karsilastir(
   });
 }
 
-/** Grafik için 0–100 profil (değer / en büyük); değer yoksa 0. */
-export function profil(k: TumListeKisisi, toplamSprint: number): number[] {
-  return KAYNAKLI_OZELLIKLER.map((o) => {
-    const d = o.deger(k);
-    const e = o.enBuyuk(toplamSprint);
-    return d !== null && e > 0 ? Math.min(100, Math.max(0, (d / e) * 100)) : 0;
-  });
+/**
+ * Genel profil (radar) eksenleri 360° yetkinlikleridir (yetkinlik.ts); başta
+ * hepsi gösterilir, köşe sayısı yetkinlik sayısı kadardır. "Filtrele" ile
+ * istenenler grafikten çıkarılır; en az 3 köşe kalır (daha azında şekil
+ * oluşmaz).
+ */
+export const RADAR_EN_AZ = 3;
+
+/** Başta tüm eksenler seçili. */
+export function ilkRadarSecimi(eksenler: readonly string[]): string[] {
+  return [...eksenler];
+}
+
+/** Seçimi aç/kapat; 3'ün altına düşürmez. */
+export function radarSeciminiDegistir(
+  secili: readonly string[],
+  eksen: string,
+): string[] {
+  if (secili.includes(eksen)) {
+    return secili.length <= RADAR_EN_AZ
+      ? [...secili]
+      : secili.filter((a) => a !== eksen);
+  }
+  return [...secili, eksen];
 }

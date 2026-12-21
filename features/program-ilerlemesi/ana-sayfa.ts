@@ -23,6 +23,7 @@ import { gelisimDonemleriniGetir } from "@/lib/supabase/gelisim-deposu";
 
 import { programIlerlemesiErisimi } from "./erisim";
 import { programIlerlemesi } from "@/lib/program-ilerlemesi-secimi";
+import { devamla } from "@/lib/devam-sayilari";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 
 // Ana sayfanın (deneme/ui-ux) Program İlerlemesi verisi: Sprint özeti, Sprint
@@ -103,11 +104,15 @@ export const anaSayfaIlerlemesi = cache(
           )
         : null;
 
-    const sutunlar = new Map(
-      ilerleme.satirlar.map((e) => [
-        e.id,
-        sprint ? ekipSutunlari(kaynaklar, e, sprint) : null,
-      ]),
+    const sutunlar = await devamla(
+      kaynaklar.katilim?.devam,
+      () =>
+        new Map(
+          ilerleme.satirlar.map((e) => [
+            e.id,
+            sprint ? ekipSutunlari(kaynaklar, e, sprint) : null,
+          ]),
+        ),
     );
     const nedenler = new Map<number, DikkatNedeni[]>();
     for (const [ekipId, s] of sutunlar) {

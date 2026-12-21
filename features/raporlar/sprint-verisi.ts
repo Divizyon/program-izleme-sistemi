@@ -1,6 +1,7 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import { devamla } from "@/lib/devam-sayilari";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
 import { ekipListesiVerisiniOku } from "@/lib/ekip-listesi-oku";
 import type { EkipListesiGirdisi, Sprint } from "@/lib/ekip-listesi";
@@ -11,15 +12,19 @@ import {
   programEtkinlikleri,
   programKapsami,
 } from "@/lib/program-secimi";
+import { programEkipleri, programUyelikleri } from "@/lib/program-ekipleri";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import { sprintBaslangicPlaniniOku } from "@/lib/sprint-baslangic-plani-oku";
-import { sprintKartlariniOku } from "@/lib/sprint-kartlari-oku";
+import {
+  sprintKartlariniOku,
+  type SprintKartlari,
+} from "@/lib/sprint-kartlari-oku";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 
-import { seciliSprint, sprintDevamOrani } from "./sprint-ozeti";
+import { seciliSprint, sprintEkipDevamlari } from "./sprint-ozeti";
 
 // Sprint özetinin verisi (E9-T04). Hepsi kullanıcının oturumuyla, RLS altında
 // okunur; uyarılar E7'nin deposundan, kendi izin kontrolüyle. Kişi verisi
@@ -56,14 +61,21 @@ export async function sprintleriOku(): Promise<Sprint[]> {
   }
 }
 
+export interface SprintPlanSayilari {
+  /** Sprint başındaki plandaki kart sayısı (plan kaydı, T-41.1). */
+  baslangic: number;
+  eklenen: number;
+  cikarilan: number;
+}
+
 /**
- * Sprint başladıktan sonra plana eklenen ve plandan çıkarılan iş sayıları;
+ * Sprint başındaki plan ve sonradan eklenen / plandan çıkarılan iş sayıları;
  * ilk ve güncel plan ekranıyla (T-44.2) aynı okuma ve hesap. Plan kaydı yoksa
  * ya da okunamazsa null.
  */
-async function planDegisikliginiOku(
+async function planSayilariniOku(
   sprintId: number,
-): Promise<{ eklenen: number; cikarilan: number } | null> {
+): Promise<SprintPlanSayilari | null> {
   try {
     const plan = await sprintBaslangicPlaniniOku(sprintId);
     if (plan.durum !== "tamam") return null;
@@ -89,31 +101,57 @@ async function planDegisikliginiOku(
       bilgiler.guncelTarihler,
       bugunku.kartlar,
     );
-    return { eklenen: sonuc.eklenenSayisi, cikarilan: sonuc.cikarilanSayisi };
+    return {
+      // Satırlar planlı, çıkarılan ve sonradan eklenen kartlardır; sonradan
+      // eklenenler sprint başındaki planda yoktu.
+      baslangic: sonuc.kartSayisi - sonuc.eklenenSayisi,
+      eklenen: sonuc.eklenenSayisi,
+      cikarilan: sonuc.cikarilanSayisi,
+    };
   } catch {
     return null;
   }
 }
 
+/** Sprint özeti için: yalnız eklenen ve çıkarılan sayıları. */
+async function planDegisikliginiOku(
+  sprintId: number,
+): Promise<{ eklenen: number; cikarilan: number } | null> {
+  const sayilar = await planSayilariniOku(sprintId);
+  return sayilar && { eklenen: sayilar.eklenen, cikarilan: sayilar.cikarilan };
+}
+
+export interface SprintDevamlari {
+  program: number | null;
+  /** Ekip anahtarı (ortak.squads.app_id, görevlerdeki ekip değeri) → oran. */
+  ekipler: Map<string, number | null>;
+}
+
 /**
- * Sprint tarihleriyle program geneli devam oranı. Okuma Katılım ekranınınkiyle
- * aynı (features/ekip-ozeti/veri.ts: ortak.squad_members, iterations, events,
- * gunlukKatiliminiOku; izin ve service_role depoda). Kişi düzeyi kayıtlar
- * sunucuda orana iner; ekrana yalnız oran gider. Okunamazsa null.
+ * Sprint tarihleriyle ekip ekip ve program geneli devam oranı. Okuma Katılım
+ * ekranınınkiyle aynı (features/ekip-ozeti/veri.ts: ortak.squad_members,
+ * iterations, events, gunlukKatiliminiOku; izin ve service_role depoda).
+ * Kişi düzeyi kayıtlar sunucuda orana iner; ekrana yalnız oranlar gider.
+ * Okunamazsa null.
  */
-async function devamOraniniOku(sprint: Sprint): Promise<number | null> {
+async function sprintDevamlariniOku(
+  sprint: Sprint,
+): Promise<SprintDevamlari | null> {
   try {
     const bugun = istanbulGunu(new Date());
     const ortak = (await sunucuIstemcisi()).schema("ortak");
-    const [uyelikler, programlar, olaylar, katilim] = await Promise.all([
-      ortak
-        .from("squad_members")
-        .select("squad_id, user_id, member_role, joined_on, left_on"),
-      ortak.from("iterations").select("id, name, starts_on, ends_on"),
-      ortak.from("events").select("id, iteration_id"),
-      gunlukKatiliminiOku(),
-    ]);
-    if (uyelikler.error || programlar.error || olaylar.error) return null;
+    const [uyelikler, programlar, olaylar, squadlar, katilim] =
+      await Promise.all([
+        ortak
+          .from("squad_members")
+          .select("squad_id, user_id, member_role, joined_on, left_on"),
+        ortak.from("iterations").select("id, name, starts_on, ends_on"),
+        ortak.from("events").select("id, iteration_id"),
+        ortak.from("squads").select("id, app_id"),
+        gunlukKatiliminiOku(),
+      ]);
+    if (uyelikler.error || programlar.error || olaylar.error || squadlar.error)
+      return null;
     // Görünüm yoksa ya da izin yoksa veri gelmemiştir: "Veri yok".
     if (katilim.durum !== "tamam") return null;
     const kapsam = programKapsami(
@@ -126,10 +164,27 @@ async function devamOraniniOku(sprint: Sprint): Promise<number | null> {
       programEtkinlikleri(kapsam, olaylar.data),
     );
     if (devam === null) return null;
-    return sprintDevamOrani(uyelikler.data, devam, sprint);
+    const sonuc = await devamla(devam, () =>
+      // Program ortalaması yalnız program ekiplerinden (app_id'si boş Demo/Seed ekipleri girmez).
+      sprintEkipDevamlari(
+        programUyelikleri(uyelikler.data, programEkipleri(squadlar.data)),
+        devam,
+        sprint,
+      ),
+    );
+    const ekipler = new Map<string, number | null>();
+    for (const s of squadlar.data) {
+      if (s.app_id !== null && sonuc.ekipler.has(s.id))
+        ekipler.set(s.app_id, sonuc.ekipler.get(s.id) ?? null);
+    }
+    return { program: sonuc.program, ekipler };
   } catch {
     return null;
   }
+}
+
+async function devamOraniniOku(sprint: Sprint): Promise<number | null> {
+  return (await sprintDevamlariniOku(sprint))?.program ?? null;
 }
 
 export async function sprintOzetiVerisiniOku(
@@ -162,4 +217,55 @@ export async function sprintOzetiVerisiniOku(
     devamOrani,
     uyarilar: uyari.durum === "tamam" ? [...uyari.acik, ...uyari.gecmis] : null,
   };
+}
+
+export interface SprintRaporuVerisi {
+  /** Okunamazsa boş. */
+  sprintler: Sprint[];
+  /** Gösterilen sprint; başlamış sprint yoksa null. */
+  sprint: Sprint | null;
+  uretim: EkipListesiGirdisi | null;
+  plan: SprintPlanSayilari | null;
+  /** Sprintin bugünkü kartları ve etiketleri (epic kırılımı için). */
+  kartlar: SprintKartlari | null;
+  devam: SprintDevamlari | null;
+}
+
+/**
+ * Raporlar · Sprint raporu V1'in verisi. Sprint adresten (?sprint=) seçilir;
+ * seçilmediyse ya da başlamamışsa başlamış en son sprint gösterilir. Hepsi
+ * kullanıcının oturumuyla, RLS altında; bağımsız okumalar aynı anda.
+ */
+export async function sprintRaporuVerisiniOku(
+  parametre: string | string[] | undefined,
+): Promise<SprintRaporuVerisi> {
+  const sprintler = await sprintleriOku();
+  const bugun = istanbulGunu(new Date());
+  const baslamis = sprintler.filter((s) => s.baslangic <= bugun);
+  const secilen = seciliSprint(parametre, baslamis);
+  const sprint =
+    secilen ??
+    [...baslamis].sort(
+      (a, b) => b.baslangic.localeCompare(a.baslangic) || b.id - a.id,
+    )[0] ??
+    null;
+  const bos = {
+    sprintler,
+    sprint,
+    uretim: null,
+    plan: null,
+    kartlar: null,
+    devam: null,
+  };
+  if (sprint === null) return bos;
+
+  const [uretim, plan, kartlar, devam] = await Promise.all([
+    ekipListesiVerisiniOku(),
+    planSayilariniOku(sprint.id),
+    sunucuIstemcisi()
+      .then((s) => sprintKartlariniOku(s, sprint.id))
+      .catch(() => null),
+    sprintDevamlariniOku(sprint),
+  ]);
+  return { ...bos, uretim, plan, kartlar, devam };
 }

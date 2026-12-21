@@ -12,7 +12,8 @@ import {
   gelisimDonemleriniOku,
   type GelisimOkumaBagimliliklari,
 } from "@/lib/gelisim-sutunu";
-import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
+import { devamla } from "@/lib/devam-sayilari";
+import type { KatilimOzeti } from "@/lib/gunluk-katilim";
 import type { TalepVerisiSonucu } from "@/lib/gunluk-talep-okuma";
 import type { Kaynak, KaynakOkumasi } from "@/lib/kaynak-durumu";
 import { kaynakOkumalariniOku } from "@/lib/kaynak-durumu-oku";
@@ -39,7 +40,11 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import type { DestekOkumasi } from "./destek-karti";
 import type { GelisimOkumasi } from "./gelisim-karti";
-import type { KatilimOkumasi, UretimOkumasi } from "./katilim-uretim";
+import {
+  programDevami,
+  type KatilimOkumasi,
+  type UretimOkumasi,
+} from "./katilim-uretim";
 import { OZET_KAYNAKLARI, type UstBilgiGirdisi } from "./ozet";
 import {
   oncekiAyDegerleriniOku,
@@ -70,7 +75,7 @@ type Istemci = Awaited<ReturnType<typeof sunucuIstemcisi>>;
  */
 export interface OzetOkuyuculari {
   istemci: Istemci;
-  katilim: () => Promise<KatilimOkumaSonucu>;
+  katilim: () => Promise<KatilimOzeti>;
   talep: () => Promise<TalepVerisiSonucu>;
   plan: (sprintId: number) => Promise<PlanOkumaSonucu>;
   gelisim: GelisimOkumaBagimliliklari;
@@ -142,6 +147,14 @@ async function katilimiOku(
       programEtkinlikleri(programKapsami(programlar, bugun), olaylar.data),
     );
     if (devam === null) return { durum: "hata" };
+    // Kartın ve ay sonu kaydının hesabı için sayılar bir kez okunur.
+    await devamla(devam, () =>
+      programDevami(
+        squadlar.data.map((s) => s.id),
+        uyelikler.data,
+        devam,
+      ),
+    );
     return {
       durum: "tamam",
       squadlar: squadlar.data,

@@ -2,12 +2,14 @@ import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { KUTU, SAYFA } from "@/components/gorunum";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { devamla } from "@/lib/devam-sayilari";
 import { gunlukAktifliginiGetir } from "@/lib/supabase/gunluk-aktiflik-deposu";
 
 import { tumListeModeli } from "./tum-liste";
 import { katilimciTumListesiErisimi } from "./tum-liste-erisim";
 import { TumListeGorunumu } from "./TumListeGorunumu";
 import { listeVerisiniOku } from "./veri";
+import { yetkinlikVerisiniOku } from "./yetkinlik-verisi";
 
 export const KATILIMCI_TUM_LISTESI_BASLIGI = {
   baslik: "Katılımcı listesi",
@@ -52,9 +54,10 @@ export async function KatilimciTumListesiEkrani() {
     return <Mesaj metin={MESAJLAR[erisim === 200 ? 401 : erisim]} />;
   }
 
-  const [liste, aktiflik] = await Promise.all([
+  const [liste, aktiflik, yetkinlik] = await Promise.all([
     listeVerisiniOku(),
     gunlukAktifliginiGetir(),
+    yetkinlikVerisiniOku(),
   ]);
   if (liste.durum === "yetkisiz") return <Mesaj metin={MESAJLAR[403]} />;
   if (
@@ -80,12 +83,14 @@ export async function KatilimciTumListesiEkrani() {
     return <Mesaj metin={MESAJLAR[503]} />;
   }
 
-  const model = tumListeModeli(
-    liste.girdi,
-    aktiflik.durum === "tamam"
-      ? new Map(aktiflik.kisiler.map((k) => [k.kullaniciId, k.gunler]))
-      : null,
-    aktiflik.durum === "tamam" ? aktiflik.programGunleri : [],
+  const model = await devamla(liste.girdi, () =>
+    tumListeModeli(
+      liste.girdi,
+      aktiflik.durum === "tamam"
+        ? new Map(aktiflik.kisiler.map((k) => [k.kullaniciId, k.gunler]))
+        : null,
+      aktiflik.durum === "tamam" ? aktiflik.programGunleri : [],
+    ),
   );
 
   return (
@@ -100,7 +105,7 @@ export async function KatilimciTumListesiEkrani() {
           </p>
         </section>
       ) : (
-        <TumListeGorunumu model={model} />
+        <TumListeGorunumu model={model} yetkinlik={yetkinlik} />
       )}
     </main>
   );

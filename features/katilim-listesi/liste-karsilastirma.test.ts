@@ -4,9 +4,11 @@ import {
   bicimle,
   EN_COK_SECIM,
   hucre,
+  ilkRadarSecimi,
   karsilastir,
   OZELLIKLER,
-  profil,
+  RADAR_EN_AZ,
+  radarSeciminiDegistir,
   sayfa,
   sayfaSayisi,
   secimiDegistir,
@@ -73,48 +75,46 @@ describe("biçim", () => {
   it("kaynağı olmayan özellik tabloda —, kartta Veri yok", () => {
     const k = kisi("1", "İpek Işık", null);
     expect(hucre(ozellik("task"), k, 6)).toBe("—");
-    expect(bicimle(ozellik("teslime"), k, 6)).toBe(VERI_YOK);
-    expect(bicimle(ozellik("aktiflik"), k, 6)).toBe("50 / 100");
+    expect(bicimle(ozellik("task"), k, 6)).toBe(VERI_YOK);
     expect(hucre(ozellik("sprint"), k, 6)).toBe("2 / 6");
   });
 
   it("değeri olmayan kişi —", () => {
-    const k = kisi("1", "İpek Işık", null, { aktiflik: null });
-    expect(bicimle(ozellik("aktiflik"), k, 6)).toBe("—");
+    const k = kisi("1", "İpek Işık", null, { ortalamaDevam: null });
+    expect(bicimle(ozellik("devam"), k, 6)).toBe("—");
   });
 });
 
 describe("karsilastir", () => {
   it("önde olanı ve farkı yazar; task özelliklerini almaz", () => {
-    const a = kisi("a", "Oğuz Çelik", null, { aktiflik: 80 });
-    const b = kisi("b", "İpek Işık", null, { aktiflik: 75 });
+    const a = kisi("a", "Oğuz Çelik", null, { ortalamaDevam: 80 });
+    const b = kisi("b", "İpek Işık", null, { ortalamaDevam: 75 });
     const s = karsilastir([a, b]);
     expect(s.map((x) => x.ozellik.anahtar)).toEqual([
       "etkinlik",
-      "aktiflik",
       "sprint",
       "devam",
       "sprintKatilimi",
     ]);
     expect(s[0]!.metin).toBe("Eşit");
-    expect(s[1]).toMatchObject({ ondeOlanlar: ["a"], metin: "Oğuz +5 puan" });
+    expect(s[2]).toMatchObject({ ondeOlanlar: ["a"], metin: "Oğuz +5 puan" });
   });
 
   it("değeri olan iki kişi yoksa —", () => {
     const a = kisi("a", "Oğuz Çelik", null, { ortalamaDevam: null });
     const b = kisi("b", "İpek Işık", null, { ortalamaDevam: 40 });
-    expect(karsilastir([a, b])[3]).toMatchObject({
+    expect(karsilastir([a, b])[2]).toMatchObject({
       ondeOlanlar: [],
       metin: "—",
     });
   });
 });
 
-describe("profil", () => {
-  it("0–100 ölçeğe çevirir; değer yoksa 0, sprint sayısı 0 ise 0", () => {
-    const k = kisi("1", "İpek Işık", null, { aktiflik: null });
-    expect(profil(k, 4)).toEqual([50, 0, 50, 50, 0]);
-    expect(profil(k, 0)[2]).toBe(0);
+describe("ekrandan kaldırılanlar", () => {
+  it("aktiflik skoru ve zamanında teslim gösterilmez", () => {
+    const anahtarlar = OZELLIKLER.map((o) => o.anahtar);
+    expect(anahtarlar).not.toContain("aktiflik");
+    expect(anahtarlar).not.toContain("teslime");
   });
 });
 
@@ -132,5 +132,24 @@ describe("Sprint katılımı", () => {
     });
     expect(o.deger(k)).toBe(50);
     expect(bicimle(o, kisi("2", "Oğuz Çelik", null), 0)).toBe("—");
+  });
+});
+
+describe("radar seçimi", () => {
+  const eksenler = ["a", "b", "c", "d", "e"];
+
+  it("başta tüm eksenler seçili", () => {
+    expect(ilkRadarSecimi(eksenler)).toEqual(eksenler);
+  });
+
+  it("çıkarır, geri ekler; 3'ün altına düşürmez", () => {
+    expect(radarSeciminiDegistir(eksenler, "a")).toEqual(eksenler.slice(1));
+    expect(radarSeciminiDegistir(["b", "c", "d"], "a")).toHaveLength(4);
+    expect(radarSeciminiDegistir(["a", "b", "c"], "a")).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(RADAR_EN_AZ).toBe(3);
   });
 });

@@ -139,6 +139,8 @@
   --radius-bildirim-ayrinti: 22px;
   /* Bildirim ayrıntısındaki kutular (değer, bilgi kutuları). */
   --radius-bildirim-kutu: 5px;
+  /* Sprint ilerlemesi (tuval "squad seçimli" V1): kutular, rozetler, çubuklar. */
+  --radius-sprint: 5px;
   /* Giriş ekranı (kabuk dışı, DESIGN_RULES §7 istisnası): metin kutusu
      12 px, düğme hap biçimi (tuval PI_MainD). */
   --radius-giris: 12px;
@@ -241,6 +243,15 @@
    *   olur ve sonraki kart, öncekinden taşan ipucu kutusunu örter.
    * dolum: çubuk soldan sağa dolar (oran çubuğu). */
   --animate-belir: belir 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  /* Raporlar · görünümler arası geçiş (app/raporlar/_aylik/gecis.tsx). */
+  --animate-rapor-cik-ileri: rapor-cik-ileri 260ms
+    cubic-bezier(0.55, 0, 1, 0.45) both;
+  --animate-rapor-cik-geri: rapor-cik-geri 260ms cubic-bezier(0.55, 0, 1, 0.45)
+    both;
+  --animate-rapor-gir-ileri: rapor-gir-ileri 380ms
+    cubic-bezier(0, 0.55, 0.45, 1) both;
+  --animate-rapor-gir-geri: rapor-gir-geri 380ms cubic-bezier(0, 0.55, 0.45, 1)
+    both;
   --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   /* parilti: zemindeki geçiş soldan sağa yavaşça kayar (ana sayfa kartları). */
   --animate-parilti: parilti 3s ease-in-out infinite alternate;
@@ -1591,4 +1602,391 @@ thead > tr.bg-krem > th:last-child {
   font-weight: 800;
   font-size: 18px;
   min-width: 48px;
+}
+
+/* Raporlar · Aylık rapor · PDF önizleme kâğıdı (tuval "PDF önizleme").
+ * Sayfa kâğıt oranındadır (A4 ve A3 aynı oran, 1:√2); içindeki her ölçü
+ * kâğıt genişliğine göre (cqw, --u) ölçeklenir, böylece önizleme ile kâğıda
+ * çıkan sayfa aynıdır. A3'te birim küçülür, sayfaya daha çok satır sığar.
+ * Renkler gündüz token'larından; önizleme açıkken sayfa gündüz modundadır. */
+.pdf-kagit {
+  --u: 1.5cqw;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 47.5rem;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  container-type: size;
+  padding: 4cqw;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--u);
+  box-shadow: var(--shadow-md);
+}
+.pdf-kagit[data-boyut="A3"] {
+  --u: 1.06cqw;
+}
+.pdf-kagit i {
+  display: block;
+  flex: none;
+}
+.pdf-ust {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: calc(var(--u) * 1.2);
+  border-bottom: calc(var(--u) * 0.3) solid var(--color-kehribar);
+}
+.pdf-ust-etiket {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 0.8);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-chart-7);
+}
+.pdf-ust-baslik {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pdf-ust-ay {
+  margin-top: calc(var(--u) * 0.2);
+  font-size: calc(var(--u) * 1.1);
+  color: var(--color-muted-foreground);
+}
+.pdf-ust-tarih {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: calc(var(--u) * 0.8);
+  color: var(--color-muted-foreground);
+}
+.pdf-ust-tarih b {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 1.1);
+  color: var(--color-foreground);
+}
+.pdf-kartlar {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--u) * 0.8);
+  margin-top: calc(var(--u) * 1.2);
+}
+.pdf-kart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.2);
+  padding: calc(var(--u) * 1) calc(var(--u) * 0.7) calc(var(--u) * 0.7);
+  border: 1px solid var(--color-border);
+}
+.pdf-kart-serit {
+  position: absolute;
+  inset: -1px -1px auto;
+  height: calc(var(--u) * 0.3);
+}
+.pdf-kucuk {
+  font-size: calc(var(--u) * 0.72);
+  line-height: 1.25;
+  color: var(--color-muted-foreground);
+}
+.pdf-kart-deger {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 2);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pdf-kart-deger em {
+  margin-left: calc(var(--u) * 0.3);
+  font-size: calc(var(--u) * 0.9);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+.pdf-iki {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.2fr 1fr;
+  gap: calc(var(--u) * 1.6);
+  margin-top: calc(var(--u) * 1.4);
+}
+.pdf-bolum {
+  flex: none;
+  margin-bottom: calc(var(--u) * 0.4);
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 1.05);
+  font-weight: 700;
+}
+.pdf-bolum-bosluk {
+  margin-top: calc(var(--u) * 1.4);
+}
+.pdf-ekip,
+.pdf-etkinlik {
+  display: grid;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 0.4);
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.85);
+  line-height: 1;
+  color: var(--color-muted-foreground);
+}
+.pdf-ekip {
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1.2fr;
+  height: calc(var(--u) * 2.1);
+}
+.pdf-ekip b {
+  color: var(--color-foreground);
+}
+.pdf-etkinlik {
+  grid-template-columns:
+    calc(var(--u) * 4.6) calc(var(--u) * 3.4) minmax(0, 1fr)
+    calc(var(--u) * 6);
+  gap: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 0.82);
+}
+.pdf-baslik-satiri {
+  height: calc(var(--u) * 1.6);
+  border-top: 0;
+  font-size: calc(var(--u) * 0.75);
+  font-weight: 700;
+}
+.pdf-toplam {
+  border-top-color: var(--color-muted-foreground);
+  font-weight: 600;
+}
+.pdf-ad {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-foreground);
+}
+.pdf-ad i,
+.pdf-tur-satir i {
+  width: calc(var(--u) * 0.75);
+  height: calc(var(--u) * 0.75);
+}
+.pdf-durum {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+.pdf-durum::before {
+  width: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 0.6);
+  margin-inline-end: calc(var(--u) * 0.35);
+}
+.pdf-tur {
+  margin-bottom: calc(var(--u) * 0.9);
+}
+.pdf-tur-satir {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 0.85);
+}
+.pdf-tur-satir span {
+  flex: 1;
+}
+.pdf-tur-satir b {
+  font-family: var(--font-heading);
+}
+.pdf-tur-cubuk {
+  height: calc(var(--u) * 0.5);
+  margin-top: calc(var(--u) * 0.35);
+  overflow: hidden;
+  background: var(--color-muted);
+}
+.pdf-tur-cubuk i {
+  height: 100%;
+}
+.pdf-alt {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: calc(var(--u) * 0.6);
+  border-top: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.72);
+  color: var(--color-muted-foreground);
+}
+/* Raporlar · Sprint raporu · PDF sayfası (tuval "Sprint raporu V1"). Aylık
+ * raporun kâğıdını kullanır; bölümler sayfanın boş yüksekliğine yayılır. A4'te
+ * iki sayfa olduğu için birim büyük, A3'te tek sayfa. */
+.pdf-kagit[data-rapor="sprint"] {
+  --u: 1.95cqw;
+}
+.pdf-kagit[data-rapor="sprint"][data-boyut="A3"] {
+  --u: 1.1cqw;
+}
+.pdf-sprint-bolum {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  margin-top: calc(var(--u) * 1.2);
+}
+.pdf-sprint-bolum .pdf-kartlar {
+  margin-top: calc(var(--u) * 0.3);
+}
+.pdf-kart-deger-kucuk {
+  font-size: calc(var(--u) * 1.5);
+}
+.pdf-alt-baslik {
+  flex: none;
+  margin: calc(var(--u) * 0.8) 0 calc(var(--u) * 0.35);
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 0.9);
+  font-weight: 700;
+}
+.pdf-yigin {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  height: calc(var(--u) * 1.4);
+  overflow: hidden;
+}
+.pdf-yigin i {
+  flex-basis: 0;
+  height: 100%;
+}
+.pdf-lejant {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 0.3) calc(var(--u) * 1.4);
+  margin-top: calc(var(--u) * 0.6);
+}
+.pdf-lejant div {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 0.82);
+  color: var(--color-muted-foreground);
+}
+.pdf-lejant i {
+  width: calc(var(--u) * 0.75);
+  height: calc(var(--u) * 0.75);
+}
+.pdf-lejant span {
+  flex: 1;
+}
+.pdf-lejant b {
+  font-family: var(--font-heading);
+  color: var(--color-foreground);
+}
+.pdf-satir {
+  display: grid;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 2);
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.82);
+  line-height: 1.15;
+  color: var(--color-muted-foreground);
+}
+.pdf-satir > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdf-satir b {
+  color: var(--color-foreground);
+}
+.pdf-satir-iki {
+  grid-template-columns: 1.4fr 1fr;
+}
+.pdf-satir-ekip {
+  grid-template-columns: 1.8fr 0.8fr 1fr 1fr 1.2fr;
+}
+.pdf-metin {
+  flex: none;
+  font-size: calc(var(--u) * 0.9);
+  line-height: 1.4;
+}
+.pdf-yorum {
+  flex: none;
+  min-height: calc(var(--u) * 4);
+  padding: calc(var(--u) * 0.7);
+  border: 1px solid var(--color-border);
+  font-size: calc(var(--u) * 0.9);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+@media print {
+  [data-yazdirma-raporu] .pdf-kagit {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    box-shadow: none;
+    break-after: page;
+    print-color-adjust: exact;
+  }
+  [data-yazdirma-raporu] .pdf-kagit:last-child {
+    break-after: auto;
+  }
+}
+
+/* Raporlar · görünümler arası geçiş: kart çevirme. Düğmeye basınca içerik
+ * dikey eksende dönerek arkaya kapanır (çıkış), yeni görünüm arka yüzden
+ * dönerek açılır (giriş). Sıradaki görünüme (Aylık rapor → Sprint özeti →
+ * Arşiv) giderken sola, geri dönerken sağa döner. Hareketi azaltma
+ * tercihinde oynamaz (gecis.tsx). */
+@keyframes rapor-cik-ileri {
+  from {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(-90deg);
+  }
+}
+@keyframes rapor-cik-geri {
+  from {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(90deg);
+  }
+}
+@keyframes rapor-gir-ileri {
+  from {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
+}
+@keyframes rapor-gir-geri {
+  from {
+    opacity: 0.4;
+    transform: perspective(160rem) rotateY(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(160rem) rotateY(0);
+  }
 }

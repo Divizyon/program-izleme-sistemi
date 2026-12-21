@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
+import { devamla } from "@/lib/devam-sayilari";
 import { oturumuOku } from "@/lib/oturum";
 
 import { ekipOzetiErisimi } from "./erisim";
@@ -29,5 +30,9 @@ export const anaSayfaEkipOzeti = cache(async (): Promise<AnaSayfaEkipOzeti> => {
     kritikEsigiOku(),
   ]);
   if (veri === null) return { durum: "hata" };
-  return { durum: "tamam", esik, satirlar: durumluEkipOzeti(veri, esik) };
+  return {
+    durum: "tamam",
+    esik,
+    satirlar: await devamla(veri.devam, () => durumluEkipOzeti(veri, esik)),
+  };
 });

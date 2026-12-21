@@ -5,6 +5,7 @@ import {
   programEtkinlikleri,
   programKapsami,
 } from "@/lib/program-secimi";
+import type { DevamSayilari } from "@/lib/devam-sayilari";
 
 // Ortak Veri ve Dijital Günlük satırlarını ekip karşılaştırmasının girdisine
 // çevirir (veri.ts okur, bu dosya çevirir; çeviri test edilebilsin diye ayrı).
@@ -48,6 +49,8 @@ export interface HamVeri {
 export interface GunlukKatilimi {
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /** Devam sayıları divizyon-veri'den (lib/devam-sayilari.ts); varsa kayitlar kullanılmaz. */
+  sayilar?: DevamSayilari;
 }
 
 /**
@@ -84,6 +87,7 @@ export function karsilastirmaGirdisiniKur(
       })),
     etkinlikler: katilim.etkinlikler.filter((e) => olayKimlikleri.has(e.id)),
     kayitlar: katilim.kayitlar,
+    sayilar: katilim.sayilar,
     // Başka iterasyonların (ör. 360 Demo) sprintleri girmez.
     sprintler: (ham.sprintler ?? [])
       .filter((s) => kapsam.kimlikler.has(s.iteration_id))

@@ -11,6 +11,7 @@ import {
   seciliSprint,
   sprintOzeti,
   sprintDevamOrani,
+  sprintEkipDevamlari,
   sprintOzetiBolumleri,
   sprintSecenekleri,
   sprintUyarilari,
@@ -320,5 +321,31 @@ describe("sprintDevamOrani", () => {
 
   it("sprintte etkinlik yoksa null", () => {
     expect(sprintDevamOrani(uyelikler, devam, S5)).toBeNull();
+  });
+
+  it("ekip ekip oran; program oranı ekiplerin toplamından", () => {
+    const iki = [
+      ...uyelikler,
+      {
+        squad_id: 2,
+        user_id: "k3",
+        member_role: "participant",
+        joined_on: "2026-11-01",
+        left_on: null,
+      },
+    ];
+    const g = {
+      ...devam,
+      kayitlar: [
+        ...devam.kayitlar,
+        { katilimciId: "k3", etkinlikId: "e2", durum: "absent" as const },
+        { katilimciId: "k3", etkinlikId: "e3", durum: "absent" as const },
+      ],
+    };
+    const sonuc = sprintEkipDevamlari(iki, g, S4);
+    expect(sonuc.ekipler.get(1)).toBe(75);
+    expect(sonuc.ekipler.get(2)).toBe(0);
+    // 3 / 6
+    expect(sonuc.program).toBe(50);
   });
 });

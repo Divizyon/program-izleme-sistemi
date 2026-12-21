@@ -56,10 +56,7 @@ export async function SprintSonucuEkrani() {
           <p className="text-body-md text-muted-foreground">Veri yok</p>
         </section>
       ) : (
-        <SprintSonucuGorunumu
-          haftalar={veri.haftalar}
-          squadlar={veri.squadlar}
-        />
+        <SprintSonucuGorunumu squadlar={veri.squadlar} />
       )}
     </main>
   );

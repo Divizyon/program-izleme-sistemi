@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Raporlar (E9-T01, US-9.1.1).
+// Raporlar (E9-T01, US-9.1.1) · Aylık rapor V1 · Sprint raporu V1.
 //
 // Oturumsuz erişimin girişe yönlenmesi her zaman çalışır. Direktör hesabıyla
 // yapılan kontroller hesap bilgisi ortam değişkeniyle verilmezse atlanır
@@ -21,7 +21,7 @@ test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async
   await expect(page).toHaveURL(/\/giris\?sonra=%2Fraporlar$/);
 });
 
-test("direktör hesabıyla üç bölüm görünür; ay seçilmeden gösterge yok", async ({
+test("direktör hesabıyla aylık rapor açılır; arşiv penceresi ve sprint raporu çalışır", async ({
   page,
 }) => {
   test.skip(
@@ -35,16 +35,24 @@ test("direktör hesabıyla üç bölüm görünür; ay seçilmeden gösterge yok
   await page.getByRole("button", { name: /Devam et/ }).click();
   await expect(page).toHaveURL(/\/raporlar$/, { timeout: GIRIS_SURESI });
 
-  for (const baslik of [
-    "Aylık gösterge raporu",
-    "Sprint özeti",
-    "Rapor arşivi",
-  ]) {
-    await expect(
-      page.getByRole("heading", { name: baslik, level: 2 }),
-    ).toBeVisible();
-  }
-  await expect(page.locator('[data-rapor-not="ay-secin"]')).toBeVisible();
+  const serit = page.getByRole("region", { name: "Rapor dönemi" });
+  await expect(serit.getByText("Aylık rapor")).toBeVisible();
+
+  // Rapor arşivi bir pencere: aylar listelenir, kapatılınca sayfa yerinde.
+  await serit.getByRole("button", { name: "Rapor arşivi" }).click();
+  const arsiv = page.getByRole("dialog", { name: "Rapor arşivi" });
+  await expect(arsiv.getByRole("list", { name: "Raporlar" })).toBeVisible();
+  await arsiv.getByRole("button", { name: "Arşivi kapat" }).click();
+  await expect(arsiv).toBeHidden();
+
+  await serit.getByRole("link", { name: "Sprint özeti" }).click();
+  await expect(page).toHaveURL(/\/raporlar\/sprint/);
+  await expect(
+    page
+      .getByRole("region", { name: "Rapor dönemi" })
+      .getByText("Sprint raporu")
+      .first(),
+  ).toBeVisible();
 });
 
 // E9-T05 · rapor dosyası: oturumsuz istek dosya almaz.

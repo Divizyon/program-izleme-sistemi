@@ -22,6 +22,7 @@ import {
 import { durumSiniflandir, type Durum } from "@/lib/durum";
 import { VARSAYILAN_KRITIK_ESIK } from "@/lib/kritik-esik";
 import type { OrtakSprint } from "@/lib/sprint-devam";
+import type { DevamSayilari } from "@/lib/devam-sayilari";
 
 // Katılımcı devam listesi · T-21.1 (US-21)
 //
@@ -71,6 +72,8 @@ export interface ListeGirdisi {
   /** Katılım alınan etkinlikler (Günlük). */
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /** Devam sayıları divizyon-veri'den (lib/devam-sayilari.ts); varsa kayitlar kullanılmaz. */
+  sayilar?: DevamSayilari;
   /** Hesabın yapıldığı gün (Türkiye saati). */
   bugun: Gun;
   /** Ekiplerin mentor üyelikleri (T-27.1); verilmezse mentor sütunu boş. */

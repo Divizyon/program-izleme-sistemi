@@ -62,6 +62,8 @@ export interface KatilimKaydi {
 }
 
 /**
+ * @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Etkinlik başına katılan ve eşleşmeyen sayısı.
  * - Katılan = Katıldı + Online; Mazeretli ve Katılmadı sayılmaz.
  * - Aynı kişinin aynı etkinlikteki birden çok kaydı bir kez sayılır; ekibi

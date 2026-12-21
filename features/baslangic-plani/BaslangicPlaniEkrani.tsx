@@ -24,6 +24,7 @@ import { formatGun, formatTarih } from "@/lib/tarih";
 import { baslangicPlaniErisimi } from "./erisim";
 import { ekranGorunumu, MESAJLAR } from "./gorunum";
 import { PlanKarsilamaKarti } from "./PlanKarsilamaKarti";
+import { SprintSeritleri } from "./SprintSeritleri";
 import { planEkraniVerisiniOku } from "./veri";
 import { AC_KAPA_OZET } from "@/components/ac-kapa";
 import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
@@ -125,6 +126,14 @@ export async function BaslangicPlaniEkrani({
           </p>
         )}
       </header>
+
+      {veri.durum === "tamam" && (
+        <SprintSeritleri
+          ekipler={veri.ekipler}
+          sprintler={veri.sprintler}
+          seciliId={veri.sprint?.id ?? null}
+        />
+      )}
 
       {veri.durum === "tamam" && veri.sprintler.length > 0 && (
         // Filtre (deneme/ui-ux, ortak filtre kavramı): "Filtrele" kutusunda
