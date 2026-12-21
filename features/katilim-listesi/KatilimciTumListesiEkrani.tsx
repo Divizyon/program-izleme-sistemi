@@ -8,6 +8,7 @@ import { tumListeModeli } from "./tum-liste";
 import { katilimciTumListesiErisimi } from "./tum-liste-erisim";
 import { TumListeGorunumu } from "./TumListeGorunumu";
 import { listeVerisiniOku } from "./veri";
+import { yetkinlikVerisiniOku } from "./yetkinlik-verisi";
 
 export const KATILIMCI_TUM_LISTESI_BASLIGI = {
   baslik: "Katılımcı listesi",
@@ -52,9 +53,10 @@ export async function KatilimciTumListesiEkrani() {
     return <Mesaj metin={MESAJLAR[erisim === 200 ? 401 : erisim]} />;
   }
 
-  const [liste, aktiflik] = await Promise.all([
+  const [liste, aktiflik, yetkinlik] = await Promise.all([
     listeVerisiniOku(),
     gunlukAktifliginiGetir(),
+    yetkinlikVerisiniOku(),
   ]);
   if (liste.durum === "yetkisiz") return <Mesaj metin={MESAJLAR[403]} />;
   if (
@@ -100,7 +102,7 @@ export async function KatilimciTumListesiEkrani() {
           </p>
         </section>
       ) : (
-        <TumListeGorunumu model={model} />
+        <TumListeGorunumu model={model} yetkinlik={yetkinlik} />
       )}
     </main>
   );
