@@ -12,6 +12,7 @@ import {
   programEtkinlikleri,
   programKapsami,
 } from "@/lib/program-secimi";
+import { programEkipleri, programUyelikleri } from "@/lib/program-ekipleri";
 import { planGorunumu } from "@/lib/sprint-baslangic-plani";
 import { sprintBaslangicPlaniniOku } from "@/lib/sprint-baslangic-plani-oku";
 import {
@@ -164,7 +165,12 @@ async function sprintDevamlariniOku(
     );
     if (devam === null) return null;
     const sonuc = await devamla(devam, () =>
-      sprintEkipDevamlari(uyelikler.data, devam, sprint),
+      // Program ortalaması yalnız program ekiplerinden (app_id'si boş Demo/Seed ekipleri girmez).
+      sprintEkipDevamlari(
+        programUyelikleri(uyelikler.data, programEkipleri(squadlar.data)),
+        devam,
+        sprint,
+      ),
     );
     const ekipler = new Map<string, number | null>();
     for (const s of squadlar.data) {
