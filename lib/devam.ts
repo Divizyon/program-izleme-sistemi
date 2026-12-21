@@ -24,6 +24,8 @@
 //
 // Günler her yerde Türkiye saatine göre "YYYY-AA-GG" metni olarak taşınır.
 
+import type { DevamSayilari } from "@/lib/devam-sayilari";
+
 export type Gun = string;
 
 /**
@@ -238,6 +240,11 @@ export interface EtkinlikKaydi {
 export interface EtkinlikDevamGirdisi {
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /**
+   * Varsa sayılar divizyon-veri'den gelir (izleme.gunluk_devam_sayilari,
+   * lib/devam-sayilari.ts) ve kayitlar kullanılmaz; ekranların yolu bu.
+   */
+  sayilar?: DevamSayilari;
   /** Hesabın yapıldığı gün; bundan sonraki etkinlikler gerçekleşmemiştir. */
   bugun: Gun;
 }
@@ -287,6 +294,15 @@ export function bireyselEtkinlikDevami(
 ): DevamSonucu {
   gunuDogrula(baslangic);
   gunuDogrula(girdi.bugun);
+  if (girdi.sayilar) {
+    const s = girdi.sayilar.al(
+      katilimciId,
+      baslangic,
+      girdi.etkinlikler,
+      girdi.bugun,
+    );
+    return { ...s, kayitEksik: 0, oran: oranHesapla(s.katildi, s.payda) };
+  }
   const harita = etkinlikKayitHaritasi(girdi.kayitlar, katilimciId);
   const gorulen = new Set<string>();
 

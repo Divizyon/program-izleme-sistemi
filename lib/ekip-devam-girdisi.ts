@@ -1,5 +1,5 @@
 import type { EtkinlikDevamGirdisi, Gun } from "@/lib/devam";
-import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
+import type { KatilimOkumaSonucu, KatilimOzeti } from "@/lib/gunluk-katilim";
 
 // Ekip bazında devam hesabının girdisi (Epic 2). Ekip özeti (T-29.1,
 // features/ekip-ozeti) ve Program İlerlemesi (E6-T02) aynı girdiyle
@@ -7,7 +7,8 @@ import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
 
 /**
  * Dijital Günlük okumasını (gunlukKatiliminiOku, T-1.1) devam hesabının
- * girdisine çevirir. Ekrana yalnızca ekip düzeyinde sonuç gider; kişi düzeyi
+ * girdisine çevirir. Sayılar divizyon-veri'den gelir (`sayilar`); hesap
+ * `girdi.sayilar.hesapla(() => …)` içinde çalıştırılır (lib/devam-sayilari.ts). Ekrana yalnızca ekip düzeyinde sonuç gider; kişi düzeyi
  * satırlar burada bırakılır.
  *   - tamam: etkinlikler ve kayıtlar olduğu gibi. Kişi → ekip eşlemesi ayrıca
  *     yapılmaz: görünümde squad_id yok; kayıtlar katılımcı kimliğiyle
@@ -22,19 +23,20 @@ import type { KatilimOkumaSonucu } from "@/lib/gunluk-katilim";
  * sayılmaz.
  */
 export function devamGirdisiniKur(
-  katilim: KatilimOkumaSonucu,
+  // Eski ham okuma (KatilimOkumaSonucu) yalnız birim testlerinde.
+  katilim: KatilimOzeti | KatilimOkumaSonucu,
   bugun: Gun,
   programEtkinlikleri?: ReadonlySet<string>,
 ): EtkinlikDevamGirdisi | null {
   switch (katilim.durum) {
-    case "tamam":
-      return {
-        etkinlikler: programEtkinlikleri
-          ? katilim.etkinlikler.filter((e) => programEtkinlikleri.has(e.id))
-          : katilim.etkinlikler,
-        kayitlar: katilim.kayitlar,
-        bugun,
-      };
+    case "tamam": {
+      const etkinlikler = programEtkinlikleri
+        ? katilim.etkinlikler.filter((e) => programEtkinlikleri.has(e.id))
+        : katilim.etkinlikler;
+      return "sayilar" in katilim
+        ? { etkinlikler, kayitlar: [], bugun, sayilar: katilim.sayilar }
+        : { etkinlikler, kayitlar: katilim.kayitlar, bugun };
+    }
     case "gorunum_yok":
     case "yetkisiz":
       return { etkinlikler: [], kayitlar: [], bugun };

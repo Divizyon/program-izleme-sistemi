@@ -3,7 +3,9 @@ import "server-only";
 import { istanbulGunu } from "@/lib/devam";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
-import type { SprintDevamGirdisi } from "@/lib/sprint-devam";
+import { devamla } from "@/lib/devam-sayilari";
+import { haftalikDevam } from "@/lib/haftalik-devam";
+import { sprintBazliDevam, type SprintDevamGirdisi } from "@/lib/sprint-devam";
 
 import { grafikGirdisiniKur, UYE_ROLU } from "./donusum";
 
@@ -45,14 +47,22 @@ export async function grafikVerisiniOku(): Promise<SprintDevamGirdisi | null> {
     return null;
   }
 
-  return grafikGirdisiniKur(
+  const girdi = grafikGirdisiniKur(
     {
       programlar: programlar.data,
       olaylar: olaylar.data,
       sprintler: sprintler.data,
       uyelikler: uyelikler.data,
     },
-    { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar },
+    {
+      etkinlikler: katilim.etkinlikler,
+      kayitlar: [],
+      sayilar: katilim.sayilar,
+    },
     bugun,
   );
+  // Ekranların iki görünümünün sayıları tek okumada (lib/devam-sayilari.ts).
+  if (girdi)
+    await devamla(girdi, () => [haftalikDevam(girdi), sprintBazliDevam(girdi)]);
+  return girdi;
 }

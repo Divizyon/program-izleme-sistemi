@@ -64,6 +64,7 @@ import { HedefGerceklesenBolumu } from "./HedefGerceklesenBolumu";
 import { hedefGerceklesenVerisiniOku } from "@/lib/hedef-gerceklesen-oku";
 import { KontrolListesi } from "./KontrolListesi";
 import { TalepOzeti } from "./TalepOzeti";
+import { devamla } from "@/lib/devam-sayilari";
 import { programIlerlemesiVerisiniOku } from "@/lib/program-ilerlemesi-secimi-oku";
 import { KUTU, SAYFA } from "@/components/gorunum";
 import { PanoIskeleti } from "@/components/PanoKarti";
@@ -247,11 +248,15 @@ export async function ProgramIlerlemesiEkrani({
   }
 
   // Satırların hücreleri ve dikkat nedenleri; işaretli ekipler üstte (AC-02).
-  const hucreler = new Map(
-    (ilerleme?.satirlar ?? []).map((e) => [
-      e.id,
-      sprint ? ekipSutunlari(kaynaklar, e, sprint) : null,
-    ]),
+  const hucreler = await devamla(
+    kaynaklar.katilim?.devam,
+    () =>
+      new Map(
+        (ilerleme?.satirlar ?? []).map((e) => [
+          e.id,
+          sprint ? ekipSutunlari(kaynaklar, e, sprint) : null,
+        ]),
+      ),
   );
   const nedenler = new Map<number, DikkatNedeni[]>();
   for (const [ekipId, sutunlar] of hucreler) {

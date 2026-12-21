@@ -8,6 +8,8 @@
 
 Devam oranı gösteren her ekran bu kuralı kullanır; oranı kendi içinde ayrıca hesaplamaz.
 
+> **Hesap divizyon-veri'de, TS karşılığı devre dışı (21 Aralık 2026, Selçuk: ekranlar ham satır okumaz).** Kişi × dönem sayıları `izleme.gunluk_devam_sayilari`'ndan gelir (divizyon-veri#319, `docs/izleme/gunluk-ekran-ozetleri.md`); kural bu belgedekiyle aynıdır. Uygulamada `bireyselEtkinlikDevami` girdide `sayilar` varsa sayıyı oradan alır ([`lib/devam-sayilari.ts`](../../lib/devam-sayilari.ts)); ekranın bütün dönemleri tek çağrıda okunur. Ham satırdan hesap (`katilimiOku`, `satirlariDogrula`, `katilimcilarlaEslestir`, `etkinlikleriCikar`) `@deprecated`; ekranlar çağırmaz, testleri duruyor. Kaldırma kararı Selçuk'ta.
+
 > **Etkinlik bazı (PO, 6 Aralık 2026):** Katılım Program İzleme'de tutulmaz; Dijital Günlük'ten etkinlik bazında okunur (`gunluk.pizle_gunluk_katilim_v1`, K4; okuma `lib/gunluk-katilim.ts`). Devam oranı = katıldığı etkinlik ÷ sayılan etkinlik. Aynı gündeki iki etkinlik ayrı sayılır. Fonksiyonlar: `bireyselEtkinlikDevami`, `ekipEtkinlikDevami`.
 >
 > **Geçiş:** Program günü bazındaki eski hesap (`bireyselDevam`, `ekipDevami`) yalnızca henüz etkinlik bazına geçmemiş ekranlar için duruyor (katılımcı listesi T-21.1, Direktörlük toplu görünümü T-23.1). Onlar geçince kaldırılır. Yeni kod etkinlik bazındaki fonksiyonları kullanır. Aşağıda "gün" yazan eski anlatım bu geçiş içindir; geçerli kural "Etkinlik bazında hesap" bölümündedir.

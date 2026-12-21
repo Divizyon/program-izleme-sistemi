@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { z } from "zod";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -10,10 +11,14 @@ import {
   GUNLUK_SEMASI,
   KATILIM_GORUNUMU,
   KATILIM_IZIN_KAYNAGI,
-  katilimiOku,
+  katilimOzetiniOku,
+  type KatilimEtkinligiSatiri,
   type KatilimOkumaBagimliliklari,
-  type KatilimOkumaSonucu,
+  type KatilimOzeti,
+  type KatilimOzetiBagimliliklari,
 } from "@/lib/gunluk-katilim";
+import type { DevamSayisiSatiri } from "@/lib/devam-sayilari";
+import type { EtkinlikKaydi } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -38,7 +43,14 @@ const PARCA = 100;
  * Görünüm ya da şema henüz yoksa PostgREST'in döndüğü kodlar. Görünüm
  * divizyon-veri#135 ile gelecek; o zamana kadar ekran "veri yok" der.
  */
-const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
+const GORUNUM_YOK_KODLARI = new Set([
+  "PGRST205",
+  "PGRST106",
+  "42P01",
+  // Fonksiyon dev'de henüz yok.
+  "PGRST202",
+  "42883",
+]);
 
 /** gunluk şeması database.types.ts'te yok; satırlar Zod ile doğrulanır. */
 function gunluk(): ReturnType<SupabaseClient["schema"]> {
@@ -61,6 +73,7 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
     return data === true;
   },
 
+  /** @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta. */
   async oku() {
     // Görünüm etkinlik × katılımcı; PostgREST 1000 satırda keser. Sayfa sayfa
     // okunur, sıra kesin (etkinlik zamanı, etkinlik, kişi) olsun ki sayfalar
@@ -138,11 +151,188 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
   },
 };
 
+/** izleme şemasının bu dosyadaki fonksiyonları database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */
+function izlemeRpc(
+  ad: string,
+  argumanlar: Record<string, unknown>,
+): Promise<{ data: unknown; error: { message: string; code: string } | null }> {
+  return (servisIstemcisi() as unknown as SupabaseClient)
+    .schema("izleme")
+    .rpc(ad, argumanlar) as never;
+}
+
+const sayi = z.number().int().nonnegative();
+const durumSemasi = z
+  .array(
+    z.object({
+      satir: sayi,
+      etkinlik: sayi,
+      eslesmeyen: z.array(z.string()).nullable(),
+    }),
+  )
+  .length(1);
+const etkinlikSemasi = z.array(
+  z.object({
+    event_id: z.union([z.number(), z.string()]),
+    title: z.string().nullable(),
+    kind: z.string().nullable(),
+    event_date: z.string(),
+    starts_at: z.string(),
+    ends_at: z.string().nullable(),
+    katildi: sayi,
+    online: sayi,
+    mazeretli: sayi,
+    katilmadi: sayi,
+    katilan: sayi,
+    eslesmeyen: sayi,
+    katilan_ekipleri: z.array(z.string().nullable()).nullable(),
+  }),
+);
+const devamSemasi = z.array(
+  z.object({
+    anahtar: z.string(),
+    kisi_id: z.string(),
+    katildi: sayi,
+    katilmadi: sayi,
+    online: sayi,
+    mazeretli: sayi,
+    payda: sayi,
+  }),
+);
+
+/** Fonksiyonu çağırır, sonucu doğrular; hata verirse fırlatır. */
+async function oku<T>(
+  ad: string,
+  argumanlar: Record<string, unknown>,
+  sema: z.ZodType<T>,
+): Promise<T> {
+  const { data, error } = await izlemeRpc(ad, argumanlar);
+  if (error)
+    throw Object.assign(new Error(`izleme.${ad} okunamadı: ${error.message}`), {
+      code: error.code,
+    });
+  return sema.parse(data);
+}
+
+/** Program etkinliklerinin katılım sayıları (Etkinlikler ekranı); p_kisiler program üyeleri. */
+export async function katilimEtkinlikleriniOku(
+  kisiler: readonly string[] | null,
+): Promise<KatilimEtkinligiSatiri[]> {
+  const satirlar = await oku(
+    "gunluk_katilim_etkinlikleri",
+    { p_kisiler: kisiler },
+    etkinlikSemasi,
+  );
+  return satirlar.map((s) => ({
+    ...s,
+    katilan_ekipleri: s.katilan_ekipleri ?? [],
+  }));
+}
+
+const durumDegeri = z.enum(["attended", "absent", "excused", "online"]);
+const kisiKaydiSemasi = z.array(
+  z.object({ event_id: z.union([z.number(), z.string()]), status: z.string() }),
+);
+const etkinlikKaydiSemasi = z.array(
+  z.object({
+    user_id: z.string(),
+    squad_id: z.union([z.number(), z.string()]).nullable(),
+    status: z.string(),
+    eslesti: z.boolean(),
+  }),
+);
+
+/**
+ * Tek kişinin katılım kayıtları (katılımcı detayı). Yalnız
+ * gunlukKatiliminiOku izin verdikten sonra çağrılır; dört değer dışındaki
+ * durumlar eski doğrulamadaki gibi sayılmaz.
+ */
+export async function kisiKatilimlariniOku(
+  kisi: string,
+): Promise<EtkinlikKaydi[]> {
+  const satirlar = await oku(
+    "gunluk_kisi_katilimlari",
+    { p_kisi: kisi },
+    kisiKaydiSemasi,
+  );
+  return satirlar.flatMap((s) => {
+    const durum = durumDegeri.safeParse(s.status);
+    return durum.success
+      ? [
+          {
+            katilimciId: kisi,
+            etkinlikId: String(s.event_id),
+            durum: durum.data,
+          },
+        ]
+      : [];
+  });
+}
+
+/**
+ * Tek etkinliğin kayıtları (ad listeleri). Yalnız gunlukKatiliminiOku izin
+ * verdikten sonra çağrılır.
+ */
+export async function etkinlikKayitlariniOku(etkinlik: string) {
+  const satirlar = await oku(
+    "gunluk_etkinlik_katilimlari",
+    { p_etkinlik: Number(etkinlik) },
+    etkinlikKaydiSemasi,
+  );
+  return satirlar.flatMap((s) => {
+    const durum = durumDegeri.safeParse(s.status);
+    return durum.success
+      ? [
+          {
+            kisiId: s.user_id,
+            ekipId: s.squad_id === null ? null : String(s.squad_id),
+            durum: durum.data,
+            eslesti: s.eslesti,
+          },
+        ]
+      : [];
+  });
+}
+
+export const gunlukKatilimOzetiBagimliliklari: KatilimOzetiBagimliliklari = {
+  izinVar: gunlukKatilimBagimliliklari.izinVar,
+  eslesmeyenleriYaz: gunlukKatilimBagimliliklari.eslesmeyenleriYaz,
+  logYaz: gunlukKatilimBagimliliklari.logYaz,
+
+  async durum() {
+    try {
+      const [d] = await oku("gunluk_katilim_durumu", {}, durumSemasi);
+      return { satir: d.satir, eslesmeyen: d.eslesmeyen ?? [] };
+    } catch (hata) {
+      // Görünüm ya da fonksiyon henüz yoksa ekran "veri yok" der.
+      if (GORUNUM_YOK_KODLARI.has((hata as { code?: string }).code ?? ""))
+        return null;
+      throw hata;
+    }
+  },
+
+  etkinlikler: () => katilimEtkinlikleriniOku(null),
+
+  async devamSayilari(istek): Promise<DevamSayisiSatiri[]> {
+    return oku(
+      "gunluk_devam_sayilari",
+      {
+        p_kisiler: istek.kisiler,
+        p_pencereler: istek.pencereler,
+        p_etkinlikler: istek.etkinlikler.map(Number),
+        // Pencereler bugünle zaten kırpılı (lib/devam-sayilari.ts).
+        p_bugun: "9999-12-31",
+      },
+      devamSemasi,
+    );
+  },
+};
+
 /**
  * Ekran açılışı ve "Yenile" için tek giriş noktası.
  * cache(): ana sayfada birden çok kart aynı istekte çağırır; okuma ve
  * import_log satırı istek başına bir kez olur (React cache istek kapsamlıdır).
  */
-export const gunlukKatiliminiOku = cache((): Promise<KatilimOkumaSonucu> =>
-  katilimiOku(gunlukKatilimBagimliliklari),
+export const gunlukKatiliminiOku = cache((): Promise<KatilimOzeti> =>
+  katilimOzetiniOku(gunlukKatilimOzetiBagimliliklari),
 );

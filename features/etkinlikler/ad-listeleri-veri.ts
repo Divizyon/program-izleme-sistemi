@@ -1,7 +1,10 @@
 import "server-only";
 
 import { etkinlikVerisiniOku } from "@/lib/etkinlik-verisi-oku";
-import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
+import {
+  etkinlikKayitlariniOku,
+  gunlukKatiliminiOku,
+} from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import { adListeleriniKur, type AdListeleri } from "./ad-listeleri";
@@ -52,11 +55,13 @@ export async function adListeleriVerisiniOku(
   const satir = sonuc.veri.satirlar?.find((s) => s.id === etkinlikId);
   if (!satir) return { durum: "etkinlik_yok" };
 
+  // İzin gunlukKatiliminiOku'da denetlendi; yalnız bu etkinliğin kayıtları.
   const katilimlar =
     katilim.durum === "tamam"
-      ? katilim.satirlar
-          .filter((s) => s.event_id === etkinlikId)
-          .map((s) => ({ kullaniciId: s.user_id, durum: s.status }))
+      ? (await etkinlikKayitlariniOku(etkinlikId)).map((k) => ({
+          kullaniciId: k.kisiId,
+          durum: k.durum,
+        }))
       : null;
   // Kayıt olanlardan e-postayla eşleşenlerin adları da ortak listeden
   // (karşılaştırma listeleri, E10-T06).

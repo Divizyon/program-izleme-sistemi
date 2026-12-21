@@ -143,6 +143,7 @@ export function aralikDevami<T extends { baslangic: Gun; bitis: Gun }>(
       const sonuc = bireyselEtkinlikDevami(katilimciId, ilkGiris, {
         etkinlikler,
         kayitlar: girdi.kayitlar,
+        sayilar: girdi.sayilar,
         bugun: girdi.bugun,
       });
       katildi += sonuc.katildi;

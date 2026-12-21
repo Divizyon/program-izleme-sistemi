@@ -1,6 +1,7 @@
 import type { Etkinlik, EtkinlikKaydi, Gun, KayitDurumu } from "./devam";
 import { sifirlaGorunurMu } from "./filtreleri-sifirla";
 import type { OrtakFiltre } from "./ortak-filtre";
+import type { DevamSayilari } from "@/lib/devam-sayilari";
 
 // Boş ve eşleşmeyen filtre sonuçları · T-39.1 (US-39, AC-39.1–39.4)
 //
@@ -38,10 +39,16 @@ const GECERLI_DURUMLAR: ReadonlySet<string> = new Set<KayitDurumu>([
   "online",
 ]);
 
+/** Kayıt aramasında başlangıç ve bugün sınırı yok. */
+const ILK_GUN = "0001-01-01";
+const SON_GUN = "9999-12-31";
+
 export interface EtkinlikKaydiGirdisi {
   /** Tarih filtresiyle süzülmüş etkinlikler. */
   etkinlikler: readonly Etkinlik[];
   kayitlar: readonly EtkinlikKaydi[];
+  /** Devam sayıları divizyon-veri'den (lib/devam-sayilari.ts); varsa kayitlar kullanılmaz. */
+  sayilar?: DevamSayilari;
   /** Seçimde görünen (seçili ekiplerdeki aktif) katılımcılar. */
   katilimciIdleri: Iterable<string>;
 }
@@ -52,6 +59,14 @@ export interface EtkinlikKaydiGirdisi {
  * başka katılımcıların kayıtları ve listede olmayan etkinlikler sayılmaz.
  */
 export function etkinlikKaydiVarMi(girdi: EtkinlikKaydiGirdisi): boolean {
+  if (girdi.sayilar) {
+    // Sayılarda kayıtsız etkinlik de Katılmadı'dır; görünümde her etkinlik ×
+    // katılımcı için satır olduğundan "paydası olan kişi var" aynı sonucu verir.
+    const { sayilar, etkinlikler } = girdi;
+    return [...new Set(girdi.katilimciIdleri)].some(
+      (id) => sayilar.al(id, ILK_GUN, etkinlikler, SON_GUN).payda > 0,
+    );
+  }
   const katilimcilar = new Set(girdi.katilimciIdleri);
   const etkinlikler = new Set(girdi.etkinlikler.map((e) => e.id));
   return girdi.kayitlar.some(

@@ -6,6 +6,8 @@
 - **Sözleşme:** divizyon-veri `docs/izleme/pizle_gunluk_v1-sozlesme.md` (dv#41) · görünüm: divizyon-veri#161 (dev'de `20261211050900`)
 - **Durum:** Tech Lead onayı bekliyor
 
+> **Hesap divizyon-veri'de, TS karşılığı devre dışı (21 Aralık 2026).** Aktiflik `izleme.gunluk_aktiflik_ozeti`'nden, tek kişinin girdi sayıları `izleme.gunluk_kisi_girdileri`'nden okunur (divizyon-veri#319). İzin, kişi düzeyi süzgeç, eşleşmeyen kayıt ve import_log uygulamada kalır (`aktiflikOzetiniOku`). `satirlariDogrula`, `aktifligiHesapla`, `girdiSayilariniHesapla`, `gunlukAktifliginiOku` `@deprecated`; ekranlar çağırmaz. Fark: import_log hata listesi satır başına değil, kod × gün başına bir kayıttır.
+
 Günlük verisi Program İzleme'ye kopyalanmaz (K4, AC-00.6); Günlük için tablo kurulmaz. Ekran açılınca ve "Yenile"de `gunluk.pizle_gunluk_v1` okunur, aktiflik o anda hesaplanır. Okumanın ne zaman yapılacağı T-13.1'dedir; bu kural yalnızca okuma ve hesabı tanımlar. Ekran `gunlukAktifliginiGetir()` ile okur, görünümü kendisi okumaz.
 
 ## Görünüm

@@ -156,7 +156,11 @@ export async function listeVerisiniOku(): Promise<ListeVerisi> {
   if (katilim.durum === "yetkisiz") return { durum: "yetkisiz" };
   const gunluk: GunlukKatilimi =
     katilim.durum === "tamam"
-      ? { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar }
+      ? {
+          etkinlikler: katilim.etkinlikler,
+          kayitlar: [],
+          sayilar: katilim.sayilar,
+        }
       : BOS_KATILIM;
 
   if (kullaniciOkumasi === null) {

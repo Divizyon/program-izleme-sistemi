@@ -1,6 +1,7 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
+import { devamla } from "@/lib/devam-sayilari";
 import { devamGirdisiniKur } from "@/lib/ekip-devam-girdisi";
 import { ekipListesiVerisiniOku } from "@/lib/ekip-listesi-oku";
 import type { EkipListesiGirdisi, Sprint } from "@/lib/ekip-listesi";
@@ -126,7 +127,9 @@ async function devamOraniniOku(sprint: Sprint): Promise<number | null> {
       programEtkinlikleri(kapsam, olaylar.data),
     );
     if (devam === null) return null;
-    return sprintDevamOrani(uyelikler.data, devam, sprint);
+    return await devamla(devam, () =>
+      sprintDevamOrani(uyelikler.data, devam, sprint),
+    );
   } catch {
     return null;
   }

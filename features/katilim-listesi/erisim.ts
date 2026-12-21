@@ -33,6 +33,7 @@ import {
   type ListeSatiri,
   type ListeVerisi,
 } from "./liste";
+import { devamla } from "@/lib/devam-sayilari";
 
 // Katılımcı devam listesi kişiye ait veri gösterir. Tek rol Direktörlük
 // (`direktor`, PO kararı 5 Aralık); o açar, rolü olmayan hesap 403 alır.
@@ -121,46 +122,50 @@ export async function katilimciListesineEris({
   const etkinlikler = veri
     ? veri.etkinlikler.filter((e) => tarihAraligindaMi(filtre, e.gun))
     : [];
-  const hesaplanan = veri
-    ? // Haftalık değişim seçili aralıktan bağımsız: süzülmemiş etkinlikler.
-      katilimciListesi(
-        { ...veri, etkinlikler },
-        filtre.ekipler,
-        veri.etkinlikler,
-      )
-    : [];
-  // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
-  // satırlar için erişim kaydı da yazılmaz. Program yoksa bu bir hata değil,
-  // boş durumdur. Görünüm yokken kayıt da olamaz: katılımcılar oranları "—"
-  // ile listelenir (ekip özetiyle aynı), "kayıt yok" mesajı çıkmaz.
-  const bosSonuc: BosSonuc | null =
-    okuma.durum === "program_yok"
-      ? "program_gunu_yok"
-      : veri
-        ? bosSonucDurumu({
-            programGunleri,
-            kayitVar:
-              okuma.durum === "gorunum_yok" ||
-              etkinlikKaydiVarMi({
-                etkinlikler,
-                kayitlar: veri.kayitlar,
-                katilimciIdleri: hesaplanan.map((s) => s.id),
-              }),
-          })
-        : null;
-  // "Yalnızca Kritik Durumdakileri Göster" (T-28.1): Kritik ve Sınırda kalır.
-  // Erişim kaydı yalnızca görünen satırlar için yazılır.
-  const kritik = kritikFiltresiUygula(
-    bosSonuc === null ? hesaplanan : [],
-    filtre.devamFiltresi,
-  );
-  // Devam oranına göre sıralama (T-29.1): filtreden sonra, görünen satırlara.
-  const satirlar = filtre.siralama
-    ? devamaGoreSirala(kritik.satirlar, filtre.siralama.yon, (s) => ({
-        oran: s.oran,
-        devamsiz: s.devamsizEtkinlik,
-      }))
-    : [...kritik.satirlar];
+  const { bosSonuc, kritik, satirlar } = await devamla(veri, () => {
+    const hesaplanan = veri
+      ? // Haftalık değişim seçili aralıktan bağımsız: süzülmemiş etkinlikler.
+        katilimciListesi(
+          { ...veri, etkinlikler },
+          filtre.ekipler,
+          veri.etkinlikler,
+        )
+      : [];
+    // Gösterilecek veri yoksa tablo yerine mesaj çıkar (T-39.1); görünmeyen
+    // satırlar için erişim kaydı da yazılmaz. Program yoksa bu bir hata değil,
+    // boş durumdur. Görünüm yokken kayıt da olamaz: katılımcılar oranları "—"
+    // ile listelenir (ekip özetiyle aynı), "kayıt yok" mesajı çıkmaz.
+    const bosSonuc: BosSonuc | null =
+      okuma.durum === "program_yok"
+        ? "program_gunu_yok"
+        : veri
+          ? bosSonucDurumu({
+              programGunleri,
+              kayitVar:
+                okuma.durum === "gorunum_yok" ||
+                etkinlikKaydiVarMi({
+                  etkinlikler,
+                  kayitlar: veri.kayitlar,
+                  sayilar: veri.sayilar,
+                  katilimciIdleri: hesaplanan.map((s) => s.id),
+                }),
+            })
+          : null;
+    // "Yalnızca Kritik Durumdakileri Göster" (T-28.1): Kritik ve Sınırda kalır.
+    // Erişim kaydı yalnızca görünen satırlar için yazılır.
+    const kritik = kritikFiltresiUygula(
+      bosSonuc === null ? hesaplanan : [],
+      filtre.devamFiltresi,
+    );
+    // Devam oranına göre sıralama (T-29.1): filtreden sonra, görünen satırlara.
+    const satirlar = filtre.siralama
+      ? devamaGoreSirala(kritik.satirlar, filtre.siralama.yon, (s) => ({
+          oran: s.oran,
+          devamsiz: s.devamsizEtkinlik,
+        }))
+      : [...kritik.satirlar];
+    return { bosSonuc, kritik, satirlar };
+  });
 
   if (satirlar.length > 0) {
     const zaman = simdi();

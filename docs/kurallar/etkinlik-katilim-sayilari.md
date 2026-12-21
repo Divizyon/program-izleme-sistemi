@@ -5,6 +5,8 @@
 - **Kod:** [`lib/etkinlik-katilimi.ts`](../../lib/etkinlik-katilimi.ts) (kurallar, saf; T10.4 ile ortak) · [`features/etkinlikler/KatilimSayilari.tsx`](../../features/etkinlikler/KatilimSayilari.tsx) (detay ve liste satırı)
 - **Veri:** T10.1'in tek okuması (`etkinlikVerisiniOku`). Günlük katılım satırları orada etkinlik başına sayıya çevrilir; tarayıcıya kişi bilgisi gitmez, yalnızca sayılar gider. Bu yüzden erişim kaydı gerekmez.
 
+> **Hesap divizyon-veri'de, TS karşılığı devre dışı (21 Aralık 2026).** Etkinlik başına sayılar `izleme.gunluk_katilim_etkinlikleri(p_kisiler = program üyeleri)`'nden, ad listeleri `izleme.gunluk_etkinlik_katilimlari`'ndan gelir (divizyon-veri#319). `etkinlikKatilimlari` `@deprecated`; ekranlar çağırmaz.
+
 ## Kurallar
 
 | Konu             | Kural                                                                                                                                                         |

@@ -3,8 +3,15 @@ import "server-only";
 import { istanbulGunu } from "@/lib/devam";
 import type { GirdiSayisi } from "@/lib/gunluk-aktiflik";
 import { okumaHatasiniKaydet } from "@/lib/gunluk-katilim";
-import { gunlukAktifliginiGetir } from "@/lib/supabase/gunluk-aktiflik-deposu";
-import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
+import {
+  gunlukAktiflikBagimliliklari,
+  gunlukAktifliginiGetir,
+  kisiGirdileriniOku,
+} from "@/lib/supabase/gunluk-aktiflik-deposu";
+import {
+  gunlukKatiliminiOku,
+  kisiKatilimlariniOku,
+} from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import {
@@ -76,10 +83,18 @@ export async function detayVerisiniOku(
   // Günlük okumasının hatası gunlukKatiliminiOku içinde log'a yazıldı.
   if (katilim.durum === "hata") return { durum: "hata" };
   if (katilim.durum === "yetkisiz") return { durum: "yetkisiz" };
-  const gunluk: DetayKatilimi =
-    katilim.durum === "tamam"
-      ? { etkinlikler: katilim.etkinlikler, kayitlar: katilim.kayitlar }
-      : BOS_KATILIM;
+  // Kişinin kendi kayıtları; izin gunlukKatiliminiOku'da denetlendi.
+  let gunluk: DetayKatilimi = BOS_KATILIM;
+  if (katilim.durum === "tamam") {
+    try {
+      gunluk = {
+        etkinlikler: katilim.etkinlikler,
+        kayitlar: await kisiKatilimlariniOku(katilimciId),
+      };
+    } catch (e) {
+      return hata("gunluk", e);
+    }
+  }
 
   const sonuc = etkinlikDetayiniKur(
     katilimciId,
@@ -121,10 +136,24 @@ export async function aktiflikDetayiniOku(
 ): Promise<AktiflikDetayVerisi> {
   const sonuc = await gunlukAktifliginiGetir();
   if (sonuc.durum !== "tamam") return { durum: sonuc.durum };
+  // Kişi düzeyi: yetkisiz rolde aktiflik kişileri boştur, girdi de okunmaz.
+  let girdiler: GirdiSayisi[] = [];
+  if (await gunlukAktiflikBagimliliklari.kisiGorebilir()) {
+    try {
+      girdiler = await kisiGirdileriniOku(
+        katilimciId,
+        sonuc.programGunleri,
+        sonuc.bugun,
+      );
+    } catch (e) {
+      okumaHatasiniKaydet("katilimci-detayi/girdiler", e);
+      return { durum: "hata" };
+    }
+  }
   return {
     durum: "tamam",
     programGunleri: sonuc.programGunleri,
     bugun: sonuc.bugun,
-    girdiler: sonuc.girdiler.filter((g) => g.kullaniciId === katilimciId),
+    girdiler,
   };
 }

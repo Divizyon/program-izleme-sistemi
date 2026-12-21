@@ -32,6 +32,7 @@ import {
 } from "./agac";
 import { katilimciListesiErisimi } from "./erisim";
 import type { ListeVerisi } from "./liste";
+import { devamla } from "@/lib/devam-sayilari";
 
 // Katılımcılar ekranına erişim ve ekranın modeli (196). Sıra: rol kontrolü,
 // veri, erişim kaydı, gösterim. Rol kuralı eski liste ekranıyla aynıdır
@@ -102,26 +103,30 @@ export async function katilimcilarAgaciniKur({
   const etkinlikler = veri
     ? veri.etkinlikler.filter((e) => tarihAraligindaMi(filtre, e.gun))
     : [];
-  const agac = veri
-    ? agacModeli(veri, filtre.ekipler, etkinlikler, esik)
-    : BOS_AGAC;
-  const bosSonuc: BosSonuc | null =
-    okuma.durum === "program_yok"
-      ? "program_gunu_yok"
-      : veri
-        ? bosSonucDurumu({
-            programGunleri,
-            kayitVar:
-              okuma.durum === "gorunum_yok" ||
-              etkinlikKaydiVarMi({
-                etkinlikler,
-                kayitlar: veri.kayitlar,
-                katilimciIdleri: agac.ekipler.flatMap((e) =>
-                  e.kisiler.map((k) => k.id),
-                ),
-              }),
-          })
-        : null;
+  const { agac, bosSonuc } = await devamla(veri, () => {
+    const agac = veri
+      ? agacModeli(veri, filtre.ekipler, etkinlikler, esik)
+      : BOS_AGAC;
+    const bosSonuc: BosSonuc | null =
+      okuma.durum === "program_yok"
+        ? "program_gunu_yok"
+        : veri
+          ? bosSonucDurumu({
+              programGunleri,
+              kayitVar:
+                okuma.durum === "gorunum_yok" ||
+                etkinlikKaydiVarMi({
+                  etkinlikler,
+                  kayitlar: veri.kayitlar,
+                  sayilar: veri.sayilar,
+                  katilimciIdleri: agac.ekipler.flatMap((e) =>
+                    e.kisiler.map((k) => k.id),
+                  ),
+                }),
+            })
+          : null;
+    return { agac, bosSonuc };
+  });
   // Gösterilecek veri yoksa ağaç çizilmez; kayıt da yazılmaz.
   const gorunen = bosSonuc === null ? agac : BOS_AGAC;
 
@@ -153,7 +158,7 @@ export async function katilimcilarAgaciniKur({
     bosSonuc,
     agac: gorunen,
     trend: veri
-      ? trendModeli(veri, filtre, esik)
+      ? await devamla(veri, () => trendModeli(veri, filtre, esik))
       : { haftalik: [], sprint: [] },
   };
 }

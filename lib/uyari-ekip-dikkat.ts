@@ -1,3 +1,4 @@
+import { devamla } from "@/lib/devam-sayilari";
 import {
   gelisimNedeni,
   katilimNedeni,
@@ -108,7 +109,10 @@ export function ekipDikkatKurali(b: {
     tur: EKIP_DIKKAT,
     async hesapla() {
       const g = await b.oku();
-      return g ? ekipDikkatDurumlari(ekipDikkatNedenleri(g)) : [];
+      if (!g) return [];
+      return devamla(g.kaynaklar.katilim?.devam, () =>
+        ekipDikkatDurumlari(ekipDikkatNedenleri(g)),
+      );
     },
   };
 }
