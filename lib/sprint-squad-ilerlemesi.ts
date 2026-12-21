@@ -14,6 +14,9 @@ import type { Gun } from "@/lib/devam";
 // - Sonradan tamamlanan = programın son sprintinden sonra biten; açık =
 //   tamamlanmamış.
 // - Geride: seçili haftada tamamlanan < plan × %90 (tasarımdaki kural).
+// - Squad'ın hafta sayısı: kartı olan son sprintin sırası + 1 (squad seçimli
+//   tasarım: squad'ların programı farklı uzunlukta; işi biten squad sonraki
+//   haftalarda ekranda yer almaz). Kartı olmayan squad bütün haftalarda kalır.
 
 /** Tasarımdaki eşik: seçili haftanın planının %90'ı. */
 export const PLANDA_ESIGI = 0.9;
@@ -54,6 +57,8 @@ export interface SquadIlerlemesi {
   sprintSonu: number;
   sonradan: number;
   acik: number;
+  /** Squad'ın program uzunluğu (hafta); kartı olan son sprint + 1. */
+  haftaSayisi: number;
 }
 
 export function squadIlerlemesi(
@@ -70,10 +75,12 @@ export function squadIlerlemesi(
     let tamamlananToplam = 0;
     let sprintSonu = 0;
     let sonradan = 0;
+    let sonHafta = -1;
     for (const k of kartlar) {
       const i = sira.get(k.sprintId);
       if (k.ekip !== s.appId || i === undefined) continue;
       toplam++;
+      sonHafta = Math.max(sonHafta, i);
       for (let g = i; g < haftalar.length; g++) plan[g]++;
       if (!k.tamamlandi) continue;
       tamamlananToplam++;
@@ -94,6 +101,7 @@ export function squadIlerlemesi(
       sprintSonu,
       sonradan,
       acik: toplam - tamamlananToplam,
+      haftaSayisi: sonHafta >= 0 ? sonHafta + 1 : haftalar.length,
     };
   });
 }
