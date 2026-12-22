@@ -94,6 +94,8 @@ export interface RolSeviyeSatiri {
   puan: number | null;
   /** 360'ın rol seviyesi; vermezse ya da eşik altında akran satırında boş. */
   seviye: string | null;
+  /** Seviyenin roldeki sırası (1 = en düşük); seviye boşsa boş. */
+  seviyeSirasi: number | null;
 }
 
 export interface MetinSatiri {
@@ -157,6 +159,7 @@ export function rolSeviyeleri(
         rol: adlar.rol(s.rater_type),
         puan: gizli ? null : (s.score ?? null),
         seviye: gizli ? null : (s.level_label ?? null),
+        seviyeSirasi: gizli ? null : (s.level_rank ?? null),
       };
     })
     .sort(
