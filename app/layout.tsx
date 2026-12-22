@@ -29,6 +29,9 @@ const robotoMono = Roboto_Mono({
   subsets: ["latin", "latin-ext"],
 });
 
+/** Sayfaların sunucu süre sınırı (sn); Vercel varsayılanı 300. Servis yolları etkilenmez. */
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Program İzleme Sistemi",
   description:
@@ -51,7 +54,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
       </head>
       <body className="min-h-full">
-        {/* Etkileşimli zemin ağı ve kart ışığı / eğilmesi (deneme/ui-ux) */}
+        {/* Etkileşimli zemin ağı, giriş ekranında (deneme/ui-ux) */}
         {/* Adres (usePathname) okuduğu için Suspense içinde (Next.js 16). */}
         <Suspense fallback={null}>
           <EtkilesimKatmani />

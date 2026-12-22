@@ -94,7 +94,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
       <circle cx="16" cy="15" r="1.4" className="fill-kabuk" />
     </>
   ),
-  Sprint: (
+  "Yazılım programı": (
     <>
       <circle
         cx="12"
@@ -113,6 +113,40 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
         className="stroke-kehribar"
       />
       <circle cx="12" cy="12" r="2.2" className="fill-current" />
+    </>
+  ),
+  "Yeni Medya programı": (
+    <>
+      <rect
+        x="2.5"
+        y="4"
+        width="19"
+        height="13"
+        rx="3"
+        className="fill-current"
+      />
+      <path d="M10 7.5l5 3-5 3z" className="fill-kehribar" />
+      <rect
+        x="7"
+        y="18.5"
+        width="10"
+        height="2"
+        rx="1"
+        className="fill-kehribar"
+      />
+    </>
+  ),
+  "Animasyon programı": (
+    <>
+      <circle cx="8" cy="15" r="5.5" className="fill-current" opacity=".35" />
+      <circle
+        cx="11.5"
+        cy="12"
+        r="5.5"
+        className="fill-current"
+        opacity=".55"
+      />
+      <circle cx="15.5" cy="8.5" r="5.5" className="fill-kehribar" />
     </>
   ),
   Ürünler: (

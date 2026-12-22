@@ -21,13 +21,15 @@ const sayfasiVar = (adres: string) =>
   existsSync(join(process.cwd(), "app", adres, "page.tsx"));
 
 describe("panelMenusu (195)", () => {
-  it("Direktörlük yedi başlığı görevdeki sırayla görür; adresler EKRANLAR'dan", () => {
+  it("Direktörlük dokuz başlığı görevdeki sırayla görür; adresler EKRANLAR'dan", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.map((g) => g.baslik)).toEqual([
       "Direktörlük Özeti",
       "Katılımcılar",
       "Etkinlikler",
-      "Sprint",
+      "Yazılım programı",
+      "Yeni Medya programı",
+      "Animasyon programı",
       "Ürünler",
       "Raporlar",
       "Talep ve Destek",
@@ -38,11 +40,11 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("Katılımcılar ve Sprint açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
+  it("Katılımcılar ve Yazılım programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
       "Katılımcılar",
-      "Sprint",
+      "Yazılım programı",
     ]);
     const altlar = Object.fromEntries(
       gruplar
@@ -51,7 +53,7 @@ describe("panelMenusu (195)", () => {
     );
     expect(altlar).toEqual({
       Katılımcılar: ["Katılımcı listesi", "Değerlendirme sonuçları"],
-      Sprint: [
+      "Yazılım programı": [
         "Sprint Planı",
         "Sprint İlerlemesi",
         "Sprint Sonucu",
@@ -65,9 +67,12 @@ describe("panelMenusu (195)", () => {
 
   it("Talep ve Destek açık (V2, 20 Ara); Ürünler tek bağlantı (19 Ara)", () => {
     const gruplar = panelMenusu("direktor");
-    expect(gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda)).toEqual(
-      [],
-    );
+    expect(
+      gruplar
+        .flatMap((g) => g.ogeler)
+        .filter((o) => o.yakinda)
+        .map((o) => o.ad),
+    ).toEqual(["Yeni Medya programı", "Animasyon programı"]);
     const talep = gruplar.find((g) => g.baslik === "Talep ve Destek");
     expect(talep?.ogeler.map((o) => o.adres)).toEqual(["/talep-destek"]);
     const urunler = gruplar.find((g) => g.baslik === "Ürünler");
@@ -127,7 +132,7 @@ describe("panelMenusu (195)", () => {
     ] as const) {
       expect(MENU_DISI[e]).toEqual({ yer: "ayarlar" });
     }
-    expect(MENU_TANIMI.length).toBe(7);
+    expect(MENU_TANIMI.length).toBe(9);
   });
 });
 

@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { clientEnv, getServerEnv } from "@/lib/env";
+import { sureliFetch } from "@/lib/supabase/sureli-fetch";
 
 /**
  * service_role istemcisi. RLS'i atlar; bu yüzden yalnızca şu işler için:
@@ -25,6 +26,9 @@ export function servisIstemcisi() {
   return createClient<Database>(
     clientEnv.NEXT_PUBLIC_SUPABASE_URL,
     SUPABASE_SECRET_KEY,
-    { auth: { persistSession: false, autoRefreshToken: false } },
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: sureliFetch },
+    },
   );
 }
