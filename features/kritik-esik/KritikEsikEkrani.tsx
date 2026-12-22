@@ -39,7 +39,7 @@ export async function KritikEsikEkrani() {
     <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Kritik eşik"
+          baslik="Kritik Eşik"
           aciklama={[
             'Sistemin "devamı düşük" kabul ettiği en düşük devam oranı.',
             "Ortalaması eşiğin altındaki ekip Kritik, eşikte olan Sınırda, üstündeki Normal görünür.",

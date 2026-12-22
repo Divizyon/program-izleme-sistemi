@@ -10,7 +10,7 @@ import { ErisimKayitlariEkrani } from "@/features/erisim-kayitlari/ErisimKayitla
 // pencerede de aynen çalışır. Adres doğrudan açılınca app/erisim-kayitlari çizilir.
 export default function Page(props: PageProps<"/erisim-kayitlari">) {
   return (
-    <SayfaPenceresi ad="Erişim kayıtları">
+    <SayfaPenceresi ad="Erişim Kayıtları">
       <Suspense fallback={<EkranIskeleti tur="tablo" />}>
         <Liste searchParams={props.searchParams} />
       </Suspense>

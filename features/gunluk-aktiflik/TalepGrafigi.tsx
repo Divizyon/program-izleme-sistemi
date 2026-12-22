@@ -155,7 +155,7 @@ export function TalepGrafigi({
               <rect
                 width="12"
                 height="12"
-                rx="6"
+                rx="5"
                 fill="url(#talep-yanitlanan-desen)"
               />
             </svg>

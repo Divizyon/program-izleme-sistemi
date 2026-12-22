@@ -5,9 +5,8 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { ALT_BASLIK } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
+  TIKLANIR_SATIR,
+  SATIR_BAGLANTISI,
   TABLO_BASLIK,
 } from "@/components/tablo";
 import { DOSYA_BICIMI_ADLARI, RAPOR_TURU_ADLARI } from "@/lib/rapor-dosyasi";
@@ -26,8 +25,6 @@ import type { ArsivKaydi, ArsivOkumasi } from "./arsiv-verisi";
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const HUCRE = "border-b border-border px-3 py-2.5";
-const BAGLANTI =
-  "text-foreground underline decoration-primary underline-offset-4 hover:decoration-2";
 const IKINCIL_DUGME =
   "inline-flex h-9 items-center justify-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none";
 
@@ -158,18 +155,15 @@ export function ArsivBolumu({
                   key={s.id}
                   data-arsiv-kaydi={s.id}
                   aria-current={s.id === seciliId ? "true" : undefined}
-                  className={`${SATIR} ${s.id === seciliId ? "bg-uzerine" : ""}`}
+                  className={`${TIKLANIR_SATIR} ${s.id === seciliId ? "bg-uzerine" : ""}`}
                 >
-                  <th
-                    scope="row"
-                    className={`${HUCRE} font-medium ${ILK_HUCRE}`}
-                  >
-                    <span className={`block ${ILK_HUCRE_ICERIK}`}>
+                  <th scope="row" className={`${HUCRE} font-medium`}>
+                    <span className="block">
                       <Link
                         href={adres(s.id)}
                         scroll={false}
                         prefetch={false}
-                        className={BAGLANTI}
+                        className={SATIR_BAGLANTISI}
                         aria-label={`${s.turAdi} · ${s.donemAdi} · ${s.alinma}: raporu aç`}
                       >
                         {s.turAdi}

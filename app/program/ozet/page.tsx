@@ -12,7 +12,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Plan ve gerçekleşme · Program İzleme Sistemi",
+  title: "Plan ve Gerçekleşme · Program İzleme Sistemi",
 };
 
 // Açılan liste adresten (?liste=) okunduğu için sayfa isteğe göre oluşur;

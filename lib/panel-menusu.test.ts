@@ -27,9 +27,9 @@ describe("panelMenusu (195)", () => {
       "Direktörlük Özeti",
       "Katılımcılar",
       "Etkinlikler",
-      "Yazılım programı",
-      "Yeni Medya programı",
-      "Animasyon programı",
+      "Yazılım Programı",
+      "Yeni Medya Programı",
+      "Animasyon Programı",
       "Ürünler",
       "Raporlar",
       "Talep ve Destek",
@@ -40,11 +40,11 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("Katılımcılar ve Yazılım programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
+  it("Katılımcılar ve Yazılım Programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
       "Katılımcılar",
-      "Yazılım programı",
+      "Yazılım Programı",
     ]);
     const altlar = Object.fromEntries(
       gruplar
@@ -52,12 +52,12 @@ describe("panelMenusu (195)", () => {
         .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
     );
     expect(altlar).toEqual({
-      Katılımcılar: ["Katılımcı listesi", "Değerlendirme sonuçları"],
-      "Yazılım programı": [
-        "Sprint Planı",
-        "Sprint İlerlemesi",
-        "Sprint Sonucu",
-        "Ekip özeti",
+      Katılımcılar: ["Katılımcı Listesi", "Değerlendirme Sonuçları"],
+      "Yazılım Programı": [
+        "Program Planı",
+        "Program İlerlemesi",
+        "Program Sonucu",
+        "Ekip Özeti",
       ],
     });
     for (const g of gruplar.filter((g) => !g.acilir)) {
@@ -67,12 +67,9 @@ describe("panelMenusu (195)", () => {
 
   it("Talep ve Destek açık (V2, 20 Ara); Ürünler tek bağlantı (19 Ara)", () => {
     const gruplar = panelMenusu("direktor");
-    expect(
-      gruplar
-        .flatMap((g) => g.ogeler)
-        .filter((o) => o.yakinda)
-        .map((o) => o.ad),
-    ).toEqual(["Yeni Medya programı", "Animasyon programı"]);
+    expect(gruplar.flatMap((g) => g.ogeler).filter((o) => o.yakinda)).toEqual(
+      [],
+    );
     const talep = gruplar.find((g) => g.baslik === "Talep ve Destek");
     expect(talep?.ogeler.map((o) => o.adres)).toEqual(["/talep-destek"]);
     const urunler = gruplar.find((g) => g.baslik === "Ürünler");
@@ -129,6 +126,7 @@ describe("panelMenusu (195)", () => {
       "kaynak_durumu",
       "eslesmeyen_kayitlar",
       "erisim_kayitlari",
+      "uyari_ayarlari",
     ] as const) {
       expect(MENU_DISI[e]).toEqual({ yer: "ayarlar" });
     }
@@ -203,24 +201,13 @@ describe("sayfaSekmeleri (195)", () => {
   const adlar = (e: Ekran) => sekmeler[e]?.map((s) => s.ad);
 
   it("menüden çıkan ekranlar bağlı oldukları öğenin sekmelerinde", () => {
-    expect(adlar("ekip_ozeti")).toEqual([
-      "Ekip özeti",
-      "Program geneli",
-      "Günlük aktiflik",
-      "Talepler",
-      "Kritik eşik",
-      "Haftalık devam",
-      "Ekip karşılaştırması",
-    ]);
     expect(adlar("degerlendirme_360")).toEqual([
-      "Değerlendirme sonuçları",
-      "İlerleme yok eşikleri",
+      "Değerlendirme Sonuçları",
+      "İlerleme Yok Eşikleri",
     ]);
-    expect(adlar("baslangic_plani")).toEqual([
-      "Sprint Planı",
-      "Ürün hedefi",
-      "Plan ve gerçekleşme",
-    ]);
+    // Ekip Özeti ve Program Planı'nın sekmeleri 22 Aralık'ta kalktı.
+    expect(adlar("ekip_ozeti")).toBeUndefined();
+    expect(adlar("baslangic_plani")).toBeUndefined();
     // Sprint ilerlemesi tuvalinde sekme yok (20 Aralık): tek sekme kalmaz.
     expect(adlar("program_ilerlemesi")).toBeUndefined();
     expect(sekmeler.raporlar).toBeUndefined();
@@ -234,6 +221,15 @@ describe("sayfaSekmeleri (195)", () => {
       "ilk_guncel_plan", // Plan ve gerçekleşme · PlanSekmeleri
       "katilimci_listesi", // kalktı; adresi katılımcı listesine yönlenir
       "ekip_listesi", // tuvalde sekmesi yok (20 Aralık); adresle açılır
+      // Sekmeleri kalktı (22 Aralık); adresle ya da bağlantıyla açılır.
+      "direktorluk_ozeti",
+      "gunluk_aktiflik",
+      "gunluk_talepler",
+      "kritik_esik",
+      "haftalik_grafik",
+      "ekip_haftalik_karsilastirma",
+      "urun_hedefi",
+      "plan_ozeti",
     ]);
     const sekmede = new Set(
       Object.values(sekmeler).flatMap((l) => l.map((s) => s.ekran)),
@@ -250,13 +246,12 @@ describe("sayfaSekmeleri (195)", () => {
   });
 
   it("seçili sekme en uzun eşleşen adres", () => {
-    const liste = sekmeler.ekip_ozeti ?? [];
-    expect(seciliSekme(liste, "/katilim")).toBe("ekip_ozeti");
-    expect(seciliSekme(liste, "/katilim/haftalik/ekipler")).toBe(
-      "ekip_haftalik_karsilastirma",
+    const liste = sekmeler.degerlendirme_360 ?? [];
+    expect(seciliSekme(liste, EKRANLAR.degerlendirme_360.adres)).toBe(
+      "degerlendirme_360",
     );
-    expect(seciliSekme(liste, "/katilim/gunluk/talepler")).toBe(
-      "gunluk_talepler",
+    expect(seciliSekme(liste, "/degerlendirme/esikler")).toBe(
+      "ilerleme_esikleri",
     );
   });
 

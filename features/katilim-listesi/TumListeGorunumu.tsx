@@ -20,12 +20,7 @@ import {
   GIRDI,
   KUTU,
 } from "@/components/gorunum";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK_SIKI,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 import {
   GELISIM_PROGRAMLARI,
   type GelisimProgramiKodu,
@@ -64,8 +59,8 @@ import {
 } from "./yetkinlik";
 
 // Katılımcı listesi ekranının içi (z8r3fedvdk modelinin yeni tasarımı).
-//   - Ada basınca kişinin kartı tıklanan yerden büyüyerek ekranın ortasına
-//     gelir: özellikler ve Genel profil.
+//   - Satırın herhangi bir yerine basınca kişinin kartı tıklanan yerden
+//     büyüyerek ekranın ortasına gelir: özellikler ve Genel profil.
 //   - "Karşılaştır" → seçim kutuları; 2–4 kişi seçip yeniden "Karşılaştır" →
 //     kişi kartları ve karşılaştırma kartı yan yana, ekranın ortasında.
 //   - Task ve zamanında teslim için veri kaynağı yok: "Veri yok".
@@ -171,7 +166,7 @@ export function TumListeGorunumu({
   const [karsilastirma, setKarsilastirma] = useState<{
     kaynak: DOMRect;
   } | null>(null);
-  // Ada basınca kart ekranın ortasına gelir; kaynak, tıklanan satırın yeri.
+  // Satıra basınca kart ekranın ortasına gelir; kaynak, tıklanan hücrenin yeri.
   const [acikKisi, setAcikKisi] = useState<{
     id: string;
     kaynak: DOMRect;
@@ -291,7 +286,7 @@ export function TumListeGorunumu({
               >
                 {secimModu
                   ? `Karşılaştırmak için ${EN_AZ_SECIM}–${EN_COK_SECIM} kişi seçin · ${secili.length} / ${EN_COK_SECIM} seçili`
-                  : "Kartını görmek için kişinin adına basın; karşılaştırmak için Karşılaştır'a basın."}
+                  : "Kartını görmek için kişinin satırına basın; karşılaştırmak için Karşılaştır'a basın."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -362,15 +357,29 @@ export function TumListeGorunumu({
                   </tr>
                 ) : (
                   gorunen.map((k) => {
-                    const sira = secili.indexOf(k.id);
                     const seciliMi = secili.includes(k.id);
                     return (
                       <tr
                         key={k.id}
-                        className={`${SATIR} border-t border-border ${seciliMi || sira >= 0 ? "bg-uzerine" : ""}`}
+                        // Klavye ve ekran okuyucu addaki düğmeyi kullanır; onun
+                        // tıklaması da buraya gelir.
+                        onClick={(e) => {
+                          const hucresi = (e.target as Element).closest("td");
+                          kisiyiAc(
+                            k.id,
+                            (
+                              hucresi ?? e.currentTarget
+                            ).getBoundingClientRect(),
+                          );
+                        }}
+                        className={`${SATIR} cursor-pointer border-t border-border ${seciliMi ? "bg-uzerine" : ""}`}
                       >
                         {secimModu ? (
-                          <td className="px-2.5 py-2">
+                          // Seçim kutusu kartı açmaz, yalnızca seçer.
+                          <td
+                            className="cursor-default px-2.5 py-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <input
                               type="checkbox"
                               checked={seciliMi}
@@ -385,22 +394,12 @@ export function TumListeGorunumu({
                             />
                           </td>
                         ) : null}
-                        <td className={`px-2.5 py-2 ${ILK_HUCRE}`}>
+                        <td className="px-2.5 py-2">
                           <button
                             type="button"
-                            onClick={(e) =>
-                              kisiyiAc(
-                                k.id,
-                                e.currentTarget.getBoundingClientRect(),
-                              )
-                            }
                             aria-haspopup="dialog"
-                            className={`flex items-center gap-2 text-left font-medium whitespace-nowrap underline-offset-4 hover:underline ${ILK_HUCRE_ICERIK}`}
+                            className="text-left font-medium whitespace-nowrap"
                           >
-                            <Avatar
-                              ad={k.ad}
-                              renk={sira >= 0 ? RENK[sira] : undefined}
-                            />
                             {k.ad}
                           </button>
                         </td>

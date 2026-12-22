@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { DirektorlukTopluEkrani } from "@/features/direktorluk-toplu/DirektorlukTopluEkrani";
 
 export const metadata: Metadata = {
-  title: "Toplu katılım · Program İzleme Sistemi",
+  title: "Toplu Katılım · Program İzleme Sistemi",
 };
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

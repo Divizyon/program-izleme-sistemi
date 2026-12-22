@@ -6,7 +6,7 @@ import { KUTU } from "@/components/gorunum";
 
 import { RAPOR_BASLIGI } from "./dugmeler";
 import { KayanSecim } from "@/components/KayanSecim";
-import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
 import {
@@ -115,10 +115,8 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
                 const durum = DOKUM_DURUMLARI.find((d) => d.kod === s.durum)!;
                 return (
                   <tr key={s.id} className={`${SATIR} border-b border-border`}>
-                    <td className={`px-3 py-2.5 whitespace-nowrap`}>
-                      <span
-                        className={`block font-semibold text-foreground ${ILK_HUCRE_ICERIK}`}
-                      >
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span className="block font-semibold text-foreground">
                         {s.gun}
                       </span>
                     </td>

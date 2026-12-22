@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { AcilirSecim } from "@/components/AcilirSecim";
-import { BOLUM_BASLIGI, DUGME_BIRINCIL, KUTU } from "@/components/gorunum";
+import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { KayanSecim } from "@/components/KayanSecim";
 import { istanbulGunu } from "@/lib/devam";
@@ -44,15 +44,14 @@ const SAAT_ARALIGI_MS = 60_000;
 
 const OK =
   "inline-flex size-10 items-center justify-center border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
-const IKINCIL =
-  "inline-flex h-10 items-center justify-center border border-border bg-card px-4 text-body-md font-medium text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
 
 /**
  * Etkinlikler V1 (z8r3fedvdj; tasarım: Program İzleme navigasyonu ·
  * Etkinlikler). Solda ay takvimi ya da liste ve bu haftanın etkinlikleri;
  * sağda gösterilen ayın planlanan/gerçekleşen, tür başına katılım ve sprint
  * etkinliklerinde ekip kırılımı. Sağ sütun gösterilen aya göre değişir.
- * "İçe aktar" mevcut Luma CSV formunu pencerede açar (E10-T06).
+ * Luma CSV formu (E10-T06) yalnız hiç etkinlik yokken görünür; "İçe aktar"
+ * düğmesi 22 Aralık'ta kalktı.
  */
 export function EtkinlikGorunumu({
   etkinlikler: tumEtkinlikler,
@@ -68,8 +67,8 @@ export function EtkinlikGorunumu({
   simdiIlk: string;
   /** E7-T05: etkinlik kimliği → açık uyarılar; uyarı izni yoksa verilmez. */
   acikUyarilar?: Readonly<Record<string, readonly OkunanUyari[]>>;
-  /** Luma CSV içe aktarma formu (E10-T06); pencerede açılır. */
-  iceAktarFormu: ReactNode;
+  /** Luma CSV içe aktarma formu (E10-T06); hiç etkinlik yokken gösterilir. */
+  iceAktarFormu?: ReactNode;
 }) {
   const [simdi, setSimdi] = useState(() => new Date(simdiIlk));
   useEffect(() => {
@@ -86,7 +85,6 @@ export function EtkinlikGorunumu({
   );
   const [gorunum, setGorunum] = useState<Gorunum>("takvim");
   const [seciliId, setSeciliId] = useState<string | null>(null);
-  const pencere = useRef<HTMLDialogElement>(null);
 
   // Program filtresi (Sıla Ergezen, 22 Ara): ekran seçili programın
   // etkinlikleriyle çizilir. Program değişince açık etkinlik kapanır.
@@ -191,13 +189,6 @@ export function EtkinlikGorunumu({
                   <Ikon ad="ok" className="size-4" />
                 </button>
               </div>
-              <button
-                type="button"
-                className={IKINCIL}
-                onClick={() => setAy(buAy)}
-              >
-                Bugün
-              </button>
               <span className="flex-1" />
               <KayanSecim
                 as="div"
@@ -226,15 +217,6 @@ export function EtkinlikGorunumu({
                   </button>
                 ))}
               </KayanSecim>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                className={DUGME_BIRINCIL}
-                onClick={() => pencere.current?.showModal()}
-              >
-                <Ikon ad="asagi" className="size-4" />
-                İçe aktar
-              </button>
             </div>
 
             {gorunum === "takvim" ? (
@@ -299,28 +281,6 @@ export function EtkinlikGorunumu({
           />
           <EkipKirilimiKarti ozetler={ozetler} ekipAdlari={ekipAdlari} />
         </div>
-
-        <dialog
-          ref={pencere}
-          aria-label="Etkinliği içe aktar"
-          // Dışına (karartılmış alana) tıklanınca kapanır; Esc tarayıcıdan.
-          onClick={(e) => {
-            if (e.target === e.currentTarget) pencere.current?.close();
-          }}
-          className="m-auto w-full max-w-lg overflow-visible bg-transparent p-0 backdrop:bg-foreground/50"
-        >
-          <div className="relative">
-            {iceAktarFormu}
-            <button
-              type="button"
-              aria-label="Kapat"
-              className={`${OK} absolute top-3 right-3`}
-              onClick={() => pencere.current?.close()}
-            >
-              <Ikon ad="kapat" className="size-4" />
-            </button>
-          </div>
-        </dialog>
       </div>
     </div>
   );

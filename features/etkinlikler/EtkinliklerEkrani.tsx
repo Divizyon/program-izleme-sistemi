@@ -102,7 +102,9 @@ export async function EtkinliklerEkrani() {
                 : undefined
             }
             iceAktarFormu={
-              <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+              veri.etkinlikler.length === 0 ? (
+                <LumaAktarimFormu etkinlikler={veri.aktarimEtkinlikleri} />
+              ) : undefined
             }
           />
         )}

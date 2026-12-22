@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { SATIR } from "@/components/tablo";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import {
   uyariAyarGuncellemeIzniVar,
@@ -71,7 +71,7 @@ function aralikMetni(birim: "percent" | "days" | "periods"): string {
 }
 
 /**
- * Uyarılar sayfasının ayarlar bölümü (E7-T06). 12 tür aç / kapat seçeneği,
+ * Uyarı ayarları (E7-T06; ekranı UyariAyarlariEkrani). 12 tür aç / kapat seçeneği,
  * kuralı ve eşiğiyle listelenir; altında düzenlenebilir ve sabit eşikler.
  */
 export async function AyarlarBolumu() {
@@ -88,7 +88,7 @@ export async function AyarlarBolumu() {
         id="ayarlar-basligi"
         className="flex items-center gap-2 font-heading text-heading-md"
       >
-        Ayarlar
+        Uyarı türleri ve eşikler
       </h2>
       {okuma.durum === "hata" ? (
         <p className="text-body-md text-muted-foreground">Ayarlar okunamadı.</p>
@@ -139,8 +139,8 @@ function AyarIcerigi({
           <tbody>
             {turler.map((t) => (
               <tr key={t.kod} className={SATIR}>
-                <th scope="row" className={ILK_HUCRE}>
-                  <span className={ILK_HUCRE_ICERIK}>{t.ad}</span>
+                <th scope="row">
+                  <span>{t.ad}</span>
                 </th>
                 <td className="px-3 py-3 text-body-sm text-muted-foreground">
                   {t.kural}

@@ -95,7 +95,7 @@ export async function HaftalikGrafikEkrani({
     <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik={gorunum === "hafta" ? "Haftalık devam" : "Sprint bazlı devam"}
+          baslik={gorunum === "hafta" ? "Haftalık Devam" : "Sprint Bazlı Devam"}
           aciklama={[
             gorunum === "hafta"
               ? "Program başından bugüne her hafta için ortalama devam oranı (Pazartesi–Pazar, Türkiye saati)."

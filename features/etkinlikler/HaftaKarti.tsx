@@ -10,7 +10,8 @@ import {
 /**
  * Haftalık sprint katılımı (tasarım: Etkinlikler V1). Tasarımdaki örnek
  * satırlar yerine bu haftanın gerçek etkinlikleri: her satır bir etkinlik,
- * çubuk etkinliğin günündedir. Gerçekleşenin katılanı yazar.
+ * çubuk etkinliğin günündedir. Gerçekleşenin katılanı yazar;
+ * planlananın çubuğu da aynı renktedir, sayısı yoktur.
  */
 export function HaftaKarti({
   baslangic,
@@ -74,11 +75,7 @@ export function HaftaKarti({
                       <span
                         title={ipucu}
                         aria-label={`${s.ad}, ${g}: ${ipucu}`}
-                        className={`flex h-4 w-full items-center justify-center text-label ${
-                          s.durum === "gerceklesti"
-                            ? "bg-chart-1 text-primary-foreground"
-                            : "bg-muted text-muted-foreground"
-                        }`}
+                        className="flex h-4 w-full items-center justify-center rounded-sm bg-chart-1 text-label text-primary-foreground"
                       >
                         {s.durum === "gerceklesti" && s.katilan !== null
                           ? s.katilan

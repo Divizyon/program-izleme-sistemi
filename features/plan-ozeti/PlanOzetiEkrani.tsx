@@ -6,9 +6,10 @@ import { Ikon } from "@/components/Ikon";
 import { OzeteDon } from "@/components/OzeteDon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
   SATIR,
+  TIKLANIR_SATIR,
+  SATIR_BAGLANTISI,
+  SATIR_USTU,
   TABLO_BASLIK,
 } from "@/components/tablo";
 import { guvenliGeriAdresi } from "@/lib/geri-adresi";
@@ -121,7 +122,7 @@ export async function PlanOzetiEkrani({
       <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Plan ve gerçekleşme"
+          baslik="Plan ve Gerçekleşme"
           aciklama={[
             `${
               gecmisMi
@@ -216,8 +217,8 @@ export async function PlanOzetiEkrani({
                         style={{ animationDelay: `${120 + si * 45}ms` }}
                         className={`${SATIR} motion-safe:animate-belir ${SATIR_HUCRELERI}`}
                       >
-                        <td className={`text-muted-foreground ${ILK_HUCRE}`}>
-                          <span className={`flex ${ILK_HUCRE_ICERIK}`}>—</span>
+                        <td className="text-muted-foreground">
+                          <span className="flex">—</span>
                         </td>
                         <td className="text-foreground">{s.sprint.ad}</td>
                         <td className="whitespace-nowrap text-muted-foreground tabular-nums">
@@ -236,21 +237,13 @@ export async function PlanOzetiEkrani({
                     <tr
                       key={`${s.sprint.id}-${p.ekip ?? "-"}`}
                       style={{ animationDelay: `${120 + si * 45}ms` }}
-                      className={`${SATIR} motion-safe:animate-belir ${SATIR_HUCRELERI}`}
+                      className={`${TIKLANIR_SATIR} motion-safe:animate-belir ${SATIR_HUCRELERI}`}
                     >
                       <th
                         scope="row"
-                        className={`text-left font-medium text-foreground ${ILK_HUCRE}`}
+                        className="text-left font-medium text-foreground"
                       >
-                        <span
-                          className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
-                          >
-                            {projeAdi(p.ekip).charAt(0).toLocaleUpperCase("tr")}
-                          </span>
+                        <span className="flex items-center gap-3">
                           {projeAdi(p.ekip)}
                         </span>
                       </th>
@@ -262,7 +255,7 @@ export async function PlanOzetiEkrani({
                               ? `/program/plan?sprint=${s.sprint.id}&tarih=${veri.secilenGun}`
                               : `/program/plan?sprint=${s.sprint.id}`
                           }
-                          className={BAGLANTI_SINIFI}
+                          className={SATIR_BAGLANTISI}
                         >
                           {s.sprint.ad}
                         </Link>
@@ -288,7 +281,7 @@ export async function PlanOzetiEkrani({
                                 : `?liste=${encodeURIComponent(listeAnahtari(s.sprint.id, p.ekip, tur))}#kart-listesi`
                             }
                             aria-label={`${projeAdi(p.ekip)} · ${s.sprint.ad} · ${sayiAdi(tur)}: ${p.kartlar[tur].length} epic`}
-                            className={SAYI_BAGLANTISI}
+                            className={`${SAYI_BAGLANTISI} ${SATIR_USTU}`}
                           >
                             {p.kartlar[tur].length}
                           </Link>

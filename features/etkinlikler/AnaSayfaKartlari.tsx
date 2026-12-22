@@ -135,7 +135,7 @@ export async function EtkinliklerKarti({ sira = 0 }: { sira?: number }) {
                     key={e.id}
                     className="flex items-center gap-3 bg-muted px-3 py-2"
                   >
-                    <span className="flex w-12 shrink-0 flex-col items-center bg-card py-1 text-label text-foreground tabular-nums">
+                    <span className="flex w-12 shrink-0 flex-col items-center rounded-md bg-card py-1 text-label text-foreground tabular-nums">
                       {formatKisaGun(e.gun)}
                     </span>
                     <span className="flex min-w-0 flex-col">

@@ -13,7 +13,7 @@ const SEKMELER: { anahtar: PlanSekmesi; ad: string; adres: string }[] = [
   { anahtar: "ozet", ad: "Özet", adres: EKRANLAR.plan_ozeti.adres },
   {
     anahtar: "ilk_guncel",
-    ad: "İlk ve güncel plan",
+    ad: "İlk ve Güncel Plan",
     adres: EKRANLAR.ilk_guncel_plan.adres,
   },
 ];

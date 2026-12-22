@@ -14,9 +14,9 @@ import {
 // hem buradaki listede olmalı hem de rolün o ekranı görme yetkisi olmalı
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
-// 195 (Sıla, 18 Ara): menü yedi başlığa indi; 22 Ara'da Yeni Medya programı ve
-// Animasyon programı eklendi (dokuz). Alt başlığı olan iki grup
-// (Katılımcılar, Yazılım programı) okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
+// 195 (Sıla, 18 Ara): menü yedi başlığa indi; 22 Ara'da Yeni Medya Programı ve
+// Animasyon Programı eklendi (dokuz). Alt başlığı olan iki grup
+// (Katılımcılar, Yazılım Programı) okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
 // bağlantıdır (Ürünler'in alt başlıkları 19 Ara'da kalktı). Sayfa başlıkları
 // menüdeki adla aynıdır (tüm ekranlar düzeltmesi, 19 Ara).
 // Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
@@ -67,16 +67,14 @@ export type MenuDisiYer =
  * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
-  // Yazılım programı › Ekip özeti
-  direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
-  gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
-  gunluk_talepler: { ust: "ekip_ozeti", sekme: "Talepler" },
-  kritik_esik: { ust: "ekip_ozeti", sekme: "Kritik eşik" },
-  haftalik_grafik: { ust: "ekip_ozeti", sekme: "Haftalık devam" },
-  ekip_haftalik_karsilastirma: {
-    ust: "haftalik_grafik",
-    sekme: "Ekip karşılaştırması",
-  },
+  // Yazılım Programı › Ekip Özeti. Sekme şeridi 22 Aralık'ta kalktı; bu
+  // ekranlar adresle ya da bağlantıyla açılır.
+  direktorluk_ozeti: { ust: "ekip_ozeti" },
+  gunluk_aktiflik: { ust: "ekip_ozeti" },
+  gunluk_talepler: { ust: "ekip_ozeti" },
+  kritik_esik: { ust: "ekip_ozeti" },
+  haftalik_grafik: { ust: "ekip_ozeti" },
+  ekip_haftalik_karsilastirma: { ust: "haftalik_grafik" },
   ekip_haftalik_degisim: { ust: "ekip_ozeti" },
   katilimci_haftalik_degisim: { ust: "ekip_haftalik_degisim" },
   // Katılımcılar › Katılımcı listesi. "Katılım" ekranı kalktı (Sıla Aktaş,
@@ -86,13 +84,13 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   // Katılımcılar › Değerlendirme sonuçları
   ilerleme_esikleri: {
     ust: "degerlendirme_360",
-    sekme: "İlerleme yok eşikleri",
+    sekme: "İlerleme Yok Eşikleri",
   },
-  // Yazılım programı › Sprint Planı (ürün hedefi bu başlığın içinde, menüde değil)
-  urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün hedefi" },
-  plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve gerçekleşme" },
+  // Yazılım Programı › Program Planı (sekmeleri 22 Aralık'ta kalktı)
+  urun_hedefi: { ust: "baslangic_plani" },
+  plan_ozeti: { ust: "baslangic_plani" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
-  // Yazılım programı › Sprint İlerlemesi
+  // Yazılım Programı › Program İlerlemesi
   ekip_listesi: { ust: "program_ilerlemesi" },
   ekip_360_detayi: { ust: "program_ilerlemesi" },
   bekleyen_isler: { ust: "ekip_listesi" },
@@ -104,6 +102,7 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   kaynak_durumu: { yer: "ayarlar" },
   eslesmeyen_kayitlar: { yer: "ayarlar" },
   erisim_kayitlari: { yer: "ayarlar" },
+  uyari_ayarlari: { yer: "ayarlar" },
 };
 
 /** Bir menü öğesinin sayfa sekmesi (195). */
@@ -190,8 +189,8 @@ export const MENU_TANIMI: ReadonlyArray<{
     acilir: true,
     ogeler: [
       // Sıla, 19 Ara: kendi sayfası; içi sonra dolacak.
-      ["katilimci_tum_listesi", "Katılımcı listesi"],
-      ["degerlendirme_360", "Değerlendirme sonuçları"],
+      ["katilimci_tum_listesi", "Katılımcı Listesi"],
+      ["degerlendirme_360", "Değerlendirme Sonuçları"],
     ],
   },
   {
@@ -200,26 +199,26 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [["etkinlikler", "Etkinlikler"]],
   },
   {
-    // Sıla, 22 Ara: "Sprint" başlığının yeni adı; alt başlıklar aynı.
-    baslik: "Yazılım programı",
+    // Eski adı "Sprint" (CU-z8r3feekvf).
+    baslik: "Yazılım Programı",
     acilir: true,
     ogeler: [
-      ["baslangic_plani", "Sprint Planı"],
-      ["program_ilerlemesi", "Sprint İlerlemesi"],
-      ["kapanis_sonucu", "Sprint Sonucu"],
-      ["ekip_ozeti", "Ekip özeti"],
+      ["baslangic_plani", "Program Planı"],
+      ["program_ilerlemesi", "Program İlerlemesi"],
+      ["kapanis_sonucu", "Program Sonucu"],
+      ["ekip_ozeti", "Ekip Özeti"],
     ],
   },
-  // Sıla, 22 Ara: ekranları henüz yok, "yakında" (tıklanmaz).
+  // Ayrıntıları gelene kadar alt başlıksız; boş sayfa açar (CU-z8r3feekud).
   {
-    baslik: "Yeni Medya programı",
+    baslik: "Yeni Medya Programı",
     acilir: false,
-    ogeler: [{ yakinda: "Yeni Medya programı" }],
+    ogeler: [["yeni_medya_programi", "Yeni Medya Programı"]],
   },
   {
-    baslik: "Animasyon programı",
+    baslik: "Animasyon Programı",
     acilir: false,
-    ogeler: [{ yakinda: "Animasyon programı" }],
+    ogeler: [["animasyon_programi", "Animasyon Programı"]],
   },
   {
     // Sıla, 19 Ara: Marketplace ve Sprint ürünleri bize ayrı gelmiyor; alt
@@ -248,7 +247,7 @@ export const menudekiEkranlar = (): Ekran[] =>
 
 /**
  * Rolün görebildiği menü; rolü yoksa boş. Rolün görebildiği ekranı kalmayan
- * grup dönmez; yalnız "yakında" öğelerden oluşan grup (ör. Animasyon programı)
+ * grup dönmez; yalnız "yakında" öğelerden oluşan grup (şu an yok)
  * programa girebilen herkese görünür.
  */
 export function panelMenusu(rol: Rol | null): MenuGrubu[] {
@@ -297,7 +296,7 @@ function adresinEkrani(yol: string): Ekran | null {
 /**
  * Bu adreste menüde seçili görünecek öğe. Adresin ekranı menüdeyse o;
  * menü dışıysa MENU_DISI'ndaki üst öğe zinciri izlenir (ör. /program →
- * Ekipler → Sprint İlerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
+ * Ekipler → Program İlerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
  * Program İzleme dışı adreste seçili öğe yok.
  */
 export function aktifOge(

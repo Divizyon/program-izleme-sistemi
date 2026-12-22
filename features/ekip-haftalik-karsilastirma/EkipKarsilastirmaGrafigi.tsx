@@ -2,7 +2,7 @@
 
 import { useState, type PointerEvent } from "react";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { SATIR } from "@/components/tablo";
 import { formatDegisim, YON_IKONLARI, type DegisimYonu } from "@/lib/degisim";
 import { formatOran } from "@/lib/devam";
 import type { EkipSerisi } from "@/lib/ekip-haftalik-devam";
@@ -636,13 +636,8 @@ export function EkipKarsilastirmaGrafigi({
                       }}
                       className={`${SATIR} ${gorunur ? "cursor-pointer" : "opacity-60"} ${seciliMi ? "bg-etiket-zemin" : ""} ${soluk(s.ekip.id) ? "text-muted-foreground" : ""}`}
                     >
-                      <th
-                        scope="row"
-                        className={`${TABLO_HUCRE} font-medium ${ILK_HUCRE}`}
-                      >
-                        <span
-                          className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                        >
+                      <th scope="row" className={`${TABLO_HUCRE} font-medium`}>
+                        <span className="flex items-center gap-2">
                           <DesenOrnegi stil={stil} />
                           {s.ekip.ad}
                         </span>

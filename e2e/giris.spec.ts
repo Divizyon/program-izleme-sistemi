@@ -92,18 +92,18 @@ test.describe("dev hesaplarıyla", () => {
 
     for (const [ad, adres] of [
       ["Program İlerlemesi", "/program/ilerleme"],
-      ["Ekip özeti", "/katilim"],
-      ["Katılımcı listesi", "/katilim/liste"],
-      ["Program geneli", "/katilim/toplu"],
-      ["Haftalık devam", "/katilim/haftalik"],
-      ["Günlük aktifliği", "/katilim/gunluk"],
+      ["Ekip Özeti", "/katilim"],
+      ["Katılımcı Listesi", "/katilim/liste"],
+      ["Program Geneli", "/katilim/toplu"],
+      ["Haftalık Devam", "/katilim/haftalik"],
+      ["Günlük Aktifliği", "/katilim/gunluk"],
       ["Talepler", "/katilim/gunluk/talepler"],
-      ["Tamamlanan işler", "/program/tamamlanan"],
-      ["Bekleyen işler", "/program/bekleyen"],
-      ["Başlangıç planı", "/program/plan"],
-      ["Sprint sonucu", "/program/kapanis"],
-      ["Değerlendirme sonuçları", "/degerlendirme"],
-      ["Eşleşmeyen kayıtlar", "/eslesmeyen-kayitlar"],
+      ["Tamamlanan İşler", "/program/tamamlanan"],
+      ["Bekleyen İşler", "/program/bekleyen"],
+      ["Program Planı", "/program/plan"],
+      ["Program Sonucu", "/program/kapanis"],
+      ["Değerlendirme Sonuçları", "/degerlendirme"],
+      ["Eşleşmeyen Kayıtlar", "/eslesmeyen-kayitlar"],
     ]) {
       await menu.getByRole("link", { name: ad, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${adres}$`));

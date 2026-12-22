@@ -9,7 +9,7 @@ import { EslesmeyenKayitlarEkrani } from "@/features/eslesmeyen-kayitlar/Eslesme
 // rota). Adres doğrudan açılınca app/eslesmeyen-kayitlar çizilir.
 export default function Page(props: PageProps<"/eslesmeyen-kayitlar">) {
   return (
-    <SayfaPenceresi ad="Eşleşmeyen kayıtlar">
+    <SayfaPenceresi ad="Eşleşmeyen Kayıtlar">
       <Suspense fallback={<EkranIskeleti tur="tablo" />}>
         <Liste searchParams={props.searchParams} />
       </Suspense>

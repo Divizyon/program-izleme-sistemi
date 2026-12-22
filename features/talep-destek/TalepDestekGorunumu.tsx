@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { Gun } from "@/lib/devam";
 import {
@@ -12,11 +12,13 @@ import { talepSayilariniHesapla } from "@/lib/talep-yanit-ortalamasi";
 
 import "./TalepDestek.css";
 
-// Grafik alanı (tasarımdaki viewBox 1200 × 420).
+// Grafik kutunun boş alanını doldurur (22 Aralık): viewBox ölçülen alandır.
+// Ölçülene kadar tasarımdaki 1200 × 420.
+const ILK_ALAN = { en: 1200, boy: 420 };
 const X0 = 46;
-const X1 = 1170;
 const YT = 14;
-const YB = 380;
+/** Bir haftanın adının sığdığı en dar aralık; dar ekranda çizim küçülür. */
+const EN_DAR_HAFTA = 56;
 
 const haftaAdi = (g: Gun) =>
   new Date(`${g}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -101,6 +103,23 @@ export function TalepDestekGorunumu({
   const [secim, setSecim] = useState<number | null>(null);
   const sec = secim ?? haftalar.length - 1;
 
+  const alanRef = useRef<HTMLDivElement>(null);
+  const [alan, setAlan] = useState(ILK_ALAN);
+  useEffect(() => {
+    const oge = alanRef.current;
+    if (!oge) return;
+    const izleyici = new ResizeObserver(([{ contentRect: k }]) => {
+      if (k.width > 0 && k.height > 0)
+        setAlan({ en: Math.round(k.width), boy: Math.round(k.height) });
+    });
+    izleyici.observe(oge);
+    return () => izleyici.disconnect();
+  }, []);
+  const EN = Math.max(alan.en, X0 + 30 + haftalar.length * EN_DAR_HAFTA);
+  const BOY = Math.round((alan.boy * EN) / alan.en);
+  const X1 = EN - 30;
+  const YB = BOY - 40;
+
   // Tasarımda eksen 0–15; aşan hafta varsa üç eşit aralıkla büyür.
   const ust = 15 * Math.max(1, Math.ceil(Math.max(...destek, ...oneri) / 15));
   const gen = (X1 - X0) / Math.max(1, haftalar.length - 1);
@@ -165,96 +184,98 @@ export function TalepDestekGorunumu({
             Geri bildirim
           </span>
         </div>
-        <svg
-          viewBox="0 0 1200 420"
-          className="cizim"
-          role="group"
-          aria-label={`Haftalık gelen destek ve geri bildirim talepleri: ${haftalar
-            .map(
-              (x, i) =>
-                `${haftaAdi(x.baslangic)} ${destek[i]} destek, ${oneri[i]} geri bildirim`,
-            )
-            .join("; ")}.`}
-        >
-          {[0, 1, 2, 3].map((n) => {
-            const v = (ust / 3) * n;
-            return (
-              <g key={n}>
-                <line
-                  x1={X0}
-                  x2={X1}
-                  y1={yv(v)}
-                  y2={yv(v)}
-                  className="izgara"
+        <div ref={alanRef} className="cizimAlani">
+          <svg
+            viewBox={`0 0 ${EN} ${BOY}`}
+            className="cizim"
+            role="group"
+            aria-label={`Haftalık gelen destek ve geri bildirim talepleri: ${haftalar
+              .map(
+                (x, i) =>
+                  `${haftaAdi(x.baslangic)} ${destek[i]} destek, ${oneri[i]} geri bildirim`,
+              )
+              .join("; ")}.`}
+          >
+            {[0, 1, 2, 3].map((n) => {
+              const v = (ust / 3) * n;
+              return (
+                <g key={n}>
+                  <line
+                    x1={X0}
+                    x2={X1}
+                    y1={yv(v)}
+                    y2={yv(v)}
+                    className="izgara"
+                  />
+                  <text x="34" y={yv(v) + 4} textAnchor="end">
+                    {v}
+                  </text>
+                </g>
+              );
+            })}
+            <line x1={sx} x2={sx} y1={YT} y2={YB} className="secim" />
+            {cizgiler.map(([tur, d]) => (
+              <path key={tur} d={yol(d)} className={`cizgi ${tur}`} />
+            ))}
+            {haftalar.map((x, i) => (
+              <g
+                key={x.baslangic}
+                role="button"
+                tabIndex={0}
+                aria-pressed={i === sec}
+                aria-label={`${haftaAdi(x.baslangic)} haftası`}
+                // Fareyle basınca odak almaz, çerçeve çıkmaz; klavyede odak durur.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setSecim(i)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSecim(i);
+                  }
+                }}
+                className="hafta"
+              >
+                <rect
+                  x={xs[i] - gen / 2}
+                  y="4"
+                  width={gen}
+                  height={YB - 4}
+                  fill="transparent"
                 />
-                <text x="34" y={yv(v) + 4} textAnchor="end">
-                  {v}
+                {cizgiler.map(([tur, d]) => (
+                  <circle
+                    key={tur}
+                    cx={xs[i]}
+                    cy={yv(d[i])}
+                    r={i === sec ? 7 : 5}
+                    className={`nokta ${tur}`}
+                  />
+                ))}
+                <text x={xs[i]} y={YB + 24} textAnchor="middle">
+                  {haftaAdi(x.baslangic)}
                 </text>
               </g>
-            );
-          })}
-          <line x1={sx} x2={sx} y1={YT} y2={YB} className="secim" />
-          {cizgiler.map(([tur, d]) => (
-            <path key={tur} d={yol(d)} className={`cizgi ${tur}`} />
-          ))}
-          {haftalar.map((x, i) => (
+            ))}
             <g
-              key={x.baslangic}
-              role="button"
-              tabIndex={0}
-              aria-pressed={i === sec}
-              aria-label={`${haftaAdi(x.baslangic)} haftası`}
-              // Fareyle basınca odak almaz, çerçeve çıkmaz; klavyede odak durur.
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setSecim(i)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setSecim(i);
-                }
-              }}
-              className="hafta"
+              aria-hidden="true"
+              className="ipucu"
+              transform={`translate(${sx > X1 - 236 ? sx - 228 : sx + 12},16)`}
             >
-              <rect
-                x={xs[i] - gen / 2}
-                y="4"
-                width={gen}
-                height="376"
-                fill="transparent"
-              />
-              {cizgiler.map(([tur, d]) => (
-                <circle
-                  key={tur}
-                  cx={xs[i]}
-                  cy={yv(d[i])}
-                  r={i === sec ? 7 : 5}
-                  className={`nokta ${tur}`}
-                />
-              ))}
-              <text x={xs[i]} y="404" textAnchor="middle">
-                {haftaAdi(x.baslangic)}
+              <rect width="216" height="58" rx="5" />
+              <text x="12" y="22">
+                {haftaAdi(h.baslangic)} haftası
+              </text>
+              <circle cx="16" cy="40" r="4" className="dolu destek" />
+              <text x="26" y="44" className="deger">
+                {destek[sec]} destek
+              </text>
+              <circle cx="104" cy="40" r="4" className="dolu oneri" />
+              <text x="114" y="44" className="deger">
+                {oneri[sec]} geri bildirim
               </text>
             </g>
-          ))}
-          <g
-            aria-hidden="true"
-            className="ipucu"
-            transform={`translate(${sx > X1 - 236 ? sx - 228 : sx + 12},16)`}
-          >
-            <rect width="216" height="58" rx="6" />
-            <text x="12" y="22">
-              {haftaAdi(h.baslangic)} haftası
-            </text>
-            <circle cx="16" cy="40" r="4" className="dolu destek" />
-            <text x="26" y="44" className="deger">
-              {destek[sec]} destek
-            </text>
-            <circle cx="104" cy="40" r="4" className="dolu oneri" />
-            <text x="114" y="44" className="deger">
-              {oneri[sec]} geri bildirim
-            </text>
-          </g>
-        </svg>
+          </svg>
+        </div>
         <p className="ozet" aria-live="polite">
           {haftaAdi(h.baslangic)} haftası · {h.gelen} gelen ({destek[sec]}{" "}
           destek · {oneri[sec]} geri bildirim{digerYaz(diger[sec])}) ·{" "}

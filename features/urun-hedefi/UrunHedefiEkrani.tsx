@@ -65,7 +65,7 @@ export async function UrunHedefiEkrani({
       <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Ürün hedefi"
+          baslik="Ürün Hedefi"
           aciklama={[
             "Program döneminde (son iterasyonun bitişine kadar; Showcase sayılmaz) yayımlanması beklenen ürün adedi. Hedefi Direktörlük bir kez girer ve gerektiğinde günceller; her değişiklik kim, ne zaman, eski ve yeni değeriyle kayda geçer.",
           ]}

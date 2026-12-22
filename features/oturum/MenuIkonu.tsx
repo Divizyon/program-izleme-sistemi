@@ -94,7 +94,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
       <circle cx="16" cy="15" r="1.4" className="fill-kabuk" />
     </>
   ),
-  "Yazılım programı": (
+  "Yazılım Programı": (
     <>
       <circle
         cx="12"
@@ -115,38 +115,42 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
       <circle cx="12" cy="12" r="2.2" className="fill-current" />
     </>
   ),
-  "Yeni Medya programı": (
+  // Ekran ve oynat simgesi.
+  "Yeni Medya Programı": (
     <>
       <rect
         x="2.5"
-        y="4"
+        y="3.5"
         width="19"
-        height="13"
-        rx="3"
+        height="14"
+        rx="4"
         className="fill-current"
       />
-      <path d="M10 7.5l5 3-5 3z" className="fill-kehribar" />
+      <path d="M10 7.2l6 3.3-6 3.3z" className="fill-kehribar" />
       <rect
-        x="7"
-        y="18.5"
-        width="10"
-        height="2"
-        rx="1"
-        className="fill-kehribar"
-      />
-    </>
-  ),
-  "Animasyon programı": (
-    <>
-      <circle cx="8" cy="15" r="5.5" className="fill-current" opacity=".35" />
-      <circle
-        cx="11.5"
-        cy="12"
-        r="5.5"
+        x="7.5"
+        y="19"
+        width="9"
+        height="2.2"
+        rx="1.1"
         className="fill-current"
         opacity=".55"
       />
-      <circle cx="15.5" cy="8.5" r="5.5" className="fill-kehribar" />
+    </>
+  ),
+  // Film klaketi.
+  "Animasyon Programı": (
+    <>
+      <path d="M3 7.6l16.4-4.4 1 3.6L4 11.2z" className="fill-kehribar" />
+      <rect
+        x="3"
+        y="11.5"
+        width="18"
+        height="9.5"
+        rx="2.5"
+        className="fill-current"
+      />
+      <circle cx="12" cy="16.2" r="2" className="fill-kabuk" />
     </>
   ),
   Ürünler: (

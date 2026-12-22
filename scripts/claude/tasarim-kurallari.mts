@@ -142,7 +142,7 @@ export const SATIR_KURALLARI: SatirKurali[] = [
       "g",
     ),
     mesaj:
-      "Köşe her yerde 7px: köşe yazma (button ve sekmeler globals.css'ten alır) ya da rounded-md yaz. rounded-xl ve üstü yok (DESIGN_RULES 2.0 §7).",
+      "Köşe her yerde 5px: köşe yazma (button ve sekmeler globals.css'ten alır) ya da rounded-md yaz. rounded-xl ve üstü yok (DESIGN_RULES 2.0 §7).",
   },
   {
     kural: "kose",
@@ -152,7 +152,7 @@ export const SATIR_KURALLARI: SatirKurali[] = [
       "g",
     ),
     mesaj:
-      "Tam yuvarlak köşe yalnız durum noktası, madde işareti ve avatarda; düğme, girdi, rozet ve kutu 7px (rounded-md ya da köşe yazma) (DESIGN_RULES 2.0 §7).",
+      "Tam yuvarlak köşe yalnız durum noktası, madde işareti ve avatarda; düğme, girdi, rozet ve kutu 5px (rounded-md ya da köşe yazma) (DESIGN_RULES 2.0 §7).",
     // before:/after: ile çizilen madde işareti ve küçük nokta (size-1 … size-3)
     // tam yuvarlak olabilir.
     atla: (e, satirlar, i) =>

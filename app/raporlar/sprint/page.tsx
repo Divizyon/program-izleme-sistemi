@@ -6,7 +6,7 @@ import { IskeletDuzeni } from "@/components/EkranIskeleti";
 import { SprintRaporuEkrani } from "../_sprint/SprintRaporuEkrani";
 
 const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
-  [{ kutular: [93] }],
+  [{ kutular: [51], duz: true }],
   [{ kutular: [171] }],
   [{ kutular: [436] }],
   [{ kutular: [276] }],
@@ -15,7 +15,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Sprint raporu · Raporlar · Program İzleme Sistemi",
+  title: "Sprint Raporu · Raporlar · Program İzleme Sistemi",
 };
 
 // Sprint (?sprint=) adresten okunur ve ekran oturuma bağlıdır; bu yüzden

@@ -36,7 +36,7 @@ export async function EkipKarsilastirmaEkrani() {
     <main className={SAYFA}>
       <header className="flex flex-col gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Ekiplerin haftalık devamı"
+          baslik="Ekiplerin Haftalık Devamı"
           aciklama={[
             "Her ekibin program başından bugüne haftalık devam oranı (Pazartesi–Pazar, Türkiye saati).",
             "Katılımcı, etkinliğin gününde hangi ekipteyse o ekipte sayılır. Kişi bazlı veri gösterilmez.",

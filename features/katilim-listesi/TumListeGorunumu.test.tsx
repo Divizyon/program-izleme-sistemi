@@ -46,4 +46,13 @@ describe("TumListeGorunumu", () => {
     expect(html).toContain("1 / 3");
     expect(html).toContain(">—<");
   });
+
+  it("satırın tamamı tıklanır; profil dairesi ve ad altı çizgisi yok", () => {
+    expect((html.match(/<tr class="[^"]*cursor-pointer/g) ?? []).length).toBe(
+      10,
+    );
+    expect(html).not.toContain(">KS<");
+    expect(html).not.toContain(">K0<");
+    expect(html).not.toContain("hover:underline");
+  });
 });

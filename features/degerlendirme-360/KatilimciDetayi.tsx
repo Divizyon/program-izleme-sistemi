@@ -6,12 +6,7 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 import {
   KATILIMCI_DETAYI_METINLERI as M,
@@ -52,8 +47,8 @@ function hucreYaz(h: PuanHucresi): string {
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
-const ILK = `${HUCRE} ${ILK_HUCRE}`;
-const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
+const ILK = HUCRE;
+const ILK_ICERIK = "flex items-center gap-2";
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
 const ACIKLAMA = "text-body-sm text-muted-foreground";
 

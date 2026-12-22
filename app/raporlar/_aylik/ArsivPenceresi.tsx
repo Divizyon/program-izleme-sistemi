@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { SATIR } from "@/components/tablo";
 
 import { IKINCIL_DUGME } from "./dugmeler";
 
@@ -131,9 +131,7 @@ export function ArsivPenceresi({
                         o.secili ? "bg-muted" : ""
                       }`}
                     >
-                      <span
-                        className={`flex min-w-0 flex-1 flex-col gap-0.5 ${ILK_HUCRE_ICERIK}`}
-                      >
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <b className="font-heading text-body-md font-bold text-foreground">
                           {o.ad}
                         </b>

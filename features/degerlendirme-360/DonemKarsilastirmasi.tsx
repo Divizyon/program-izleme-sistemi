@@ -26,7 +26,7 @@ import { AcilirSecim } from "@/components/AcilirSecim";
 import { AC_KAPA_OZET } from "@/components/ac-kapa";
 import { ALT_BASLIK, BOLUM_BASLIGI, GIRDI, KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
@@ -286,7 +286,7 @@ function DegisimTablosu({
           const p = yanYana?.get(yetkinlik);
           return (
             <tr key={yetkinlik} className={SATIR}>
-              <th scope="row" className={`${HUCRE} ${ILK_HUCRE} font-medium`}>
+              <th scope="row" className={`${HUCRE} font-medium`}>
                 {yetkinlik}
               </th>
               {hucre.durum === "var" ? (
@@ -354,7 +354,7 @@ function DonemSirasiTablosu({
         <tbody>
           {satirlar.map((s) => (
             <tr key={s.yetkinlik} className={SATIR}>
-              <th scope="row" className={`${HUCRE} ${ILK_HUCRE} font-medium`}>
+              <th scope="row" className={`${HUCRE} font-medium`}>
                 {s.yetkinlik}
               </th>
               {s.degerler.map((d, i) => (
