@@ -63,15 +63,57 @@ export const UYARI_TURLERI = [
 
 export type UyariTuru = (typeof UYARI_TURLERI)[number]["kod"];
 
-/** "Kaynağa git"in kayıttaki yol yerine açtığı ekran (türe göre). */
-const TUR_HEDEFLERI: ReadonlyMap<string, string> = new Map([
-  // Ekibin haftalık gidişi Yazılım programı › Ekip özeti'nde (CU-z8r3feekud).
-  ["surekli_dusus", "/katilim"],
-]);
+/**
+ * "Kaynağa git"in açtığı ekran, uyarının içeriğine göre (CU-z8r3feekud).
+ * Kayıttaki yol kullanılmaz: ekranlar taşındığı için eski yollar yanlış ya da
+ * boş sayfa açıyordu. "Ekip dikkat" birden çok nedenden açılır (aşağıda).
+ */
+const TUR_HEDEFLERI: Readonly<
+  Record<Exclude<UyariTuru, "ekip_dikkat">, string>
+> = {
+  // Ekibin devamı, kritik eşik ve haftalık gidiş: Ekip özeti.
+  ekip_kritik: "/katilim",
+  surekli_dusus: "/katilim",
+  // Kişinin devamı: Katılımcı listesi.
+  kritik_devamsizlik: "/katilim/liste",
+  // Geride kalan ekipler: Yazılım ilerlemesi.
+  ekip_geride: "/program/ilerleme",
+  // Yetkinlik değişimi: Değerlendirme sonuçları.
+  ilerleme_yok: "/degerlendirme",
+  geriledi: "/degerlendirme",
+  donemlik_ilerleme_yok: "/degerlendirme",
+  // İlk yanıtı olmayan talepler: Talep ve Destek.
+  talep_yanit_bekliyor: "/talep-destek",
+  dusuk_katilimli_etkinlik: "/etkinlikler",
+  uretim_verisi_eksik: "/uretim",
+  urun_hedefi_gerisinde: "/program/urun-hedefi",
+};
 
-/** Uyarının açacağı ekran: türün hedefi varsa o, yoksa kayıttaki yol. */
-export function uyariHedefi(tur: string, baglanti: string): string {
-  return TUR_HEDEFLERI.get(tur) ?? baglanti;
+/**
+ * "Ekip dikkat"in açıklaması nedenleri sırayla yazar (lib/dikkat-isaretleri.ts,
+ * ör. "Katılım: Kritik, Üretim: Geride"); ilk nedenin ekranı açılır.
+ */
+const EKIP_DIKKAT_HEDEFLERI = [
+  ["Katılım:", "/katilim"],
+  ["Üretim:", "/program/ilerleme"],
+  ["Gelişim:", "/degerlendirme"],
+] as const;
+
+/** Uyarının açacağı ekran; bilinmeyen tür ya da nedende kayıttaki yol. */
+export function uyariHedefi(u: {
+  tur: string;
+  aciklama: string;
+  baglanti: string;
+}): string {
+  if (u.tur === "ekip_dikkat") {
+    const neden = EKIP_DIKKAT_HEDEFLERI.find(([ad]) =>
+      u.aciklama.startsWith(ad),
+    );
+    return neden?.[1] ?? u.baglanti;
+  }
+  return Object.hasOwn(TUR_HEDEFLERI, u.tur)
+    ? TUR_HEDEFLERI[u.tur as keyof typeof TUR_HEDEFLERI]
+    : u.baglanti;
 }
 
 /** İlk kurulumda açık gelen türler. */

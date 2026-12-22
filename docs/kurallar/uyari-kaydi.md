@@ -35,6 +35,22 @@ Her epic kendi türü için `UyariKurali` yazar: `hesapla()` o an dikkat gerekti
 Açık gelen: Ekip kritik, Kritik devamsızlık, Sürekli düşüş, Ekip geride, İlerleme yok, Geriledi, Talep yanıt bekliyor, Düşük katılımlı etkinlik.
 Kapalı gelen: Üretim verisi eksik, Birden fazla dönem ilerleme yok (`donemlik_ilerleme_yok`), Ekip dikkat, Ürün hedefinin gerisinde.
 
+## "Kaynağa git" (CU-z8r3feekud)
+
+Bağlantı kayıttaki yoldan değil, türden bulunur (`uyariHedefi`, [`lib/uyari.ts`](../../lib/uyari.ts)); kayıttaki yol yalnız bilinmeyen türde kullanılır.
+
+| Tür                                                     | Açılan sayfa                                                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Ekip kritik, Sürekli düşüş                              | Ekip özeti (`/katilim`)                                                                                      |
+| Kritik devamsızlık                                      | Katılımcı listesi (`/katilim/liste`)                                                                         |
+| Ekip geride                                             | Yazılım ilerlemesi (`/program/ilerleme`)                                                                     |
+| İlerleme yok, Geriledi, Birden fazla dönem ilerleme yok | Değerlendirme sonuçları (`/degerlendirme`)                                                                   |
+| Talep yanıt bekliyor                                    | Talep ve Destek (`/talep-destek`)                                                                            |
+| Düşük katılımlı etkinlik                                | Etkinlikler (`/etkinlikler`)                                                                                 |
+| Üretim verisi eksik                                     | Ürünler (`/uretim`)                                                                                          |
+| Ürün hedefinin gerisinde                                | Ürün hedefi (`/program/urun-hedefi`)                                                                         |
+| Ekip dikkat                                             | Açıklamadaki ilk neden: Katılım → Ekip özeti, Üretim → Yazılım ilerlemesi, Gelişim → Değerlendirme sonuçları |
+
 ## Eşikler (Sıla Ergezen 14 Aralık)
 
 - Devam eşiği (`izleme.critical_thresholds`) ve yetkinlik başına "İlerleme yok" eşiği (`competency_thresholds`) yerinde kalır; Uyarılar sayfası onları kendi tablolarından okur ve oraya yazar.

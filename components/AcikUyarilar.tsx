@@ -63,9 +63,9 @@ export function AcikUyarilar({
             {u.kararDurumu === "decided" ? "Karar alındı" : "Karar alınmadı"}
           </span>
           {/* Yalnızca uygulama içi bağlantı ("//" başka siteye gider). */}
-          {u.baglanti.startsWith("/") && !u.baglanti.startsWith("//") && (
+          {/^\/(?!\/)/.test(uyariHedefi(u)) && (
             <Link
-              href={uyariHedefi(u.tur, u.baglanti)}
+              href={uyariHedefi(u)}
               onClick={baglantiTiklandi}
               className="w-fit text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
             >

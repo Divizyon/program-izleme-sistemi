@@ -13,6 +13,7 @@ import {
   type UyariKurali,
   type UyariTuru,
 } from "./uyari";
+import { erisimDurumu } from "./yetki";
 
 const T1 = new Date("2026-12-14T07:00:00Z");
 const T2 = new Date("2026-12-14T08:00:00Z");
@@ -274,13 +275,31 @@ describe("uyarı türleri ve Epic 7 eşikleri (AC-06.1)", () => {
 });
 
 describe("uyariHedefi", () => {
-  it("sürekli düşüş kayıttaki yola bakmadan Ekip özeti'ni açar", () => {
-    expect(uyariHedefi("surekli_dusus", "/katilim/haftalik")).toBe("/katilim");
+  const hedef = (tur: string, aciklama = "") =>
+    uyariHedefi({ tur, aciklama, baglanti: "/kayittaki-yol" });
+
+  it("her tür içeriğine uyan, Direktörlüğün açabildiği ekrana gider", () => {
+    for (const { kod } of UYARI_TURLERI) {
+      const adres = hedef(kod, "Katılım: Kritik");
+      expect(adres).not.toBe("/kayittaki-yol");
+      expect(erisimDurumu({ rol: "direktor" }, adres)).toBe(200);
+    }
+    expect(hedef("surekli_dusus")).toBe("/katilim");
+    expect(hedef("kritik_devamsizlik")).toBe("/katilim/liste");
+    expect(hedef("talep_yanit_bekliyor")).toBe("/talep-destek");
+    expect(hedef("geriledi")).toBe("/degerlendirme");
   });
 
-  it("öteki türler kayıttaki yolu açar", () => {
-    expect(uyariHedefi("ekip_dikkat", "/program/ilerleme")).toBe(
-      "/program/ilerleme",
-    );
+  it("ekip dikkat ilk nedenin ekranına gider", () => {
+    const git = (n: string) => hedef("ekip_dikkat", n);
+    expect(git("Katılım: Kritik, Üretim: Geride")).toBe("/katilim");
+    expect(git("Üretim: Geride")).toBe("/program/ilerleme");
+    expect(git("Gelişim: 1 yetkinlikte geriledi")).toBe("/degerlendirme");
+    expect(git("Başka")).toBe("/kayittaki-yol");
+  });
+
+  it("bilinmeyen tür kayıttaki yolu açar", () => {
+    expect(hedef("yeni_tur")).toBe("/kayittaki-yol");
+    expect(hedef("constructor")).toBe("/kayittaki-yol");
   });
 });

@@ -80,7 +80,7 @@ export function okunandanUyari(u: OkunanUyari): Uyari | null {
     aciklama: u.aciklama,
     deger: u.deger,
     esik: u.esik,
-    kaynak: uyariHedefi(u.tur, u.baglanti),
+    kaynak: uyariHedefi(u),
     acilma,
     sonGorulme,
     kapanma,
