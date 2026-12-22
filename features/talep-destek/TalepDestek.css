@@ -1,0 +1,183 @@
+/* Talep ve Destek · sade: tuvalin stilinin aktarımı (SilaTalepDestek.dc.html,
+   21.12.2026 - 19.50, Sıla Ergezen). Ölçüler tuvaldeki gibi; renkler
+   token'lardan (Gündüz ve Gece'de kendiliğinden değişir). */
+
+.tdes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px;
+  font-family: var(--font-sans);
+  color: var(--color-foreground);
+}
+.tdes .kartlar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.tdes .kc,
+.tdes .grafik {
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-card);
+  box-sizing: border-box;
+}
+.tdes .kc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 78px;
+  padding: 18px 22px;
+}
+.tdes .kc.bekleyen {
+  background: color-mix(in srgb, var(--color-brand) 15%, var(--color-card));
+}
+.tdes .kv {
+  font: 800 34px/1 var(--font-heading);
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.tdes .kyazi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tdes .kl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tdes .kl i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-kehribar);
+}
+.tdes .ks {
+  font-size: 12.5px;
+  color: var(--color-muted-foreground);
+}
+.tdes .grafik {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 1040px;
+  margin-top: 14px;
+  padding: 22px 26px;
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, var(--color-foreground) 4%, transparent);
+}
+.tdes .gbas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.tdes .gbas h2 {
+  margin: 0;
+  font: 700 16px var(--font-heading);
+}
+.tdes .gbas span {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+}
+.tdes .lejant,
+.tdes .ozet {
+  font-size: 13px;
+  color: var(--color-muted-foreground);
+}
+.tdes .lejant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.tdes .lejant span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tdes .ozet {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .tdes {
+    padding: 20px 16px;
+  }
+  .tdes .kartlar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tdes .grafik {
+    padding: 18px 16px;
+  }
+}
+
+/* Grafik (viewBox 1200 × 420) */
+.tdes .cizim {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.tdes .cizim text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--color-muted-foreground);
+}
+.tdes .cizim .hafta {
+  cursor: pointer;
+}
+.tdes .cizim .hafta text {
+  font-size: 12.5px;
+}
+.tdes .cizim .hafta[aria-pressed="true"] text {
+  font-weight: 700;
+  fill: var(--color-foreground);
+}
+.tdes .cizim .hafta:focus-visible {
+  outline: 2px solid var(--color-foreground);
+}
+.tdes .cizim .ipucu {
+  pointer-events: none;
+}
+.tdes .cizim .ipucu rect {
+  fill: var(--color-card);
+  stroke: var(--color-border);
+}
+.tdes .cizim .ipucu .deger {
+  font: 700 13px var(--font-heading);
+  fill: var(--color-foreground);
+}
+.tdes .izgara {
+  stroke: var(--color-border);
+  stroke-dasharray: 4 6;
+}
+.tdes .secim {
+  stroke: var(--color-muted-foreground);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.tdes .cizgi {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.tdes .nokta {
+  fill: var(--color-card);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+.tdes .destek {
+  stroke: var(--color-chart-1);
+}
+.tdes .oneri {
+  stroke: var(--color-chart-3);
+}
+.tdes .dolu.destek {
+  fill: var(--color-chart-1);
+}
+.tdes .dolu.oneri {
+  fill: var(--color-chart-3);
+}

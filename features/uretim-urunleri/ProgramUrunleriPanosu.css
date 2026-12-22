@@ -252,13 +252,8 @@
 }
 /* Tuvalde kutu üzerine gelince yalnız 2px yükselir; sitenin düğme ölçeği
    (globals.css · büyüme / kardeşlerin küçülmesi) burada uygulanmaz. */
-.purt .sutun > .sbx,
-.purt .pkart > .sbx {
+.purt .sutun > .sbx {
   scale: none !important;
-}
-/* Kartın altındaki "Belirtilmemiş" satırı: yer paylaşmaz. */
-.purt .pkart > .sbx {
-  flex: none !important;
 }
 .purt .sbx span {
   font: 800 12px var(--font-heading);

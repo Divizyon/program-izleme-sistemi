@@ -108,7 +108,8 @@ export async function talepDestekVerisiniOku(): Promise<TalepDestekVerisi> {
     durum: "tamam",
     talepler,
     ekipler: ekipler.map((e) => e.name),
-    bugun,
+    // Program bittiyse grafik son program haftasında kalır (sonrası sayılmaz).
+    bugun: kapsam && kapsam.bitis < bugun ? kapsam.bitis : bugun,
     donemBasi: kapsam?.donemler[0]?.baslangic ?? null,
   };
 }

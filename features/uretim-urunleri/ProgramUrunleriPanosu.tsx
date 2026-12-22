@@ -12,7 +12,6 @@ import {
 
 import "./ProgramUrunleriPanosu.css";
 import {
-  BELIRTILMEMIS_OLGUNLUK,
   OLGUNLUK_KUTULARI,
   baglantiMetni,
   ikiSutun,
@@ -53,14 +52,10 @@ const OLGUNLUK_RENGI: Record<
   demo: { z: "var(--color-chart-5)", y: KUTU_YAZISI },
   discontinued: { z: "var(--color-destructive)", y: KUTU_YAZISI },
 };
-const BELIRTILMEMIS_RENGI = {
-  z: "var(--color-gri-dolgu)",
-  y: "var(--color-foreground)",
-};
 
 const degisken = (v: Record<string, string | number>) => v as CSSProperties;
 
-type OlgunlukAnahtari = (typeof OLGUNLUK_KUTULARI)[number]["kod"] | "yok";
+type OlgunlukAnahtari = (typeof OLGUNLUK_KUTULARI)[number]["kod"];
 
 type Pencere =
   { tur: "kategori"; ad: string } | { tur: "olgunluk"; kod: OlgunlukAnahtari };
@@ -133,16 +128,8 @@ function Kart({
   );
 }
 
-const olgunlukAnahtari = (u: ProgramUrunu): OlgunlukAnahtari =>
-  u.olgunluk ?? "yok";
-
-const olgunlukBilgisi = (k: OlgunlukAnahtari) =>
-  k === "yok"
-    ? { ad: BELIRTILMEMIS_OLGUNLUK.ad, ...BELIRTILMEMIS_RENGI }
-    : {
-        ad: OLGUNLUK_KUTULARI.find((o) => o.kod === k)?.ad ?? k,
-        ...OLGUNLUK_RENGI[k],
-      };
+const olgunlukAdi = (k: OlgunlukAnahtari) =>
+  OLGUNLUK_KUTULARI.find((o) => o.kod === k)?.ad ?? k;
 
 export function ProgramUrunleriPanosu({
   urunler,
@@ -216,7 +203,6 @@ export function ProgramUrunleriPanosu({
 
   const olgunlukSec = (kod: OlgunlukAnahtari) =>
     setPencere({ tur: "olgunluk", kod });
-  const belirtilmemis = programda.filter((u) => u.olgunluk === null).length;
   const sag: Kutu[] = OLGUNLUK_KUTULARI.map((o) => ({
     anahtar: o.kod,
     ad: o.ad,
@@ -227,19 +213,8 @@ export function ProgramUrunleriPanosu({
   }));
   // Tuvaldeki dizilim: solda Yayında ve Demo, sağda Beta ve Durduruldu.
   const [yayinda, beta, demo, durduruldu] = sag;
-  const olgunlukKutulari = [yayinda, beta, demo, durduruldu];
   const olgunlukSol = [yayinda, demo];
   const olgunlukSag = [beta, durduruldu];
-  // Dört seviyenin altında ince satır; orantıya girmez (208).
-  const belirtilmemisKutusu: Kutu = {
-    anahtar: "yok",
-    ad: BELIRTILMEMIS_OLGUNLUK.ad,
-    sayi: belirtilmemis,
-    ...BELIRTILMEMIS_RENGI,
-    kucuk: true,
-    secili: pencere?.tur === "olgunluk" && pencere.kod === "yok",
-    sec: () => olgunlukSec("yok"),
-  };
   const solToplam = olgunlukSol.reduce((a, k) => a + k.sayi, 0);
   const sagToplam = olgunlukSag.reduce((a, k) => a + k.sayi, 0);
 
@@ -247,7 +222,7 @@ export function ProgramUrunleriPanosu({
     ? programda.filter((u) =>
         pencere.tur === "kategori"
           ? u.kategori === pencere.ad
-          : olgunlukAnahtari(u) === pencere.kod,
+          : u.olgunluk === pencere.kod,
       )
     : [];
   const donem = donemListesi[donemSira];
@@ -351,10 +326,10 @@ export function ProgramUrunleriPanosu({
 
         <Kart
           baslik={`${P.ad} · olgunluk seviyesi`}
-          sag={<span>{programda.length} ürün</span>}
+          // Olgunluğu girilmemiş ürün kutularda ve bu toplamda yok (PO, 22 Aralık).
+          sag={<span>{solToplam + sagToplam} ürün</span>}
         >
-          {olgunlukKutulari.every((k) => k.sayi === 0) &&
-          belirtilmemis === 0 ? (
+          {solToplam + sagToplam === 0 ? (
             <div className="bos">Henüz ürün yok</div>
           ) : (
             <div className="kutular">
@@ -370,7 +345,6 @@ export function ProgramUrunleriPanosu({
               </div>
             </div>
           )}
-          {belirtilmemis > 0 && <KutuDugmesi k={belirtilmemisKutusu} />}
           <div className="lejant">
             {OLGUNLUK_KUTULARI.map((o) => (
               <span key={o.kod}>
@@ -378,12 +352,6 @@ export function ProgramUrunleriPanosu({
                 {o.ad} · {o.aciklama}
               </span>
             ))}
-            {belirtilmemis > 0 && (
-              <span>
-                <i style={degisken({ "--z": BELIRTILMEMIS_RENGI.z })} />
-                {BELIRTILMEMIS_OLGUNLUK.ad} · {BELIRTILMEMIS_OLGUNLUK.aciklama}
-              </span>
-            )}
           </div>
         </Kart>
       </div>
@@ -393,9 +361,7 @@ export function ProgramUrunleriPanosu({
           className="pop"
           role="dialog"
           aria-label={
-            pencere.tur === "kategori"
-              ? pencere.ad
-              : olgunlukBilgisi(pencere.kod).ad
+            pencere.tur === "kategori" ? pencere.ad : olgunlukAdi(pencere.kod)
           }
         >
           <div className="popBas">
@@ -403,7 +369,7 @@ export function ProgramUrunleriPanosu({
               <h3>
                 {pencere.tur === "kategori"
                   ? pencere.ad
-                  : olgunlukBilgisi(pencere.kod).ad}
+                  : olgunlukAdi(pencere.kod)}
               </h3>
               <p>
                 {P.ad} · {penceredekiler.length} ürün ·{" "}
@@ -435,7 +401,6 @@ export function ProgramUrunleriPanosu({
           </div>
           <ul className="popListe">
             {penceredekiler.map((u) => {
-              const o = olgunlukBilgisi(olgunlukAnahtari(u));
               const bag = baglantiMetni(u);
               const programAdi = DALLAR.find((d) => d.kod === u.dal)?.ad;
               return (
@@ -469,12 +434,15 @@ export function ProgramUrunleriPanosu({
                     <b>{u.ad}</b>
                     <small>{u.altYazi}</small>
                     <span className="etiketler">
-                      {pencere.tur !== "kategori" && (
+                      {pencere.tur === "olgunluk" && (
                         <span
                           className="tg2"
-                          style={degisken({ "--z": o.z, "--y": o.y })}
+                          style={degisken({
+                            "--z": OLGUNLUK_RENGI[pencere.kod].z,
+                            "--y": OLGUNLUK_RENGI[pencere.kod].y,
+                          })}
                         >
-                          {o.ad}
+                          {olgunlukAdi(pencere.kod)}
                         </span>
                       )}
                       <span className="tg2">

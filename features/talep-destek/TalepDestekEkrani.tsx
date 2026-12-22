@@ -4,6 +4,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { talepDestekVerisiniOku } from "@/lib/supabase/talep-destek-deposu";
 import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 
+import "./TalepDestek.css";
 import { TalepDestekGorunumu } from "./TalepDestekGorunumu";
 
 export const TALEP_DESTEK_BASLIGI = {
@@ -20,7 +21,7 @@ const MESAJLAR = {
   404: "403 Yetkisiz Erişim",
 } as const;
 
-/** Talep ve Destek V2 (tuval, 20 Aralık). Toplu veri, kişi yok; erişim kaydı gerekmez. */
+/** Talep ve Destek · sade (tuval, 21 Aralık, Sıla Ergezen). Toplu veri, kişi yok; erişim kaydı gerekmez. */
 export async function TalepDestekEkrani() {
   const erisim = erisimDurumu(await oturumuOku(), EKRANLAR.talep_destek.adres);
   if (erisim !== 200) {
@@ -38,10 +39,8 @@ export async function TalepDestekEkrani() {
 
   const veri = await talepDestekVerisiniOku();
   return (
-    <main className="flex flex-1 flex-col gap-3 p-4">
-      <header className="motion-safe:animate-belir">
-        <BaslikIpucu {...TALEP_DESTEK_BASLIGI} />
-      </header>
+    <main className="tdes">
+      <BaslikIpucu {...TALEP_DESTEK_BASLIGI} />
       {veri.durum !== "tamam" || veri.talepler.length === 0 ? (
         <section className={KUTU}>
           <p className="text-body-md text-muted-foreground">Veri yok</p>

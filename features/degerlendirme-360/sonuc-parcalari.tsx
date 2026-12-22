@@ -40,21 +40,20 @@ const ikiIsaretli = bicim({
   maximumFractionDigits: 2,
   signDisplay: "exceptZero",
 });
-const ham = bicim({ maximumFractionDigits: 20 });
-const hamOndalikli = bicim({
+const ondalikli = bicim({
   minimumFractionDigits: 1,
-  maximumFractionDigits: 20,
+  maximumFractionDigits: 2,
 });
 
 /** Burada hesaplanan ortalama: en çok iki ondalık. */
 export const ortYaz = (n: number | null) => (n === null ? "—" : iki.format(n));
 export const farkYaz = (n: number | null) =>
   n === null ? "—" : ikiIsaretli.format(n);
-/** 360'ın verdiği puan: yuvarlanmaz (PO, 7 Aralık). */
-export const puanYaz = (n: number | null) => (n === null ? "—" : ham.format(n));
+/** 360'ın verdiği puan: tuvaldeki gibi en çok iki ondalık. */
+export const puanYaz = ortYaz;
 /** Aynı puan, tabloda hizalı dursun diye "5,0". */
 export const puanYazOndalikli = (n: number | null) =>
-  n === null ? "–" : hamOndalikli.format(n);
+  n === null ? "–" : ondalikli.format(n);
 /** "05" */
 export const ikiHane = (n: number) => String(n).padStart(2, "0");
 
@@ -146,6 +145,25 @@ export function Rozet({
       className={`inline-flex items-center rounded-hap px-2 py-0.5 text-label font-bold whitespace-nowrap ${ROZET[tur]}`}
     >
       {children}
+    </span>
+  );
+}
+
+/** "i" düğmesi: üzerine gelince ya da klavyeyle gelince açıklama açılır. */
+export function Bilgi({ ad, children }: { ad: string; children: ReactNode }) {
+  return (
+    <span
+      tabIndex={0}
+      aria-label={`${ad} nedir? ${children}`}
+      className="group/bilgi relative inline-flex cursor-help items-center self-center text-sonuc-soluk hover:text-sonuc-vurgu focus-visible:text-sonuc-vurgu"
+    >
+      <Ikon ad="bilgi" className="size-3.5" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-60 rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic p-3 text-left font-sans text-label font-semibold whitespace-normal text-foreground opacity-0 shadow-md transition-opacity duration-200 group-hover/bilgi:visible group-hover/bilgi:opacity-100 group-focus-visible/bilgi:visible group-focus-visible/bilgi:opacity-100 motion-reduce:transition-none"
+      >
+        {children}
+      </span>
     </span>
   );
 }

@@ -175,13 +175,31 @@ export interface PuanKarsilastirmasi {
   fark: number | null;
 }
 
-/** Seçili ekibin yetkinlik ortalamaları ve genel dönem puanı, programla. */
+/**
+ * Ekip düğmeleri: program ekipleri (sonucu olmasa da; PO, 22 Aralık), sonra
+ * sonucu olan öteki ekipler. Ekran sonucu olan ilk ekiple açılır.
+ */
+export function ekipListesi(
+  programEkipleri: readonly string[],
+  sonuclular: readonly string[],
+): { ekipler: string[]; varsayilan: string | null } {
+  const ekipler = [...new Set([...programEkipleri, ...sonuclular])];
+  return {
+    ekipler,
+    varsayilan:
+      ekipler.find((e) => sonuclular.includes(e)) ?? ekipler[0] ?? null,
+  };
+}
+
+/**
+ * Seçili ekibin yetkinlik ortalamaları ve genel dönem puanı, programla;
+ * ekibin sonucu yoksa yalnız program dolu.
+ */
 export function ekipKarsilastirmasi(
   sonuc: DonemSonuclari,
   ekipAdi: string,
 ): PuanKarsilastirmasi[] {
   const ekip = sonuc.ekipler.find((e) => e.ekip === ekipAdi);
-  if (!ekip) return [];
   const satir = (ad: string, e: number | null, p: number | null) => ({
     ad,
     ekip: e,
@@ -189,17 +207,17 @@ export function ekipKarsilastirmasi(
     fark: e === null || p === null ? null : e - p,
   });
   return [
-    ...ekip.yetkinlikler.map((y) =>
+    ...(ekip ?? sonuc.program).yetkinlikler.map((y) =>
       satir(
         y.ad,
-        y.turler.toplam.deger,
+        ekip ? y.turler.toplam.deger : null,
         sonuc.program.yetkinlikler.find((p) => p.id === y.id)?.turler.toplam
           .deger ?? null,
       ),
     ),
     satir(
       "Genel dönem puanı",
-      ekip.genel.toplam.deger,
+      ekip?.genel.toplam.deger ?? null,
       sonuc.program.genel.toplam.deger,
     ),
   ];
@@ -234,7 +252,18 @@ export function seviyeDagilimi(
             .filter((s) => s.yetkinlik === yetkinlik)
             .map((s) => ({ ekip: s.ekip, ad: s.seviye, sira: s.sira ?? 0 })),
         );
-  const seviyeler = [...new Map(satirlar.map((s) => [s.ad, s.sira]))]
+  // Seviyeler dönemin bütün kayıtlarından: bu yetkinlikte kimsede olmayan
+  // seviye de lejantta kalır, renkler yetkinlik değişince kaymaz.
+  const tumSeviyeler: [string, number][] =
+    yetkinlik === GENEL_PUAN
+      ? PUAN_BANTLARI.map((b, i) => [b.ad, i + 1])
+      : donemler.flatMap((d) =>
+          d.kisiSeviyeleri.map((s): [string, number] => [
+            s.seviye,
+            s.sira ?? 0,
+          ]),
+        );
+  const seviyeler = [...new Map(tumSeviyeler)]
     .map(([ad, sira]) => ({ ad, sira }))
     .sort((a, b) => b.sira - a.sira || tr(a.ad, b.ad));
   const ekipler = [...new Set(satirlar.map((s) => s.ekip))].sort(tr);
@@ -336,6 +365,28 @@ export function akranSayisi(
       .filter((i) => i.turKodu === "teammate" && i.degerlendirilenId === kisiId)
       .map((i) => i.degerlendirenId),
   ).size;
+}
+
+/**
+ * Akran ve mentor değerlendirmesi sayısı ile beklenen sayı (tuval kuralı):
+ * ekipte herkes öteki üyeleri değerlendirir, mentor herkesi bir kez → n × n.
+ */
+export function degerlendirmeSayisi(
+  donemler: readonly DonemGorunumu[],
+  iliskiler: readonly IliskiGorunumu[],
+): { yapilan: number; beklenen: number; oran: number | null } {
+  const yapilan = iliskiler.filter(
+    (i) => i.turKodu === "teammate" || i.turKodu === "mentor",
+  ).length;
+  const ekipler = new Map<string, number>();
+  for (const p of donemler.flatMap((d) => d.kisiPuanlari))
+    ekipler.set(p.ekip, (ekipler.get(p.ekip) ?? 0) + 1);
+  const beklenen = [...ekipler.values()].reduce((t, n) => t + n * n, 0);
+  return {
+    yapilan,
+    beklenen,
+    oran: beklenen === 0 ? null : Math.round((yapilan / beklenen) * 100),
+  };
 }
 
 export interface RolHucresi {

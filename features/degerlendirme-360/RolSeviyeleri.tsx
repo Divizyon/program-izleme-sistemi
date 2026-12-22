@@ -4,7 +4,12 @@ import { useState } from "react";
 
 import type { DonemGorunumu } from "@/lib/degerlendirme-360/okuma";
 
-import { adAra, rolSatirlari, type RolHucresi } from "./sonuc-sayfalari";
+import {
+  adAra,
+  ekipListesi,
+  rolSatirlari,
+  type RolHucresi,
+} from "./sonuc-sayfalari";
 import {
   AD_HUCRESI,
   AramaKutusu,
@@ -29,8 +34,10 @@ const DUGME =
 /** 4. sayfa: kişi başına öz, akran ve mentor puanı ile 360'ın rol seviyesi. */
 export function RolSeviyeleri({
   donemler,
+  programEkipleri,
 }: {
   donemler: readonly DonemGorunumu[];
+  programEkipleri: readonly string[];
 }) {
   const yetkinlikler = [
     ...new Set(
@@ -47,9 +54,10 @@ export function RolSeviyeleri({
   const tum = yetkinlik === null ? [] : rolSatirlari(donemler, yetkinlik);
   const enYuksek = (rol: "oz" | "akran" | "mentor") =>
     Math.max(...tum.map((s) => s[rol]?.sira ?? 0));
-  const ekipler = [
-    ...new Set(tum.flatMap((s) => (s.ekip === null ? [] : [s.ekip]))),
-  ];
+  const { ekipler } = ekipListesi(
+    programEkipleri,
+    tum.flatMap((s) => (s.ekip === null ? [] : [s.ekip])),
+  );
   const ekip = ekipler.includes(ekipSecimi) ? ekipSecimi : TUM_EKIPLER;
   const satirlar = adAra(
     tum.filter((s) => ekip === TUM_EKIPLER || s.ekip === ekip),
@@ -84,7 +92,7 @@ export function RolSeviyeleri({
               className="hidden h-5 w-px bg-sonuc-gelismeli 2xl:block"
             />
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className={SOLUK}>Ekip</span>
+              <span className={SOLUK}>Yazılım · ekip</span>
               <Secimler
                 ad="Ekip"
                 secenekler={[
@@ -149,6 +157,7 @@ export function RolSeviyeleri({
               {satirlar.length === 0
                 ? "0 katılımcı"
                 : `${bas + 1}–${bas + gorunen.length} / ${satirlar.length} katılımcı`}
+              {` · ${ekip === TUM_EKIPLER ? "Yazılım programı" : ekip}`}
             </span>
             {sayfaSayisi > 1 && (
               <span className="flex flex-wrap items-center gap-1.5">
