@@ -20,7 +20,7 @@ import type { EkipOzetiGirdisi } from "./ozet";
 // önceki. Hafta Pazartesi–Pazar; etkinliği olmayan hafta grafiğe girmez.
 
 export const HAFTA_SAYISI = 5;
-/** Son sprintte bu payın altında gelen kişi "Düşük aktif" (tuval kuralı). */
+/** Son sprintte bu payın altında gelen "Düşük aktif" (PO Ayşegül Kocabaş, 22 Aralık). */
 const AKTIF_PAYI = 50;
 
 export interface PanoGirdisi extends EkipOzetiGirdisi {
