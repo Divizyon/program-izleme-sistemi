@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { KUTU } from "@/components/gorunum";
-import { OrnekVeriEtiketi } from "@/components/OrnekVeriEtiketi";
 import { formatOran } from "@/lib/devam";
-import type { GelisimProgrami } from "@/lib/gelisim-programi";
 
 import type { EkipKatilimiModeli } from "./ekip-katilimi";
 
@@ -47,11 +45,9 @@ function yol(
  * ortalaması. Noktanın altındaki düğmeyle hafta/sprint seçilir.
  */
 export function EkipKatilimiGrafigi({
-  program,
   baslik,
   model,
 }: {
-  program: GelisimProgrami;
   /** Kartın üst etiketi, ör. "Yazılım programının etkinlik katılımı". */
   baslik: string;
   model: EkipKatilimiModeli;
@@ -102,7 +98,6 @@ export function EkipKatilimiGrafigi({
           {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
           <p className="text-label font-semibold tracking-wider text-kehribar uppercase">
             {baslik}
-            <OrnekVeriEtiketi program={program} />
           </p>
           <h2
             id="ekip-katilimi-basligi"

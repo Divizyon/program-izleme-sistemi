@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { OrnekVeriEtiketi } from "@/components/OrnekVeriEtiketi";
 import { formatOran } from "@/lib/devam";
 import {
   GELISIM_PROGRAMLARI,
@@ -31,10 +30,7 @@ export function AktifKatilimciKutusu({
   const son = gunler.at(-1);
   return (
     <Kutu>
-      <h3 className={KUTU_BASLIGI}>
-        Aktif katılımcı
-        <OrnekVeriEtiketi program={program} />
-      </h3>
+      <h3 className={KUTU_BASLIGI}>Aktif katılımcı</h3>
       <div
         role="group"
         aria-label="Program filtresi"
