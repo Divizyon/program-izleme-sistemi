@@ -7,7 +7,7 @@ export const ADIMLAR = [
     hedef: "menu",
     baslik: "Bütün ekranlar burada",
     metin:
-      "Özet, katılımcılar, etkinlikler, sprint, ürünler, raporlar ve talepler bu menüde. Üstteki üç çizgiyle menüyü daraltabilirsiniz.",
+      "Özet, katılımcılar, etkinlikler, sprint, ürünler, raporlar ve talepler bu menüde. Sayfa seçince menü daralır, üstteki üç çizgiyle yeniden açılır.",
   },
   {
     hedef: "Katılımcılar",

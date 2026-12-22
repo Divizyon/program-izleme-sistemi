@@ -26,7 +26,8 @@ import { DALLAR, donemler, type DalKodu } from "./sprint-urunleri";
 // (SilaUrunlerProgram.dc.html, 21.12.2026 - 23.50, Sıla Aktaş) aktarımı.
 // Üstte konum ("Tümü › program") ve toplam, sağda kümülatif dönem seçici;
 // altta iki kart: gelişim programları ya da programın kategorileri, ve
-// olgunluk seviyesi. Kutu alanı ürün sayısıyla orantılı. Programa basınca
+// olgunluk seviyesi. Kutu alanı ürün sayısıyla orantılı,
+// ama adı ve sayısı okunacak boydan küçük olmaz (208). Programa basınca
 // kategorileri açılır; kategoriye ya da olgunluğa basınca ürünler pencerede.
 
 /** Program renkleri (tuval: Yazılım çivit, Animasyon camgöbeği, Yeni Medya mor). */
@@ -80,7 +81,7 @@ function KutuDugmesi({ k }: { k: Kutu }) {
     <button
       type="button"
       className={`sbx${k.kucuk ? " sm" : ""}${k.secili ? " on" : ""}`}
-      style={degisken({ flex: k.sayi, "--z": k.z, "--y": k.y })}
+      style={degisken({ flex: Math.max(k.sayi, 1), "--z": k.z, "--y": k.y })}
       aria-pressed={k.secili}
       onClick={k.sec}
     >
@@ -229,15 +230,16 @@ export function ProgramUrunleriPanosu({
   const olgunlukKutulari = [yayinda, beta, demo, durduruldu];
   const olgunlukSol = [yayinda, demo];
   const olgunlukSag = [beta, durduruldu];
-  if (belirtilmemis > 0)
-    olgunlukSag.push({
-      anahtar: "yok",
-      ad: BELIRTILMEMIS_OLGUNLUK.ad,
-      sayi: belirtilmemis,
-      ...BELIRTILMEMIS_RENGI,
-      secili: pencere?.tur === "olgunluk" && pencere.kod === "yok",
-      sec: () => olgunlukSec("yok"),
-    });
+  // Dört seviyenin altında ince satır; orantıya girmez (208).
+  const belirtilmemisKutusu: Kutu = {
+    anahtar: "yok",
+    ad: BELIRTILMEMIS_OLGUNLUK.ad,
+    sayi: belirtilmemis,
+    ...BELIRTILMEMIS_RENGI,
+    kucuk: true,
+    secili: pencere?.tur === "olgunluk" && pencere.kod === "yok",
+    sec: () => olgunlukSec("yok"),
+  };
   const solToplam = olgunlukSol.reduce((a, k) => a + k.sayi, 0);
   const sagToplam = olgunlukSag.reduce((a, k) => a + k.sayi, 0);
 
@@ -368,6 +370,7 @@ export function ProgramUrunleriPanosu({
               </div>
             </div>
           )}
+          {belirtilmemis > 0 && <KutuDugmesi k={belirtilmemisKutusu} />}
           <div className="lejant">
             {OLGUNLUK_KUTULARI.map((o) => (
               <span key={o.kod}>
