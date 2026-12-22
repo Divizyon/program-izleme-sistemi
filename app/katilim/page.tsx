@@ -18,7 +18,7 @@ export default function Page(props: PageProps<"/katilim">) {
   );
 }
 
-// Devam filtresi adresten okunur (?devam=kritik, T-28.1).
+// Geri adresi adresten okunur (?geri=, E8-T10).
 async function Ozet({
   searchParams,
 }: Pick<PageProps<"/katilim">, "searchParams">) {

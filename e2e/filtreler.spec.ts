@@ -56,26 +56,6 @@ test.describe("filtreler sayfayı baştan yüklemez (T-0.18)", () => {
     await girisYap(page);
   });
 
-  test("kritik filtresi bağlantısı: yalnız RSC isteği, adres aynı", async ({
-    page,
-  }) => {
-    await page.goto("/katilim");
-    await isaretKoy(page);
-    const sayac = istekleriSay(page);
-
-    await page
-      .getByRole("link", { name: /Yalnızca Kritik Durumdakileri Göster/ })
-      .click();
-    await expect(page).toHaveURL(/\/katilim\?devam=kritik$/);
-    await expect(
-      page.getByRole("link", { name: /Yalnızca Kritik.*\(açık/ }),
-    ).toBeVisible();
-
-    expect(await isaretDuruyor(page)).toBe(true);
-    expect(sayac.belge).toBe(0);
-    expect(sayac.rsc).toBeGreaterThan(0);
-  });
-
   test("GET filtre formu: gönderim yalnız RSC isteği, adres aynı", async ({
     page,
   }) => {

@@ -4,7 +4,7 @@
 - **Story:** US-29 · **Karşıladığı AC'ler:** AC-29.1–29.4
 - **Bağlı olduğu task'lar:** T-28.1 (kritik filtresi), T-35.0 (ortak filtre)
 - **Kod:** [`lib/devam-siralamasi.ts`](../../lib/devam-siralamasi.ts), başlık [`components/SiralamaBasligi.tsx`](../../components/SiralamaBasligi.tsx), tablo [`components/SiralanabilirTablo.tsx`](../../components/SiralanabilirTablo.tsx) (T-0.16)
-- **Ekran:** ekip özeti (`/katilim`, "Ortalama Devam") ve katılımcı devam listesi (`/katilim/katilimcilar`, "Devam Oranı (%)")
+- **Ekran:** katılımcı devam listesi (`/katilim/katilimcilar`, "Devam Oranı (%)")
 
 ## Kural
 
@@ -19,4 +19,4 @@
 
 ## Açık
 
-- Ekip özetinde "devamsız gün" yerine ekibin devamsız olunan etkinlik toplamı kullanıldı (devam etkinlik bazında).
+- Ekip özetinde (22 Aralık'a kadar; Ekip özeti V1'de sıralama yok) "devamsız gün" yerine ekibin devamsız olunan etkinlik toplamı kullanıldı (devam etkinlik bazında).
