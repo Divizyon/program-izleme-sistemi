@@ -62,6 +62,25 @@ const CIZGILER = {
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
+  ampul: (
+    <>
+      <path d="M9 18h6M10 22h4" />
+      <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" />
+    </>
+  ),
+  etiket: (
+    <>
+      <path d="M3 12V3h9l9 9-9 9-9-9Z" />
+      <circle cx="7.5" cy="7.5" r="1.5" />
+    </>
+  ),
+  unlem: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6" />
+      <path d="M12 16.5h.01" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IkonAdi = keyof typeof CIZGILER;
