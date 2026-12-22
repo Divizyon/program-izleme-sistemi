@@ -15,28 +15,6 @@ import type { PlanOzeti, TurKatilimi } from "./etkinlikler";
 
 const BOS = "Veri yok";
 
-/** Ekip halkalarının renkleri (DESIGN_RULES grafik token'ları), sırayla. */
-const EKIP_CIZGILERI = [
-  "stroke-chart-1",
-  "stroke-chart-2",
-  "stroke-chart-3",
-  "stroke-chart-4",
-  "stroke-chart-5",
-  "stroke-chart-6",
-  "stroke-chart-7",
-  "stroke-chart-8",
-] as const;
-const EKIP_ZEMINLERI = [
-  "bg-chart-1",
-  "bg-chart-2",
-  "bg-chart-3",
-  "bg-chart-4",
-  "bg-chart-5",
-  "bg-chart-6",
-  "bg-chart-7",
-  "bg-chart-8",
-] as const;
-
 export function PlanKarti({
   ozet,
   not,
@@ -220,6 +198,34 @@ export function KatilimOzetiKarti({
   );
 }
 
+/**
+ * Ekip kırılımı halkaları (PO tasarımı, 21 Aralık): tepeden saat yönünde
+ * açılan iç içe yaylar; en çok katılan ekibin yayı 300°, ötekiler orantılı.
+ * Yayın ucunda sayı, tepesinden ekip adına kesik çizgi.
+ */
+const MX = 108;
+const MY = 122;
+const HALKA_DIS = 100;
+const HALKA_ARASI = 20;
+const HALKA_EN_GENIS = 300;
+const HALKA_RENKLERI = [
+  { cizgi: "stroke-brand", dolgu: "fill-brand" },
+  { cizgi: "stroke-chart-1", dolgu: "fill-chart-1" },
+  { cizgi: "stroke-chart-7", dolgu: "fill-chart-7" },
+  { cizgi: "stroke-muted-foreground", dolgu: "fill-muted-foreground" },
+] as const;
+
+/** Tepeden (12 yönü) saat yönünde `aci` derecedeki nokta. */
+function noktasi(r: number, aci: number) {
+  const rad = ((aci - 90) * Math.PI) / 180;
+  return { x: MX + r * Math.cos(rad), y: MY + r * Math.sin(rad) };
+}
+
+function yay(r: number, aci: number) {
+  const uc = noktasi(r, Math.max(aci, 0.5));
+  return `M${MX} ${MY - r} A${r} ${r} 0 ${aci > 180 ? 1 : 0} 1 ${uc.x.toFixed(1)} ${uc.y.toFixed(1)}`;
+}
+
 /** Sprint etkinliklerinde ekip başına katılan; iç içe halkalar. */
 export function EkipKirilimiKarti({
   ozetler,
@@ -231,8 +237,8 @@ export function EkipKirilimiKarti({
   const kirilim = ekipKirilimi(ozetler, new Map(Object.entries(ekipAdlari)));
   const satirlar = kirilim.durum === "var" ? kirilim.satirlar : [];
   const enCok = Math.max(1, ...satirlar.map((s) => s.katilan));
-  // Halkalar dıştan içe; sığmayan ekip yalnız listede kalır.
-  const halkalar = satirlar.slice(0, 5);
+  // Halkalar dıştan içe; sığmayan ekip yalnız altta yazıyla kalır.
+  const halkalar = satirlar.slice(0, HALKA_RENKLERI.length);
   return (
     <section
       aria-labelledby="ekip-kirilimi-karti"
@@ -248,45 +254,76 @@ export function EkipKirilimiKarti({
             : "Bu ay sprint etkinliğine katılım yok"}
         </p>
       ) : (
-        <div className="flex items-center gap-4">
+        <>
           <svg
-            viewBox="0 0 180 180"
-            className="size-40 shrink-0 -rotate-90"
+            viewBox="0 0 400 240"
+            className="block h-auto w-full overflow-visible"
             role="img"
             aria-label={satirlar.map((s) => `${s.ad} ${s.katilan}`).join(", ")}
           >
-            {halkalar.map((s, i) => (
-              <circle
-                key={s.ekipId ?? "yok"}
-                cx="90"
-                cy="90"
-                r={82 - i * 16}
-                pathLength={100}
-                fill="none"
-                strokeWidth="9"
-                strokeLinecap="round"
-                strokeDasharray={`${(s.katilan / enCok) * 85} 100`}
-                className={EKIP_CIZGILERI[i % EKIP_CIZGILERI.length]}
-              />
-            ))}
+            {halkalar.map((s, i) => {
+              const r = HALKA_DIS - i * HALKA_ARASI;
+              const aci = (s.katilan / enCok) * HALKA_EN_GENIS;
+              const uc = noktasi(r, aci);
+              const etiketY = 40 + i * 48;
+              const renk = HALKA_RENKLERI[i];
+              return (
+                <g key={s.ekipId ?? "yok"}>
+                  <path
+                    d={`M${MX + 6} ${MY - r} L${MX + 50 + i * 10} ${MY - r} L250 ${etiketY} L266 ${etiketY}`}
+                    fill="none"
+                    strokeWidth="1.5"
+                    strokeDasharray="5 4"
+                    className={renk.cizgi}
+                  />
+                  <path
+                    d={yay(r, aci)}
+                    fill="none"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    className={renk.cizgi}
+                  />
+                  <circle
+                    cx={uc.x}
+                    cy={uc.y}
+                    r="10"
+                    fillOpacity={0.45}
+                    className={renk.dolgu}
+                  />
+                  <text
+                    x={uc.x}
+                    y={uc.y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="fill-foreground text-label font-semibold tabular-nums"
+                  >
+                    {s.katilan}
+                  </text>
+                  <text
+                    x="274"
+                    y={etiketY}
+                    dominantBaseline="central"
+                    className="fill-foreground text-body-md font-semibold"
+                  >
+                    {s.ad}
+                  </text>
+                </g>
+              );
+            })}
           </svg>
-          <ul className="flex min-w-0 flex-col gap-2 text-body-sm text-foreground">
-            {satirlar.map((s, i) => (
-              <li key={s.ekipId ?? "yok"} className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`size-2.5 shrink-0 ${
-                    i < halkalar.length ? EKIP_ZEMINLERI[i] : "bg-muted"
-                  }`}
-                />
-                <span className="truncate">{s.ad}</span>
-                <span className="ml-auto pl-2 font-medium tabular-nums">
-                  {s.katilan}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+          {satirlar.length > halkalar.length && (
+            <ul className="flex flex-col gap-1 text-body-sm text-foreground">
+              {satirlar.slice(halkalar.length).map((s) => (
+                <li key={s.ekipId ?? "yok"} className="flex items-center gap-2">
+                  <span className="truncate">{s.ad}</span>
+                  <span className="ml-auto pl-2 font-medium tabular-nums">
+                    {s.katilan}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );

@@ -135,7 +135,7 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 | `bg-krem`                                                             | `krem` (açık gri)                   | Tablo başlık şeridi: `<tr className="bg-krem">`               |
 | `bg-nav-active`                                                       | `nav-active`                        | Yan menüde seçili öğe                                         |
 | `bg-secili`, `hover:bg-secili-2`, `text-secili-yazi`, `border-secili` | `secili`, `secili-2`, `secili-yazi` | Seçili kutu ve düğme, ana düğme (Gündüz siyah, Gece sarı)     |
-| `before:bg-baslik-cizgi`                                              | `baslik-cizgi`                      | Bölüm başlığı çizgisi (`BOLUM_BASLIGI` içinde)                |
+| `before:bg-baslik-cizgi`                                              | `baslik-cizgi`                      | Madde işareti (başlık çizgisi kalktı)                         |
 | `bg-uzerine`, `hover:bg-uzerine`, `fill-uzerine`                      | `uzerine`                           | Tablo satırı, seçilebilir kutu, grafik günü üzerine gelince   |
 | `bg-etiket-zemin`                                                     | `etiket-zemin`                      | Açık mavi bilgi etiketi                                       |
 | `text-foreground`                                                     | `text`                              | Ana metin, başlıklar                                          |
@@ -174,7 +174,7 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 | Tam yuvarlak   | Yalnız nokta, madde işareti, avatar                                            | `rounded-full`                                                                                      |
 | Sayfa          | 24px kenar, kutular arası 20px                                                 | `SAYFA`                                                                                             |
 | Kutu           | `card`, 1px `--line`, gölge, 20px iç boşluk, açılışta belirir                  | `KUTU`                                                                                              |
-| Bölüm başlığı  | 16/600, solda `baslik-cizgi`                                                   | `BOLUM_BASLIGI`                                                                                     |
+| Bölüm başlığı  | 16/600, çizgisiz                                                               | `BOLUM_BASLIGI`                                                                                     |
 | Alt başlık     | 14/600                                                                         | `ALT_BASLIK`                                                                                        |
 | Ana düğme      | 40px, `secili` zemin                                                           | `DUGME_BIRINCIL`                                                                                    |
 | Girdi          | 40px, `card`, ince çerçeve                                                     | `GIRDI`                                                                                             |

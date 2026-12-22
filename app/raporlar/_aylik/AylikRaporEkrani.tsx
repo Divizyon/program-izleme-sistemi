@@ -1,12 +1,10 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
+import { KUTU, SAYFA } from "@/components/gorunum";
+
+import { RAPOR_BASLIGI } from "./dugmeler";
+import { EkipSeyriGrafigi } from "./EkipSeyriGrafigi";
 import { SayacKarti } from "@/components/SayacKarti";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 import { oturumuOku } from "@/lib/oturum";
@@ -15,12 +13,7 @@ import { formatGun } from "@/lib/tarih";
 import { raporlarErisimi } from "@/features/raporlar/erisim";
 
 import { EtkinlikDokumu } from "./EtkinlikDokumu";
-import {
-  AktifKatilimciGrafigi,
-  EkipSeyriGrafigi,
-  ekipRengi,
-  PlanHalkasi,
-} from "./grafikler";
+import { AktifKatilimciGrafigi, ekipRengi, PlanHalkasi } from "./grafikler";
 import { ArsivPenceresi, type ArsivOgesi } from "./ArsivPenceresi";
 import {
   ayAdi,
@@ -168,7 +161,7 @@ export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
             ek={
               <>
                 {k.ek && <span className="me-2">{k.ek}</span>}
-                <span className="block">{k.alt}</span>
+                {k.alt && <span className="block">{k.alt}</span>}
               </>
             }
           />
@@ -182,7 +175,7 @@ export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
         >
           <div className="flex flex-wrap items-start gap-3">
             <div className="min-w-0 grow">
-              <h2 id="ekip-seyri" className={BOLUM_BASLIGI}>
+              <h2 id="ekip-seyri" className={RAPOR_BASLIGI}>
                 Ekip katılım seyri
               </h2>
               <p className="mt-1 text-body-sm text-muted-foreground">
@@ -229,7 +222,7 @@ export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
           className={`${KUTU} flex min-w-0 flex-col gap-3`}
         >
           <div>
-            <h2 id="ekip-karsilastirma" className={BOLUM_BASLIGI}>
+            <h2 id="ekip-karsilastirma" className={RAPOR_BASLIGI}>
               Ekip karşılaştırması
             </h2>
             {model.karsilastirma && (
@@ -253,17 +246,9 @@ export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
           aria-labelledby="aktif-katilimci"
           className={`${KUTU} flex min-w-0 flex-col gap-3`}
         >
-          <div>
-            <h2 id="aktif-katilimci" className={BOLUM_BASLIGI}>
-              Aktif katılımcı
-            </h2>
-            {model.aktif && (
-              <p className="mt-1 text-body-sm text-muted-foreground">
-                {model.aktif.son.gun} program günü · programdakilerin{" "}
-                {formatOran(model.aktif.son.oran)}&apos;i Günlük&apos;e yazdı
-              </p>
-            )}
-          </div>
+          <h2 id="aktif-katilimci" className={RAPOR_BASLIGI}>
+            Aktif katılımcı
+          </h2>
           {model.aktif ? (
             <>
               <p className="font-heading text-heading-lg text-foreground tabular-nums">
@@ -286,7 +271,7 @@ export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
           className={`${KUTU} flex min-w-0 flex-col gap-3`}
         >
           <div>
-            <h2 id="plan-gerceklesen" className={BOLUM_BASLIGI}>
+            <h2 id="plan-gerceklesen" className={RAPOR_BASLIGI}>
               Planlanan ve gerçekleşen
             </h2>
             <p className="mt-1 text-body-sm text-muted-foreground">
@@ -399,10 +384,7 @@ function KarsilastirmaTablosu({
         <tbody>
           {k.satirlar.map((s, i) => (
             <tr key={s.id} className={`${SATIR} border-b border-border`}>
-              <th
-                scope="row"
-                className={`${ILK_HUCRE} px-3 py-2.5 text-start font-normal`}
-              >
+              <th scope="row" className={`px-3 py-2.5 text-start font-normal`}>
                 <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
                   <span
                     aria-hidden="true"

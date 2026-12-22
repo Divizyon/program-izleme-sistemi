@@ -141,6 +141,24 @@
   --radius-bildirim-kutu: 5px;
   /* Sprint ilerlemesi (tuval "squad seçimli" V1): kutular, rozetler, çubuklar. */
   --radius-sprint: 5px;
+  /* Değerlendirme sonuçları (PO tasarımı, direktör V2, 20 Aralık): dış kutu,
+     iç kutu, etiket ve düğme (hap). Yalnız features/degerlendirme-360. */
+  --radius-sonuc: 16px;
+  --radius-sonuc-ic: 12px;
+  --radius-hap: 999px;
+  --color-sonuc-zemin: #ffffff;
+  --color-sonuc-ic: #f6f4ef;
+  --color-sonuc-cizgi: #e4e2dc;
+  --color-sonuc-vurgu-cizgi: #e9b66a;
+  --color-sonuc-dolu: #ffaa47;
+  --color-sonuc-dolu-yazi: #1b1206;
+  --color-sonuc-yeterli: #b85f16;
+  --color-sonuc-gelismeli: #d6d6dc;
+  --color-sonuc-soluk: #5f5f68;
+  --color-sonuc-vurgu: #8a4b08;
+  --color-sonuc-olumlu: #0b7048;
+  --color-sonuc-olumsuz: #b3261e;
+  --color-sonuc-oz: #5b3fb8;
   /* Giriş ekranı (kabuk dışı, DESIGN_RULES §7 istisnası): metin kutusu
      12 px, düğme hap biçimi (tuval PI_MainD). */
   --radius-giris: 12px;
@@ -523,6 +541,17 @@
   --color-menu-secili: #22150a;
   --color-menu-alt-secili: #2d1b08;
   --color-menu-secili-yazi: #ffb547;
+  /* Değerlendirme sonuçları (PO tasarımı, direktör V2). */
+  --color-sonuc-zemin: #000000;
+  --color-sonuc-ic: #101013;
+  --color-sonuc-cizgi: #1f1f25;
+  --color-sonuc-vurgu-cizgi: #4a3212;
+  --color-sonuc-gelismeli: #33333c;
+  --color-sonuc-soluk: #8e8e99;
+  --color-sonuc-vurgu: #ffaa47;
+  --color-sonuc-olumlu: #12d18e;
+  --color-sonuc-olumsuz: #ff8585;
+  --color-sonuc-oz: #b39bff;
   /* deneme/ui-ux (16 Aralık): gri dolgular kart zemininden belirgin ayrılsın
      (eskiden #2a2925, karttan zor seçiliyordu). */
   --color-muted: #36352f;

@@ -4,6 +4,7 @@ import {
   ETKINLIK_METINLERI,
   type KayitBilgisi,
 } from "@/lib/etkinlik-verisi";
+import type { LumaKayitlari } from "@/lib/luma";
 
 // Etkinlik detayındaki iki ad listesi · E10-T04 (US-10.2.1: AC-8, 9, 12 ad listesi kısmı).
 //
@@ -64,13 +65,17 @@ export interface KatilimKaydi {
   durum: KayitDurumu;
 }
 
+/** Satırın kayıt bilgisi; Luma dosyası varsa tek etkinliğin adlarıyla. */
+export type AyrintiliKayit =
+  Exclude<KayitBilgisi, { durum: "var" }> | ({ durum: "var" } & LumaKayitlari);
+
 export interface AdListesiGirdisi {
   /** Etkinlik türü; eksikse null. */
   tur: string | null;
   /** Planlanan bitiş geçti mi; karşılaştırma yalnız gerçekleşmiş etkinlikte. */
   gerceklesti: boolean;
-  /** Luma tarafı: lib/etkinlik-verisi.ts'in etkinlik satırındaki kayıt bilgisi. */
-  kayit: KayitBilgisi;
+  /** Luma tarafı: yalnız bu etkinliğin kayıtları. */
+  kayit: AyrintiliKayit;
   /** Günlük'ün bu etkinlik için kişi kayıtları; Günlük okunamadıysa null. */
   katilimlar: readonly KatilimKaydi[] | null;
   /**
@@ -120,7 +125,7 @@ export interface AdListeleri {
 const LUMA_ADI = ETKINLIK_KAYNAKLARI.find((k) => k.kaynak === "luma")!.ad;
 const GUNLUK_ADI = ETKINLIK_KAYNAKLARI.find((k) => k.kaynak === "gunluk")!.ad;
 
-function kayitOlanlarListesi(kayit: KayitBilgisi): KayitOlanlarListesi {
+function kayitOlanlarListesi(kayit: AyrintiliKayit): KayitOlanlarListesi {
   switch (kayit.durum) {
     case "var":
       return { durum: "adlar", adlar: [...kayit.adlar] };
@@ -173,7 +178,7 @@ function katilanlarListesi(
 const adSirasi = (a: string, b: string) => a.localeCompare(b, TR);
 
 function karsilastirma(
-  kayit: KayitBilgisi,
+  kayit: AyrintiliKayit,
   katilanlar: KatilanlarListesi,
   adlar: ReadonlyMap<string, string>,
 ): Karsilastirma | null {

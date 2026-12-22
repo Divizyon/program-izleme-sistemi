@@ -1,14 +1,18 @@
-import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { KUTU } from "@/components/gorunum";
+
+import { RAPOR_BASLIGI } from "../_aylik/dugmeler";
+import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 
 import { YorumAlani } from "./DirektorYorumu";
-import { gunMetni, type SayiKarti, type SprintRaporuModeli } from "./model";
+import { DurumCubugu } from "./DurumCubugu";
+import {
+  epicSutunlari,
+  gunMetni,
+  type EpicSatiri,
+  type SayiKarti,
+  type SprintRaporuModeli,
+} from "./model";
 import { DURUM_ZEMINI, EKIP_DURUMU, KART_SERIDI, ekipZemini } from "./renkler";
 
 // Raporlar · Sprint raporu V1'in ekrandaki bölümleri (PO-S tuvali). PDF
@@ -64,7 +68,7 @@ function Bolum({
       className={`${KUTU} flex min-w-0 flex-col gap-4`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 id={id} className={`${BOLUM_BASLIGI} grow`}>
+        <h2 id={id} className={`${RAPOR_BASLIGI} grow`}>
           {baslik}
         </h2>
         {ek && <span className="text-body-sm text-muted-foreground">{ek}</span>}
@@ -87,6 +91,32 @@ function Ilerleme({ oran, zemin }: { oran: number | null; zemin: string }) {
   );
 }
 
+function EpicListesi({ epicler }: { epicler: readonly EpicSatiri[] }) {
+  return (
+    <ul className="flex min-w-0 flex-col gap-2.5">
+      {epicler.map((e) => {
+        const oran = e.toplam === 0 ? null : (e.kapanan / e.toplam) * 100;
+        return (
+          <li key={e.anahtar} className="flex flex-col gap-1">
+            <span className="flex items-center gap-2 text-body-sm">
+              <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
+                {e.ad}
+              </span>
+              <span className="text-muted-foreground tabular-nums">
+                {e.kapanan} / {e.toplam}
+              </span>
+              <b className="w-14 text-end font-heading text-foreground tabular-nums">
+                {formatOran(oran)}
+              </b>
+            </span>
+            <Ilerleme oran={oran} zemin={ekipZemini(e.ekipSirasi)} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
   return (
     <>
@@ -96,28 +126,20 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
 
       <Bolum id="sprint-tamamlanma" baslik="Tamamlanma durumu">
         <Kartlar kartlar={model.tamamlanma} sutun="lg:grid-cols-3" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-3">
-            <h3 className="font-heading text-body-md font-bold text-foreground">
-              Durum dağılımı · {model.toplam} kart
-            </h3>
-            <div
-              role="img"
-              aria-label={`Durum dağılımı: ${model.durumlar
-                .map((d) => `${d.ad} ${d.sayi}`)
-                .join(", ")}`}
-              className="flex h-5 gap-0.5 overflow-hidden rounded-md bg-card"
-            >
-              {model.durumlar.map((d) => (
-                <span
-                  key={d.ad}
-                  title={`${d.ad}: ${d.sayi}`}
-                  className={`block h-full ${DURUM_ZEMINI[d.renk]}`}
-                  style={{ flexGrow: d.sayi, flexBasis: 0 }}
-                />
-              ))}
-            </div>
-            <ul className="grid gap-x-7 gap-y-2 sm:grid-cols-2">
+        {/* Durum dağılımı üstte, epic ilerlemesi altında iki sütun: uzun epic
+            listesinin yanında boşluk kalmaz (Sıla Aktaş, 22 Aralık). */}
+        <div className="flex min-w-0 flex-col gap-3">
+          <h3 className="font-heading text-body-md font-bold text-foreground">
+            Durum dağılımı · {model.toplam} kart
+          </h3>
+          <div className="flex flex-col gap-3">
+            {/* Barın sağında ve solunda boşluk: grafik küçülür, sıkışık
+                durmaz (Sıla Aktaş, 22 Aralık). Açıklamalar tam genişlikte. */}
+            <DurumCubugu
+              durumlar={model.durumlar}
+              className="lg:mx-12 xl:mx-20"
+            />
+            <ul className="grid gap-x-7 gap-y-2 sm:grid-cols-2 xl:grid-cols-4">
               {model.durumlar.map((d) => (
                 <li
                   key={d.ad}
@@ -135,50 +157,34 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
               ))}
             </ul>
           </div>
+        </div>
 
-          <div className="flex min-w-0 flex-col gap-2.5">
-            <h3 className="font-heading text-body-md font-bold text-foreground">
-              Epic bazında ve toplam ilerleme
-            </h3>
-            {model.epicler.length === 0 && (
-              <p className="text-body-sm text-muted-foreground">
-                Epic etiketli kart yok.
-              </p>
-            )}
-            <ul className="flex flex-col gap-2.5">
-              {model.epicler.map((e) => {
-                const oran =
-                  e.toplam === 0 ? null : (e.kapanan / e.toplam) * 100;
-                return (
-                  <li key={e.anahtar} className="flex flex-col gap-1">
-                    <span className="flex items-center gap-2 text-body-sm">
-                      <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
-                        {e.ad}
-                      </span>
-                      <span className="text-muted-foreground tabular-nums">
-                        {e.kapanan} / {e.toplam}
-                      </span>
-                      <b className="w-14 text-end font-heading text-foreground tabular-nums">
-                        {formatOran(oran)}
-                      </b>
-                    </span>
-                    <Ilerleme oran={oran} zemin={ekipZemini(e.ekipSirasi)} />
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="flex flex-col gap-1 border-t border-border pt-2">
-              <span className="flex items-center gap-2 text-body-sm">
-                <span className="flex-1 font-bold text-foreground">Toplam</span>
-                <span className="text-muted-foreground tabular-nums">
-                  {model.tamamlanan} / {model.toplam}
-                </span>
-                <b className="w-14 text-end font-heading text-foreground tabular-nums">
-                  {formatOran(model.ilerleme)}
-                </b>
-              </span>
-              <Ilerleme oran={model.ilerleme} zemin="bg-foreground" />
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <h3 className="font-heading text-body-md font-bold text-foreground">
+            Epic bazında ve toplam ilerleme
+          </h3>
+          {model.epicler.length === 0 ? (
+            <p className="text-body-sm text-muted-foreground">
+              Epic etiketli kart yok.
+            </p>
+          ) : (
+            <div className="grid gap-x-10 gap-y-2.5 lg:grid-cols-2">
+              {epicSutunlari(model.epicler).map((sutun, i) => (
+                <EpicListesi key={i} epicler={sutun} />
+              ))}
             </div>
+          )}
+          <div className="flex flex-col gap-1 border-t border-border pt-2">
+            <span className="flex items-center gap-2 text-body-sm">
+              <span className="flex-1 font-bold text-foreground">Toplam</span>
+              <span className="text-muted-foreground tabular-nums">
+                {model.tamamlanan} / {model.toplam}
+              </span>
+              <b className="w-14 text-end font-heading text-foreground tabular-nums">
+                {formatOran(model.ilerleme)}
+              </b>
+            </span>
+            <Ilerleme oran={model.ilerleme} zemin="bg-foreground" />
           </div>
         </div>
       </Bolum>
@@ -299,7 +305,7 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
             <tr key={e.anahtar} className={`${SATIR} border-b border-border`}>
               <th
                 scope="row"
-                className={`${ILK_HUCRE} ${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground`}
+                className={`${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground`}
               >
                 <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
                   <span

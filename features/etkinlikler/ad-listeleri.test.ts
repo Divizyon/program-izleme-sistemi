@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { KayitBilgisi } from "@/lib/etkinlik-verisi";
-
 import {
   adListeleriniKur,
   type AdListeleri,
   sprintEtkinligiMi,
   type AdListesiGirdisi,
+  type AyrintiliKayit,
   type KatilimKaydi,
 } from "./ad-listeleri";
 
@@ -17,7 +16,7 @@ const ADLAR = new Map([
   ["u4", "Burak Şen"],
 ]);
 
-const LUMA: KayitBilgisi = {
+const LUMA: AyrintiliKayit = {
   durum: "var",
   sayi: 2,
   adlar: ["Veli Aydın", "Ayşe Can"],
@@ -194,7 +193,7 @@ describe("adListeleriniKur", () => {
 });
 
 describe("karşılaştırma listeleri (E10-T06)", () => {
-  const luma: KayitBilgisi = {
+  const luma: AyrintiliKayit = {
     durum: "var",
     sayi: 4,
     adlar: [],

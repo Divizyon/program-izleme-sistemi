@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   ADSIZ_DONEM,
+  donemPuanlari,
   donemYetkinlikleri,
   kisiYetkinlikleri,
   ortakDonemler,
+  radarOrani,
 } from "./yetkinlik";
 
 const satir = (
@@ -77,5 +79,80 @@ describe("karşılaştırma için birleşik", () => {
       "Sahiplik",
       "Geri bildirim",
     ]);
+  });
+});
+
+describe("puan ve sprint dönemi", () => {
+  const sprintSatiri = (
+    kisi: string,
+    donem: string,
+    ad: string,
+    puan: unknown,
+    zaman?: string,
+  ) => ({
+    ...satir(kisi, donem, 1, ad, zaman),
+    period_source: "system",
+    sprint_id: 8,
+    competency_score: puan,
+  });
+
+  it("farklı squad'ların aynı sprintteki dönemleri tek dönemdir, sprintin adını taşır", () => {
+    const { kisiler } = kisiYetkinlikleri(
+      [
+        sprintSatiri("a", "squad1", "İletişim", 3.4),
+        sprintSatiri("b", "squad2", "İletişim", "4.10"),
+      ],
+      new Map([["8", "Sprint 5"]]),
+    );
+    const donemler = ortakDonemler(kisiler, ["a", "b"]);
+    expect(donemler.map((d) => d.baslik)).toEqual(["Sprint 5"]);
+    expect(
+      ["a", "b"].map((k) =>
+        donemPuanlari(kisiler, k, donemler[0]!.id, ["İletişim"]),
+      ),
+    ).toEqual([[3.4], [4.1]]);
+  });
+
+  it("envanter dönemi sprintle birleşmez", () => {
+    const { kisiler } = kisiYetkinlikleri([
+      sprintSatiri("a", "d1", "İletişim", 3),
+      {
+        ...sprintSatiri("a", "d2", "İletişim", 5),
+        period_source: "end_inventory",
+      },
+    ]);
+    expect(kisiler.a!.map((d) => d.id).sort()).toEqual(["d2", "sprint-8"]);
+  });
+
+  it("aynı sprintte ikinci değerlendirme varsa en yeni puan kalır", () => {
+    const yeni = sprintSatiri("a", "d2", "İletişim", 4, "2026-12-20T00:00:00Z");
+    const eski = sprintSatiri("a", "d1", "İletişim", 2);
+    for (const sira of [
+      [yeni, eski],
+      [eski, yeni],
+    ]) {
+      const { kisiler } = kisiYetkinlikleri(sira);
+      expect(donemPuanlari(kisiler, "a", "sprint-8", ["İletişim"])).toEqual([
+        4,
+      ]);
+    }
+  });
+
+  it("puanı olmayan ya da ölçek dışı yetkinlik null kalır, eksen durur", () => {
+    const { kisiler } = kisiYetkinlikleri([
+      sprintSatiri("a", "d1", "İletişim", null),
+      sprintSatiri("a", "d1", "Sahiplik", 7),
+    ]);
+    expect(
+      donemPuanlari(kisiler, "a", "sprint-8", ["İletişim", "Sahiplik"]),
+    ).toEqual([null, null]);
+    expect(kisiler.a![0]!.yetkinlikler).toHaveLength(2);
+    expect(donemPuanlari(kisiler, "yok", "sprint-8", ["İletişim"])).toEqual([
+      null,
+    ]);
+  });
+
+  it("radarda merkez 1, dış halka 5", () => {
+    expect([1, 3, 5].map(radarOrani)).toEqual([0, 0.5, 1]);
   });
 });

@@ -5,17 +5,22 @@ import {
   etkinlikKayitlariniOku,
   gunlukKatiliminiOku,
 } from "@/lib/supabase/gunluk-katilim-deposu";
+import { lumaEtkinlikKayitlariniOku } from "@/lib/supabase/luma-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { adListeleriniKur, type AdListeleri } from "./ad-listeleri";
+import {
+  adListeleriniKur,
+  type AdListeleri,
+  type AyrintiliKayit,
+} from "./ad-listeleri";
 import { etkinlikDurumu } from "./etkinlikler";
 
 // Etkinlik ad listelerinin verisi · E10-T04. Sunucuda kalır: adlar yalnızca
 // ad-listeleri-erisim.ts'in kontrolünden ve erişim kaydından sonra
 // tarayıcıya gider.
 //
-// Kayıt olanlar T10.1'in tek giriş noktasından (etkinlikVerisiniOku: Luma
-// CSV'lerinden adlar ve e-postayla eşleşen kişiler, E10-T06) gelir. Katılanlar Günlük katılımından, adlar ortak.users'tan
+// Kayıt olanlar yalnız bu etkinlik için okunur (lumaEtkinlikKayitlariniOku:
+// adlar ve e-postayla eşleşen kişiler, E10-T06). Katılanlar Günlük katılımından, adlar ortak.users'tan
 // (kullanıcının oturumuyla, RLS). Günlük iki yerde okunur (etkinlikVerisiniOku
 // ve burada): kişi satırları T10.1'in modelinde yok (PR açıklamasında açık soru).
 
@@ -56,19 +61,27 @@ export async function adListeleriVerisiniOku(
   if (!satir) return { durum: "etkinlik_yok" };
 
   // İzin gunlukKatiliminiOku'da denetlendi; yalnız bu etkinliğin kayıtları.
+  const [gunlukKayitlari, luma] = await Promise.all([
+    katilim.durum === "tamam" ? etkinlikKayitlariniOku(etkinlikId) : null,
+    satir.kayit.durum === "var" ? lumaEtkinlikKayitlariniOku(etkinlikId) : null,
+  ]);
   const katilimlar =
-    katilim.durum === "tamam"
-      ? (await etkinlikKayitlariniOku(etkinlikId)).map((k) => ({
-          kullaniciId: k.kisiId,
-          durum: k.durum,
-        }))
-      : null;
+    gunlukKayitlari?.map((k) => ({
+      kullaniciId: k.kisiId,
+      durum: k.durum,
+    })) ?? null;
+  const kayit: AyrintiliKayit =
+    satir.kayit.durum !== "var"
+      ? satir.kayit
+      : luma === null || luma === "hata"
+        ? { durum: "bilinmiyor" }
+        : { durum: "var", ...luma };
   // Kayıt olanlardan e-postayla eşleşenlerin adları da ortak listeden
   // (karşılaştırma listeleri, E10-T06).
   const adlar = await adlariOku([
     ...new Set([
       ...(katilimlar ?? []).map((k) => k.kullaniciId),
-      ...(satir.kayit.durum === "var" ? satir.kayit.kullaniciIdleri : []),
+      ...(kayit.durum === "var" ? kayit.kullaniciIdleri : []),
     ]),
   ]);
 
@@ -77,7 +90,7 @@ export async function adListeleriVerisiniOku(
     listeler: adListeleriniKur({
       tur: satir.tur,
       gerceklesti: etkinlikDurumu(satir, new Date()) === "gerceklesti",
-      kayit: satir.kayit,
+      kayit,
       katilimlar,
       adlar,
     }),

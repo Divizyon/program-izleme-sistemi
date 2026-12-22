@@ -46,9 +46,12 @@ import {
 } from "./liste-karsilastirma";
 import type { TumListeKisisi, TumListeModeli } from "./tum-liste";
 import {
+  donemPuanlari,
   donemYetkinlikleri,
   type KisiYetkinlikleri,
   ortakDonemler,
+  PUAN_OLCEGI,
+  radarOrani,
   type YetkinlikVerisi,
 } from "./yetkinlik";
 
@@ -64,6 +67,19 @@ const YUVARLAK = "rounded-full";
 
 const RENK = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4"] as const;
 
+/** Radar çizgisi, RENK ile aynı sırada. */
+const RADAR_RENGI = [
+  "fill-chart-1 stroke-chart-1",
+  "fill-chart-2 stroke-chart-2",
+  "fill-chart-3 stroke-chart-3",
+  "fill-chart-4 stroke-chart-4",
+] as const;
+
+const puanBicimi = new Intl.NumberFormat("tr-TR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 2,
+});
+
 /** Yan yana kart sayısına göre sütun (kişi kartları + karşılaştırma). */
 const SUTUN: Record<number, string> = {
   3: "xl:grid-cols-3",
@@ -74,9 +90,12 @@ const SUTUN: Record<number, string> = {
 /** Programda başlamış sprint sayısı (Katıldığı sprint "x / n"). */
 const SprintSayisi = createContext(0);
 
-/** Genel profil radarının 360° dönem ve yetkinlik adları. */
+/** Genel profil radarının 360° dönemleri, yetkinlikleri ve puanları. */
 const Yetkinlikler = createContext<YetkinlikVerisi>({ durum: "hata" });
 
+/** Sayfa okları: Etkinlikler listesindekiyle aynı (← 1 / 2 →). */
+const SAYFA_OKU =
+  "inline-flex size-10 items-center justify-center border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none";
 const IKINCIL =
   "inline-flex h-10 items-center justify-center gap-2 border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 
@@ -371,34 +390,22 @@ export function TumListeGorunumu({
                 ? "0 katılımcı"
                 : `${(etkinSayfa - 1) * boy + 1}–${Math.min(etkinSayfa * boy, suzulen.length)} / ${suzulen.length} katılımcı`}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
-                className={`${IKINCIL} h-9 px-2.5`}
+                className={SAYFA_OKU}
                 disabled={etkinSayfa <= 1}
                 onClick={() => setSayfaNo(etkinSayfa - 1)}
                 aria-label="Önceki sayfa"
               >
                 <Ikon ad="ok" className="size-4 rotate-180" />
               </button>
-              {Array.from({ length: toplamSayfa }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-current={n === etkinSayfa ? "page" : undefined}
-                  onClick={() => setSayfaNo(n)}
-                  className={`h-9 min-w-9 px-2 text-body-sm ${
-                    n === etkinSayfa
-                      ? "bg-secili font-medium text-secili-yazi"
-                      : "border border-border bg-card hover:bg-muted"
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
+              <span className="min-w-11 text-center text-body-sm text-muted-foreground tabular-nums">
+                {etkinSayfa} / {toplamSayfa}
+              </span>
               <button
                 type="button"
-                className={`${IKINCIL} h-9 px-2.5`}
+                className={SAYFA_OKU}
                 disabled={etkinSayfa >= toplamSayfa}
                 onClick={() => setSayfaNo(etkinSayfa + 1)}
                 aria-label="Sonraki sayfa"
@@ -618,7 +625,7 @@ function KisiKarti({ kisi, sira }: { kisi: TumListeKisisi; sira: number }) {
           </div>
         ))}
       </dl>
-      <GenelProfil kisiler={[kisi]} />
+      <GenelProfil kisiler={[kisi]} ilk={sira} />
     </article>
   );
 }
@@ -787,7 +794,14 @@ function Lejant({
   );
 }
 
-function GenelProfil({ kisiler }: { kisiler: readonly TumListeKisisi[] }) {
+function GenelProfil({
+  kisiler,
+  ilk = 0,
+}: {
+  kisiler: readonly TumListeKisisi[];
+  /** İlk kişinin renk sırası. */
+  ilk?: number;
+}) {
   const veri = useContext(Yetkinlikler);
   return (
     <section
@@ -796,7 +810,7 @@ function GenelProfil({ kisiler }: { kisiler: readonly TumListeKisisi[] }) {
     >
       <h3 className={ALT_BASLIK}>Genel profil</h3>
       {veri.durum === "tamam" ? (
-        <YetkinlikRadari kisiler={kisiler} veri={veri.kisiler} />
+        <YetkinlikRadari kisiler={kisiler} veri={veri.kisiler} ilk={ilk} />
       ) : (
         <p className="text-body-sm text-muted-foreground">
           {veri.durum === "yetkisiz"
@@ -809,15 +823,18 @@ function GenelProfil({ kisiler }: { kisiler: readonly TumListeKisisi[] }) {
 }
 
 /**
- * Radar: eksenler seçili 360° dönemindeki yetkinlikler. Puan henüz yok (PO
- * puan türüne karar verecek); şekil çizilmez, "Puan bekleniyor" yazar.
+ * Radar: eksenler seçili 360° dönemindeki yetkinlikler, şekil kişinin
+ * birleşik yetkinlik puanı (merkez 1, dış halka 5). Bir ekseni puansız olan
+ * kişinin şekli kapanmaz, yalnız puanlı noktaları görünür.
  */
 function YetkinlikRadari({
   kisiler,
   veri,
+  ilk,
 }: {
   kisiler: readonly TumListeKisisi[];
   veri: KisiYetkinlikleri;
+  ilk: number;
 }) {
   const kimlikler = kisiler.map((k) => k.id);
   const donemler = ortakDonemler(veri, kimlikler);
@@ -849,6 +866,23 @@ function YetkinlikRadari({
   };
   const cokgen = (oranlar: readonly number[]) =>
     oranlar.map((o, i) => nokta(i, o).join(",")).join(" ");
+  const sekiller = kisiler.map((k, i) => ({
+    kisi: k,
+    renk: RADAR_RENGI[i + ilk] ?? RADAR_RENGI[0],
+    puanlar: donemPuanlari(veri, k.id, donemId, eksenler),
+  }));
+  const puansiz = sekiller.filter((s) => s.puanlar.every((p) => p === null));
+  const ozet = sekiller
+    .map(
+      (s) =>
+        `${s.kisi.ad}: ${eksenler
+          .map((ad, i) => {
+            const p = s.puanlar[i] ?? null;
+            return `${ad} ${p === null ? "puan yok" : puanBicimi.format(p)}`;
+          })
+          .join(", ")}`,
+    )
+    .join(". ");
 
   return (
     <>
@@ -932,8 +966,8 @@ function YetkinlikRadari({
         <svg
           viewBox="-70 -10 440 320"
           role="img"
-          aria-label={`Genel profil: ${eksenler.join(", ")}. Puan bekleniyor.`}
-          className="mx-auto w-full max-w-md"
+          aria-label={`Genel profil, ${PUAN_OLCEGI.min}–${PUAN_OLCEGI.max} ölçeğinde. ${ozet}`}
+          className="mx-auto w-full max-w-md overflow-visible"
         >
           {[0.25, 0.5, 0.75, 1].map((h) => (
             <polygon
@@ -962,17 +996,34 @@ function YetkinlikRadari({
               </g>
             );
           })}
-          <text
-            x={M}
-            y={M}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            className="fill-foreground text-body-sm"
-          >
-            Puan bekleniyor
-          </text>
+          {sekiller.map(({ kisi, renk, puanlar }) => (
+            <g key={kisi.id} className={renk}>
+              {puanlar.every((p) => p !== null) ? (
+                <polygon
+                  points={cokgen(puanlar.map(radarOrani))}
+                  fillOpacity={0.15}
+                  strokeWidth={2}
+                />
+              ) : null}
+              {puanlar.map((p, i) => {
+                if (p === null) return null;
+                const [x, y] = nokta(i, radarOrani(p));
+                return (
+                  <circle key={eksenler[i]} cx={x} cy={y} r={3.5}>
+                    <title>{`${kisi.ad} · ${eksenler[i]}: ${puanBicimi.format(p)}`}</title>
+                  </circle>
+                );
+              })}
+            </g>
+          ))}
         </svg>
       )}
+      <p className="text-body-sm text-muted-foreground">
+        Merkez {PUAN_OLCEGI.min}, dış halka {PUAN_OLCEGI.max} puan.
+        {puansiz.length > 0
+          ? ` Bu dönemde puanı yok: ${puansiz.map((s) => s.kisi.ad).join(", ")}.`
+          : null}
+      </p>
     </>
   );
 }

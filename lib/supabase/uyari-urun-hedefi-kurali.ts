@@ -1,9 +1,8 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
-import { gerceklesenUrunSayimi } from "@/lib/gerceklesen-urun-sayimi";
 import { guncelProgramDonemi, iterasyondanProgram } from "@/lib/program-secimi";
-import { marketplaceUrunleriniGetir } from "@/lib/supabase/marketplace-deposu";
+import { gerceklesenOzetiniOku } from "@/lib/supabase/marketplace-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { uyariEsiginiOku } from "@/lib/supabase/uyari-esigi-deposu";
 import { gecerliUrunHedefi } from "@/lib/urun-hedefi";
@@ -21,8 +20,8 @@ import {
 //   ekranıyla aynı; guncelProgramDonemi). Yoksa uyarı yok.
 // - Hedef: izleme.product_targets, anahtar zincirin ilk iterasyonu (E6-T09).
 // - Gerçekleşen: Marketplace ürünleri, program dönemi boyunca (E6-T10,
-//   gerceklesenUrunSayimi). İzin, okuma ve import_log Marketplace okumasının
-//   içinde. Yalnız sayı tutulur; ürün ve kişi bilgisi uyarıya girmez.
+//   gerceklesenOzetiniOku). İzin, okuma ve import_log Marketplace okumasının
+//   içinde. Yalnız sayı okunur; ürün ve kişi bilgisi uyarıya girmez.
 // - Hedef ya da ürünler okunamazsa kural hata verir: Epic 7 türü
 //   "hesaplanmadı" sayar ve açık uyarısına dokunmaz.
 // - Eşik Epic 7'nin ayar tablosundan; yoksa varsayılan %50.
@@ -45,7 +44,7 @@ async function oku(): Promise<Omit<UrunHedefiGirdisi, "esikYuzde"> | null> {
 
   const [satirlar, urunler] = await Promise.all([
     urunHedefiSatirlariniOku(program.anahtar),
-    marketplaceUrunleriniGetir(),
+    gerceklesenOzetiniOku(program, bugun),
   ]);
   if (satirlar === null) throw new Error("Ürün hedefi okunamadı.");
   if (urunler.durum !== "tamam") {
@@ -57,7 +56,7 @@ async function oku(): Promise<Omit<UrunHedefiGirdisi, "esikYuzde"> | null> {
     donem: { baslangic: program.baslangic, bitis: program.bitis },
     bugun,
     hedef: gecerliUrunHedefi(satirlar),
-    gerceklesen: gerceklesenUrunSayimi(urunler.urunler, program).toplam,
+    gerceklesen: urunler.sayim.toplam,
   };
 }
 

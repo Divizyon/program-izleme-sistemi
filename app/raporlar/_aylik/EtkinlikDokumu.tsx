@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 
-import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { KUTU } from "@/components/gorunum";
+
+import { RAPOR_BASLIGI } from "./dugmeler";
 import { KayanSecim } from "@/components/KayanSecim";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
 import {
@@ -54,7 +51,7 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
     >
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 grow">
-          <h2 id="etkinlik-dokumu" className={BOLUM_BASLIGI}>
+          <h2 id="etkinlik-dokumu" className={RAPOR_BASLIGI}>
             Etkinlik dökümü
           </h2>
           <p className="mt-1 text-body-sm text-muted-foreground">
@@ -118,9 +115,7 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
                 const durum = DOKUM_DURUMLARI.find((d) => d.kod === s.durum)!;
                 return (
                   <tr key={s.id} className={`${SATIR} border-b border-border`}>
-                    <td
-                      className={`${ILK_HUCRE} px-3 py-2.5 whitespace-nowrap`}
-                    >
+                    <td className={`px-3 py-2.5 whitespace-nowrap`}>
                       <span
                         className={`block font-semibold text-foreground ${ILK_HUCRE_ICERIK}`}
                       >

@@ -3,7 +3,15 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Json } from "@/lib/database.types";
+import type { Gun } from "@/lib/devam";
 import { getServerEnv } from "@/lib/env";
+import type { SayimDonemi } from "@/lib/gerceklesen-urun-sayimi";
+import {
+  gerceklesenOzeti,
+  urunEkipleri,
+  type GerceklesenOzeti,
+  type UrunEkipleri,
+} from "@/lib/marketplace-ozeti";
 import {
   MARKETPLACE_GORUNUMU,
   MARKETPLACE_IZIN_KAYNAGI,
@@ -13,6 +21,11 @@ import {
   type MarketplaceOkumaBagimliliklari,
   type MarketplaceOkumaSonucu,
 } from "@/lib/marketplace-urunleri";
+import {
+  loguDene,
+  okumaHatasiKaydi,
+  okumaSonucunuKaydet,
+} from "@/lib/okuma-logu";
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -163,6 +176,100 @@ export const marketplaceBagimliliklari: MarketplaceOkumaBagimliliklari = {
     if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
   },
 };
+
+/** izleme.marketplace_* fonksiyonları database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */
+async function izlemeOzeti(
+  ad: string,
+  argumanlar: Record<string, unknown>,
+): Promise<unknown> {
+  const { data, error } = await (servisIstemcisi() as unknown as SupabaseClient)
+    .schema("izleme")
+    .rpc(ad, argumanlar);
+  if (error) throw new Error(`izleme.${ad} okunamadı: ${error.message}`);
+  return data;
+}
+
+/**
+ * Ürünlerin ekibi (ortak.squad_members okunmaz). Yalnız marketplaceUrunleriniOku
+ * izin verdikten sonra çağrılır. Okunamazsa null.
+ */
+export async function urunEkipleriniOku(
+  bugun: Gun,
+  urunId?: string,
+): Promise<UrunEkipleri | null> {
+  try {
+    return urunEkipleri(
+      await izlemeOzeti("marketplace_urun_ekipleri", {
+        p_bugun: bugun,
+        p_urun: urunId ?? null,
+      }),
+    );
+  } catch (hata) {
+    console.error(hata);
+    return null;
+  }
+}
+
+export type GerceklesenOkumaSonucu =
+  | { durum: "yetkisiz" }
+  | { durum: "hata" }
+  | ({ durum: "tamam" } & GerceklesenOzeti);
+
+/**
+ * Dönemin gerçekleşen ürün sayıları (E6-T10); ürün satırı okunmaz. Okuma
+ * import_log'a yazılır. Eşleşmeyen kayıtları /uretim'in okuması yazar.
+ * `izinVar` yalnız oturumsuz ay sonu işinde verilir.
+ */
+export async function gerceklesenOzetiniOku(
+  donem: SayimDonemi,
+  bugun: Gun,
+  izinVar: () => Promise<boolean> = marketplaceBagimliliklari.izinVar,
+): Promise<GerceklesenOkumaSonucu> {
+  try {
+    if (!(await izinVar())) return { durum: "yetkisiz" };
+  } catch (hata) {
+    console.error(hata);
+    return { durum: "hata" };
+  }
+  const baslangic = new Date();
+  try {
+    const ozet = gerceklesenOzeti(
+      await izlemeOzeti("marketplace_gerceklesen_ozeti", {
+        p_bas: donem.baslangic,
+        p_bit: donem.bitis,
+        p_bugun: bugun,
+      }),
+    );
+    const bitis = new Date();
+    okumaSonucunuKaydet(MARKETPLACE_KAYNAGI, "success", bitis);
+    await loguDene(MARKETPLACE_KAYNAGI, () =>
+      marketplaceBagimliliklari.logYaz({
+        baslangic,
+        bitis,
+        sonuc: "success",
+        islenen: ozet.satir,
+        reddedilen: 0,
+        hatalar: [],
+      }),
+    );
+    return { durum: "tamam", ...ozet };
+  } catch (hata) {
+    console.error(hata);
+    const bitis = new Date();
+    okumaSonucunuKaydet(MARKETPLACE_KAYNAGI, "failed", bitis);
+    await loguDene(MARKETPLACE_KAYNAGI, () =>
+      marketplaceBagimliliklari.logYaz({
+        baslangic,
+        bitis,
+        sonuc: "failed",
+        islenen: 0,
+        reddedilen: 0,
+        hatalar: [okumaHatasiKaydi("okuma", hata)],
+      }),
+    );
+    return { durum: "hata" };
+  }
+}
 
 /** Marketplace görsellerinin özel bucket'ı (dv, marketplace medya). */
 const GORSEL_BUCKET = "marketplace-product-images";

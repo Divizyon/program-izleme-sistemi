@@ -317,13 +317,13 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
 
 /** Katılımcı listesi radarının kolonları: dönem ve yetkinlik adı, puan yok. */
 const YETKINLIK_DONEMI_KOLONLARI =
-  "period_id, period_title, participant_id, competency_id, competency_name, source_updated_at";
+  "period_id, period_title, period_source, sprint_id, participant_id, competency_id, competency_name, competency_score, source_updated_at";
 
 /**
  * Katılımcı listesi · Genel profil: kişilerin yayımlanmış dönemlerindeki
- * yetkinlik adları (pizle_360_v1, indicator = 'level', kişi satırları).
- * Puan kolonu okunmaz (PO: puan türü henüz kesin değil). Çağıran önce kişi
- * düzeyi izni (degerlendirme_kisi_sonuc) kontrol eder.
+ * yetkinlikleri ve birleşik puanları (pizle_360_v1, indicator = 'level', kişi
+ * satırları). Çağıran önce kişi düzeyi izni (degerlendirme_kisi_sonuc)
+ * kontrol eder.
  */
 export async function yetkinlikDonemSatirlariniOku(): Promise<unknown[]> {
   const { satirlar, hata } = await sayfaliOku((bas, son) =>

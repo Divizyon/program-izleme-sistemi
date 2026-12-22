@@ -7,7 +7,6 @@ import { BOLUM_BASLIGI, DUGME_BIRINCIL, KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { KayanSecim } from "@/components/KayanSecim";
 import { istanbulGunu } from "@/lib/devam";
-import { ETKINLIK_TURU_GRUPLARI } from "@/lib/etkinlik-turu";
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 import { formatGun } from "@/lib/tarih";
 
@@ -19,13 +18,14 @@ import {
   ayinEtkinlikleri,
   ayKaydir,
   ETKINLIK_EKRANI_METINLERI as M,
+  etkinlikSirasi,
   haftaninEtkinlikleri,
   ozetEtkinligi,
   planOzeti,
   turKatilimlari,
   type EkranEtkinligi,
 } from "./etkinlikler";
-import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
+import { TakvimKareleri } from "./TakvimKareleri";
 import { HaftaKarti } from "./HaftaKarti";
 import { KatilimDetayi } from "./KatilimSayilari";
 import { EkipKirilimiKarti, KatilimOzetiKarti, PlanKarti } from "./V1Kartlari";
@@ -183,28 +183,26 @@ export function EtkinlikGorunumu({
 
           {gorunum === "takvim" ? (
             <>
-              <EtkinlikTakvimi
+              <TakvimKareleri
                 ay={ay}
                 etkinlikler={ayinkiler}
                 simdi={simdi}
                 bugun={bugun}
-                seciliId={secili?.id ?? null}
-                sec={setSeciliId}
+                seciliGun={secili?.gun ?? null}
+                boyut="buyuk"
+                gunSec={(gun) =>
+                  setSeciliId((id) => {
+                    // Günün etkinlikleri sırayla açılır; sonuncudan sonra kapanır.
+                    const gunun = ayinkiler
+                      .filter((e) => e.gun === gun)
+                      .sort(etkinlikSirasi);
+                    const i = gunun.findIndex((e) => e.id === id);
+                    return i === -1
+                      ? (gunun[0]?.id ?? null)
+                      : (gunun[i + 1]?.id ?? null);
+                  })
+                }
               />
-              <ul
-                aria-label="Etkinlik türleri"
-                className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-muted-foreground"
-              >
-                {ETKINLIK_TURU_GRUPLARI.map((g) => (
-                  <li key={g.kod} className="flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className={`size-2.5 shrink-0 ${g.zemin}`}
-                    />
-                    {g.ad}
-                  </li>
-                ))}
-              </ul>
             </>
           ) : (
             <AyListesi

@@ -104,7 +104,7 @@ function Sayfa({
                   {k.deger ?? "Veri yok"}
                   {k.ek && <em>{k.ek}</em>}
                 </span>
-                <span className="pdf-kucuk">{k.alt}</span>
+                {k.alt && <span className="pdf-kucuk">{k.alt}</span>}
               </div>
             ))}
           </div>

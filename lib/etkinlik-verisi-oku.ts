@@ -13,7 +13,6 @@ import {
   eksikEtkinlikleriEkle,
   okumaHatasiniKaydet,
 } from "@/lib/gunluk-katilim";
-import { lumaKayitlariniOku } from "@/lib/luma";
 import { buIstektekiOkuma } from "@/lib/okuma-logu";
 import {
   PROGRAM_EKIBI_KOLONLARI,
@@ -23,7 +22,7 @@ import {
   gunlukKatiliminiOku,
   katilimEtkinlikleriniOku,
 } from "@/lib/supabase/gunluk-katilim-deposu";
-import { lumaOkumaBagimliliklari } from "@/lib/supabase/luma-deposu";
+import { lumaSayilariniOku } from "@/lib/supabase/luma-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 // Etkinlik verisinin tek giriş noktası · T10.1. Etkinlik ekranları (T10.2 –
@@ -36,8 +35,8 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 //   service_role. Okuma import_log'a yazılmaz; Luma'nın son güncellemesi son
 //   CSV aktarımıdır.
 // - Son güncelleme: izleme.import_log, kullanıcının oturumuyla (RLS).
-// Kayıt olan adları kişi düzeyindedir: ekrana gönderen taraf rol matrisine
-// göre süzer ve erişim kaydını yazar (T10.4).
+// Burada yalnız sayılar vardır; ad listeleri açılan etkinlik için ayrıca okunur
+// (features/etkinlikler/ad-listeleri-veri.ts, T10.4).
 
 export type EtkinlikVerisiSonucu =
   { durum: "yetkisiz" } | { durum: "tamam"; veri: EtkinlikVerisi };
@@ -154,7 +153,7 @@ export async function etkinlikVerisiniOku(): Promise<EtkinlikVerisiSonucu> {
   }
 
   // Luma (service_role) izin kontrolünden sonra okunur (AGENTS.md K4 kuralı).
-  const luma = await lumaKayitlariniOku(lumaOkumaBagimliliklari);
+  const luma = await lumaSayilariniOku();
 
   const gecmisler = (await gecmisSozu).map(
     ([kaynak, gecmis]) =>

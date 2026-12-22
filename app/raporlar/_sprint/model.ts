@@ -65,6 +65,8 @@ export type DurumRengi =
 
 export interface EpicSatiri {
   anahtar: string;
+  /** Epic etiketindeki squad (gnl, d360, mkt, pi). */
+  squad: string;
   ad: string;
   kapanan: number;
   toplam: number;
@@ -280,6 +282,7 @@ export function epicKirilimi(
       const sira = squadlar.findIndex((x) => x.s === g.squad);
       return {
         anahtar,
+        squad: g.squad,
         ad: `${squadlar[sira]?.ad} · Epic ${g.epic}`,
         kapanan: g.kapanan,
         toplam: g.toplam,
@@ -289,6 +292,30 @@ export function epicKirilimi(
     })
     .sort((a, b) => a.ekipSirasi - b.ekipSirasi || a.epic - b.epic)
     .map(({ epic: _epic, ...satir }) => satir);
+}
+
+/**
+ * Epic ilerlemesinin iki sütunu: solda Günlük ve 360, sağda Marketplace ve
+ * PİZ (Sıla Aktaş, 22 Aralık). Sütun içinde bu sıra, ekip içinde epic sırası
+ * korunur. Bilinmeyen bir squad olursa sağ sütunun sonuna eklenir.
+ */
+const SOL_SUTUN = ["gnl", "d360"];
+const SAG_SUTUN = ["mkt", "pi"];
+
+export function epicSutunlari(
+  epicler: readonly EpicSatiri[],
+): [EpicSatiri[], EpicSatiri[]] {
+  const sira = (squad: string, liste: readonly string[]) => {
+    const i = liste.indexOf(squad);
+    return i === -1 ? liste.length : i;
+  };
+  const sol = epicler
+    .filter((e) => SOL_SUTUN.includes(e.squad))
+    .sort((a, b) => sira(a.squad, SOL_SUTUN) - sira(b.squad, SOL_SUTUN));
+  const sag = epicler
+    .filter((e) => !SOL_SUTUN.includes(e.squad))
+    .sort((a, b) => sira(a.squad, SAG_SUTUN) - sira(b.squad, SAG_SUTUN));
+  return [sol, sag];
 }
 
 const oranMetni = (n: number | null) => (n === null ? null : formatOran(n));
