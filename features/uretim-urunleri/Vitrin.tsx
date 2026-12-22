@@ -488,7 +488,7 @@ function UrunKarti({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${u.ad} Marketplace sayfasını yeni sekmede aç`}
-              className="vitrin-hap inline-flex size-11 items-center justify-center bg-brand text-heading-sm text-siyah shadow-card transition-transform duration-300 hover:scale-110 motion-reduce:transition-none"
+              className="vitrin-hap inline-flex size-11 items-center justify-center bg-brand text-heading-sm text-btn-text shadow-card transition-transform duration-300 hover:scale-110 motion-reduce:transition-none"
             >
               <svg
                 aria-hidden="true"

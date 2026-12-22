@@ -240,8 +240,9 @@
   padding: 12px 14px;
   border: 0;
   border-radius: 5px;
+  /* Dolu seri rengi; yazı bütün kutularda aynı (DESIGN_RULES §4). */
   background: var(--z);
-  color: var(--y);
+  color: var(--color-chart-yazi);
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;

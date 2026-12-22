@@ -9,14 +9,6 @@ import { formatGunAraligi } from "@/lib/tarih";
 // açılır (?sprint=). Sprint takvimi programındır, squad'a göre değişmez; bu
 // yüzden şeritlerde aynı haftalar görünür.
 
-// Tuvaldeki hafta çizgisi sırası: ilk hafta kehribar, sonra squad paleti.
-const CIZGI = [
-  "bg-kehribar",
-  "bg-squad-1",
-  "bg-squad-2",
-  "bg-squad-3",
-  "bg-squad-4",
-] as const;
 const kod = (id: number) => String(id).padStart(2, "0");
 
 export function SprintSeritleri({
@@ -39,16 +31,12 @@ export function SprintSeritleri({
           className={`${KUTU} flex min-h-32 flex-wrap overflow-hidden p-0! lg:flex-nowrap`}
         >
           <div className="relative flex w-full shrink-0 flex-col justify-center gap-1.5 border-r border-border px-5 py-4 lg:w-57.5">
-            <i
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 block h-1 origin-left bg-kehribar motion-safe:animate-cubuk-dol"
-            />
             <span className="sp-ust text-foreground">SQUAD {kod(e.id)}</span>
             <span className="truncate font-heading text-heading-sm font-extrabold text-foreground">
               {e.ad}
             </span>
           </div>
-          {sprintler.map((s, i) => {
+          {sprintler.map((s) => {
             const secili = s.id === seciliId;
             return (
               <Link
@@ -57,11 +45,6 @@ export function SprintSeritleri({
                 aria-current={secili ? "page" : undefined}
                 className={`relative flex min-w-0 grow basis-1/3 flex-col justify-center gap-1.5 border-r border-border px-3 py-4 lg:basis-0 transition-colors duration-150 last:border-r-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${secili ? "bg-menu-secili" : ""}`}
               >
-                <i
-                  aria-hidden="true"
-                  style={{ animationDelay: `${i * 100}ms` }}
-                  className={`absolute inset-x-0 top-0 block h-1 origin-left motion-safe:animate-cubuk-dol ${CIZGI[i % CIZGI.length]}`}
-                />
                 <span
                   className={`truncate font-heading font-bold text-foreground ${sprintler.length > 5 ? "text-body-sm" : "text-body-md"}`}
                 >

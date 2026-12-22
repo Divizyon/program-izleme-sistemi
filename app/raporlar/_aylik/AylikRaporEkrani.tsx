@@ -1,7 +1,7 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { KUTU, SAYFA } from "@/components/gorunum";
 
-import { AYLIK_KART_RENGI, RAPOR_BASLIGI } from "./dugmeler";
+import { RAPOR_BASLIGI } from "./dugmeler";
 import { EkipSeyriGrafigi } from "./EkipSeyriGrafigi";
 import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
@@ -151,18 +151,14 @@ export function RaporAraclari({
 export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
   return (
     <>
-      {/* PDF'in ilk sayfasındaki kartlar: üstte renkli çizgi, etiket, değer. */}
+      {/* PDF'in ilk sayfasındaki kartlar: etiket, değer, açıklama. */}
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {model.kartlar.map((k, i) => (
           <div
             key={k.etiket}
             style={{ animationDelay: `${i * 60}ms` }}
-            className={`${KUTU} relative flex flex-col gap-1 overflow-hidden p-4! pt-5!`}
+            className={`${KUTU} flex flex-col gap-1 p-4!`}
           >
-            <span
-              aria-hidden="true"
-              className={`absolute inset-x-0 top-0 h-1 ${AYLIK_KART_RENGI[i] ?? "bg-chart-1"}`}
-            />
             <dt className="text-body-sm text-muted-foreground">{k.etiket}</dt>
             <dd className="flex flex-col gap-1">
               <span className="font-heading text-display font-extrabold text-foreground tabular-nums">
@@ -300,7 +296,7 @@ export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
             />
             <dl className="flex min-w-0 flex-1 flex-col gap-1.5 text-body-sm">
               <div className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-2.5 bg-chart-1" />
+                <span aria-hidden="true" className="size-2.5 bg-grafik" />
                 <dt className="flex-1 text-muted-foreground">Gerçekleşen</dt>
                 <dd className="font-semibold text-foreground tabular-nums">
                   {model.plan.gerceklesen}

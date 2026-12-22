@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 import {
   ekipKirilimi,
@@ -14,6 +18,8 @@ import type { PlanOzeti, TurKatilimi } from "./etkinlikler";
 // katilimToplamlari, ekipKirilimi); burada yalnız çizilir.
 
 const BOS = "Veri yok";
+/** Göstergenin kutusunda yazılan en çok etkinlik adı. */
+const EN_COK_AD = 4;
 
 export function PlanKarti({
   ozet,
@@ -59,7 +65,7 @@ export function PlanKarti({
               fill="none"
               strokeWidth="18"
               strokeDasharray={`${oran} 100`}
-              className="stroke-chart-1"
+              className="stroke-grafik"
             />
             <text
               x="60"
@@ -75,7 +81,7 @@ export function PlanKarti({
           <dl className="flex flex-col gap-3">
             {(
               [
-                ["Gerçekleşen", ozet.gerceklesen, "bg-chart-1"],
+                ["Gerçekleşen", ozet.gerceklesen, "bg-grafik"],
                 ["Planlanan", ozet.planlanan, "bg-muted"],
               ] as const
             ).map(([ad, deger, zemin]) => (
@@ -100,8 +106,31 @@ export function PlanKarti({
   );
 }
 
-/** Yarım daire gösterge: tür başına katılım oranı (kayıt → katılan). */
-function Gosterge({ tur }: { tur: TurKatilimi }) {
+/**
+ * Yarım daire gösterge: tür başına katılım oranı (kayıt → katılan). Yay
+ * çizilerek gelir; fare üzerindeyken kalınlaşır, sayısı ve etkinlikleri yazar.
+ */
+function Gosterge({
+  tur,
+  uzerinde,
+  solgun,
+  kutuYeri,
+  onUzeri,
+}: {
+  tur: TurKatilimi;
+  uzerinde: boolean;
+  /** Başka bir tür öne çıkmışken. */
+  solgun: boolean;
+  kutuYeri: string;
+  onUzeri: (uzerinde: boolean) => void;
+}) {
+  const kalinlik = uzerinde ? 19 : 14;
+  // Aynı adlı etkinlikler tek satırda: "Program günü × 19".
+  const adlar = new Map<string, number>();
+  for (const ad of tur.gerceklesenler) adlar.set(ad, (adlar.get(ad) ?? 0) + 1);
+  const gorunen = [...adlar].slice(0, EN_COK_AD);
+  const fazla =
+    tur.gerceklesenler.length - gorunen.reduce((t, [, adet]) => t + adet, 0);
   // Sprintte oran yok, katılan sayısı; kaydı olmayan türde "Kayıt yok" (T10.3).
   const metin =
     tur.sprintKatilan !== null
@@ -112,10 +141,17 @@ function Gosterge({ tur }: { tur: TurKatilimi }) {
           ? "Kayıt yok"
           : "—";
   return (
-    <li className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+    <li
+      onPointerEnter={() => onUzeri(true)}
+      onPointerLeave={() => onUzeri(false)}
+      data-acik={uzerinde}
+      className={`relative flex min-w-0 flex-1 flex-col items-center gap-1.5 transition-opacity duration-200 motion-reduce:transition-none ${
+        solgun ? "opacity-40" : ""
+      }`}
+    >
       <svg
         viewBox="0 0 120 68"
-        className="w-full max-w-28"
+        className="w-full max-w-28 overflow-visible"
         role="img"
         aria-label={`${tur.grup.ad}: ${metin === "—" ? BOS : metin}${tur.sprintKatilan !== null ? " katılan" : ""}`}
       >
@@ -123,17 +159,18 @@ function Gosterge({ tur }: { tur: TurKatilimi }) {
           d="M10 62 A50 50 0 0 1 110 62"
           pathLength={100}
           fill="none"
-          strokeWidth="14"
-          className="stroke-muted"
+          strokeWidth={kalinlik}
+          className="grafik-parcasi stroke-muted"
         />
         {tur.oran !== null && (
           <path
             d="M10 62 A50 50 0 0 1 110 62"
             pathLength={100}
             fill="none"
-            strokeWidth="14"
+            key={tur.oran}
+            strokeWidth={kalinlik}
             strokeDasharray={`${Math.min(100, tur.oran)} 100`}
-            className={tur.grup.cizgi}
+            className={`grafik-parcasi motion-safe:animate-halka-ciz ${tur.grup.cizgi}`}
           />
         )}
         <text
@@ -148,13 +185,43 @@ function Gosterge({ tur }: { tur: TurKatilimi }) {
       <span className="text-center font-heading text-heading-sm text-foreground">
         {tur.grup.ad}
       </span>
-      <span
-        className="text-body-sm text-muted-foreground"
-        title={tur.gerceklesenler.join("\n") || "Etkinlik yok"}
-      >
+      <span className="text-body-sm text-muted-foreground">
         {tur.gerceklesenler.length} etkinlik
         {tur.sprintKatilan !== null && " · katılan"}
+        <span className="sr-only">
+          {tur.gerceklesenler.length > 0 &&
+            `: ${tur.gerceklesenler.join(", ")}`}
+        </span>
       </span>
+      {uzerinde && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-full z-10 pt-1 ${kutuYeri}`}
+        >
+          <div className="ic-kutu flex w-max max-w-56 flex-col gap-0.5 rounded-md border border-border bg-card px-3 py-2 shadow-md motion-safe:animate-belir">
+            <span className="text-label font-normal text-muted-foreground">
+              {tur.grup.ad} ·{" "}
+              {tur.sprintKatilan !== null ? "katılan" : "katılım oranı"}
+            </span>
+            <span className="font-heading text-heading-lg font-semibold text-foreground tabular-nums">
+              {metin === "—" ? BOS : metin}
+            </span>
+            {gorunen.map(([ad, adet]) => (
+              <span
+                key={ad}
+                className="truncate text-label font-normal text-muted-foreground"
+              >
+                {adet > 1 ? `${ad} × ${adet}` : ad}
+              </span>
+            ))}
+            {fazla > 0 && (
+              <span className="text-label font-normal text-muted-foreground">
+                +{fazla} etkinlik daha
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </li>
   );
 }
@@ -167,6 +234,7 @@ export function KatilimOzetiKarti({
   ozetler: readonly OzetEtkinligi[];
 }) {
   const t = katilimToplamlari(ozetler);
+  const [uzeri, setUzeri] = useState<string | null>(null);
   return (
     <section
       aria-labelledby="katilim-ozeti-karti"
@@ -176,8 +244,21 @@ export function KatilimOzetiKarti({
         Katılım özeti
       </h2>
       <ul className="flex justify-evenly gap-2.5">
-        {turlar.map((tur) => (
-          <Gosterge key={tur.grup.kod} tur={tur} />
+        {turlar.map((tur, i) => (
+          <Gosterge
+            key={tur.grup.kod}
+            tur={tur}
+            uzerinde={uzeri === tur.grup.kod}
+            solgun={uzeri !== null && uzeri !== tur.grup.kod}
+            kutuYeri={
+              i === 0
+                ? "left-0"
+                : i === turlar.length - 1
+                  ? "right-0"
+                  : "left-1/2 -translate-x-1/2"
+            }
+            onUzeri={(b) => setUzeri(b ? tur.grup.kod : null)}
+          />
         ))}
       </ul>
       <dl className="flex flex-col text-body-md text-foreground">
@@ -201,7 +282,9 @@ export function KatilimOzetiKarti({
 /**
  * Ekip kırılımı halkaları (PO tasarımı, 21 Aralık): tepeden saat yönünde
  * açılan iç içe yaylar; en çok katılan ekibin yayı 300°, ötekiler orantılı.
- * Yayın ucunda sayı, tepesinden ekip adına kesik çizgi.
+ * Yayın tepesinden ekip adına kesik çizgi; ucunda sayı yazmaz. Yaylar çizilerek
+ * gelir; fare bir ekibin yayına ya da adına gelince o ekip öne çıkar, sayısı
+ * halkaların ortasında büyük yazar.
  */
 const MX = 108;
 const MY = 122;
@@ -209,10 +292,10 @@ const HALKA_DIS = 100;
 const HALKA_ARASI = 20;
 const HALKA_EN_GENIS = 300;
 const HALKA_RENKLERI = [
-  { cizgi: "stroke-grafik", dolgu: "fill-grafik" },
-  { cizgi: "stroke-chart-1", dolgu: "fill-chart-1" },
-  { cizgi: "stroke-chart-7", dolgu: "fill-chart-7" },
-  { cizgi: "stroke-muted-foreground", dolgu: "fill-muted-foreground" },
+  "stroke-grafik",
+  "stroke-chart-2",
+  "stroke-chart-3",
+  "stroke-muted-foreground",
 ] as const;
 
 /** Tepeden (12 yönü) saat yönünde `aci` derecedeki nokta. */
@@ -241,8 +324,10 @@ export function EkipKirilimiKarti({
       ? kirilim.satirlar.filter((s) => s.ekipId !== null)
       : [];
   const enCok = Math.max(1, ...satirlar.map((s) => s.katilan));
+  const [uzeri, setUzeri] = useState<number | null>(null);
   // Halkalar dıştan içe; sığmayan ekip yalnız altta yazıyla kalır.
   const halkalar = satirlar.slice(0, HALKA_RENKLERI.length);
+  const one = uzeri === null ? undefined : halkalar[uzeri];
   return (
     <section
       aria-labelledby="ekip-kirilimi-karti"
@@ -260,6 +345,8 @@ export function EkipKirilimiKarti({
       ) : (
         <>
           <svg
+            // Ay değişince yaylar yeniden çizilir.
+            key={halkalar.map((s) => `${s.ekipId}:${s.katilan}`).join()}
             viewBox="0 0 400 240"
             className="block h-auto w-full overflow-visible"
             role="img"
@@ -268,41 +355,50 @@ export function EkipKirilimiKarti({
             {halkalar.map((s, i) => {
               const r = HALKA_DIS - i * HALKA_ARASI;
               const aci = (s.katilan / enCok) * HALKA_EN_GENIS;
-              const uc = noktasi(r, aci);
               const etiketY = 40 + i * 48;
               const renk = HALKA_RENKLERI[i];
+              const uzerinde = one !== undefined && uzeri === i;
+              const gecikme = { animationDelay: `${i * 120}ms` };
               return (
-                <g key={s.ekipId ?? "yok"}>
+                <g
+                  key={s.ekipId ?? "yok"}
+                  onPointerEnter={() => setUzeri(i)}
+                  onPointerLeave={() => setUzeri(null)}
+                  className={`grafik-parcasi ${
+                    one !== undefined && !uzerinde ? "opacity-40" : ""
+                  }`}
+                >
+                  {/* Yakalama alanı: yay ve ekip adı, görünmez. */}
+                  <path
+                    d={yay(r, aci)}
+                    fill="none"
+                    stroke="transparent"
+                    strokeWidth={HALKA_ARASI}
+                  />
+                  <rect
+                    x="246"
+                    y={etiketY - 20}
+                    width="154"
+                    height="40"
+                    fill="transparent"
+                  />
                   <path
                     d={`M${MX + 6} ${MY - r} L${MX + 50 + i * 10} ${MY - r} L250 ${etiketY} L266 ${etiketY}`}
                     fill="none"
-                    strokeWidth="1.5"
+                    strokeWidth={uzerinde ? 2.5 : 1.5}
                     strokeDasharray="5 4"
-                    className={renk.cizgi}
+                    pointerEvents="none"
+                    className={`grafik-parcasi ${renk}`}
                   />
                   <path
                     d={yay(r, aci)}
                     fill="none"
-                    strokeWidth="12"
+                    pathLength={1}
+                    strokeWidth={uzerinde ? 17 : 12}
                     strokeLinecap="round"
-                    className={renk.cizgi}
+                    style={gecikme}
+                    className={`eo-yol grafik-parcasi ${renk}`}
                   />
-                  <circle
-                    cx={uc.x}
-                    cy={uc.y}
-                    r="10"
-                    fillOpacity={0.45}
-                    className={renk.dolgu}
-                  />
-                  <text
-                    x={uc.x}
-                    y={uc.y}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="fill-foreground text-label font-semibold tabular-nums"
-                  >
-                    {s.katilan}
-                  </text>
                   <text
                     x="274"
                     y={etiketY}
@@ -314,6 +410,28 @@ export function EkipKirilimiKarti({
                 </g>
               );
             })}
+            {one && (
+              <g pointerEvents="none" className="motion-safe:animate-belir">
+                <text
+                  x={MX}
+                  y={MY - 5}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="fill-foreground font-heading text-heading-lg font-semibold tabular-nums"
+                >
+                  {one.katilan}
+                </text>
+                <text
+                  x={MX}
+                  y={MY + 15}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="fill-muted-foreground text-label"
+                >
+                  katılan
+                </text>
+              </g>
+            )}
           </svg>
           {satirlar.length > halkalar.length && (
             <ul className="flex flex-col gap-1 text-body-sm text-foreground">

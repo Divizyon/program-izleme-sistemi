@@ -183,7 +183,7 @@ export function VitrinAyrintisi({
                 href={u.baglanti}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="vitrin-kose-10 inline-flex h-12 items-center gap-2 bg-brand px-5.5 text-body-sm font-medium text-siyah transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none"
+                className="vitrin-kose-10 inline-flex h-12 items-center gap-2 bg-brand px-5.5 text-body-sm font-medium text-btn-text transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none"
               >
                 Marketplace&apos;te aç
                 <span className="sr-only"> (yeni sekmede)</span>

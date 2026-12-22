@@ -224,7 +224,7 @@ export const SATIR_KURALLARI: SatirKurali[] = [
     seviye: "hata",
     desen: new RegExp(String.raw`${SOL}(?:[a-z0-9-]+:)*font-serif${SAG}`, "g"),
     mesaj:
-      "Başlıkta font-heading (Montserrat), gövdede varsayılan Open Sans; başka yazı tipi yok (DESIGN_RULES §6).",
+      "Başlıkta font-heading, gövdede varsayılan font-sans; yazı tipi adı yazılmaz (DESIGN_RULES §6).",
   },
   {
     kural: "durum-rengi-yazi",

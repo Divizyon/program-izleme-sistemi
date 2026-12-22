@@ -1,7 +1,7 @@
 ---
 version: "2.0"
 name: Program İzleme Sistemi
-description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (2.0, 16 Aralık 2026): dokuz tema (varsayılan Buz), Montserrat + Open Sans, 5px köşe, seçili hâl gündüz siyah / gece sarı."
+description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (2.0, 16 Aralık 2026): dokuz tema (varsayılan Buz), Plus Jakarta Sans (Ayarlar'dan değişir), 5px köşe, seçili hâl gündüz siyah / gece sarı."
 source: DESIGN_RULES.md
 omitted: # kapsam dışı olanlar
   - section: Voice & Content Strategy
@@ -30,14 +30,8 @@ colors:
     success: "#4FAF76"
     warning: "#CA974C"
     danger: "#F52A2A"
-    chart1: "#C97A12"
-    chart2: "#2F7FD1"
-    chart3: "#8A5CD6"
-    chart4: "#1F9A8A"
-    chart5: "#D14F8F"
-    chart6: "#7F8F1F"
-    chart7: "#A86A3C"
-    chart8: "#5F7A99"
+    grafik: "temaya göre (DESIGN_RULES §3.2)"
+    chart1-8: "temaya göre (DESIGN_RULES §3.2)"
   gece:
     page: "#000000"
     panel: "#000000"
@@ -60,23 +54,53 @@ colors:
 typography:
   h1:
     {
-      fontFamily: Montserrat,
+      fontFamily: Plus Jakarta Sans,
       fontSize: 24px,
       fontWeight: 500,
       lineHeight: 1.25,
     }
   h2:
-    { fontFamily: Montserrat, fontSize: 16px, fontWeight: 600, lineHeight: 1.3 }
+    {
+      fontFamily: Plus Jakarta Sans,
+      fontSize: 16px,
+      fontWeight: 600,
+      lineHeight: 1.3,
+    }
   h3:
-    { fontFamily: Montserrat, fontSize: 14px, fontWeight: 600, lineHeight: 1.3 }
+    {
+      fontFamily: Plus Jakarta Sans,
+      fontSize: 14px,
+      fontWeight: 600,
+      lineHeight: 1.3,
+    }
   kpi:
-    { fontFamily: Montserrat, fontSize: 30px, fontWeight: 500, lineHeight: 1.1 }
+    {
+      fontFamily: Plus Jakarta Sans,
+      fontSize: 38px,
+      fontWeight: 700,
+      lineHeight: 1.1,
+    }
   body:
-    { fontFamily: Open Sans, fontSize: 14px, fontWeight: 400, lineHeight: 1.45 }
+    {
+      fontFamily: Plus Jakarta Sans,
+      fontSize: 14px,
+      fontWeight: 400,
+      lineHeight: 1.45,
+    }
   small:
-    { fontFamily: Open Sans, fontSize: 13px, fontWeight: 400, lineHeight: 1.4 }
+    {
+      fontFamily: Plus Jakarta Sans,
+      fontSize: 13px,
+      fontWeight: 400,
+      lineHeight: 1.4,
+    }
   label:
-    { fontFamily: Open Sans, fontSize: 12px, fontWeight: 500, lineHeight: 1.4 }
+    {
+      fontFamily: Plus Jakarta Sans,
+      fontSize: 12px,
+      fontWeight: 500,
+      lineHeight: 1.4,
+    }
 rounded:
   her-yer: 5px
   nokta: 9999px
@@ -121,31 +145,35 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 - Dokuz tema (DESIGN_RULES §11). Liste ve ilk çizimden önce çalışan betik `lib/tema.ts`'te, renkler `app/globals.css` · `[data-tema="…"]` bloklarında, seçim ekranı Ayarlar › Görünüm'de.
 - `<html data-tema>` seçili tema, `<html data-mode="gunduz|gece">` açık / koyu; seçim `localStorage`'da (`divizyon-tema`).
+- Her temanın kendi vurgu rengi vardır (`brand` = `btn` = `kehribar` = `sonuc-dolu`). Vurgu zemininde yazı `text-btn-text`, kart üstünde vurgu renginde kısa yazı `text-vurgu-yazi`. Değerler DESIGN_RULES §11'de.
 - Bileşen `dark:` yazmaz; token'ın değeri temayla kendiliğinden değişir.
 
 ## Colors
 
-| Tailwind sınıfı                                                       | Token                               | Kullanım                                                      |
-| --------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
-| `bg-background`                                                       | `page`                              | Sayfa zemini                                                  |
-| `bg-sidebar`                                                          | Gündüz `page`, Gece `panel`         | Yan menü                                                      |
-| `bg-card`                                                             | `card`                              | Kutu, tablo, girdi                                            |
-| `bg-muted`, `hover:bg-muted`                                          | `muted` (açık gri)                  | Soluk dolgu, ikincil düğme, girdi üzerine gelme               |
-| `bg-muted-hover`                                                      | `muted` bir ton koyu                | İkincil düğmenin üzerine gelme hâli                           |
-| `bg-krem`                                                             | `krem` (açık gri)                   | Tablo başlık şeridi: `<tr className="bg-krem">`               |
-| `bg-nav-active`                                                       | `nav-active`                        | Yan menüde seçili öğe                                         |
-| `bg-secili`, `hover:bg-secili-2`, `text-secili-yazi`, `border-secili` | `secili`, `secili-2`, `secili-yazi` | Seçili kutu ve düğme, ana düğme (Gündüz siyah, Gece sarı)     |
-| `before:bg-baslik-cizgi`                                              | `baslik-cizgi`                      | Madde işareti (başlık çizgisi kalktı)                         |
-| `bg-uzerine`, `hover:bg-uzerine`, `fill-uzerine`                      | `uzerine`                           | Tablo satırı, seçilebilir kutu, grafik günü üzerine gelince   |
-| `bg-etiket-zemin`                                                     | `etiket-zemin`                      | Açık mavi bilgi etiketi                                       |
-| `text-foreground`                                                     | `text`                              | Ana metin, başlıklar                                          |
-| `text-muted-foreground`                                               | `text2`                             | İkincil metin, etiket                                         |
-| `bg-brand`, `fill-brand`, `stroke-brand`                              | `brand`                             | Tek serili grafik                                             |
-| `border-border`                                                       | `--line`                            | Kenarlık                                                      |
-| `decoration-gri-dolgu`                                                | `gri-dolgu`                         | Bağlantı alt çizgisi                                          |
-| `bg-success-subtle` / `nokta-success` (warning, destructive aynı)     | durum %16 / nokta                   | Durum rozeti ve noktası                                       |
-| `nokta-notr`                                                          | `text2` nokta                       | Nötr durum                                                    |
-| `stroke-chart-1` … `stroke-chart-8`                                   | `chart1` … `chart8`                 | Çok serili grafik (ekip karşılaştırmasında `stroke-(--seri)`) |
+| Tailwind sınıfı                                                       | Token                               | Kullanım                                                    |
+| --------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------- |
+| `bg-background`                                                       | `page`                              | Sayfa zemini                                                |
+| `bg-sidebar`                                                          | Gündüz `page`, Gece `panel`         | Yan menü                                                    |
+| `bg-card`                                                             | `card`                              | Kutu, tablo, girdi                                          |
+| `bg-muted`, `hover:bg-muted`                                          | `muted` (açık gri)                  | Soluk dolgu, ikincil düğme, girdi üzerine gelme             |
+| `bg-muted-hover`                                                      | `muted` bir ton koyu                | İkincil düğmenin üzerine gelme hâli                         |
+| `bg-krem`                                                             | `krem` (açık gri)                   | Tablo başlık şeridi: `<tr className="bg-krem">`             |
+| `bg-nav-active`                                                       | `nav-active`                        | Yan menüde seçili öğe                                       |
+| `bg-secili`, `hover:bg-secili-2`, `text-secili-yazi`, `border-secili` | `secili`, `secili-2`, `secili-yazi` | Seçili kutu ve düğme, ana düğme (Gündüz siyah, Gece sarı)   |
+| `before:bg-baslik-cizgi`                                              | `baslik-cizgi`                      | Madde işareti (başlık çizgisi kalktı)                       |
+| `bg-uzerine`, `hover:bg-uzerine`, `fill-uzerine`                      | `uzerine`                           | Tablo satırı, seçilebilir kutu, grafik günü üzerine gelince |
+| `bg-etiket-zemin`                                                     | `etiket-zemin`                      | Açık mavi bilgi etiketi                                     |
+| `text-foreground`                                                     | `text`                              | Ana metin, başlıklar                                        |
+| `text-muted-foreground`                                               | `text2`                             | İkincil metin, etiket                                       |
+| `bg-brand`                                                            | `brand`                             | Marka vurgusu; grafikte kullanılmaz                         |
+| `bg-grafik`, `fill-grafik`, `stroke-grafik`                           | `grafik`                            | Tek serili grafik; temaya göre değişir                      |
+| `border-border`                                                       | `--line`                            | Kenarlık                                                    |
+| `decoration-gri-dolgu`                                                | `gri-dolgu`                         | Bağlantı alt çizgisi                                        |
+| `bg-success-subtle` / `nokta-success` (warning, destructive aynı)     | durum %16 / nokta                   | Durum rozeti ve noktası                                     |
+| `nokta-notr`                                                          | `text2` nokta                       | Nötr durum                                                  |
+| `stroke-chart-1` … `stroke-chart-8`                                   | `chart1` … `chart8`                 | Çok serili grafik (karşılaştırmada `stroke-(--seri)`)       |
+| `stroke-tur-toplanti` · `stroke-tur-ders` · `stroke-tur-diger`        | `tur-*`                             | Etkinlik türü (takvim, tür dağılımı); Sprint `chart-1`      |
+| `text-chart-yazi`                                                     | `chart-yazi`                        | Seri renginin üstündeki yazı                                |
 
 - Durum renkleri yazı rengi değildir: `text-foreground nokta-destructive`.
 - `bg-buz/20` gibi saydam tonlar yazılmaz; `bg-uzerine` ya da `bg-etiket-zemin` kullanılır.
@@ -153,16 +181,16 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 ## Typography
 
-| Tailwind sınıfı                | Rol                       | Yazı tipi   | Boyut | Kalınlık |
-| ------------------------------ | ------------------------- | ----------- | ----- | -------- |
-| `font-heading text-heading-lg` | H1, sayfa başlığı         | Montserrat  | 24px  | 500      |
-| `font-heading text-heading-md` | H2, bölüm başlığı         | Montserrat  | 16px  | 600      |
-| `font-heading text-heading-sm` | Alt başlık, tablo başlığı | Montserrat  | 14px  | 600      |
-| `font-heading text-display`    | KPI değeri                | Montserrat  | 30px  | 500      |
-| `text-body-md`                 | Gövde, düğme              | Open Sans   | 14px  | 400      |
-| `text-body-sm`                 | Küçük metin               | Open Sans   | 13px  | 400      |
-| `text-label`                   | Etiket                    | Open Sans   | 12px  | 500      |
-| `font-mono`                    | Kod (US kimliği vb.)      | Roboto Mono | 13px  | 400      |
+| Tailwind sınıfı                | Rol                                                     | Yazı tipi         | Boyut | Kalınlık |
+| ------------------------------ | ------------------------------------------------------- | ----------------- | ----- | -------- |
+| `font-heading text-heading-lg` | H1, sayfa başlığı                                       | Plus Jakarta Sans | 24px  | 500      |
+| `font-heading text-heading-md` | H2, bölüm başlığı                                       | Plus Jakarta Sans | 16px  | 600      |
+| `font-heading text-heading-sm` | Alt başlık, tablo başlığı                               | Plus Jakarta Sans | 14px  | 600      |
+| `font-heading text-display`    | KPI değeri                                              | Plus Jakarta Sans | 38px  | 700      |
+| `text-body-md`                 | Gövde, düğme                                            | Plus Jakarta Sans | 14px  | 400      |
+| `text-body-sm`                 | Küçük metin                                             | Plus Jakarta Sans | 13px  | 400      |
+| `text-label`                   | Etiket                                                  | Plus Jakarta Sans | 12px  | 500      |
+| `font-mono`                    | Kod ve sayı (seçilen yazı tipine göre, DESIGN_RULES §6) | Roboto Mono       | 13px  | 400      |
 
 12px'ten küçük yazı yok; Tailwind'in hazır boyutları (`text-sm`, `text-lg`…) kullanılmaz.
 

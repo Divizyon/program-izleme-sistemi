@@ -96,7 +96,7 @@ export function AnaSayfaTakvimi({
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
-                  <p className="text-label font-semibold tracking-wider text-kehribar uppercase">
+                  <p className="text-label font-semibold tracking-wider text-vurgu-yazi uppercase">
                     {ad}
                   </p>
                   <h2 className={`${KART_BASLIGI} mt-0.5`} aria-live="polite">
@@ -185,7 +185,7 @@ export function AnaSayfaTakvimi({
               {liste.map((e) => (
                 <li
                   key={e.id}
-                  className="flex items-center gap-3 rounded-md border border-border p-2"
+                  className="ic-kutu flex items-center gap-3 rounded-md border border-border p-2"
                 >
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border font-heading text-body-sm font-semibold text-foreground tabular-nums">
                     {Number(e.gun.slice(8))}
@@ -251,7 +251,7 @@ function PlanKarti({ ozet, not }: { ozet: PlanOzeti; not: string }) {
               fill="none"
               strokeWidth="14"
               strokeDasharray={`${oran} 100`}
-              className="stroke-chart-1"
+              className="stroke-grafik"
             />
             <text
               x="60"
@@ -267,7 +267,7 @@ function PlanKarti({ ozet, not }: { ozet: PlanOzeti; not: string }) {
           <dl className="flex min-w-0 flex-1 flex-col gap-1.5">
             {(
               [
-                ["Gerçekleşen", ozet.gerceklesen, "bg-chart-1"],
+                ["Gerçekleşen", ozet.gerceklesen, "bg-grafik"],
                 ["Planlanan", ozet.planlanan, "bg-muted"],
               ] as const
             ).map(([ad, deger, zemin]) => (

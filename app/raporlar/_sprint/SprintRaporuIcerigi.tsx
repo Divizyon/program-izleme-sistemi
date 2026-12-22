@@ -13,7 +13,7 @@ import {
   type SayiKarti,
   type SprintRaporuModeli,
 } from "./model";
-import { DURUM_ZEMINI, EKIP_DURUMU, KART_SERIDI, ekipZemini } from "./renkler";
+import { DURUM_ZEMINI, EKIP_DURUMU, ekipZemini } from "./renkler";
 
 // Raporlar · Sprint raporu V1'in ekrandaki bölümleri (PO-S tuvali). PDF
 // sayfaları aynı modelden SprintPdfOnizleme'de çizilir.
@@ -31,7 +31,7 @@ function Kartlar({
       {kartlar.map((k) => (
         <div
           key={k.etiket}
-          className={`flex min-w-0 flex-col gap-0.5 rounded-md border border-l-4 border-border bg-card px-3.5 py-2.5 ${KART_SERIDI[k.renk]}`}
+          className={`ic-kutu flex min-w-0 flex-col gap-0.5 rounded-md border border-border bg-card px-3.5 py-2.5`}
         >
           <dt className="text-body-sm text-muted-foreground">{k.etiket}</dt>
           <dd className="font-heading text-heading-lg text-foreground tabular-nums">

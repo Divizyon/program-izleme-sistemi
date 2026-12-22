@@ -346,7 +346,7 @@ export function IlerlemeyenYetkinlikler({ girdi }: { girdi: IlerlemeGirdisi }) {
       </p>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
-        <div className="flex min-w-0 flex-col gap-3 border border-border bg-card p-4">
+        <div className="ic-kutu flex min-w-0 flex-col gap-3 border border-border bg-card p-4">
           {sekme !== "program" &&
             (yetkinlikId !== null ||
               ekipId !== null ||

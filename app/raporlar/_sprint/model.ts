@@ -31,16 +31,12 @@ import { formatGun } from "@/lib/tarih";
 //   - Epic kırılımı: sprintin bugünkü kartları, epic etiketine göre
 //     (lib/plan-epicleri.ts · kartinEpigi). Etiketsiz kart girmez.
 
-export type KartRengi =
-  "squad-1" | "squad-2" | "squad-3" | "squad-4" | "destructive";
-
 export interface SayiKarti {
   etiket: string;
   /** null: "Veri yok". */
   deger: string | null;
   ek?: string;
   alt: string;
-  renk: KartRengi;
 }
 
 export interface DurumDilimi {
@@ -378,28 +374,24 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
       deger: baslangic === null ? null : sayi(baslangic),
       ek: baslangic === null ? undefined : "iş",
       alt: "Sprint başında planlanan",
-      renk: "squad-1",
     },
     {
       etiket: "Güncel plan",
       deger: sayi(toplam),
       ek: "iş",
       alt: "Sprintteki iş, bugün",
-      renk: "squad-2",
     },
     {
       etiket: "Eklenen",
       deger: g.plan ? `+${g.plan.eklenen}` : null,
       ek: g.plan ? "iş" : undefined,
       alt: "Sprint başladıktan sonra",
-      renk: "squad-3",
     },
     {
       etiket: "Çıkarılan",
       deger: g.plan ? `−${g.plan.cikarilan}` : null,
       ek: g.plan ? "iş" : undefined,
       alt: "Sprint başladıktan sonra",
-      renk: "squad-4",
     },
     {
       etiket: "Plan uyumu",
@@ -408,7 +400,6 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
         baslangicaGore === null
           ? "Tamamlanan ÷ güncel plan"
           : `Başlangıç planına göre ${formatOran(baslangicaGore)}`,
-      renk: "destructive",
     },
   ];
 
@@ -418,20 +409,17 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
       deger: sayi(tamamlanan),
       ek: `/ ${toplam}`,
       alt: "Yalnızca CLOSED kartlar",
-      renk: "squad-4",
     },
     {
       etiket: "Bekleyen iş",
       deger: sayi(bekleyen),
       ek: `/ ${toplam}`,
       alt: "REJECTED kartlar dahil, yeniden yapılacak",
-      renk: "squad-2",
     },
     {
       etiket: "Genel ilerleme",
       deger: oranMetni(ilerleme),
       alt: "Tamamlanan ÷ güncel plan",
-      renk: "squad-1",
     },
   ];
 
@@ -442,42 +430,36 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
       deger: sayi(z.geciken),
       ek: "iş",
       alt: "Hedef tarihi geçti, kapanmadı",
-      renk: "destructive",
     },
     {
       etiket: "Bugün biten",
       deger: sayi(z.bugunBiten),
       ek: "iş",
       alt: surer ? "Bugün bitmesi gereken" : "Sprint bitti",
-      renk: "squad-1",
     },
     {
       etiket: "Zamanında kapanan",
       deger: sayi(z.zamaninda),
       ek: "iş",
       alt: "Hedef tarihinde",
-      renk: "squad-4",
     },
     {
       etiket: "Geç kapanan",
       deger: sayi(z.gec),
       ek: "iş",
       alt: "Hedef tarihinden sonra",
-      renk: "squad-3",
     },
     {
       etiket: "Erken kapanan",
       deger: sayi(z.erken),
       ek: "iş",
       alt: "Hedef tarihinden önce",
-      renk: "squad-2",
     },
     {
       etiket: "En uzun gecikme",
       deger: z.enUzun ? sayi(z.enUzun.gun) : "0",
       ek: "gün",
       alt: z.enUzun?.kart ?? "Geciken iş yok",
-      renk: "destructive",
     },
   ];
 
@@ -509,14 +491,12 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
       deger: baslangic === null ? null : sayi(baslangic),
       ek: baslangic === null ? undefined : "iş",
       alt: "Sprint başındaki plan",
-      renk: "squad-1",
     },
     {
       etiket: "Güncel hedef",
       deger: sayi(toplam),
       ek: "iş",
       alt: "Eklenen ve çıkarılanlarla",
-      renk: "squad-2",
     },
     {
       etiket: "Gerçekleşen",
@@ -526,14 +506,12 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
         ilerleme === null
           ? "CLOSED kartlar"
           : `CLOSED · güncel hedefin ${formatOran(ilerleme)}'i`,
-      renk: "squad-4",
     },
     {
       etiket: surer ? "Devredecek" : "Devreden",
       deger: sayi(bekleyen),
       ek: "iş",
       alt: surer ? "Sprint sürüyor; bugün açık olan" : "Sonraki sprint'e geçen",
-      renk: "destructive",
     },
   ];
 

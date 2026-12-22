@@ -267,7 +267,7 @@ function CevapPenceresi({
             {metinler.map((m, i) => (
               <li
                 key={i}
-                className="rounded-sonuc-ic border border-sonuc-cizgi p-3"
+                className="ic-kutu rounded-sonuc-ic border border-sonuc-cizgi p-3"
               >
                 <p className="text-label text-muted-foreground">
                   {m.rol} · {m.yetkinlik} · {m.soru}

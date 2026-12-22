@@ -40,17 +40,19 @@ const TUMU_RENGI = "var(--color-kehribar)";
 const KATEGORI_RENKLERI = [2, 8, 4, 6, 7, 3, 5, 1].map(
   (n) => `var(--color-chart-${n})`,
 );
-const KUTU_YAZISI = "var(--color-page-acik)";
 
-/** Olgunluk kutusu renkleri (tuval: kehribar, turuncu, pembe, kırmızı). */
+/**
+ * Olgunluk kutusu renkleri: seri paletinden, program renklerinden (2, 3, 4)
+ * ayrı. Kutu dolu renktir; yazı bütün kutularda `chart-yazi` (DESIGN_RULES §4).
+ */
 const OLGUNLUK_RENGI: Record<
   (typeof OLGUNLUK_KUTULARI)[number]["kod"],
-  { z: string; y: string }
+  string
 > = {
-  live: { z: "var(--color-kehribar)", y: "var(--color-kehribar-yazi)" },
-  beta: { z: "var(--color-turuncu)", y: KUTU_YAZISI },
-  demo: { z: "var(--color-chart-5)", y: KUTU_YAZISI },
-  discontinued: { z: "var(--color-destructive)", y: KUTU_YAZISI },
+  live: "var(--color-chart-1)",
+  beta: "var(--color-chart-6)",
+  demo: "var(--color-chart-5)",
+  discontinued: "var(--color-chart-8)",
 };
 
 const degisken = (v: Record<string, string | number>) => v as CSSProperties;
@@ -65,7 +67,6 @@ interface Kutu {
   ad: string;
   sayi: number;
   z: string;
-  y: string;
   secili: boolean;
   kucuk?: boolean;
   sec: () => void;
@@ -76,7 +77,7 @@ function KutuDugmesi({ k }: { k: Kutu }) {
     <button
       type="button"
       className={`sbx${k.kucuk ? " sm" : ""}${k.secili ? " on" : ""}`}
-      style={degisken({ flex: Math.max(k.sayi, 1), "--z": k.z, "--y": k.y })}
+      style={degisken({ flex: Math.max(k.sayi, 1), "--z": k.z })}
       aria-pressed={k.secili}
       onClick={k.sec}
     >
@@ -185,7 +186,6 @@ export function ProgramUrunleriPanosu({
           ad: c.ad,
           sayi: c.sayi,
           z: KATEGORI_RENKLERI[Math.min(i, KATEGORI_RENKLERI.length - 1)],
-          y: KUTU_YAZISI,
           kucuk: liste.length > 6,
           secili: pencere?.tur === "kategori" && pencere.ad === c.ad,
           sec: () => setPencere({ tur: "kategori", ad: c.ad }),
@@ -196,7 +196,6 @@ export function ProgramUrunleriPanosu({
         ad: d.ad,
         sayi: donemde.filter((u) => u.dal === d.kod).length,
         z: DAL_RENGI[d.kod],
-        y: KUTU_YAZISI,
         secili: false,
         sec: () => programSec(d.kod),
       }));
@@ -207,7 +206,7 @@ export function ProgramUrunleriPanosu({
     anahtar: o.kod,
     ad: o.ad,
     sayi: programda.filter((u) => u.olgunluk === o.kod).length,
-    ...OLGUNLUK_RENGI[o.kod],
+    z: OLGUNLUK_RENGI[o.kod],
     secili: pencere?.tur === "olgunluk" && pencere.kod === o.kod,
     sec: () => olgunlukSec(o.kod),
   }));
@@ -348,7 +347,7 @@ export function ProgramUrunleriPanosu({
           <div className="lejant">
             {OLGUNLUK_KUTULARI.map((o) => (
               <span key={o.kod}>
-                <i style={degisken({ "--z": OLGUNLUK_RENGI[o.kod].z })} />
+                <i style={degisken({ "--z": OLGUNLUK_RENGI[o.kod] })} />
                 {o.ad} · {o.aciklama}
               </span>
             ))}
@@ -434,8 +433,8 @@ export function ProgramUrunleriPanosu({
                         <span
                           className="tg2"
                           style={degisken({
-                            "--z": OLGUNLUK_RENGI[pencere.kod].z,
-                            "--y": OLGUNLUK_RENGI[pencere.kod].y,
+                            "--z": OLGUNLUK_RENGI[pencere.kod],
+                            "--y": "var(--color-chart-yazi)",
                           })}
                         >
                           {olgunlukAdi(pencere.kod)}
