@@ -6,6 +6,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { degerlendirme360uOku } from "@/lib/degerlendirme-360-oku";
 
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
+import { programEkipAdlari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
 import { ilerlemeyiHesapla } from "@/lib/degerlendirme-360/ilerleme-hesabi";
 import { SAYFA } from "@/components/gorunum";
@@ -30,9 +31,10 @@ export async function Degerlendirme360Ekrani({
   // 360 okuması ve eşikler (oturumla, RLS) tek giriş noktasından; Program
   // İlerlemesi'nin işaretleri de aynı okumayı kullanır (A2). Eşikler
   // okunamazsa işaretler hesaplanmaz ("İlerleme işaretleri henüz alınmadı.").
-  const [oturum, { sonuc, esikler }] = await Promise.all([
+  const [oturum, { sonuc, esikler }, programEkipleri] = await Promise.all([
     oturumuOku(),
     degerlendirme360uOku("ekran"),
+    programEkipAdlari(),
   ]);
 
   if (sonuc.durum === 401 || sonuc.durum === 403 || sonuc.durum === 503) {
@@ -72,6 +74,7 @@ export async function Degerlendirme360Ekrani({
             ? `${KAYNAK_ULASILAMIYOR.degerlendirme} Yenile'yi deneyin.`
             : null
         }
+        programEkipleri={programEkipleri}
         ilerleme={ilerleme}
       />
     </main>

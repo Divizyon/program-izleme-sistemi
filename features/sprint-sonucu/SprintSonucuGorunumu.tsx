@@ -41,7 +41,7 @@ const DURUM = {
   },
   esik_alti: {
     ad: "Eşik altı",
-    sinif: "bg-squad-3 text-page-acik",
+    sinif: "bg-squad-3 text-squad-3-yazi",
     ikon: "M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5h.01",
   },
 } as const;

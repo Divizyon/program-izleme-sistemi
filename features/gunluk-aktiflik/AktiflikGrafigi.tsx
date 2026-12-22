@@ -22,7 +22,7 @@ const Y_CIZGILERI = [0, 50, 100] as const;
 // atlanır. İlk ekip eskisi gibi içi boş, kenarlı sütun; renk tek başına
 // ayırt edici değildir: ad lejantta ve gizli tabloda, değer sağdaki kutuda.
 type Stil = { sutun: string; isaret: string; kenar?: number };
-const PROGRAM: Stil = { sutun: "fill-brand", isaret: "bg-brand" };
+const PROGRAM: Stil = { sutun: "fill-grafik", isaret: "bg-grafik" };
 const EKIPLER: Stil[] = [
   {
     sutun: "fill-card stroke-chart-2",

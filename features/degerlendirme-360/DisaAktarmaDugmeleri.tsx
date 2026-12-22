@@ -12,6 +12,7 @@ import {
   type DisaAktarmaGirdisi,
 } from "./disa-aktarma";
 import { DUGME_BIRINCIL } from "@/components/gorunum";
+import { yazdirmaTemasi } from "@/lib/tema";
 
 type Girdi = Omit<DisaAktarmaGirdisi, "disaAktarmaAni">;
 
@@ -48,12 +49,10 @@ export function DisaAktarmaDugmeleri({ girdi }: { girdi: Girdi }) {
 
   function pdfIndir() {
     flushSync(() => setAn(new Date()));
-    // Gece modunda açık renkli yazı beyaz kâğıtta okunmaz: yazdırırken gündüz.
-    const kok = document.documentElement;
-    const mod = kok.dataset.mode;
-    kok.dataset.mode = "gunduz";
+    // Koyu temada açık renkli yazı beyaz kâğıtta okunmaz: yazdırırken açık tema.
+    const temayiGeriAl = yazdirmaTemasi();
     const geriAl = () => {
-      if (mod !== undefined) kok.dataset.mode = mod;
+      temayiGeriAl();
       window.removeEventListener("afterprint", geriAl);
     };
     window.addEventListener("afterprint", geriAl);

@@ -156,7 +156,7 @@ function TekSatir({
   sira: number;
   aktifiIcerir: boolean;
 }) {
-  const { mobilKapat } = useKenarMenu();
+  const { sayfaSecildi } = useKenarMenu();
   const oge = grup.ogeler[0];
 
   if (!oge?.adres) {
@@ -179,7 +179,7 @@ function TekSatir({
       <Link
         href={oge.adres}
         aria-current={aktifiIcerir ? "page" : undefined}
-        onClick={mobilKapat}
+        onClick={sayfaSecildi}
         className={`${SATIR} ${aktifiIcerir ? SATIR_SECILI : SATIR_UZERINE}`}
       >
         <MenuIkonu baslik={grup.baslik} sira={sira} />
@@ -207,7 +207,7 @@ function GrupBolumu({
   degistir: () => void;
 }) {
   const listeKimligi = useId();
-  const { mobilKapat } = useKenarMenu();
+  const { sayfaSecildi } = useKenarMenu();
   // Kapalı başlıkta gösterilen sayaç: yalnız sayı olan rozet.
   const sayacRozeti = grup.ogeler
     .map((o) => o.rozet)
@@ -259,7 +259,7 @@ function GrupBolumu({
                     <Link
                       href={oge.adres}
                       aria-current={secili ? "page" : undefined}
-                      onClick={mobilKapat}
+                      onClick={sayfaSecildi}
                       className={`${ALT_SATIR} ${
                         secili
                           ? "bg-menu-alt-secili font-semibold text-menu-secili-yazi"

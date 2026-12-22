@@ -284,14 +284,14 @@ export function EtkilesimKatmani() {
       if (!calisiyor) ciz(false);
     }
 
-    // Gündüz / Gece geçişinde renkler yeniden okunur.
+    // Tema değişince renkler yeniden okunur.
     const modGozcusu = new MutationObserver(() => {
       renkleriOku();
       if (!calisiyor) ciz(false);
     });
     modGozcusu.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-mode"],
+      attributeFilter: ["data-tema"],
     });
 
     renkleriOku();

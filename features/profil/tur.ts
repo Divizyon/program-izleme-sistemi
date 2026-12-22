@@ -7,13 +7,13 @@ export const ADIMLAR = [
     hedef: "menu",
     baslik: "Bütün ekranlar burada",
     metin:
-      "Özet, katılımcılar, etkinlikler, sprint, ürünler, raporlar ve talepler bu menüde. Üstteki üç çizgiyle menüyü daraltabilirsiniz.",
+      "Özet, katılımcılar, etkinlikler, sprint, ürünler, raporlar ve talepler bu menüde. Sayfa seçince menü daralır, üstteki üç çizgiyle yeniden açılır.",
   },
   {
     hedef: "Katılımcılar",
     baslik: "Kişiler ve gelişimleri",
     metin:
-      "Katılım, katılımcı listesi ve 360° değerlendirme sonuçları burada. Katılımcı listesinde kişileri yan yana karşılaştırabilirsiniz.",
+      "Katılımcı listesi ve 360° değerlendirme sonuçları burada. Katılımcı listesinde kişileri yan yana karşılaştırabilirsiniz.",
   },
   {
     hedef: "Sprint",
@@ -27,16 +27,10 @@ export const ADIMLAR = [
       "Dikkat gerektiren durumlar zilde toplanır. Üzerindeki sayı, bakmadığınız uyarıları gösterir.",
   },
   {
-    hedef: "tema",
-    baslik: "Gündüz ve Gece",
-    metin:
-      "Görünümü buradan değiştirebilirsiniz. Seçiminiz bu tarayıcıda saklanır.",
-  },
-  {
     hedef: "hesap",
     baslik: "Hesabınız ve ayarlar",
     metin:
-      "Profil, ayarlar ve çıkış burada. Bu turu yeniden görmek için Ayarlar'da Yardım bölümünü açın.",
+      "Profil, renk teması, ayarlar ve çıkış burada. Bu turu yeniden görmek için Ayarlar'da Yardım bölümünü açın.",
   },
 ] as const;
 

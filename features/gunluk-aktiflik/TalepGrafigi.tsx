@@ -189,7 +189,7 @@ export function TalepGrafigi({
                     width={cubuk}
                     height={ySayi(0) - ySayi(h.gelen)}
                     rx={Math.min(3, cubuk / 4)}
-                    className="fill-brand"
+                    className="fill-grafik"
                   >
                     <title>{`${formatGun(h.baslangic)} haftası · ${M.gelen}: ${h.gelen}`}</title>
                   </rect>

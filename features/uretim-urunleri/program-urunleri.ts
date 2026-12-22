@@ -45,11 +45,6 @@ export const OLGUNLUK_KUTULARI = [
   aciklama: string;
 }[];
 
-export const BELIRTILMEMIS_OLGUNLUK = {
-  ad: "Belirtilmemiş",
-  aciklama: "olgunluk girilmemiş",
-} as const;
-
 /** Ürün satırlarından ekrana giden ürünler. */
 export function programUrunleri(
   urunler: readonly {

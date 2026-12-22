@@ -209,7 +209,7 @@ const HALKA_DIS = 100;
 const HALKA_ARASI = 20;
 const HALKA_EN_GENIS = 300;
 const HALKA_RENKLERI = [
-  { cizgi: "stroke-brand", dolgu: "fill-brand" },
+  { cizgi: "stroke-grafik", dolgu: "fill-grafik" },
   { cizgi: "stroke-chart-1", dolgu: "fill-chart-1" },
   { cizgi: "stroke-chart-7", dolgu: "fill-chart-7" },
   { cizgi: "stroke-muted-foreground", dolgu: "fill-muted-foreground" },

@@ -3,6 +3,10 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { GORUNEN_SONUC_DURUMU } from "@/lib/degerlendirme-360/okuma";
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+} from "@/lib/program-ekipleri";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { degerlendirme360Bagimliliklari } from "@/lib/supabase/degerlendirme-360-deposu";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
@@ -147,6 +151,27 @@ export async function ekipDetayiBasligi(
     ekipAdi: ekip.data?.name ?? null,
     sprintAdi: sprint.data?.name ?? null,
   };
+}
+
+/**
+ * Program ekiplerinin adları, kimlik sırasıyla (kullanıcının oturumuyla).
+ * Okunamazsa boş: ekran yalnız sonucu olan ekiplerle açılır.
+ */
+export async function programEkipAdlari(): Promise<string[]> {
+  const { data, error } = await (
+    await sunucuIstemcisi()
+  )
+    .schema("ortak")
+    .from("squads")
+    .select(PROGRAM_EKIBI_KOLONLARI)
+    .order("id");
+  if (error) {
+    console.error("[degerlendirme-360] ekipler okunamadı", {
+      mesaj: error.message,
+    });
+    return [];
+  }
+  return programEkipleri(data).map((e) => e.name);
 }
 
 /** E5-T11: açık uçlu ve puanlanmayan soruların cevapları (dv#280). */

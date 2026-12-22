@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { AKRAN_ESIGI } from "@/lib/degerlendirme-360/akran-esigi";
 import type {
   DonemGorunumu,
   IliskiGorunumu,
@@ -11,6 +12,8 @@ import { KATILIMCI_DETAYI_METINLERI as M } from "./katilimci-detayi";
 import {
   adAra,
   akranSayisi,
+  degerlendirmeSayisi,
+  ekipListesi,
   EKIPLERIN_PROGRAMI,
   etiketliKisiSayisi,
   GIZLI_GUC,
@@ -56,16 +59,21 @@ const YONLER = [
 /** 3. sayfa: ekip ve kişi seçilir, kim kime hangi puanı verdi görünür. */
 export function KimKime({
   donemler,
+  programEkipleri,
   iliskiler,
   donemSecici,
 }: {
   donemler: readonly DonemGorunumu[];
+  programEkipleri: readonly string[];
   iliskiler: readonly IliskiGorunumu[];
   donemSecici: ReactNode;
 }) {
   const puanlar = donemler.flatMap((d) => d.kisiPuanlari);
-  const ekipler = [...new Set(puanlar.map((p) => p.ekip))].sort((a, b) =>
-    a.localeCompare(b, "tr"),
+  const { ekipler, varsayilan } = ekipListesi(
+    programEkipleri,
+    [...new Set(puanlar.map((p) => p.ekip))].sort((a, b) =>
+      a.localeCompare(b, "tr"),
+    ),
   );
   const etiketler = kisiEtiketleri(donemler);
   const [program, setProgram] = useState<ProgramKodu>(EKIPLERIN_PROGRAMI);
@@ -75,7 +83,7 @@ export function KimKime({
   const [arama, setArama] = useState("");
   const [kisiSecimi, setKisi] = useState<string | null>(null);
 
-  const ekip = ekipler.find((e) => e === ekipSecimi) ?? ekipler[0] ?? null;
+  const ekip = ekipler.find((e) => e === ekipSecimi) ?? varsayilan;
   const uyeler = puanlar
     .filter((p) => p.ekip === ekip)
     .map((p) => ({ id: p.katilimciId, ad: p.katilimci }));
@@ -83,7 +91,7 @@ export function KimKime({
   const kisi = uyeler.find((u) => u.id === kisiSecimi) ?? uyeler[0] ?? null;
   const ozet = kisi ? kimKimeOzeti(iliskiler, kisi.id, yon, filtre) : null;
 
-  if (ekip === null) {
+  if (ekip === null || puanlar.length === 0) {
     return (
       <section className={KART}>
         <Bos>{M.katilimciYok}</Bos>
@@ -102,12 +110,79 @@ export function KimKime({
     return (
       <>
         {sekmeler}
-        <section className={KART}>
-          <Bos>Bu programda 360° verisi yok.</Bos>
+        <section
+          className={`${KART} flex min-h-105 flex-col items-center justify-center gap-2.5 text-center`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-11 fill-none stroke-sonuc-soluk stroke-2"
+            strokeLinecap="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12h8" />
+          </svg>
+          <h2 className={KART_BASLIGI}>
+            {PROGRAMLAR.find((p) => p.kod === program)?.ad} için henüz
+            değerlendirme yok
+          </h2>
+          <p className="max-w-lg text-body-sm text-sonuc-soluk">
+            Bu programın katılımcıları 360&apos;ta bir dönem başlatıldığında
+            burada görünür. Katılımcıların programa bağlanması için Ortak
+            Veri&apos;de &quot;program&quot; alanının dolu olması gerekir.
+          </p>
         </section>
       </>
     );
   }
+
+  const sayi = degerlendirmeSayisi(donemler, iliskiler);
+  const akranVerdigi = (id: string) =>
+    kimKimeOzeti(iliskiler, id, "verdigi", "teammate");
+  const kutucuklar: [string, string, string][] =
+    !kisi || !ozet
+      ? []
+      : yon === "aldigi"
+        ? [
+            ["Öz puan", puanYaz(ozet.oz), "border-l-sonuc-oz"],
+            [
+              "Diğerlerinin ortalaması",
+              ortYaz(ozet.digerleri),
+              "border-l-sonuc-dolu",
+            ],
+            [
+              "Fark (öz − diğerleri)",
+              farkYaz(ozet.fark),
+              "border-l-sonuc-soluk",
+            ],
+            [
+              "Değerlendiren akran",
+              String(akranSayisi(iliskiler, kisi.id)),
+              akranSayisi(iliskiler, kisi.id) < AKRAN_ESIGI
+                ? "border-l-sonuc-olumsuz"
+                : "border-l-sonuc-soluk",
+            ],
+          ]
+        : [
+            [
+              "Verdiği akran puanı ort.",
+              ortYaz(akranVerdigi(kisi.id).digerleri),
+              "border-l-sonuc-dolu",
+            ],
+            [
+              "Değerlendirdiği kişi",
+              String(akranVerdigi(kisi.id).kisi),
+              "border-l-sonuc-soluk",
+            ],
+            [
+              "Ekibin verdiği ort.",
+              ortYaz(
+                ortalamasi(uyeler.map((u) => akranVerdigi(u.id).digerleri)),
+              ),
+              "border-l-sonuc-soluk",
+            ],
+            ["Kendine verdiği", puanYaz(ozet.oz), "border-l-sonuc-oz"],
+          ];
 
   return (
     <>
@@ -119,12 +194,12 @@ export function KimKime({
         <Sayac
           ad="Programdaki katılımcı"
           deger={puanlar.length}
-          alt={`${ekipler.length} ekip`}
+          alt={`${new Set(puanlar.map((p) => p.ekip)).size} ekip`}
         />
         <Sayac
           ad="Yapılan değerlendirme"
-          deger={iliskiler.length}
-          alt="öz değerlendirmeler dahil"
+          deger={sayi.yapilan}
+          alt={`beklenen ${sayi.beklenen}${sayi.oran === null ? "" : ` · %${sayi.oran}`}`}
         />
         <Sayac
           ad="Kör nokta"
@@ -197,7 +272,13 @@ export function KimKime({
             {ekip} · {uyeler.length} kişi
           </h2>
           <AramaKutusu deger={arama} degisti={setArama} />
-          {gorunen.length === 0 && <Bos>Eşleşen katılımcı yok.</Bos>}
+          {gorunen.length === 0 && (
+            <Bos>
+              {uyeler.length === 0
+                ? "Bu ekibin bu dönemde 360° sonucu yok."
+                : "Eşleşen katılımcı yok."}
+            </Bos>
+          )}
           <ul className="flex flex-col gap-2">
             {gorunen.map((u) => (
               <li key={u.id}>
@@ -216,9 +297,15 @@ export function KimKime({
                       {u.ad}
                     </span>
                     <span className={`block ${SOLUK}`}>
-                      {ekip} · {akranSayisi(iliskiler, u.id)} akran
+                      {ekip} ·{" "}
+                      {yon === "aldigi"
+                        ? `${akranSayisi(iliskiler, u.id)} akran`
+                        : `${akranVerdigi(u.id).kisi} kişiye verdi`}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-1 empty:hidden">
+                      {akranSayisi(iliskiler, u.id) < AKRAN_ESIGI && (
+                        <Rozet tur="olumsuz">Akran &lt; {AKRAN_ESIGI}</Rozet>
+                      )}
                       {(etiketler.get(u.id) ?? []).map((e) => (
                         <Rozet
                           key={e}
@@ -248,46 +335,22 @@ export function KimKime({
             aria-live="polite"
             className={`${KART} flex flex-col gap-4`}
           >
-            <h2 id="kisi-puanlari" className={KART_BASLIGI}>
-              {kisi.ad} · {yon === "aldigi" ? "aldığı" : "verdiği"} puanlar
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="kisi-puanlari" className={KART_BASLIGI}>
+                {kisi.ad} · {yon === "aldigi" ? "aldığı" : "verdiği"} puanlar
+              </h2>
+              <span className="flex flex-wrap gap-1">
+                {(etiketler.get(kisi.id) ?? []).map((e) => (
+                  <Rozet key={e} tur={e === KOR_NOKTA ? "vurgu" : "olumlu"}>
+                    {e}
+                  </Rozet>
+                ))}
+              </span>
+            </div>
             <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Kutucuk
-                ad="Öz puan"
-                deger={puanYaz(ozet.oz)}
-                cizgi="border-l-sonuc-oz"
-              />
-              <Kutucuk
-                ad={
-                  yon === "aldigi"
-                    ? "Diğerlerinin ortalaması"
-                    : "Verdiği ortalama"
-                }
-                deger={ortYaz(ozet.digerleri)}
-                cizgi="border-l-sonuc-dolu"
-              />
-              <Kutucuk
-                ad={
-                  yon === "aldigi"
-                    ? "Fark (öz − diğerleri)"
-                    : "Fark (öz − verdiği)"
-                }
-                deger={farkYaz(ozet.fark)}
-                cizgi="border-l-sonuc-soluk"
-              />
-              <Kutucuk
-                ad={
-                  yon === "aldigi"
-                    ? "Değerlendiren akran"
-                    : "Değerlendirdiği kişi"
-                }
-                deger={String(
-                  yon === "aldigi"
-                    ? akranSayisi(iliskiler, kisi.id)
-                    : ozet.kisi,
-                )}
-                cizgi="border-l-sonuc-soluk"
-              />
+              {kutucuklar.map(([ad, deger, cizgi]) => (
+                <Kutucuk key={ad} ad={ad} deger={deger} cizgi={cizgi} />
+              ))}
             </dl>
             {ozet.satirlar.length === 0 ? (
               <Bos>Bu seçimde değerlendirme yok.</Bos>
@@ -379,6 +442,11 @@ export function KimKime({
     </>
   );
 }
+
+const ortalamasi = (d: readonly (number | null)[]) => {
+  const dolu = d.filter((x): x is number => x !== null);
+  return dolu.length ? dolu.reduce((a, b) => a + b, 0) / dolu.length : null;
+};
 
 function ProgramSekmeleri({
   secili,

@@ -11,7 +11,6 @@ import {
 } from "@/lib/degerlendirme-360/donem-secimi";
 import type {
   Degerlendirme360Verisi,
-  Gorunum,
   OkumaSonucu,
 } from "@/lib/degerlendirme-360/okuma";
 import { seciliIterasyonlar } from "@/lib/envanter-ilerlemesi";
@@ -40,16 +39,6 @@ const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
   503: "Erişim kaydı yazılamadığı için yeni veri gösterilemiyor. Son okunan veri gösteriliyor.",
 };
 
-const GORUNUM_ADLARI: Record<Gorunum, string> = {
-  sonuc: "Sonuçlar",
-  iliski: "Değerlendirme ilişkileri",
-  seviye: "Seviye listesi",
-  tur: "Role göre seviyeler",
-  metin: "Açık uçlu metinler",
-  ozFarki: "Öz değerlendirme farkı",
-  donem: "Dönem bilgisi",
-};
-
 const YETKI_YOK = "Kişi düzeyi sonuçları görme yetkiniz yok.";
 
 /** "Sprint 6 · 07–20 Ara", ay değişirse "28 Eyl–11 Eki"; gün yoksa yalnız ad. */
@@ -74,10 +63,12 @@ function donemEtiketi(s: DonemSecenegi): string {
 export function Degerlendirme360Paneli({
   ilkVeri,
   ilkHata,
+  programEkipleri = [],
   ilerleme = null,
 }: {
   ilkVeri: Degerlendirme360Verisi | null;
   ilkHata: string | null;
+  programEkipleri?: readonly string[];
   /** E5-T07: "ilerleme yok" işaretleri (E5-T06); gelene kadar null. */
   ilerleme?: IlerlemeVerisi | null;
 }) {
@@ -170,8 +161,6 @@ export function Degerlendirme360Paneli({
         </div>
       )}
 
-      {veri && <VeriSorunlari veri={veri} />}
-
       {!veri ? (
         // Hiç başarılı okuma yoksa (F4.4, E4-T07) ortak "Veri yok".
         <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>
@@ -183,11 +172,11 @@ export function Degerlendirme360Paneli({
         <Sayfa
           kod={SAYFALAR[sayfaNo].kod}
           veri={veri}
+          programEkipleri={programEkipleri}
           secenek={secenek}
           ilerleme={ilerleme}
           donemSecici={donemSecici}
           baslik={baslik}
-          git={setSayfaNo}
         />
       )}
     </div>
@@ -236,19 +225,19 @@ function SayfaGecisi({ no, git }: { no: number; git: (no: number) => void }) {
 function Sayfa({
   kod,
   veri,
+  programEkipleri,
   secenek,
   ilerleme,
   donemSecici,
   baslik,
-  git,
 }: {
   kod: (typeof SAYFALAR)[number]["kod"];
   veri: Degerlendirme360Verisi;
+  programEkipleri: readonly string[];
   secenek: DonemSecenegi;
   ilerleme: IlerlemeVerisi | null;
   donemSecici: ReactNode;
   baslik: (icerik?: ReactNode) => ReactNode;
-  git: (no: number) => void;
 }) {
   const donemler = secilenDonemler(veri.donemler, secenek);
   // Seçenekteki dönemler aynı sprintin ekip dönemleridir.
@@ -258,10 +247,8 @@ function Sayfa({
     return (
       <GenelBakis
         baslik={baslik}
-        ayrintiyaGit={() =>
-          git(SAYFALAR.findIndex((x) => x.kod === "degerlendirme"))
-        }
         donemler={donemler}
+        programEkipleri={programEkipleri}
         sonuc={veri.programEkipSonuclari[secenek.anahtar] ?? null}
         envanter={veri.envanter}
         sprintId={sprintId}
@@ -309,36 +296,13 @@ function Sayfa({
     return (
       <KimKime
         donemler={donemler}
+        programEkipleri={programEkipleri}
         iliskiler={secilenDonemler(veri.iliskiler ?? [], secenek)}
         donemSecici={donemSecici}
       />
     );
   }
-  return <RolSeviyeleri donemler={donemler} />;
-}
-
-/** Atlanan kayıtlar gizlenmez: sayısı ve nerede olduğu yazılır. */
-function VeriSorunlari({ veri }: { veri: Degerlendirme360Verisi }) {
-  if (veri.hatalar.length === 0 && veri.eslesmeyenSayisi === 0) return null;
   return (
-    <details className={KART}>
-      <summary className="cursor-pointer text-body-md text-foreground nokta-warning">
-        360°&apos;tan gelen bazı kayıtlar gösterilmiyor
-      </summary>
-      <ul className="mt-3 flex flex-col gap-1 text-body-sm text-foreground">
-        {veri.eslesmeyenSayisi > 0 && (
-          <li>
-            {veri.eslesmeyenSayisi} kayıttaki kişi ortak listede yok ya da
-            pasif; eşleşmeyen kayıtlara yazıldı.
-          </li>
-        )}
-        {veri.hatalar.map((h) => (
-          <li key={`${h.gorunum}-${h.sira}-${h.alan}-${h.kod}`}>
-            {GORUNUM_ADLARI[h.gorunum]} · {h.sira}. kayıt · {h.alan || "—"} ·{" "}
-            {h.kod} · {h.mesaj}
-          </li>
-        ))}
-      </ul>
-    </details>
+    <RolSeviyeleri donemler={donemler} programEkipleri={programEkipleri} />
   );
 }

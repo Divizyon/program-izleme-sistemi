@@ -35,13 +35,10 @@ export function SprintSeritleri({
         <section
           key={e.id}
           aria-label={`${e.ad} sprint planı`}
-          style={{
-            animationDelay: `${k * 60}ms`,
-            gridTemplateColumns: `230px repeat(${sprintler.length}, minmax(0, 1fr))`,
-          }}
-          className={`${KUTU} grid min-h-32 overflow-x-auto p-0!`}
+          style={{ animationDelay: `${k * 60}ms` }}
+          className={`${KUTU} flex min-h-32 flex-wrap overflow-hidden p-0! lg:flex-nowrap`}
         >
-          <div className="relative flex min-w-0 flex-col justify-center gap-1.5 border-r border-border px-5 py-4">
+          <div className="relative flex w-full shrink-0 flex-col justify-center gap-1.5 border-r border-border px-5 py-4 lg:w-57.5">
             <i
               aria-hidden="true"
               className="absolute inset-x-0 top-0 block h-1 origin-left bg-kehribar motion-safe:animate-cubuk-dol"
@@ -58,7 +55,7 @@ export function SprintSeritleri({
                 key={s.id}
                 href={`?sprint=${s.id}`}
                 aria-current={secili ? "page" : undefined}
-                className={`relative flex min-w-0 flex-col justify-center gap-1.5 border-r border-border px-3 py-4 transition-colors duration-150 last:border-r-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${secili ? "bg-menu-secili" : ""}`}
+                className={`relative flex min-w-0 grow basis-1/3 flex-col justify-center gap-1.5 border-r border-border px-3 py-4 lg:basis-0 transition-colors duration-150 last:border-r-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${secili ? "bg-menu-secili" : ""}`}
               >
                 <i
                   aria-hidden="true"
