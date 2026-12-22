@@ -134,9 +134,6 @@ describe("tür", () => {
         kayit: {
           durum: "var",
           sayi: 2,
-          adlar: ["Ali", "Ece"],
-          kullaniciIdleri: ["u1"],
-          eslesmeyenAdlar: ["Ece"],
         },
       }),
     );
@@ -363,9 +360,6 @@ describe("ozetEtkinligi (E10-T05)", () => {
       kayit: {
         durum: "var",
         sayi: 10,
-        adlar: [],
-        kullaniciIdleri: [],
-        eslesmeyenAdlar: [],
       },
       katilim: { katilan: 1, eslesmeyen: 0, katilanEkipleri: ["4"] },
     });
@@ -391,9 +385,6 @@ describe("ozetEtkinligi (E10-T05)", () => {
           kayit: {
             durum: "var",
             sayi: 0,
-            adlar: [],
-            kullaniciIdleri: [],
-            eslesmeyenAdlar: [],
           },
         }),
         simdi,

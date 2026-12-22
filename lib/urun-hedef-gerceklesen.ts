@@ -1,8 +1,6 @@
-import type {
-  EkipDagilimi,
-  GerceklesenUrunSayimi,
-} from "@/lib/gerceklesen-urun-sayimi";
+import type { EkipDagilimi } from "@/lib/gerceklesen-urun-sayimi";
 import { GERCEKLESEN_METINLERI } from "@/lib/gerceklesen-urun-sayimi";
+import type { GerceklesenSayilari } from "@/lib/marketplace-ozeti";
 import { HEDEF_GIRILMEDI } from "@/lib/urun-hedefi";
 import { BELIRTILMEMIS } from "@/lib/urun-kurallari";
 
@@ -91,7 +89,7 @@ function ekSatir(anahtar: string, ad: string, sayi: number): DagilimSatiri[] {
  */
 export function sprintDagilimi(
   sayim: Pick<
-    GerceklesenUrunSayimi,
+    GerceklesenSayilari,
     "sprintBazinda" | "sprintEslesmeyen" | "sprintsiz"
   >,
   sprintler: ReadonlyMap<string, { ad: string; baslangic: string }>,
@@ -146,7 +144,7 @@ export function ekipDagilimSatirlari(
  * boş ya da bilinmeyen seviye "Belirtilmemiş" satırında.
  */
 export function olgunlukDagilimi(
-  sayim: Pick<GerceklesenUrunSayimi, "olgunlukBazinda" | "olgunluksuz">,
+  sayim: Pick<GerceklesenSayilari, "olgunlukBazinda" | "olgunluksuz">,
 ): DagilimSatiri[] {
   return [
     ...sayim.olgunlukBazinda.map((s) => ({
@@ -171,7 +169,7 @@ export function hedefGerceklesen(
     | {
         kaynak: "tamam";
         hedef: HedefGirdisi;
-        sayim: GerceklesenUrunSayimi;
+        sayim: GerceklesenSayilari;
         ekip: EkipDagilimi;
         sprintler: ReadonlyMap<string, { ad: string; baslangic: string }>;
         ekipAdlari: ReadonlyMap<number, string>;
@@ -186,7 +184,7 @@ export function hedefGerceklesen(
     hedefMetni: hedefGirdisiMetni(girdi.hedef),
     gerceklesen,
     tamamlanmaYuzdesi: tamamlanmaYuzdesi(gerceklesen, hedef),
-    tarihsizUrunSayisi: girdi.sayim.tarihsizUrunler.length,
+    tarihsizUrunSayisi: girdi.sayim.tarihsizUrunSayisi,
     dagilimlar: {
       sprint: sprintDagilimi(girdi.sayim, girdi.sprintler),
       ekip: ekipDagilimSatirlari(girdi.ekip, girdi.ekipAdlari),

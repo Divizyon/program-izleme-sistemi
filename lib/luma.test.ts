@@ -4,6 +4,7 @@ import {
   csvSatirlari,
   LUMA_CSV_EN_COK_SATIR,
   lumaCsvAyristir,
+  lumaEtkinlikKayitlari,
   lumaKayitlariniOku,
   lumaKayitlariniTopla,
   type OkunanLumaKaydi,
@@ -225,6 +226,26 @@ describe("lumaKayitlariniTopla", () => {
       eslesmeyenAdlar: [],
     });
     expect(m.size).toBe(2);
+  });
+});
+
+describe("lumaEtkinlikKayitlari", () => {
+  it("adları Türkçe sırayla verir; bağlantısı olmayan etkinlik null", () => {
+    expect(
+      lumaEtkinlikKayitlari({
+        kayit: 3,
+        adlar: ["Zeynep", "Çağla", "Can"],
+        kullanici_idleri: ["u1"],
+        eslesmeyen_adlar: ["Zeynep", "Can"],
+      }),
+    ).toEqual({
+      sayi: 3,
+      adlar: ["Can", "Çağla", "Zeynep"],
+      kullaniciIdleri: ["u1"],
+      eslesmeyenAdlar: ["Can", "Zeynep"],
+    });
+    expect(lumaEtkinlikKayitlari(null)).toBeNull();
+    expect(() => lumaEtkinlikKayitlari({ kayit: 1 })).toThrow();
   });
 });
 

@@ -1,7 +1,7 @@
 import type { Gun } from "@/lib/devam";
 import { BOS_KATILIM, type EtkinlikKatilimi } from "@/lib/etkinlik-katilimi";
 import type { GunlukEtkinligi } from "@/lib/gunluk-katilim";
-import type { LumaKayitlari, LumaOkumaSonucu } from "@/lib/luma";
+import type { LumaSayiSonucu } from "@/lib/luma";
 import type { OkumaOzeti, SonGuncellemeSatiri } from "@/lib/son-guncelleme";
 import { formatGun, formatSaat, formatTarihSaat } from "@/lib/tarih";
 
@@ -78,7 +78,7 @@ export type GunlukOkumasi =
   | { durum: "hata" };
 
 export type KayitBilgisi =
-  | ({ durum: "var" } & LumaKayitlari)
+  | { durum: "var"; sayi: number }
   /** Luma'da karşılığı yok. */
   | { durum: "kayit_yok"; metin: string }
   /** Luma okunamadı ya da hiç alınmadı; kaynak uyarısı açıklar. */
@@ -142,17 +142,18 @@ function zamanMetni(satir: SonGuncellemeSatiri | null): string | null {
   }
 }
 
-function kayitBilgisi(luma: LumaOkumaSonucu, etkinlikId: string): KayitBilgisi {
+function kayitBilgisi(luma: LumaSayiSonucu, etkinlikId: string): KayitBilgisi {
   if (luma.durum !== "tamam") return { durum: "bilinmiyor" };
-  const kayit = luma.kayitlar.get(etkinlikId);
-  if (!kayit) return { durum: "kayit_yok", metin: ETKINLIK_METINLERI.kayitYok };
-  return { durum: "var", ...kayit };
+  const sayi = luma.sayilar.get(etkinlikId);
+  if (sayi === undefined)
+    return { durum: "kayit_yok", metin: ETKINLIK_METINLERI.kayitYok };
+  return { durum: "var", sayi };
 }
 
 /** Günlük etkinliğini ekran satırına çevirir; eksik alan "Belirtilmemiş". */
 export function etkinlikSatiri(
   e: GunlukEtkinligi,
-  luma: LumaOkumaSonucu,
+  luma: LumaSayiSonucu,
   katilim: EtkinlikKatilimi = BOS_KATILIM,
 ): EtkinlikSatiri {
   return {
@@ -177,7 +178,7 @@ export function etkinlikSatiri(
 function okundu(
   kaynak: EtkinlikKaynagi,
   gunluk: GunlukOkumasi,
-  luma: LumaOkumaSonucu,
+  luma: LumaSayiSonucu,
 ): boolean {
   return kaynak === "gunluk"
     ? gunluk.durum === "tamam"
@@ -205,7 +206,7 @@ function hicAlinmadi(okunabildi: boolean, gecmis: KaynakGecmisi): boolean {
  */
 export function etkinlikVerisi(girdi: {
   gunluk: GunlukOkumasi;
-  luma: LumaOkumaSonucu;
+  luma: LumaSayiSonucu;
   gecmis: Readonly<Record<EtkinlikKaynagi, KaynakGecmisi>>;
 }): EtkinlikVerisi {
   const { gunluk, luma, gecmis } = girdi;

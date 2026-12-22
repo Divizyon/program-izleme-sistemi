@@ -7,7 +7,7 @@ import {
   type KaynakGecmisi,
 } from "./etkinlik-verisi";
 import type { GunlukEtkinligi } from "./gunluk-katilim";
-import type { LumaOkumaSonucu } from "./luma";
+import type { LumaSayiSonucu } from "./luma";
 
 function etkinlik(ek: Partial<GunlukEtkinligi> = {}): GunlukEtkinligi {
   return {
@@ -37,16 +37,9 @@ const basarili: KaynakGecmisi = {
 };
 const hicYok: KaynakGecmisi = { durum: "tamam", son: null, sonBasarili: null };
 
-const lumaTamam = (
-  kayitlar: [string, { sayi: number; adlar: string[] }][],
-): LumaOkumaSonucu => ({
+const lumaTamam = (sayilar: [string, number][]): LumaSayiSonucu => ({
   durum: "tamam",
-  kayitlar: new Map(
-    kayitlar.map(([id, k]) => [
-      id,
-      { ...k, kullaniciIdleri: [], eslesmeyenAdlar: [] },
-    ]),
-  ),
+  sayilar: new Map(sayilar),
 });
 
 describe("etkinlikVerisi", () => {
@@ -62,7 +55,7 @@ describe("etkinlikVerisi", () => {
           ["1", { katilan: 2, eslesmeyen: 1, katilanEkipleri: [] }],
         ]),
       },
-      luma: lumaTamam([["1", { sayi: 3, adlar: ["Ali", "Can", "Ece"] }]]),
+      luma: lumaTamam([["1", 3]]),
       gecmis: { gunluk: basarili, luma: basarili },
     });
     expect(veri.durum).toBe("liste");
@@ -81,9 +74,6 @@ describe("etkinlikVerisi", () => {
         kayit: {
           durum: "var",
           sayi: 3,
-          adlar: ["Ali", "Can", "Ece"],
-          kullaniciIdleri: [],
-          eslesmeyenAdlar: [],
         },
         katilim: { katilan: 2, eslesmeyen: 1, katilanEkipleri: [] },
       },

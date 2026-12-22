@@ -282,6 +282,9 @@ export function lumaKisiAdi(
 }
 
 /**
+ * @deprecated 22 Aralık: hesap divizyon-veri'de (izleme.luma_*). Ekranlar
+ * çağırmaz; kaldırma kararı Selçuk'ta.
+ *
  * Kayıtları etkinlik başına toplar: anahtar ortak.events kimliği (metin).
  * Dosyası yüklenmiş her etkinlik sonuçta yer alır; onaylı kaydı yoksa sayısı
  * 0'dır (ekranda "Kayıt yok"). Onaylı olmayan kayıt sayılmaz.
@@ -320,6 +323,38 @@ export function lumaKayitlariniTopla(
   return sonuc;
 }
 
+/** Etkinlik başına onaylı kayıt sayısı (izleme.luma_etkinlik_sayilari). */
+export type LumaSayiSonucu =
+  /** Okuma başarısız; ekran uyarı gösterir, son başarılı veri kalır. */
+  | { durum: "hata" }
+  | {
+      durum: "tamam";
+      /** ortak.events kimliği → sayı; dosyası yüklenmemiş etkinlik yok ("Kayıt yok"). */
+      sayilar: ReadonlyMap<string, number>;
+    };
+
+const etkinlikKayitlariSemasi = z
+  .object({
+    kayit: z.number().int().nonnegative(),
+    adlar: z.array(z.string()),
+    kullanici_idleri: z.array(z.string()),
+    eslesmeyen_adlar: z.array(z.string()),
+  })
+  .nullable();
+
+/** izleme.luma_etkinlik_kayitlari'nın sonucu, Türkçe alfabe sırasıyla; bağlantı yoksa null. */
+export function lumaEtkinlikKayitlari(ham: unknown): LumaKayitlari | null {
+  const k = etkinlikKayitlariSemasi.parse(ham);
+  return (
+    k && {
+      sayi: k.kayit,
+      adlar: k.adlar.sort(tr.compare),
+      kullaniciIdleri: k.kullanici_idleri,
+      eslesmeyenAdlar: k.eslesmeyen_adlar.sort(tr.compare),
+    }
+  );
+}
+
 /** Okumanın dış işleri; server-only depoda gerçeklenir (lib/supabase/luma-deposu.ts). */
 export interface LumaOkumaBagimliliklari {
   baglantilariOku(): Promise<readonly LumaBaglantisi[]>;
@@ -346,6 +381,8 @@ export function lumaHatasiniKaydet(asama: string, hata: unknown): void {
 }
 
 /**
+ * @deprecated 22 Aralık: ham satır okur; ekranlar lumaSayilariniOku kullanır.
+ *
  * Luma kayıtlarını okur. Kendi tablomuzdan okunduğu için okuma import_log'a
  * yazılmaz: Luma'nın "son güncellemesi" son CSV aktarımıdır.
  */
