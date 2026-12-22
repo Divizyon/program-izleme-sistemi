@@ -5,6 +5,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { devamla } from "@/lib/devam-sayilari";
 import { gunlukAktifliginiGetir } from "@/lib/supabase/gunluk-aktiflik-deposu";
 
+import { ornekliModel, ornekliYetkinlik } from "./ornek-liste";
 import { tumListeModeli } from "./tum-liste";
 import { katilimciTumListesiErisimi } from "./tum-liste-erisim";
 import { TumListeGorunumu } from "./TumListeGorunumu";
@@ -93,7 +94,8 @@ export async function KatilimciTumListesiEkrani() {
     return <Mesaj metin={MESAJLAR[503]} />;
   }
 
-  const model = await devamla(liste.girdi, () =>
+  // Animasyon ve Yeni Medya'nın kişileri henüz yok: örnek veri (ornek-liste.ts).
+  const gercekModel = await devamla(liste.girdi, () =>
     tumListeModeli(
       liste.girdi,
       aktiflik.durum === "tamam"
@@ -102,6 +104,8 @@ export async function KatilimciTumListesiEkrani() {
       aktiflik.durum === "tamam" ? aktiflik.programGunleri : [],
     ),
   );
+  const model = ornekliModel(gercekModel);
+  const yetkinlikler = ornekliYetkinlik(yetkinlik, model.sprintAdlari);
 
   return (
     <main className={SAYFA}>
@@ -115,7 +119,7 @@ export async function KatilimciTumListesiEkrani() {
           </p>
         </section>
       ) : (
-        <TumListeGorunumu model={model} yetkinlik={yetkinlik} />
+        <TumListeGorunumu model={model} yetkinlik={yetkinlikler} />
       )}
     </main>
   );
