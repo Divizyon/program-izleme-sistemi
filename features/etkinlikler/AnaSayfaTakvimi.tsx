@@ -18,7 +18,6 @@ import {
   ayBasligi,
   ayinEtkinlikleri,
   ayKaydir,
-  etkinlikDurumu,
   etkinlikSirasi,
   planOzeti,
   type EkranEtkinligi,
@@ -26,8 +25,7 @@ import {
 } from "./etkinlikler";
 import type { OrnekEkranEtkinligi } from "./ornek-takvim";
 import { TAKVIM_TURLERI, TakvimKareleri } from "./TakvimKareleri";
-
-const YAKLASAN_SAYISI = 3;
+import { etkinlikListeAdi, yaklasanEtkinlikler } from "./yaklasanlar";
 
 /** Kart başlığı: çizgisiz (Direktörlük Özeti, PO tasarımı 21 Aralık). */
 const KART_BASLIGI = "font-heading text-heading-md text-foreground";
@@ -40,8 +38,9 @@ const OK =
  * Aralık). Sıkı ay takvimi: etkinliği olan gün türünün renginde kare ve tür
  * ikonları; gerçekleşen dolu, planlanan çerçeveli, kaydı olmayan kırmızı.
  * Güne tıklayınca o günün etkinlikleri alttaki listede, yoksa yaklaşanlar.
- * Takvim programlara ayrı üç dosyadır (z8r3feekvg); plan ve yaklaşanlar bütün
- * programlarındır.
+ * Takvim programlara ayrı üç dosyadır (z8r3feekvg); plan bütün
+ * programlarındır, yaklaşanlarda üç programdan da etkinlik vardır (PO, 23
+ * Aralık).
  */
 export function AnaSayfaTakvimi({
   etkinlikler,
@@ -49,7 +48,7 @@ export function AnaSayfaTakvimi({
   simdiIlk,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
-  /** Yalnız kendi programlarının takviminde; plan ve yaklaşanlara girmez. */
+  /** Kendi programlarının takviminde ve yaklaşanlarda; plana girmez. */
   ornekler: readonly OrnekEkranEtkinligi[];
   simdiIlk: string;
 }) {
@@ -66,7 +65,6 @@ export function AnaSayfaTakvimi({
 
   const ayinkiler = ayinEtkinlikleri(etkinlikler, ay);
   const plan = planOzeti(ayinkiler, simdi);
-  const sirali = [...etkinlikler].sort(etkinlikSirasi);
   const programinkiler = (program: GelisimProgrami): EkranEtkinligi[] => [
     ...etkinlikler.filter((e) => etkinlikProgramlari(e.id).includes(program)),
     ...ornekler.filter((e) => e.programlar.includes(program)),
@@ -75,9 +73,7 @@ export function AnaSayfaTakvimi({
     ? programinkiler(secim.program)
         .filter((e) => e.gun === secim.gun)
         .sort(etkinlikSirasi)
-    : sirali
-        .filter((e) => etkinlikDurumu(e, simdi) !== "gerceklesti")
-        .slice(0, YAKLASAN_SAYISI);
+    : yaklasanEtkinlikler(etkinlikler, ornekler, simdi);
 
   return (
     <>
@@ -192,7 +188,7 @@ export function AnaSayfaTakvimi({
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-body-sm font-semibold text-foreground">
-                      {e.ad}
+                      {etkinlikListeAdi(e.ad)}
                     </span>
                     <span className="flex items-center gap-1 text-label font-normal text-muted-foreground">
                       <span className="tabular-nums">{e.baslangicSaati}</span>

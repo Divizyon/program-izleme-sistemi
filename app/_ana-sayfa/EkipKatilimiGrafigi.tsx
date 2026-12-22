@@ -50,10 +50,13 @@ function yol(
 export function EkipKatilimiGrafigi({
   baslik,
   model,
+  sprintSecimi,
 }: {
   /** Kartın üst etiketi, ör. "Yazılım programının etkinlik katılımı". */
   baslik: string;
   model: EkipKatilimiModeli;
+  /** Haftalık / Sprint düğmeleri; yoksa grafik haftalıktır. */
+  sprintSecimi: boolean;
 }) {
   const [donem, setDonem] = useState<"hafta" | "sprint">("hafta");
   const [ekipNo, setEkipNo] = useState(0);
@@ -96,16 +99,6 @@ export function EkipKatilimiGrafigi({
   };
 
   const deger = ekip?.oranlar[secili] ?? null;
-  const onceki = secili > 0 ? (ekip?.oranlar[secili - 1] ?? null) : null;
-  const fark =
-    deger === null || onceki === null ? null : Math.round(deger - onceki);
-  const etiket =
-    n === 0
-      ? ""
-      : `${seri.etiketler[secili]}${donem === "hafta" ? " haftası" : ""}${
-          secili === n - 1 && seri.sonDevamEdiyor ? " (sürüyor)" : ""
-        }`;
-
   return (
     <section
       aria-labelledby="ekip-katilimi-basligi"
@@ -124,54 +117,40 @@ export function EkipKatilimiGrafigi({
             {ekip?.ad ?? "Ekip yok"}
           </h2>
         </div>
-        <div role="group" aria-label="Dönem türü" className="flex gap-3">
-          {(
-            [
-              ["hafta", "Haftalık"],
-              ["sprint", "Sprint"],
-            ] as const
-          ).map(([a, ad]) => (
-            <button
-              key={a}
-              type="button"
-              aria-pressed={donem === a}
-              onClick={() => {
-                setDonem(a);
-                setSecim(null);
-                setUzeri(null);
-              }}
-              className={`border-b-2 pb-0.5 text-body-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
-                donem === a
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {ad}
-            </button>
-          ))}
-        </div>
+        {sprintSecimi && (
+          <div role="group" aria-label="Dönem türü" className="flex gap-3">
+            {(
+              [
+                ["hafta", "Haftalık"],
+                ["sprint", "Sprint"],
+              ] as const
+            ).map(([a, ad]) => (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={donem === a}
+                onClick={() => {
+                  setDonem(a);
+                  setSecim(null);
+                  setUzeri(null);
+                }}
+                className={`border-b-2 pb-0.5 text-body-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+                  donem === a
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {ad}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {ekip && (
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 font-heading text-heading-lg font-semibold text-foreground tabular-nums">
-            {formatOran(deger)}
-          </span>
-          {fark !== null && (
-            <span
-              className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-label font-semibold text-foreground ${
-                fark < 0
-                  ? "border-destructive/60 bg-destructive-subtle"
-                  : "border-success/60 bg-success-subtle"
-              }`}
-            >
-              {fark >= 0 ? `▲ +${fark}` : `▼ ${fark}`} puan
-            </span>
-          )}
-          <span className="text-label font-normal text-muted-foreground">
-            etkinlik katılımı · {etiket}
-          </span>
-        </div>
+        <p className="font-heading text-heading-lg font-semibold text-foreground tabular-nums">
+          {formatOran(deger)}
+        </p>
       )}
 
       <div

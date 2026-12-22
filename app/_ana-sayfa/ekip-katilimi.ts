@@ -20,8 +20,6 @@ import { ekipKisaltmasi } from "./metinler";
 
 export interface KatilimSerisi {
   etiketler: string[];
-  /** Son nokta henüz bitmemiş hafta/sprint mi. */
-  sonDevamEdiyor: boolean;
   program: (number | null)[];
   ekipler: {
     id: string;
@@ -61,7 +59,6 @@ export function ekipKatilimiModeli(
   return {
     hafta: {
       etiketler: haftalar.map((h) => formatKisaGun(h.baslangic)),
-      sonDevamEdiyor: haftalar.at(-1)?.devamEdiyor ?? false,
       program: aralikDevami(girdi, uyeler, haftalar).map((n) => n.oran),
       ekipler: haftalik.map((e) => ({
         id: e.id,
@@ -72,7 +69,6 @@ export function ekipKatilimiModeli(
     },
     sprint: {
       etiketler: baslamis.map((s) => s.ad),
-      sonDevamEdiyor: (baslamis.at(-1)?.bitis ?? "") >= girdi.bugun,
       program: oranlar(uyeler, baslamis),
       ekipler: haftalik.map((e) => ({
         id: e.id,
