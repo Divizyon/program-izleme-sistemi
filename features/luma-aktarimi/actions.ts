@@ -1,8 +1,9 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 
 import { oturumuOku } from "@/lib/oturum";
+import { LUMA_ETIKETI } from "@/lib/ozet-onbellegi";
 import { lumaAktarimiYap } from "@/lib/supabase/luma-deposu";
 
 import { lumaCsvsiniAktar, type AktarSonucu } from "./aktar";
@@ -23,6 +24,9 @@ export async function lumaCsvsiniAktarEylemi(
     dosya: form.get("dosya"),
     aktar: lumaAktarimiYap,
   });
-  if (sonuc.durum === "aktarildi") refresh();
+  if (sonuc.durum === "aktarildi") {
+    updateTag(LUMA_ETIKETI);
+    refresh();
+  }
   return sonuc;
 }

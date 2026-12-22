@@ -29,6 +29,9 @@ const robotoMono = Roboto_Mono({
   subsets: ["latin", "latin-ext"],
 });
 
+/** Sayfaların sunucu süre sınırı (sn); Vercel varsayılanı 300. Servis yolları etkilenmez. */
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Program İzleme Sistemi",
   description:

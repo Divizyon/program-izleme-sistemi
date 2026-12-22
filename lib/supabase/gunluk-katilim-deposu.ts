@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cacheLife } from "next/cache";
 import { cache } from "react";
 import { z } from "zod";
 
@@ -20,6 +21,7 @@ import {
 import type { DevamSayisiSatiri } from "@/lib/devam-sayilari";
 import type { EtkinlikKaydi } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
+import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -229,6 +231,13 @@ export async function katilimEtkinlikleriniOku(
   }));
 }
 
+/** Bütün etkinliklerin sayıları; kişi kimliği almaz ve döndürmez. */
+async function tumKatilimEtkinlikleri(): Promise<KatilimEtkinligiSatiri[]> {
+  "use cache: remote";
+  cacheLife(OZET_ONBELLEGI);
+  return katilimEtkinlikleriniOku(null);
+}
+
 const durumDegeri = z.enum(["attended", "absent", "excused", "online"]);
 const kisiKaydiSemasi = z.array(
   z.object({ event_id: z.union([z.number(), z.string()]), status: z.string() }),
@@ -311,7 +320,7 @@ export const gunlukKatilimOzetiBagimliliklari: KatilimOzetiBagimliliklari = {
     }
   },
 
-  etkinlikler: () => katilimEtkinlikleriniOku(null),
+  etkinlikler: tumKatilimEtkinlikleri,
 
   async devamSayilari(istek): Promise<DevamSayisiSatiri[]> {
     return oku(
