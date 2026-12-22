@@ -1,4 +1,3 @@
-import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { OzeteDon } from "@/components/OzeteDon";
 import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
@@ -15,16 +14,6 @@ const UYARILAR = {
   401: "Bu ekranı görmek için giriş yapın.",
   403: "403 Yetkisiz Erişim",
   503: "Erişim kaydı yazılamadığı için 360° sonuçları gösterilemiyor.",
-} as const;
-
-/** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
-export const DEGERLENDIRME_BASLIGI = {
-  baslik: "Değerlendirme sonuçları",
-  aciklama: [
-    "Yalnızca yayımlanmış dönemler gösterilir.",
-    "Dönem seçicide her sprint bir kez görünür; o sprintin bütün ekip dönemleri birlikte gelir.",
-    "Sonuçlar 360° Değerlendirme uygulamasından okunur, Program İzleme'ye kopyalanmaz; son hali için Yenile düğmesine basın.",
-  ],
 } as const;
 
 /**
@@ -76,9 +65,6 @@ export async function Degerlendirme360Ekrani({
   return (
     <main className={SAYFA}>
       <OzeteDon adres={guvenliGeriAdresi(geri)} />
-      <header className="motion-safe:animate-belir">
-        <BaslikIpucu {...DEGERLENDIRME_BASLIGI} />
-      </header>
       <Degerlendirme360Paneli
         ilkVeri={sonuc.durum === 200 ? sonuc.veri : null}
         ilkHata={

@@ -8,12 +8,14 @@ import {
 
 import { kisiYetkinlikleri, type YetkinlikVerisi } from "./yetkinlik";
 
-// Katılımcı listesi · Genel profil için 360° dönem ve yetkinlik adları.
+// Katılımcı listesi · Genel profil için 360° dönem, yetkinlik ve puanlar.
 // Sıra: kişi düzeyi izni (oturumla, has_permission), sonra görünüm
 // (service_role, depo). Okuma import_log'a yanıttan sonra yazılır. Okunamazsa
 // liste yine açılır; yalnız grafik "okunamadı" der.
 
-export async function yetkinlikVerisiniOku(): Promise<YetkinlikVerisi> {
+export async function yetkinlikVerisiniOku(
+  sprintAdlari: Promise<ReadonlyMap<string, string>>,
+): Promise<YetkinlikVerisi> {
   const baslangic = new Date();
   let izin;
   try {
@@ -25,7 +27,10 @@ export async function yetkinlikVerisiniOku(): Promise<YetkinlikVerisi> {
   if (!izin.kisiOkur) return { durum: "yetkisiz" };
   try {
     const satirlar = await yetkinlikDonemSatirlariniOku();
-    const { kisiler, gecerli } = kisiYetkinlikleri(satirlar);
+    const { kisiler, gecerli } = kisiYetkinlikleri(
+      satirlar,
+      await sprintAdlari,
+    );
     void loguDene("degerlendirme", () =>
       degerlendirme360Bagimliliklari.logYaz({
         baslangic,

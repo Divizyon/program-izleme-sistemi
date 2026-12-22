@@ -1,15 +1,6 @@
 import "server-only";
 
 import { istanbulGunu } from "@/lib/devam";
-import type { EkipUyeligi } from "@/lib/ekip-devam-girdisi";
-import {
-  ekipDagilimi,
-  gerceklesenUrunSayimi,
-} from "@/lib/gerceklesen-urun-sayimi";
-import {
-  marketplaceUrunleriniOku,
-  type MarketplaceOkumaSonucu,
-} from "@/lib/marketplace-urunleri";
 import {
   guncelProgramDonemi,
   iterasyondanProgram,
@@ -17,7 +8,7 @@ import {
 } from "@/lib/program-secimi";
 import type { SonGuncellemeVerisi } from "@/lib/son-guncelleme";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
-import { marketplaceBagimliliklari } from "@/lib/supabase/marketplace-deposu";
+import { gerceklesenOzetiniOku } from "@/lib/supabase/marketplace-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import {
   hedefGerceklesen,
@@ -32,15 +23,11 @@ import { urunHedefiSatirlariniOku } from "@/lib/urun-hedefi-oku";
 // - Program dönemi: bugünkü program dönemi (guncelProgramDonemi; ortak.iterations,
 //   RLS). Hedef bu dönemin anahtarıyla okunur (E6-T09 · urunHedefiSatirlariniOku);
 //   gerçekleşen ürünler de bütün dönem için sayılır (Yurdalan, 13 Aralık).
-// - Ürünler: Epic 1'in Marketplace okuması (izin kontrolü, service_role,
-//   import_log ve eşleşmeyen kayıtlar orada). Ekip dağılımı ürün üyelerinin
-//   güncel ekibine göre olduğu için okuma kişi verisi süzülmeden yapılır
-//   (Selçuk, #222 notu); üye kimlikleri yalnızca burada, sunucuda kullanılır.
-//   Bölüme yalnızca sayılar gider; kişi gösterilmediği için erişim kaydı
-//   (Kural 5) gerekmez.
-// - Üyelikler, ekip ve sprint adları: ortak.squad_members, ortak.squads,
-//   ortak.sprints (kullanıcının oturumuyla, RLS).
-// - Okumalar aynı anda yapılır; yalnızca hedef, program dönemini bekler.
+// - Ürünler: sayılar hazır gelir (izleme.marketplace_gerceklesen_ozeti,
+//   gerceklesenOzetiniOku); ürün satırı ve üyelik okunmaz. Kişi gösterilmediği
+//   için erişim kaydı (Kural 5) gerekmez.
+// - Sprint adları: ortak.sprints (kullanıcının oturumuyla, RLS).
+// - Okumalar aynı anda yapılır; hedef ve ürün sayıları program dönemini bekler.
 
 export type HedefGerceklesenVerisi =
   | { durum: "program_yok" }
@@ -82,32 +69,17 @@ export async function hedefGerceklesenVerisiniOku(): Promise<HedefGerceklesenVer
       bugun,
     );
     if (donem === null) return null;
-    const satirlar = await urunHedefiSatirlariniOku(donem.anahtar);
+    const [satirlar, okuma] = await Promise.all([
+      urunHedefiSatirlariniOku(donem.anahtar),
+      gerceklesenOzetiniOku(donem, bugun),
+    ]);
     const hedef: HedefGirdisi =
       satirlar === null ? "okunamadi" : gecerliUrunHedefi(satirlar);
-    return { donem, hedef };
+    return { donem, hedef, okuma };
   })();
 
-  const urunler = marketplaceUrunleriniOku({
-    ...marketplaceBagimliliklari,
-    // Ekip dağılımı için üye kimlikleri gerekli; tarayıcıya gitmez.
-    kisiGorebilir: async () => true,
-  }).catch((hata: unknown): MarketplaceOkumaSonucu => {
-    console.error("[hedef-gerceklesen] Marketplace okunamadı", {
-      mesaj: hata instanceof Error ? hata.message : String(hata),
-    });
-    return { durum: "hata", mesaj: "" };
-  });
-
-  const [dh, okuma, uyelikler, ekipler, sprintler] = await Promise.all([
+  const [dh, sprintler] = await Promise.all([
     donemVeHedef,
-    urunler,
-    okuVeyaNull<EkipUyeligi[]>("ortak.squad_members", () =>
-      ortak
-        .from("squad_members")
-        .select("squad_id, user_id, member_role, joined_on, left_on"),
-    ),
-    okuVeyaNull("ortak.squads", () => ortak.from("squads").select("id, name")),
     okuVeyaNull("ortak.sprints", () =>
       ortak.from("sprints").select("id, name, starts_on"),
     ),
@@ -116,9 +88,9 @@ export async function hedefGerceklesenVerisiniOku(): Promise<HedefGerceklesenVer
   if (dh === "hata") return { durum: "hata" };
   if (dh === null) return { durum: "program_yok" };
 
-  // Ürünler ya da ekip dağılımının dayandığı üyelikler okunamazsa yalnızca
-  // bu bölüm "Veri yok" der.
-  if (okuma.durum !== "tamam" || uyelikler === null) {
+  // Ürün sayıları okunamazsa yalnızca bu bölüm "Veri yok" der.
+  const { okuma } = dh;
+  if (okuma.durum !== "tamam") {
     return {
       durum: "tamam",
       donem: dh.donem,
@@ -127,7 +99,6 @@ export async function hedefGerceklesenVerisiniOku(): Promise<HedefGerceklesenVer
     };
   }
 
-  const sayim = gerceklesenUrunSayimi(okuma.urunler, dh.donem);
   const sonGuncelleme = await okumaGuncellemesi("marketplace");
   return {
     durum: "tamam",
@@ -135,15 +106,15 @@ export async function hedefGerceklesenVerisiniOku(): Promise<HedefGerceklesenVer
     bolum: hedefGerceklesen({
       kaynak: "tamam",
       hedef: dh.hedef,
-      sayim,
-      ekip: ekipDagilimi(sayim.urunler, uyelikler, bugun),
+      sayim: okuma.sayim,
+      ekip: okuma.ekip,
       sprintler: new Map(
         (sprintler ?? []).map((s) => [
           String(s.id),
           { ad: s.name, baslangic: s.starts_on },
         ]),
       ),
-      ekipAdlari: new Map((ekipler ?? []).map((e) => [e.id, e.name])),
+      ekipAdlari: okuma.ekipAdlari,
     }),
     sonGuncelleme,
   };

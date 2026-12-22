@@ -9,16 +9,14 @@ import {
   type AySonuSatiri,
 } from "@/lib/ay-sonu-kaydi";
 import { istanbulGunu, type Gun } from "@/lib/devam";
-import { gerceklesenUrunSayimi } from "@/lib/gerceklesen-urun-sayimi";
 import { katilimOzetiniOku } from "@/lib/gunluk-katilim";
 import { gunlukTalepVerisiniOku } from "@/lib/gunluk-talep-okuma";
-import { marketplaceUrunleriniOku } from "@/lib/marketplace-urunleri";
 import { guncelProgramDonemi, type Program } from "@/lib/program-secimi";
 import { sprintBaslangicPlaniniOku } from "@/lib/sprint-baslangic-plani-oku";
 import { gelisimBagimliliklari } from "@/lib/supabase/gelisim-deposu";
 import { gunlukKatilimOzetiBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
 import { gunlukTalepBagimliliklari } from "@/lib/supabase/gunluk-talep-deposu";
-import { marketplaceBagimliliklari } from "@/lib/supabase/marketplace-deposu";
+import { gerceklesenOzetiniOku } from "@/lib/supabase/marketplace-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 
 import { metrikDegerleri, OZET_METRIKLERI } from "./metrikler";
@@ -38,24 +36,6 @@ type Servis = ReturnType<typeof servisIstemcisi>;
 
 /** Kasım 2026 kısmi kaydının günü: ayın son günü. */
 const KASIM_SON_GUNU: Gun = "2026-11-30";
-
-/** Kimliği ortak.users'ta olanlar (oturumsuz, service_role). */
-async function ortakKullanicilar(
-  servis: Servis,
-  kimlikler: readonly string[],
-): Promise<ReadonlySet<string>> {
-  const bulunan = new Set<string>();
-  for (let i = 0; i < kimlikler.length; i += 200) {
-    const { data, error } = await servis
-      .schema("ortak")
-      .from("users")
-      .select("id")
-      .in("id", kimlikler.slice(i, i + 200));
-    if (error) throw new Error(`Kişiler okunamadı: ${error.message}`);
-    for (const u of data) bulunan.add(u.id);
-  }
-  return bulunan;
-}
 
 function sistemOkuyuculari(servis: Servis): OzetOkuyuculari {
   // Ekranlardaki istemciyle aynı şema; yalnız oturum yerine service_role.
@@ -94,23 +74,9 @@ async function urunGerceklesenOku(
   if (programlar === null) return null;
   const donem = guncelProgramDonemi(programlar, bugun);
   if (donem === null) return null;
-  const okuma = await marketplaceUrunleriniOku({
-    ...marketplaceBagimliliklari,
-    izinVar: async () => true,
-    kisiGorebilir: async () => true,
-    ortakKatilimcilar: (k) => ortakKullanicilar(servis, k),
-    async ortakSprintler(kimlikler) {
-      const { data, error } = await servis
-        .schema("ortak")
-        .from("sprints")
-        .select("id")
-        .in("id", [...kimlikler]);
-      if (error) throw new Error(`Sprintler okunamadı: ${error.message}`);
-      return new Set(data.map((s) => s.id));
-    },
-  });
-  if (okuma.durum !== "tamam") return null;
-  return gerceklesenUrunSayimi(okuma.urunler, donem).toplam;
+  // Oturumsuz ay sonu işi: izin rotada denetlenir.
+  const okuma = await gerceklesenOzetiniOku(donem, bugun, async () => true);
+  return okuma.durum === "tamam" ? okuma.sayim.toplam : null;
 }
 
 async function ayinSatirlari(

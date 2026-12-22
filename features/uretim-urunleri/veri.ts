@@ -3,8 +3,6 @@ import "server-only";
 import { istanbulGunu } from "@/lib/devam";
 import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 import { olgunlukKodu } from "@/lib/urun-kurallari";
-import type { EkipUyeligi } from "@/lib/ekip-devam-girdisi";
-import { guncelEkipler, urunEkibi } from "@/lib/gerceklesen-urun-sayimi";
 import type {
   OlgunlukGecisi,
   OlgunlukOkumaSonucu,
@@ -17,6 +15,7 @@ import {
 import {
   marketplaceBagimliliklari,
   urunDalDonemleriniOku,
+  urunEkipleriniOku,
   urunGorselleriniImzala,
 } from "@/lib/supabase/marketplace-deposu";
 import { marketplaceOlgunlukGecmisiniGetir } from "@/lib/supabase/marketplace-olgunluk-deposu";
@@ -26,6 +25,7 @@ import {
   olgunlukGecmisiSatirlari,
   type OlgunlukGecmisiSatiri,
 } from "./olgunluk-gecmisi";
+import { programUrunleri, type ProgramUrunu } from "./program-urunleri";
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
 import { sprintUrunleri, type SprintUrunu } from "./sprint-urunleri";
 import {
@@ -39,12 +39,10 @@ import {
 // E4-T05) ve ürün kartı ile detayının (E4-T09) verisi.
 //
 // Ürünler T-4.3/T-4.4/T-4.6'nın okumasından (marketplaceUrunleriniOku: izin,
-// doğrulama, eşleştirme, import_log). Ekip adı ürün üyelerinin güncel ekibine
-// göre hesaplandığı için okuma kişi verisi süzülmeden yapılır; üye kimlikleri
-// yalnızca sunucuda kullanılır, ekrana gitmeden önce rol matrisine göre
-// süzülür (lib/hedef-gerceklesen-oku.ts ile aynı yol). Sprint adları, ekip
-// üyelerinin adları, üyelikler ve ekip adları Ortak Veri'den kullanıcının
-// oturumuyla (RLS). Görseller kopyalanmaz: depo anahtarları sunucuda süreli
+// doğrulama, eşleştirme, import_log). Üye kimlikleri yalnızca sunucuda
+// kullanılır, ekrana gitmeden önce rol matrisine göre süzülür. Ürünün ekibi
+// divizyon-veri'den hazır gelir (izleme.marketplace_urun_ekipleri). Sprint
+// adları ve ekip üyelerinin adları Ortak Veri'den kullanıcının oturumuyla (RLS). Görseller kopyalanmaz: depo anahtarları sunucuda süreli
 // bağlantıya çevrilir. Tarayıcıya üye kimlikleri gitmez; yalnızca adlar,
 // "Eşleşmedi" ve ekip adı gider.
 
@@ -66,6 +64,11 @@ export type UretimUrunleriVerisi =
        * Dal ve dönem okunamazsa "Veri yok" / "Dönemsiz".
        */
       sprintUrunleri: SprintUrunu[];
+      /**
+       * Ürünler · program, kategori ve olgunluk (tuval, 21 Ara). Ad, bağlantı
+       * ve alt yazı (üye adları rol matrisine göre süzülmüş + ekip adı).
+       */
+      programUrunleri: ProgramUrunu[];
       /**
        * Ekrana adı giden, ortak listede eşleşmiş üyeler (kişi düzeyi; tarayıcıya
        * gitmez). Erişim kaydı bunlar için yazılır.
@@ -151,23 +154,6 @@ async function adlariOku(
   return adlar;
 }
 
-async function uyelikleriOku(): Promise<EkipUyeligi[] | null> {
-  const ortak = (await sunucuIstemcisi()).schema("ortak");
-  return okuVeyaNull<EkipUyeligi[]>("ortak.squad_members", () =>
-    ortak
-      .from("squad_members")
-      .select("squad_id, user_id, member_role, joined_on, left_on"),
-  );
-}
-
-async function ekipAdlariniOku(): Promise<Map<number, string> | null> {
-  const ortak = (await sunucuIstemcisi()).schema("ortak");
-  const data = await okuVeyaNull("ortak.squads", () =>
-    ortak.from("squads").select("id, name"),
-  );
-  return data ? new Map(data.map((e) => [e.id, e.name])) : null;
-}
-
 /**
  * Ürünler. Erişim kaydı (Kural 5) üye kimlikleri belli olunca; sprint, ad,
  * üyelik, ekip ve görsel okumalarıyla aynı anda yazılır (Performans 7); sonuç
@@ -185,7 +171,7 @@ export async function uretimUrunleriniOku(
     [sonuc, kisiGorebilir] = await Promise.all([
       marketplaceUrunleriniOku({
         ...marketplaceBagimliliklari,
-        // Ekip adı için üye kimlikleri gerekli; aşağıda süzülür, tarayıcıya gitmez.
+        // Üye kimlikleri aşağıda süzülür, tarayıcıya gitmez.
         kisiGorebilir: async () => true,
       }),
       marketplaceBagimliliklari.kisiGorebilir(),
@@ -204,55 +190,48 @@ export async function uretimUrunleriniOku(
       : sonuc.urunler.filter((u) => u.id === urunId);
   const urunler = kisiVerisiniSuz(hepsi, kisiGorebilir);
   const kimlikler = [...new Set(urunler.flatMap((u) => u.uyeKimlikleri))];
-  const [
-    sprintBilgisi,
-    adlar,
-    erisimKaydiYazildi,
-    uyelikler,
-    ekipAdlari,
-    gorsel,
-    dalDonem,
-  ] = await Promise.all([
-    sprintleriOku(),
-    adlariOku(kimlikler),
-    erisimKaydiYaz(kimlikler),
-    uyelikleriOku(),
-    ekipAdlariniOku(),
-    // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
-    urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
-      (hata: unknown) => {
-        console.error(hata);
-        return new Map<string, string>();
-      },
-    ),
-    // Yalnız liste sayfası (detayda gerekmez).
-    urunId === undefined ? urunDalDonemleriniOku() : null,
-  ]);
+  const bugun = istanbulGunu(new Date());
+  const [sprintBilgisi, adlar, erisimKaydiYazildi, ekipler, gorsel, dalDonem] =
+    await Promise.all([
+      sprintleriOku(),
+      adlariOku(kimlikler),
+      erisimKaydiYaz(kimlikler),
+      urunEkipleriniOku(bugun, urunId),
+      // Görsel bağlantısı üretilemezse ekran boş görsel alanı gösterir.
+      urunGorselleriniImzala(hepsi.flatMap((u) => u.gorselAnahtarlari)).catch(
+        (hata: unknown) => {
+          console.error(hata);
+          return new Map<string, string>();
+        },
+      ),
+      // Yalnız liste sayfası (detayda gerekmez).
+      urunId === undefined ? urunDalDonemleriniOku() : null,
+    ]);
   const sprintler = sprintBilgisi?.hepsi ?? null;
-  if (
-    sprintler === null ||
-    adlar === null ||
-    uyelikler === null ||
-    ekipAdlari === null
-  ) {
+  if (sprintler === null || adlar === null || ekipler === null) {
     return { durum: "hata" };
   }
 
-  const bugun = istanbulGunu(new Date());
-  const ekipleri = guncelEkipler(uyelikler, bugun);
-  // Ekip, süzülmemiş üyelerden (hepsi) hesaplanır; ekrana yalnızca adı gider.
+  // Ekip divizyon-veri'de hesaplanır (izleme.marketplace_urun_ekipleri).
   const ekipAdi = new Map(
-    hepsi.map((u) => [u.id, ekipAdiMetni(urunEkibi(u, ekipleri), ekipAdlari)]),
+    hepsi.map((u) => [
+      u.id,
+      ekipAdiMetni(
+        ekipler.ekipler.get(u.id) ?? { tur: "ekibiBelirlenemeyen" },
+        ekipler.adlar,
+      ),
+    ]),
   );
   const harita = new Map(sprintler.map((s) => [s.id, s]));
+  const satirlar = urunler.map((u) =>
+    urunSatiri(u, harita, adlar, {
+      ekipAdi: ekipAdi.get(u.id) ?? "",
+      gorselBaglantilari: gorsel,
+    }),
+  );
   return {
     durum: "tamam",
-    urunler: urunler.map((u) =>
-      urunSatiri(u, harita, adlar, {
-        ekipAdi: ekipAdi.get(u.id) ?? "",
-        gorselBaglantilari: gorsel,
-      }),
-    ),
+    urunler: satirlar,
     sprintler,
     // Selçuk, 20 Ara: liste yalnız programın sprintleri (Sprint 1–5).
     sprintCiktisi: sprintCiktisi(urunler, sprintBilgisi?.program ?? [], bugun),
@@ -264,6 +243,7 @@ export async function uretimUrunleriniOku(
       })),
       dalDonem ?? new Map(),
     ),
+    programUrunleri: programUrunleri(satirlar, dalDonem ?? new Map()),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };

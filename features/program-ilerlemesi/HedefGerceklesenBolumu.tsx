@@ -30,7 +30,7 @@ export function HedefGerceklesenBolumu({
         <div className="flex flex-col gap-1">
           <h2
             id="urun-hedefi-baslik"
-            className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+            className="flex items-center gap-2 font-heading text-heading-md text-foreground"
           >
             {M.baslik}
           </h2>

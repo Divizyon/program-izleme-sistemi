@@ -1,7 +1,17 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
 import type { Json } from "@/lib/database.types";
-import type { LumaKayitSatiri, LumaOkumaBagimliliklari } from "@/lib/luma";
+import {
+  lumaEtkinlikKayitlari,
+  lumaHatasiniKaydet,
+  type LumaKayitlari,
+  type LumaKayitSatiri,
+  type LumaOkumaBagimliliklari,
+  type LumaSayiSonucu,
+} from "@/lib/luma";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 
@@ -9,11 +19,57 @@ import { servisIstemcisi } from "@/lib/supabase/servis";
 //
 // izleme.luma_events ve izleme.luma_registrations istemciye kapalıdır (yalnız
 // service_role, K4); rol çağıran tarafta kontrol edilir (etkinlikVerisiniOku
-// ve Luma aktarımı). Okuma yalnız onaylı (approved) kayıtları ve ekranın
-// kullandığı alanları alır; e-posta okunmaz (eşleşme aktarımda yapılır).
+// ve Luma aktarımı). Liste ekranları yalnız etkinlik başına sayıyı, ad
+// listeleri yalnız açılan etkinliğin kayıtlarını okur (izleme.luma_etkinlik_*);
+// e-posta okunmaz (eşleşme aktarımda yapılır).
 
 const izleme = () => servisIstemcisi().schema("izleme");
 
+/** izleme.luma_etkinlik_* database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */
+async function ozet(
+  ad: string,
+  argumanlar: Record<string, unknown> = {},
+): Promise<unknown> {
+  const { data, error } = await (servisIstemcisi() as unknown as SupabaseClient)
+    .schema("izleme")
+    .rpc(ad, argumanlar);
+  if (error) throw new Error(`izleme.${ad} okunamadı: ${error.message}`);
+  return data;
+}
+
+const sayilarSemasi = z.array(
+  z.object({ event_id: z.number(), kayit: z.number().int().nonnegative() }),
+);
+
+/** Etkinlik başına onaylı Luma kaydı sayısı. */
+export async function lumaSayilariniOku(): Promise<LumaSayiSonucu> {
+  try {
+    const satirlar = sayilarSemasi.parse(await ozet("luma_etkinlik_sayilari"));
+    return {
+      durum: "tamam",
+      sayilar: new Map(satirlar.map((s) => [String(s.event_id), s.kayit])),
+    };
+  } catch (hata) {
+    lumaHatasiniKaydet("sayilar", hata);
+    return { durum: "hata" };
+  }
+}
+
+/** Tek etkinliğin kayıtları (kişi düzeyi; ad listeleri). Bağlantı yoksa null, okunamazsa "hata". */
+export async function lumaEtkinlikKayitlariniOku(
+  etkinlikId: string,
+): Promise<LumaKayitlari | null | "hata"> {
+  try {
+    return lumaEtkinlikKayitlari(
+      await ozet("luma_etkinlik_kayitlari", { p_etkinlik: Number(etkinlikId) }),
+    );
+  } catch (hata) {
+    lumaHatasiniKaydet("etkinlik kayıtları", hata);
+    return "hata";
+  }
+}
+
+/** @deprecated 22 Aralık: ham satır okur (izleme.luma_*'ın yerine geçtiği okuma). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta. */
 export const lumaOkumaBagimliliklari: LumaOkumaBagimliliklari = {
   async baglantilariOku() {
     const { data, error } = await izleme()

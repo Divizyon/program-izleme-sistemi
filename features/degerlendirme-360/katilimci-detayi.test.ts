@@ -78,6 +78,7 @@ function iliski(ek: Partial<IliskiGorunumu>): IliskiGorunumu {
   return {
     donemId: "d1",
     donem: "Sprint 3 · Kuzey",
+    degerlendirenId: "ali",
     degerlendiren: "Ali Kaya",
     degerlendirilenId: "buse",
     degerlendirilen: "Buse Öztürk",

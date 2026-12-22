@@ -82,7 +82,7 @@ function bolum(hedef: number | null | "okunamadi") {
   return hedefGerceklesen({
     kaynak: "tamam",
     hedef,
-    sayim,
+    sayim: { ...sayim, tarihsizUrunSayisi: sayim.tarihsizUrunler.length },
     ekip: ekipDagilimi(sayim.urunler, UYELIKLER, BUGUN),
     sprintler: SPRINTLER,
     ekipAdlari: EKIP_ADLARI,
@@ -183,7 +183,7 @@ describe("durumlar (AC-05)", () => {
     const s = hedefGerceklesen({
       kaynak: "tamam",
       hedef: 1,
-      sayim,
+      sayim: { ...sayim, tarihsizUrunSayisi: 0 },
       ekip: ekipDagilimi(sayim.urunler, UYELIKLER, BUGUN),
       sprintler: new Map(),
       ekipAdlari: new Map(),

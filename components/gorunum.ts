@@ -16,9 +16,9 @@ export const SAYFA = "flex flex-1 flex-col gap-5 p-6";
 export const KUTU =
   "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 
-/** Bölüm başlığı: solunda çizgi (gündüz siyah, gece sarı). */
+/** Bölüm başlığı (solundaki çizgi 22 Aralık'ta bütün siteden kalktı). */
 export const BOLUM_BASLIGI =
-  "flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:shrink-0 before:bg-baslik-cizgi";
+  "flex items-center gap-2 font-heading text-heading-md text-foreground";
 
 /**
  * Başlık + açıklama bloğu, yanında düğme/seçici olan satırlarda (flex-wrap).
@@ -27,7 +27,7 @@ export const BOLUM_BASLIGI =
  */
 export const BASLIK_BLOGU = "min-w-0 grow basis-80";
 
-/** Kutu içindeki alt başlık (çizgisiz, bir boy küçük). */
+/** Kutu içindeki alt başlık (bir boy küçük). */
 export const ALT_BASLIK = "font-heading text-heading-sm text-foreground";
 
 /**

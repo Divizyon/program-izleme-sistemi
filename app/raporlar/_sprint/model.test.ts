@@ -6,6 +6,7 @@ import {
   durumDagilimi,
   durumKodu,
   epicKirilimi,
+  epicSutunlari,
   sprintRaporuModeli,
   zamanSayilari,
 } from "./model";
@@ -117,6 +118,7 @@ describe("epicKirilimi", () => {
     expect(satirlar).toEqual([
       {
         anahtar: "gnl-e1",
+        squad: "gnl",
         ad: "Divizyon Günlüğü · Epic 1",
         kapanan: 1,
         toplam: 1,
@@ -124,12 +126,37 @@ describe("epicKirilimi", () => {
       },
       {
         anahtar: "pi-e2",
+        squad: "pi",
         ad: "Program İzleme · Epic 2",
         kapanan: 1,
         toplam: 2,
         ekipSirasi: 1,
       },
     ]);
+  });
+});
+
+describe("epicSutunlari", () => {
+  const satir = (squad: string, epic: number, ekipSirasi: number) => ({
+    anahtar: `${squad}-e${epic}`,
+    squad,
+    ad: `${squad} · Epic ${epic}`,
+    kapanan: 0,
+    toplam: 1,
+    ekipSirasi,
+  });
+
+  it("solda Günlük ve 360, sağda Marketplace ve PİZ; epic sırası korunur", () => {
+    const [sol, sag] = epicSutunlari([
+      satir("d360", 1, 0),
+      satir("gnl", 2, 1),
+      satir("gnl", 3, 1),
+      satir("mkt", 4, 2),
+      satir("pi", 4, 3),
+      satir("pi", 5, 3),
+    ]);
+    expect(sol.map((e) => e.anahtar)).toEqual(["gnl-e2", "gnl-e3", "d360-e1"]);
+    expect(sag.map((e) => e.anahtar)).toEqual(["mkt-e4", "pi-e4", "pi-e5"]);
   });
 });
 
