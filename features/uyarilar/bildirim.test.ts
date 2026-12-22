@@ -58,7 +58,7 @@ describe("cubukOlcegi", () => {
 });
 
 describe("ayrinti ve bağlantı", () => {
-  it("dört kutu", () => {
+  it("ilk görülme ve karar", () => {
     const s = ayrintiSatirlari({
       id: "a",
       tur: "ekip_kritik",
@@ -69,14 +69,8 @@ describe("ayrinti ve bağlantı", () => {
       kararDurumu: "decided",
       baglanti: "/ekip",
     });
-    expect(s.map((r) => r.ad)).toEqual([
-      "Uyarı türü",
-      "Eşik",
-      "İlk görülme",
-      "Karar",
-    ]);
-    expect(s[1]?.deger).toBe("—");
-    expect(s[3]?.deger).toBe("Karar alındı");
+    expect(s.map((r) => r.ad)).toEqual(["İlk görülme", "Karar"]);
+    expect(s[1]?.deger).toBe("Karar alındı");
   });
   it("yalnız uygulama içi bağlantı", () => {
     expect(kaynakAdresi("/ekip/1")).toBe("/ekip/1");

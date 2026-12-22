@@ -13,7 +13,6 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import type { AcikUyariOzeti } from "@/components/AcikUyarilar";
 import { uyariHedefi } from "@/lib/uyari";
 
 import { zilSayisiniGetir, zilUyarilariniGetir } from "./actions";
@@ -32,7 +31,14 @@ import {
   turAdi,
   type BildirimGrubu,
 } from "./bildirim";
-import { yeniUyariGeldi, zilEtiketi, zilRozeti, type ZilOkumasi } from "./zil";
+import { KonuKarti } from "./KonuKarti";
+import {
+  yeniUyariGeldi,
+  zilEtiketi,
+  zilRozeti,
+  type ZilOkumasi,
+  type ZilUyarisi,
+} from "./zil";
 
 /** Açık uyarı sayısının yeniden okunma aralığı (ms). */
 const ZIL_OKUMA_ARALIGI = 5 * 60_000;
@@ -40,8 +46,8 @@ const ZIL_OKUMA_ARALIGI = 5 * 60_000;
 // Zil ve bildirimler · 195, tuval "Üst bar ile sayfa" (Bildirimler). Zile
 // tıklanınca altında 400 px'lik pencere açılır: başlık, "Tümünü okundu say",
 // Tümü / Okunmamış sekmeleri ve açık uyarıların listesi. Bir öğeye
-// tıklanınca ortada ayrıntı penceresi açılır (önceki / sonraki, okundu
-// işareti, kaynağa git). Veri Uyarılar sayfasıyla aynı: son hesaplamanın
+// tıklanınca ortada ayrıntı penceresi açılır (ekip ya da katılımcı kartı,
+// önceki / sonraki, okundu işareti, kaynağa git). Veri Uyarılar sayfasıyla aynı: son hesaplamanın
 // açık uyarıları (zil.ts; rol ve izin sunucuda). Okundu bilgisi bu
 // tarayıcıda tutulur (bildirim.ts).
 
@@ -202,7 +208,7 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
   const [sonSayi, setSonSayi] = useState(acikSayisi(ilk));
   const [salliyor, setSalliyor] = useState(false);
 
-  const uyarilar: readonly AcikUyariOzeti[] =
+  const uyarilar: readonly ZilUyarisi[] =
     okuma?.durum === "tamam" ? okuma.uyarilar : [];
   const okunmamis = okunmamisSayisi(uyarilar, okunan);
   // Liste okunduysa rozet okunmamışları, okunmadıysa açık sayıyı gösterir.
@@ -520,7 +526,7 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
         onClick={(e) => {
           if (e.target === e.currentTarget) setSecili(null);
         }}
-        className="mx-auto mt-28 mb-auto w-140 max-w-dvw rounded-bildirim-ayrinti bg-kabuk p-0 text-foreground shadow-bildirim-ayrinti backdrop:bg-siyah/40 motion-safe:animate-ayrinti-ac"
+        className="mx-auto mt-8 mb-auto w-140 max-w-dvw rounded-bildirim-ayrinti bg-kabuk p-0 text-foreground shadow-bildirim-ayrinti backdrop:bg-siyah/40 motion-safe:animate-ayrinti-ac"
       >
         {s && sGrup && olcek ? (
           <div className="flex flex-col gap-4.5 px-6 pt-5.5 pb-6">
@@ -585,6 +591,10 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
                 {turAdi(s.tur)}
               </h2>
               <p className="text-body-md text-muted-foreground">{s.aciklama}</p>
+
+              {s.konuTuru === "ekip" || s.konuTuru === "katilimci" ? (
+                <KonuKarti key={s.id} uyariId={s.id} />
+              ) : null}
 
               <div className="flex flex-col gap-2 rounded-bildirim-kutu bg-kabuk-uzerine p-4">
                 <div className="flex items-baseline justify-between">

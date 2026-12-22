@@ -95,13 +95,11 @@ export function cubukOlcegi(
   };
 }
 
-/** Ayrıntı penceresindeki dört kutu. */
+/** Ayrıntı penceresindeki kutular; tür başlıkta, eşik çubukta yazar. */
 export function ayrintiSatirlari(
   u: AcikUyariOzeti,
 ): { ad: string; deger: string }[] {
   return [
-    { ad: "Uyarı türü", deger: turAdi(u.tur) },
-    { ad: "Eşik", deger: sayiYaz(u.esik) },
     { ad: "İlk görülme", deger: formatTarihSaat(u.ilkGorulme) },
     {
       ad: "Karar",

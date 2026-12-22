@@ -1,4 +1,5 @@
 import type { AcikUyariOzeti } from "@/components/AcikUyarilar";
+import type { KonuTuru } from "@/lib/uyari";
 import type { UyariOkumaSonucu } from "@/lib/uyari-kayit";
 import { ekraniGorebilir, type Oturum } from "@/lib/yetki";
 
@@ -8,14 +9,16 @@ import { ekraniGorebilir, type Oturum } from "@/lib/yetki";
 // kalkınca zil eski hesaplamada kalıyordu), sonra açık uyarılar okunur.
 // Rozet sayısı hesaplama tetiklemez.
 //
-// Modalda kişi adı yok: istemciye yalnız tür, açıklama, değer / eşik, ilk
-// görülme, karar durumu ve kaynak bağlantısı gider (detay ekranlarındaki
-// açık uyarılarla aynı; components/AcikUyarilar.tsx). Açıklamada kişi adı
+// Listede kişi adı yok: istemciye yalnız tür, konu türü, açıklama, değer /
+// eşik, ilk görülme, karar durumu ve kaynak bağlantısı gider. Ekip ve
+// katılımcı bilgisi bildirim açılınca ayrı okunur (konu-karti.ts). Açıklamada kişi adı
 // yazılmaz (lib/uyari.ts), bu yüzden erişim kaydı gerekmez. Konu kimliği ve
 // karar notu istemciye gönderilmez.
 
+export type ZilUyarisi = AcikUyariOzeti & { konuTuru: KonuTuru };
+
 export type ZilOkumasi =
-  | { durum: "tamam"; uyarilar: AcikUyariOzeti[] }
+  | { durum: "tamam"; uyarilar: ZilUyarisi[] }
   | { durum: "yetkisiz" }
   | { durum: "hata" };
 
@@ -62,6 +65,7 @@ export async function zilUyarilariniOku({
       uyarilar: sonuc.acik.map((u) => ({
         id: u.id,
         tur: u.tur,
+        konuTuru: u.konu.tur,
         aciklama: u.aciklama,
         deger: u.deger,
         esik: u.esik,

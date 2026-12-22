@@ -95,6 +95,7 @@ describe("zilUyarilariniOku", () => {
         {
           id: "7",
           tur: "talep_yanit_bekliyor",
+          konuTuru: "katilimci",
           aciklama: "2 talep 10 günden uzun süredir yanıt bekliyor.",
           deger: 2,
           esik: 10,

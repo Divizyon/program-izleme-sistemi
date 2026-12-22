@@ -21,7 +21,12 @@ import {
   type UyariYenilemeSonucu,
 } from "@/lib/uyari-kayit";
 import type { TurAyariSatiri, TurGuncellemesi } from "@/lib/uyari-ayarlari";
-import { KONU_TURU_DB, type UyariTuru } from "@/lib/uyari";
+import {
+  KONU_TURU_DB,
+  type KonuTuru,
+  type UyariKonusu,
+  type UyariTuru,
+} from "@/lib/uyari";
 
 // Uyarı kaydının veritabanı işleri · E7-T01. Ekranlar (E7-T04 Uyarılar,
 // E7-T05 detaylar, panel menüsündeki sayı) tabloları kendisi okumaz;
@@ -282,6 +287,31 @@ export async function acikUyarilariOku(): Promise<UyariOkumaSonucu> {
     },
     { yalnizAcik: true },
   );
+}
+
+/**
+ * Açık uyarının konusu (zildeki ekip / katılımcı kartı). İzin yoksa
+ * "yetkisiz", açık uyarı yoksa null; hata fırlatır.
+ */
+export async function uyariKonusunuOku(
+  uyariId: number,
+): Promise<UyariKonusu | "yetkisiz" | null> {
+  if (!(await uyariIzniVar())) return "yetkisiz";
+  const sonuc = await izleme()
+    .from("alerts")
+    .select("subject_type, subject_id")
+    .eq("id", uyariId)
+    .is("closed_at", null)
+    .maybeSingle();
+  hataVarsa("Uyarının konusu okunamadı", sonuc);
+  const satir = sonuc.data as {
+    subject_type: string;
+    subject_id: string;
+  } | null;
+  const tur = (Object.keys(KONU_TURU_DB) as KonuTuru[]).find(
+    (t) => KONU_TURU_DB[t] === satir?.subject_type,
+  );
+  return satir && tur ? { tur, id: satir.subject_id } : null;
 }
 
 /**
