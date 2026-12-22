@@ -4,7 +4,8 @@ import { cache } from "react";
 export const OKUMA_SURESI_MS = 15_000;
 
 /** Yalnız okuyan veritabanı fonksiyonları; öteki rpc çağrıları yazma sayılır. */
-const OKUYAN_RPC = /\/rpc\/(has_permission$|gunluk_|marketplace_|luma_)/;
+const OKUYAN_RPC =
+  /\/rpc\/(has_permission$|ekran_kabugu$|degerlendirme_ekrani$|talep_ekrani$|gunluk_|marketplace_|luma_)/;
 
 /**
  * Bu sayfa çizimindeki okumalar (React cache: istek başına bir Map).

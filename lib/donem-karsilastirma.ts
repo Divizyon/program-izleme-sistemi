@@ -39,12 +39,6 @@ export interface PuanKaydi {
   degerlendirici: Degerlendirici;
   /** 360 vermediyse null. */
   puan: number | null;
-  /**
-   * Bu puan akran eşiği yüzünden gösterilmiyor (akran sayısı 3'ün altında;
-   * K9). Yalnızca akran ve genel puanda true olur; öz, mentor ve program
-   * puanı eşikten etkilenmez.
-   */
-  akranEsigiAltinda: boolean;
 }
 
 /** 360'ın bir dönemde bir ekibe verdiği yetkinlik ortalaması (Toplam). */
@@ -81,8 +75,6 @@ export const KARSILASTIRMA_METINLERI = {
   donemYok: "Sonucu olan dönem yok.",
   ayniDonem: "Aynı dönem iki kez seçilemez.",
   baslangicta: (ad: string) => `${ad} döneminde değerlendirmesi yok`,
-  akranEsigi: (ad: string) =>
-    `${ad} döneminde akran sayısı 3'ten az; bu puan gösterilmiyor`,
   ekipTekDonem: (ad: string) =>
     `Yalnızca ${ad} döneminde sonucu var; değişim gösterilmiyor`,
   ekipTurYok:
@@ -186,11 +178,11 @@ export function degisim(baslangic: number, karsilastirma: number): Degisim {
   };
 }
 
-/** Gösterilebilir puan: 360 verdi ve akran eşiğinin altında değil. */
+/** Gösterilebilir puan: 360 verdi. */
 function gosterilir(k: PuanKaydi | undefined): k is PuanKaydi & {
   puan: number;
 } {
-  return k !== undefined && k.puan !== null && !k.akranEsigiAltinda;
+  return k !== undefined && k.puan !== null;
 }
 
 function ortalama(sayilar: readonly number[]): number | null {
@@ -228,26 +220,19 @@ function hucre(
   secim: Extract<KarsilastirmaSecimi, { durum: "secili" }>,
 ): DegisimHucresi {
   const M = KARSILASTIRMA_METINLERI;
-  if (a === undefined || (a.puan === null && !a.akranEsigiAltinda)) {
+  if (!gosterilir(a)) {
     return { durum: "yok", neden: M.baslangicta(secim.baslangic.ad) };
   }
-  if (b === undefined || (b.puan === null && !b.akranEsigiAltinda)) {
+  if (!gosterilir(b)) {
     return { durum: "yok", neden: M.baslangicta(secim.karsilastirma.ad) };
   }
-  if (a.akranEsigiAltinda) {
-    return { durum: "yok", neden: M.akranEsigi(secim.baslangic.ad) };
-  }
-  if (b.akranEsigiAltinda) {
-    return { durum: "yok", neden: M.akranEsigi(secim.karsilastirma.ad) };
-  }
-  return { durum: "var", degisim: degisim(a.puan!, b.puan!) };
+  return { durum: "var", degisim: degisim(a.puan, b.puan) };
 }
 
 /**
  * Katılımcı düzeyi (US-5.2.4): her katılımcı için yetkinlik bazında başlangıç,
  * karşılaştırma ve değişim; seçilen değerlendirici türüne göre. Yalnızca bir
- * dönemde değerlendirilen ya da bir dönemde akran eşiğinin altında kalan
- * katılımcının o puanı için değişim gösterilmez, nedeni yazılır.
+ * dönemde değerlendirilen katılımcının o puanı için değişim gösterilmez, nedeni yazılır.
  */
 export function katilimciDegisimleri(
   kayitlar: readonly PuanKaydi[],

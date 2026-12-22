@@ -2,12 +2,6 @@ import { z } from "zod";
 
 import { kimlik } from "@/lib/dogrulama";
 
-import {
-  AKRAN_TURU,
-  akranSayisiEsikAltinda,
-  type AkranSayimi,
-} from "./akran-esigi";
-
 // 360'ın dv#203 ile gelen görünümleri (T-3.3; sözleşme divizyon-veri
 // docs/izleme/pizle_360_v1-sozlesme.md Rev. 18). Saf mantık; okuma okuma.ts'te.
 //
@@ -90,9 +84,9 @@ export interface RolSeviyeSatiri {
   katilimci: string;
   yetkinlik: string;
   rol: string;
-  /** Eşik altında akran satırında boş. */
+  /** 360 vermezse boş. */
   puan: number | null;
-  /** 360'ın rol seviyesi; vermezse ya da eşik altında akran satırında boş. */
+  /** 360'ın rol seviyesi; vermezse boş. */
   seviye: string | null;
   /** Seviyenin roldeki sırası (1 = en düşük); seviye boşsa boş. */
   seviyeSirasi: number | null;
@@ -105,10 +99,8 @@ export interface MetinSatiri {
   rol: string;
   yetkinlik: string;
   soru: string;
-  /** Akran eşiği altında boş (peer_hidden ya da akran sayısı < 3). */
+  /** 360 gizli işaretlediyse (peer_hidden) boş. */
   metin: string | null;
-  /** E5-T03: metin akran eşiği yüzünden boş. */
-  gizli: boolean;
 }
 
 export interface OzFarkiSatiri {
@@ -122,8 +114,6 @@ export interface OzFarkiSatiri {
   karsilastirma: number | null;
   fark: number | null;
   etiket: string | null;
-  /** Eşik altında akran puanı, karşılaştırma, fark ve etiket boş. */
-  gizli: boolean;
 }
 
 export interface YetkinlikPuani {
@@ -143,23 +133,17 @@ const tr = (a: string, b: string) => a.localeCompare(b, "tr");
 export function rolSeviyeleri(
   satirlar: readonly TurSatiri[],
   adlar: Adlar,
-  sayim: AkranSayimi,
 ): RolSeviyeSatiri[] {
   return satirlar
     .map((s) => {
-      // Bu görünümün eşiği uyguladığı sözleşmede yazmıyor; ilişki satırından
-      // sayılır (akran puanı dolu gelse de eşik altında boş).
-      const gizli =
-        s.rater_type === AKRAN_TURU &&
-        akranSayisiEsikAltinda(s.period_id, s.participant_id, sayim);
       return {
         katilimciId: s.participant_id,
         katilimci: adlar.kisi(s.participant_id),
         yetkinlik: adlar.yetkinlik(s.competency_id),
         rol: adlar.rol(s.rater_type),
-        puan: gizli ? null : (s.score ?? null),
-        seviye: gizli ? null : (s.level_label ?? null),
-        seviyeSirasi: gizli ? null : (s.level_rank ?? null),
+        puan: s.score ?? null,
+        seviye: s.level_label ?? null,
+        seviyeSirasi: s.level_rank ?? null,
       };
     })
     .sort(
@@ -173,15 +157,9 @@ export function rolSeviyeleri(
 export function metinler(
   satirlar: readonly MetinHamSatiri[],
   adlar: Adlar,
-  sayim: AkranSayimi,
 ): MetinSatiri[] {
   return satirlar
     .map((s) => {
-      const akran = s.rater_type === AKRAN_TURU;
-      const gizli =
-        akran &&
-        (s.peer_hidden === true ||
-          akranSayisiEsikAltinda(s.period_id, s.ratee_id, sayim));
       return {
         katilimciId: s.ratee_id,
         katilimci: adlar.kisi(s.ratee_id),
@@ -191,8 +169,7 @@ export function metinler(
             ? "Genel"
             : adlar.yetkinlik(s.competency_id),
         soru: s.question_body ?? "—",
-        metin: gizli ? null : (s.text_answer ?? null),
-        gizli,
+        metin: s.peer_hidden ? null : (s.text_answer ?? null),
       };
     })
     .sort(
@@ -206,13 +183,10 @@ export function metinler(
 export function ozFarklari(
   satirlar: readonly OzFarkiHamSatiri[],
   adlar: Adlar,
-  sayim: AkranSayimi,
 ): OzFarkiSatiri[] {
   return satirlar
     .map((s) => {
-      const gizli =
-        s.peer_hidden === true ||
-        akranSayisiEsikAltinda(s.period_id, s.participant_id, sayim);
+      const gizli = s.peer_hidden === true;
       return {
         katilimciId: s.participant_id,
         katilimci: adlar.kisi(s.participant_id),
@@ -226,7 +200,6 @@ export function ozFarklari(
           gizli || !s.self_gap_label
             ? null
             : (FARK_ETIKETLERI[s.self_gap_label] ?? s.self_gap_label),
-        gizli,
       };
     })
     .sort(

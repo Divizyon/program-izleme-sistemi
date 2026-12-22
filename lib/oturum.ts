@@ -4,6 +4,7 @@ import { cache } from "react";
 import { connection } from "next/server";
 
 import { izlemeRolunuSec, type Oturum } from "@/lib/yetki";
+import { kabuguOku } from "@/lib/supabase/kabuk";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 /**
@@ -13,7 +14,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
  * (ES256, JWKS) doğrulanır, Supabase Auth'a istek atılmaz (getSession()
  * kullanılmaz). Kapatılan bir oturum jeton süresi dolana kadar (en çok
  * 1 saat) geçerli kalır; PO kararı, 13 Aralık. Rol, kullanıcının
- * oturumuyla ortak.user_roles'tan her istekte okunur; RLS kullanıcıya
+ * oturumuyla her istekte okunur (kabuk ya da ortak.user_roles); RLS kullanıcıya
  * yalnızca kendi rollerini döndürür, rol kaldırılınca erişim hemen kapanır.
  * Rol okunamazsa rol yok sayılır: yetki şüphede kapalı kalır.
  *
@@ -28,6 +29,24 @@ export const oturumuOku = cache(async (): Promise<Oturum> => {
   const { data: dogrulama } = await supabase.auth.getClaims();
   const kullaniciId = dogrulama?.claims.sub;
   if (!kullaniciId) return null;
+
+  // Roller tek kabuk okumasıyla gelir; fonksiyon henüz yoksa eski okuma.
+  let kabuk;
+  try {
+    kabuk = await kabuguOku();
+  } catch {
+    return { kullaniciId, rol: null };
+  }
+  if (kabuk !== undefined) {
+    const rol = izlemeRolunuSec(
+      (kabuk?.roller ?? []).map((r) => ({
+        anahtar: r.key,
+        bitis: r.expires_at,
+      })),
+      new Date(),
+    );
+    return { kullaniciId, rol };
+  }
 
   const { data, error } = await supabase
     .schema("ortak")

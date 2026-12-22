@@ -37,6 +37,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { kisiselVeriyiGorebilir } from "@/lib/yetki";
@@ -74,16 +75,7 @@ export const marketplaceBagimliliklari: MarketplaceOkumaBagimliliklari = {
   async izinVar() {
     const oturum = await oturumuOku();
     if (!oturum?.rol) return false;
-    const supabase = await sunucuIstemcisi();
-    const { data, error } = await supabase
-      .schema("ortak")
-      .rpc("has_permission", {
-        p_app: "izleme",
-        p_resource: MARKETPLACE_IZIN_KAYNAGI,
-        p_action: "read",
-      });
-    if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-    return data === true;
+    return izlemeIzniVar(MARKETPLACE_IZIN_KAYNAGI);
   },
 
   async kisiGorebilir() {

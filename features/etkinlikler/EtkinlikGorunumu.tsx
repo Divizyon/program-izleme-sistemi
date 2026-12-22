@@ -9,11 +9,11 @@ import { Ikon } from "@/components/Ikon";
 import { KayanSecim } from "@/components/KayanSecim";
 import { istanbulGunu } from "@/lib/devam";
 import {
-  etkinliginProgrami,
+  etkinlikProgramlari,
   GELISIM_PROGRAMLARI,
-  type GelisimProgramiKodu,
-  VARSAYILAN_GELISIM_PROGRAMI,
-} from "@/lib/gelisim-programlari";
+  type GelisimProgrami,
+  VARSAYILAN_PROGRAM,
+} from "@/lib/gelisim-programi";
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 import { formatGun } from "@/lib/tarih";
 
@@ -88,16 +88,14 @@ export function EtkinlikGorunumu({
 
   // Program filtresi (Sıla Ergezen, 22 Ara): ekran seçili programın
   // etkinlikleriyle çizilir. Program değişince açık etkinlik kapanır.
-  const [program, setProgram] = useState<GelisimProgramiKodu>(
-    VARSAYILAN_GELISIM_PROGRAMI,
-  );
-  const etkinlikler = tumEtkinlikler.filter(
-    (e) => etkinliginProgrami(e) === program,
+  const [program, setProgram] = useState<GelisimProgrami>(VARSAYILAN_PROGRAM);
+  const etkinlikler = tumEtkinlikler.filter((e) =>
+    etkinlikProgramlari(e.id).includes(program),
   );
   const programSecenekleri = GELISIM_PROGRAMLARI.map((p) => ({
     deger: p.kod,
     etiket: p.ad,
-    not: `${tumEtkinlikler.filter((e) => etkinliginProgrami(e) === p.kod).length} etkinlik`,
+    not: `${tumEtkinlikler.filter((e) => etkinlikProgramlari(e.id).includes(p.kod)).length} etkinlik`,
   }));
   const programFiltresi = (
     <section

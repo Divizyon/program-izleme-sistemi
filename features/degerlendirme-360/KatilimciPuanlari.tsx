@@ -117,11 +117,7 @@ export function KatilimciPuanlari({
                     {puanYazOndalikli(p.self_score)}
                   </td>
                   <td className={SAYI_HUCRE}>
-                    {s.akranEsigiAltinda ? (
-                      <span className="text-sonuc-soluk">yetersiz</span>
-                    ) : (
-                      puanYazOndalikli(p.teammate_score)
-                    )}
+                    {puanYazOndalikli(p.teammate_score)}
                   </td>
                   <td className={SAYI_HUCRE}>
                     {puanYazOndalikli(p.mentor_score)}
@@ -133,26 +129,22 @@ export function KatilimciPuanlari({
                     {puanYazOndalikli(p.technical_score)}
                   </td>
                   <td className={HUCRE}>
-                    {s.akranEsigiAltinda ? (
-                      <Rozet tur="notr">{M.akranYetersiz}</Rozet>
-                    ) : (
-                      <span className="flex items-center gap-2.5">
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-10 shrink-0 min-[90rem]:w-20 overflow-hidden rounded-hap bg-sonuc-gelismeli/60"
+                      >
                         <span
-                          aria-hidden="true"
-                          className="h-1.5 w-10 shrink-0 min-[90rem]:w-20 overflow-hidden rounded-hap bg-sonuc-gelismeli/60"
-                        >
-                          <span
-                            className="block h-full rounded-hap bg-sonuc-dolu"
-                            style={{
-                              width: `${((p.overall_score ?? 0) / 5) * 100}%`,
-                            }}
-                          />
-                        </span>
-                        <span className={`font-bold text-foreground ${SAYI}`}>
-                          {puanYazOndalikli(p.overall_score)}
-                        </span>
+                          className="block h-full rounded-hap bg-sonuc-dolu"
+                          style={{
+                            width: `${((p.overall_score ?? 0) / 5) * 100}%`,
+                          }}
+                        />
                       </span>
-                    )}
+                      <span className={`font-bold text-foreground ${SAYI}`}>
+                        {puanYazOndalikli(p.overall_score)}
+                      </span>
+                    </span>
                   </td>
                   <td
                     className={`${HUCRE} text-center font-medium text-sonuc-soluk ${SAYI}`}
@@ -268,7 +260,7 @@ function CevapPenceresi({
                   {m.rol} · {m.yetkinlik} · {m.soru}
                 </p>
                 <p className="mt-1 text-body-md whitespace-pre-wrap text-foreground">
-                  {m.metin ?? (m.gizli ? M.akranYetersiz : "—")}
+                  {m.metin ?? "—"}
                 </p>
               </li>
             ))}

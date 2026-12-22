@@ -3,7 +3,7 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { ETKINLIK_METINLERI } from "@/lib/etkinlik-verisi";
 import { oturumuOku } from "@/lib/oturum";
-import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
+import { acikUyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { LumaAktarimFormu } from "../luma-aktarimi/LumaAktarimFormu";
@@ -52,7 +52,7 @@ export async function EtkinliklerEkrani() {
   // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder.
   const [veri, uyariOkumasi] = await Promise.all([
     etkinliklerVerisiniOku(),
-    uyarilariOku({ yalnizAcik: true }),
+    acikUyarilariOku(),
   ]);
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("gunluk");

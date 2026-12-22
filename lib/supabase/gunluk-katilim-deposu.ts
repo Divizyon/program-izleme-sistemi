@@ -23,6 +23,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -63,16 +64,7 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
   async izinVar() {
     const oturum = await oturumuOku();
     if (!oturum?.rol) return false;
-    const supabase = await sunucuIstemcisi();
-    const { data, error } = await supabase
-      .schema("ortak")
-      .rpc("has_permission", {
-        p_app: "izleme",
-        p_resource: KATILIM_IZIN_KAYNAGI,
-        p_action: "read",
-      });
-    if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-    return data === true;
+    return izlemeIzniVar(KATILIM_IZIN_KAYNAGI);
   },
 
   /** @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta. */

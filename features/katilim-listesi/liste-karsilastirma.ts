@@ -1,8 +1,5 @@
 import { formatOran } from "@/lib/devam";
-import {
-  ekibinProgrami,
-  type GelisimProgramiKodu,
-} from "@/lib/gelisim-programlari";
+import { ekipProgrami, type GelisimProgrami } from "@/lib/gelisim-programi";
 
 import type { TumListeKisisi } from "./tum-liste";
 
@@ -36,22 +33,22 @@ export function suz(
   );
 }
 
-/** Programdaki kişiler (ekibin programına göre; lib/gelisim-programlari). */
+/** Programdaki kişiler (ekibin programına göre; lib/gelisim-programi). */
 export function programdakiler(
   liste: readonly TumListeKisisi[],
-  program: GelisimProgramiKodu,
+  program: GelisimProgrami,
 ): TumListeKisisi[] {
-  return liste.filter((k) => ekibinProgrami(k.ekip) === program);
+  return liste.filter((k) => ekipProgrami(k.ekip) === program);
 }
 
 /** Programın ekipleri, kişi sayılarıyla; sıra verilen ekip sırası. */
 export function programEkipSayilari(
   ekipler: readonly string[],
   kisiler: readonly TumListeKisisi[],
-  program: GelisimProgramiKodu,
+  program: GelisimProgrami,
 ): { ad: string; kisi: number }[] {
   return ekipler
-    .filter((e) => ekibinProgrami(e) === program)
+    .filter((e) => ekipProgrami(e) === program)
     .map((ad) => ({ ad, kisi: kisiler.filter((k) => k.ekip === ad).length }));
 }
 

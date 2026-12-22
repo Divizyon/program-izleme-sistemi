@@ -23,9 +23,9 @@ import {
 import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 import {
   GELISIM_PROGRAMLARI,
-  type GelisimProgramiKodu,
-  VARSAYILAN_GELISIM_PROGRAMI,
-} from "@/lib/gelisim-programlari";
+  type GelisimProgrami,
+  VARSAYILAN_PROGRAM,
+} from "@/lib/gelisim-programi";
 
 import {
   bicimle,
@@ -154,9 +154,7 @@ export function TumListeGorunumu({
 }) {
   const { kisiler } = model;
   const toplamSprint = model.sprintAdlari.length;
-  const [program, setProgram] = useState<GelisimProgramiKodu>(
-    VARSAYILAN_GELISIM_PROGRAMI,
-  );
+  const [program, setProgram] = useState<GelisimProgrami>(VARSAYILAN_PROGRAM);
   const [squad, setSquad] = useState<EkipSuzgeci>(TUMU);
   const [arama, setArama] = useState("");
   const [sayfaNo, setSayfaNo] = useState(1);

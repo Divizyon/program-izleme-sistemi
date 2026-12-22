@@ -26,7 +26,6 @@ import type {
 
 export const KATILIMCI_DETAYI_METINLERI = {
   baslik: "Katılımcı detayı",
-  akranYetersiz: "Akran sayısı yetersiz",
   ozYok: "Öz değerlendirme gelmedi",
   digerleriYok: "Diğerlerinin değerlendirmesi gelmedi",
   farkYok: "360 farkı vermedi",
@@ -51,8 +50,7 @@ const TUR_SIRASI = [
   "member_to_program_team",
 ];
 
-export type PuanHucresi =
-  { tur: "deger"; deger: number } | { tur: "yok" } | { tur: "akranYetersiz" };
+export type PuanHucresi = { tur: "deger"; deger: number } | { tur: "yok" };
 
 export interface KatilimciSecenegi {
   id: string;
@@ -101,7 +99,6 @@ export interface DegerlendirenSatiri {
 export interface KatilimciDetayiVerisi {
   ad: string;
   ekip: string | null;
-  akranEsigiAltinda: boolean;
   /** Değerlendirici türüne göre puanlar (DEGERLENDIRICI_PUANLARI sırası). */
   turPuanlari: { ad: string; puan: PuanHucresi }[];
   genelPuan: PuanHucresi;
@@ -143,14 +140,13 @@ export function katilimciSecenekleri(
   );
 }
 
-function hucre(deger: number | null, akranYetersiz: boolean): PuanHucresi {
-  if (akranYetersiz) return { tur: "akranYetersiz" };
+function hucre(deger: number | null): PuanHucresi {
   return deger === null ? { tur: "yok" } : { tur: "deger", deger };
 }
 
 /**
  * Öz algı satırı. Etiket 360'ın etiketidir; burada eşik uygulanmaz,
- * yalnızca veri eksikse ya da akran eşiği altındaysa gösterilmez.
+ * yalnızca veri eksikse gösterilmez.
  */
 export function ozAlgiSatiri(s: {
   yetkinlik: string;
@@ -158,12 +154,10 @@ export function ozAlgiSatiri(s: {
   karsilastirma: number | null;
   fark: number | null;
   etiket: string | null;
-  gizli: boolean;
 }): OzAlgiSatiri {
   const M = KATILIMCI_DETAYI_METINLERI;
-  const neden = s.gizli
-    ? M.akranYetersiz
-    : s.oz === null
+  const neden =
+    s.oz === null
       ? M.ozYok
       : s.karsilastirma === null
         ? M.digerleriYok
@@ -173,8 +167,7 @@ export function ozAlgiSatiri(s: {
   return {
     yetkinlik: s.yetkinlik,
     oz: s.oz,
-    // Eşik altında diğerlerinin ortalaması akran puanını açığa çıkarabilir.
-    digerleri: s.gizli ? null : s.karsilastirma,
+    digerleri: s.karsilastirma,
     fark: neden === null ? s.fark : null,
     etiket: neden === null ? s.etiket : null,
     neden,
@@ -201,15 +194,11 @@ export function katilimciDetayi(
   const ozFarklari = donemler
     .flatMap((d) => d.ozFarklari)
     .filter((s) => s.katilimciId === katilimciId);
-  // Puan satırının işareti ya da öz farkı görünümünün işareti (peer_hidden
-  // veya ilişki sayımı); ikisi de akran-esigi.ts'ten.
-  const altinda =
-    (puanSatiri?.akranEsigiAltinda ?? false) || ozFarklari.some((s) => s.gizli);
   const puan = (alan: PuanAlani) => puanSatiri?.puanlar[alan] ?? null;
 
   const turPuanlari = DEGERLENDIRICI_PUANLARI.map(([alan, ad]) => ({
     ad,
-    puan: hucre(puan(alan), alan === "teammate_score" && altinda),
+    puan: hucre(puan(alan)),
   }));
 
   const yetkinlikPuanlari = donemler
@@ -257,9 +246,8 @@ export function katilimciDetayi(
   return {
     ad: secenek.ad,
     ekip: secenek.ekip,
-    akranEsigiAltinda: altinda,
     turPuanlari,
-    genelPuan: hucre(puan("overall_score"), altinda),
+    genelPuan: hucre(puan("overall_score")),
     yetkinlikPuanlari,
     ozAlgi,
     kimKime,

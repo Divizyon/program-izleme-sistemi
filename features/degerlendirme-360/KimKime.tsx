@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 
-import { AKRAN_ESIGI } from "@/lib/degerlendirme-360/akran-esigi";
 import type {
   DonemGorunumu,
   IliskiGorunumu,
@@ -158,9 +157,7 @@ export function KimKime({
             [
               "Değerlendiren akran",
               String(akranSayisi(iliskiler, kisi.id)),
-              akranSayisi(iliskiler, kisi.id) < AKRAN_ESIGI
-                ? "border-l-sonuc-olumsuz"
-                : "border-l-sonuc-soluk",
+              "border-l-sonuc-soluk",
             ],
           ]
         : [
@@ -303,9 +300,6 @@ export function KimKime({
                         : `${akranVerdigi(u.id).kisi} kişiye verdi`}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-1 empty:hidden">
-                      {akranSayisi(iliskiler, u.id) < AKRAN_ESIGI && (
-                        <Rozet tur="olumsuz">Akran &lt; {AKRAN_ESIGI}</Rozet>
-                      )}
                       {(etiketler.get(u.id) ?? []).map((e) => (
                         <Rozet
                           key={e}
@@ -430,12 +424,6 @@ export function KimKime({
                 </tbody>
               </TabloKabi>
             )}
-            <p className={SOLUK}>
-              Puanlar 360&apos;ın kim kime kayıtlarından gelir, yeniden
-              hesaplanmaz. Akran eşiği bu tabloda uygulanmaz. Değerlendirici
-              kimliği ve puanı ekip ve program görünümlerinde yer almaz. Kör
-              nokta / gizli güç eşiği 1,0.
-            </p>
           </section>
         )}
       </div>

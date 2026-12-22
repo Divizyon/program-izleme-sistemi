@@ -11,13 +11,6 @@ import {
 } from "@/lib/yetki";
 
 import {
-  AKRAN_TURU,
-  akranEsigiAltinda,
-  akranlariSay,
-  akranSayisiEsikAltinda,
-  esigiUygula,
-} from "@/lib/degerlendirme-360/akran-esigi";
-import {
   ADI_GIRILMEMIS,
   GORUNEN_SONUC_DURUMU,
   type AktarimLogu,
@@ -168,7 +161,6 @@ export interface EkipUyesi360 {
   ad: string;
   /** 360 vermezse null; akran eşiği altında akran ve genel null. */
   puanlar: Record<EkipPuanAlani, number | null>;
-  akranEsigiAltinda: boolean;
   /** Yetkinlik adına göre sıralı. */
   yetkinlikler: UyeYetkinlikSeviyesi[];
 }
@@ -277,7 +269,6 @@ export function ekipUyeleri(
     if (s.competency_id !== undefined && s.competency_name)
       yetkinlikAdlari.set(s.competency_id, s.competency_name);
   }
-  const sayim = akranlariSay(iliskiler.filter((i) => i.period_id === donemId));
 
   const turlerKisiye = new Map<string, TurSatiri[]>();
   for (const t of turler) {
@@ -300,20 +291,9 @@ export function ekipUyeleri(
       gosterilmeyen += 1;
       continue;
     }
-    const altinda = akranEsigiAltinda(
-      donemId,
-      id,
-      sayim,
-      s.teammate_score ?? null,
-    );
-    const puanlar = esigiUygula(
-      Object.fromEntries(
-        EKIP_PUAN_ALANLARI.map((alan) => [alan, s[alan] ?? null]),
-      ) as Record<EkipPuanAlani, number | null>,
-      altinda,
-    );
-    // 360° ekranındaki rol seviyesiyle aynı kural (ek-gorunumler.ts).
-    const akranGizli = akranSayisiEsikAltinda(donemId, id, sayim);
+    const puanlar = Object.fromEntries(
+      EKIP_PUAN_ALANLARI.map((alan) => [alan, s[alan] ?? null]),
+    ) as Record<EkipPuanAlani, number | null>;
     const yetkinlikler = new Map<string, UyeYetkinlikSeviyesi>();
     for (const t of turlerKisiye.get(id) ?? []) {
       if (!(SEVIYE_ROL_LISTESI as string[]).includes(t.rater_type)) continue;
@@ -325,15 +305,13 @@ export function ekipUyeleri(
         yetkinlik,
         seviyeler: { self: null, teammate: null, mentor: null },
       };
-      satir.seviyeler[rol] =
-        rol === AKRAN_TURU && akranGizli ? null : (t.level_label ?? null);
+      satir.seviyeler[rol] = t.level_label ?? null;
       yetkinlikler.set(t.competency_id, satir);
     }
     uyeler.push({
       katilimciId: id,
       ad: kisi.ad || ADI_GIRILMEMIS,
       puanlar,
-      akranEsigiAltinda: altinda,
       yetkinlikler: [...yetkinlikler.values()].sort(
         (a, b) =>
           tr(a.yetkinlik, b.yetkinlik) || tr(a.yetkinlikId, b.yetkinlikId),

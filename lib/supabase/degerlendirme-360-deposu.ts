@@ -13,6 +13,7 @@ import type { HamEnvanter } from "@/lib/envanter-ilerlemesi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -219,22 +220,10 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   },
 
   async izinler(): Promise<Izinler> {
-    const supabase = await sunucuIstemcisi();
-    const sor = async (kaynak: string) => {
-      const { data, error } = await supabase
-        .schema("ortak")
-        .rpc("has_permission", {
-          p_app: "izleme",
-          p_resource: kaynak,
-          p_action: "read",
-        });
-      if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-      return data === true;
-    };
     const [sonucOkur, kisiOkur, iliskiOkur] = await Promise.all([
-      sor(IZIN_KAYNAKLARI.sonuc),
-      sor(IZIN_KAYNAKLARI.kisi),
-      sor(IZIN_KAYNAKLARI.iliski),
+      izlemeIzniVar(IZIN_KAYNAKLARI.sonuc),
+      izlemeIzniVar(IZIN_KAYNAKLARI.kisi),
+      izlemeIzniVar(IZIN_KAYNAKLARI.iliski),
     ]);
     return { sonucOkur, kisiOkur, iliskiOkur };
   },

@@ -32,9 +32,9 @@ export type GelisimProgrami = (typeof GELISIM_PROGRAMLARI)[number]["kod"];
 /** Kaynağı olmayan ekip ve etkinliklerin programı (geçici). */
 export const VARSAYILAN_PROGRAM: GelisimProgrami = "yazilim";
 
-/** Ekibin programı. */
-export function ekipProgrami(ekipId: string): GelisimProgrami {
-  void ekipId;
+/** Ekibin programı; ekipsiz kişi de bugün Yazılım'da sayılır. */
+export function ekipProgrami(ekip: string | null): GelisimProgrami {
+  void ekip;
   return VARSAYILAN_PROGRAM;
 }
 

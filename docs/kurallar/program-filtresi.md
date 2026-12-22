@@ -1,8 +1,8 @@
 # Program filtresi (Katılımcı listesi ve Etkinlikler)
 
 - **Task:** [CU-z8r3feekvk · Katılımcılar · Üstteki ekipler yerine program filtresi koy](https://app.clickup.com/t/z8r3feekvk) · [CU-z8r3feekvw · Etkinlikler · Program filtresi ekle](https://app.clickup.com/t/z8r3feekvw)
-- **Kod:** [`lib/gelisim-programlari.ts`](../../lib/gelisim-programlari.ts) (programlar ve geçici eşleme, saf) · [`features/katilim-listesi/liste-karsilastirma.ts`](../../features/katilim-listesi/liste-karsilastirma.ts) (`programdakiler`, `programEkipSayilari`) · [`features/etkinlikler/EtkinlikGorunumu.tsx`](../../features/etkinlikler/EtkinlikGorunumu.tsx)
-- **Test:** [`lib/gelisim-programlari.test.ts`](../../lib/gelisim-programlari.test.ts) · [`features/katilim-listesi/liste-karsilastirma.test.ts`](../../features/katilim-listesi/liste-karsilastirma.test.ts)
+- **Kod:** [`lib/gelisim-programi.ts`](../../lib/gelisim-programi.ts) (programlar ve geçici eşleme, saf) · [`features/katilim-listesi/liste-karsilastirma.ts`](../../features/katilim-listesi/liste-karsilastirma.ts) (`programdakiler`, `programEkipSayilari`) · [`features/etkinlikler/EtkinlikGorunumu.tsx`](../../features/etkinlikler/EtkinlikGorunumu.tsx)
+- **Test:** [`lib/gelisim-programi.test.ts`](../../lib/gelisim-programi.test.ts) · [`features/katilim-listesi/liste-karsilastirma.test.ts`](../../features/katilim-listesi/liste-karsilastirma.test.ts)
 - **Tasarım:** program filtresi tuvali (Katılımcı listesi · program filtresi V1, Etkinlikler · program filtresi V1)
 
 ## Kurallar
@@ -16,4 +16,4 @@
 | Etkinlikler         | Takvim, liste, bu hafta, plan, katılım özeti ve ekip kırılımı seçili programın etkinlikleriyle çizilir. Seçeneklerde etkinlik sayısı. Program değişince açık etkinlik kapanır.                     |
 | Boş program         | Programda kişi ya da etkinlik yoksa "Bu programda henüz veri yok."                                                                                                                                 |
 
-Kaynak gelince yalnız `ekibinProgrami` ve `etkinliginProgrami` değişir; ekranlar aynı kalır.
+Kaynak gelince yalnız `ekipProgrami` ve `etkinlikProgramlari` değişir; ekranlar aynı kalır.

@@ -64,7 +64,6 @@ export function ProgramEkipSonuclari({
         aciklama={[
           "Program sonucu, geçerli puanı olan katılımcıların ortalamasıdır.",
           "Ekip sonucu (yetkinlik bazlı ve genel dönem puanına dayalı ekip ortalaması) 360°'tan hazır gelir.",
-          "Akranı 3'ten az olan katılımcı akran ve genel dönem puanında sayılmaz.",
         ]}
       />
 

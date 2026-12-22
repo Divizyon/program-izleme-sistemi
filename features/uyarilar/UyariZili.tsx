@@ -1,5 +1,5 @@
 import { oturumuOku } from "@/lib/oturum";
-import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
+import { acikUyarilariOku } from "@/lib/supabase/uyari-deposu";
 
 import { UyariZiliDugmesi } from "./UyariZiliDugmesi";
 import { zilGorunur, zilUyarilariniOku } from "./zil";
@@ -16,7 +16,7 @@ export async function UyariZili() {
   if (!zilGorunur(oturum)) return null;
   const ilk = await zilUyarilariniOku({
     oturum,
-    oku: () => uyarilariOku({ yalnizAcik: true }),
+    oku: () => acikUyarilariOku(),
   });
   return <UyariZiliDugmesi ilk={ilk} />;
 }

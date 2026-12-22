@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
+import { kabuguOku } from "@/lib/supabase/kabuk";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import {
@@ -37,12 +38,15 @@ export const profiliOku = cache(async (): Promise<Profil | null> => {
   if (!oturum?.rol) return null;
 
   const supabase = await sunucuIstemcisi();
-  const { data, error } = await supabase
-    .schema("ortak")
-    .from("users")
-    .select("name, surname, email, avatar_url")
-    .eq("id", oturum.kullaniciId)
-    .maybeSingle();
+  const kabuk = await kabuguOku();
+  const { data, error } = kabuk
+    ? { data: kabuk.profil, error: null }
+    : await supabase
+        .schema("ortak")
+        .from("users")
+        .select("name, surname, email, avatar_url")
+        .eq("id", oturum.kullaniciId)
+        .maybeSingle();
   if (error || !data) {
     if (error) console.error("[profil] Profil okunamadı", { kod: error.code });
     return null;

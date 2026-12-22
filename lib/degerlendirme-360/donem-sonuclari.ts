@@ -1,5 +1,3 @@
-import { AKRAN_TURU, akranEsigiAltinda, type AkranSayimi } from "./akran-esigi";
-
 // Program ve ekip dönem sonuçları · E5-T02 (US-5.1.2, US-5.1.3, US-5.1.4; F5.1)
 //
 // Seçilen dönemde (E5-T01: sprint başına seçenek, içinde sprintin ekip
@@ -15,9 +13,9 @@ import { AKRAN_TURU, akranEsigiAltinda, type AkranSayimi } from "./akran-esigi";
 //     ortalaması pizle_360_donem_v1.sprint_average_score (sayı: scored_count).
 //     Türe göre ekip sonucu 360'tan gelmiyor: "veri yok" (360'tan istenecek).
 //   - Program yürütücüsü türü 360'tan gelmiyor: her düzeyde "veri yok".
-//   - Geçerli puan: alanında boş olmayan puan. Akranı 3'ten az katılımcının
-//     akran puanı ve genel dönem puanı boştur (akran-esigi.ts); katılımcı
-//     yalnızca o alanın ortalamasına ve sayısına girmez.
+//   - Geçerli puan: alanında boş olmayan puan. Puanı boş gelen
+//     katılımcı yalnızca o alanın ortalamasına ve sayısına girmez. Akran
+//     sayısı şartı yoktur (PO, 22 Aralık).
 //   - Ölçek: 360 puanları 1–5 (divizyon-veri docs/izleme/pizle_360_v1-
 //     envanter-ekip.md). Görünümlerde ölçek kolonu yok; gelince buradan okunur.
 //
@@ -138,7 +136,6 @@ export function sonucBloklariniKur(
   sonuclar: readonly SonucGirdisi[],
   turler: readonly TurGirdisi[],
   donemBilgileri: readonly DonemGirdisi[],
-  akranSayimi: AkranSayimi,
   bilinenAdlar: ReadonlyMap<string, string> = new Map(),
 ): Map<string, DonemSonucBloklari> {
   const donemler = new Map<string, DonemSonucBloklari>();
@@ -179,15 +176,9 @@ export function sonucBloklariniKur(
         e.ekipOrtalamalari[yId] = s.team_competency_score;
       }
     } else if (s.indicator === "score" && s.participant_id) {
-      const altinda = akranEsigiAltinda(
-        s.period_id,
-        s.participant_id,
-        akranSayimi,
-        s.teammate_score ?? null,
-      );
-      ekle(e.genel.toplam, altinda ? null : s.overall_score);
+      ekle(e.genel.toplam, s.overall_score);
       ekle(e.genel.self, s.self_score);
-      ekle(e.genel.teammate, altinda ? null : s.teammate_score);
+      ekle(e.genel.teammate, s.teammate_score);
       ekle(e.genel.mentor, s.mentor_score);
       ekle(e.genel.program_team, s.program_team_score);
     }
@@ -197,17 +188,6 @@ export function sonucBloklariniKur(
     if (!turMu(t.rater_type)) continue;
     const ekip = kisininEkibi.get(`${t.period_id}:${t.participant_id}`);
     if (ekip === undefined) continue;
-    // 360 eşik altında akran puanını boş verir; ilişki görünümüne göre de
-    // eşik altındaysa sayılmaz (akran-esigi.ts).
-    const altinda =
-      t.rater_type === AKRAN_TURU &&
-      akranEsigiAltinda(
-        t.period_id,
-        t.participant_id,
-        akranSayimi,
-        t.score ?? null,
-      );
-    if (altinda) continue;
     const e = blok(t.period_id, ekip);
     ekle(yetkinlik(e, String(t.competency_id))[t.rater_type], t.score);
   }
