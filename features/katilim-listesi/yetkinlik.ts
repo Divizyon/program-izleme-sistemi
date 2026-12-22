@@ -50,6 +50,8 @@ const EKSEN_ADI: ReadonlyMap<string, (typeof PROFIL_EKSENLERI)[number]> =
     ["Seed: İletişim", "İletişim"],
     ["Teknik kararlar", "Geri bildirim"],
     ["Seed: Teknik derinlik", "Teknik liderlik"],
+    // divizyon-veri#344 "Seed:" önekini kaldırır.
+    ["Teknik derinlik", "Teknik liderlik"],
     ["Ürün kararları", "Problem çözme"],
     ["Kendi işin", "Sahiplik"],
     ["İş ve ekip", "Takım çalışması"],
