@@ -30,6 +30,12 @@ const renk = (i: number) => RENK[i % RENK.length];
 /** Göstergelerin sol çizgisi (tuval sırası: toplam, tamamlanan, bekleyen, geride). */
 const GOSTERGE_RENGI = [3, 0, 1, 2] as const;
 
+/**
+ * Bekleyen iş her grafikte squad'ın kendi renginin soluk tonu: ayrı bir renk
+ * hem grafikte karşılıksız kalıyordu hem 4. squad'ın rengiyle karışıyordu.
+ */
+const BEKLEYEN_TONU = "opacity-40";
+
 const UST_ETIKET = "sp-ust";
 
 const ESIK = Math.round(PLANDA_ESIGI * 100);
@@ -198,6 +204,14 @@ export function SprintIlerlemesiGorunumu({
         ))}
       </div>
 
+      <p className="text-body-sm text-muted-foreground">
+        <b className="text-foreground">Grafikler nasıl okunur?</b> Halka ve
+        yatay çubukta dolu renk tamamlanan, soluk renk bekleyen iştir; çubuktaki
+        dikey çizgi planı gösterir. Haftalık işte soldaki sütun plan, sağdaki
+        tamamlanan iştir; çizgili sütun o haftanın planının %{ESIK}&apos;ının
+        altında kalındığını gösterir.
+      </p>
+
       <div className="grid gap-3 2xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className={`grid gap-3 ${solo ? "" : "lg:grid-cols-2"}`}>
           {etkin.map((s) => (
@@ -293,6 +307,9 @@ function HaftaHaftaDurum({
                 aria-hidden="true"
               >
                 <i
+                  className={`absolute inset-0 block rounded-sprint ${r.zemin} ${BEKLEYEN_TONU}`}
+                />
+                <i
                   className={`absolute inset-y-0 left-0 block rounded-sprint ${r.zemin}`}
                   style={{ width: `${s.toplam ? (d / s.toplam) * 100 : 0}%` }}
                 />
@@ -381,7 +398,7 @@ function SquadKarti({
           viewBox="0 0 120 120"
           className={`shrink-0 ${solo ? "size-50" : "size-28"}`}
           role="img"
-          aria-label={`${s.ad}: ${s.tamamlanan[w]} / ${s.toplam} iş tamamlandı`}
+          aria-label={`${s.ad}: ${s.tamamlanan[w]} / ${s.toplam} iş tamamlandı, ${s.toplam - s.tamamlanan[w]} iş bekliyor`}
         >
           <circle
             cx="60"
@@ -389,9 +406,11 @@ function SquadKarti({
             r="48"
             fill="none"
             strokeWidth="12"
-            className="stroke-muted"
+            className={
+              oran === null ? "stroke-muted" : `${r.cizgi} ${BEKLEYEN_TONU}`
+            }
           />
-          {oran !== null && (
+          {oran !== null && oran > 0 && (
             <circle
               key={w}
               cx="60"
@@ -432,8 +451,13 @@ function SquadKarti({
           {(
             [
               ["Tamamlanan", s.tamamlanan[w], r.zemin],
-              ["Bekleyen", s.toplam - s.tamamlanan[w], "bg-squad-4"],
-              ["Toplam iş", s.toplam, "bg-border"],
+              [
+                "Bekleyen",
+                s.toplam - s.tamamlanan[w],
+                `${r.zemin} ${BEKLEYEN_TONU}`,
+              ],
+              // Toplam halkanın bütünü; ayrı rengi yok, yalnız hizası korunur.
+              ["Toplam iş", s.toplam, ""],
             ] as const
           ).map(([ad, deger, zemin], k) => (
             <div
@@ -456,13 +480,13 @@ function SquadKarti({
           Plan
         </span>
         <span className="flex items-center gap-1.5">
-          <i aria-hidden="true" className="size-2.5 bg-muted-foreground" />
+          <i aria-hidden="true" className={`size-2.5 ${r.zemin}`} />
           Tamamlanan
         </span>
         <span className="flex items-center gap-1.5">
           <i
             aria-hidden="true"
-            className="geride-tarama size-2.5 bg-muted-foreground"
+            className={`geride-tarama size-2.5 ${r.zemin}`}
           />
           Geride
         </span>
@@ -586,6 +610,9 @@ function Liste({
                   className="relative h-2.5 rounded-sprint bg-card"
                   aria-hidden="true"
                 >
+                  <i
+                    className={`absolute inset-0 block rounded-sprint ${r.zemin} ${BEKLEYEN_TONU}`}
+                  />
                   <i
                     className={`absolute inset-y-0 left-0 block origin-left rounded-sprint motion-safe:animate-cubuk-dol ${r.zemin}`}
                     style={{ width: `${s.toplam ? (d / s.toplam) * 100 : 0}%` }}
