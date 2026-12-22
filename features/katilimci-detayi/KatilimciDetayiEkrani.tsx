@@ -313,14 +313,14 @@ export async function KatilimciDetayiEkrani({
   return (
     <main className={SAYFA}>
       <Link
-        href="/katilim/katilimcilar"
+        href="/katilim/liste"
         className="group/geri inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
       >
         <Ikon
           ad="ok"
           className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
         />
-        Katılımcı devam listesi
+        Katılımcı listesi
       </Link>
 
       <header className="flex items-center gap-4 motion-safe:animate-belir">

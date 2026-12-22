@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { DUGME_BIRINCIL } from "@/components/gorunum";
+import { yazdirmaTemasi } from "@/lib/tema";
 
 import { IKINCIL_DUGME } from "./dugmeler";
 
@@ -42,14 +43,8 @@ export function PdfPenceresi({
     if (acik && !d.open) d.showModal();
     else if (!acik && d.open) d.close();
     if (!acik) return;
-    // Kâğıt beyazdır: önizleme açıkken gündüz renkleri (yazdırmada da).
-    const kok = document.documentElement;
-    const mod = kok.dataset.mode;
-    kok.dataset.mode = "gunduz";
-    return () => {
-      if (mod !== undefined) kok.dataset.mode = mod;
-      else delete kok.dataset.mode;
-    };
+    // Kâğıt beyazdır: önizleme açıkken açık tema (yazdırmada da).
+    return yazdirmaTemasi();
   }, [acik]);
 
   return (

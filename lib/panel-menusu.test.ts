@@ -50,7 +50,7 @@ describe("panelMenusu (195)", () => {
         .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
     );
     expect(altlar).toEqual({
-      Katılımcılar: ["Katılım", "Katılımcı listesi", "Değerlendirme sonuçları"],
+      Katılımcılar: ["Katılımcı listesi", "Değerlendirme sonuçları"],
       Sprint: [
         "Sprint Planı",
         "Sprint İlerlemesi",
@@ -147,10 +147,10 @@ describe("aktifOge", () => {
 
   it("menü dışı ekranda bağlı olduğu öğe seçili (zincir izlenir)", () => {
     expect(aktifOge(gruplar, "/katilim/katilimcilar")).toBe(
-      "katilimci_listesi",
+      "katilimci_tum_listesi",
     );
     expect(aktifOge(gruplar, "/katilim/katilimcilar/abc")).toBe(
-      "katilimci_listesi",
+      "katilimci_tum_listesi",
     );
     expect(aktifOge(gruplar, "/katilim/haftalik/ekipler")).toBe("ekip_ozeti");
     expect(aktifOge(gruplar, "/program")).toBe("program_ilerlemesi");
@@ -227,6 +227,7 @@ describe("sayfaSekmeleri (195)", () => {
       "bekleyen_isler", // Ekipler · ListeGecisi
       "tamamlanan_isler", // Ekipler · ListeGecisi
       "ilk_guncel_plan", // Plan ve gerçekleşme · PlanSekmeleri
+      "katilimci_listesi", // kalktı; adresi katılımcı listesine yönlenir
       "ekip_listesi", // tuvalde sekmesi yok (20 Aralık); adresle açılır
     ]);
     const sekmede = new Set(

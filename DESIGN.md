@@ -1,7 +1,7 @@
 ---
 version: "2.0"
 name: Program İzleme Sistemi
-description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (2.0, 16 Aralık 2026): Divizyon paleti, varsayılan Gündüz, Gece desteklenir, Montserrat + Open Sans, 7px köşe, seçili hâl gündüz siyah / gece sarı."
+description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (2.0, 16 Aralık 2026): dokuz tema (varsayılan Buz), Montserrat + Open Sans, 7px köşe, seçili hâl gündüz siyah / gece sarı."
 source: DESIGN_RULES.md
 omitted: # kapsam dışı olanlar
   - section: Voice & Content Strategy
@@ -117,11 +117,11 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 </main>;
 ```
 
-## Gündüz / Gece
+## Temalar
 
-- Varsayılan Gündüz. Mod `<html data-mode="gunduz|gece">` ile seçilir (`lib/tema.ts`, `components/TemaGecisi.tsx`); seçim `localStorage`'da (`divizyon-mod`).
-- `app/layout.tsx`'teki satır içi betik kayıtlı modu ilk çizimden önce uygular.
-- Bileşen `dark:` yazmaz; token'ın değeri Gece'de kendiliğinden değişir.
+- Dokuz tema (DESIGN_RULES §11). Liste ve ilk çizimden önce çalışan betik `lib/tema.ts`'te, renkler `app/globals.css` · `[data-tema="…"]` bloklarında, seçim ekranı Ayarlar › Görünüm'de.
+- `<html data-tema>` seçili tema, `<html data-mode="gunduz|gece">` açık / koyu; seçim `localStorage`'da (`divizyon-tema`).
+- Bileşen `dark:` yazmaz; token'ın değeri temayla kendiliğinden değişir.
 
 ## Colors
 

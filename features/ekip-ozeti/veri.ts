@@ -6,6 +6,11 @@ import {
   programEtkinlikleri,
   programKapsami,
 } from "@/lib/program-secimi";
+import {
+  PROGRAM_EKIBI_KOLONLARI,
+  programEkipleri,
+  programUyelikleri,
+} from "@/lib/program-ekipleri";
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -16,7 +21,7 @@ import type { EkipOzetiGirdisi } from "./ozet";
 //
 // Ekipler, mentorlar ve katılımcılar Ortak Veri'den, kullanıcının oturumuyla
 // (RLS) okunur; ayrı bir ekip tablosu tutulmaz:
-//   - ekipler: ortak.squads
+//   - ekipler: ortak.squads, yalnız program ekipleri (lib/program-ekipleri.ts)
 //   - üyelikler (rol, başlangıç, ayrılış): ortak.squad_members
 //   - mentor adları: ortak.users
 //   - program kapsamı: ortak.iterations ve ortak.events; oranlar programın
@@ -38,7 +43,7 @@ export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
 
   const [squadlar, uyelikler, programlar, olaylar, katilim] = await Promise.all(
     [
-      ortak.from("squads").select("id, name"),
+      ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
       ortak
         .from("squad_members")
         .select("squad_id, user_id, member_role, joined_on, left_on"),
@@ -62,9 +67,11 @@ export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
   );
   if (devam === null) return null;
 
+  const ekipler = programEkipleri(squadlar.data);
+  const ekipUyelikleri = programUyelikleri(uyelikler.data, ekipler);
   const mentorIdleri = [
     ...new Set(
-      uyelikler.data
+      ekipUyelikleri
         .filter((u) => u.member_role === MENTOR_ROLU)
         .map((u) => u.user_id),
     ),
@@ -80,8 +87,8 @@ export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
 
   return girdiyiKur(
     {
-      squadlar: squadlar.data,
-      uyelikler: uyelikler.data,
+      squadlar: ekipler,
+      uyelikler: ekipUyelikleri,
       kullanicilar: kullanicilar.data,
     },
     devam,

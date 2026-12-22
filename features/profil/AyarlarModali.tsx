@@ -13,8 +13,8 @@ import {
 
 import { Ikon } from "@/components/Ikon";
 import { DUGME_BIRINCIL, GIRDI } from "@/components/gorunum";
-import { moduSec, useMod } from "@/components/useMod";
-import { MODLAR, type Mod } from "@/lib/tema";
+import { temaSec, useTema } from "@/components/useTema";
+import { TEMALAR } from "@/lib/tema";
 
 import {
   adSoyadKaydet,
@@ -41,8 +41,6 @@ const TUM_BOLUMLER = [
   { anahtar: "yardim", ad: "Yardım" },
 ] as const;
 type Bolum = (typeof TUM_BOLUMLER)[number]["anahtar"];
-
-const MOD_ADLARI: Record<Mod, string> = { gunduz: "Gündüz", gece: "Gece" };
 
 const IKINCIL_DUGME =
   "inline-flex h-10 items-center justify-center gap-2 border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
@@ -347,31 +345,49 @@ function HesapBolumu({ profil }: { profil: Profil }) {
 }
 
 function GorunumBolumu() {
-  const mod = useMod();
+  const secili = useTema();
   return (
     <>
       <h3 className="font-heading text-heading-md text-foreground">Görünüm</h3>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body-md text-muted-foreground">
-          Ekranın gece ya da gündüz görünümü. Seçim hemen uygulanır ve bu
-          tarayıcıda saklanır.
+      <fieldset>
+        <legend className="mb-3 text-body-md text-muted-foreground">
+          Ekranların renk teması. Seçim hemen uygulanır ve bu tarayıcıda
+          saklanır.
         </legend>
-        {MODLAR.map((m) => (
-          <label
-            key={m}
-            className="flex h-10 cursor-pointer items-center gap-3 border border-border px-4 text-body-md hover:bg-muted has-checked:border-ring"
-          >
-            <input
-              type="radio"
-              name="mod"
-              value={m}
-              checked={mod === m}
-              onChange={() => moduSec(m)}
-              className="accent-secili"
-            />
-            {MOD_ADLARI[m]}
-          </label>
-        ))}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {TEMALAR.map((t) => (
+            <label
+              key={t.anahtar}
+              className="flex min-w-0 cursor-pointer flex-col gap-0.5 rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring"
+            >
+              <input
+                type="radio"
+                name="tema"
+                value={t.anahtar}
+                checked={secili === t.anahtar}
+                onChange={() => temaSec(t.anahtar)}
+                className="peer sr-only"
+              />
+              {/* Örnek kutusu renklerini kendi data-tema'sından alır. */}
+              <span
+                aria-hidden="true"
+                data-tema={t.anahtar}
+                className="tema-ornegi relative mb-1.5 block h-18 overflow-hidden rounded-md border border-border outline-offset-2 outline-foreground peer-checked:outline-2"
+              >
+                <span className="absolute inset-x-3 -bottom-1.5 flex h-10 justify-between rounded-md bg-card p-2 shadow-card">
+                  <span className="h-1.5 w-8 rounded-sm bg-foreground" />
+                  <span className="size-3.5 rounded-sm bg-brand" />
+                </span>
+              </span>
+              <span className="font-heading text-body-sm font-bold text-foreground">
+                {t.ad}
+              </span>
+              <span className="text-label text-muted-foreground">
+                {t.aciklama}
+              </span>
+            </label>
+          ))}
+        </div>
       </fieldset>
     </>
   );

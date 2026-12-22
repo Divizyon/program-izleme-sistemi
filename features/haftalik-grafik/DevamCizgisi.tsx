@@ -75,10 +75,14 @@ export function DevamCizgisi({
     >
       <defs>
         <linearGradient id="devam-cizgisi-alan" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-brand)" stopOpacity="0.45" />
+          <stop
+            offset="0%"
+            stopColor="var(--color-grafik)"
+            stopOpacity="0.45"
+          />
           <stop
             offset="100%"
-            stopColor="var(--color-brand)"
+            stopColor="var(--color-grafik)"
             stopOpacity="0.02"
           />
         </linearGradient>
@@ -120,7 +124,7 @@ export function DevamCizgisi({
             <polyline
               points={p}
               fill="none"
-              stroke="var(--color-brand)"
+              stroke="var(--color-grafik)"
               strokeWidth={2.5}
               strokeLinejoin="round"
               strokeLinecap="round"
