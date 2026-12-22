@@ -34,7 +34,7 @@ import {
 import { yeniUyariGeldi, zilEtiketi, zilRozeti, type ZilOkumasi } from "./zil";
 
 /** Açık uyarı sayısının yeniden okunma aralığı (ms). */
-const ZIL_OKUMA_ARALIGI = 60_000;
+const ZIL_OKUMA_ARALIGI = 5 * 60_000;
 
 // Zil ve bildirimler · 195, tuval "Üst bar ile sayfa" (Bildirimler). Zile
 // tıklanınca altında 400 px'lik pencere açılır: başlık, "Tümünü okundu say",
@@ -195,7 +195,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const [okunuyor, okumayiBaslat] = useTransition();
   const { okunan, hazir, yaz } = useOkunanlar();
 
-  // Dakikada bir okunan açık uyarı sayısı; artınca zil bir kez sallanır.
+  // Aralıkla okunan açık uyarı sayısı; artınca zil bir kez sallanır.
   const [sonSayi, setSonSayi] = useState(sayi);
   const [salliyor, setSalliyor] = useState(false);
 
@@ -223,9 +223,17 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   // göstersin diye).
   useEffect(() => {
     okumayiBaslat(async () => {
-      setOkuma(await zilUyarilariniGetir());
+      setOkuma(await zilUyarilariniGetir(false));
     });
   }, [sonSayi]);
+
+  function ziliAcKapat() {
+    if (!acik)
+      okumayiBaslat(async () => {
+        setOkuma(await zilUyarilariniGetir(true));
+      });
+    setAcik(!acik);
+  }
 
   // Kapanan uyarıların okundu kaydı atılır.
   useEffect(() => {
@@ -234,7 +242,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
     if (budanmis.size !== okunan.size) yaz(budanmis);
   }, [okuma, hazir, okunan, yaz]);
 
-  // Sekme görünürken dakikada bir, sekmeye dönünce hemen okunur.
+  // Sekme görünürken 5 dakikada bir, sekmeye dönünce hemen okunur.
   useEffect(() => {
     let iptal = false;
     async function oku() {
@@ -324,7 +332,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
       <button
         ref={zilRef}
         type="button"
-        onClick={() => setAcik((a) => !a)}
+        onClick={ziliAcKapat}
         aria-haspopup="dialog"
         aria-expanded={acik}
         aria-label={zilEtiketi(rozetSayisi)}

@@ -6,17 +6,16 @@ import { useEffect, useRef } from "react";
 /**
  * Sitenin etkileşim katmanı (deneme/ui-ux). Kök düzende bir kez çizilir.
  *
- * 1. Zemin ağı: sayfanın arkasında yavaşça süzülen kare noktalar ve onları
+ * Zemin ağı: sayfanın arkasında yavaşça süzülen kare noktalar ve onları
  *    bağlayan ince çizgiler (canvas). Renk başlık token'ından (gündüz
  *    Riviera Blue, gece açık metin) okunur. İmleç yaklaşınca noktalar hafifçe
  *    kaçar, imlece turuncu çizgiler uzanır, imlecin çevresinde yumuşak bir
  *    ışık belirir. Sayfa kaydırıldıkça ağ daha yavaş kayar (parallax).
- * 2. Kart ışığı: imlecin üzerinde olduğu `.kart`a imlecin yeri (--mx / --my)
- *    yazılır; ışık çerçevesi oradan parlar (globals.css). Kart yerinden
- *    oynamaz.
  *
  * Zemin ağı yalnız giriş ekranında (/giris) çizilir (deneme/ui-ux, 15
- * Aralık); öbür sayfalarda zemin durağan, kart ışığı her yerde çalışır.
+ * Aralık); öbür sayfalarda zemin durağan. Kartlara imleç konumu yazan ışık
+ * kaldırıldı: görünmüyordu (16 Aralık kararı) ve hidrasyondan önce style
+ * yazdığı için React uyarı veriyordu.
  *
  * Performans: tek bir pointermove dinleyicisi, tek bir çizim döngüsü; sekme
  * gizliyken durur; piksel yoğunluğu 1,5 ile sınırlı; nokta sayısı ekran
@@ -73,9 +72,7 @@ export function EtkilesimKatmani() {
     let gece = false;
 
     const imlec = { x: -9999, y: -9999, var: false };
-    let hedef: EventTarget | null = null;
     let cizimIstegi = 0;
-    let kartIstegi = 0;
     let calisiyor = false;
 
     function renkleriOku() {
@@ -247,30 +244,15 @@ export function EtkilesimKatmani() {
       cancelAnimationFrame(cizimIstegi);
     }
 
-    // ---- Kart ışığı: imlecin kart üzerindeki yeri ----
-    function kartiGuncelle() {
-      kartIstegi = 0;
-      if (!(hedef instanceof Element)) return;
-      const kart = hedef.closest(".kart") as HTMLElement | null;
-      if (!kart) return;
-      const r = kart.getBoundingClientRect();
-      kart.style.setProperty("--mx", `${imlec.x - r.left}px`);
-      kart.style.setProperty("--my", `${imlec.y - r.top}px`);
-    }
-
     function imlecHareketi(e: PointerEvent) {
       if (e.pointerType !== "mouse") return;
       imlec.x = e.clientX;
       imlec.y = e.clientY;
       imlec.var = true;
-      hedef = e.target;
-      if (!kartIstegi) kartIstegi = requestAnimationFrame(kartiGuncelle);
     }
 
     function imlecCikti() {
       imlec.var = false;
-      hedef = null;
-      if (!kartIstegi) kartIstegi = requestAnimationFrame(kartiGuncelle);
       if (!calisiyor) ciz(false);
     }
 
@@ -308,7 +290,6 @@ export function EtkilesimKatmani() {
 
     return () => {
       durdur();
-      cancelAnimationFrame(kartIstegi);
       modGozcusu.disconnect();
       window.removeEventListener("pointermove", imlecHareketi);
       document.documentElement.removeEventListener("pointerleave", imlecCikti);

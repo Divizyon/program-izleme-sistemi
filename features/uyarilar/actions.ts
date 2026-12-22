@@ -9,6 +9,7 @@ import {
   kararNotuYaz,
   uyariAyarGuncellemeIzniVar,
   uyariGuncellemeIzniVar,
+  uyariHesabiEskiMi,
   uyarilariOku,
   uyarilariYenile,
   uyariTurAyariniOku,
@@ -25,12 +26,21 @@ import { zilSayisiniOku, zilUyarilariniOku, type ZilOkumasi } from "./zil";
 /**
  * Üst bardaki uyarılar modalının okuması (195). Girdi almaz; rol ve izin
  * burada yeniden kontrol edilir (zil yalnız yetkili role çizilse de).
- * Uyarılar sayfası açılışı gibi önce hesaplar, sonra açık uyarıları döner.
+ * Pencere açılınca (`hesapla`) son hesaplama 5 dakikadan eskiyse önce
+ * hesaplar; sayfa yüklenirken yalnız okur (Selçuk, 18 Aralık).
  */
-export async function zilUyarilariniGetir(): Promise<ZilOkumasi> {
+export async function zilUyarilariniGetir(
+  hesapla: boolean,
+): Promise<ZilOkumasi> {
   return zilUyarilariniOku({
     oturum: await oturumuOku(),
-    hesapla: (kullaniciId) => uyarilariYenile({ kullaniciId }),
+    hesapla:
+      hesapla === true
+        ? async (kullaniciId) => {
+            if (await uyariHesabiEskiMi())
+              await uyarilariYenile({ kullaniciId });
+          }
+        : undefined,
     oku: () => uyarilariOku(),
   });
 }
