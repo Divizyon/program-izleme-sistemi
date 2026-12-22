@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 import { GirisArkaplani } from "./GirisArkaplani";
@@ -19,11 +20,23 @@ export function GirisSahnesi({ sonra }: { sonra: string }) {
     <>
       <GirisArkaplani />
       <div className="absolute top-7 left-10 z-10 flex items-center gap-2 font-mono text-body-md tracking-wide text-foreground uppercase">
-        <i
-          aria-hidden="true"
-          className="size-4 border-2 border-brand bg-brand"
+        <Image
+          src="/divizyon-logo-gunduz.png"
+          alt="Divizyon"
+          width={112}
+          height={28}
+          priority
+          className="logo-gunduz h-7 w-auto"
         />
-        Divizyon <b className="font-medium text-foreground">/</b> Program İzleme
+        <Image
+          src="/divizyon-logo-gece.png"
+          alt="Divizyon"
+          width={112}
+          height={28}
+          priority
+          className="logo-gece h-7 w-auto"
+        />
+        <b className="font-medium text-foreground">/</b> Program İzleme
       </div>
       <div
         ref={kutu}

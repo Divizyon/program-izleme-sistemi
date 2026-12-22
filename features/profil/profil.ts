@@ -29,6 +29,26 @@ const VERI_EKRANLARI = [
   "erisim_kayitlari",
 ] as const satisfies readonly Ekran[];
 
+/** Yeni parola kuralı; 72 bayt parola özetinin (bcrypt) sınırı. */
+export const EN_AZ_PAROLA = 8;
+export const parolaSemasi = z
+  .object({
+    mevcut: z.string().min(1, "Mevcut parolanızı yazın."),
+    yeni: z
+      .string()
+      .min(EN_AZ_PAROLA, `Yeni parola en az ${EN_AZ_PAROLA} karakter olmalı.`)
+      .refine(
+        (p) => new TextEncoder().encode(p).length <= 72,
+        "Yeni parola çok uzun.",
+      ),
+    tekrar: z.string(),
+  })
+  .refine((g) => g.yeni === g.tekrar, "Yeni parolalar aynı değil.")
+  .refine(
+    (g) => g.yeni !== g.mevcut,
+    "Yeni parola mevcut paroladan farklı olmalı.",
+  );
+
 export interface VeriBaglantisi {
   ad: string;
   adres: string;

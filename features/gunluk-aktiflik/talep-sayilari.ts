@@ -30,8 +30,8 @@ export const TALEP_TURU_SECENEKLERI: readonly {
   deger: TurGrubu | "";
   ad: string;
 }[] = [
-  { deger: "", ad: "Öneri ve Destek" },
-  { deger: "oneri", ad: "Öneri" },
+  { deger: "", ad: "Geri bildirim ve Destek" },
+  { deger: "oneri", ad: "Geri bildirim" },
   { deger: "destek", ad: "Destek" },
 ];
 
@@ -152,7 +152,7 @@ export function talepGorunumu(
 export const TALEP_METINLERI = {
   baslik: "Talepler",
   aciklama:
-    "Dijital Günlük'teki Öneri ve Destek talepleri. Yanıtlanan: ilk yanıtı verilmiş talep (kapatılmış olması gerekmez). Ortalama yanıt süresi: açılıştan ilk yanıta, yalnızca yanıtlananlar. Geri alınan talepler sayılmaz; talep içeriği ve sahibi gösterilmez.",
+    "Dijital Günlük'teki Geri bildirim ve Destek talepleri. Yanıtlanan: ilk yanıtı verilmiş talep (kapatılmış olması gerekmez). Ortalama yanıt süresi: açılıştan ilk yanıta, yalnızca yanıtlananlar. Geri alınan talepler sayılmaz; talep içeriği ve sahibi gösterilmez.",
   gelen: "Gelen",
   yanitlanan: "Yanıtlanan",
   bekleyen: "Yanıt bekleyen",

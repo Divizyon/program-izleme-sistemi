@@ -152,7 +152,7 @@ export function TalepDestekGorunumu({
           <span>
             Son {haftalar.length} hafta · toplam{" "}
             {toplam(haftalar.map((x) => x.gelen))} · {toplam(destek)} destek ·{" "}
-            {toplam(oneri)} öneri{digerYaz(toplam(diger))}
+            {toplam(oneri)} geri bildirim{digerYaz(toplam(diger))}
           </span>
         </div>
         <div className="lejant">
@@ -162,17 +162,17 @@ export function TalepDestekGorunumu({
           </span>
           <span>
             <Isaret tur="oneri" />
-            Öneri
+            Geri bildirim
           </span>
         </div>
         <svg
           viewBox="0 0 1200 420"
           className="cizim"
           role="group"
-          aria-label={`Haftalık gelen destek ve öneri talepleri: ${haftalar
+          aria-label={`Haftalık gelen destek ve geri bildirim talepleri: ${haftalar
             .map(
               (x, i) =>
-                `${haftaAdi(x.baslangic)} ${destek[i]} destek, ${oneri[i]} öneri`,
+                `${haftaAdi(x.baslangic)} ${destek[i]} destek, ${oneri[i]} geri bildirim`,
             )
             .join("; ")}.`}
         >
@@ -237,9 +237,9 @@ export function TalepDestekGorunumu({
           <g
             aria-hidden="true"
             className="ipucu"
-            transform={`translate(${sx > X1 - 200 ? sx - 192 : sx + 12},16)`}
+            transform={`translate(${sx > X1 - 236 ? sx - 228 : sx + 12},16)`}
           >
-            <rect width="180" height="58" rx="6" />
+            <rect width="216" height="58" rx="6" />
             <text x="12" y="22">
               {haftaAdi(h.baslangic)} haftası
             </text>
@@ -249,14 +249,14 @@ export function TalepDestekGorunumu({
             </text>
             <circle cx="104" cy="40" r="4" className="dolu oneri" />
             <text x="114" y="44" className="deger">
-              {oneri[sec]} öneri
+              {oneri[sec]} geri bildirim
             </text>
           </g>
         </svg>
         <p className="ozet" aria-live="polite">
           {haftaAdi(h.baslangic)} haftası · {h.gelen} gelen ({destek[sec]}{" "}
-          destek · {oneri[sec]} öneri{digerYaz(diger[sec])}) · {h.yanitlanan}{" "}
-          yanıtlandı · {h.bekleyen} bekliyor
+          destek · {oneri[sec]} geri bildirim{digerYaz(diger[sec])}) ·{" "}
+          {h.yanitlanan} yanıtlandı · {h.bekleyen} bekliyor
         </p>
       </section>
     </>

@@ -20,11 +20,12 @@ import {
   adSoyadKaydet,
   fotografKaldir,
   fotografYukle,
+  parolaDegistir,
   type ProfilSonucu,
 } from "./actions";
 import { Avatar } from "./Avatar";
 import { fotografiHazirla, KABUL_EDILEN_TURLER } from "./fotograf-hazirla";
-import { FOTOGRAF_GECERSIZ, type VeriBaglantisi } from "./profil";
+import { EN_AZ_PAROLA, FOTOGRAF_GECERSIZ, type VeriBaglantisi } from "./profil";
 import type { Profil } from "./veri";
 
 // Ayarlar modalı · 181. Ayrı sayfa değil: profil alanından açılır, arka plan
@@ -340,7 +341,88 @@ function HesapBolumu({ profil }: { profil: Profil }) {
         <dt className="text-muted-foreground">Rol</dt>
         <dd>{profil.rolEtiketi}</dd>
       </dl>
+
+      <ParolaFormu eposta={profil.eposta} />
     </>
+  );
+}
+
+const PAROLA_ALANLARI = [
+  ["mevcut", "Mevcut parola", "current-password"],
+  ["yeni", "Yeni parola", "new-password"],
+  ["tekrar", "Yeni parola (tekrar)", "new-password"],
+] as const;
+
+function ParolaFormu({ eposta }: { eposta: string }) {
+  const [sonuc, setSonuc] = useState<ProfilSonucu | null>(null);
+  const [bekliyor, baslat] = useTransition();
+  const kimlik = useId();
+
+  function gonder(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const veri = new FormData(form);
+    const al = (ad: string) => String(veri.get(ad) ?? "");
+    baslat(async () => {
+      setSonuc(null);
+      const s = await parolaDegistir({
+        mevcut: al("mevcut"),
+        yeni: al("yeni"),
+        tekrar: al("tekrar"),
+      });
+      setSonuc(s);
+      if ("tamam" in s) form.reset();
+    });
+  }
+
+  return (
+    <form
+      onSubmit={gonder}
+      aria-labelledby={`${kimlik}-baslik`}
+      className="flex flex-col gap-4 border-t border-border pt-6"
+      noValidate
+    >
+      <h4
+        id={`${kimlik}-baslik`}
+        className="font-heading text-heading-sm text-foreground"
+      >
+        Şifre değiştir
+      </h4>
+      {/* Parola yöneticisi doğru hesabı güncellesin. */}
+      <input type="hidden" autoComplete="username" value={eposta} readOnly />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {PAROLA_ALANLARI.map(([ad, etiket, tamamla]) => (
+          <div
+            key={ad}
+            className={`flex flex-col gap-1 ${ad === "mevcut" ? "sm:col-span-2" : ""}`}
+          >
+            <label
+              htmlFor={`${kimlik}-${ad}`}
+              className="text-body-sm font-medium"
+            >
+              {etiket}
+            </label>
+            <input
+              id={`${kimlik}-${ad}`}
+              name={ad}
+              type="password"
+              className={GIRDI}
+              required
+              autoComplete={tamamla}
+            />
+          </div>
+        ))}
+      </div>
+      <p className="text-body-sm text-muted-foreground">
+        En az {EN_AZ_PAROLA} karakter.
+      </p>
+      <div className="flex items-center gap-3">
+        <button type="submit" className={DUGME_BIRINCIL} disabled={bekliyor}>
+          {bekliyor ? "Değiştiriliyor…" : "Şifreyi değiştir"}
+        </button>
+        <Mesaj sonuc={sonuc} />
+      </div>
+    </form>
   );
 }
 
@@ -396,8 +478,9 @@ function GorunumBolumu() {
 /**
  * Veri bölümü (195): kaynak durumu, eşleşmeyen kayıtlar ve erişim kayıtları
  * sayfalarına bağlantılar. Liste sunucuda role göre süzülür
- * (profil.ts · veriBaglantilari). Bağlantıya tıklanınca modal kapanır;
- * sayfa layout'ta durduğu için kendiliğinden kapanmaz.
+ * (profil.ts · veriBaglantilari). Bağlantıya tıklanınca bu modal kapanır
+ * (layout'ta durduğu için kendiliğinden kapanmaz) ve ekran ayrı sayfa değil,
+ * sayfa penceresinde açılır (app/@modal, components/SayfaPenceresi.tsx).
  */
 function VeriBolumu({
   baglantilar,
