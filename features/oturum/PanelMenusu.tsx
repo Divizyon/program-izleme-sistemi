@@ -216,7 +216,8 @@ function GrupBolumu({
         className={`${SATIR} ${aktifiIcerir ? SATIR_SECILI : SATIR_UZERINE}`}
       >
         <MenuIkonu baslik={grup.baslik} sira={sira} />
-        <span className="min-w-0 flex-1 truncate">{grup.baslik}</span>
+        {/* Uzun ad dar genişlikte kesilmez, ikinci satıra geçer. */}
+        <span className="min-w-0 flex-1 leading-tight">{grup.baslik}</span>
         {!acik && sayacRozeti !== undefined ? (
           <Rozet metin={sayacRozeti} />
         ) : null}

@@ -66,7 +66,7 @@ export type MenuDisiYer =
  * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
-  // Sprint › Ekip özeti
+  // Yazılım programı › Ekip özeti
   direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
   gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
   gunluk_talepler: { ust: "ekip_ozeti", sekme: "Talepler" },
@@ -87,11 +87,11 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
     ust: "degerlendirme_360",
     sekme: "İlerleme yok eşikleri",
   },
-  // Sprint › Sprint Planı (ürün hedefi bu başlığın içinde, menüde değil)
+  // Yazılım programı › Yazılım planı (ürün hedefi bu başlığın içinde, menüde değil)
   urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün hedefi" },
   plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve gerçekleşme" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
-  // Sprint › Sprint İlerlemesi
+  // Yazılım programı › Yazılım ilerlemesi
   ekip_listesi: { ust: "program_ilerlemesi" },
   ekip_360_detayi: { ust: "program_ilerlemesi" },
   bekleyen_isler: { ust: "ekip_listesi" },
@@ -199,12 +199,13 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [["etkinlikler", "Etkinlikler"]],
   },
   {
-    baslik: "Sprint",
+    // Eski adı "Sprint" (CU-z8r3feekvf).
+    baslik: "Yazılım programı",
     acilir: true,
     ogeler: [
-      ["baslangic_plani", "Sprint Planı"],
-      ["program_ilerlemesi", "Sprint İlerlemesi"],
-      ["kapanis_sonucu", "Sprint Sonucu"],
+      ["baslangic_plani", "Yazılım planı"],
+      ["program_ilerlemesi", "Yazılım ilerlemesi"],
+      ["kapanis_sonucu", "Yazılım sonucu"],
       ["ekip_ozeti", "Ekip özeti"],
     ],
   },
@@ -284,7 +285,7 @@ function adresinEkrani(yol: string): Ekran | null {
 /**
  * Bu adreste menüde seçili görünecek öğe. Adresin ekranı menüdeyse o;
  * menü dışıysa MENU_DISI'ndaki üst öğe zinciri izlenir (ör. /program →
- * Ekipler → Sprint İlerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
+ * Ekipler → Yazılım ilerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
  * Program İzleme dışı adreste seçili öğe yok.
  */
 export function aktifOge(

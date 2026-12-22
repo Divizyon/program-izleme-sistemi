@@ -94,7 +94,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
       <circle cx="16" cy="15" r="1.4" className="fill-kabuk" />
     </>
   ),
-  Sprint: (
+  "Yazılım programı": (
     <>
       <circle
         cx="12"

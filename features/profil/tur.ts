@@ -7,7 +7,7 @@ export const ADIMLAR = [
     hedef: "menu",
     baslik: "Bütün ekranlar burada",
     metin:
-      "Özet, katılımcılar, etkinlikler, sprint, ürünler, raporlar ve talepler bu menüde. Sayfa seçince menü daralır, üstteki üç çizgiyle yeniden açılır.",
+      "Özet, katılımcılar, etkinlikler, yazılım programı, ürünler, raporlar ve talepler bu menüde. Üstteki üç çizgiyle menüyü kapatıp açabilirsiniz.",
   },
   {
     hedef: "Katılımcılar",
@@ -16,9 +16,9 @@ export const ADIMLAR = [
       "Katılımcı listesi ve 360° değerlendirme sonuçları burada. Katılımcı listesinde kişileri yan yana karşılaştırabilirsiniz.",
   },
   {
-    hedef: "Sprint",
-    baslik: "Sprint takibi",
-    metin: "Sprint planı, ilerlemesi, sonucu ve ekip özeti burada.",
+    hedef: "Yazılım programı",
+    baslik: "Yazılım programı",
+    metin: "Yazılım planı, ilerlemesi, sonucu ve ekip özeti burada.",
   },
   {
     hedef: "uyarilar",

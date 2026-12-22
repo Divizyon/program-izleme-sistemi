@@ -16,9 +16,9 @@ describe("PanelMenusu", () => {
       ["Katılımcı listesi", "/katilim/liste"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
       ["Etkinlikler", "/etkinlikler"],
-      ["Sprint Planı", "/program/plan"],
-      ["Sprint İlerlemesi", "/program/ilerleme"],
-      ["Sprint Sonucu", "/program/kapanis"],
+      ["Yazılım planı", "/program/plan"],
+      ["Yazılım ilerlemesi", "/program/ilerleme"],
+      ["Yazılım sonucu", "/program/kapanis"],
       ["Ürünler", "/uretim"],
       ["Raporlar", "/raporlar"],
     ]) {
@@ -67,7 +67,7 @@ describe("PanelMenusu", () => {
     const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
     expect(secili).toContain('href="/program/ilerleme"');
     const sprint = html.match(
-      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Sprint<\/span>/,
+      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Yazılım programı<\/span>/,
     );
     expect(sprint?.[1]).toBe("true");
     expect(sprint?.[0]).toContain("bg-menu-secili");

@@ -65,7 +65,7 @@ export type UyariTuru = (typeof UYARI_TURLERI)[number]["kod"];
 
 /** "Kaynağa git"in kayıttaki yol yerine açtığı ekran (türe göre). */
 const TUR_HEDEFLERI: ReadonlyMap<string, string> = new Map([
-  // Ekibin haftalık gidişi Sprint › Ekip özeti'nde (CU-z8r3feekud).
+  // Ekibin haftalık gidişi Yazılım programı › Ekip özeti'nde (CU-z8r3feekud).
   ["surekli_dusus", "/katilim"],
 ]);
 

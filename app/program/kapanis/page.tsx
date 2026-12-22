@@ -11,7 +11,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Sprint Sonucu · Program İzleme Sistemi",
+  title: "Yazılım sonucu · Program İzleme Sistemi",
 };
 
 // Sprint sonucu V1 (tuval, 19 Aralık); veri istek anında okunur.

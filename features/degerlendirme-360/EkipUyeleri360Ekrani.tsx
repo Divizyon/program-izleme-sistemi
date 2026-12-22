@@ -101,7 +101,7 @@ export async function EkipUyeleri360Ekrani({
         <p className="text-body-md text-muted-foreground">
           Sprint seçilmedi.{" "}
           <Link href={geri} className={BAGLANTI}>
-            Program İlerlemesi&apos;ne dön
+            Yazılım ilerlemesi&apos;ne dön
           </Link>
         </p>
       </main>
@@ -132,7 +132,7 @@ export async function EkipUyeleri360Ekrani({
     <main className={SAYFA}>
       <header className="flex flex-col gap-1">
         <Link href={geri} className={`w-fit text-body-sm ${BAGLANTI}`}>
-          Program İlerlemesi
+          Yazılım ilerlemesi
         </Link>
         <h1 className="font-heading text-heading-lg">
           {baslik.ekipAdi ?? "Ekip"} · üyelerin 360° puanları

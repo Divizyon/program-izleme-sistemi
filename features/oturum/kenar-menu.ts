@@ -12,10 +12,11 @@ export const KENAR_MENU_DAR = "dar";
 
 /**
  * Açık menünün genişliği (rem). Kenardaki tutamaçla ayarlanır; saklanmaz,
- * sayfa yenilenince varsayılana döner. En az: en uzun başlık ("Direktörlük
- * Özeti") kesilmeden sığar; en çok: içeriğe yer kalır.
+ * sayfa yenilenince varsayılana döner. Varsayılan: bütün başlıklar tek satır
+ * (en uzunu oklu "Yazılım programı", 241 px). En az: "Direktörlük Özeti" tek
+ * satır, oklu uzun başlık iki satır. En çok: içeriğe yer kalır.
  */
-export const KENAR_MENU_GENISLIK = { enAz: 13.5, varsayilan: 14.25, enCok: 25 };
+export const KENAR_MENU_GENISLIK = { enAz: 13.5, varsayilan: 15.5, enCok: 25 };
 
 /** Sınırların içine çeker, çeyrek rem'e yuvarlar; sayı değilse varsayılan. */
 export function menuGenisligi(rem: number): number {

@@ -27,7 +27,7 @@ describe("panelMenusu (195)", () => {
       "Direktörlük Özeti",
       "Katılımcılar",
       "Etkinlikler",
-      "Sprint",
+      "Yazılım programı",
       "Ürünler",
       "Raporlar",
       "Talep ve Destek",
@@ -38,11 +38,11 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("Katılımcılar ve Sprint açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
+  it("Katılımcılar ve Yazılım programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
       "Katılımcılar",
-      "Sprint",
+      "Yazılım programı",
     ]);
     const altlar = Object.fromEntries(
       gruplar
@@ -51,10 +51,10 @@ describe("panelMenusu (195)", () => {
     );
     expect(altlar).toEqual({
       Katılımcılar: ["Katılımcı listesi", "Değerlendirme sonuçları"],
-      Sprint: [
-        "Sprint Planı",
-        "Sprint İlerlemesi",
-        "Sprint Sonucu",
+      "Yazılım programı": [
+        "Yazılım planı",
+        "Yazılım ilerlemesi",
+        "Yazılım sonucu",
         "Ekip özeti",
       ],
     });
@@ -212,7 +212,7 @@ describe("sayfaSekmeleri (195)", () => {
       "İlerleme yok eşikleri",
     ]);
     expect(adlar("baslangic_plani")).toEqual([
-      "Sprint Planı",
+      "Yazılım planı",
       "Ürün hedefi",
       "Plan ve gerçekleşme",
     ]);
