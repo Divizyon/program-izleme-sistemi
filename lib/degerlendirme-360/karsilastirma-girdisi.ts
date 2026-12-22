@@ -19,10 +19,6 @@ import type { DonemSecenegi } from "./donem-secimi";
 //   - Toplam: kişinin seviye satırındaki yetkinlik puanı (competency_score);
 //     E5-T02'nin program sonucuyla aynı kaynak.
 //   - Türler: pizle_360_tur_v1 (self, teammate, mentor, program_team).
-//   - Akran eşiği (akran-esigi.ts): akran puanı eşik altındaysa gösterilmez.
-//     360 Toplam puanını boş verdiyse ve kişi eşik altındaysa neden "akran
-//     sayısı 3'ten az" yazılır. Eşik altındaki kişinin akran satırı hiç
-//     gelmediyse de akran puanı "eşik altında" sayılır.
 //   - Ekip: 360'ın ekip ortalaması (team_competency_score; PO K11), yalnız
 //     Toplam'da.
 //

@@ -310,7 +310,7 @@ export interface YetkinlikDegisimi {
 
 /**
  * Bir kayıt kümesinin yetkinlik bazında katılımcı ortalaması (dönem
- * başına). Gösterilemeyen puan (360 vermedi, akran eşiği altında)
+ * başına). Gösterilemeyen puan (360 vermedi)
  * ortalamaya girmez.
  */
 function yetkinlikOrtalamalari(

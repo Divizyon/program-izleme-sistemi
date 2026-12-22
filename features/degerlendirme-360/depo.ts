@@ -15,7 +15,6 @@ import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 import {
-  EKIP_ILISKI_KOLONLARI,
   EKIP_SONUC_KOLONLARI,
   EKIP_TUR_KOLONLARI,
   type EkipUyeleriBagimliliklari,
@@ -57,10 +56,7 @@ async function sayfali(
  *
  * - pizle_360_v1: sprint_id ve team_id ile, yalnızca yayımlanmış dönemler.
  * - pizle_360_tur_v1: bu dönemlerin, bu üyelerin rol seviyeleri.
- * - pizle_360_iliski_v1: yalnızca akran sayımı için; değerlendiren ekrana
- *   gitmez.
- * Tür ve ilişki okumaları birbirini beklemez; ikisi de dönem ve üye
- * kimliklerine bağlı olduğu için ilk okumadan sonra başlar.
+ * Tür okuması dönem ve üye kimliklerine bağlı olduğu için ilk okumadan sonra.
  */
 export const ekipUyeleriBagimliliklari: EkipUyeleriBagimliliklari = {
   izinler: degerlendirme360Bagimliliklari.izinler,
@@ -94,41 +90,25 @@ export const ekipUyeleriBagimliliklari: EkipUyeleriBagimliliklari = {
       if (typeof s.participant_id === "string") uyeler.add(s.participant_id);
     }
     if (donemler.size === 0 || uyeler.size === 0) {
-      return { sonuclar, turler: [], iliskiler: [] };
+      return { sonuclar, turler: [] };
     }
     const donemListesi = [...donemler];
     const uyeListesi = [...uyeler];
-    const [turler, iliskiler] = await Promise.all([
-      sayfali(
-        (bas, son) =>
-          deg360()
-            .from("pizle_360_tur_v1")
-            .select(EKIP_TUR_KOLONLARI)
-            .in("period_id", donemListesi)
-            .in("participant_id", uyeListesi)
-            .order("period_id", { ascending: true })
-            .order("participant_id", { ascending: true })
-            .order("competency_id", { ascending: true })
-            .order("rater_type", { ascending: true })
-            .range(bas, son),
-        "pizle_360_tur_v1",
-      ),
-      sayfali(
-        (bas, son) =>
-          deg360()
-            .from("pizle_360_iliski_v1")
-            .select(EKIP_ILISKI_KOLONLARI)
-            .in("period_id", donemListesi)
-            .in("ratee_id", uyeListesi)
-            .order("period_id", { ascending: true })
-            .order("ratee_id", { ascending: true })
-            .order("rater_id", { ascending: true })
-            .order("rater_type", { ascending: true })
-            .range(bas, son),
-        "pizle_360_iliski_v1",
-      ),
-    ]);
-    return { sonuclar, turler, iliskiler };
+    const turler = await sayfali(
+      (bas, son) =>
+        deg360()
+          .from("pizle_360_tur_v1")
+          .select(EKIP_TUR_KOLONLARI)
+          .in("period_id", donemListesi)
+          .in("participant_id", uyeListesi)
+          .order("period_id", { ascending: true })
+          .order("participant_id", { ascending: true })
+          .order("competency_id", { ascending: true })
+          .order("rater_type", { ascending: true })
+          .range(bas, son),
+      "pizle_360_tur_v1",
+    );
+    return { sonuclar, turler };
   },
 };
 

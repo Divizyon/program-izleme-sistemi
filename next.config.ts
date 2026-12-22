@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
+  // Menüden az önce açılmış ekrana dönünce sorgu yeniden gitmez; ekran 30 sn
+  // tarayıcı belleğinden açılır. "Yenile" ve kayıt işlemleri belleği boşaltır.
+  experimental: { staleTimes: { dynamic: 30 } },
   turbopack: {
     rules: {
       "*.css": {

@@ -18,7 +18,7 @@ import {
 //
 // Her ekip için 360'ın hazır verdiği, genel dönem puanına dayalı ekip
 // ortalaması gösterilir. Ortalamayı 360 hesaplar (eksik puan paydaya girmez,
-// akran eşiği altındaki katılımcı ortalamaya girmez, ekip dönem açılışındaki
+// geçerli puanı olmayan katılımcı ortalamaya girmez, ekip dönem açılışındaki
 // ekiptir); Program İzleme hesap yapmaz, yuvarlamaz.
 //
 // Kaynak: deg360.pizle_360_donem_v1.sprint_average_score (dönem × ekip).

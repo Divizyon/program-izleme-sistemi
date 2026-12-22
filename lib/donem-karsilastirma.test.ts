@@ -37,7 +37,6 @@ function kayit(ek: Partial<PuanKaydi>): PuanKaydi {
     yetkinlik: "İletişim",
     degerlendirici: "genel",
     puan: 3,
-    akranEsigiAltinda: false,
     ...ek,
   };
 }
@@ -57,7 +56,7 @@ const KAYITLAR: PuanKaydi[] = [
     katilimciAdi: "Ece Şahin",
     puan: 2,
   }),
-  // Can (Güney): İletişim 4 → akran eşiği altında (Sprint 4)
+  // Can (Güney): İletişim 4 → puan yok (Sprint 4)
   kayit({
     katilimciId: "can",
     katilimciAdi: "Can Demir",
@@ -70,7 +69,6 @@ const KAYITLAR: PuanKaydi[] = [
     katilimciAdi: "Can Demir",
     ekip: "Güney",
     puan: null,
-    akranEsigiAltinda: true,
   }),
   // Buse (Güney): yalnızca Sprint 4'te değerlendirildi
   kayit({
@@ -297,10 +295,10 @@ describe("katılımcı (US-5.2.4)", () => {
     });
   });
 
-  it("bir dönemde akran eşiği altında: o puanın değişimi gösterilmez", () => {
+  it("360 bir dönemde puan vermediyse o puanın değişimi gösterilmez", () => {
     expect(bul("can").yetkinlikler[0].hucre).toEqual({
       durum: "yok",
-      neden: M.akranEsigi("Sprint 4"),
+      neden: M.baslangicta("Sprint 4"),
     });
   });
 

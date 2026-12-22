@@ -24,7 +24,7 @@ Seçilen dönemde her yetkinlik için bir satır, yanında **Program** ve seçil
 ## Kurallar
 
 - **Geçerli puan:** alanında boş olmayan puan. Katılımcı yalnızca puanı olan alanın ortalamasına ve sayısına girer; diğer alanlarda hesaba girer.
-- **Akran eşiği:** akranı 3'ten az olan katılımcının akran puanı ve genel dönem puanı boştur ([akran eşiği](360-akran-esigi-seviye.md)); bu iki alanın ortalamasına ve sayısına girmez, öz, mentor ve yetkinlik puanlarında girer.
+- **Akran sayısı:** Program İzleme bakmaz ([akran eşiği](360-akran-esigi-seviye.md)). 360'ın verdiği akran ve genel dönem puanı ortalamaya ve sayıya girer; boş verdiği girmez.
 - **Katılımcı sayısı:** her değerin altında "N katılımcı". Ekip yetkinlik ortalamasında N, o yetkinlikte puanı olan üye sayısıdır.
 - **Ölçek:** her değer ölçekle yazılır: "3,5 / 5" (en çok bir ondalık, tr-TR; Selçuk, 13 Aralık). 360 puanları 1–5 (divizyon-veri `docs/izleme/pizle_360_v1-envanter-ekip.md`); görünümlerde ölçek kolonu yok, gelince buradan okunur. Tek ölçek olduğu için farklı ölçekli değer yan yana gelmez.
 - **Yetkinlik adı:** önce seçilen dönemin satırlarından; dönemde yoksa (ör. yalnız tür puanı gelen dönem) bütün dönemlerin satırlarından, sayfanın öteki tablolarıyla aynı. İkisinde de yoksa "Adsız yetkinlik".
@@ -46,4 +46,4 @@ PO kararına göre (Sıla Ergezen, 10 Aralık, K11) Program İzleme'nin hesaplad
 
 1. **Ölçek:** görünümlere ölçek (en az / en çok puan) kolonu eklenmeli mi? Şimdilik 360 dokümanındaki 1–5.
 2. **Eşleşmeyen katılımcı:** ortak listede olmayan katılımcı program ortalamasına girmiyor. Girmeli mi?
-3. **Yetkinlik toplamı ve akran eşiği:** eşik altı katılımcının birleşik yetkinlik puanı (`competency_score`) program ortalamasına giriyor; task yalnızca akran ve genel puanı dışarıda bırakıyor. Doğru mu?
+3. ~~Yetkinlik toplamı ve akran eşiği~~: akran sayısı şartı kalktığı için kapandı (PO, 22 Aralık).

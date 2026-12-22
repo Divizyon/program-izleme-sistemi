@@ -11,15 +11,13 @@ import type {
 //   - Değerlendirici türüne göre puanlar (öz, akran, mentor, program
 //     yürütücüsü) ve genel dönem puanı ayrı alanlarda; yetkinlik puanları ayrı
 //     bir tabloda.
-//   - Akran eşiği (akran-esigi.ts): 3'ten az akran varsa akran puanı ve genel
-//     dönem puanı yerine "Akran sayısı yetersiz" yazılır ("veri yok" değil);
-//     öz algıda fark ve etiket gösterilmez, nedeni yazılır.
+//   - Akran sayısına bakılmaz: puan 360'ın verdiği gibi görünür (PO, 22 Aralık).
 //   - Öz algı: öz puan, diğerlerinin ortalaması (360'ın comparison_score'u),
 //     fark (self_gap) ve etiket (self_gap_label). Etiket 360'ta hesaplanır,
 //     burada yeniden hesaplanmaz. Öz ya da diğerlerinin puanı yoksa etiket
 //     gösterilmez ve nedeni yazılır.
 //   - Kim kime (yalnız Direktörlük; okuma.ts'te iliskiler null değilse):
-//     her yetkinlikte hangi değerlendiricinin hangi puanı verdiği. Eşik yok.
+//     her yetkinlikte hangi değerlendiricinin hangi puanı verdiği.
 //   - Açık uçlu cevaplar metin olarak (yetki okuma.ts'te; yalnız Direktörlük).
 //
 // Saf mantık; bileşen KatilimciDetayi.tsx'te.

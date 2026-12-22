@@ -32,7 +32,7 @@ export interface SeviyeSonucu {
   rol: string;
   /** Yetkinlik tanımının kimliği ya da sürümü. */
   tanim: string;
-  /** Seviye etiketi; 360 vermezse (ör. akran eşiği altında) null. */
+  /** Seviye etiketi; 360 vermezse null. */
   seviye: string | null;
   /** 360 vermezse null. */
   puan: number | null;

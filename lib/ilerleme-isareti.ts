@@ -84,7 +84,7 @@ export interface DegerlendiriciDegisimi {
   ekipId: string | null;
   katilimciId: string | null;
   degerlendirici: DegerlendiriciTuru;
-  /** null: o türde puan yok (ör. 3'ten az akran). */
+  /** null: o türde puan yok. */
   degisim: number | null;
   esik: number;
 }

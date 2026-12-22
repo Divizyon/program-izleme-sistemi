@@ -644,7 +644,7 @@ function OzFarkiKarti({ donemler }: { donemler: readonly DonemGorunumu[] }) {
     ["Uyumlu", "Fark 1 puandan az", o.uyumlu, "text-foreground"],
     [
       "Hesaplanamadı",
-      "Akran sayısı yetersiz",
+      "Karşılaştırılacak puan yok",
       o.hesaplanamadi,
       "text-sonuc-soluk",
     ],

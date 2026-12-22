@@ -12,7 +12,7 @@
 ## Puanlar
 
 2. Değerlendirici türüne göre puanlar (öz, akran (ekip arkadaşı), mentor, program yürütücüsü), genel dönem puanı ve yetkinlik puanları ayrı alanlarda gösterilir. Değerler 360'tan geldiği gibidir; Program İzleme hesaplamaz.
-3. Katılımcıyı 3'ten az farklı akran değerlendirdiyse akran puanı ve genel dönem puanı yerine "Akran sayısı yetersiz" yazar ("veri yok" yazmaz). Öz, mentor ve program yürütücüsü puanları görünür. Aynı metin dönem kartındaki katılımcı puanları tablosunda da kullanılır.
+3. 360'ın vermediği puanın yerine "veri yok" yazar. Akran sayısı az diye puan gizlenmez (PO, 22 Aralık).
 
 ## Öz algı
 
@@ -20,7 +20,6 @@
 5. Etiket 360'ta hesaplanır, Program İzleme yeniden hesaplamaz: `blind_spot` → "Kör nokta", `hidden_strength` → "Gizli güç". 360 etiket vermediyse (fark 1,0'dan küçük) etiket hücresi boştur ("—"); "yeterli" ya da başka bir değerlendirme yazılmaz.
 6. Fark işaretiyle gösterilir: artı "öz puan lehine", eksi "diğerleri lehine".
 7. Etiket ve fark şu durumlarda gösterilmez, nedeni fark hücresinde yazar:
-   - akran eşiği altında: "Akran sayısı yetersiz" (diğerlerinin ortalaması da gösterilmez, çünkü akran puanını açığa çıkarabilir),
    - öz puan yoksa: "Öz değerlendirme gelmedi",
    - diğerlerinin ortalaması yoksa: "Diğerlerinin değerlendirmesi gelmedi",
    - 360 fark vermediyse: "360 farkı vermedi".
@@ -29,9 +28,9 @@
 ## Kim kime
 
 9. Yalnızca Direktörlük görür (okumada `iliskiler` yalnız Direktörlüğe gelir). Kaynak `pizle_360_iliski_v1`: her yetkinlikte değerlendiren, türü ve verdiği puan (`competency_scores`), ayrıca her değerlendirenin ortalaması (`average_score`).
-10. Akran eşiği bu görünümde uygulanmaz.
+10. Bu görünümde hiçbir puan gizlenmez.
 11. Değerlendirici kimliği ve puanı ekip ve program görünümlerine ve dışa aktarımlara girmez.
 
 ## Açık uçlu cevaplar
 
-12. Seçilen katılımcının açık uçlu cevapları metin olarak gösterilir; görme yetkisi T-3.3'teki gibidir (yalnız Direktörlük, değerlendirenin adı gösterilmez, eşik altında akran metni "Akran sayısı yetersiz"). Cevaplar puana, değişime ve ilerleme hesaplarına girmez.
+12. Seçilen katılımcının açık uçlu cevapları metin olarak gösterilir; görme yetkisi T-3.3'teki gibidir (yalnız Direktörlük, değerlendirenin adı gösterilmez, 360'ın gizli işaretlediği akran metni boştur). Cevaplar puana, değişime ve ilerleme hesaplarına girmez.

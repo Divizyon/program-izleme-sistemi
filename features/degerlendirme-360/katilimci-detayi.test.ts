@@ -31,7 +31,6 @@ function puanSatiri(ek: Partial<KisiPuanSatiri>): KisiPuanSatiri {
     katilimci: "Buse Öztürk",
     teknikAlan: null,
     puanlar: PUANSIZ,
-    akranEsigiAltinda: false,
     envanterFarki: null,
     ...ek,
   };
@@ -48,7 +47,6 @@ function ozFarki(ek: Partial<OzFarkiSatiri>): OzFarkiSatiri {
     karsilastirma: 3.3,
     fark: 1.2,
     etiket: "Kör nokta",
-    gizli: false,
     ...ek,
   };
 }
@@ -106,7 +104,6 @@ const BUSE_DONEMI = donem({
       katilimciId: "ali",
       katilimci: "Ali Kaya",
       puanlar: { ...PUANSIZ, self_score: 4, mentor_score: 3 },
-      akranEsigiAltinda: true,
     }),
   ],
   kisiSeviyeleri: [
@@ -147,7 +144,6 @@ const BUSE_DONEMI = donem({
       karsilastirma: null,
       fark: null,
       etiket: null,
-      gizli: true,
     }),
   ],
   metinler: [
@@ -158,7 +154,6 @@ const BUSE_DONEMI = donem({
       yetkinlik: "İletişim",
       soru: "Güçlü yönü?",
       metin: "Açık iletişim",
-      gizli: false,
     },
     {
       katilimciId: "ali",
@@ -167,7 +162,6 @@ const BUSE_DONEMI = donem({
       yetkinlik: "İletişim",
       soru: "Güçlü yönü?",
       metin: "Başkasının metni",
-      gizli: false,
     },
   ],
 });
@@ -201,26 +195,15 @@ describe("katılımcı puanları", () => {
     ]);
   });
 
-  it("akran eşiği altında akran ve genel puan 'Akran sayısı yetersiz'; öz, mentor ve program yürütücüsü görünür", () => {
+  it("360'ın vermediği puan boş; diğerleri görünür", () => {
     const d = katilimciDetayi([BUSE_DONEMI], null, "ali")!;
-    expect(d.akranEsigiAltinda).toBe(true);
     expect(d.turPuanlari.map((t) => t.puan)).toEqual([
       { tur: "deger", deger: 4 },
-      { tur: "akranYetersiz" },
+      { tur: "yok" },
       { tur: "deger", deger: 3 },
       { tur: "yok" },
     ]);
-    expect(d.genelPuan).toEqual({ tur: "akranYetersiz" });
-  });
-
-  it("öz farkı görünümü eşik altı derse puan satırı olmasa da akran alanı yetersiz yazar", () => {
-    const d = katilimciDetayi(
-      [donem({ ozFarklari: [ozFarki({ gizli: true })] })],
-      null,
-      "buse",
-    )!;
-    expect(d.turPuanlari[1]?.puan).toEqual({ tur: "akranYetersiz" });
-    expect(d.genelPuan).toEqual({ tur: "akranYetersiz" });
+    expect(d.genelPuan).toEqual({ tur: "yok" });
   });
 
   it("katılımcının satırı yoksa null", () => {
@@ -265,20 +248,6 @@ describe("öz algı", () => {
     const s = ozAlgiSatiri(ozFarki({ fark: 0.4, etiket: null }));
     expect(s.etiket).toBeNull();
     expect(s.neden).toBeNull();
-  });
-
-  it("akran eşiği altında diğerleri, fark ve etiket gösterilmez; nedeni yazılır; öz görünür", () => {
-    const s = ozAlgiSatiri(
-      ozFarki({ gizli: true, karsilastirma: 3.3, fark: 1.2 }),
-    );
-    expect(s).toEqual({
-      yetkinlik: "İletişim",
-      oz: 4.5,
-      digerleri: null,
-      fark: null,
-      etiket: null,
-      neden: M.akranYetersiz,
-    });
   });
 
   it("öz değerlendirme gelmediyse etiket çıkmaz ve nedeni yazılır", () => {
@@ -359,7 +328,7 @@ describe("kim kime", () => {
     ]);
   });
 
-  it("akran eşiği kim kime görünümünde uygulanmaz", () => {
+  it("tek akranın puanı kim kime görünümünde görünür", () => {
     const d = katilimciDetayi(
       [BUSE_DONEMI],
       [
@@ -373,7 +342,6 @@ describe("kim kime", () => {
       ],
       "ali",
     )!;
-    expect(d.akranEsigiAltinda).toBe(true);
     expect(d.kimKime?.[0]?.satirlar[0]?.puan).toBe(2.5);
   });
 

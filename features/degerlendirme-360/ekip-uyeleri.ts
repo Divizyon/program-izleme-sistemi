@@ -31,11 +31,8 @@ import {
 //     yürütücüsünün rol seviyesi yoktur.
 //   - Ekibin üyeleri dönem açılışındaki ekiptir: pizle_360_v1'in team_id'si
 //     (sözleşme §5.1.1). Ekip ortak.squads.id ile eşlenir, ad karşılaştırılmaz.
-//   - Akran eşiği 360° ekranıyla aynı (akran-esigi.ts): üçten az akranı olan
-//     üyede akran ve genel dönem puanı boş, diğer puanlar görünür. Akran rol
-//     seviyesi de aynı kuralla boş.
-//   - Kim kime puan verdi gösterilmez. İlişki görünümü yalnızca akran sayısı
-//     için okunur; değerlendirenin kimliği ekrana gitmez.
+//   - Akran sayısına bakılmaz: puan ve seviye 360'ın verdiği gibi (PO, 22 Aralık).
+//   - Kim kime puan verdi gösterilmez; değerlendirenin kimliği ekrana gitmez.
 //
 // Ekran kişi düzeyidir (bireysel): yalnızca Direktörlük ve kişi düzeyi 360
 // izni olan görür. Gösterilen her üye için erişim kaydı yazılır; ekran değeri
@@ -77,16 +74,10 @@ export const EKIP_SONUC_KOLONLARI =
 export const EKIP_TUR_KOLONLARI =
   "period_id, participant_id, competency_id, rater_type, level_label";
 
-/** pizle_360_iliski_v1'den okunan kolonlar: yalnızca akran sayımı için. */
-export const EKIP_ILISKI_KOLONLARI =
-  "period_id, rater_id, ratee_id, rater_type";
-
 export const EKIP_DETAYI_METINLERI = {
   donemYok:
     "Bu sprint için yayımlanmış 360° sonucu yok. Sonuç yayımlanınca üyeler burada görünür.",
   uyeYok: "Bu ekibin 360° döneminde üye kaydı yok.",
-  akranNotu:
-    "Üçten az akranın değerlendirdiği üyenin akran puanı ve genel dönem puanı boş görünür; diğer puanları görünür.",
   seviyeNotu:
     "Rol bazlı seviye 360°'ın verdiği değerdir; Program İzleme yeniden hesaplamaz. Program yürütücüsü için rol seviyesi yoktur.",
   kimKimeNotu: "Kimin kime hangi puanı verdiği bu görünümde yer almaz.",
@@ -129,13 +120,6 @@ const turSemasi = z.object({
   level_label: secimli(z.string()),
 });
 
-const iliskiSemasi = z.object({
-  period_id: zorunlu(kimlik()),
-  rater_id: zorunlu(kimlik()),
-  ratee_id: zorunlu(kimlik()),
-  rater_type: zorunlu(zorunluMetin()),
-});
-
 type SonucSatiri = z.infer<typeof sonucSemasi>;
 type TurSatiri = z.infer<typeof turSemasi>;
 
@@ -145,21 +129,19 @@ export interface EkipHamVerisi {
   sonuclar: readonly unknown[];
   /** pizle_360_tur_v1: bu dönemlerin, bu üyelerin satırları. */
   turler: readonly unknown[];
-  /** pizle_360_iliski_v1: bu dönemlerde bu üyeleri değerlendirenler. */
-  iliskiler: readonly unknown[];
 }
 
 export interface UyeYetkinlikSeviyesi {
   yetkinlikId: string;
   yetkinlik: string;
-  /** 360 vermezse ya da akran eşiği altındaysa null. */
+  /** 360 vermezse null. */
   seviyeler: Record<SeviyeRolu, string | null>;
 }
 
 export interface EkipUyesi360 {
   katilimciId: string;
   ad: string;
-  /** 360 vermezse null; akran eşiği altında akran ve genel null. */
+  /** 360 vermezse null. */
   puanlar: Record<EkipPuanAlani, number | null>;
   /** Yetkinlik adına göre sıralı. */
   yetkinlikler: UyeYetkinlikSeviyesi[];
@@ -253,7 +235,6 @@ function gosterilenDonem(sonuclar: readonly SonucSatiri[]): string | null {
 export function ekipUyeleri(
   sonuclar: readonly SonucSatiri[],
   turler: readonly TurSatiri[],
-  iliskiler: readonly z.infer<typeof iliskiSemasi>[],
   kisiler: ReadonlyMap<string, Kisi>,
 ): EkipUyeleriVerisi {
   const yayimlanmis = sonuclar.filter(
@@ -361,18 +342,11 @@ export async function ekipUyeleriniOku(
     });
     return { durum: 502 };
   }
-  const islenen =
-    ham.sonuclar.length + ham.turler.length + ham.iliskiler.length;
+  const islenen = ham.sonuclar.length + ham.turler.length;
   const sonuclar = dogrulanmis(sonucSemasi, ham.sonuclar, "sonuc");
   const turler = dogrulanmis(turSemasi, ham.turler, "tur");
-  const iliskiler = dogrulanmis(iliskiSemasi, ham.iliskiler, "iliski");
-  const reddedilen =
-    sonuclar.reddedilen + turler.reddedilen + iliskiler.reddedilen;
-  const satirHatalari = [
-    ...sonuclar.hatalar,
-    ...turler.hatalar,
-    ...iliskiler.hatalar,
-  ];
+  const reddedilen = sonuclar.reddedilen + turler.reddedilen;
+  const satirHatalari = [...sonuclar.hatalar, ...turler.hatalar];
 
   const kimlikler = [
     ...new Set(
@@ -395,12 +369,7 @@ export async function ekipUyeleriniOku(
     return { durum: 502 };
   }
 
-  const veri = ekipUyeleri(
-    sonuclar.gecerli,
-    turler.gecerli,
-    iliskiler.gecerli,
-    kisiler,
-  );
+  const veri = ekipUyeleri(sonuclar.gecerli, turler.gecerli, kisiler);
 
   // Gösterilen her üye için erişim kaydı; yazılamazsa veri gösterilmez.
   const zaman = simdi();

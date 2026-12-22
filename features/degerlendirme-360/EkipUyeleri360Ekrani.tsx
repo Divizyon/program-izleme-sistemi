@@ -161,7 +161,6 @@ export async function EkipUyeleri360Ekrani({
           <>
             <PuanTablosu uyeler={veri.uyeler} />
             <ul className="flex flex-col gap-1 text-body-sm text-muted-foreground">
-              <li>{M.akranNotu}</li>
               <li>{M.kimKimeNotu}</li>
             </ul>
             <SeviyeListesi uyeler={veri.uyeler} />
