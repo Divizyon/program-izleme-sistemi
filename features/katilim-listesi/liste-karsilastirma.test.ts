@@ -7,6 +7,8 @@ import {
   ilkRadarSecimi,
   karsilastir,
   OZELLIKLER,
+  programdakiler,
+  programEkipSayilari,
   RADAR_EN_AZ,
   radarSeciminiDegistir,
   sayfa,
@@ -151,5 +153,38 @@ describe("radar seçimi", () => {
       "c",
     ]);
     expect(RADAR_EN_AZ).toBe(3);
+  });
+});
+
+describe("program filtresi", () => {
+  const liste = [
+    kisi("1", "Kişi Bir", "Marketplace"),
+    kisi("2", "Kişi İki", "360"),
+    kisi("3", "Kişi Üç", "Marketplace"),
+    kisi("4", "Kişi Dört", null),
+  ];
+
+  it("bugün bütün ekipler Yazılım programında; öteki programlar boş", () => {
+    expect(programdakiler(liste, "yazilim").map((k) => k.id)).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+    ]);
+    expect(programdakiler(liste, "animasyon")).toEqual([]);
+    expect(programdakiler(liste, "yeni_medya")).toEqual([]);
+  });
+
+  it("programın ekiplerini kişi sayılarıyla ekip sırasında verir", () => {
+    expect(
+      programEkipSayilari(["Marketplace", "360", "Boş"], liste, "yazilim"),
+    ).toEqual([
+      { ad: "Marketplace", kisi: 2 },
+      { ad: "360", kisi: 1 },
+      { ad: "Boş", kisi: 0 },
+    ]);
+    expect(programEkipSayilari(["Marketplace"], liste, "animasyon")).toEqual(
+      [],
+    );
   });
 });

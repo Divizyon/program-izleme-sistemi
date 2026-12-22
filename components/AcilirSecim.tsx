@@ -32,6 +32,8 @@ export interface AcilirSecimSecenegi {
   deger: string;
   etiket: string;
   devreDisi?: boolean;
+  /** Satırın sağında soluk kısa not (ör. "48 kişi"); düğmede görünmez. */
+  not?: string;
 }
 
 const SATIR_PX = 36; // h-9
@@ -51,6 +53,7 @@ export function AcilirSecim({
   disabled = false,
   className = "",
   yalnizOk = false,
+  onEtiket,
   id,
   "aria-label": ariaLabel,
 }: {
@@ -72,11 +75,14 @@ export function AcilirSecim({
   "aria-label"?: string;
   /** Düğmede yalnız aşağı ok görünür (seçili etiket ekran okuyucuya kalır). */
   yalnizOk?: boolean;
+  /** Düğmede seçili etiketin önünde soluk kısa ad (ör. "Program"). */
+  onEtiket?: string;
 }) {
   const kimlik = useId();
   const [ic, setIc] = useState(varsayilan ?? "");
   const simdiki = deger ?? ic;
   const secili = secenekler.findIndex((s) => s.deger === simdiki);
+  const notVar = secenekler.some((s) => s.not);
 
   const [acik, setAcik] = useState(false);
   const [etkin, setEtkin] = useState<number | null>(null);
@@ -120,7 +126,8 @@ export function AcilirSecim({
       const altaSigar =
         r.bottom + ARALIK_PX + yukseklik <= window.innerHeight ||
         r.top - ARALIK_PX - yukseklik < 0;
-      const genislik = Math.max(r.width, 200);
+      // Notlu satırlarda (ör. "48 kişi") ad ve not yan yana sığsın.
+      const genislik = Math.max(r.width, notVar ? 260 : 200);
       const sol = Math.min(r.left, window.innerWidth - genislik - 8);
       setKonum({
         position: "fixed",
@@ -137,7 +144,7 @@ export function AcilirSecim({
       window.removeEventListener("resize", yerlestir);
       window.removeEventListener("scroll", yerlestir, true);
     };
-  }, [acik]);
+  }, [acik, notVar]);
 
   // Dışarı tıklayınca kapanır.
   useEffect(() => {
@@ -251,8 +258,13 @@ export function AcilirSecim({
             : "h-10 min-w-40 justify-between gap-2 border border-border bg-card ps-4 pe-3"
         } ${className}`}
       >
+        {onEtiket && !yalnizOk ? (
+          <span className="shrink-0 text-body-sm text-muted-foreground">
+            {onEtiket}
+          </span>
+        ) : null}
         <span
-          className={`truncate ${yalnizOk ? "sr-only" : ""} ${secili < 0 ? "text-muted-foreground" : ""}`}
+          className={`truncate ${yalnizOk ? "sr-only" : ""} ${secili < 0 ? "text-muted-foreground" : ""} ${onEtiket ? "flex-1 font-semibold" : ""}`}
         >
           {secili >= 0 ? secenekler[secili].etiket : yerTutucu}
         </span>
@@ -319,6 +331,11 @@ export function AcilirSecim({
                   }`}
                 >
                   <span className="min-w-0 flex-1 truncate">{s.etiket}</span>
+                  {s.not ? (
+                    <span className="shrink-0 text-body-sm font-normal text-muted-foreground">
+                      {s.not}
+                    </span>
+                  ) : null}
                   {i === secili && (
                     <span className="inline-flex size-5 shrink-0 items-center justify-center bg-primary text-primary-foreground">
                       <Ikon ad="tik" className="size-3.5" />

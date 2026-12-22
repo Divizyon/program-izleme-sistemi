@@ -27,9 +27,12 @@ describe("TumListeGorunumu", () => {
     />,
   );
 
-  it("ekip sekmeleri modelden, sayfa başına 10 kişi", () => {
+  it("program ve ekip seçimi üstte, sayfa başına 10 kişi", () => {
+    expect(html).toContain('aria-label="Program ve ekip filtresi"');
+    expect(html).toContain(">Yazılım programı<");
+    expect(html).toContain('aria-label="Ekip"');
     expect(html).toContain(">Tümü<");
-    expect(html).toContain(">Marketplace<");
+    expect(html).not.toContain('aria-label="Squad"');
     expect((html.match(/aria-haspopup="dialog"/g) ?? []).length).toBe(10);
     expect(html).toContain("1–10 / 12 katılımcı");
   });
