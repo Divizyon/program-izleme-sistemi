@@ -14,8 +14,9 @@ import {
 // hem buradaki listede olmalı hem de rolün o ekranı görme yetkisi olmalı
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
-// 195 (Sıla, 18 Ara): menü yedi başlığa indi. Alt başlığı olan üç grup
-// (Katılımcılar, Sprint) okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
+// 195 (Sıla, 18 Ara): menü yedi başlığa indi; 22 Ara'da Yeni Medya Programı ve
+// Animasyon Programı eklendi (dokuz). Alt başlığı olan iki grup
+// (Katılımcılar, Yazılım Programı) okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
 // bağlantıdır (Ürünler'in alt başlıkları 19 Ara'da kalktı). Sayfa başlıkları
 // menüdeki adla aynıdır (tüm ekranlar düzeltmesi, 19 Ara).
 // Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
@@ -246,7 +247,7 @@ export const menudekiEkranlar = (): Ekran[] =>
 
 /**
  * Rolün görebildiği menü; rolü yoksa boş. Rolün görebildiği ekranı kalmayan
- * grup dönmez; yalnız "yakında" öğelerden oluşan grup (Talep ve Destek)
+ * grup dönmez; yalnız "yakında" öğelerden oluşan grup (şu an yok)
  * programa girebilen herkese görünür.
  */
 export function panelMenusu(rol: Rol | null): MenuGrubu[] {

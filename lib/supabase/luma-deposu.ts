@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 
 import type { Json } from "@/lib/database.types";
@@ -12,6 +13,7 @@ import {
   type LumaOkumaBagimliliklari,
   type LumaSayiSonucu,
 } from "@/lib/luma";
+import { LUMA_ETIKETI, OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 
@@ -41,10 +43,17 @@ const sayilarSemasi = z.array(
   z.object({ event_id: z.number(), kayit: z.number().int().nonnegative() }),
 );
 
+async function sayilar() {
+  "use cache: remote";
+  cacheLife(OZET_ONBELLEGI);
+  cacheTag(LUMA_ETIKETI);
+  return sayilarSemasi.parse(await ozet("luma_etkinlik_sayilari"));
+}
+
 /** Etkinlik başına onaylı Luma kaydı sayısı. */
 export async function lumaSayilariniOku(): Promise<LumaSayiSonucu> {
   try {
-    const satirlar = sayilarSemasi.parse(await ozet("luma_etkinlik_sayilari"));
+    const satirlar = await sayilar();
     return {
       durum: "tamam",
       sayilar: new Map(satirlar.map((s) => [String(s.event_id), s.kayit])),
