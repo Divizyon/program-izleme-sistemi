@@ -13,7 +13,7 @@ export interface YetkinlikDonemi {
   baslik: string;
   /** Dönemin en son güncellenen satırı (ISO); en yeni dönem önde. */
   guncellenme: string;
-  /** Yetkinlik adları, 360'taki sırasıyla (competency_id). */
+  /** Yetkinlik adları: profil eksenleri sırasıyla, sonra ötekiler (competency_id). */
   yetkinlikler: string[];
   /** Yetkinlik adı → birleşik puan (1–5); 360 puan vermediyse yok. */
   puanlar: Readonly<Record<string, number>>;
@@ -29,6 +29,37 @@ export type YetkinlikVerisi =
   | { durum: "hata" };
 
 export const ADSIZ_DONEM = "Adsız dönem";
+
+/** Genel profilin eksen adları ve sırası (22 Aralık). */
+export const PROFIL_EKSENLERI = [
+  "İletişim",
+  "Geri bildirim",
+  "Teknik liderlik",
+  "Problem çözme",
+  "Sahiplik",
+  "Takım çalışması",
+] as const;
+
+/**
+ * 360'taki deneme yetkinlikleri (divizyon-veri seed ve demo verisi) → bu
+ * grafikteki adı; sorularının konusuna göre eşlendi. Puan değişmez. Listede
+ * olmayan yetkinlik 360'taki adıyla kalır.
+ */
+const EKSEN_ADI: ReadonlyMap<string, (typeof PROFIL_EKSENLERI)[number]> =
+  new Map([
+    ["Seed: İletişim", "İletişim"],
+    ["Teknik kararlar", "Geri bildirim"],
+    ["Seed: Teknik derinlik", "Teknik liderlik"],
+    ["Ürün kararları", "Problem çözme"],
+    ["Kendi işin", "Sahiplik"],
+    ["İş ve ekip", "Takım çalışması"],
+  ]);
+
+/** Profil eksenleri kendi sırasıyla; ötekiler sonda. */
+function eksenSirasi(ad: string): number {
+  const i = (PROFIL_EKSENLERI as readonly string[]).indexOf(ad);
+  return i < 0 ? PROFIL_EKSENLERI.length : i;
+}
 
 /** 360 puan ölçeği. */
 export const PUAN_OLCEGI = { min: 1, max: 5 } as const;
@@ -102,7 +133,8 @@ export function kisiYetkinlikleri(
     if (v.source_updated_at > donem.guncellenme) {
       donem.guncellenme = v.source_updated_at;
     }
-    const ad = v.competency_name!.trim();
+    const kaynakAdi = v.competency_name!.trim();
+    const ad = EKSEN_ADI.get(kaynakAdi) ?? kaynakAdi;
     const onceki = donem.sira.get(ad);
     if (!onceki || v.source_updated_at > onceki.zaman) {
       donem.sira.set(ad, {
@@ -120,7 +152,11 @@ export function kisiYetkinlikleri(
       .map(({ sira, ...d }) => ({
         ...d,
         yetkinlikler: [...sira.entries()]
-          .sort((a, b) => sirala(a[1].sira, b[1].sira))
+          .sort(
+            (a, b) =>
+              eksenSirasi(a[0]) - eksenSirasi(b[0]) ||
+              sirala(a[1].sira, b[1].sira),
+          )
           .map(([ad]) => ad),
         puanlar: Object.fromEntries(
           [...sira].flatMap(([ad, y]) =>
@@ -163,7 +199,7 @@ export function donemYetkinlikleri(
       if (!adlar.includes(ad)) adlar.push(ad);
     }
   }
-  return adlar;
+  return adlar.sort((a, b) => eksenSirasi(a) - eksenSirasi(b));
 }
 
 /** Kişinin seçili dönemdeki puanları, eksen sırasıyla; puanı yoksa null. */
