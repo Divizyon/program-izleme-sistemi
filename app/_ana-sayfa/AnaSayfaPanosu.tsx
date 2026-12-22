@@ -7,14 +7,14 @@ import { EkipKatilimiKarti } from "./EkipKatilimiKarti";
 import { ProgramOzeti } from "./ProgramOzeti";
 
 const ISKELETLER = {
-  ozet: <IskeletAlani yukseklik={309} />,
+  ozet: <IskeletAlani yukseklik={391} />,
   takvim: (
     <div aria-hidden="true" className="flex flex-col gap-5">
-      <IskeletAlani yukseklik={458} />
+      <IskeletAlani yukseklik={530} />
       <IskeletAlani yukseklik={396} />
     </div>
   ),
-  ekipler: <IskeletAlani yukseklik={545} />,
+  ekipler: <IskeletAlani yukseklik={534} />,
 } satisfies Record<string, ReactNode>;
 
 type Yuvalar = Record<keyof typeof ISKELETLER, ReactNode>;

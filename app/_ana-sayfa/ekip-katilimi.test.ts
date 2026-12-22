@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { EkipHaftalikGirdisi } from "@/lib/ekip-haftalik-devam";
 
-import { ekipKatilimiModeli } from "./ekip-katilimi";
+import { ekipKatilimiModeli, programKatilimModelleri } from "./ekip-katilimi";
 
 // Program 30 Kasım Pazartesi; bugün 9 Aralık Çarşamba (2. hafta sürüyor).
 const e = (id: string, gun: string) => ({ id, gun, senkronBasarili: true });
@@ -59,5 +59,18 @@ describe("ekipKatilimiModeli", () => {
     expect(m.sprint.ekipler[1].oranlar).toEqual([0, 100]);
     expect(m.sprint.program).toEqual([50, 100]);
     expect(m.sprint.sonDevamEdiyor).toBe(true);
+  });
+});
+
+describe("programKatilimModelleri", () => {
+  it("ekipler ve ortalama yalnız kendi programında; ekipsiz program boş", () => {
+    const m = programKatilimModelleri(GIRDI, (id) =>
+      id === "1" ? "yazilim" : "animasyon",
+    );
+    expect(m.yazilim.hafta.ekipler.map((x) => x.ad)).toEqual(["Ekip A"]);
+    expect(m.yazilim.hafta.program).toEqual([100, 100]);
+    expect(m.animasyon.hafta.ekipler.map((x) => x.ad)).toEqual(["Ekip B"]);
+    expect(m.animasyon.hafta.program).toEqual([0, 100]);
+    expect(m.yeni_medya.hafta.ekipler).toEqual([]);
   });
 });

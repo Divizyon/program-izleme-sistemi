@@ -5,6 +5,10 @@ import {
   type IliskiGorunumu,
   type KisiPuanSatiri,
 } from "@/lib/degerlendirme-360/okuma";
+import {
+  VARSAYILAN_PROGRAM,
+  type GelisimProgrami,
+} from "@/lib/gelisim-programi";
 import { yonu, type EnvanterIterasyonu } from "@/lib/envanter-ilerlemesi";
 
 import { katilimciSecenekleri } from "./katilimci-detayi";
@@ -31,8 +35,8 @@ export const PROGRAMLAR = [
   { kod: "yeni_medya", ad: "Yeni Medya" },
   { kod: "animasyon", ad: "Animasyon" },
 ] as const;
-export type ProgramKodu = (typeof PROGRAMLAR)[number]["kod"];
-export const EKIPLERIN_PROGRAMI: ProgramKodu = "yazilim";
+export type ProgramKodu = GelisimProgrami;
+export const EKIPLERIN_PROGRAMI = VARSAYILAN_PROGRAM;
 
 export const KOR_NOKTA = "Kör nokta";
 export const GIZLI_GUC = "Gizli güç";

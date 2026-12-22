@@ -4,6 +4,7 @@ import { oturumuOku } from "@/lib/oturum";
 import { AnaSayfaTakvimi } from "./AnaSayfaTakvimi";
 import { etkinliklerErisimi } from "./erisim";
 import { ETKINLIK_EKRANI_METINLERI as M } from "./etkinlikler";
+import { ornekTakvim } from "./ornek-takvim";
 import { etkinliklerVerisiniOku } from "./veri";
 
 /**
@@ -28,10 +29,12 @@ export async function AnaSayfaTakvimKarti() {
       </section>
     );
   }
+  const simdi = new Date();
   return (
     <AnaSayfaTakvimi
       etkinlikler={veri.etkinlikler}
-      simdiIlk={new Date().toISOString()}
+      ornekler={ornekTakvim(veri.etkinlikler, simdi)}
+      simdiIlk={simdi.toISOString()}
     />
   );
 }

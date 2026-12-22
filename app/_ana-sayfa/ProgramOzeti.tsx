@@ -1,36 +1,58 @@
-import type { ReactNode } from "react";
-
 import { KUTU } from "@/components/gorunum";
 import { gunlukAktiflikVerisiniOku } from "@/features/gunluk-aktiflik/veri";
-import { formatOran } from "@/lib/devam";
+import {
+  ekipProgrami,
+  GELISIM_PROGRAMLARI,
+  programlaraAyir,
+  type ProgramUrunSayilari,
+} from "@/lib/gelisim-programi";
 import { gunlukOranlar } from "@/lib/gunluk-aktiflik-orani";
 import { hedefGerceklesenVerisiniOku } from "@/lib/hedef-gerceklesen-oku";
-import { formatKisaGun } from "@/lib/tarih";
+import { ornekAktiflik, ornekMi } from "@/lib/ornek-program-verisi";
+import { programUrunSayilariniOku } from "@/lib/supabase/marketplace-deposu";
+
+import { AktifKatilimciKutusu } from "./AktifKatilimciKutusu";
+import { Bos, Kutu, KUTU_BASLIGI } from "./ozet-parcalari";
 
 const GUN_SAYISI = 5;
+
+/** Hedef–gerçekleşen ve aynı dönemin programlara dağılımı. */
+async function urunleriOku() {
+  const urun = await hedefGerceklesenVerisiniOku();
+  if (urun.durum !== "tamam" || urun.bolum.durum !== "tamam")
+    return { bolum: null, dagilim: null, hata: urun.durum === "hata" };
+  return {
+    bolum: urun.bolum,
+    dagilim: await programUrunSayilariniOku(urun.donem),
+    hata: false,
+  };
+}
 
 /**
  * Ana sayfa · Programın özeti (Dashboard V1):
  * - Aktif katılımcı: Günlük aktiflik oranının (E4-T01) son gerçekleşmiş
  *   program günleri; o gün kayıt bırakan / programa başlamış katılımcı.
+ *   Program filtresi ekiplerin programıyla süzer; Animasyon ve Yeni Medya
+ *   örnek veridir ve Tümü'ye girmez.
  * - Çıkan ürün / hedef: Program İlerlemesi'nin hedef–gerçekleşen okuması
- *   (E6-T11). Hedef program dönemi için tek (E6-T09); aylık hedef yok.
+ *   (E6-T11). Hedef program dönemi için tek (E6-T09); programlara ayrı hedef
+ *   ve aylık hedef yok. Programın ürünü kategorisinin birimindendir.
  * Yeni hesap yok; tarayıcıya yalnız sayılar gider.
  */
 export async function ProgramOzeti() {
   const [aktiflik, urun] = await Promise.all([
     gunlukAktiflikVerisiniOku(),
-    hedefGerceklesenVerisiniOku(),
+    urunleriOku(),
   ]);
-  const gunler =
+  const sonGunler = (ekipler: ReadonlySet<string> | null) =>
     aktiflik.durum === "tamam"
-      ? gunlukOranlar(aktiflik.girdi)
+      ? gunlukOranlar(aktiflik.girdi, ekipler)
           .filter((g) => !g.gelecek && g.payda)
           .slice(-GUN_SAYISI)
       : [];
-  const son = gunler.at(-1);
-  const bolum =
-    urun.durum === "tamam" && urun.bolum.durum === "tamam" ? urun.bolum : null;
+  const ekipler = aktiflik.durum === "tamam" ? aktiflik.girdi.ekipler : [];
+  const tumu = sonGunler(null);
+  const { bolum, dagilim } = urun;
 
   return (
     <section
@@ -41,26 +63,24 @@ export async function ProgramOzeti() {
         Programın özeti
       </h2>
       <div className="grid flex-1 gap-2.5 sm:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
-        <Kutu>
-          <h3 className={KUTU_BASLIGI}>Aktif katılımcı</h3>
-          {son ? (
-            <div className="flex items-start gap-3">
-              <p className="flex shrink-0 items-baseline gap-1.5 font-heading text-heading-lg font-semibold text-foreground tabular-nums">
-                {son.kisiSayisi}
-                <span className="text-body-md font-normal text-muted-foreground">
-                  / {son.payda}
-                </span>
-              </p>
-              <p className="min-w-0 text-label font-normal text-muted-foreground">
-                {formatKisaGun(son.gun)} program günü · programdakilerin{" "}
-                {formatOran(son.oran)}&apos;i Günlük&apos;e yazdı
-              </p>
-            </div>
-          ) : (
-            <Bos hata={aktiflik.durum === "hata"} />
+        <AktifKatilimciKutusu
+          tumu={tumu}
+          programlar={programlaraAyir((p) =>
+            ornekMi(p)
+              ? ornekAktiflik(
+                  p,
+                  tumu.map((g) => g.gun),
+                )
+              : sonGunler(
+                  new Set(
+                    ekipler
+                      .filter((e) => ekipProgrami(e.id) === p)
+                      .map((e) => e.id),
+                  ),
+                ),
           )}
-          {gunler.length > 1 && <Kivrim gunler={gunler} />}
-        </Kutu>
+          hata={aktiflik.durum === "hata"}
+        />
         <Kutu>
           <h3 className={KUTU_BASLIGI}>Çıkan ürün</h3>
           {bolum ? (
@@ -79,14 +99,16 @@ export async function ProgramOzeti() {
                 {bolum.tamamlanmaYuzdesi !== null &&
                   ` · hedefin %${bolum.tamamlanmaYuzdesi}'i`}
               </p>
+              {dagilim ? (
+                <UrunGrafigi dagilim={dagilim} />
+              ) : (
+                <p className="text-body-sm text-muted-foreground">
+                  Program dağılımı alınamadı.
+                </p>
+              )}
             </>
           ) : (
-            <Bos hata={urun.durum === "hata"} />
-          )}
-          {bolum?.tamamlanmaYuzdesi != null && (
-            <div className="flex flex-1 items-center justify-center py-4">
-              <Halka yuzde={bolum.tamamlanmaYuzdesi} />
-            </div>
+            <Bos hata={urun.hata} />
           )}
         </Kutu>
       </div>
@@ -96,138 +118,50 @@ export async function ProgramOzeti() {
 
 /** Kart başlığı: çizgisiz (Direktörlük Özeti, PO tasarımı 21 Aralık). */
 const KART_BASLIGI = "font-heading text-heading-md text-foreground";
-const KUTU_BASLIGI = "text-body-sm font-semibold text-foreground";
 
-function Kutu({ children }: { children: ReactNode }) {
+/** Tümü ve üç program tek grafikte; çubuklar Tümü'ye göre uzar. */
+function UrunGrafigi({ dagilim }: { dagilim: ProgramUrunSayilari }) {
+  const satirlar = [
+    { ad: "Tümü", sayi: dagilim.toplam, dolgu: "bg-chart-1" },
+    ...GELISIM_PROGRAMLARI.map((p) => ({
+      ad: p.ad,
+      sayi: dagilim.programlar[p.kod],
+      dolgu: "bg-chart-1/50",
+    })),
+  ];
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-md border border-border p-3">
-      {children}
+    <div className="flex flex-1 flex-col justify-evenly gap-3">
+      <dl className="flex flex-1 flex-col justify-evenly gap-3">
+        {satirlar.map((s) => (
+          <div key={s.ad} className="flex flex-col gap-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <dt className="min-w-0 truncate text-body-sm text-foreground">
+                {s.ad}
+              </dt>
+              <dd className="font-heading text-body-sm font-semibold text-foreground tabular-nums">
+                {s.sayi}
+              </dd>
+            </div>
+            <div
+              aria-hidden="true"
+              className="h-2.5 overflow-hidden rounded-sm bg-muted"
+            >
+              <div
+                className={`h-full rounded-sm ${s.dolgu}`}
+                style={{
+                  width: `${dagilim.toplam ? (s.sayi / dagilim.toplam) * 100 : 0}%`,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </dl>
+      {dagilim.belirsiz > 0 && (
+        <p className="text-label font-normal text-muted-foreground">
+          {dagilim.belirsiz} ürünün programı belirtilmemiş; yalnız Tümü&apos;de
+          sayılır.
+        </p>
+      )}
     </div>
-  );
-}
-
-function Bos({ hata }: { hata: boolean }) {
-  return (
-    <p className="text-body-md text-muted-foreground">
-      {hata ? "Veri alınamadı." : "Veri yok"}
-    </p>
-  );
-}
-
-function Kivrim({
-  gunler,
-}: {
-  gunler: { gun: string; kisiSayisi: number | null }[];
-}) {
-  const degerler = gunler.map((g) => g.kisiSayisi ?? 0);
-  const en = Math.max(...degerler, 1);
-  const x = (i: number) => 24 + (i * 412) / (gunler.length - 1);
-  const y = (v: number) => 150 - (v / en) * 90;
-  const d = degerler.map((v, i) => `${i ? "L" : "M"}${x(i)} ${y(v)}`).join(" ");
-  return (
-    <svg
-      viewBox="0 0 460 190"
-      className="mt-auto block h-auto w-full overflow-visible"
-      role="img"
-      aria-label={`Son program günlerinde Günlük'e yazan katılımcı: ${gunler
-        .map((g) => `${formatKisaGun(g.gun)} ${g.kisiSayisi}`)
-        .join(", ")}`}
-    >
-      {[60, 105, 150].map((v) => (
-        <line
-          key={v}
-          x1="24"
-          x2="436"
-          y1={v}
-          y2={v}
-          className="stroke-border"
-        />
-      ))}
-      <path
-        d={`${d} L${x(degerler.length - 1)} 162 L${x(0)} 162 Z`}
-        className="fill-chart-1"
-        fillOpacity={0.18}
-      />
-      <path
-        d={d}
-        fill="none"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-chart-1"
-      />
-      {degerler.map((v, i) => {
-        const son = i === degerler.length - 1;
-        return (
-          <g key={gunler[i].gun}>
-            <circle
-              cx={x(i)}
-              cy={y(v)}
-              r={son ? 6 : 4}
-              strokeWidth="2"
-              className="fill-card stroke-chart-1"
-            />
-            <text
-              x={x(i)}
-              y={y(v) - 13}
-              textAnchor="middle"
-              className="fill-foreground text-label font-semibold tabular-nums"
-            >
-              {v}
-            </text>
-            <text
-              x={x(i)}
-              y="186"
-              textAnchor="middle"
-              className={`text-label ${son ? "fill-foreground font-semibold" : "fill-muted-foreground"}`}
-            >
-              {formatKisaGun(gunler[i].gun)}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-function Halka({ yuzde }: { yuzde: number }) {
-  return (
-    <svg
-      viewBox="0 0 120 120"
-      className="size-36 shrink-0 -rotate-90"
-      role="img"
-      aria-label={`Ürün hedefinin yüzde ${yuzde}'i`}
-    >
-      <circle
-        cx="60"
-        cy="60"
-        r="48"
-        pathLength={100}
-        fill="none"
-        strokeWidth="14"
-        className="stroke-muted"
-      />
-      <circle
-        cx="60"
-        cy="60"
-        r="48"
-        pathLength={100}
-        fill="none"
-        strokeWidth="14"
-        strokeLinecap="round"
-        strokeDasharray={`${Math.min(100, yuzde)} 100`}
-        className="stroke-chart-1"
-      />
-      <text
-        x="60"
-        y="60"
-        transform="rotate(90 60 60)"
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="fill-foreground font-heading text-heading-lg font-semibold tabular-nums"
-      >
-        %{yuzde}
-      </text>
-    </svg>
   );
 }
