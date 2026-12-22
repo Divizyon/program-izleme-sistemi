@@ -3,7 +3,6 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Json } from "@/lib/database.types";
 import type { Gun } from "@/lib/devam";
 import { getServerEnv } from "@/lib/env";
 import type { SayimDonemi } from "@/lib/gerceklesen-urun-sayimi";
@@ -30,6 +29,7 @@ import {
 import { oturumuOku } from "@/lib/oturum";
 import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { kisiselVeriyiGorebilir } from "@/lib/yetki";
@@ -161,22 +161,7 @@ export const marketplaceBagimliliklari: MarketplaceOkumaBagimliliklari = {
     return getServerEnv().MARKETPLACE_SITE_URL ?? null;
   },
 
-  async logYaz(log) {
-    const { error } = await servisIstemcisi()
-      .schema("izleme")
-      .from("import_log")
-      .insert({
-        source: MARKETPLACE_KAYNAGI,
-        mode: "screen",
-        started_at: log.baslangic.toISOString(),
-        finished_at: log.bitis.toISOString(),
-        result: log.sonuc,
-        processed: log.islenen,
-        rejected: log.reddedilen,
-        errors: log.hatalar as unknown as NonNullable<Json>,
-      });
-    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
-  },
+  logYaz: (log) => ekranLogunuYaz(MARKETPLACE_KAYNAGI, log),
 };
 
 /** izleme.marketplace_* fonksiyonları database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */

@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Json } from "@/lib/database.types";
 import {
   GUNLUK_KAYNAGI,
   GUNLUK_SEMASI,
@@ -23,6 +22,7 @@ import type { EtkinlikKaydi } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
 import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -134,23 +134,7 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
     if (hata) throw new Error(`Eşleşmeyen kayıt yazılamadı: ${hata.message}`);
   },
 
-  async logYaz(log) {
-    const { error } = await servisIstemcisi()
-      .schema("izleme")
-      .from("import_log")
-      .insert({
-        source: GUNLUK_KAYNAGI,
-        // Ekran açılışı ve Yenile (divizyon-veri 20261211000200).
-        mode: "screen",
-        started_at: log.baslangic.toISOString(),
-        finished_at: log.bitis.toISOString(),
-        result: log.sonuc,
-        processed: log.islenen,
-        rejected: log.reddedilen,
-        errors: log.hatalar as unknown as NonNullable<Json>,
-      });
-    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
-  },
+  logYaz: (log) => ekranLogunuYaz(GUNLUK_KAYNAGI, log),
 };
 
 /** izleme şemasının bu dosyadaki fonksiyonları database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */

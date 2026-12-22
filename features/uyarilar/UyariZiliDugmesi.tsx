@@ -178,7 +178,10 @@ function useOkunanlar() {
   return { okunan, hazir, yaz };
 }
 
-export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
+const acikSayisi = (o: ZilOkumasi) =>
+  o.durum === "tamam" ? o.uyarilar.length : null;
+
+export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
   const kokRef = useRef<HTMLDivElement>(null);
   const zilRef = useRef<HTMLButtonElement>(null);
   const ayrintiRef = useRef<HTMLDialogElement>(null);
@@ -191,12 +194,12 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   // Ayrıntıda öğe değişince içerik yeniden kayarak gelsin diye.
   const [gecis, setGecis] = useState(0);
 
-  const [okuma, setOkuma] = useState<ZilOkumasi | null>(null);
+  const [okuma, setOkuma] = useState<ZilOkumasi | null>(ilk);
   const [okunuyor, okumayiBaslat] = useTransition();
   const { okunan, hazir, yaz } = useOkunanlar();
 
   // Aralıkla okunan açık uyarı sayısı; artınca zil bir kez sallanır.
-  const [sonSayi, setSonSayi] = useState(sayi);
+  const [sonSayi, setSonSayi] = useState(acikSayisi(ilk));
   const [salliyor, setSalliyor] = useState(false);
 
   const uyarilar: readonly AcikUyariOzeti[] =
@@ -206,11 +209,12 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const rozetSayisi = okuma?.durum === "tamam" && hazir ? okunmamis : sonSayi;
   const rozet = zilRozeti(rozetSayisi);
 
-  // Sayfa yeniden çizilip sunucudan yeni sayı gelirse onu al.
-  const [oncekiProp, setOncekiProp] = useState(sayi);
-  if (sayi !== oncekiProp) {
-    setOncekiProp(sayi);
-    setSonSayi(sayi);
+  // Sayfa yeniden çizilip sunucudan yeni okuma gelirse onu al.
+  const [oncekiProp, setOncekiProp] = useState(ilk);
+  if (ilk !== oncekiProp) {
+    setOncekiProp(ilk);
+    setOkuma(ilk);
+    setSonSayi(acikSayisi(ilk));
   }
   // Sayı arttıysa (yeni uyarı) zil bir kez sallanır.
   const [gorulenSayi, setGorulenSayi] = useState(sonSayi);
@@ -219,9 +223,12 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
     if (yeniUyariGeldi(gorulenSayi, sonSayi)) setSalliyor(true);
   }
 
-  // Liste açılışta bir kez, sayı değişince yeniden okunur (rozet okunmamışı
-  // göstersin diye).
+  // İlk liste sayfayla gelir; sayı ondan sonra değişirse yeniden okunur
+  // (rozet okunmamışı göstersin diye).
+  const listedekiSayi = useRef(sonSayi);
   useEffect(() => {
+    if (sonSayi === listedekiSayi.current) return;
+    listedekiSayi.current = sonSayi;
     okumayiBaslat(async () => {
       setOkuma(await zilUyarilariniGetir(false));
     });

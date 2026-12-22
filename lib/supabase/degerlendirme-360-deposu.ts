@@ -2,7 +2,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Json } from "@/lib/database.types";
 import {
   type EslesmeyenAnahtari,
   GORUNEN_SONUC_DURUMU,
@@ -13,6 +12,7 @@ import {
 import type { HamEnvanter } from "@/lib/envanter-ilerlemesi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -294,23 +294,7 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
     if (hata) throw new Error(`Eşleşen kayıt işaretlenemedi: ${hata.message}`);
   },
 
-  async logYaz(log) {
-    const { error } = await servisIstemcisi()
-      .schema("izleme")
-      .from("import_log")
-      .insert({
-        source: KAYNAK,
-        // Ekran açılışı ve Yenile (divizyon-veri 20261211000200).
-        mode: "screen",
-        started_at: log.baslangic.toISOString(),
-        finished_at: log.bitis.toISOString(),
-        result: log.sonuc,
-        processed: log.islenen,
-        rejected: log.reddedilen,
-        errors: log.hatalar as unknown as NonNullable<Json>,
-      });
-    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
-  },
+  logYaz: (log) => ekranLogunuYaz(KAYNAK, log),
 
   erisimDeposu: erisimKaydiDeposu,
 };

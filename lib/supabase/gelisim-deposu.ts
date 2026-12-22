@@ -2,7 +2,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Json } from "@/lib/database.types";
 import {
   GELISIM_GORUNUMU,
   GELISIM_KAYNAGI,
@@ -14,6 +13,7 @@ import {
   type GelisimOkumaBagimliliklari,
 } from "@/lib/gelisim-sutunu";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -74,23 +74,7 @@ export const gelisimBagimliliklari: GelisimOkumaBagimliliklari = {
     return satirlar;
   },
 
-  async logYaz(log) {
-    const { error } = await servisIstemcisi()
-      .schema("izleme")
-      .from("import_log")
-      .insert({
-        source: GELISIM_KAYNAGI,
-        // Ekran açılışı ve Yenile (divizyon-veri 20261211000200).
-        mode: "screen",
-        started_at: log.baslangic.toISOString(),
-        finished_at: log.bitis.toISOString(),
-        result: log.sonuc,
-        processed: log.islenen,
-        rejected: log.reddedilen,
-        errors: log.hatalar as unknown as NonNullable<Json>,
-      });
-    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
-  },
+  logYaz: (log) => ekranLogunuYaz(GELISIM_KAYNAGI, log),
 };
 
 /**
