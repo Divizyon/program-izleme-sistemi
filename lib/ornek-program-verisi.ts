@@ -5,7 +5,7 @@ import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
 
 // ÖRNEK VERİ · Animasyon ve Yeni Medya programları (CU-z8r3feekvg)
 //
-// PO kararı (22 Aralık): iki programın ekipleri (toplam 50 kişi) ve
+// PO kararı (22 Aralık): iki programın ekipleri (Animasyon 50, Yeni Medya 60 kişi) ve
 // etkinlikleri henüz verilmedi; gelene kadar Direktörlük Özeti'nde örnek veri
 // görünür. Buradaki ekip, kişi, etkinlik ve oranların hiçbiri gerçek değildir.
 // Kurallar:
@@ -26,15 +26,18 @@ export function ornekMi(program: GelisimProgrami): program is OrnekProgram {
   return program !== "yazilim";
 }
 
-/** Program başına 25 kişi (toplam 50), dört ekipte. */
-const EKIP_BOYLARI = [7, 6, 6, 6];
+/** Animasyon 50, Yeni Medya 60 kişi; dört ekipte. */
+const EKIP_BOYLARI: Record<OrnekProgram, readonly number[]> = {
+  animasyon: [13, 13, 12, 12],
+  yeni_medya: [15, 15, 15, 15],
+};
 const EKIP_ADLARI: Record<OrnekProgram, string> = {
   animasyon: "Animasyon Ekibi",
   yeni_medya: "Yeni Medya Ekibi",
 };
 
 export function ornekEkipler(program: OrnekProgram) {
-  return EKIP_BOYLARI.map((boy, i) => {
+  return EKIP_BOYLARI[program].map((boy, i) => {
     const id = `ornek-${program}-${i + 1}`;
     return {
       id,
@@ -44,11 +47,20 @@ export function ornekEkipler(program: OrnekProgram) {
   });
 }
 
+/** Örnek ekibin programı; ekip örnek değilse null. */
+export function ornekEkipProgrami(ekipAdi: string | null): OrnekProgram | null {
+  return (
+    ORNEK_PROGRAMLAR.find((p) =>
+      ornekEkipler(p).some((e) => e.ad === ekipAdi),
+    ) ?? null
+  );
+}
+
 const ornekKisiler = (program: OrnekProgram) =>
   ornekEkipler(program).flatMap((e) => e.uyeler);
 
 /** Metinden 0–99 arası sabit sayı: örnek değerler her açılışta aynıdır. */
-function yuzdelik(metin: string): number {
+export function yuzdelik(metin: string): number {
   let h = 2166136261;
   for (let i = 0; i < metin.length; i++)
     h = Math.imul(h ^ metin.charCodeAt(i), 16777619);
