@@ -19,19 +19,27 @@ export const SAYFA_BOYU = 10;
 export type EkipSuzgeci = string;
 export const TUMU = "tumu";
 
+/** Program seçimi: hepsi ya da biri. */
+export type ProgramSuzgeci = GelisimProgrami | typeof TUMU;
+
 export const VERI_YOK = "Veri yok";
 
+const adSirasi = new Intl.Collator("tr", { sensitivity: "base" });
+
+/** Süzülen kişiler ada göre sıralanır; ekip sırayı etkilemez (PO, 23 Aralık). */
 export function suz(
   liste: readonly TumListeKisisi[],
   ekip: EkipSuzgeci,
   arama: string,
 ): TumListeKisisi[] {
   const aranan = arama.trim().toLocaleLowerCase("tr-TR");
-  return liste.filter(
-    (k) =>
-      (ekip === TUMU || k.ekip === ekip) &&
-      (!aranan || k.ad.toLocaleLowerCase("tr-TR").includes(aranan)),
-  );
+  return liste
+    .filter(
+      (k) =>
+        (ekip === TUMU || k.ekip === ekip) &&
+        (!aranan || k.ad.toLocaleLowerCase("tr-TR").includes(aranan)),
+    )
+    .sort((a, b) => adSirasi.compare(a.ad, b.ad));
 }
 
 /** Ekibin programı; örnek ekipler (ornek-liste.ts) kendi programındadır. */
@@ -41,19 +49,19 @@ const programi = (ekip: string | null): GelisimProgrami =>
 /** Programdaki kişiler (ekibin programına göre; lib/gelisim-programi). */
 export function programdakiler(
   liste: readonly TumListeKisisi[],
-  program: GelisimProgrami,
+  program: ProgramSuzgeci,
 ): TumListeKisisi[] {
-  return liste.filter((k) => programi(k.ekip) === program);
+  return liste.filter((k) => program === TUMU || programi(k.ekip) === program);
 }
 
 /** Programın ekipleri, kişi sayılarıyla; sıra verilen ekip sırası. */
 export function programEkipSayilari(
   ekipler: readonly string[],
   kisiler: readonly TumListeKisisi[],
-  program: GelisimProgrami,
+  program: ProgramSuzgeci,
 ): { ad: string; kisi: number }[] {
   return ekipler
-    .filter((e) => programi(e) === program)
+    .filter((e) => program === TUMU || programi(e) === program)
     .map((ad) => ({ ad, kisi: kisiler.filter((k) => k.ekip === ad).length }));
 }
 
@@ -134,8 +142,8 @@ export const OZELLIKLER: readonly Ozellik[] = [
     // Tam katıldığı sprintlerin başlamış sprintlere oranı (Tam: sprint
     // devamı ≥ %80, SPRINT_ESIKLERI). PO'ya açık nokta: Kısmen sayılsın mı?
     anahtar: "sprintKatilimi",
-    ad: "Sprint katılımı",
-    kisa: "Sprint katılımı",
+    ad: "İterasyon katılım oranı",
+    kisa: "İterasyon katılım oranı",
     bicim: "yuzde",
     deger: (k) =>
       k.sprintler.length === 0

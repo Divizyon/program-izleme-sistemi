@@ -2805,3 +2805,9 @@ html[data-tema-gecisi]::view-transition-new(root) {
 table.sr-only > caption {
   @apply sr-only;
 }
+
+/* Katılımcı listesi: 10 satır ekran yüksekliğine yayılır, sayfa kaymaz.
+   24rem: üst şerit, filtreler, kutu başlığı, tablo başlığı ve sayfa okları. */
+.liste-sigar > tbody > tr > td {
+  height: clamp(1.75rem, calc((100dvh - 24rem) / 10), 3.75rem);
+}
