@@ -10,8 +10,6 @@ export const EKIP_BASLIGI = "Squad Bazlı Toplu Oranlar";
 // Bölüm kartı: yuvarlak köşe, hafif gölge; açılışta aşağıdan yükselerek belirir.
 const KART = `${KUTU} flex flex-col gap-4`;
 
-// Bölüm başlığı: solda marka renkli kısa çubuk (BaslikIpucu'nun h2'siyle aynı).
-
 // Tablo başlığı tek şerit: krem bant, koyu Montserrat, uçları yuvarlak.
 const TABLO_BASLIK =
   "border-b-0 px-3 py-2.5 font-heading text-heading-sm text-foreground";

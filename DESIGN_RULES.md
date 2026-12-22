@@ -19,7 +19,7 @@
 | Köşe | **Her yerde 7px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
 | Kabuk köşesi (195) | **İstisna:** yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: menü satırı `rounded-menu` 14px, alt satır `rounded-menu-alt` 10px, ikon düğmesi ve açılır pencere `rounded-kabuk` 12px, pencere öğesi `rounded-kabuk-oge` 8px. Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
 | Seçili hâl ve ana düğme | Gündüz **siyah**, Gece **sarı** (`secili`); hepsi aynı yükseklikte, 40px (§8) |
-| Bölüm başlığı çizgisi | Gündüz siyah, Gece sarı (`baslik-cizgi`) |
+| Bölüm başlığı | Solunda çizgi yok (22 Aralık) |
 | Soluk dolgu | Açık gri (`gri-dolgu`): tablo başlık şeridi, ikincil düğme, seçili menü |
 | Üzerine gelme | Buz Mavisi'nin soluk tonu (`uzerine`): tablo satırı, seçilebilir kutu, grafik günü |
 | Grafik | Tek serili grafik **sarı** (`brand`); çok serili grafik kendi paletinde (§3.2) |
@@ -92,7 +92,7 @@ Bileşenler bunları kullanır; değerleri yalnız `globals.css`'te, Gündüz ve
 | `secili` | `siyah` | `brand` | Seçili kutu ve düğme, ana düğme zemini, tablo satırı çubuğu |
 | `secili-2` | `#474741` | `brand` + %20 beyaz | Ana düğme ve seçili öğenin üzerine gelme hâli |
 | `secili-yazi` | `#fffcf8` | `siyah` | `secili` zemin üstündeki yazı ve ikon |
-| `baslik-cizgi` | `siyah` | `brand` | Bölüm başlığının solundaki çizgi |
+| `baslik-cizgi` | `siyah` | `brand` | Etkinlik katılım özetindeki madde işareti (başlık çizgisi 22 Aralık'ta kalktı) |
 | `baslik` | `text` (siyah) | `text` | Başlık ve tablo başlığı yazısı; lacivert yok |
 | `uzerine` | `buz` %20 | `buz` %22 | Tablo satırı, seçilebilir kutu, grafik gününün üzerine gelince |
 | `etiket-zemin` | `buz` %30 | `buz` %45 | Açık mavi bilgi etiketi |
@@ -199,7 +199,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 - "Yalnızca Kritik Durumdakileri Göster" ayrı bir düğmedir (`KritikFiltresiDugmesi`); açıkken `secili`.
 
 **Kutu ve bölüm başlığı**
-- Kutu: `KUTU` (§7). Bölüm başlığı: `BOLUM_BASLIGI` (Montserrat 16/600, solunda 4×20px `baslik-cizgi`). Kutu içi alt başlık: `ALT_BASLIK` (14/600, çizgisiz).
+- Kutu: `KUTU` (§7). Bölüm başlığı: `BOLUM_BASLIGI` (Montserrat 16/600, çizgisiz). Kutu içi alt başlık: `ALT_BASLIK` (14/600).
 - Seçilebilir (süzen) kutu: üzerine gelince `uzerine`; seçiliyken `secili` zemin, `secili-yazi` yazı.
 
 **Tablo** (`components/tablo.ts`)
