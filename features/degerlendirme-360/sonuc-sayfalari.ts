@@ -5,10 +5,6 @@ import {
   type IliskiGorunumu,
   type KisiPuanSatiri,
 } from "@/lib/degerlendirme-360/okuma";
-import {
-  VARSAYILAN_PROGRAM,
-  type GelisimProgrami,
-} from "@/lib/gelisim-programi";
 import { yonu, type EnvanterIterasyonu } from "@/lib/envanter-ilerlemesi";
 
 import { katilimciSecenekleri } from "./katilimci-detayi";
