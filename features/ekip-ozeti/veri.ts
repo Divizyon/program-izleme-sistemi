@@ -14,16 +14,16 @@ import {
 import { gunlukKatiliminiOku } from "@/lib/supabase/gunluk-katilim-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
-import { devamGirdisiniKur, girdiyiKur, MENTOR_ROLU } from "./donusum";
-import type { EkipOzetiGirdisi } from "./ozet";
+import { devamGirdisiniKur, girdiyiKur } from "./donusum";
+import type { PanoGirdisi } from "./pano";
 
-// Ekip özet tablosunun verisi.
+// Ekip özetinin verisi.
 //
-// Ekipler, mentorlar ve katılımcılar Ortak Veri'den, kullanıcının oturumuyla
+// Ekipler, katılımcılar ve sprintler Ortak Veri'den, kullanıcının oturumuyla
 // (RLS) okunur; ayrı bir ekip tablosu tutulmaz:
 //   - ekipler: ortak.squads, yalnız program ekipleri (lib/program-ekipleri.ts)
 //   - üyelikler (rol, başlangıç, ayrılış): ortak.squad_members
-//   - mentor adları: ortak.users
+//   - sprintler: ortak.sprints, yalnız programın iterasyonlarındakiler
 //   - program kapsamı: ortak.iterations ve ortak.events; oranlar programın
 //     tamamındaki etkinliklerden (bitişik iterasyon zinciri, T-1.1)
 //
@@ -37,22 +37,28 @@ import type { EkipOzetiGirdisi } from "./ozet";
 // okuma hata verirse ekran bunu söyler (donusum.ts · devamGirdisiniKur).
 
 /** Veri okunamazsa null; ekran bunu söyler. */
-export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
+export async function ekipOzetiVerisiniOku(): Promise<PanoGirdisi | null> {
   const bugun = istanbulGunu(new Date());
   const ortak = (await sunucuIstemcisi()).schema("ortak");
 
-  const [squadlar, uyelikler, programlar, olaylar, katilim] = await Promise.all(
-    [
+  const [squadlar, uyelikler, programlar, olaylar, sprintler, katilim] =
+    await Promise.all([
       ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
       ortak
         .from("squad_members")
         .select("squad_id, user_id, member_role, joined_on, left_on"),
       ortak.from("iterations").select("id, name, starts_on, ends_on"),
-      ortak.from("events").select("id, iteration_id"),
+      ortak.from("events").select("id, iteration_id, kind"),
+      ortak.from("sprints").select("iteration_id, starts_on, ends_on"),
       gunlukKatiliminiOku(),
-    ],
-  );
-  if (squadlar.error || uyelikler.error || programlar.error || olaylar.error) {
+    ]);
+  if (
+    squadlar.error ||
+    uyelikler.error ||
+    programlar.error ||
+    olaylar.error ||
+    sprintler.error
+  ) {
     return null;
   }
 
@@ -68,29 +74,23 @@ export async function ekipOzetiVerisiniOku(): Promise<EkipOzetiGirdisi | null> {
   if (devam === null) return null;
 
   const ekipler = programEkipleri(squadlar.data);
-  const ekipUyelikleri = programUyelikleri(uyelikler.data, ekipler);
-  const mentorIdleri = [
-    ...new Set(
-      ekipUyelikleri
-        .filter((u) => u.member_role === MENTOR_ROLU)
-        .map((u) => u.user_id),
+  return {
+    ...girdiyiKur(
+      {
+        squadlar: ekipler,
+        uyelikler: programUyelikleri(uyelikler.data, ekipler),
+        // Ekranda mentor yok (tuval); adlar okunmaz.
+        kullanicilar: [],
+      },
+      devam,
     ),
-  ];
-  const kullanicilar =
-    mentorIdleri.length > 0
-      ? await ortak
-          .from("users")
-          .select("id, name, surname")
-          .in("id", mentorIdleri)
-      : { data: [], error: null };
-  if (kullanicilar.error) return null;
-
-  return girdiyiKur(
-    {
-      squadlar: ekipler,
-      uyelikler: ekipUyelikleri,
-      kullanicilar: kullanicilar.data,
-    },
-    devam,
-  );
+    programGunleri: new Set(
+      olaylar.data
+        .filter((o) => o.kind === "program_gunu")
+        .map((o) => String(o.id)),
+    ),
+    sprintler: sprintler.data
+      .filter((s) => kapsam?.kimlikler.has(s.iteration_id))
+      .map((s) => ({ baslangic: s.starts_on, bitis: s.ends_on })),
+  };
 }

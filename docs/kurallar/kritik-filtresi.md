@@ -4,7 +4,7 @@
 - **Story:** US-28 · **Karşıladığı AC'ler:** AC-28.1–28.6
 - **Bağlı olduğu task'lar:** T-26.0 (durum sınıflandırma), T-26.1 (ekip etiketleri), T-27.1 (kritik katılımcılar), T-35.0 (ortak filtre davranışı)
 - **Kod:** [`lib/kritik-filtresi.ts`](../../lib/kritik-filtresi.ts) · testler: [`lib/kritik-filtresi.test.ts`](../../lib/kritik-filtresi.test.ts)
-- **Ekran:** ekip özeti (`/katilim`) ve katılımcı devam listesi (`/katilim/katilimcilar`); düğme [`components/KritikFiltresiDugmesi.tsx`](../../components/KritikFiltresiDugmesi.tsx)
+- **Ekran:** katılımcı devam listesi (`/katilim/katilimcilar`); ekip özetinden 22 Aralık'ta kalktı (Ekip özeti V1 tuvali); düğme [`components/KritikFiltresiDugmesi.tsx`](../../components/KritikFiltresiDugmesi.tsx)
 
 ## Kural
 

@@ -18,4 +18,4 @@ Son üç program haftasında oranı üst üste iki kez düşen ekip (**H1 > H2 >
 
 ## Gösterim
 
-- Ekip özetinin "Haftalık Değişim" hücresinde, değişimin altında uyarı tonunda etiket (nokta + metin; renk tek başına anlam taşımaz) ve son iki haftanın oranları.
+- (22 Aralık'tan beri ekranda yok; Ekip özeti V1 tuvali) Ekip özetinin "Haftalık Değişim" hücresinde, değişimin altında uyarı tonunda etiket (nokta + metin; renk tek başına anlam taşımaz) ve son iki haftanın oranları.

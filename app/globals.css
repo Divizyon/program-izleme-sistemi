@@ -2419,3 +2419,106 @@ thead > tr.bg-krem > th:last-child {
     0 0 0 2px var(--color-brand),
     0 0 0 200vmax color-mix(in srgb, var(--color-siyah) 50%, transparent);
 }
+
+/* Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint"): tasarımın ölçüleri
+ * ve animasyonları. Renkler bileşende token sınıflarıyla. */
+.eo-sekmeler {
+  display: flex;
+  padding: 6px;
+  border-radius: var(--radius-md);
+}
+.eo-sekme {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+}
+.eo-kart-ad {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+/* Markanın açık tonu (Online, diğer etkinlikler). */
+.eo-krem-cizgi {
+  stroke: color-mix(in srgb, var(--color-brand) 55%, var(--color-page-acik));
+}
+.eo-krem-zemin {
+  background: color-mix(
+    in srgb,
+    var(--color-brand) 55%,
+    var(--color-page-acik)
+  );
+}
+.eo-kare {
+  border-radius: 3px;
+}
+.eo-baslik {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.eo-ekip {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+}
+.eo-satir {
+  grid-template-columns: 190px minmax(0, 1fr) 130px 100px;
+}
+.eo-cizgi {
+  max-width: 640px;
+}
+.eo-cubuk {
+  border-radius: 4px;
+}
+.eo-tablo {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.eo-tablo :is(th, td) {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.eo-tablo thead th {
+  font-weight: 700;
+  padding-top: 0;
+  padding-bottom: 10px;
+}
+.eo-tablo tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.eo-yol {
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eo-giris {
+    animation: eo-giris 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .eo-dilim {
+    animation: eo-dilim 1800ms cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+  }
+  .eo-yol {
+    animation: eo-yol 1600ms cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+  }
+}
+@keyframes eo-giris {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes eo-dilim {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes eo-yol {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
