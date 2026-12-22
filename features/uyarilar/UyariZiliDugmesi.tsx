@@ -320,7 +320,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const kaynak = s ? kaynakAdresi(s.baglanti) : null;
 
   return (
-    <div ref={kokRef} className="relative flex">
+    <div ref={kokRef} data-tur="uyarilar" className="relative flex">
       <button
         ref={zilRef}
         type="button"

@@ -30,7 +30,7 @@ import type { Profil } from "./veri";
 // Ayarlar modalı · 181. Ayrı sayfa değil: profil alanından açılır, arka plan
 // kararır, kullanıcı aynı sayfada kalır (AC-3, AC-9). Yerel <dialog> kullanılır:
 // odak modalın içinde kalır, Esc kapatır, arkası etkisizdir. Solda bölüm
-// menüsü (Hesap, Görünüm, Veri), sağda seçilen bölüm (AC-4). Ekranın tam
+// menüsü (Hesap, Görünüm, Veri, Yardım), sağda seçilen bölüm (AC-4). Ekranın tam
 // ortasında açılır (195). Veri bölümü (195) yalnız rolün görebildiği veri
 // ekranı varsa görünür.
 
@@ -38,6 +38,7 @@ const TUM_BOLUMLER = [
   { anahtar: "hesap", ad: "Hesap" },
   { anahtar: "gorunum", ad: "Görünüm" },
   { anahtar: "veri", ad: "Veri" },
+  { anahtar: "yardim", ad: "Yardım" },
 ] as const;
 type Bolum = (typeof TUM_BOLUMLER)[number]["anahtar"];
 
@@ -50,10 +51,13 @@ export function AyarlarModali({
   profil,
   acik,
   kapat,
+  turuBaslat,
 }: {
   profil: Profil;
   acik: boolean;
   kapat: () => void;
+  /** Modalı kapatıp tanıtım turunu (207) açar. */
+  turuBaslat: () => void;
 }) {
   const pencere = useRef<HTMLDialogElement>(null);
   const [bolum, setBolum] = useState<Bolum>("hesap");
@@ -159,6 +163,8 @@ export function AyarlarModali({
               <HesapBolumu profil={profil} />
             ) : bolum === "veri" ? (
               <VeriBolumu baglantilar={profil.veriBaglantilari} kapat={kapat} />
+            ) : bolum === "yardim" ? (
+              <YardimBolumu turuBaslat={turuBaslat} />
             ) : (
               <GorunumBolumu />
             )}
@@ -404,6 +410,24 @@ function VeriBolumu({
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+function YardimBolumu({ turuBaslat }: { turuBaslat: () => void }) {
+  return (
+    <>
+      <h3 className="font-heading text-heading-md text-foreground">Yardım</h3>
+      <p className="text-body-md text-muted-foreground">
+        Kısa tanıtım turu menüyü, uyarıları ve hesap alanını adım adım gösterir.
+      </p>
+      <button
+        type="button"
+        onClick={turuBaslat}
+        className={`${DUGME_BIRINCIL} self-start`}
+      >
+        Turu yeniden başlat
+      </button>
     </>
   );
 }
