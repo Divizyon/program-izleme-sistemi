@@ -100,7 +100,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | -------------------------------- | ------------------------------- |
 | Raporlar                         | `/raporlar`                     |
 | Ekip özet tablosu                | `/katilim`                      |
-| Katılımcı devam listesi          | `/katilim/katilimcilar`         |
+| Katılımcı devam listesi (kalktı) | listeye yönlenir (22 Aralık)    |
 | Katılımcı listesi (boş sayfa)    | `/katilim/liste`                |
 | Katılımcı detayı                 | `/katilim/katilimcilar/[id]`    |
 | Direktörlük toplu görünümü       | `/katilim/toplu`                |

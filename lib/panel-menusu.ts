@@ -67,7 +67,6 @@ export type MenuDisiYer =
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   // Sprint › Ekip özeti
-  katilimci_detayi: { ust: "katilimci_listesi" },
   direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
   gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
   gunluk_talepler: { ust: "ekip_ozeti", sekme: "Talepler" },
@@ -79,6 +78,10 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   },
   ekip_haftalik_degisim: { ust: "ekip_ozeti" },
   katilimci_haftalik_degisim: { ust: "ekip_haftalik_degisim" },
+  // Katılımcılar › Katılımcı listesi. "Katılım" ekranı kalktı (Sıla Aktaş,
+  // 22 Ara); adresi listeye yönlenir.
+  katilimci_listesi: { ust: "katilimci_tum_listesi" },
+  katilimci_detayi: { ust: "katilimci_tum_listesi" },
   // Katılımcılar › Değerlendirme sonuçları
   ilerleme_esikleri: {
     ust: "degerlendirme_360",
@@ -185,8 +188,6 @@ export const MENU_TANIMI: ReadonlyArray<{
     baslik: "Katılımcılar",
     acilir: true,
     ogeler: [
-      // Sıla'nın görseli: "Katılım → Katılımcılar ekranı" (yeni tasarım sonra).
-      ["katilimci_listesi", "Katılım"],
       // Sıla, 19 Ara: kendi sayfası; içi sonra dolacak.
       ["katilimci_tum_listesi", "Katılımcı listesi"],
       ["degerlendirme_360", "Değerlendirme sonuçları"],

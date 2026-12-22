@@ -130,12 +130,12 @@ function Grafik({
             >
               <stop
                 offset="0%"
-                stopColor="var(--color-brand)"
+                stopColor="var(--color-grafik)"
                 stopOpacity="0.6"
               />
               <stop
                 offset="100%"
-                stopColor="var(--color-brand)"
+                stopColor="var(--color-grafik)"
                 stopOpacity="0.02"
               />
             </linearGradient>
@@ -144,7 +144,7 @@ function Grafik({
           <path
             d={ana}
             fill="none"
-            stroke="var(--color-brand)"
+            stroke="var(--color-grafik)"
             strokeWidth="2.5"
             vectorEffect="non-scaling-stroke"
           />
@@ -152,7 +152,7 @@ function Grafik({
             <path
               d={`M${x(sonBiten.i, adet)},${y(sonBiten.oran)} L${x(suren.i, adet)},${y(suren.oran)}`}
               fill="none"
-              stroke="var(--color-brand)"
+              stroke="var(--color-grafik)"
               strokeWidth="2"
               strokeDasharray="5 5"
               vectorEffect="non-scaling-stroke"

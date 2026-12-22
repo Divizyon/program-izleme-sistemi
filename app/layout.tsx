@@ -4,13 +4,12 @@ import { Suspense } from "react";
 
 import { EtkilesimKatmani } from "@/components/EtkilesimKatmani";
 import { UST_SERIT_YUVASI } from "@/components/UstSeritBasligi";
-import { TemaGecisi } from "@/components/TemaGecisi";
 import { cikisYap } from "@/features/oturum/actions";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
 import { SayfaSekmeleri } from "@/features/oturum/SayfaSekmeleri";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
 import { UyariZili } from "@/features/uyarilar/UyariZili";
-import { MOD_BETIGI, VARSAYILAN_MOD } from "@/lib/tema";
+import { TEMA_BETIGI, VARSAYILAN_TEMA, temaModu } from "@/lib/tema";
 
 import "./globals.css";
 
@@ -40,15 +39,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      data-mode={VARSAYILAN_MOD}
-      // Satır içi betik kayıtlı modu hidrasyondan önce yazar (T-0.11).
+      data-tema={VARSAYILAN_TEMA}
+      data-mode={temaModu(VARSAYILAN_TEMA)}
+      // Satır içi betik kayıtlı temayı hidrasyondan önce yazar (T-0.11).
       suppressHydrationWarning
       className={`${openSans.variable} ${montserrat.variable} ${robotoMono.variable} h-full antialiased`}
     >
       <head>
-        {/* Kayıtlı Gündüz/Gece seçimini ilk çizimden önce uygular; yanıp
+        {/* Kayıtlı temayı ilk çizimden önce uygular; yanıp
             sönme olmaz (DESIGN_RULES §11, lib/tema.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: MOD_BETIGI }} />
+        <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
       </head>
       <body className="min-h-full">
         {/* Etkileşimli zemin ağı ve kart ışığı / eğilmesi (deneme/ui-ux) */}
@@ -63,8 +63,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PanelKenarMenusu />
           </Suspense>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* Üst bar (195, tuval "Üst bar ile sayfa"): başlık, zil, ayırıcı,
-                Gündüz/Gece anahtarı (DESIGN_RULES §11) ve hesap. 68 px; altındaki
+            {/* Üst bar (195, tuval "Üst bar ile sayfa"): başlık, ayırıcı, zil ve
+                hesap. 68 px; altındaki
                 2 px kehribar çizgi kenar menünün başlığıyla aynı yükseklikte,
                 ikisi tek çizgi gibi görünür (KenarMenuKabugu). */}
             <header className="relative z-40 flex h-17 shrink-0 items-center gap-5 border-b-2 border-kehribar bg-kabuk ps-8 pe-6">
@@ -83,7 +83,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Suspense fallback={null}>
                 <UyariZili />
               </Suspense>
-              <TemaGecisi />
               {/* Profil oturuma bağlı; istek anında çizilir. Çıkış hesap
                   penceresinde (195); action oturum özelliğinden prop olarak
                   geçer (özellikler birbirini içe aktarmaz). */}

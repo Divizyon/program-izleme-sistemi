@@ -1,56 +1,67 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
-  MOD_ANAHTARI,
-  MOD_BETIGI,
-  VARSAYILAN_MOD,
-  digerMod,
-  modMu,
+  TEMA_ANAHTARI,
+  TEMA_BETIGI,
+  TEMALAR,
+  VARSAYILAN_TEMA,
+  temaMi,
+  temaModu,
 } from "./tema";
 
-describe("tema (T-0.11)", () => {
-  it("varsayılan mod Gündüz", () => {
-    expect(VARSAYILAN_MOD).toBe("gunduz");
+describe("tema", () => {
+  it("her temanın renkleri globals.css'te tanımlı", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    for (const t of TEMALAR) {
+      expect(css).toContain(`[data-tema="${t.anahtar}"] {`);
+    }
   });
 
-  it("geçiş iki mod arasında döner", () => {
-    expect(digerMod("gunduz")).toBe("gece");
-    expect(digerMod("gece")).toBe("gunduz");
+  it("yalnızca listedeki temalar geçerli; koyu tema gece modunda", () => {
+    expect(temaMi("asagi")).toBe(true);
+    expect(temaMi("gece")).toBe(false);
+    expect(temaMi(null)).toBe(false);
+    expect(temaModu("ember")).toBe("gece");
+    expect(temaModu(VARSAYILAN_TEMA)).toBe("gunduz");
   });
 
-  it("yalnızca iki mod geçerli", () => {
-    expect(modMu("gece")).toBe(true);
-    expect(modMu("gunduz")).toBe(true);
-    expect(modMu("dark")).toBe(false);
-    expect(modMu(null)).toBe(false);
-  });
-
-  it("betik kayıtlı modu <html>'e yazar, geçersiz değeri yok sayar", () => {
-    const calistir = (kayitli: string | null, hata = false) => {
-      const nitelikler: Record<string, string> = { "data-mode": "gunduz" };
-      const localStorage = {
-        getItem: (anahtar: string) => {
-          if (hata) throw new Error("kapalı");
-          return anahtar === MOD_ANAHTARI ? kayitli : null;
-        },
-      };
-      const document = {
-        documentElement: {
-          setAttribute: (ad: string, deger: string) => {
-            nitelikler[ad] = deger;
+  it("betik kayıtlı temayı <html>'e yazar, geçersiz değeri yok sayar", () => {
+    const calistir = (kayit: Record<string, string>, hata = false) => {
+      const nitelikler: Record<string, string> = {};
+      new Function("localStorage", "document", TEMA_BETIGI)(
+        {
+          getItem: (anahtar: string) => {
+            if (hata) throw new Error("kapalı");
+            return kayit[anahtar] ?? null;
           },
         },
-      };
-      new Function("localStorage", "document", MOD_BETIGI)(
-        localStorage,
-        document,
+        {
+          documentElement: {
+            setAttribute: (ad: string, deger: string) => {
+              nitelikler[ad] = deger;
+            },
+          },
+        },
       );
-      return nitelikler["data-mode"];
+      return nitelikler;
     };
-    expect(calistir("gece")).toBe("gece");
-    expect(calistir("gunduz")).toBe("gunduz");
-    expect(calistir("kirmizi")).toBe("gunduz");
-    expect(calistir(null)).toBe("gunduz");
-    expect(calistir(null, true)).toBe("gunduz");
+    expect(calistir({ [TEMA_ANAHTARI]: "urushi" })).toEqual({
+      "data-tema": "urushi",
+      "data-mode": "gece",
+    });
+    expect(calistir({ [TEMA_ANAHTARI]: "kum" })).toEqual({
+      "data-tema": "kum",
+      "data-mode": "gunduz",
+    });
+    // Eski Gece seçimi koyu temada açılır; yeni seçim ondan önce gelir.
+    expect(calistir({ "divizyon-mod": "gece" })["data-tema"]).toBe("ember");
+    expect(
+      calistir({ "divizyon-mod": "gece", [TEMA_ANAHTARI]: "buz" })["data-tema"],
+    ).toBe("buz");
+    expect(calistir({ [TEMA_ANAHTARI]: "kirmizi" })).toEqual({});
+    expect(calistir({})).toEqual({});
+    expect(calistir({}, true)).toEqual({});
   });
 });

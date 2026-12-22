@@ -263,7 +263,7 @@ export async function BaslangicPlaniEkrani({
                   bicim={(d) => `${d} kart`}
                   aciklama="Kart sayıları aşağıdaki tablonun Teslim sütunuyla aynı; bugün teslim, açık ve doğrulanamayan kartlar grafikte yok."
                 />
-                <div className="-mx-1 overflow-x-auto px-1">
+                <div className="max-md:overflow-x-auto">
                   <table className={TABLO}>
                     <thead>
                       <tr className="bg-krem">

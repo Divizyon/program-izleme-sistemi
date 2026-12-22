@@ -14,7 +14,7 @@
 | Konu | Karar |
 | --- | --- |
 | Tasarım stili | Atlassian Design System temelli, Divizyon paleti |
-| Varsayılan mod | **Gündüz** (açık tema); Gece desteklenir |
+| Tema | Dokuz tema, Ayarlar › Görünüm'den seçilir; varsayılan **Buz** (§11) |
 | Yazı tipleri | Başlık **Montserrat**, gövde **Open Sans** |
 | Köşe | **Her yerde 7px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
 | Kabuk köşesi (195) | **İstisna:** yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: menü satırı `rounded-menu` 14px, alt satır `rounded-menu-alt` 10px, ikon düğmesi ve açılır pencere `rounded-kabuk` 12px, pencere öğesi `rounded-kabuk-oge` 8px. Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
@@ -35,13 +35,15 @@
 1. **Hep token ve ortak tanım kullanılır.** Bileşenlerde ham renk, köşeli parantezli keyfi değer ya da hazır Tailwind paleti yazılmaz. Kutu, başlık, düğme, tablo ve aç/kapa sınıfları ortak tanım dosyasından gelir (§12); sayfa kendi kopyasını yazmaz.
 2. **Renge yaptığı işe göre ad verilir.** Bileşen "siyah" ya da "buz %20" değil, "seçili", "üzerine gelme", "başlık çizgisi" der. Bir rengi değiştirmek için yalnız token'ın değeri değişir (`globals.css`, gündüz ve gece yan yana).
 3. **Renk tek başına anlam taşımaz.** Durumlar (başarılı, uyarı, hata) her zaman bir metin ya da ikonla birlikte gösterilir.
-4. **Gündüz ve Gece aynı yapıdadır.** Mod değişince yalnız renk token'ları değişir; bileşende `dark:` yazılmaz.
+4. **Gündüz ve Gece aynı yapıdadır.** Tema değişince yalnız renk token'ları değişir; bileşende `dark:` yazılmaz.
 5. **Görünüm veriyle değişmez.** Veri azalıp çoğaldığında, boş geldiğinde ya da hata verdiğinde aynı ortak tanımlar kullanılır; kutu içeriğe göre makul genişlikte durur, ekranı doldurmak için gerilmez (§7).
 6. **"Sadece bu sayfada" istisnaları** bilerek yapılır, kodda yorumla işaretlenir ve §13'te listelenir.
 
 ---
 
 ## 3. Renk tokenları
+
+> 22 Aralık 2026: aşağıdaki Gündüz / Gece değerleri açık ve koyu temaların **taban** değerleridir. Seçili tema (§11) bunların üstüne kendi zemin, kutu, yazı, marka, squad ve kabuk renklerini yazar; tek kaynak `globals.css`'teki `[data-tema]` bloklarıdır. Durum renkleri (`success`, `warning`, `danger`) bütün temalarda aynıdır.
 
 ### 3.1 Temel renkler
 
@@ -55,6 +57,7 @@
 | text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiket, açıklama |
 | accent | `--color-accent` | `#bcb4a4` | `#474741` | Yalnız dekoratif çizgi |
 | brand | `--color-brand` | `#fab758` | `#fab758` | Marka sarısı: tek serili grafik, Gece seçili hâl, odak halkası |
+| grafik | `--color-grafik` | `brand` | `brand` | Tek serili grafik çizgisi ve çubuğu; Asagi, Aotake ve Urushi'de temanın kendi rengi |
 | siyah | `--color-siyah` | `#141414` | `#141414` | Gündüz seçili hâl, Gece seçili üstündeki yazı |
 | buz | `--color-buz` | `#8ccfff` | `#8ccfff` | Buz Mavisi; yalnız saydam tonlarıyla (§3.3) |
 | fume | `--color-fume` | `#64748b` | `#64748b` | Füme Mavi: ana sayfada üçüncü renk, ikincil seri |
@@ -249,11 +252,13 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 
 ---
 
-## 11. Gündüz / Gece davranışı
+## 11. Temalar
 
-- Varsayılan Gündüz; üst bardaki kaydırmalı Gündüz/Gece anahtarıyla değişir (gündüzde sol, gecede sağ; tuşta marka sarısı güneş/ay simgesi).
-- Mod yalnız renk token'larını değiştirir. Şekil, yazı ve yerleşim aynı kalır.
-- Gündüz'de yapılan bir renk kararı Gece'de kötü durmamalı: anlamsal token'ın Gece değeri aynı PR'da ayarlanır (§3.3).
+- Kaynak: tuval "Direktörlük özeti V1 · temalar" (PO seçimi, 21 Aralık). Üst bardaki Gündüz/Gece anahtarı 22 Aralık'ta kalktı; tema Ayarlar › Görünüm'den seçilir ve tarayıcıda saklanır.
+- Açık temalar: Asagi, Aotake, Kum, **Buz (varsayılan)**, Kâğıt. Koyu temalar: Urushi, Ember, Grafit, Gece mavisi. Eskiden Gece'yi seçmiş kişi Ember'le açılır.
+- `<html data-tema>` renkleri, `<html data-mode>` temanın açık mı koyu mu olduğunu söyler (logo ve koyuya özel kurallar buna bakar).
+- Tema yalnız renk token'larını değiştirir. Şekil, yazı ve yerleşim aynı kalır. Yazdırırken varsayılan açık temaya geçilir.
+- Yeni bir renk kararı dokuz temada da denenir; temaya göre değişen token bütün `[data-tema]` bloklarına aynı PR'da eklenir.
 
 ---
 

@@ -14,6 +14,9 @@ import {
   adAra,
   akranSayisi,
   bolumIlerlemeleri,
+  degerlendirmeSayisi,
+  ekipKarsilastirmasi,
+  ekipListesi,
   envanterDegisimi,
   envanterOzeti,
   etiketliKisiSayisi,
@@ -246,7 +249,7 @@ describe("seviye dağılımı", () => {
     expect(d.seviyeler.map((s) => s.ad)).toEqual(["Örnek", "Gelişmeli"]);
     expect(d.ekipler).toEqual([{ ekip: "Kuzey", kisi: 3, sayilar: [2, 1] }]);
     expect(seviyeDagilimi(donemler, GENEL_PUAN).ekipler).toEqual([
-      { ekip: "Kuzey", kisi: 1, sayilar: [1] },
+      { ekip: "Kuzey", kisi: 1, sayilar: [1, 0, 0] },
     ]);
   });
 });
@@ -258,6 +261,18 @@ describe("kim kime", () => {
     iliski("mentor", "ali", "mentor", 2),
     iliski("ali", "buse", "teammate", 5),
   ];
+
+  it("yapılan akran ve mentor değerlendirmesi, beklenen ekip başına n × n", () => {
+    const d = [
+      donem({ kisiPuanlari: [puan("ali", "Kuzey"), puan("buse", "Kuzey")] }),
+    ];
+    expect(degerlendirmeSayisi(d, iliskiler)).toEqual({
+      yapilan: 3,
+      beklenen: 4,
+      oran: 75,
+    });
+    expect(degerlendirmeSayisi([], []).oran).toBeNull();
+  });
 
   it("aldığı: kendisi başta, diğerlerinin ortalamasına girmez", () => {
     const o = kimKimeOzeti(iliskiler, "ali", "aldigi", "hepsi");
@@ -313,5 +328,42 @@ it("role göre satır: rol yoksa boş hücre, ekibi puan satırından", () => {
 it("arama Türkçe büyük/küçük harfe bakmaz", () => {
   expect(adAra([{ ad: "İrem" }, { ad: "Can" }], "ir")).toEqual([
     { ad: "İrem" },
+  ]);
+});
+
+describe("ekipListesi", () => {
+  const PROGRAM = ["Divizyon Günlüğü", "Marketplace", "Program İzleme"];
+
+  it("sonucu olmayan program ekibini de listeler, sonucu olanla açılır", () => {
+    expect(ekipListesi(PROGRAM, ["Seed", "Marketplace"])).toEqual({
+      ekipler: [...PROGRAM, "Seed"],
+      varsayilan: "Marketplace",
+    });
+  });
+
+  it("hiç sonuç yoksa ilk ekiple, hiç ekip yoksa boş açılır", () => {
+    expect(ekipListesi(PROGRAM, []).varsayilan).toBe("Divizyon Günlüğü");
+    expect(ekipListesi([], []).varsayilan).toBeNull();
+  });
+});
+
+it("ekipKarsilastirmasi: sonucu olmayan ekipte yalnız program dolu", () => {
+  const o = (deger: number) => ({ deger, sayi: 1 });
+  const tur = (d: number) => ({
+    toplam: o(d),
+    oz: o(d),
+    akran: o(d),
+    mentor: o(d),
+  });
+  const sonuc = {
+    program: {
+      yetkinlikler: [{ id: "1", ad: "İletişim", turler: tur(3) }],
+      genel: tur(4),
+    },
+    ekipler: [],
+  } as unknown as Parameters<typeof ekipKarsilastirmasi>[0];
+  expect(ekipKarsilastirmasi(sonuc, "Marketplace")).toEqual([
+    { ad: "İletişim", ekip: null, program: 3, fark: null },
+    { ad: GENEL_PUAN, ekip: null, program: 4, fark: null },
   ]);
 });

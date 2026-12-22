@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 
-import { Ikon } from "@/components/Ikon";
 import {
   PUAN_OLCEGI,
   type DonemSonuclari,
@@ -17,6 +16,7 @@ import type { Sayilar } from "./ilerlemeyen-yetkinlikler";
 import {
   bolumIlerlemeleri,
   ekipKarsilastirmasi,
+  ekipListesi,
   envanterOzeti,
   etiketliKisiSayisi,
   GENEL_PUAN,
@@ -30,6 +30,7 @@ import {
 } from "./sonuc-sayfalari";
 import {
   ARTI,
+  Bilgi,
   Bos,
   EKSI,
   farkYaz,
@@ -57,15 +58,17 @@ const yuzde = (puan: number) =>
 /** 1. sayfa: dönemin özeti, ekip karşılaştırması, seviyeler ve envanter. */
 export function GenelBakis({
   donemler,
+  programEkipleri,
   sonuc,
   envanter,
   sprintId,
   ilerleme,
   kisiDuzeyi,
   baslik,
-  ayrintiyaGit,
 }: {
   donemler: readonly DonemGorunumu[];
+  /** Sonucu olmasa da listelenen ekipler (PO, 22 Aralık). */
+  programEkipleri: readonly string[];
   sonuc: DonemSonuclari | null;
   envanter: EnvanterVerisi | "hata" | null;
   sprintId: string | null;
@@ -74,12 +77,13 @@ export function GenelBakis({
   kisiDuzeyi: boolean;
   /** Başlık çerçevesi; özet kutuları içine konur. */
   baslik: (icerik: ReactNode) => ReactNode;
-  /** Öz algı kutusu Değerlendirme sayfasına götürür. */
-  ayrintiyaGit: () => void;
 }) {
   const [ekipSecimi, setEkip] = useState<string | null>(null);
-  const ekipler = sonuc?.ekipler.map((e) => e.ekip) ?? [];
-  const ekip = ekipler.find((e) => e === ekipSecimi) ?? ekipler[0] ?? null;
+  const { ekipler, varsayilan } = ekipListesi(
+    programEkipleri,
+    sonuc?.ekipler.map((e) => e.ekip) ?? [],
+  );
+  const ekip = ekipler.find((e) => e === ekipSecimi) ?? varsayilan;
   const iterasyon =
     envanter === null || envanter === "hata"
       ? null
@@ -123,22 +127,21 @@ export function GenelBakis({
           </Gosterge>
           <Gosterge
             ad="Öz algı"
-            bilgi="Kişinin kendine verdiği puan ile diğerlerinin verdiği puanın farkı. Etiketi 360° verir."
+            bilgi="Öz algı: kişinin kendine verdiği puan ile başkalarının (ekip arkadaşları ve mentor) ona verdiği puanın ortalaması arasındaki fark. Fark 1 puan ya da daha fazlaysa kişi kendini farklı görüyor demektir."
             alt="Kendini farklı gören katılımcı · tıkla, ayrıntıya git"
-            tikla={kisiDuzeyi ? ayrintiyaGit : undefined}
           >
             {kisiDuzeyi ? (
               <span className="flex flex-wrap items-baseline gap-x-4">
                 <OzAlgiSayisi
                   sayi={etiketliKisiSayisi(donemler, KOR_NOKTA)}
                   ad="kör nokta"
-                  bilgi="Kendini diğerlerinden 1 puan ya da daha yüksek görüyor."
+                  bilgi="Kör nokta: kişi kendine, başkalarının verdiğinden en az 1 puan yüksek veriyor."
                   renk={EKSI}
                 />
                 <OzAlgiSayisi
                   sayi={etiketliKisiSayisi(donemler, GIZLI_GUC)}
                   ad="gizli güç"
-                  bilgi="Kendini diğerlerinden 1 puan ya da daha düşük görüyor."
+                  bilgi="Gizli güç: kişi kendine, başkalarının verdiğinden en az 1 puan düşük veriyor."
                   renk={ARTI}
                 />
               </span>
@@ -150,7 +153,7 @@ export function GenelBakis({
             ad="İlerleme yok · katılımcı"
             alt={
               ilerleme
-                ? "Yetkinliğinde ilerleme olmayan"
+                ? "Yetkinliğinde ilerleme olmayan · kümülatif"
                 : "İlerleme işaretleri henüz alınmadı"
             }
           >
@@ -177,6 +180,7 @@ export function GenelBakis({
         <SeviyeDagilimiKarti
           donemler={donemler}
           kisiDuzeyi={kisiDuzeyi}
+          tumEkipler={ekipler}
           ekip={ekip}
           ekipSec={setEkip}
         />
@@ -206,11 +210,17 @@ function OzAlgiSayisi({
 }) {
   return (
     <span className="inline-flex items-baseline gap-2">
-      <span className={renk}>{ikiHane(sayi)}</span>
-      <span className="text-body-md font-normal text-sonuc-soluk">{ad}</span>
-      <span title={bilgi} className="self-start text-sonuc-soluk">
-        <Ikon ad="bilgi" className="size-3.5" />
-      </span>
+      <a
+        href="#oz-farki"
+        title="Öz değerlendirme farkına git"
+        className="group/oz inline-flex items-baseline gap-2"
+      >
+        <span className={renk}>{ikiHane(sayi)}</span>
+        <span className="text-body-md font-normal text-sonuc-soluk group-hover/oz:text-foreground group-hover/oz:underline">
+          {ad}
+        </span>
+      </a>
+      <Bilgi ad={ad}>{bilgi}</Bilgi>
     </span>
   );
 }
@@ -220,7 +230,6 @@ function Gosterge({
   alt,
   sol,
   bilgi,
-  tikla,
   renk = "text-foreground",
   cizgi = "border-sonuc-cizgi",
   children,
@@ -229,41 +238,26 @@ function Gosterge({
   alt?: string;
   sol?: ReactNode;
   bilgi?: string;
-  tikla?: () => void;
   renk?: string;
   cizgi?: string;
   children: ReactNode;
 }) {
-  const sinif = `flex min-w-0 items-center gap-4 rounded-sonuc-ic border p-4 text-left ${cizgi}`;
-  const icerik = (
-    <>
+  return (
+    <div
+      className={`flex min-w-0 items-center gap-4 rounded-sonuc-ic border p-4 text-left ${cizgi}`}
+    >
       {sol}
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex items-center gap-1.5 text-label text-muted-foreground">
           {ad}
-          {bilgi && (
-            <span title={bilgi} className="text-sonuc-soluk">
-              <Ikon ad="bilgi" className="size-3.5" />
-            </span>
-          )}
+          {bilgi && <Bilgi ad={ad}>{bilgi}</Bilgi>}
         </span>
         <span className={`text-display font-bold ${SAYI} ${renk}`}>
           {children}
         </span>
         {alt && <span className={SOLUK}>{alt}</span>}
       </span>
-    </>
-  );
-  return tikla ? (
-    <button
-      type="button"
-      onClick={tikla}
-      className={`${sinif} transition-colors duration-200 hover:border-sonuc-vurgu-cizgi motion-reduce:transition-none`}
-    >
-      {icerik}
-    </button>
-  ) : (
-    <div className={sinif}>{icerik}</div>
+    </div>
   );
 }
 
@@ -272,7 +266,7 @@ function PuanHalkasi({ puan }: { puan: number | null }) {
     <svg
       viewBox="0 0 60 60"
       aria-hidden="true"
-      className="size-16 shrink-0 -rotate-90"
+      className="size-21 shrink-0 -rotate-90"
     >
       <circle
         cx="30"
@@ -339,7 +333,7 @@ function YetkinlikOrtalamalari({
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className={SOLUK}>Ekip</span>
+            <span className={SOLUK}>Yazılım · ekip</span>
             <Secimler
               ad="Ekip"
               secenekler={ekipler.map((e) => ({ deger: e, ad: e }))}
@@ -350,12 +344,10 @@ function YetkinlikOrtalamalari({
           <div className="rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic px-4 py-3 text-label">
             <p className="text-body-sm font-bold text-foreground">
               {ekip}
-              {kisi > 0 && (
-                <span className="font-normal text-sonuc-soluk">
-                  {" "}
-                  ({kisi} kişi)
-                </span>
-              )}
+              <span className="font-normal text-sonuc-soluk">
+                {" "}
+                ({kisi > 0 ? `${kisi} kişi` : "sonuç yok"})
+              </span>
             </p>
             <ul className="mt-1.5 flex flex-wrap gap-y-1 font-normal text-sonuc-soluk">
               {satirlar
@@ -458,7 +450,7 @@ function YetkinlikOrtalamalari({
                       {ortYaz(s.program)}
                     </td>
                     <td
-                      className={`text-right text-label font-bold whitespace-nowrap ${HUCRE} ${isaretRengi(s.fark)}`}
+                      className={`text-right text-label font-bold whitespace-nowrap ${HUCRE} ${s.fark !== null && farkOku(s.fark) === "aynı" ? "text-sonuc-soluk" : isaretRengi(s.fark)}`}
                     >
                       {s.fark === null ? "—" : farkOku(s.fark)}
                     </td>
@@ -477,7 +469,7 @@ function YetkinlikOrtalamalari({
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="h-3 w-0.5 bg-foreground" />
-              Program geneli ortalaması
+              Program geneli ortalaması (Yazılım)
             </li>
             <li>Çubuk dikey çizgiyi geçiyorsa ekip programın üstünde</li>
           </ul>
@@ -494,12 +486,12 @@ const yonFiili = (fark: number) => {
 };
 function farkMetni(fark: number): string {
   const f = yuvarlak(fark);
-  if (f === 0) return "programla aynı";
+  if (Math.abs(f) < 0.05) return "programla aynı";
   return `${ortYaz(Math.abs(f))} puan ${f > 0 ? "üstünde" : "altında"}`;
 }
 function farkOku(fark: number): string {
   const f = yuvarlak(fark);
-  if (f === 0) return "aynı";
+  if (Math.abs(f) < 0.05) return "aynı";
   return `${f > 0 ? "▲" : "▼"} ${ortYaz(Math.abs(f))} ${f > 0 ? "üstünde" : "altında"}`;
 }
 
@@ -516,11 +508,13 @@ const seviyeZemini = (i: number) =>
 function SeviyeDagilimiKarti({
   donemler,
   kisiDuzeyi,
+  tumEkipler,
   ekip,
   ekipSec,
 }: {
   donemler: readonly DonemGorunumu[];
   kisiDuzeyi: boolean;
+  tumEkipler: readonly string[];
   /** Soldaki kartla ortak seçim. */
   ekip: string | null;
   ekipSec: (ekip: string) => void;
@@ -533,7 +527,15 @@ function SeviyeDagilimiKarti({
   const konular = [...yetkinlikler, GENEL_PUAN];
   const [secim, setSecim] = useState<string | null>(null);
   const konu = konular.find((k) => k === secim) ?? konular[0];
-  const { seviyeler, ekipler } = seviyeDagilimi(donemler, konu);
+  const { seviyeler, ekipler: sonuclular } = seviyeDagilimi(donemler, konu);
+  const ekipler = tumEkipler.map(
+    (ad) =>
+      sonuclular.find((e) => e.ekip === ad) ?? {
+        ekip: ad,
+        kisi: 0,
+        sayilar: [],
+      },
+  );
 
   return (
     <section
@@ -554,7 +556,7 @@ function SeviyeDagilimiKarti({
             secili={konu}
             sec={setSecim}
           />
-          {ekipler.length === 0 ? (
+          {sonuclular.length === 0 ? (
             <Bos>Kayıt yok.</Bos>
           ) : (
             <>
@@ -577,12 +579,14 @@ function SeviyeDagilimiKarti({
                         >
                           {e.ekip}
                         </span>
-                        <span className={SOLUK}>{e.kisi} kişi</span>
+                        <span className={SOLUK}>
+                          {e.kisi > 0 ? `${e.kisi} kişi` : "sonuç yok"}
+                        </span>
                       </span>
-                      <span className="flex h-7 overflow-hidden rounded-sm">
+                      <span className="flex h-7 overflow-hidden rounded-sm bg-sonuc-vurgu/10">
                         {seviyeler.map((s, i) => {
+                          if (!e.sayilar[i]) return null;
                           const pay = e.sayilar[i] / e.kisi;
-                          if (pay === 0) return null;
                           return (
                             <span
                               key={s.ad}
@@ -602,7 +606,9 @@ function SeviyeDagilimiKarti({
                       <span
                         className={`text-right text-body-sm font-bold text-sonuc-vurgu ${SAYI}`}
                       >
-                        %{Math.round((e.sayilar[0] / e.kisi) * 100)}
+                        {e.kisi > 0
+                          ? `%${Math.round((e.sayilar[0] / e.kisi) * 100)}`
+                          : "—"}
                         <span className={`block font-sans ${SOLUK}`}>
                           {seviyeler[0].ad.toLocaleLowerCase("tr")}
                         </span>
@@ -645,11 +651,12 @@ function OzFarkiKarti({ donemler }: { donemler: readonly DonemGorunumu[] }) {
   ] as const;
   return (
     <section
-      aria-labelledby="oz-farki"
-      className={`${KART} flex flex-col gap-3`}
+      id="oz-farki"
+      aria-labelledby="oz-farki-baslik"
+      className={`${KART} flex scroll-mt-5 flex-col gap-3`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="oz-farki" className={KART_BASLIGI}>
+        <h2 id="oz-farki-baslik" className={KART_BASLIGI}>
           Öz değerlendirme farkı
         </h2>
         <p className={SOLUK}>Katılımcı × yetkinlik sayısı</p>
@@ -719,6 +726,7 @@ function EnvanterKarti({
 }
 
 function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
+  const [ipucu, setIpucu] = useState(false);
   const y = (v: number) => 92 - (yuzde(v) / 100) * 74;
   const f = yuvarlak(b.fark);
   return (
@@ -734,72 +742,97 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
           {farkYaz(b.fark)}
         </p>
       </div>
-      <svg
-        viewBox="0 0 400 125"
-        role="img"
-        aria-label={`${b.bolum}: dönem başı ${ortYaz(b.baslangic)}, dönem sonu ${ortYaz(b.bitis)}`}
-        className="h-auto w-full"
-      >
-        {[80, 320].map((x) => (
+      <div className="relative">
+        <svg
+          viewBox="0 0 400 125"
+          role="img"
+          aria-label={`${b.bolum}: dönem başı ${ortYaz(b.baslangic)}, dönem sonu ${ortYaz(b.bitis)}`}
+          className="h-auto w-full"
+        >
+          {[80, 320].map((x) => (
+            <line
+              key={x}
+              x1={x}
+              x2={x}
+              y1="10"
+              y2="100"
+              className="stroke-sonuc-cizgi"
+            />
+          ))}
           <line
-            key={x}
-            x1={x}
-            x2={x}
-            y1="10"
-            y2="100"
-            className="stroke-sonuc-cizgi"
+            x1="80"
+            x2="320"
+            y1={y(b.baslangic)}
+            y2={y(b.bitis)}
+            strokeWidth="3"
+            className="stroke-sonuc-dolu"
           />
-        ))}
-        <line
-          x1="80"
-          x2="320"
-          y1={y(b.baslangic)}
-          y2={y(b.bitis)}
-          strokeWidth="3"
-          className="stroke-sonuc-dolu"
-        />
-        <circle
-          cx="80"
-          cy={y(b.baslangic)}
-          r="6"
-          strokeWidth="3"
-          className="fill-sonuc-zemin stroke-sonuc-soluk"
-        />
-        <circle cx="320" cy={y(b.bitis)} r="6" className="fill-sonuc-dolu" />
-        <text
-          x="66"
-          y={y(b.baslangic)}
-          textAnchor="end"
-          dominantBaseline="central"
-          className={`fill-sonuc-soluk text-heading-md ${SAYI}`}
-        >
-          {ortYaz(b.baslangic)}
-        </text>
-        <text
-          x="334"
-          y={y(b.bitis)}
-          dominantBaseline="central"
-          className={`fill-foreground text-heading-md ${SAYI}`}
-        >
-          {ortYaz(b.bitis)}
-        </text>
-        <text
-          x="80"
-          y="118"
-          textAnchor="middle"
-          className="fill-sonuc-soluk text-label"
-        >
-          Dönem başı
-        </text>
-        <text
-          x="320"
-          y="118"
-          textAnchor="middle"
-          className="fill-sonuc-soluk text-label"
-        >
-          Dönem sonu
-        </text>
-      </svg>
+          <circle
+            cx="80"
+            cy={y(b.baslangic)}
+            r="6"
+            strokeWidth="3"
+            className="fill-sonuc-zemin stroke-sonuc-soluk"
+          />
+          <circle
+            cx="320"
+            cy={y(b.bitis)}
+            r="6"
+            strokeWidth="14"
+            onMouseEnter={() => setIpucu(true)}
+            onMouseLeave={() => setIpucu(false)}
+            className="cursor-pointer fill-sonuc-dolu stroke-transparent"
+          />
+          <text
+            x="66"
+            y={y(b.baslangic)}
+            textAnchor="end"
+            dominantBaseline="central"
+            className={`fill-sonuc-soluk text-heading-md ${SAYI}`}
+          >
+            {ortYaz(b.baslangic)}
+          </text>
+          <text
+            x="334"
+            y={y(b.bitis)}
+            dominantBaseline="central"
+            className={`fill-foreground text-heading-md ${SAYI}`}
+          >
+            {ortYaz(b.bitis)}
+          </text>
+          <text
+            x="80"
+            y="118"
+            textAnchor="middle"
+            className="fill-sonuc-soluk text-label"
+          >
+            Dönem başı
+          </text>
+          <text
+            x="320"
+            y="118"
+            textAnchor="middle"
+            className="fill-sonuc-soluk text-label"
+          >
+            Dönem sonu
+          </text>
+        </svg>
+        {ipucu && (
+          <div
+            role="status"
+            className="pointer-events-none absolute z-10 mt-4 flex w-max -translate-x-1/2 flex-col rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic px-3 py-2 text-label text-sonuc-soluk shadow-md"
+            style={{ left: "80%", top: `${(y(b.bitis) / 125) * 100}%` }}
+          >
+            Dönem sonu · {b.bolum}
+            <b className="text-body-md text-foreground">
+              Ortalama {ortYaz(b.bitis)}
+            </b>
+            <span className={isaretRengi(b.fark)}>
+              {farkYaz(b.fark)} · {b.artan} kişinin sonucu arttı
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

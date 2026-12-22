@@ -29,14 +29,14 @@ interface KenarMenuDurumu {
   dar: boolean;
   /** Dar menüyü genişletir (ikona basınca). */
   genislet: () => void;
-  /** Dar ekranda bir sayfaya gidilince menüyü kapatır. */
-  mobilKapat: () => void;
+  /** Sayfa seçilince menüyü daraltır; dar ekranda kapatır (208). */
+  sayfaSecildi: () => void;
 }
 
 const Durum = createContext<KenarMenuDurumu>({
   dar: false,
   genislet: () => {},
-  mobilKapat: () => {},
+  sayfaSecildi: () => {},
 });
 
 export function useKenarMenu() {
@@ -78,7 +78,7 @@ export function KenarMenuKabugu({
       value={{
         dar: etkinDar,
         genislet: () => darligiYaz(false),
-        mobilKapat: () => setMobilAcik(false),
+        sayfaSecildi: () => (masaustu ? darligiYaz(true) : setMobilAcik(false)),
       }}
     >
       <aside

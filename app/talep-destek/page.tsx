@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
-
 import { TalepDestekEkrani } from "@/features/talep-destek/TalepDestekEkrani";
+import { TalepDestekIskeleti } from "@/features/talep-destek/TalepDestekIskeleti";
 
 export const metadata: Metadata = {
   title: "Talep ve Destek · Program İzleme Sistemi",
 };
 
-// Talep ve Destek V2 (tuval, 20 Aralık); veri istek anında okunur.
+// Talep ve Destek · sade (tuval, 21 Aralık); veri istek anında okunur.
 export default function Page() {
   return (
-    <Suspense fallback={<EkranIskeleti tur="ozet" />}>
+    <Suspense fallback={<TalepDestekIskeleti />}>
       <TalepDestekEkrani />
     </Suspense>
   );

@@ -122,7 +122,7 @@ export function DevamTrendi({
             </text>
           </g>
         ))}
-        {alan && <path d={alan} className="fill-brand opacity-20" />}
+        {alan && <path d={alan} className="fill-grafik opacity-20" />}
         {cizilen.length > 1 && (
           <polyline
             points={cizgi}
@@ -130,7 +130,7 @@ export function DevamTrendi({
             strokeWidth={2.2}
             strokeLinejoin="round"
             strokeLinecap="round"
-            className="stroke-brand"
+            className="stroke-grafik"
           />
         )}
         {konumlu.map(({ n, i, x, y }) => (
@@ -147,7 +147,7 @@ export function DevamTrendi({
                 className={
                   secili === i
                     ? "fill-foreground stroke-foreground"
-                    : `fill-card ${n.esikAltinda ? "stroke-destructive" : "stroke-brand"}`
+                    : `fill-card ${n.esikAltinda ? "stroke-destructive" : "stroke-grafik"}`
                 }
               />
             )}

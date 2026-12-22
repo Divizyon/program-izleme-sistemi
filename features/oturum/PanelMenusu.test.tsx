@@ -13,7 +13,6 @@ describe("PanelMenusu", () => {
     for (const [ad, adres] of [
       ["Direktörlük Özeti", "/"],
       ["Ekip özeti", "/katilim"],
-      ["Katılım", "/katilim/katilimcilar"],
       ["Katılımcı listesi", "/katilim/liste"],
       ["Değerlendirme sonuçları", "/degerlendirme"],
       ["Etkinlikler", "/etkinlikler"],

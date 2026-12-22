@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-import { useMod } from "@/components/useMod";
+import { useTema } from "@/components/useTema";
+import { temaModu } from "@/lib/tema";
 
 // Giriş arka planı (tuval "Giriş · Damla"): WebGL ile dönen ışıltılı damla.
 // Form açılıp kapanınca sahne değişmez. Gece modunda koyu zemin (tasarım),
@@ -86,14 +87,15 @@ export function hexRgb(renk: string): [number, number, number] | null {
 
 export function GirisArkaplani() {
   const kok = useRef<HTMLDivElement>(null);
-  const gunduz = useMod() !== "gece";
+  const tema = useTema();
+  const gunduz = temaModu(tema) === "gunduz";
   const gunduzRef = useRef(gunduz);
   const ciz = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     gunduzRef.current = gunduz;
     ciz.current?.();
-  }, [gunduz]);
+  }, [gunduz, tema]);
 
   useEffect(() => {
     const root = kok.current!;

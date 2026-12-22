@@ -84,6 +84,8 @@
   --color-text-2: #474741;
   --color-brand: #fab758;
   --color-btn: #fab758;
+  /* Tek serili grafik çizgisi ve çubuğu; temaya göre değişir. */
+  --color-grafik: var(--color-brand);
   --color-btn-hover: #e9a441;
   --color-btn-text: #161616;
   --color-success: #4faf76;
@@ -112,6 +114,8 @@
   --color-squad-2: #ca7a28;
   --color-squad-3: #8e3d03;
   --color-squad-4: #535955;
+  /* squad-3 zemininin üstündeki yazı. */
+  --color-squad-3-yazi: var(--color-page-acik);
 
   /* ---------- Kabuk: yan menü, üst bar, hesap penceresi (195) ----------
    * Tuvaldeki "Üst bar ile sayfa" tasarımı (gündüz / koyu). Yalnız kabukta
@@ -577,6 +581,463 @@
   --color-baslik: var(--color-text);
 }
 
+/* ---------- Temalar: tuval "Direktörlük özeti V1 · temalar" ----------
+   Ayarlar › Görünüm'den seçilir (lib/tema.ts). Durum renkleri (başarı, uyarı,
+   tehlike) bütün temalarda aynıdır. Seçici html'e bağlı değil: Ayarlar'daki
+   örnek kutusu da kendi temasının renklerini buradan alır. */
+[data-tema="asagi"] {
+  --tema-zemin: linear-gradient(180deg, #e6f2f1, #c9e1e1);
+  --tema-ornek: linear-gradient(180deg, #a9dcd7 0%, #5fa6aa 55%, #2e6371 100%);
+  --line: #cbdfde;
+  --color-page: #d8eaea;
+  --color-panel: #eef6f5;
+  --color-card: #ffffff;
+  --color-gri-dolgu: #dceae9;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #dceae9;
+  --color-etiket-zemin: #ffebcc;
+  --color-nav-active: #fff5e4;
+  --color-accent: #b6d0cf;
+  --color-text: #14282a;
+  --color-text-2: #3f5a5c;
+  --color-baslik: var(--color-text);
+  --color-brand: #fab758;
+  --color-btn: #fab758;
+  --color-btn-hover: color-mix(in srgb, #fab758 88%, black);
+  --color-btn-text: #1a1200;
+  --color-grafik: #2e7f86;
+  --color-secili: #14282a;
+  --color-secili-2: color-mix(in srgb, #14282a 80%, white);
+  --color-secili-yazi: #ffffff;
+  --color-baslik-cizgi: #14282a;
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #eef6f5;
+  --color-kabuk-cizgi: #dae8e7;
+  --color-menu-secili: #fff5e4;
+  --color-menu-alt-secili: #ffebcc;
+  --color-menu-secili-yazi: #8a5608;
+  --color-kehribar: #fab758;
+  --color-kehribar-yazi: #1a1200;
+  --color-squad-1: #d9962e;
+  --color-squad-2: #2e7f86;
+  --color-squad-3: #1f5a60;
+  --color-squad-4: #5a6b6c;
+  --color-squad-3-yazi: #fffcf8;
+  --color-sonuc-zemin: #ffffff;
+  --color-sonuc-ic: #eef6f5;
+  --color-sonuc-cizgi: #cbdfde;
+  --color-sonuc-vurgu-cizgi: #fab758;
+  --color-sonuc-dolu: #fab758;
+  --color-sonuc-dolu-yazi: #1a1200;
+  --color-sonuc-gelismeli: #b6d0cf;
+  --color-sonuc-soluk: #3f5a5c;
+  --color-sonuc-vurgu: #8a5608;
+  --color-sonuc-yeterli: #1f5a60;
+}
+[data-tema="aotake"] {
+  --tema-zemin: linear-gradient(180deg, #e8f1e7, #caddcc);
+  --tema-ornek: linear-gradient(180deg, #2f6b53 0%, #7cb48e 50%, #e3e6be 100%);
+  --line: #cadcc9;
+  --color-page: #d9e7da;
+  --color-panel: #eff6ee;
+  --color-card: #ffffff;
+  --color-gri-dolgu: #dce9db;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #dce9db;
+  --color-etiket-zemin: #ffebcc;
+  --color-nav-active: #fff5e4;
+  --color-accent: #b5cdb4;
+  --color-text: #142416;
+  --color-text-2: #3e5640;
+  --color-baslik: var(--color-text);
+  --color-brand: #fab758;
+  --color-btn: #fab758;
+  --color-btn-hover: color-mix(in srgb, #fab758 88%, black);
+  --color-btn-text: #1a1200;
+  --color-grafik: #3c7d4e;
+  --color-secili: #142416;
+  --color-secili-2: color-mix(in srgb, #142416 80%, white);
+  --color-secili-yazi: #ffffff;
+  --color-baslik-cizgi: #142416;
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #eff6ee;
+  --color-kabuk-cizgi: #dae7d9;
+  --color-menu-secili: #fff5e4;
+  --color-menu-alt-secili: #ffebcc;
+  --color-menu-secili-yazi: #8a5608;
+  --color-kehribar: #fab758;
+  --color-kehribar-yazi: #1a1200;
+  --color-squad-1: #d9962e;
+  --color-squad-2: #3c7d4e;
+  --color-squad-3: #245535;
+  --color-squad-4: #5d6b5e;
+  --color-squad-3-yazi: #fffcf8;
+  --color-sonuc-zemin: #ffffff;
+  --color-sonuc-ic: #eff6ee;
+  --color-sonuc-cizgi: #cadcc9;
+  --color-sonuc-vurgu-cizgi: #fab758;
+  --color-sonuc-dolu: #fab758;
+  --color-sonuc-dolu-yazi: #1a1200;
+  --color-sonuc-gelismeli: #b5cdb4;
+  --color-sonuc-soluk: #3e5640;
+  --color-sonuc-vurgu: #8a5608;
+  --color-sonuc-yeterli: #245535;
+}
+[data-tema="urushi"] {
+  --tema-zemin: linear-gradient(180deg, #2a1416, #130909);
+  --tema-ornek: linear-gradient(
+    180deg,
+    #3a1418 0%,
+    #8a2a2a 50%,
+    #d8573f 70%,
+    #5a2420 100%
+  );
+  --line: #4a2b2e;
+  --color-page: #1f0f10;
+  --color-panel: #2a171a;
+  --color-card: #1e0f11;
+  --color-gri-dolgu: #2a171a;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #2a171a;
+  --color-etiket-zemin: #4a3013;
+  --color-nav-active: #3b2611;
+  --color-accent: #5c383c;
+  --color-text: #f6ecea;
+  --color-text-2: #c4b0ad;
+  --color-baslik: var(--color-text);
+  --color-brand: #fab758;
+  --color-btn: #fab758;
+  --color-btn-hover: color-mix(in srgb, #fab758 88%, black);
+  --color-btn-text: #1a0e00;
+  --color-grafik: #e8785a;
+  --color-secili: #fab758;
+  --color-secili-2: color-mix(in srgb, #fab758 80%, white);
+  --color-secili-yazi: #1a0e00;
+  --color-baslik-cizgi: #fab758;
+  --color-kabuk: #1e0f11;
+  --color-kabuk-uzerine: #2a171a;
+  --color-kabuk-cizgi: #3a2124;
+  --color-menu-secili: #3b2611;
+  --color-menu-alt-secili: #4a3013;
+  --color-menu-secili-yazi: #fab758;
+  --color-kehribar: #fab758;
+  --color-kehribar-yazi: #1a0e00;
+  --color-squad-1: #fab758;
+  --color-squad-2: #e8785a;
+  --color-squad-3: #c9564a;
+  --color-squad-4: #bfa8a5;
+  --color-squad-3-yazi: #141414;
+  --color-sonuc-zemin: #1e0f11;
+  --color-sonuc-ic: #2a171a;
+  --color-sonuc-cizgi: #4a2b2e;
+  --color-sonuc-vurgu-cizgi: #fab758;
+  --color-sonuc-dolu: #fab758;
+  --color-sonuc-dolu-yazi: #1a0e00;
+  --color-sonuc-gelismeli: #5c383c;
+  --color-sonuc-soluk: #c4b0ad;
+  --color-sonuc-vurgu: #fab758;
+}
+[data-tema="ember"] {
+  --tema-zemin: none;
+  --tema-ornek: linear-gradient(180deg, #141418 0%, #0b0b0d 100%);
+  --line: #32323a;
+  --color-page: #0b0b0d;
+  --color-panel: #1b1b21;
+  --color-card: #141418;
+  --color-gri-dolgu: #1b1b21;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #1b1b21;
+  --color-etiket-zemin: #433421;
+  --color-nav-active: #30271e;
+  --color-accent: #42424a;
+  --color-text: #f2f2f5;
+  --color-text-2: #9c9ca8;
+  --color-baslik: var(--color-text);
+  --color-brand: #fdb247;
+  --color-btn: #fdb247;
+  --color-btn-hover: color-mix(in srgb, #fdb247 88%, black);
+  --color-btn-text: #2a1a00;
+  --color-grafik: #fdb247;
+  --color-secili: #fdb247;
+  --color-secili-2: color-mix(in srgb, #fdb247 80%, white);
+  --color-secili-yazi: #2a1a00;
+  --color-baslik-cizgi: #fdb247;
+  --color-kabuk: #141418;
+  --color-kabuk-uzerine: #1b1b21;
+  --color-kabuk-cizgi: #24242b;
+  --color-menu-secili: #30271e;
+  --color-menu-alt-secili: #433421;
+  --color-menu-secili-yazi: #fdb247;
+  --color-kehribar: #fdb247;
+  --color-kehribar-yazi: #2a1a00;
+  --color-squad-1: #fdb247;
+  --color-squad-2: #a48bff;
+  --color-squad-3: #3dd68c;
+  --color-squad-4: #5ab0ff;
+  --color-squad-3-yazi: #141414;
+  --color-sonuc-zemin: #141418;
+  --color-sonuc-ic: #1b1b21;
+  --color-sonuc-cizgi: #32323a;
+  --color-sonuc-vurgu-cizgi: #fdb247;
+  --color-sonuc-dolu: #fdb247;
+  --color-sonuc-dolu-yazi: #2a1a00;
+  --color-sonuc-gelismeli: #42424a;
+  --color-sonuc-soluk: #9c9ca8;
+  --color-sonuc-vurgu: #fdb247;
+}
+[data-tema="grafit"] {
+  --tema-zemin: none;
+  --tema-ornek: linear-gradient(180deg, #17191c 0%, #0e0f11 100%);
+  --line: #36393f;
+  --color-page: #0e0f11;
+  --color-panel: #202226;
+  --color-card: #17191c;
+  --color-gri-dolgu: #202226;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #202226;
+  --color-etiket-zemin: #453c28;
+  --color-nav-active: #332e23;
+  --color-accent: #42464c;
+  --color-text: #edeef0;
+  --color-text-2: #8b9098;
+  --color-baslik: var(--color-text);
+  --color-brand: #ffc857;
+  --color-btn: #ffc857;
+  --color-btn-hover: color-mix(in srgb, #ffc857 88%, black);
+  --color-btn-text: #2a1a00;
+  --color-grafik: #ffc857;
+  --color-secili: #ffc857;
+  --color-secili-2: color-mix(in srgb, #ffc857 80%, white);
+  --color-secili-yazi: #2a1a00;
+  --color-baslik-cizgi: #ffc857;
+  --color-kabuk: #17191c;
+  --color-kabuk-uzerine: #202226;
+  --color-kabuk-cizgi: #2a2d33;
+  --color-menu-secili: #332e23;
+  --color-menu-alt-secili: #453c28;
+  --color-menu-secili-yazi: #ffc857;
+  --color-kehribar: #ffc857;
+  --color-kehribar-yazi: #2a1a00;
+  --color-squad-1: #ffc857;
+  --color-squad-2: #7c8cff;
+  --color-squad-3: #34d399;
+  --color-squad-4: #38bdf8;
+  --color-squad-3-yazi: #141414;
+  --color-sonuc-zemin: #17191c;
+  --color-sonuc-ic: #202226;
+  --color-sonuc-cizgi: #36393f;
+  --color-sonuc-vurgu-cizgi: #ffc857;
+  --color-sonuc-dolu: #ffc857;
+  --color-sonuc-dolu-yazi: #2a1a00;
+  --color-sonuc-gelismeli: #42464c;
+  --color-sonuc-soluk: #8b9098;
+  --color-sonuc-vurgu: #ffc857;
+}
+[data-tema="gecemavisi"] {
+  --tema-zemin: none;
+  --tema-ornek: linear-gradient(180deg, #121b2e 0%, #0b1220 100%);
+  --line: #2e3c58;
+  --color-page: #0b1220;
+  --color-panel: #19243c;
+  --color-card: #121b2e;
+  --color-gri-dolgu: #19243c;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #19243c;
+  --color-etiket-zemin: #413933;
+  --color-nav-active: #2e2d31;
+  --color-accent: #3c4a64;
+  --color-text: #e8eef8;
+  --color-text-2: #8a97ad;
+  --color-baslik: var(--color-text);
+  --color-brand: #fdb247;
+  --color-btn: #fdb247;
+  --color-btn-hover: color-mix(in srgb, #fdb247 88%, black);
+  --color-btn-text: #2a1a00;
+  --color-grafik: #fdb247;
+  --color-secili: #fdb247;
+  --color-secili-2: color-mix(in srgb, #fdb247 80%, white);
+  --color-secili-yazi: #2a1a00;
+  --color-baslik-cizgi: #fdb247;
+  --color-kabuk: #121b2e;
+  --color-kabuk-uzerine: #19243c;
+  --color-kabuk-cizgi: #22304c;
+  --color-menu-secili: #2e2d31;
+  --color-menu-alt-secili: #413933;
+  --color-menu-secili-yazi: #fdb247;
+  --color-kehribar: #fdb247;
+  --color-kehribar-yazi: #2a1a00;
+  --color-squad-1: #fdb247;
+  --color-squad-2: #5ab0ff;
+  --color-squad-3: #3dd68c;
+  --color-squad-4: #a48bff;
+  --color-squad-3-yazi: #141414;
+  --color-sonuc-zemin: #121b2e;
+  --color-sonuc-ic: #19243c;
+  --color-sonuc-cizgi: #2e3c58;
+  --color-sonuc-vurgu-cizgi: #fdb247;
+  --color-sonuc-dolu: #fdb247;
+  --color-sonuc-dolu-yazi: #2a1a00;
+  --color-sonuc-gelismeli: #3c4a64;
+  --color-sonuc-soluk: #8a97ad;
+  --color-sonuc-vurgu: #fdb247;
+}
+[data-tema="kum"] {
+  --tema-zemin: none;
+  --tema-ornek: linear-gradient(180deg, #ffffff 0%, #e7eae8 100%);
+  --line: #d9dedb;
+  --color-page: #e7eae8;
+  --color-panel: #f1f2f1;
+  --color-card: #ffffff;
+  --color-gri-dolgu: #e0e4e2;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #e0e4e2;
+  --color-etiket-zemin: #fde9d9;
+  --color-nav-active: #fef3ea;
+  --color-accent: #c0c4c2;
+  --color-text: #1a1a1a;
+  --color-text-2: #5a5e5c;
+  --color-baslik: var(--color-text);
+  --color-brand: #f2862b;
+  --color-btn: #f2862b;
+  --color-btn-hover: color-mix(in srgb, #f2862b 88%, black);
+  --color-btn-text: #141414;
+  --color-grafik: #f2862b;
+  --color-secili: #1a1a1a;
+  --color-secili-2: color-mix(in srgb, #1a1a1a 80%, white);
+  --color-secili-yazi: #ffffff;
+  --color-baslik-cizgi: #1a1a1a;
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #f1f2f1;
+  --color-kabuk-cizgi: #d9dedb;
+  --color-menu-secili: #fef3ea;
+  --color-menu-alt-secili: #fde9d9;
+  --color-menu-secili-yazi: #8a4100;
+  --color-kehribar: #f2862b;
+  --color-kehribar-yazi: #141414;
+  --color-squad-1: #f2862b;
+  --color-squad-2: #5a33e8;
+  --color-squad-3: #1f9d5c;
+  --color-squad-4: #2f80ed;
+  --color-squad-3-yazi: #141414;
+  --color-sonuc-zemin: #ffffff;
+  --color-sonuc-ic: #f1f2f1;
+  --color-sonuc-cizgi: #d9dedb;
+  --color-sonuc-vurgu-cizgi: #f2862b;
+  --color-sonuc-dolu: #f2862b;
+  --color-sonuc-dolu-yazi: #141414;
+  --color-sonuc-gelismeli: #c0c4c2;
+  --color-sonuc-soluk: #5a5e5c;
+  --color-sonuc-vurgu: #8a4100;
+  --color-sonuc-yeterli: #8a4100;
+}
+[data-tema="buz"] {
+  --tema-zemin: none;
+  --tema-ornek: linear-gradient(180deg, #ffffff 0%, #f6f8fa 100%);
+  --line: #d8dee4;
+  --color-page: #f6f8fa;
+  --color-panel: #fafbfc;
+  --color-card: #ffffff;
+  --color-gri-dolgu: #e7ebef;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #e7ebef;
+  --color-etiket-zemin: #f9ead1;
+  --color-nav-active: #fcf3e6;
+  --color-accent: #bfc5cc;
+  --color-text: #1f2328;
+  --color-text-2: #59636e;
+  --color-baslik: var(--color-text);
+  --color-brand: #e08a00;
+  --color-btn: #e08a00;
+  --color-btn-hover: color-mix(in srgb, #e08a00 88%, black);
+  --color-btn-text: #141414;
+  --color-grafik: #e08a00;
+  --color-secili: #1f2328;
+  --color-secili-2: color-mix(in srgb, #1f2328 80%, white);
+  --color-secili-yazi: #ffffff;
+  --color-baslik-cizgi: #1f2328;
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #fafbfc;
+  --color-kabuk-cizgi: #d8dee4;
+  --color-menu-secili: #fcf3e6;
+  --color-menu-alt-secili: #f9ead1;
+  --color-menu-secili-yazi: #9a6700;
+  --color-kehribar: #e08a00;
+  --color-kehribar-yazi: #141414;
+  --color-squad-1: #e08a00;
+  --color-squad-2: #3b5bdb;
+  --color-squad-3: #1a7f37;
+  --color-squad-4: #8250df;
+  --color-squad-3-yazi: #fffcf8;
+  --color-sonuc-zemin: #ffffff;
+  --color-sonuc-ic: #fafbfc;
+  --color-sonuc-cizgi: #d8dee4;
+  --color-sonuc-vurgu-cizgi: #e08a00;
+  --color-sonuc-dolu: #e08a00;
+  --color-sonuc-dolu-yazi: #141414;
+  --color-sonuc-gelismeli: #bfc5cc;
+  --color-sonuc-soluk: #59636e;
+  --color-sonuc-vurgu: #9a6700;
+  --color-sonuc-yeterli: #9a6700;
+}
+[data-tema="kagit"] {
+  --tema-zemin: none;
+  --tema-ornek: linear-gradient(180deg, #ffffff 0%, #faf7f2 100%);
+  --line: #e5ded2;
+  --color-page: #faf7f2;
+  --color-panel: #fcfaf7;
+  --color-card: #ffffff;
+  --color-gri-dolgu: #f0eae2;
+  --color-muted: var(--color-gri-dolgu);
+  --color-krem: var(--color-gri-dolgu);
+  --color-uzerine: #f0eae2;
+  --color-etiket-zemin: #f2e4d1;
+  --color-nav-active: #f8f0e6;
+  --color-accent: #cdc5ba;
+  --color-text: #2a241c;
+  --color-text-2: #6b6258;
+  --color-baslik: var(--color-text);
+  --color-brand: #b86a00;
+  --color-btn: #b86a00;
+  --color-btn-hover: color-mix(in srgb, #b86a00 88%, black);
+  --color-btn-text: #141414;
+  --color-grafik: #b86a00;
+  --color-secili: #2a241c;
+  --color-secili-2: color-mix(in srgb, #2a241c 80%, white);
+  --color-secili-yazi: #ffffff;
+  --color-baslik-cizgi: #2a241c;
+  --color-kabuk: #ffffff;
+  --color-kabuk-uzerine: #fcfaf7;
+  --color-kabuk-cizgi: #e5ded2;
+  --color-menu-secili: #f8f0e6;
+  --color-menu-alt-secili: #f2e4d1;
+  --color-menu-secili-yazi: #8a4f00;
+  --color-kehribar: #b86a00;
+  --color-kehribar-yazi: #141414;
+  --color-squad-1: #b86a00;
+  --color-squad-2: #2f6f6a;
+  --color-squad-3: #6b4fa0;
+  --color-squad-4: #3d6fa8;
+  --color-squad-3-yazi: #fffcf8;
+  --color-sonuc-zemin: #ffffff;
+  --color-sonuc-ic: #fcfaf7;
+  --color-sonuc-cizgi: #e5ded2;
+  --color-sonuc-vurgu-cizgi: #b86a00;
+  --color-sonuc-dolu: #b86a00;
+  --color-sonuc-dolu-yazi: #141414;
+  --color-sonuc-gelismeli: #cdc5ba;
+  --color-sonuc-soluk: #6b6258;
+  --color-sonuc-vurgu: #8a4f00;
+  --color-sonuc-yeterli: #8a4f00;
+}
+
 /* Durum rozeti ve durum noktası (§8 ".state"): durum renginde nokta +
    text renginde yazı. Rozette ayrıca bg-*-subtle (%16 ton) kullanılır. */
 @utility nokta-success {
@@ -681,72 +1142,14 @@
      üst şerit de aynı renk (15 Aralık). Kayan renk lekeleri (body::before)
      yalnız gecede. */
   body {
-    --zemin-ton: 14%;
     background-color: var(--color-page);
+    background-image: var(--tema-zemin, none);
+    background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body-md);
     line-height: var(--text-body-md--line-height);
   }
-  [data-mode="gece"] body {
-    --zemin-ton: 6%;
-    background-color: var(--color-background);
-  }
-
-  [data-mode="gece"] body::before {
-    content: "";
-    position: fixed;
-    inset: -25%;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(
-        circle at 22% 18%,
-        color-mix(in srgb, var(--color-brand) var(--zemin-ton), transparent) 0%,
-        transparent 32%
-      ),
-      radial-gradient(
-        circle at 78% 30%,
-        color-mix(in srgb, var(--color-krem) 70%, transparent) 0%,
-        transparent 36%
-      ),
-      radial-gradient(
-        circle at 60% 82%,
-        color-mix(in srgb, var(--color-brand) var(--zemin-ton), transparent) 0%,
-        transparent 30%
-      ),
-      radial-gradient(
-        circle at 15% 75%,
-        color-mix(in srgb, var(--color-krem) 60%, transparent) 0%,
-        transparent 34%
-      );
-    will-change: transform;
-  }
-
-  /* Lekeler yalnız giriş ekranında kayar; öbür sayfalarda durağan. */
-  [data-mode="gece"] body:has(main[data-giris])::before {
-    animation: zemin-kayma 40s ease-in-out infinite alternate;
-  }
-
-  /* Sayfa zeminindeki renk lekelerinin yavaş kayması (deneme/ui-ux). */
-  @keyframes zemin-kayma {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    }
-    50% {
-      transform: translate3d(-4%, 3%, 0) rotate(8deg) scale(1.05);
-    }
-    100% {
-      transform: translate3d(3%, -2%, 0) rotate(-6deg) scale(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    body::before {
-      animation: none;
-    }
-  }
-
   /* Başlıklar Montserrat (§6) */
   h1,
   h2,
@@ -1004,15 +1407,6 @@
     var(--pano-olumlu, var(--color-petrol)) 14%,
     transparent
   );
-}
-
-/* ---- Sayfa zemini (deneme/ui-ux, 16 Aralık): gündüzde bütün sayfalarda
- * ana sayfadaki gibi düz beyaz (card); kenar menüsü ve üst şerit de aynı.
- * Gece modu eskisi gibi. */
-:root:not([data-mode="gece"]) body {
-  --color-page: var(--color-card);
-  --color-background: var(--color-page);
-  --color-sidebar: var(--color-page);
 }
 
 /* ---- Ana sayfa paleti (deneme/ui-ux, 16 Aralık): DESIGN_RULES'taki siyah
@@ -1364,13 +1758,6 @@ main > header:first-child {
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
     }
-
-    body::before {
-      animation:
-        zemin-kayma 40s ease-in-out infinite alternate,
-        zemin-paralaks linear both;
-      animation-timeline: auto, scroll(root);
-    }
   }
 }
 
@@ -1378,12 +1765,6 @@ main > header:first-child {
   to {
     translate: 0 40%;
     opacity: 0;
-  }
-}
-
-@keyframes zemin-paralaks {
-  to {
-    translate: 0 -10%;
   }
 }
 
@@ -1479,6 +1860,13 @@ thead > tr.bg-krem > th:last-child {
 }
 [data-mode="gece"] .seri-ton {
   --seri: oklch(0.72 0.14 calc(var(--seri-ton) * 1deg));
+}
+
+/* Ayarlar › Görünüm: temanın örnek kutusu. Ad rengi token'ı köke bağlı
+ * olduğu için kutunun içinde temanın kendi yazı rengine bağlanır. */
+.tema-ornegi {
+  --color-foreground: var(--color-text);
+  background-image: var(--tema-ornek);
 }
 
 /* Logo (KenarMenuKabugu): moda göre Divizyon'un iki ayrı sürümü gösterilir;
