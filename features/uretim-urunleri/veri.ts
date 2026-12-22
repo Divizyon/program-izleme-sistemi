@@ -26,6 +26,7 @@ import {
   olgunlukGecmisiSatirlari,
   type OlgunlukGecmisiSatiri,
 } from "./olgunluk-gecmisi";
+import { programUrunleri, type ProgramUrunu } from "./program-urunleri";
 import { sprintCiktisi, type SprintCiktisiSatiri } from "./sprint-ciktisi";
 import { sprintUrunleri, type SprintUrunu } from "./sprint-urunleri";
 import {
@@ -66,6 +67,11 @@ export type UretimUrunleriVerisi =
        * Dal ve dönem okunamazsa "Veri yok" / "Dönemsiz".
        */
       sprintUrunleri: SprintUrunu[];
+      /**
+       * Ürünler · program, kategori ve olgunluk (tuval, 21 Ara). Ad, bağlantı
+       * ve alt yazı (üye adları rol matrisine göre süzülmüş + ekip adı).
+       */
+      programUrunleri: ProgramUrunu[];
       /**
        * Ekrana adı giden, ortak listede eşleşmiş üyeler (kişi düzeyi; tarayıcıya
        * gitmez). Erişim kaydı bunlar için yazılır.
@@ -245,14 +251,15 @@ export async function uretimUrunleriniOku(
     hepsi.map((u) => [u.id, ekipAdiMetni(urunEkibi(u, ekipleri), ekipAdlari)]),
   );
   const harita = new Map(sprintler.map((s) => [s.id, s]));
+  const satirlar = urunler.map((u) =>
+    urunSatiri(u, harita, adlar, {
+      ekipAdi: ekipAdi.get(u.id) ?? "",
+      gorselBaglantilari: gorsel,
+    }),
+  );
   return {
     durum: "tamam",
-    urunler: urunler.map((u) =>
-      urunSatiri(u, harita, adlar, {
-        ekipAdi: ekipAdi.get(u.id) ?? "",
-        gorselBaglantilari: gorsel,
-      }),
-    ),
+    urunler: satirlar,
     sprintler,
     // Selçuk, 20 Ara: liste yalnız programın sprintleri (Sprint 1–5).
     sprintCiktisi: sprintCiktisi(urunler, sprintBilgisi?.program ?? [], bugun),
@@ -264,6 +271,7 @@ export async function uretimUrunleriniOku(
       })),
       dalDonem ?? new Map(),
     ),
+    programUrunleri: programUrunleri(satirlar, dalDonem ?? new Map()),
     gosterilenUyeler: kimlikler,
     erisimKaydiYazildi,
   };

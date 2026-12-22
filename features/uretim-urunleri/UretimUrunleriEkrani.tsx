@@ -6,7 +6,7 @@ import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { okumaGuncellemesi } from "@/lib/son-guncelleme-oku";
 
 import { erisimKaydiYaz, uretimUrunleriErisimi } from "./erisim";
-import { SprintUrunleriPanosu } from "./SprintUrunleriPanosu";
+import { ProgramUrunleriPanosu } from "./ProgramUrunleriPanosu";
 import { URETIM_METINLERI } from "./urunler";
 import { uretimUrunleriniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
@@ -18,8 +18,8 @@ const KAYIT_YAZILAMADI =
 export const URUNLER_BASLIGI = {
   baslik: "Ürünler",
   aciklama: [
-    "Gelişim programlarına (Yazılım, Animasyon, Yeni Medya) göre dönem dönem başlayan ürünler ve bugünkü aşamaları.",
-    "Aşama: boş → Fikir, Demo → Prototip, Beta → MVP, Yayında → Yayında; durdurulan ürün sayılmaz. Dönemi ya da programı olmayan ürün gösterilmez.",
+    "Gelişim programlarına (Yazılım, Animasyon, Yeni Medya) göre ürünler: kategorileri ve Marketplace'teki olgunluk seviyeleri. Kutu alanı ürün sayısıyla orantılı.",
+    "Dönem seçimi kümülatiftir: seçilen döneme kadar başlayan bütün ürünler. Dönemi ya da programı olmayan ürün gösterilmez.",
   ],
 } as const;
 
@@ -94,10 +94,11 @@ export async function UretimUrunleriEkrani() {
             {URETIM_METINLERI.veriYok}
           </p>
         ) : veri.durum === "tamam" ? (
-          // brief3 (Selçuk, 20 Ara): sayfada yalnız tuvaldeki pano. Vitrin,
-          // olgunluk dağılımı ve sprint çıktısı sayfadan kalktı (kod duruyor).
-          <SprintUrunleriPanosu
-            urunler={veri.sprintUrunleri}
+          // Esad, 22 Ara: Sıla Aktaş'ın "Ürünler · program, kategori ve
+          // olgunluk" tuvali Sprint ürünleri V8'in yerine geçti (V8, vitrin,
+          // olgunluk dağılımı ve sprint çıktısının kodu duruyor).
+          <ProgramUrunleriPanosu
+            urunler={veri.programUrunleri}
             baslik={<BaslikIpucu {...URUNLER_BASLIGI} />}
           />
         ) : null}
