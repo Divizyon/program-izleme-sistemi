@@ -1,8 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { TumListeModeli } from "./tum-liste";
 import { TumListeGorunumu } from "./TumListeGorunumu";
+
+const adres = vi.hoisted(() => ({ sorgu: "" }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(adres.sorgu),
+}));
 
 const model: TumListeModeli = {
   sprintAdlari: ["S1", "S2", "S3"],
@@ -35,6 +40,21 @@ describe("TumListeGorunumu", () => {
     expect(html).not.toContain('aria-label="Squad"');
     expect((html.match(/aria-haspopup="dialog"/g) ?? []).length).toBe(10);
     expect(html).toContain("1–10 / 12 katılımcı");
+  });
+
+  it("adresteki kişinin kartı açılır; bilinmeyen kişide kart yok", () => {
+    const ciz = (sorgu: string) => {
+      adres.sorgu = sorgu;
+      return renderToStaticMarkup(
+        <TumListeGorunumu
+          model={model}
+          yetkinlik={{ durum: "tamam", kisiler: {} }}
+        />,
+      );
+    };
+    expect(ciz("kisi=k11")).toContain('aria-label="Kişi 11 Soyad kartı"');
+    expect(ciz("kisi=yok")).not.toContain("<dialog");
+    expect(ciz("")).not.toContain("<dialog");
   });
 
   it("sütunlar ve değerler: sprint x / n, ekipsiz —", () => {

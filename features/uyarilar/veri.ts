@@ -2,6 +2,7 @@ import "server-only";
 
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
+import type { UyariKonusu } from "@/lib/uyari";
 
 import type { UyariOkumasi } from "./erisim";
 import {
@@ -9,6 +10,7 @@ import {
   notYazanKimlikleri,
   uyariVerisiOlustur,
 } from "./liste";
+import { konuAnahtari } from "./zil";
 
 // Uyarılar sayfasının verisi (E7-T04). Uyarılar, türler ve son hesaplama
 // E7-T01'in uyarilariOku'sundan; tablolara burada gidilmez. Ekip ve
@@ -53,6 +55,25 @@ async function kisiAdlariniOku(
     for (const k of data) adlar.set(k.id, `${k.name} ${k.surname}`.trim());
   }
   return adlar;
+}
+
+/** Zil penceresindeki ekip ve katılımcı adları (konuAnahtari ile). */
+export async function konuAdlariniOku(
+  konular: readonly UyariKonusu[],
+): Promise<Map<string, string>> {
+  const kisiler = konular.filter((k) => k.tur === "katilimci");
+  const [ekipAdlari, kisiAdlari] = await Promise.all([
+    konular.some((k) => k.tur === "ekip")
+      ? ekipAdlariniOku()
+      : new Map<string, string>(),
+    kisiAdlariniOku([...new Set(kisiler.map((k) => k.id))]),
+  ]);
+  return new Map(
+    konular.flatMap((k) => {
+      const ad = (k.tur === "ekip" ? ekipAdlari : kisiAdlari).get(k.id);
+      return ad ? [[konuAnahtari(k), ad] as const] : [];
+    }),
+  );
 }
 
 export async function uyariVerisiniOku(): Promise<UyariOkumasi> {

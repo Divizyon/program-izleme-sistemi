@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import { oturumuOku } from "@/lib/oturum";
+import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import {
   acikUyariSayisiniOku,
@@ -21,13 +22,15 @@ import {
 } from "@/lib/uyari-ayarlari";
 
 import { kararNotuKaydet, type KararNotuSonucu } from "./karar-notu";
+import { konuAdlariniOku } from "./veri";
 import { zilSayisiniOku, zilUyarilariniOku, type ZilOkumasi } from "./zil";
 
 /**
  * Üst bardaki uyarılar modalının okuması (195). Girdi almaz; rol ve izin
  * burada yeniden kontrol edilir (zil yalnız yetkili role çizilse de).
  * Pencere açılınca (`hesapla`) son hesaplama 5 dakikadan eskiyse önce
- * hesaplar; sayfa yüklenirken yalnız okur (Selçuk, 18 Aralık).
+ * hesaplar ve ekip / katılımcı adlarını erişim kaydıyla okur; sayfa
+ * yüklenirken yalnız okur (Selçuk, 18 Aralık).
  */
 export async function zilUyarilariniGetir(
   hesapla: boolean,
@@ -42,6 +45,18 @@ export async function zilUyarilariniGetir(
           }
         : undefined,
     oku: () => uyarilariOku({ yalnizAcik: true }),
+    adlar:
+      hesapla === true
+        ? {
+            oku: konuAdlariniOku,
+            erisimKaydiYaz: (kullaniciId) =>
+              erisimKaydiDeposu.ekleAcilis({
+                kullaniciId,
+                ekran: "uyarilar",
+                zaman: new Date(),
+              }),
+          }
+        : undefined,
   });
 }
 

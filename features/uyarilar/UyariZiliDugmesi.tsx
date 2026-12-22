@@ -20,6 +20,7 @@ import {
   GRUP_ADI,
   OKUNAN_ANAHTARI,
   ayrintiSatirlari,
+  bildirimBasligi,
   bildirimGrubu,
   cubukOlcegi,
   goreliZaman,
@@ -28,7 +29,6 @@ import {
   okunanlariCoz,
   okunmamisSayisi,
   sayiYaz,
-  turAdi,
   type BildirimGrubu,
 } from "./bildirim";
 import { KonuKarti } from "./KonuKarti";
@@ -208,8 +208,15 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
   const [sonSayi, setSonSayi] = useState(acikSayisi(ilk));
   const [salliyor, setSalliyor] = useState(false);
 
+  // Adlar yalnız pencere açılınca gelir; sonraki adsız okumalar silmesin.
+  const [konular, setKonular] = useState<
+    ReadonlyMap<string, ZilUyarisi["konu"]>
+  >(new Map());
+
   const uyarilar: readonly ZilUyarisi[] =
-    okuma?.durum === "tamam" ? okuma.uyarilar : [];
+    okuma?.durum === "tamam"
+      ? okuma.uyarilar.map((u) => ({ ...u, konu: konular.get(u.id) }))
+      : [];
   const okunmamis = okunmamisSayisi(uyarilar, okunan);
   // Liste okunduysa rozet okunmamışları, okunmadıysa açık sayıyı gösterir.
   const rozetSayisi = okuma?.durum === "tamam" && hazir ? okunmamis : sonSayi;
@@ -243,7 +250,10 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
   function ziliAcKapat() {
     if (!acik)
       okumayiBaslat(async () => {
-        setOkuma(await zilUyarilariniGetir(true));
+        const yeni = await zilUyarilariniGetir(true);
+        setOkuma(yeni);
+        if (yeni.durum === "tamam")
+          setKonular(new Map(yeni.uyarilar.map((u) => [u.id, u.konu])));
       });
     setAcik(!acik);
   }
@@ -483,7 +493,7 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
                         <GrupSimgesi grup={grup} />
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="text-body-md font-bold text-foreground">
-                            {turAdi(u.tur)}
+                            {bildirimBasligi(u)}
                           </span>
                           <span className="line-clamp-2 text-body-sm text-muted-foreground">
                             {u.aciklama}
@@ -588,7 +598,7 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
                 id={ayrintiBaslikId}
                 className="font-heading text-heading-lg font-extrabold"
               >
-                {turAdi(s.tur)}
+                {bildirimBasligi(s)}
               </h2>
               <p className="text-body-md text-muted-foreground">{s.aciklama}</p>
 
