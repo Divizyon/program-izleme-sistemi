@@ -22,20 +22,18 @@ const ISKELETLER = {
     <Iskelet
       yukseklik=""
       ic={
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <IskeletCubugu className="h-44" />
-          <IskeletCubugu className="h-44" />
+        <div className="grid gap-2.5 sm:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
+          <IskeletCubugu className="h-72" />
+          <IskeletCubugu className="h-72" />
         </div>
       }
     />
   ),
   takvim: (
-    <div
-      aria-hidden="true"
-      className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]"
-    >
-      <Iskelet yukseklik="h-150" />
-      <Iskelet yukseklik="h-150" />
+    <div aria-hidden="true" className="flex flex-col gap-5">
+      <Iskelet yukseklik="h-80" />
+      <Iskelet yukseklik="h-28" />
+      <Iskelet yukseklik="h-48" />
     </div>
   ),
   ekipler: <Iskelet yukseklik="h-80" />,
@@ -45,10 +43,12 @@ type Yuvalar = Record<keyof typeof ISKELETLER, ReactNode>;
 
 function PanoIzgarasi({ yuva }: { yuva: Yuvalar }) {
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-      {yuva.ozet}
-      {yuva.takvim}
-      {yuva.ekipler}
+    <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="flex min-w-0 flex-col gap-5">
+        {yuva.ozet}
+        {yuva.ekipler}
+      </div>
+      <div className="flex min-w-0 flex-col gap-5">{yuva.takvim}</div>
     </div>
   );
 }
@@ -56,7 +56,9 @@ function PanoIzgarasi({ yuva }: { yuva: Yuvalar }) {
 /**
  * Ana sayfa · Divizyon Dashboard V1 (z8r3fedvdh; tasarım: "Program İzleme
  * navigasyonu" tuvali, 20 Aralık): programın özeti, etkinlik takvimi ve
- * planı, ekiplerin etkinlik katılımı. Kartlar sunucuda kendi yetkisini
+ * planı, ekiplerin etkinlik katılımı. Yerleşim (PO, 21 Aralık): solda
+ * programın özeti ve ekip katılımı, sağda takvim, plan ve yaklaşan
+ * etkinlikler. Kartlar sunucuda kendi yetkisini
  * kontrol eder ve kendi Suspense'inde okunur; birbirini beklemez.
  */
 export function AnaSayfaPanosu() {

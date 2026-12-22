@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 
-import { EtkinlikTuruEtiketi } from "@/components/EtkinlikTuruEtiketi";
-import { BASLIK_BLOGU, BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
+import { KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { istanbulGunu } from "@/lib/devam";
-import { ETKINLIK_TURU_GRUPLARI } from "@/lib/etkinlik-turu";
+import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 import { formatGun } from "@/lib/tarih";
 
 import {
@@ -17,20 +16,23 @@ import {
   etkinlikSirasi,
   planOzeti,
   type EkranEtkinligi,
+  type PlanOzeti,
 } from "./etkinlikler";
-import { EtkinlikTakvimi } from "./EtkinlikTakvimi";
-import { PlanKarti } from "./V1Kartlari";
+import { TAKVIM_TURLERI, TakvimKareleri } from "./TakvimKareleri";
 
-const OK =
-  "inline-flex size-10 items-center justify-center border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
-const IKINCIL =
-  "inline-flex h-10 items-center justify-center border border-border bg-card px-4 text-body-md font-medium text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
 const YAKLASAN_SAYISI = 3;
 
+/** Kart başlığı: çizgisiz (Direktörlük Özeti, PO tasarımı 21 Aralık). */
+const KART_BASLIGI = "font-heading text-heading-md text-foreground";
+
+const OK =
+  "inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
+
 /**
- * Ana sayfa · Etkinlik takvimi ve planı (Dashboard V1). Etkinlikler
- * ekranının takvimi ve plan özeti; etkinliğe tıklayınca o günün etkinlikleri
- * sağdaki listede, yoksa yaklaşan etkinlikler.
+ * Ana sayfa · Etkinlik takvimi ve planı (Dashboard V1; PO tasarımı, 21
+ * Aralık). Sıkı ay takvimi: etkinliği olan gün türünün renginde kare ve tür
+ * ikonları; gerçekleşen dolu, planlanan çerçeveli, kaydı olmayan kırmızı.
+ * Güne tıklayınca o günün etkinlikleri alttaki listede, yoksa yaklaşanlar.
  */
 export function AnaSayfaTakvimi({
   etkinlikler,
@@ -55,20 +57,15 @@ export function AnaSayfaTakvimi({
         .slice(0, YAKLASAN_SAYISI);
 
   return (
-    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+    <>
       <section
         aria-label="Etkinlik takvimi"
         className={`${KUTU} flex min-w-0 flex-col gap-3`}
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <div className={BASLIK_BLOGU}>
-            <h2 className={BOLUM_BASLIGI} aria-live="polite">
-              Etkinlik takvimi · {ayBasligi(ay)}
-            </h2>
-            <p className="mt-0.5 text-body-sm text-muted-foreground">
-              Etkinliğe tıklayınca o günün etkinlikleri sağda listelenir.
-            </p>
-          </div>
+        <div className="flex items-center gap-3">
+          <h2 className={`${KART_BASLIGI} min-w-0 flex-1`} aria-live="polite">
+            Etkinlik takvimi · {ayBasligi(ay)}
+          </h2>
           <div className="flex gap-1.5">
             <button
               type="button"
@@ -77,7 +74,7 @@ export function AnaSayfaTakvimi({
               onClick={() => setAy(ayKaydir(ay, -1))}
             >
               <span className="rotate-180">
-                <Ikon ad="ok" className="size-4" />
+                <Ikon ad="asagi" className="size-4 -rotate-90" />
               </span>
             </button>
             <button
@@ -86,47 +83,25 @@ export function AnaSayfaTakvimi({
               aria-label="Sonraki ay"
               onClick={() => setAy(ayKaydir(ay, 1))}
             >
-              <Ikon ad="ok" className="size-4" />
+              <Ikon ad="asagi" className="size-4 -rotate-90" />
             </button>
           </div>
-          <button
-            type="button"
-            className={IKINCIL}
-            onClick={() => {
-              setAy(buAy);
-              setSeciliGun(null);
-            }}
-          >
-            Bugün
-          </button>
         </div>
-        <EtkinlikTakvimi
+
+        <TakvimKareleri
           ay={ay}
           etkinlikler={ayinkiler}
           simdi={simdi}
           bugun={bugun}
-          seciliId={null}
-          sec={(id) =>
-            setSeciliGun(etkinlikler.find((e) => e.id === id)?.gun ?? null)
-          }
+          seciliGun={seciliGun}
+          gunSec={(gun) => setSeciliGun((s) => (s === gun ? null : gun))}
         />
-        <ul
-          aria-label="Etkinlik türleri"
-          className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-muted-foreground"
-        >
-          {ETKINLIK_TURU_GRUPLARI.map((g) => (
-            <li key={g.kod} className="flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={`size-2.5 shrink-0 ${g.zemin}`}
-              />
-              {g.ad}
-            </li>
-          ))}
-        </ul>
       </section>
 
-      <div className="flex min-w-0 flex-col gap-4">
+      <section
+        aria-label="Plan ve yaklaşan etkinlikler"
+        className={`${KUTU} flex flex-col gap-4`}
+      >
         <PlanKarti
           ozet={plan}
           not={
@@ -137,18 +112,20 @@ export function AnaSayfaTakvimi({
                 : `${formatGun(bugun)} itibarıyla`
           }
         />
-        <section
+
+        <div
+          role="group"
           aria-labelledby="etkinlik-listesi"
-          className={`${KUTU} flex flex-col gap-3`}
+          className="flex flex-col gap-3 border-t border-border pt-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 id="etkinlik-listesi" className={BOLUM_BASLIGI}>
+            <h2 id="etkinlik-listesi" className={KART_BASLIGI}>
               {seciliGun ? formatGun(seciliGun) : "Yaklaşan etkinlikler"}
             </h2>
             {seciliGun && (
               <button
                 type="button"
-                className={IKINCIL}
+                className="text-body-sm font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 onClick={() => setSeciliGun(null)}
               >
                 Yaklaşanlar
@@ -166,28 +143,109 @@ export function AnaSayfaTakvimi({
               {liste.map((e) => (
                 <li
                   key={e.id}
-                  className="flex items-center gap-3 border border-border p-2.5"
+                  className="flex items-center gap-3 rounded-md border border-border p-2"
                 >
-                  <span className="flex size-11 shrink-0 flex-col items-center justify-center border border-border">
-                    <span className="font-heading text-heading-sm text-foreground tabular-nums">
-                      {Number(e.gun.slice(8))}
-                    </span>
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border font-heading text-body-sm font-semibold text-foreground tabular-nums">
+                    {Number(e.gun.slice(8))}
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-body-md font-medium text-foreground">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-body-sm font-semibold text-foreground">
                       {e.ad}
                     </span>
-                    <span className="text-body-sm text-muted-foreground">
-                      {e.baslangicSaati} ·{" "}
-                      <EtkinlikTuruEtiketi kod={e.turGrubu} />
+                    <span className="flex items-center gap-1 text-label font-normal text-muted-foreground">
+                      <span className="tabular-nums">{e.baslangicSaati}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`size-2 shrink-0 rounded-xs ${turGrubuBilgisi(e.turGrubu).zemin}`}
+                      />
+                      {TAKVIM_TURLERI[e.turGrubu].ad}
                     </span>
                   </span>
                 </li>
               ))}
             </ul>
           )}
-        </section>
-      </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function PlanKarti({ ozet, not }: { ozet: PlanOzeti; not: string }) {
+  const oran = ozet.planlanan ? (ozet.gerceklesen / ozet.planlanan) * 100 : 0;
+  return (
+    <div
+      role="group"
+      aria-labelledby="plan-karti"
+      className="flex flex-col gap-3"
+    >
+      <h2 id="plan-karti" className={KART_BASLIGI}>
+        Planlanan ve gerçekleşen
+      </h2>
+      {ozet.planlanan === 0 ? (
+        <p className="text-body-md text-muted-foreground">Bu ay etkinlik yok</p>
+      ) : (
+        <div className="flex items-center gap-4">
+          <svg
+            viewBox="0 0 120 120"
+            className="size-20 shrink-0 -rotate-90"
+            role="img"
+            aria-label={`Gerçekleşen ${ozet.gerceklesen}, planlanan ${ozet.planlanan}`}
+          >
+            <circle
+              cx="60"
+              cy="60"
+              r="50"
+              pathLength={100}
+              fill="none"
+              strokeWidth="14"
+              className="stroke-muted"
+            />
+            <circle
+              cx="60"
+              cy="60"
+              r="50"
+              pathLength={100}
+              fill="none"
+              strokeWidth="14"
+              strokeDasharray={`${oran} 100`}
+              className="stroke-chart-1"
+            />
+            <text
+              x="60"
+              y="60"
+              transform="rotate(90 60 60)"
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="fill-foreground font-heading text-heading-lg font-semibold tabular-nums"
+            >
+              {ozet.gerceklesen}/{ozet.planlanan}
+            </text>
+          </svg>
+          <dl className="flex min-w-0 flex-1 flex-col gap-1.5">
+            {(
+              [
+                ["Gerçekleşen", ozet.gerceklesen, "bg-chart-1"],
+                ["Planlanan", ozet.planlanan, "bg-muted"],
+              ] as const
+            ).map(([ad, deger, zemin]) => (
+              <div key={ad} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`size-2.5 shrink-0 rounded-xs ${zemin}`}
+                />
+                <dt className="flex-1 text-body-sm text-foreground">{ad}</dt>
+                <dd className="font-heading text-heading-md text-foreground tabular-nums">
+                  {deger}
+                </dd>
+              </div>
+            ))}
+            <p className="text-label font-normal text-muted-foreground">
+              {not}
+            </p>
+          </dl>
+        </div>
+      )}
     </div>
   );
 }
