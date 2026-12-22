@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { connection } from "next/server";
 
 import { GORUNEN_SONUC_DURUMU } from "@/lib/degerlendirme-360/okuma";
 import {
@@ -158,6 +159,9 @@ export async function ekipDetayiBasligi(
  * Okunamazsa boş: ekran yalnız sonucu olan ekiplerle açılır.
  */
 export async function programEkipAdlari(): Promise<string[]> {
+  // Oturum okumasıyla aynı anda başlar, onu beklemez; Supabase istemcisinin
+  // kullandığı saat (Date.now) önceden çizilen kabuğa girmesin (lib/oturum.ts).
+  await connection();
   const { data, error } = await (
     await sunucuIstemcisi()
   )

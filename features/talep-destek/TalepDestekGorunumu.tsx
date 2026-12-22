@@ -204,6 +204,8 @@ export function TalepDestekGorunumu({
               tabIndex={0}
               aria-pressed={i === sec}
               aria-label={`${haftaAdi(x.baslangic)} haftası`}
+              // Fareyle basınca odak almaz, çerçeve çıkmaz; klavyede odak durur.
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => setSecim(i)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {

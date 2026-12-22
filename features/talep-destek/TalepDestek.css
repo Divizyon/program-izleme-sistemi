@@ -136,8 +136,15 @@
   font-weight: 700;
   fill: var(--color-foreground);
 }
-.tdes .cizim .hafta:focus-visible {
-  outline: 2px solid var(--color-foreground);
+/* Odak halkası haftanın bütün sütununu değil, yalnız adını çevreler: sütun
+   boyu halka grafiğin üstünde büyük bir dikdörtgen gibi duruyordu. :focus,
+   çünkü tarayıcı SVG öğesine fareyle basınca da kendi halkasını çizer. */
+.tdes .cizim .hafta:focus {
+  outline: none;
+}
+.tdes .cizim .hafta:focus-visible text {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .tdes .cizim .ipucu {
   pointer-events: none;

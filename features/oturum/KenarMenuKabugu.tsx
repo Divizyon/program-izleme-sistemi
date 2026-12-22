@@ -47,8 +47,9 @@ export function useKenarMenu() {
  * Kenar menüsünün kabuğu: üstte üç çizgili aç/kapa düğmesi ve uygulama adı,
  * altında menü (çıkış üst bardaki hesap penceresinde, 195). Masaüstünde düğme menüyü daraltır (ikon şeridi)
  * ya da genişletir; seçim çerezde saklanır.
- * Dar menü fareyle üzerine gelince geçici olarak açılır (22 Aralık). Dar ekranda menü kapalı başlar,
- * düğmeyle açılır.
+ * Dar menü fareyle üzerine gelince geçici olarak açılır (22 Aralık); sayfa
+ * menünün yanına kayar, içeriğin üstü kapanmaz. Dar ekranda menü kapalı
+ * başlar, düğmeyle açılır.
  */
 export function KenarMenuKabugu({
   baslangicDar,
@@ -60,7 +61,7 @@ export function KenarMenuKabugu({
   const govdeKimligi = useId();
   const [dar, setDar] = useState(baslangicDar);
   const [mobilAcik, setMobilAcik] = useState(false);
-  // Fare dar menünün üzerindeyken menü sayfanın üstüne açılır; çerez değişmez.
+  // Fare dar menünün üzerindeyken menü geçici açılır; çerez değişmez.
   const [ustunde, setUstunde] = useState(false);
   const masaustu = useSyncExternalStore(
     masaustuneAbone,
@@ -90,10 +91,11 @@ export function KenarMenuKabugu({
         sayfaSecildi: () => (masaustu ? darligiYaz(true) : setMobilAcik(false)),
       }}
     >
-      {/* Yer tutucu: menü fareyle açılınca sayfa kaymaz, menü üstüne biner. */}
+      {/* Yer tutucu menüyle aynı genişlikte: menü açılınca (düğmeyle ya da
+          fareyle) sayfa yana kayar, içerik menünün altında kalmaz. */}
       <div
         className={`shrink-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
-          dar ? "md:w-18" : "md:w-68"
+          etkinDar ? "md:w-18" : "md:w-68"
         }`}
       >
         <aside
@@ -102,7 +104,7 @@ export function KenarMenuKabugu({
           onPointerLeave={() => setUstunde(false)}
           className={`group/yan flex flex-col border-b border-kabuk-cizgi bg-kabuk md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-r md:border-b-0 md:transition-[width] md:duration-200 md:ease-out motion-reduce:transition-none ${
             etkinDar ? "md:w-18" : "md:w-68"
-          } ${dar && ustunde ? "md:z-50 md:shadow-md" : ""}`}
+          }`}
         >
           {/* Başlık üst barla aynı yükseklikte (68 px) ve altında aynı 2 px
             kehribar çizgi: ikisi yan yana tek çizgi gibi görünür (195). */}
