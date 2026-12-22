@@ -11,7 +11,7 @@ export const TALEP_DESTEK_BASLIGI = {
   baslik: "Talep ve Destek",
   aciklama: [
     "Program dönemi içinde Dijital Günlük'ten gelen talepler; programın bitişinden sonra açılanlar ve iptal edilenler sayılmaz. Talep içeriği ve talep sahibi gösterilmez.",
-    "Öneri = proje önerisi ve geri bildirim; Destek = teknik destek, mentorluk ve mekân talepleri.",
+    "Geri bildirim: eski proje önerileri de bunun içindedir; Destek: teknik destek, mentorluk ve mekân talepleri.",
   ],
 } as const;
 

@@ -20,6 +20,28 @@ export const PencereBaslikYuvasi = createContext<{
   yuva: HTMLElement | null;
 } | null>(null);
 
+/** Navigation API'nin kullanılan kısmı (TypeScript'in DOM tiplerinde yok). */
+interface Gecmis {
+  currentEntry: { index: number } | null;
+  entries(): { url: string | null }[];
+}
+
+/** Pencerenin açıldığı adrese kaç geçmiş adımı var? Navigation API yoksa 1. */
+function pencereAdimi(): number {
+  const gecmis = (window as { navigation?: Gecmis }).navigation;
+  if (!gecmis) return 1;
+  const simdi = gecmis.currentEntry?.index ?? -1;
+  if (simdi < 0) return 1;
+  const girdiler = gecmis.entries();
+  let i = simdi;
+  while (
+    i >= 0 &&
+    new URL(girdiler[i].url ?? "", location.href).pathname === location.pathname
+  )
+    i--;
+  return i < 0 ? 1 : simdi - i;
+}
+
 /**
  * Sayfa penceresi: bir ekranı ayrı sayfaya geçmeden, sayfanın üzerinde büyük
  * bir modalda gösterir (Ayarlar → Veri bağlantıları). app/@modal'daki
@@ -28,7 +50,7 @@ export const PencereBaslikYuvasi = createContext<{
  *
  * Yerel <dialog>: odak içeride kalır, arkası etkisizdir. Esc, kapat düğmesi ve
  * karartılmış alana tıklama pencereyi kapatır; kapatınca bir önceki adrese
- * dönülür (router.back). Pencere sayfanın büyük bölümünü kaplar. Üstte sabit
+ * dönülür. Pencere sayfanın büyük bölümünü kaplar. Üstte sabit
  * başlık şeridi (ekranın başlığı ve kapat düğmesi), altında içerik kayar.
  */
 export function SayfaPenceresi({
@@ -53,8 +75,12 @@ export function SayfaPenceresi({
     return () => d.close();
   }, []);
 
+  // Pencerede süzünce ya da sayfa değiştirince geçmişe aynı adresin yeni
+  // sorgusu eklenir; kapatınca hepsi atlanıp pencerenin açıldığı yere dönülür.
   function kapat() {
-    router.back();
+    const adim = pencereAdimi();
+    if (adim > 1) window.history.go(-adim);
+    else router.back();
   }
 
   return (

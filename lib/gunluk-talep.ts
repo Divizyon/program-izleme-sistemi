@@ -49,11 +49,14 @@ export const TALEP_IZIN_KAYNAGI = KATILIM_IZIN_KAYNAGI;
 /** Geri alınan talebin durumu; bu talep hiçbir sayıya girmez. */
 export const GERI_ALINAN_DURUM = "cancelled";
 
-/** Tür grubu (ekranda ayrı ayrı seçilebilir). */
+/**
+ * Tür grubu (ekranda ayrı ayrı seçilebilir). "oneri"nin ekrandaki adı "Geri
+ * bildirim"; eski proje önerileri de onda sayılır (Sıla Ergezen, 22 Aralık).
+ */
 export type TurGrubu = "oneri" | "destek";
 
 export const TUR_GRUBU_ADLARI: Readonly<Record<TurGrubu, string>> = {
-  oneri: "Öneri",
+  oneri: "Geri bildirim",
   destek: "Destek",
 };
 
@@ -65,7 +68,7 @@ export const TUR_GRUPLARI: Readonly<Record<string, TurGrubu>> = {
   venue_operations: "destek",
   // Günlük'ün yeni türleri (dv#320); eskiler pasif, eski talepler duruyor.
   support: "destek",
-  feedback: "oneri", // geçici: "Geri bildirim" ayrı mı, PO'ya soruldu (22 Aralık)
+  feedback: "oneri",
 };
 
 /**

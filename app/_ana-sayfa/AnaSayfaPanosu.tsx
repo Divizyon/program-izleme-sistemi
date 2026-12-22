@@ -1,42 +1,20 @@
 import { Suspense, type ReactNode } from "react";
 
-import { IskeletCubugu } from "@/components/EkranIskeleti";
-import { KUTU } from "@/components/gorunum";
+import { IskeletAlani } from "@/components/EkranIskeleti";
 import { AnaSayfaTakvimKarti } from "@/features/etkinlikler/AnaSayfaTakvimKarti";
 
 import { EkipKatilimiKarti } from "./EkipKatilimiKarti";
 import { ProgramOzeti } from "./ProgramOzeti";
 
-/** Kartın yerini tutan şekil (yazısız, animasyonsuz): kartla aynı çerçeve. */
-function Iskelet({ yukseklik, ic }: { yukseklik: string; ic?: ReactNode }) {
-  return (
-    <div aria-hidden="true" className={`${KUTU} flex flex-col gap-4`}>
-      <IskeletCubugu className="h-6 w-56" />
-      {ic ?? <IskeletCubugu className={`w-full ${yukseklik}`} />}
-    </div>
-  );
-}
-
 const ISKELETLER = {
-  ozet: (
-    <Iskelet
-      yukseklik=""
-      ic={
-        <div className="grid gap-2.5 sm:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
-          <IskeletCubugu className="h-72" />
-          <IskeletCubugu className="h-72" />
-        </div>
-      }
-    />
-  ),
+  ozet: <IskeletAlani yukseklik={309} />,
   takvim: (
     <div aria-hidden="true" className="flex flex-col gap-5">
-      <Iskelet yukseklik="h-80" />
-      <Iskelet yukseklik="h-28" />
-      <Iskelet yukseklik="h-48" />
+      <IskeletAlani yukseklik={458} />
+      <IskeletAlani yukseklik={396} />
     </div>
   ),
-  ekipler: <Iskelet yukseklik="h-80" />,
+  ekipler: <IskeletAlani yukseklik={545} />,
 } satisfies Record<string, ReactNode>;
 
 type Yuvalar = Record<keyof typeof ISKELETLER, ReactNode>;

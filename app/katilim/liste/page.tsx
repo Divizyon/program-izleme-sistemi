@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
+import { IskeletDuzeni } from "@/components/EkranIskeleti";
 
 import { KatilimciTumListesiEkrani } from "@/features/katilim-listesi/KatilimciTumListesiEkrani";
+
+const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
+  [{ kutular: [743] }],
+];
 
 export const metadata: Metadata = {
   title: "Katılımcı listesi · Program İzleme Sistemi",
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
 // okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page() {
   return (
-    <Suspense fallback={<EkranIskeleti tur="tablo" />}>
+    <Suspense fallback={<IskeletDuzeni gruplar={DUZEN} />}>
       <KatilimciTumListesiEkrani />
     </Suspense>
   );

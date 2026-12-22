@@ -157,6 +157,67 @@ export function IskeletFiltreSatiri({
   );
 }
 
+/** Bir sıra kutu: yükseklikleri (px, 1440'ta gerçek ekrandan ölçüldü). */
+export interface IskeletSirasi {
+  kutular: readonly number[];
+  /** Kutular yan yanaysa sıranın sütunları (ekranın kendi ızgarası). */
+  izgara?: string;
+  /** Kutu değil düz çubuk: düğme, sekme ve süzgeç satırı. */
+  duz?: boolean;
+}
+
+/** Kutunun içi: başlık çubuğu ve kalan yüksekliği dolduran alan. */
+export function IskeletAlani({ yukseklik }: { yukseklik: number }) {
+  return (
+    <div
+      className={`${ISKELET_KUTU} flex min-w-0 flex-col gap-4 overflow-hidden`}
+      style={{ height: yukseklik }}
+    >
+      <IskeletBaslik className="w-40 max-w-full shrink-0" />
+      {yukseklik > 100 && (
+        <IskeletCubugu className="min-h-0 w-full flex-1 opacity-60" />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Gerçek ekranla aynı boyda iskelet: veri gelince sayfa zıplamaz (Sıla Aktaş,
+ * 22 Aralık). Ekranın düzeni değişince yükseklikler de güncellenir. Gruplar
+ * arası 20 px, grup içi 12 px. `ustBosluk`: başlığı üst şeride taşınan
+ * ekranlarda sayfada kalan boş başlığın payı.
+ */
+export function IskeletDuzeni({
+  gruplar,
+  ustBosluk = true,
+}: {
+  gruplar: readonly (readonly IskeletSirasi[])[];
+  ustBosluk?: boolean;
+}) {
+  return (
+    <IskeletSayfasi>
+      {ustBosluk && <div />}
+      {gruplar.map((grup, i) => (
+        <div key={i} className="flex flex-col gap-3">
+          {grup.map((sira, j) => (
+            <div key={j} className={`grid gap-3 ${sira.izgara ?? ""}`}>
+              {sira.kutular.map((y, k) =>
+                sira.duz ? (
+                  <span key={k} style={{ height: y }}>
+                    <IskeletCubugu className="h-full w-48 max-w-full" />
+                  </span>
+                ) : (
+                  <IskeletAlani key={k} yukseklik={y} />
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </IskeletSayfasi>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Genel iskelet: ana ekranların dışındaki ekranlar.
 

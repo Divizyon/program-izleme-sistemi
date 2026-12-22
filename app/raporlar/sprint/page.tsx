@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
+import { IskeletDuzeni } from "@/components/EkranIskeleti";
 
 import { SprintRaporuEkrani } from "../_sprint/SprintRaporuEkrani";
+
+const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
+  [{ kutular: [93] }],
+  [{ kutular: [171] }],
+  [{ kutular: [436] }],
+  [{ kutular: [276] }],
+  [{ kutular: [507, 507], izgara: "lg:grid-cols-2" }],
+  [{ kutular: [345] }],
+];
 
 export const metadata: Metadata = {
   title: "Sprint raporu · Raporlar · Program İzleme Sistemi",
@@ -13,7 +22,7 @@ export const metadata: Metadata = {
 // istek anında, Suspense içinde çizilir.
 export default function Page(props: PageProps<"/raporlar/sprint">) {
   return (
-    <Suspense fallback={<EkranIskeleti tur="tablo" />}>
+    <Suspense fallback={<IskeletDuzeni gruplar={DUZEN} />}>
       <Ekran searchParams={props.searchParams} />
     </Suspense>
   );

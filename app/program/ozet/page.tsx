@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EkranIskeleti } from "@/components/EkranIskeleti";
+import { IskeletDuzeni } from "@/components/EkranIskeleti";
 
 import { PlanOzetiEkrani } from "@/features/plan-ozeti/PlanOzetiEkrani";
+
+const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
+  [{ kutular: [36], duz: true }],
+  [{ kutular: [63], duz: true }],
+  [{ kutular: [62] }],
+];
 
 export const metadata: Metadata = {
   title: "Plan ve gerçekleşme · Program İzleme Sistemi",
@@ -13,7 +19,7 @@ export const metadata: Metadata = {
 // Next.js 16 bu okumanın bir Suspense sınırı içinde olmasını ister.
 export default function Page(props: PageProps<"/program/ozet">) {
   return (
-    <Suspense fallback={<EkranIskeleti tur="ozet" />}>
+    <Suspense fallback={<IskeletDuzeni gruplar={DUZEN} />}>
       <Ozet searchParams={props.searchParams} />
     </Suspense>
   );
