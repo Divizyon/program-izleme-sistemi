@@ -567,10 +567,10 @@ function SeviyeDagilimiKarti({
                       type="button"
                       aria-pressed={e.ekip === ekip}
                       onClick={() => ekipSec(e.ekip)}
-                      className={`grid w-full grid-cols-[8.75rem_minmax(0,1fr)_2.75rem] items-center gap-2.5 rounded-sonuc-ic border px-2 py-2 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                      className={`grid w-full scale-none! grid-cols-[8.75rem_minmax(0,1fr)_2.75rem] items-center gap-2.5 rounded-sonuc-ic border px-2 py-2 text-left transition-colors duration-200 motion-reduce:transition-none ${
                         e.ekip === ekip
                           ? "border-sonuc-vurgu/70 bg-sonuc-vurgu/10"
-                          : "border-transparent hover:border-sonuc-cizgi"
+                          : "border-transparent hover:border-sonuc-vurgu/40 hover:bg-sonuc-vurgu/5"
                       }`}
                     >
                       <span className="min-w-0">
@@ -725,6 +725,11 @@ function EnvanterKarti({
   );
 }
 
+/**
+ * Bölümün dönem başı → dönem sonu çizgisi. Çizim ölçeklenmez (viewBox yok,
+ * yatay konumlar yüzde): kart genişleyince yazı ve noktalar büyümez, sayfanın
+ * diğer yazılarıyla aynı boyda kalır.
+ */
 function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
   const [ipucu, setIpucu] = useState(false);
   const y = (v: number) => 92 - (yuzde(v) / 100) * 74;
@@ -736,7 +741,7 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
           {b.bolum}
         </h3>
         <p
-          className={`text-heading-lg font-bold ${SAYI} ${isaretRengi(b.fark)}`}
+          className={`text-heading-md font-bold ${SAYI} ${isaretRengi(b.fark)}`}
         >
           {f > 0 ? "▲ " : f < 0 ? "▼ " : ""}
           {farkYaz(b.fark)}
@@ -744,12 +749,11 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
       </div>
       <div className="relative">
         <svg
-          viewBox="0 0 400 125"
           role="img"
           aria-label={`${b.bolum}: dönem başı ${ortYaz(b.baslangic)}, dönem sonu ${ortYaz(b.bitis)}`}
-          className="h-auto w-full"
+          className="h-32 w-full"
         >
-          {[80, 320].map((x) => (
+          {["20%", "80%"].map((x) => (
             <line
               key={x}
               x1={x}
@@ -760,22 +764,22 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
             />
           ))}
           <line
-            x1="80"
-            x2="320"
+            x1="20%"
+            x2="80%"
             y1={y(b.baslangic)}
             y2={y(b.bitis)}
             strokeWidth="3"
             className="stroke-sonuc-dolu"
           />
           <circle
-            cx="80"
+            cx="20%"
             cy={y(b.baslangic)}
             r="6"
             strokeWidth="3"
             className="fill-sonuc-zemin stroke-sonuc-soluk"
           />
           <circle
-            cx="320"
+            cx="80%"
             cy={y(b.bitis)}
             r="6"
             strokeWidth="14"
@@ -784,24 +788,26 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
             className="cursor-pointer fill-sonuc-dolu stroke-transparent"
           />
           <text
-            x="66"
+            x="20%"
+            dx="-14"
             y={y(b.baslangic)}
             textAnchor="end"
             dominantBaseline="central"
-            className={`fill-sonuc-soluk text-heading-md ${SAYI}`}
+            className={`fill-sonuc-soluk text-heading-sm ${SAYI}`}
           >
             {ortYaz(b.baslangic)}
           </text>
           <text
-            x="334"
+            x="80%"
+            dx="14"
             y={y(b.bitis)}
             dominantBaseline="central"
-            className={`fill-foreground text-heading-md ${SAYI}`}
+            className={`fill-foreground text-heading-sm ${SAYI}`}
           >
             {ortYaz(b.bitis)}
           </text>
           <text
-            x="80"
+            x="20%"
             y="118"
             textAnchor="middle"
             className="fill-sonuc-soluk text-label"
@@ -809,7 +815,7 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
             Dönem başı
           </text>
           <text
-            x="320"
+            x="80%"
             y="118"
             textAnchor="middle"
             className="fill-sonuc-soluk text-label"
@@ -821,7 +827,7 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
           <div
             role="status"
             className="pointer-events-none absolute z-10 mt-4 flex w-max -translate-x-1/2 flex-col rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic px-3 py-2 text-label text-sonuc-soluk shadow-md"
-            style={{ left: "80%", top: `${(y(b.bitis) / 125) * 100}%` }}
+            style={{ left: "80%", top: y(b.bitis) }}
           >
             Dönem sonu · {b.bolum}
             <b className="text-body-md text-foreground">

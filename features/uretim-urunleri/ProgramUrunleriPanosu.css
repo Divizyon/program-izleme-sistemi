@@ -236,7 +236,7 @@
   justify-content: space-between;
   min-width: 0;
   /* Ad ve sayı her zaman okunur (208). */
-  min-height: 74px;
+  min-height: 86px;
   padding: 12px 14px;
   border: 0;
   border-radius: 6px;
@@ -262,7 +262,7 @@
 }
 .purt .sbx b {
   align-self: flex-end;
-  font: 800 26px/1 var(--font-heading);
+  font: 800 40px/1 var(--font-heading);
 }
 .purt .sbx.on {
   box-shadow:
@@ -273,7 +273,7 @@
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
+  min-height: 34px;
   padding: 6px 10px;
 }
 .purt .sbx.sm span {
@@ -286,7 +286,7 @@
 .purt .sbx.sm b {
   align-self: center;
   flex: none;
-  font-size: 17px;
+  font-size: 22px;
 }
 @media (max-width: 639px) {
   .purt .sbx:not(.sm) {
