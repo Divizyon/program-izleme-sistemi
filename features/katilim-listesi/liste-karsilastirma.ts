@@ -1,4 +1,5 @@
 import { formatOran } from "@/lib/devam";
+import { ekipProgrami, type GelisimProgrami } from "@/lib/gelisim-programi";
 
 import type { TumListeKisisi } from "./tum-liste";
 
@@ -30,6 +31,25 @@ export function suz(
       (ekip === TUMU || k.ekip === ekip) &&
       (!aranan || k.ad.toLocaleLowerCase("tr-TR").includes(aranan)),
   );
+}
+
+/** Programdaki kişiler (ekibin programına göre; lib/gelisim-programi). */
+export function programdakiler(
+  liste: readonly TumListeKisisi[],
+  program: GelisimProgrami,
+): TumListeKisisi[] {
+  return liste.filter((k) => ekipProgrami(k.ekip) === program);
+}
+
+/** Programın ekipleri, kişi sayılarıyla; sıra verilen ekip sırası. */
+export function programEkipSayilari(
+  ekipler: readonly string[],
+  kisiler: readonly TumListeKisisi[],
+  program: GelisimProgrami,
+): { ad: string; kisi: number }[] {
+  return ekipler
+    .filter((e) => ekipProgrami(e) === program)
+    .map((ad) => ({ ad, kisi: kisiler.filter((k) => k.ekip === ad).length }));
 }
 
 export function sayfaSayisi(adet: number, boy: number): number {

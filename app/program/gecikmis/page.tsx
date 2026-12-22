@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { GecikmisKartlarEkrani } from "@/features/ekip-listesi/GecikmisKartlarEkrani";
 
 export const metadata: Metadata = {
-  title: "Gecikmiş kartlar · Program İzleme Sistemi",
+  title: "Gecikmiş Kartlar · Program İzleme Sistemi",
 };
 
 // Program, ekip ve listeye dönüş seçimleri adresten (?program=&ekip=&geri=) okunduğu için sayfa isteğe göre

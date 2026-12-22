@@ -9,7 +9,7 @@ import { KaynakDurumuEkrani } from "@/features/kaynak-durumu/KaynakDurumuEkrani"
 // açılır (yakalanan rota). Adres doğrudan açılınca app/kaynak-durumu çizilir.
 export default function Page() {
   return (
-    <SayfaPenceresi ad="Kaynak durumu">
+    <SayfaPenceresi ad="Kaynak Durumu">
       <Suspense fallback={<EkranIskeleti tur="tablo" />}>
         <KaynakDurumuEkrani />
       </Suspense>

@@ -43,7 +43,7 @@ export function GirisSahnesi({ sonra }: { sonra: string }) {
         className="relative z-10 flex w-full max-w-sm flex-col gap-4 px-6 motion-safe:animate-belir"
       >
         <h1 className="text-center font-heading text-heading-lg font-light text-foreground">
-          Direktör girişi
+          Direktör Girişi
         </h1>
         <GirisFormu sonra={sonra} />
       </div>

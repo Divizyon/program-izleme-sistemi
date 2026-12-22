@@ -46,6 +46,16 @@ const DURUM = {
   },
 } as const;
 
+/**
+ * Sonradan tamamlanan iş hiç yokken halkada çizilen örnek dilimin sayısı
+ * (22 Aralık): dilim boş kalmasın diye, "örnek" yazısıyla. Gerçek sayı
+ * gelince kendiliğinden kalkar; göstergeler, tablolar ve halkanın altındaki
+ * liste her zaman gerçek sayıyı yazar.
+ */
+export function ornekSonradan(sonradan: number, toplam: number): number {
+  return sonradan === 0 && toplam > 0 ? Math.max(1, Math.round(toplam / 8)) : 0;
+}
+
 const SAYI = "font-heading text-heading-sm text-foreground tabular-nums";
 
 export function SprintSonucuGorunumu({
@@ -85,10 +95,14 @@ export function SprintSonucuGorunumu({
       alt: `Hâlâ açık ${acik} iş · nihai ${yuzdeMetni(nihai)}`,
     },
   ];
+  const ornek = ornekSonradan(nihaiSayi - son, toplam);
+  // Dilimlerin payı örnekle birlikte hesaplanır; örnek yoksa toplam aynıdır.
+  const halkaToplami = toplam + ornek;
   const dilimler = [
     {
       ad: "Sprint sonunda tamamlanan",
       n: son,
+      cizilen: son,
       sinif: "stroke-squad-1",
       dolgu: "fill-squad-1",
       zemin: "bg-squad-1",
@@ -96,6 +110,7 @@ export function SprintSonucuGorunumu({
     {
       ad: "Sonradan tamamlanan",
       n: nihaiSayi - son,
+      cizilen: nihaiSayi - son + ornek,
       sinif: "stroke-squad-2",
       dolgu: "fill-squad-2",
       zemin: "bg-squad-2",
@@ -103,6 +118,7 @@ export function SprintSonucuGorunumu({
     {
       ad: "Hâlâ açık",
       n: acik,
+      cizilen: acik,
       sinif: "stroke-squad-3",
       dolgu: "fill-squad-3",
       zemin: "bg-squad-3",
@@ -114,7 +130,7 @@ export function SprintSonucuGorunumu({
   const ortalar: number[] = [];
   let aci = 0;
   for (const d of dilimler) {
-    const genislik = toplam > 0 ? (d.n / toplam) * 360 : 0;
+    const genislik = toplam > 0 ? (d.cizilen / halkaToplami) * 360 : 0;
     ortalar.push(aci + genislik / 2);
     aci += genislik;
   }
@@ -324,8 +340,8 @@ export function SprintSonucuGorunumu({
                           </span>
                         </td>
                         <td className="py-3">
-                          <span className="sp-sayac inline-flex h-6 min-w-6 items-center justify-center bg-foreground px-1.5 text-background tabular-nums">
-                            +{s.sonradan}
+                          <span className="sp-sayac text-foreground tabular-nums">
+                            {s.sonradan}
                           </span>
                         </td>
                         <td className="py-3">
@@ -340,7 +356,7 @@ export function SprintSonucuGorunumu({
                         </td>
                         <td className="py-3">
                           <span
-                            className={`inline-flex h-6.5 items-center gap-1.5 px-2.5 text-body-sm font-bold whitespace-nowrap ${d.sinif}`}
+                            className={`inline-flex h-6.5 items-center gap-1.5 rounded-md px-2.5 text-body-sm font-bold whitespace-nowrap ${d.sinif}`}
                           >
                             {d.ikon && (
                               <svg
@@ -393,7 +409,7 @@ export function SprintSonucuGorunumu({
               />
               {toplam > 0 &&
                 dilimler.map((d, i) => {
-                  const uz = (d.n / toplam) * 100;
+                  const uz = (d.cizilen / halkaToplami) * 100;
                   const ofset = -birikim;
                   birikim += uz;
                   return (
@@ -463,7 +479,8 @@ export function SprintSonucuGorunumu({
                       fontSize="17"
                       className="fill-foreground font-heading font-extrabold tabular-nums"
                     >
-                      {dilimler[i].n}
+                      {dilimler[i].cizilen}
+                      {i === 1 && ornek > 0 && " (örnek)"}
                     </text>
                   </g>
                 ))}

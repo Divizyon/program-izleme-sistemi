@@ -27,6 +27,8 @@ const VERI_EKRANLARI = [
   "kaynak_durumu",
   "eslesmeyen_kayitlar",
   "erisim_kayitlari",
+  // Uyarı türleri ve eşikleri; 22 Aralık'ta Uyarılar'dan buraya alındı.
+  "uyari_ayarlari",
 ] as const satisfies readonly Ekran[];
 
 /** Yeni parola kuralı; 72 bayt parola özetinin (bcrypt) sınırı. */

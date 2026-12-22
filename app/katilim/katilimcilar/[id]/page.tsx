@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { KatilimciDetayiEkrani } from "@/features/katilimci-detayi/KatilimciDetayiEkrani";
 
 export const metadata: Metadata = {
-  title: "Katılımcı detayı · Program İzleme Sistemi",
+  title: "Katılımcı Detayı · Program İzleme Sistemi",
 };
 
 // Ekran adrese ve oturuma bağlı; istek anında Suspense içinde çizilir.

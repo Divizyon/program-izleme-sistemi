@@ -8,7 +8,7 @@ import type { Profil } from "./veri";
 
 // Hesap penceresi · 195 (3). Profil fotoğrafına tıklanınca fotoğrafın altında
 // açılan küçük pencere: üstte fotoğraf, ad ve e-posta; ayırıcıdan sonra
-// Profil, Ayarlar, Çıkış yap. Dışına tıklayınca, Esc'ye basınca, fotoğrafa
+// Ayarlar, Çıkış yap (Profil aynı modalı açtığı için kalktı, 22 Aralık). Dışına tıklayınca, Esc'ye basınca, fotoğrafa
 // yeniden tıklayınca ya da bir seçenek seçilince kapanır. Açılır filtreyle
 // (components/AcilirFiltre.tsx) aynı yapı: düğme + aria-expanded, kapalıyken
 // pencere `inert` ve görünmez.
@@ -120,20 +120,6 @@ export function HesapPenceresi({
         {/* Ayırıcı kenardan kenara: pencerenin 6px iç boşluğunu taşar. */}
         <hr className="-mx-1.5 mb-1.5 border-kabuk-cizgi" />
         <ul className="flex flex-col">
-          <li>
-            {/* Profil: ayarlar modalının Hesap bölümü (fotoğraf, ad soyad).
-                Görevde ayrı bir hedef yazmıyor; PR'da soruldu. */}
-            <button type="button" className={SECENEK} onClick={ayarlaraGec}>
-              <SecenekIkonu>
-                <circle cx="12" cy="8" r="4" className="fill-kehribar" />
-                <path
-                  d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"
-                  fill="currentColor"
-                />
-              </SecenekIkonu>
-              Profil
-            </button>
-          </li>
           <li>
             <button type="button" className={SECENEK} onClick={ayarlaraGec}>
               <SecenekIkonu>

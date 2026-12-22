@@ -1,9 +1,4 @@
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import {
   ekipKirilimi,
   katilimToplamlari,
@@ -117,13 +112,9 @@ export function KatilimOzeti({
                   >
                     <th
                       scope="row"
-                      className={`text-left font-normal ${ILK_HUCRE} ${s.ekipId === null ? "text-muted-foreground" : "text-foreground"}`}
+                      className={`text-left font-normal ${s.ekipId === null ? "text-muted-foreground" : "text-foreground"}`}
                     >
-                      <span
-                        className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                      >
-                        {s.ad}
-                      </span>
+                      <span className="flex items-center gap-2">{s.ad}</span>
                     </th>
                     <td className="text-right tabular-nums">{s.katilan}</td>
                   </tr>

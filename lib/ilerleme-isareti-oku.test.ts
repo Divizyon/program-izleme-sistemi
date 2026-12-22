@@ -22,7 +22,6 @@ function puan(donem: string, deger: number) {
     yetkinlik: "İletişim",
     degerlendirici: "genel",
     puan: deger,
-    akranEsigiAltinda: false,
   };
 }
 

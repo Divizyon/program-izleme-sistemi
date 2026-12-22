@@ -6,12 +6,7 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 import {
   type EnvanterIterasyonu,
@@ -29,8 +24,8 @@ const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
 const SAYI = `${HUCRE} tabular-nums`;
-const ILK = `${HUCRE} ${ILK_HUCRE} font-medium text-foreground`;
-const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
+const ILK = `${HUCRE} font-medium text-foreground`;
+const ILK_ICERIK = "flex items-center gap-2";
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
 
 function Tablo({ children }: { children: ReactNode }) {

@@ -76,14 +76,6 @@ function tur(
   };
 }
 
-const akranlar = (ratee_id: string, sayi: number) =>
-  AKRAN.slice(0, sayi).map((rater_id) => ({
-    period_id: DONEM,
-    rater_id,
-    ratee_id,
-    rater_type: "teammate",
-  }));
-
 const HAM: EkipHamVerisi = {
   sonuclar: [
     puanSatiri({ participant_id: ECE }),
@@ -105,10 +97,8 @@ const HAM: EkipHamVerisi = {
     tur(ALI, ILETISIM, "teammate", "Gelişiyor"),
     tur(ALI, ILETISIM, "mentor", null),
     tur(CAN, ILETISIM, "self", "Yetkin"),
-    // 360 akran seviyesini dolu verse de eşik altında boş gösterilir.
     tur(CAN, ILETISIM, "teammate", "Uzman"),
   ],
-  iliskiler: [...akranlar(ALI, 3), ...akranlar(ECE, 3), ...akranlar(CAN, 2)],
 };
 
 const KISILER = new Map<string, Kisi>([
@@ -192,8 +182,7 @@ describe("ekipUyeleriniOku · E6-T04", () => {
     expect(can?.puanlar.program_team_score).toBeNull();
   });
 
-  it("üçten az akranı olan üyede akran ve genel puan boş, diğerleri görünür", async () => {
-    // 360 eşik altında akran puanını dolu verse de genel ve akran boş kalır.
+  it("akran puanı boş gelse de 360'ın verdiği genel puan görünür (akran sayısı şartı yok)", async () => {
     const { deps } = bagimliliklar({
       ...HAM,
       sonuclar: HAM.sonuclar.map((s) =>
@@ -210,13 +199,12 @@ describe("ekipUyeleriniOku · E6-T04", () => {
     const sonuc = await oku(deps);
     if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
     const can = sonuc.veri.uyeler.find((u) => u.ad === "Can Kaya");
-    expect(can?.akranEsigiAltinda).toBe(true);
     expect(can?.puanlar.teammate_score).toBeNull();
-    expect(can?.puanlar.overall_score).toBeNull();
+    expect(can?.puanlar.overall_score).toBe(4.1);
     expect(can?.puanlar.self_score).toBe(4);
   });
 
-  it("rol seviyesi 360'ın verdiği gibi; akran eşiği altında akran seviyesi boş", async () => {
+  it("rol seviyesi 360'ın verdiği gibi; iki akranlı üyenin akran seviyesi de görünür", async () => {
     const { deps } = bagimliliklar();
     const sonuc = await oku(deps);
     if (sonuc.durum !== 200) throw new Error("200 bekleniyordu");
@@ -235,7 +223,7 @@ describe("ekipUyeleriniOku · E6-T04", () => {
     ]);
     expect(can?.yetkinlikler[0]?.seviyeler).toEqual({
       self: "Yetkin",
-      teammate: null,
+      teammate: "Uzman",
       mentor: null,
     });
   });
@@ -260,7 +248,6 @@ describe("ekipUyeleriniOku · E6-T04", () => {
     const { deps, kayitlar } = bagimliliklar({
       sonuclar: [],
       turler: [],
-      iliskiler: [],
     });
     const sonuc = await oku(deps);
     expect(sonuc).toEqual({

@@ -5,6 +5,7 @@ import { cache } from "react";
 
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { izlemeIzniVar, kabuguOku } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { UYARI_KURALLARI } from "@/lib/supabase/uyari-kurallari";
@@ -64,17 +65,7 @@ function hataVarsa(
 export const uyariIzniVar = cache(async (): Promise<boolean> => {
   const oturum = await oturumuOku();
   if (!oturum?.rol) return false;
-  const { data, error } = await (
-    await sunucuIstemcisi()
-  )
-    .schema("ortak")
-    .rpc("has_permission", {
-      p_app: "izleme",
-      p_resource: "alerts",
-      p_action: "read",
-    });
-  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-  return data === true;
+  return izlemeIzniVar("alerts");
 });
 
 async function acikUyarilar(): Promise<UyariSatiri[]> {
@@ -184,6 +175,7 @@ const okumaBagimliliklari: UyariOkumaBagimliliklari = {
           .eq("subject_type", KONU_TURU_DB[filtre.konu.tur])
           .eq("subject_id", filtre.konu.id);
       }
+      if (filtre.yalnizAcik) sorgu = sorgu.is("closed_at", null);
       if (filtre.ekipRef) sorgu = sorgu.eq("squad_ref", filtre.ekipRef);
       return sorgu.order("id", { ascending: true }).range(bas, son);
     });
@@ -268,23 +260,38 @@ export function uyarilariOku(
 }
 
 /**
+ * Açık uyarılar, son hesaplamadan (zil, Etkinlikler). Kabuk okumasıyla gelir;
+ * fonksiyon henüz yoksa uyarilariOku'dan. Kabukta kişi kimliği yoktur:
+ * katılımcı uyarısının konu kimliği boş gelir. Hata fırlatmaz.
+ */
+export async function acikUyarilariOku(): Promise<UyariOkumaSonucu> {
+  const kabuk = await kabuguOku().catch(() => null);
+  if (!kabuk) return uyarilariOku({ yalnizAcik: true });
+  const satirlar = kabuk.acik_uyarilar;
+  return uyarilariOkuVe(
+    {
+      ...okumaBagimliliklari,
+      izinVar: async () => satirlar !== null,
+      uyarilar: async () =>
+        (satirlar ?? []).map((s) => ({
+          ...s,
+          subject_id: s.subject_id ?? "",
+          closed_at: null,
+          close_reason: null,
+        })),
+    },
+    { yalnizAcik: true },
+  );
+}
+
+/**
  * Karar notu yazma izni (E7-T07): has_permission('izleme', 'alerts',
  * 'update'), kullanıcının oturumuyla. İzin okunamazsa hata fırlatır.
  */
 export async function uyariGuncellemeIzniVar(): Promise<boolean> {
   const oturum = await oturumuOku();
   if (!oturum?.rol) return false;
-  const { data, error } = await (
-    await sunucuIstemcisi()
-  )
-    .schema("ortak")
-    .rpc("has_permission", {
-      p_app: "izleme",
-      p_resource: "alerts",
-      p_action: "update",
-    });
-  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-  return data === true;
+  return izlemeIzniVar("alerts", "update");
 }
 
 /**
@@ -349,17 +356,7 @@ const TUR_AYARI_SUTUNLARI =
 async function turIzniVar(eylem: "read" | "update"): Promise<boolean> {
   const oturum = await oturumuOku();
   if (!oturum?.rol) return false;
-  const { data, error } = await (
-    await sunucuIstemcisi()
-  )
-    .schema("ortak")
-    .rpc("has_permission", {
-      p_app: "izleme",
-      p_resource: "alert_types",
-      p_action: eylem,
-    });
-  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-  return data === true;
+  return izlemeIzniVar("alert_types", eylem);
 }
 
 /** Ayarları görme izni (izleme · alert_types · read). Hata fırlatabilir. */

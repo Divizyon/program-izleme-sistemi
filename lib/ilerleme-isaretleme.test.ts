@@ -29,7 +29,6 @@ function puan(
     yetkinlik,
     degerlendirici,
     puan: deger,
-    akranEsigiAltinda: false,
   };
 }
 

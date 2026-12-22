@@ -121,6 +121,19 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/talep-destek",
   },
+  // İçeriği henüz belli olmayan programlar (CU-z8r3feekud): boş sayfa, veri yok.
+  yeni_medya_programi: {
+    story: "CU-z8r3feekud",
+    ad: "Yeni Medya Programı",
+    veri: "toplu",
+    adres: "/yeni-medya",
+  },
+  animasyon_programi: {
+    story: "CU-z8r3feekud",
+    ad: "Animasyon Programı",
+    veri: "toplu",
+    adres: "/animasyon",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",
@@ -264,7 +277,7 @@ export const EKRANLAR = {
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
   eslesmeyen_kayitlar: {
     story: "US-17",
-    ad: "Eşleşmeyen kayıtlar",
+    ad: "Eşleşmeyen Kayıtlar",
     veri: "toplu",
     adres: "/eslesmeyen-kayitlar",
   },
@@ -272,7 +285,7 @@ export const EKRANLAR = {
   // sonucu; kişi yok.
   kaynak_durumu: {
     story: "US-12",
-    ad: "Kaynak durumu",
+    ad: "Kaynak Durumu",
     veri: "toplu",
     adres: "/kaynak-durumu",
   },
@@ -290,7 +303,7 @@ export const EKRANLAR = {
   // için bireysel; yalnızca Direktörlük (tüm Direktörlük kullanıcıları) görür.
   erisim_kayitlari: {
     story: "US-5.5.3",
-    ad: "Erişim kayıtları",
+    ad: "Erişim Kayıtları",
     veri: "bireysel",
     adres: "/erisim-kayitlari",
   },
@@ -302,6 +315,14 @@ export const EKRANLAR = {
     ad: "Uyarılar",
     veri: "bireysel",
     adres: "/uyarilar",
+  },
+  // Uyarı ayarları (E7-T06): türlerin aç / kapat durumu ve eşikler; kişi yok.
+  // 22 Aralık'ta Uyarılar'dan ayrıldı, Ayarlar'dan açılır.
+  uyari_ayarlari: {
+    story: "E7 · Uyarı ayarları",
+    ad: "Uyarı Ayarları",
+    veri: "toplu",
+    adres: "/uyari-ayarlari",
   },
   // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
   ilerleme_esikleri: {

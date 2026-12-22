@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { akranlariSay, type IliskiOzeti } from "./akran-esigi";
 import {
   SONUC_YOK,
   VERI_YOK,
@@ -15,22 +14,8 @@ import {
 
 // Örnek veri: Sprint 3'te iki ekip dönemi (d1 Kuzey, d2 Güney), iki yetkinlik
 // (1 İletişim, 2 Takım çalışması). Ali ve Ayşe Kuzey'de, Can Güney'de.
-// Can'ın 2 akranı var (eşik altı): akran puanı ve genel dönem puanı boş.
+// Can'da akran puanı ve genel dönem puanı boş.
 // Doğu ekibi değerlendirmeye katıldı ama sonucu yok (yalnızca tamamlanma oranı).
-
-function akranlar(donem: string, kisi: string, sayi: number): IliskiOzeti[] {
-  return Array.from({ length: sayi }, (_, i) => ({
-    period_id: donem,
-    rater_id: `${kisi}-akran-${i}`,
-    ratee_id: kisi,
-    rater_type: "teammate",
-  }));
-}
-const AKRAN_SAYIMI = akranlariSay([
-  ...akranlar("d1", "ali", 3),
-  ...akranlar("d1", "ayse", 4),
-  ...akranlar("d2", "can", 2),
-]);
 
 const seviye = (
   donem: string,
@@ -158,7 +143,7 @@ const DONEMLER = [
   { period_id: "d2", team_name: "Güney" },
 ];
 
-const bloklar = sonucBloklariniKur(SONUCLAR, TURLER, DONEMLER, AKRAN_SAYIMI);
+const bloklar = sonucBloklariniKur(SONUCLAR, TURLER, DONEMLER);
 const sonuc = donemSonuclari([...bloklar.values()]);
 const yetkinlik = (ad: string) =>
   sonuc.program.yetkinlikler.find((y) => y.ad === ad)!;
@@ -256,7 +241,6 @@ describe("ekip sonucu (US-5.1.3)", () => {
           scored_count: 5,
         },
       ],
-      AKRAN_SAYIMI,
     );
     const s = donemSonuclari([...b.values()]);
     expect(s.ekipler).toEqual([
@@ -290,7 +274,6 @@ describe("ekip sonucu (US-5.1.3)", () => {
           },
         ],
         [],
-        AKRAN_SAYIMI,
         adlar,
       );
 
@@ -307,7 +290,6 @@ describe("ekip sonucu (US-5.1.3)", () => {
         SONUCLAR,
         TURLER,
         DONEMLER,
-        AKRAN_SAYIMI,
         new Map([["1", "Başka ad"]]),
       );
       expect(b.get("d1")!.yetkinlikAdlari["1"]).toBe("İletişim");

@@ -91,7 +91,7 @@ export async function EkipOzetiEkrani({
   return (
     <main className={SAYFA}>
       <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
-      <BaslikIpucu baslik="Ekip özeti" aciklama={ACIKLAMA} />
+      <BaslikIpucu baslik="Ekip Özeti" aciklama={ACIKLAMA} />
       <OrtakYenileme
         hata={pano === null}
         sonGuncelleme={sonGuncelleme}

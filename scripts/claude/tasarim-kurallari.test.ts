@@ -60,7 +60,7 @@ describe("denetle · temiz kod", () => {
     '<button className="inline-flex h-8 rounded-sm bg-primary px-3 text-body-md text-primary-foreground hover:bg-primary-hover" />',
     '<div className="rounded-md border border-border bg-card p-4 shadow-card" />',
     '<dl className="grid grid-cols-[max-content_1fr] gap-2" />',
-    // 2.0: köşe 7px, nokta ve madde işareti tam yuvarlak, işe göre adlı renkler
+    // 2.0: köşe 5px, nokta ve madde işareti tam yuvarlak, işe göre adlı renkler
     '<section className="rounded-md shadow-card" /><th className="first:rounded-s-md" />',
     '<dt className="before:size-1.5 before:rounded-full before:bg-baslik-cizgi" />',
     '<span className="size-2 rounded-full bg-success" />',

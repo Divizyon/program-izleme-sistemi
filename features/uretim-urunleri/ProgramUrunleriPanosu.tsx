@@ -372,11 +372,7 @@ export function ProgramUrunleriPanosu({
                   : olgunlukAdi(pencere.kod)}
               </h3>
               <p>
-                {P.ad} · {penceredekiler.length} ürün ·{" "}
-                {pencere.tur === "kategori"
-                  ? "alt kategori"
-                  : "olgunluk seviyesi"}{" "}
-                · kümülatif
+                {P.ad} · {penceredekiler.length} ürün
               </p>
             </div>
             <button

@@ -287,6 +287,8 @@ export interface UyariFiltresi {
   konu?: { tur: KonuTuru; id: string };
   /** Yalnızca bu ekibin (squad_ref) uyarıları. */
   ekipRef?: string;
+  /** Yalnızca açık uyarılar; geçmiş, tür listesi ve son hesaplama okunmaz. */
+  yalnizAcik?: true;
 }
 
 export interface UyariTuruBilgisi {
@@ -359,8 +361,8 @@ export async function uyarilariOkuVe(
     if (!(await b.izinVar())) return { durum: "yetkisiz" };
     const [satirlar, turSatirlari, calisma] = await Promise.all([
       b.uyarilar(filtre),
-      b.turler(),
-      b.sonCalisma(),
+      filtre.yalnizAcik ? [] : b.turler(),
+      filtre.yalnizAcik ? null : b.sonCalisma(),
     ]);
 
     const uyarilar = satirlar

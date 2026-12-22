@@ -18,8 +18,8 @@ const SEKMELER: ReadonlyArray<{
   ad: string;
   yol: string;
 }> = [
-  { anahtar: "tamamlanan", ad: "Tamamlanan işler", yol: "/program/tamamlanan" },
-  { anahtar: "bekleyen", ad: "Bekleyen işler", yol: "/program/bekleyen" },
+  { anahtar: "tamamlanan", ad: "Tamamlanan İşler", yol: "/program/tamamlanan" },
+  { anahtar: "bekleyen", ad: "Bekleyen İşler", yol: "/program/bekleyen" },
 ];
 
 /**

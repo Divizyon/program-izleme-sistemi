@@ -9,11 +9,11 @@
 
 E8-T11'in üç cümlesi, 360 ekranları için daha önce verilmiş, uygulanmış ve kabul edilmiş PO kararlarıyla farklı. Kararı daha özel olan E5 kartları geçerli sayıldı; davranış değiştirilmedi. A ve B testte ayrı, adı açık bir blokta (`E5_KARARI`), C istisna listesinde (`AÇIK_UCLU_ISTISNALARI`) yazılı; farklı bir PO kararı gelirse yalnız onlar değişir. PO farklı karar verirse kart gereği E5-T03'e not düşülür.
 
-|                          | E5-T03 (bugünkü kod)                                                                                                                                                               | E8-T11                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| A. Kim kime              | Direktörlük, kimin hangi puanı verdiğini görür; akran eşiği uygulanmaz                                                                                                             | Hangi değerlendiricinin hangi puanı verdiği gösterilmez |
-| B. Eşik altı akran puanı | Alan boş, "Akran sayısı yetersiz" yazar                                                                                                                                            | "—" gösterilir                                          |
-| C. Açık uçlu cevaplar    | E5-T03 m.12 ve E5-T11 (PO, Sıla Aktaş, 17 Aralık): katılımcı düzeyinde, "Açık uçlu soruları göster" düğmesinin arkasında, her basış erişim kaydında; ekip ve program düzeyinde yok | Hiçbir ekranda görünmez                                 |
+|                       | E5-T03 (bugünkü kod)                                                                                                                                                               | E8-T11                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| A. Kim kime           | Direktörlük, kimin hangi puanı verdiğini görür                                                                                                                                     | Hangi değerlendiricinin hangi puanı verdiği gösterilmez |
+| B. Akran puanı        | Akran sayısına bakılmaz, 360'ın verdiği puan görünür (PO, 22 Aralık); 360'ın işaretlediği metin boş                                                                                | "—" gösterilir                                          |
+| C. Açık uçlu cevaplar | E5-T03 m.12 ve E5-T11 (PO, Sıla Aktaş, 17 Aralık): katılımcı düzeyinde, "Açık uçlu soruları göster" düğmesinin arkasında, her basış erişim kaydında; ekip ve program düzeyinde yok | Hiçbir ekranda görünmez                                 |
 
 ## Koşul koşul
 
@@ -38,7 +38,7 @@ Kartın "kişisel değerler" cümlesi `/katilim/gunluk`, `/program/ozet` ve `/ka
 - Dışa aktarma, rapor, etkinlik ve katılım kodu `rater_id`, `ratee_id`, `competency_scores` ya da `pizle_360_iliski` içermez; `pizle_360_iliski_v1` 360 özelliği dışında hiçbir dosyada geçmez (`scripts/kisi-verisi-ayrinti.test.ts`).
 - Rolü olmayan hesap 403 alır; Direktörde ilişki izni yoksa `iliskiler` null.
 
-**3. Eşik altı akran puanı.** Metin (B, E5 kararı) dışında kilitli (mevcut `akran-esigi.test.ts`, `okuma.test.ts` ve yeni test): akran ve genel puan boş, öz ve mentor görünür, fark ve etiket gizli, eşik altı kişinin genel puanı program ortalamasına girmez, eşiği geçen kişide görünür.
+**3. Akran puanı.** 360'ın verdiği akran ve genel puan akran sayısına bakılmadan görünür ve ortalamaya girer; 360'ın gizli işaretlediği satırda metin, fark ve etiket yok (`okuma.test.ts`, `ek-gorunumler.test.ts`).
 
 **4. İçerik alanları.** Kolon taraması (`scripts/kisi-verisi-ayrinti.test.ts`): okuma dosyalarının seçtiği kolonlarda Günlük kayıt/talep içeriği, açık uçlu cevap ve yorum alanı yok. Günlük görünümleri yalnız içeriksiz kolon okur (`user_id, entry_day, created_at, deleted_at`; talep: `request_id, type_code, created_at, status, first_reply_at`). Yasak adlar divizyon-veri görünüm sözleşmelerinden alındı. Tek istisna aşağıda.
 

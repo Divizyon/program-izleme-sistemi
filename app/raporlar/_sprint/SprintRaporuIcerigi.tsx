@@ -1,7 +1,7 @@
 import { KUTU } from "@/components/gorunum";
 
 import { RAPOR_BASLIGI } from "../_aylik/dugmeler";
-import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 
 import { YorumAlani } from "./DirektorYorumu";
@@ -307,7 +307,7 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
                 scope="row"
                 className={`${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground`}
               >
-                <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
+                <span className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
                     className={`size-2.5 shrink-0 ${ekipZemini(i)}`}

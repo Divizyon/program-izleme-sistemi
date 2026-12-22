@@ -8,7 +8,7 @@ describe("PlanSekmeleri (T-44.1)", () => {
     const html = renderToStaticMarkup(<PlanSekmeleri aktif="ilk_guncel" />);
     expect(html).toContain('href="/program/ozet"');
     expect(html).toContain('href="/program/ozet/plan-degisimi"');
-    expect(html).toMatch(/aria-current="page"[^>]*>İlk ve güncel plan</);
+    expect(html).toMatch(/aria-current="page"[^>]*>İlk ve Güncel Plan</);
     expect(html).not.toMatch(/aria-current="page"[^>]*>Özet</);
   });
 });

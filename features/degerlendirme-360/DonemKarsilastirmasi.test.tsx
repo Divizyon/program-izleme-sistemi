@@ -31,7 +31,6 @@ const kayit = (donem: string, puan: number): PuanKaydi => ({
   yetkinlik: "İletişim",
   degerlendirici: "genel",
   puan,
-  akranEsigiAltinda: false,
 });
 
 const SECENEKLER = [

@@ -1,9 +1,4 @@
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import type { Sprint } from "@/lib/program-secimi";
 import { yanitSuresiMetni } from "@/lib/yanit-suresi";
 import { SAYI_YOK } from "@/lib/yenileme";
@@ -78,10 +73,8 @@ export async function TalepOzeti({
                   style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
                   className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3 [&>th]:border-b [&>th]:border-border [&>th]:px-3 [&>th]:py-3`}
                 >
-                  <th scope="row" className={`font-normal ${ILK_HUCRE}`}>
-                    <span
-                      className={`flex items-center gap-2 font-medium whitespace-nowrap text-foreground ${ILK_HUCRE_ICERIK}`}
-                    >
+                  <th scope="row" className="font-normal">
+                    <span className="flex items-center gap-2 font-medium whitespace-nowrap text-foreground">
                       {e.ekipAdi}
                     </span>
                   </th>

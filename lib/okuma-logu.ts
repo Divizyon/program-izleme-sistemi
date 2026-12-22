@@ -8,8 +8,8 @@ import { cache } from "react";
 // Ekran okumalarının import_log yardımcıları · T-13.1 (AC-13.5, AC-13.6)
 //
 // divizyon-veri docs/izleme/kaynak-okuma-zamani.md: gunluk, marketplace ve
-// degerlendirme her ekran okumasında (açılış ve "Yenile"), başarılı ya da
-// değil, import_log'a bir satır yazar. Başarısız okumanın nedeni errors'a
+// degerlendirme ekran okumaları import_log'a yazılır: hatalı okuma her
+// zaman, başarılı okuma 5 dakikada bir (lib/supabase/ekran-logu-deposu.ts). Başarısız okumanın nedeni errors'a
 // { kod: "OKUMA", asama, neden } olarak düşer; ClickUp senkronunun GENEL ve
 // KAPANIS satırlarıyla aynı biçim. Anahtar, satır ya da kişisel veri yazılmaz.
 

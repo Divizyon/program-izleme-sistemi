@@ -7,7 +7,7 @@ import { gorunumuOku } from "@/features/haftalik-grafik/gorunum";
 import { HaftalikGrafikEkrani } from "@/features/haftalik-grafik/HaftalikGrafikEkrani";
 
 export const metadata: Metadata = {
-  title: "Haftalık devam · Program İzleme Sistemi",
+  title: "Haftalık Devam · Program İzleme Sistemi",
 };
 
 // Oturum çerezden, görünüm (?gorunum=sprint, T-34.1) adresten okunduğu için

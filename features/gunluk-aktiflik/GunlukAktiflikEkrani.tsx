@@ -10,12 +10,7 @@ import { IlkYuklemeHatasi } from "@/components/IlkYuklemeHatasi";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { OzeteDon } from "@/components/OzeteDon";
 import { TarihAraligiSecici } from "@/components/TarihAraligiSecici";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK_SIKI,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import {
   type AdresParametreleri,
@@ -93,7 +88,7 @@ export async function GunlukAktiflikEkrani({
       <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Günlük aktifliği"
+          baslik="Günlük Aktifliği"
           aciklama={[
             "Dijital Günlük'e kayıt bırakan katılımcıların oranı: o gün kayıt bırakan katılımcı sayısı ÷ o gün programa başlamış katılımcı sayısı.",
             "Aynı kişinin aynı gündeki kayıtları bir kez sayılır; gizli kayıtlar da sayılır, kayıt içeriği gösterilmez.",
@@ -293,13 +288,8 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                       style={satirGecikmesi(i)}
                       className={SATIR_SINIFI}
                     >
-                      <th
-                        scope="row"
-                        className={`font-normal tabular-nums ${ILK_HUCRE}`}
-                      >
-                        <span
-                          className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                        >
+                      <th scope="row" className="font-normal tabular-nums">
+                        <span className="flex items-center gap-2">
                           {formatGun(g.gun)}
                         </span>
                       </th>
@@ -370,21 +360,8 @@ function Icerik({ gorunum }: { gorunum: Gorunum }) {
                       style={satirGecikmesi(i)}
                       className={SATIR_SINIFI}
                     >
-                      <th
-                        scope="row"
-                        className={`font-medium text-foreground ${ILK_HUCRE}`}
-                      >
-                        <span
-                          className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="flex size-7 shrink-0 items-center justify-center bg-muted font-heading text-label text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
-                          >
-                            {e.ad.charAt(0).toLocaleUpperCase("tr")}
-                          </span>
-                          {e.ad}
-                        </span>
+                      <th scope="row" className="font-medium text-foreground">
+                        <span className="flex items-center gap-3">{e.ad}</span>
                       </th>
                       <td className="text-right tabular-nums">
                         {e.kisiSayisi} / {e.uyeSayisi}

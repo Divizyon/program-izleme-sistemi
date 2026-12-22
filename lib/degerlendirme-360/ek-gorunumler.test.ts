@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { akranlariSay } from "./akran-esigi";
 import {
   metinler,
   ozFarklari,
@@ -16,21 +15,6 @@ const ADLAR: Adlar = {
   rol: (t) =>
     ({ self: "Kendisi", teammate: "Ekip arkadaşı", mentor: "Mentor" })[t] ?? t,
 };
-// Ali'yi 1 akran, Buse'yi 3 akran değerlendirdi.
-const SAYIM = akranlariSay(
-  [
-    ["ali", "a1"],
-    ["buse", "a1"],
-    ["buse", "a2"],
-    ["buse", "a3"],
-  ].map(([ratee, rater]) => ({
-    period_id: D,
-    rater_id: rater,
-    ratee_id: ratee,
-    rater_type: "teammate",
-  })),
-);
-
 describe("role göre seviyeler (pizle_360_tur_v1)", () => {
   const satirlar = rolSeviyeleri(
     [
@@ -65,18 +49,17 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
       },
     ],
     ADLAR,
-    SAYIM,
   );
 
-  it("eşik altında yalnız akran satırı boş; öz ve mentor görünür, satır düşmez", () => {
+  it("puan ve seviye 360'ın verdiği gibi; akran sayısına bakılmaz", () => {
     expect(satirlar).toEqual([
       {
         katilimciId: "ali",
         katilimci: "Ali",
         yetkinlik: "İletişim",
         rol: "Ekip arkadaşı",
-        puan: null,
-        seviye: null,
+        puan: 3.5,
+        seviye: "Yeterli",
         seviyeSirasi: null,
       },
       {
@@ -110,7 +93,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
   });
 
   it("seviye 360 vermezse boş kalır (hesaplanmaz)", () => {
-    expect(satirlar.every((s) => s.seviye === null)).toBe(true);
+    expect(satirlar.slice(1).every((s) => s.seviye === null)).toBe(true);
   });
 });
 
@@ -137,7 +120,6 @@ describe("açık uçlu metinler (pizle_360_metin_v1)", () => {
         satir({ rater_type: "mentor", text_answer: "Mentor metni" }),
       ],
       ADLAR,
-      SAYIM,
     );
     expect(sonuc.map((s) => [s.rol, s.metin])).toEqual([
       ["Ekip arkadaşı", null],
@@ -146,17 +128,8 @@ describe("açık uçlu metinler (pizle_360_metin_v1)", () => {
     ]);
   });
 
-  it("360 işaretlemese de akran sayısı 3'ten azsa akran metni boş", () => {
-    const [s] = metinler(
-      [satir({ ratee_id: "ali", peer_hidden: false })],
-      ADLAR,
-      SAYIM,
-    );
-    expect(s.metin).toBeNull();
-  });
-
-  it("3 akranlı katılımcının akran metni görünür; değerlendiren adı yok", () => {
-    const [s] = metinler([satir({ peer_hidden: false })], ADLAR, SAYIM);
+  it("360 gizlemediyse akran metni görünür; değerlendiren adı yok", () => {
+    const [s] = metinler([satir({ peer_hidden: false })], ADLAR);
     expect(s).toEqual({
       katilimciId: "buse",
       katilimci: "Buse",
@@ -164,7 +137,6 @@ describe("açık uçlu metinler (pizle_360_metin_v1)", () => {
       yetkinlik: "İletişim",
       soru: "Güçlü yönü?",
       metin: "Açık iletişim",
-      gizli: false,
     });
   });
 });
@@ -185,36 +157,28 @@ describe("öz değerlendirme farkı (pizle_360_oz_farki_v1)", () => {
   });
 
   it("etiket ve fark görünür", () => {
-    const [s] = ozFarklari([satir({})], ADLAR, SAYIM);
+    const [s] = ozFarklari([satir({})], ADLAR);
     expect(s).toMatchObject({
       akran: 4,
       fark: -1.2,
       etiket: "Gizli güç",
-      gizli: false,
     });
   });
 
-  it("peer_hidden ya da eşik altı: akran, karşılaştırma, fark ve etiket boş; öz ve mentor görünür", () => {
-    for (const ek of [{ peer_hidden: true }, { participant_id: "ali" }]) {
-      const [s] = ozFarklari([satir(ek)], ADLAR, SAYIM);
-      expect(s).toMatchObject({
-        oz: 3,
-        mentor: 4.5,
-        akran: null,
-        karsilastirma: null,
-        fark: null,
-        etiket: null,
-        gizli: true,
-      });
-    }
+  it("peer_hidden: akran, karşılaştırma, fark ve etiket boş; öz ve mentor görünür", () => {
+    const [s] = ozFarklari([satir({ peer_hidden: true })], ADLAR);
+    expect(s).toMatchObject({
+      oz: 3,
+      mentor: 4.5,
+      akran: null,
+      karsilastirma: null,
+      fark: null,
+      etiket: null,
+    });
   });
 
   it("kör nokta etiketi", () => {
-    const [s] = ozFarklari(
-      [satir({ self_gap_label: "blind_spot" })],
-      ADLAR,
-      SAYIM,
-    );
+    const [s] = ozFarklari([satir({ self_gap_label: "blind_spot" })], ADLAR);
     expect(s.etiket).toBe("Kör nokta");
   });
 });

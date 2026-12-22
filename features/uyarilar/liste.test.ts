@@ -84,7 +84,7 @@ describe("okunandanUyari", () => {
       ekip: "12",
       deger: 2,
       esik: 10,
-      kaynak: "/program?ekip=12",
+      kaynak: "/talep-destek",
       kapanma: null,
       kararDurumu: "pending",
     });

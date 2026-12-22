@@ -6,12 +6,7 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 import {
   KATILIMCI_DETAYI_METINLERI as M,
@@ -45,15 +40,14 @@ function farkYaz(fark: number | null): string {
 }
 
 function hucreYaz(h: PuanHucresi): string {
-  if (h.tur === "akranYetersiz") return M.akranYetersiz;
   return h.tur === "yok" ? "—" : puanBicimi.format(h.deger);
 }
 
 const TABLO = "w-full border-separate border-spacing-0 text-left text-body-md";
 const BASLIK = TABLO_BASLIK;
 const HUCRE = "border-b border-border px-3 py-3";
-const ILK = `${HUCRE} ${ILK_HUCRE}`;
-const ILK_ICERIK = `flex items-center gap-2 ${ILK_HUCRE_ICERIK}`;
+const ILK = HUCRE;
+const ILK_ICERIK = "flex items-center gap-2";
 const SATIR_SINIFI = `${SATIR} motion-safe:animate-belir`;
 const ACIKLAMA = "text-body-sm text-muted-foreground";
 
@@ -174,13 +168,6 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
         <p className="font-heading text-display text-foreground tabular-nums">
           {hucreYaz(detay.genelPuan)}
         </p>
-        {detay.akranEsigiAltinda && (
-          <p className={ACIKLAMA}>
-            Bu katılımcıyı üçten az akran değerlendirdi: akran puanı ve genel
-            dönem puanı gösterilmez, akran puanını açığa çıkaran fark ve etiket
-            de gösterilmez. Öz, mentor ve program yürütücüsü puanları görünür.
-          </p>
-        )}
       </div>
 
       <div className="flex flex-col gap-3">
@@ -247,7 +234,7 @@ export function Detay({ detay }: { detay: KatilimciDetayiVerisi }) {
                     <td className={HUCRE}>{m.yetkinlik}</td>
                     <td className={HUCRE}>{m.soru}</td>
                     <td className={`${HUCRE} whitespace-pre-wrap`}>
-                      {m.metin ?? (m.gizli ? M.akranYetersiz : "—")}
+                      {m.metin ?? "—"}
                     </td>
                   </tr>
                 ))}
@@ -378,9 +365,8 @@ function KimKime({
             </tbody>
           </Tablo>
           <p className={ACIKLAMA}>
-            Yalnız Direktörlük görür. Akran eşiği bu tabloda uygulanmaz.
-            Değerlendirici kimliği ve puanı ekip ve program görünümlerinde yer
-            almaz.
+            Yalnız Direktörlük görür. Değerlendirici kimliği ve puanı ekip ve
+            program görünümlerinde yer almaz.
           </p>
         </>
       )}

@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { GUNLUK_SEMASI } from "@/lib/gunluk-katilim";
 import { TALEP_GORUNUMU } from "@/lib/gunluk-talep";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranOkumasi } from "@/lib/supabase/ekran-okumasi-deposu";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -38,6 +39,8 @@ export function talepEslesmesiniGetir(): Promise<TalepEslesmeSonucu> {
     talepVerisi: gunlukTalepVerisiniGetir,
 
     async sahipler() {
+      const ekran = await ekranOkumasi("talep_ekrani");
+      if (ekran) return ekran[TALEP_GORUNUMU];
       const sonuc = await sayfaliOku((bas, son) =>
         gunluk()
           .from(TALEP_GORUNUMU)

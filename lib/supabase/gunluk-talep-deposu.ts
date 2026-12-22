@@ -17,6 +17,8 @@ import {
 import { oturumuOku } from "@/lib/oturum";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { gunlukKatilimBagimliliklari } from "@/lib/supabase/gunluk-katilim-deposu";
+import { ekranOkumasi } from "@/lib/supabase/ekran-okumasi-deposu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -64,19 +66,12 @@ export const gunlukTalepBagimliliklari: TalepVerisiBagimliliklari = {
   async izinVar() {
     const oturum = await oturumuOku();
     if (!oturum?.rol) return false;
-    const supabase = await sunucuIstemcisi();
-    const { data, error } = await supabase
-      .schema("ortak")
-      .rpc("has_permission", {
-        p_app: "izleme",
-        p_resource: TALEP_IZIN_KAYNAGI,
-        p_action: "read",
-      });
-    if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-    return data === true;
+    return izlemeIzniVar(TALEP_IZIN_KAYNAGI);
   },
 
   async talepleriOku() {
+    const ekran = await ekranOkumasi("talep_ekrani");
+    if (ekran) return ekran[TALEP_GORUNUMU];
     // PostgREST 1000 satırda keser; sayfa sayfa okunur. Sıra kesin
     // (açılış, talep kimliği) olsun ki sayfalar arasında satır atlanmasın.
     const sonuc = await sayfaliOku((bas, son) =>
@@ -91,6 +86,8 @@ export const gunlukTalepBagimliliklari: TalepVerisiBagimliliklari = {
   },
 
   async durumlariOku() {
+    const ekran = await ekranOkumasi("talep_ekrani");
+    if (ekran) return ekran[TALEP_DURUM_GORUNUMU];
     // Doğru sıra event_id artan sırasıdır (sözleşme, bölüm 4).
     const sonuc = await sayfaliOku((bas, son) =>
       gunluk()

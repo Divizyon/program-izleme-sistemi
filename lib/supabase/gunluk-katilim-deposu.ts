@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Json } from "@/lib/database.types";
 import {
   GUNLUK_KAYNAGI,
   GUNLUK_SEMASI,
@@ -23,6 +22,8 @@ import type { EtkinlikKaydi } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
 import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
@@ -63,16 +64,7 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
   async izinVar() {
     const oturum = await oturumuOku();
     if (!oturum?.rol) return false;
-    const supabase = await sunucuIstemcisi();
-    const { data, error } = await supabase
-      .schema("ortak")
-      .rpc("has_permission", {
-        p_app: "izleme",
-        p_resource: KATILIM_IZIN_KAYNAGI,
-        p_action: "read",
-      });
-    if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-    return data === true;
+    return izlemeIzniVar(KATILIM_IZIN_KAYNAGI);
   },
 
   /** @deprecated 21 Aralık: hesap divizyon-veri'de (izleme.gunluk_*). Ekranlar çağırmaz; kaldırma kararı Selçuk'ta. */
@@ -134,23 +126,7 @@ export const gunlukKatilimBagimliliklari: KatilimOkumaBagimliliklari = {
     if (hata) throw new Error(`Eşleşmeyen kayıt yazılamadı: ${hata.message}`);
   },
 
-  async logYaz(log) {
-    const { error } = await servisIstemcisi()
-      .schema("izleme")
-      .from("import_log")
-      .insert({
-        source: GUNLUK_KAYNAGI,
-        // Ekran açılışı ve Yenile (divizyon-veri 20261211000200).
-        mode: "screen",
-        started_at: log.baslangic.toISOString(),
-        finished_at: log.bitis.toISOString(),
-        result: log.sonuc,
-        processed: log.islenen,
-        rejected: log.reddedilen,
-        errors: log.hatalar as unknown as NonNullable<Json>,
-      });
-    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
-  },
+  logYaz: (log) => ekranLogunuYaz(GUNLUK_KAYNAGI, log),
 };
 
 /** izleme şemasının bu dosyadaki fonksiyonları database.types.ts'te yok; sonuçlar Zod ile doğrulanır. */

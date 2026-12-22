@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { ErisimKayitlariEkrani } from "@/features/erisim-kayitlari/ErisimKayitlariEkrani";
 
 export const metadata: Metadata = {
-  title: "Erişim kayıtları · Program İzleme Sistemi",
+  title: "Erişim Kayıtları · Program İzleme Sistemi",
 };
 
 // Süzgeç adresten (?baslangic=&bitis=&katilimci=&sayfa=) okunduğu için sayfa

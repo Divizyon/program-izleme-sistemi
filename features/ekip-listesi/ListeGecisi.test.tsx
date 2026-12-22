@@ -95,8 +95,8 @@ describe("ListeGecisi", () => {
       />,
     );
 
-    expect(html).toMatch(/Tamamlanan işler.*\(3\)/);
-    expect(html).toMatch(/Bekleyen işler.*\(5\)/);
+    expect(html).toMatch(/Tamamlanan İşler.*\(3\)/);
+    expect(html).toMatch(/Bekleyen İşler.*\(5\)/);
   });
 
   it("iki sayı da 0 ise 0 olarak gösterilir", () => {

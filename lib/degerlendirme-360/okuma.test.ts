@@ -429,7 +429,6 @@ describe("kişi puanları", () => {
           technical_score: null,
           overall_score: null,
         },
-        akranEsigiAltinda: true,
         envanterFarki: null,
       },
       {
@@ -447,7 +446,6 @@ describe("kişi puanları", () => {
           technical_score: null,
           overall_score: 3.9667,
         },
-        akranEsigiAltinda: false,
         envanterFarki: null,
       },
     ]);
@@ -870,10 +868,10 @@ describe("dv#203 görünümleri (T-3.3)", () => {
     return { ...r, d1: r.veri.donemler.find((d) => d.donemId === D1)! };
   };
 
-  it("eşik altındaki Ali: öz ve mentor görünür, akran, metin ve etiket boş; satır düşmez", async () => {
+  it("360'ın gizli işaretlediği Ali: öz ve mentor görünür, metin ve etiket boş; satır düşmez", async () => {
     const { d1 } = await donem();
     expect(d1.rolSeviyeleri.map((s) => [s.katilimci, s.rol, s.puan])).toEqual([
-      ["Ali Kaya", "Ekip arkadaşı", null],
+      ["Ali Kaya", "Ekip arkadaşı", 3.4],
       ["Ali Kaya", "Kendisi", 4],
     ]);
     expect(d1.metinler.map((s) => [s.rol, s.metin])).toEqual([
@@ -881,7 +879,7 @@ describe("dv#203 görünümleri (T-3.3)", () => {
       ["Mentor", "Mentor metni"],
     ]);
     expect(d1.ozFarklari).toEqual([
-      expect.objectContaining({ oz: 4, mentor: 3, etiket: null, gizli: true }),
+      expect.objectContaining({ oz: 4, mentor: 3, etiket: null }),
     ]);
   });
 
@@ -1109,9 +1107,9 @@ describe("program ve ekip sonuç blokları (E5-T02)", () => {
     expect(iletisim.ad).toBe("İletişim");
     expect(iletisim.turler.toplam).toEqual({ deger: 3.5, sayi: 2 });
     expect(iletisim.turler.self).toEqual({ deger: 5, sayi: 1 });
-    // Ali'yi D1'de tek akran değerlendirdi (eşik altı): genel puan girmez,
-    // öz puanı girer.
-    expect(sonuc.program.genel.toplam).toEqual({ deger: null, sayi: 0 });
+    // Ali'yi D1'de tek akran değerlendirdi; genel puanı yine de girer
+    // (akran sayısı şartı yok, PO 22 Aralık).
+    expect(sonuc.program.genel.toplam).toEqual({ deger: 4, sayi: 1 });
     expect(sonuc.program.genel.self).toEqual({ deger: 5, sayi: 1 });
     // Ekip: yalnız 360'ın hazır değerleri.
     const kuzey = sonuc.ekipler.find((e) => e.ekip === "Kuzey")!;
