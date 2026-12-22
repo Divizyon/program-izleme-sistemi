@@ -1,6 +1,11 @@
 import type { AcikUyariOzeti } from "@/components/AcikUyarilar";
+import type { KonuTuru, UyariKonusu } from "@/lib/uyari";
 import type { UyariOkumaSonucu } from "@/lib/uyari-kayit";
-import { ekraniGorebilir, type Oturum } from "@/lib/yetki";
+import {
+  ekraniGorebilir,
+  kisiselVeriyiGorebilir,
+  type Oturum,
+} from "@/lib/yetki";
 
 // Üst bardaki zil ve uyarılar modalı · 195 (Sıla, 18 Aralık). Zil, Uyarılar
 // ekranını görebilen role çizilir. Modal açılınca önce hesaplama çalışır
@@ -8,14 +13,34 @@ import { ekraniGorebilir, type Oturum } from "@/lib/yetki";
 // kalkınca zil eski hesaplamada kalıyordu), sonra açık uyarılar okunur.
 // Rozet sayısı hesaplama tetiklemez.
 //
-// Modalda kişi adı yok: istemciye yalnız tür, açıklama, değer / eşik, ilk
-// görülme, karar durumu ve kaynak bağlantısı gider (detay ekranlarındaki
-// açık uyarılarla aynı; components/AcikUyarilar.tsx). Açıklamada kişi adı
+// Sayfayla gelen listede ad ve konu kimliği yok: yalnız tür, konu türü,
+// açıklama, değer / eşik, ilk görülme, karar durumu ve kaynak bağlantısı.
+// Pencere açılınca ekip ve katılımcı adları da gelir; Uyarılar sayfasıyla
+// aynı kural (PO Sıla Ergezen, 15 Aralık): katılımcı adı erişim kaydıyla
+// birlikte, açılış başına tek satır; kayıt yazılamazsa katılımcı adı yok.
+// Kart bilgisi bildirim açılınca ayrı okunur (konu-karti.ts). Açıklamada kişi adı
 // yazılmaz (lib/uyari.ts), bu yüzden erişim kaydı gerekmez. Konu kimliği ve
 // karar notu istemciye gönderilmez.
 
+export type ZilUyarisi = AcikUyariOzeti & {
+  konuTuru: KonuTuru;
+  /** Uyarının ekibi ya da katılımcısı; yalnız pencere açılınca okunur. */
+  konu?: UyariKonusu & { ad: string };
+};
+
+/** Pencere açılışında ad okuma ve erişim kaydı. */
+export interface ZilAdlari {
+  /** Ekip ve katılımcı adları (konuAnahtari ile); okunamazsa boş. */
+  oku: (
+    konular: readonly UyariKonusu[],
+  ) => Promise<ReadonlyMap<string, string>>;
+  erisimKaydiYaz: (kullaniciId: string) => Promise<void>;
+}
+
+export const konuAnahtari = (k: UyariKonusu) => `${k.tur}|${k.id}`;
+
 export type ZilOkumasi =
-  | { durum: "tamam"; uyarilar: AcikUyariOzeti[] }
+  | { durum: "tamam"; uyarilar: ZilUyarisi[] }
   | { durum: "yetkisiz" }
   | { durum: "hata" };
 
@@ -45,23 +70,46 @@ export async function zilUyarilariniOku({
   oturum,
   hesapla,
   oku,
+  adlar,
 }: {
   oturum: Oturum;
   /** lib/supabase/uyari-deposu.ts · uyarilariYenile */
   hesapla?: (kullaniciId: string) => Promise<unknown>;
   /** lib/supabase/uyari-deposu.ts · uyarilariOku */
   oku: () => Promise<UyariOkumaSonucu>;
+  /** Verilmezse adlar okunmaz (sayfayla gelen liste). */
+  adlar?: ZilAdlari;
 }): Promise<ZilOkumasi> {
   if (!zilGorunur(oturum) || oturum === null) return { durum: "yetkisiz" };
   if (hesapla) await hesapla(oturum.kullaniciId).catch(() => undefined);
   try {
     const sonuc = await oku();
     if (sonuc.durum !== "tamam") return { durum: sonuc.durum };
+    const konular = sonuc.acik.map((u) => u.konu);
+    const kisiVar = konular.some((k) => k.tur === "katilimci");
+    const [okunanAdlar, kayitYazildi] = adlar
+      ? await Promise.all([
+          adlar.oku(konular).catch(() => new Map<string, string>()),
+          kisiVar && kisiselVeriyiGorebilir(oturum.rol)
+            ? adlar.erisimKaydiYaz(oturum.kullaniciId).then(
+                () => true,
+                () => false,
+              )
+            : false,
+        ])
+      : [new Map<string, string>(), false];
+    const konuBilgisi = (k: UyariKonusu) => {
+      const ad = okunanAdlar.get(konuAnahtari(k));
+      if (!ad || (k.tur === "katilimci" && !kayitYazildi)) return {};
+      return { konu: { ...k, ad } };
+    };
     return {
       durum: "tamam",
       uyarilar: sonuc.acik.map((u) => ({
+        ...konuBilgisi(u.konu),
         id: u.id,
         tur: u.tur,
+        konuTuru: u.konu.tur,
         aciklama: u.aciklama,
         deger: u.deger,
         esik: u.esik,

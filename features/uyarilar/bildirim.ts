@@ -44,6 +44,11 @@ export function turAdi(tur: string): string {
   return UYARI_TURLERI.find((t) => t.kod === tur)?.ad ?? tur;
 }
 
+/** "Ali Uğur - Kritik devamsızlık"; ad okunmadıysa yalnız tür. */
+export function bildirimBasligi(u: { tur: string; konu?: { ad: string } }) {
+  return u.konu ? `${u.konu.ad} - ${turAdi(u.tur)}` : turAdi(u.tur);
+}
+
 const gunBicimi = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Istanbul",
   year: "numeric",
@@ -95,13 +100,11 @@ export function cubukOlcegi(
   };
 }
 
-/** Ayrıntı penceresindeki dört kutu. */
+/** Ayrıntı penceresindeki kutular; tür başlıkta, eşik çubukta yazar. */
 export function ayrintiSatirlari(
   u: AcikUyariOzeti,
 ): { ad: string; deger: string }[] {
   return [
-    { ad: "Uyarı türü", deger: turAdi(u.tur) },
-    { ad: "Eşik", deger: sayiYaz(u.esik) },
     { ad: "İlk görülme", deger: formatTarihSaat(u.ilkGorulme) },
     {
       ad: "Karar",

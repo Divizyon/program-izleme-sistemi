@@ -95,6 +95,7 @@ describe("zilUyarilariniOku", () => {
         {
           id: "7",
           tur: "talep_yanit_bekliyor",
+          konuTuru: "katilimci",
           aciklama: "2 talep 10 günden uzun süredir yanıt bekliyor.",
           deger: 2,
           esik: 10,
@@ -106,6 +107,32 @@ describe("zilUyarilariniOku", () => {
     });
     expect(JSON.stringify(sonuc)).not.toContain("kisi-1");
     expect(JSON.stringify(sonuc)).not.toContain("gizli not");
+  });
+
+  it("pencere açılınca adlar erişim kaydıyla gelir; kayıt yazılamazsa kişi adı yok", async () => {
+    const EKIP = { ...UYARI, id: "8", konu: { tur: "ekip", id: "3" } };
+    const oku = async () => tamam([UYARI, EKIP as OkunanUyari]);
+    const adlar = {
+      oku: async () =>
+        new Map([
+          ["katilimci|kisi-1", "Ali Uğur"],
+          ["ekip|3", "Marketplace"],
+        ]),
+      erisimKaydiYaz: vi.fn(async () => {}),
+    };
+    const adlari = async (a: typeof adlar) => {
+      const s = await zilUyarilariniOku({ oturum: DIREKTOR, oku, adlar: a });
+      return s.durum === "tamam" ? s.uyarilar.map((u) => u.konu?.ad) : null;
+    };
+    expect(await adlari(adlar)).toEqual(["Ali Uğur", "Marketplace"]);
+    expect(adlar.erisimKaydiYaz).toHaveBeenCalledExactlyOnceWith("k1");
+    const hatali = {
+      ...adlar,
+      erisimKaydiYaz: vi.fn(async () => {
+        throw new Error("kayıt");
+      }),
+    };
+    expect(await adlari(hatali)).toEqual([undefined, "Marketplace"]);
   });
 
   it("izin yoksa yetkisiz, okuma hata verirse ya da fırlatırsa hata döner", async () => {

@@ -60,20 +60,14 @@ const KAYIT_YOK = {
   dolu: "border-destructive/40 bg-destructive/25",
 };
 
-const BOYUTLAR = {
-  kucuk: {
-    baslik: "py-2 text-label",
-    hucre: "p-0.5",
-    kare: "mx-auto aspect-square w-full max-w-11 gap-0.5 text-body-sm",
-    ikon: "size-2.5",
-  },
-  buyuk: {
-    baslik: "py-2.5 text-body-sm",
-    hucre: "p-1",
-    kare: "h-20 w-full gap-1.5 font-heading text-heading-md",
-    ikon: "size-4",
-  },
-} as const;
+/**
+ * Açılan kart takvimin dışına taşmasın: kenar günlerde içe, orta günlerde
+ * ortalı; son iki haftada yukarı.
+ */
+export const kartYeri = (sutun: number, satir: number, satirSayisi: number) =>
+  `${
+    sutun < 2 ? "left-0" : sutun > 4 ? "right-0" : "left-1/2 -translate-x-1/2"
+  } ${satir < satirSayisi - 2 ? "top-full pt-1.5" : "bottom-full pb-1.5"}`;
 
 /** Günün etkinliklerinden farklı türler, saat sırasıyla (en çok üç ikon). */
 function gununTurleri(etkinlikler: readonly EkranEtkinligi[]) {
@@ -83,9 +77,10 @@ function gununTurleri(etkinlikler: readonly EkranEtkinligi[]) {
 /**
  * Kare ay takvimi (PO tasarımı, 21 Aralık): etkinliği olan gün türünün
  * renginde kare ve tür ikonları; gerçekleşen dolu, planlanan çerçeveli,
- * kaydı olmayan kırmızı. Ana sayfada küçük, Etkinlikler ekranında büyük.
- * Güne tıklanınca gunSec çağrılır; ne olacağına çağıran karar verir. Günün
- * üzerine gelince (ya da klavyeyle odaklanınca) etkinlikleri kartta açılır.
+ * kaydı olmayan kırmızı. Ana sayfada; Etkinlikler ekranı MiniAyTakvimi'ni
+ * kullanır. Güne tıklanınca gunSec çağrılır; ne olacağına çağıran karar
+ * verir. Günün üzerine gelince (ya da klavyeyle odaklanınca) etkinlikleri
+ * kartta açılır.
  */
 export function TakvimKareleri({
   ay,
@@ -94,7 +89,6 @@ export function TakvimKareleri({
   bugun,
   seciliGun,
   gunSec,
-  boyut = "kucuk",
 }: {
   /** Gösterilen ayın ilk günü. */
   ay: string;
@@ -103,16 +97,14 @@ export function TakvimKareleri({
   bugun: string;
   seciliGun: string | null;
   gunSec: (gun: string) => void;
-  boyut?: keyof typeof BOYUTLAR;
 }) {
-  const b = BOYUTLAR[boyut];
   const izgara = ayIzgarasi(ay, etkinlikler);
   return (
     <>
       <div className="ic-kutu rounded-lg border border-border bg-muted/40 p-2">
         <div
           aria-hidden="true"
-          className={`mx-1 grid grid-cols-7 rounded-md border border-chart-1/40 bg-chart-1/20 text-center font-semibold text-foreground ${b.baslik}`}
+          className="mx-1 grid grid-cols-7 rounded-md border border-chart-1/40 bg-chart-1/20 py-2 text-center text-label font-semibold text-foreground"
         >
           {HAFTA_GUNLERI_KISA.map((g) => (
             <span key={g}>{g}</span>
@@ -135,7 +127,7 @@ export function TakvimKareleri({
             {izgara.map((satir, s) => (
               <tr key={satir[0].gun} className="hover:bg-transparent">
                 {satir.map((h, i) => (
-                  <td key={h.gun} className={`align-middle ${b.hucre}`}>
+                  <td key={h.gun} className="p-0.5 align-middle">
                     <Gun
                       gun={h.gun}
                       buAy={h.buAy}
@@ -145,16 +137,7 @@ export function TakvimKareleri({
                       etkinlikler={h.etkinlikler}
                       simdi={simdi}
                       sec={() => gunSec(h.gun)}
-                      boyut={b}
-                      // Açılan kart takvimin dışına taşmasın: kenar günlerde
-                      // içe, orta günlerde ortalı; son haftalarda yukarı.
-                      kartYeri={`${
-                        i < 2
-                          ? "left-0"
-                          : i > 4
-                            ? "right-0"
-                            : "left-1/2 -translate-x-1/2"
-                      } ${s < izgara.length - 2 ? "top-full pt-1.5" : "bottom-full pb-1.5"}`}
+                      yer={kartYeri(i, s, izgara.length)}
                     />
                   </td>
                 ))}
@@ -166,9 +149,7 @@ export function TakvimKareleri({
 
       <ul
         aria-label="Takvim işaretleri"
-        className={`flex flex-wrap gap-x-4 gap-y-1.5 font-normal text-muted-foreground ${
-          boyut === "buyuk" ? "text-body-sm" : "text-label"
-        }`}
+        className="flex flex-wrap gap-x-4 gap-y-1.5 text-label font-normal text-muted-foreground"
       >
         {(Object.keys(TAKVIM_TURLERI) as EtkinlikTuruGrupKodu[]).map((k) => (
           <li key={k} className="flex items-center gap-1.5">
@@ -204,8 +185,7 @@ function Gun({
   etkinlikler,
   simdi,
   sec,
-  boyut,
-  kartYeri,
+  yer,
 }: {
   gun: string;
   buAy: boolean;
@@ -215,13 +195,13 @@ function Gun({
   etkinlikler: readonly EkranEtkinligi[];
   simdi: Date;
   sec: () => void;
-  boyut: (typeof BOYUTLAR)[keyof typeof BOYUTLAR];
   /** Açılan kartın yerleşim sınıfları. */
-  kartYeri: string;
+  yer: string;
 }) {
   const [acik, setAcik] = useState(false);
   const no = Number(gun.slice(8));
-  const KARE = `flex flex-col items-center justify-center rounded-md border font-semibold tabular-nums ${boyut.kare}`;
+  const KARE =
+    "mx-auto flex aspect-square w-full max-w-11 flex-col items-center justify-center gap-0.5 rounded-md border text-body-sm font-semibold tabular-nums";
 
   if (etkinlikler.length === 0) {
     return (
@@ -269,12 +249,7 @@ function Gun({
         type="button"
         onClick={sec}
         aria-pressed={secili}
-        aria-label={`${formatGun(gun)}: ${etkinlikler
-          .map(
-            (e) =>
-              `${e.baslangicSaati} ${e.ad}, ${TAKVIM_TURLERI[e.turGrubu].ad}, ${durumMetni(e, simdi)}`,
-          )
-          .join("; ")}`}
+        aria-label={gunEtiketi(gun, etkinlikler, simdi)}
         className={`${KARE} ${renk} ${
           bugun || secili ? "ring-2 ring-kehribar" : ""
         } text-foreground transition-[filter] duration-200 hover:brightness-125 motion-reduce:transition-none`}
@@ -285,7 +260,7 @@ function Gun({
             <Ikon
               key={k}
               ad={TAKVIM_TURLERI[k].ikon}
-              className={`${boyut.ikon} ${kayitYok ? KAYIT_YOK.cizgi : TAKVIM_TURLERI[k].cizgi}`}
+              className={`size-2.5 ${kayitYok ? KAYIT_YOK.cizgi : TAKVIM_TURLERI[k].cizgi}`}
             />
           ))}
         </span>
@@ -296,7 +271,7 @@ function Gun({
           // öne çıkar, sonraki kart açılanın üstünü örtmez (globals.css).
           aria-hidden="true"
           data-acik="true"
-          className={`pointer-events-none absolute z-30 ${kartYeri}`}
+          className={`pointer-events-none absolute z-30 ${yer}`}
         >
           <GunKarti etkinlikler={etkinlikler} simdi={simdi} />
         </div>
@@ -311,6 +286,19 @@ const durumMetni = (e: EkranEtkinligi, simdi: Date) => {
     ? "Kayıt yok"
     : durumAdi(durum);
 };
+
+/** Gün düğmesinin ekran okuyucu adı: tarih ve günün bütün etkinlikleri. */
+export const gunEtiketi = (
+  gun: string,
+  etkinlikler: readonly EkranEtkinligi[],
+  simdi: Date,
+) =>
+  `${formatGun(gun)}: ${etkinlikler
+    .map(
+      (e) =>
+        `${e.baslangicSaati} ${e.ad}, ${TAKVIM_TURLERI[e.turGrubu].ad}, ${durumMetni(e, simdi)}`,
+    )
+    .join("; ")}`;
 
 /** Günün üzerine gelince açılan kart: her etkinliğin adı, saati ve durumu. */
 export function GunKarti({
