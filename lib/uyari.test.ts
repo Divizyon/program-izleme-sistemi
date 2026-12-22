@@ -4,6 +4,7 @@ import {
   EPIC7_ESIKLERI,
   KONU_TURU_DB,
   ilkKurulumAcikTurler,
+  uyariHedefi,
   UYARI_TURLERI,
   uyarilariHesapla,
   uyarilariUzlastir,
@@ -269,5 +270,17 @@ describe("uyarı türleri ve Epic 7 eşikleri (AC-06.1)", () => {
     expect(EPIC7_ESIKLERI.urun_hedefi_yuzde.varsayilan).toBe(50);
     expect(EPIC7_ESIKLERI.donem_sayisi.varsayilan).toBe(2);
     expect(EPIC7_ESIKLERI.talep_suresi_gun.varsayilan).toBe(10);
+  });
+});
+
+describe("uyariHedefi", () => {
+  it("sürekli düşüş kayıttaki yola bakmadan Ekip özeti'ni açar", () => {
+    expect(uyariHedefi("surekli_dusus", "/katilim/haftalik")).toBe("/katilim");
+  });
+
+  it("öteki türler kayıttaki yolu açar", () => {
+    expect(uyariHedefi("ekip_dikkat", "/program/ilerleme")).toBe(
+      "/program/ilerleme",
+    );
   });
 });

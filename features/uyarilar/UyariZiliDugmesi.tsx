@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import type { AcikUyariOzeti } from "@/components/AcikUyarilar";
+import { uyariHedefi } from "@/lib/uyari";
 
 import { zilSayisiniGetir, zilUyarilariniGetir } from "./actions";
 import {
@@ -317,7 +318,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const s = secili === null ? null : (uyarilar[secili] ?? null);
   const sGrup = s ? bildirimGrubu(s.tur) : null;
   const olcek = s ? cubukOlcegi(s.deger, s.esik) : null;
-  const kaynak = s ? kaynakAdresi(s.baglanti) : null;
+  const kaynak = s ? kaynakAdresi(uyariHedefi(s.tur, s.baglanti)) : null;
 
   return (
     <div ref={kokRef} data-tur="uyarilar" className="relative flex">

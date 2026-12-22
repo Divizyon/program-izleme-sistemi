@@ -1,5 +1,6 @@
 import type { OkunanUyari, UyariOkumaSonucu } from "@/lib/uyari-kayit";
 import { formatTarihSaat } from "@/lib/tarih";
+import { uyariHedefi } from "@/lib/uyari";
 
 // Uyarılar ekranının saf kuralları (E7-T04, AC-02.1–02.5, 04.2, 05.1, 05.2).
 // Kayıt E7-T01'de: okuma ve hesaplama lib/supabase/uyari-deposu.ts
@@ -79,7 +80,7 @@ export function okunandanUyari(u: OkunanUyari): Uyari | null {
     aciklama: u.aciklama,
     deger: u.deger,
     esik: u.esik,
-    kaynak: u.baglanti,
+    kaynak: uyariHedefi(u.tur, u.baglanti),
     acilma,
     sonGorulme,
     kapanma,
