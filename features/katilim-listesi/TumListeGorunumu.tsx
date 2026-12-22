@@ -77,6 +77,9 @@ const SprintSayisi = createContext(0);
 /** Genel profil radarının 360° dönem ve yetkinlik adları. */
 const Yetkinlikler = createContext<YetkinlikVerisi>({ durum: "hata" });
 
+/** Sayfa okları: Etkinlikler listesindekiyle aynı (← 1 / 2 →). */
+const SAYFA_OKU =
+  "inline-flex size-10 items-center justify-center border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none";
 const IKINCIL =
   "inline-flex h-10 items-center justify-center gap-2 border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 
@@ -371,34 +374,22 @@ export function TumListeGorunumu({
                 ? "0 katılımcı"
                 : `${(etkinSayfa - 1) * boy + 1}–${Math.min(etkinSayfa * boy, suzulen.length)} / ${suzulen.length} katılımcı`}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
-                className={`${IKINCIL} h-9 px-2.5`}
+                className={SAYFA_OKU}
                 disabled={etkinSayfa <= 1}
                 onClick={() => setSayfaNo(etkinSayfa - 1)}
                 aria-label="Önceki sayfa"
               >
                 <Ikon ad="ok" className="size-4 rotate-180" />
               </button>
-              {Array.from({ length: toplamSayfa }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-current={n === etkinSayfa ? "page" : undefined}
-                  onClick={() => setSayfaNo(n)}
-                  className={`h-9 min-w-9 px-2 text-body-sm ${
-                    n === etkinSayfa
-                      ? "bg-secili font-medium text-secili-yazi"
-                      : "border border-border bg-card hover:bg-muted"
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
+              <span className="min-w-11 text-center text-body-sm text-muted-foreground tabular-nums">
+                {etkinSayfa} / {toplamSayfa}
+              </span>
               <button
                 type="button"
-                className={`${IKINCIL} h-9 px-2.5`}
+                className={SAYFA_OKU}
                 disabled={etkinSayfa >= toplamSayfa}
                 onClick={() => setSayfaNo(etkinSayfa + 1)}
                 aria-label="Sonraki sayfa"
