@@ -3,9 +3,8 @@ import Link from "next/link";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
+  TIKLANIR_SATIR,
+  SATIR_BAGLANTISI,
   TABLO_BASLIK,
 } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
@@ -144,19 +143,15 @@ export async function GecikmisKartlarEkrani({
                       <tr
                         key={k.id}
                         style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-                        className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
+                        className={`${TIKLANIR_SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
                       >
-                        <td
-                          className={`w-px whitespace-nowrap tabular-nums ${ILK_HUCRE}`}
-                        >
-                          <span
-                            className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                          >
+                        <td className="w-px whitespace-nowrap tabular-nums">
+                          <span className="flex items-center gap-2">
                             <a
                               href={k.adres}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2"
+                              className={SATIR_BAGLANTISI}
                             >
                               {k.id}
                               <span className="sr-only">

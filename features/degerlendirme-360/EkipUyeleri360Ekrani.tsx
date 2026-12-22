@@ -19,7 +19,7 @@ import {
 } from "./ekip-uyeleri";
 import { AC_KAPA_OZET } from "@/components/ac-kapa";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
@@ -217,7 +217,7 @@ function PuanTablosu({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
       <tbody>
         {uyeler.map((u) => (
           <tr key={u.katilimciId} className={SATIR}>
-            <th scope="row" className={`${HUCRE} ${ILK_HUCRE}`}>
+            <th scope="row" className={HUCRE}>
               {u.ad}
             </th>
             {EKIP_PUAN_ALANLARI.map((alan) => {
@@ -275,7 +275,7 @@ function SeviyeListesi({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
                   <tbody>
                     {u.yetkinlikler.map((y) => (
                       <tr key={y.yetkinlikId} className={SATIR}>
-                        <th scope="row" className={`${HUCRE} ${ILK_HUCRE}`}>
+                        <th scope="row" className={HUCRE}>
                           {y.yetkinlik}
                         </th>
                         {SEVIYE_ROL_LISTESI.map((rol) => (

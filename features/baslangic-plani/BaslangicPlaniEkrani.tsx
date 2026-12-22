@@ -7,7 +7,7 @@ import { CubukGrafik } from "@/components/CubukGrafik";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
+import { TABLO_BASLIK } from "@/components/tablo";
 
 import { planOzeti, type PlanBolumu } from "@/lib/baslangic-plani-ozeti";
 import { oturumuOku } from "@/lib/oturum";
@@ -295,11 +295,9 @@ export async function BaslangicPlaniEkrani({
                         >
                           <th
                             scope="row"
-                            className={`text-left font-medium text-foreground ${ILK_HUCRE}`}
+                            className="text-left font-medium text-foreground"
                           >
-                            <span className={`flex ${ILK_HUCRE_ICERIK}`}>
-                              {g.anahtar}
-                            </span>
+                            <span className="flex">{g.anahtar}</span>
                           </th>
                           <td className="text-right tabular-nums">
                             {g.kartSayisi}

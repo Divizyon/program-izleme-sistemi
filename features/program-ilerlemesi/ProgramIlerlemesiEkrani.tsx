@@ -8,9 +8,10 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
   SATIR,
+  TIKLANIR_SATIR,
+  SATIR_BAGLANTISI,
+  SATIR_USTU,
   TABLO_BASLIK,
 } from "@/components/tablo";
 import {
@@ -116,7 +117,7 @@ function KatilimHucresi({
     <Link
       prefetch={false}
       href={katilimBaglantisi(ekip, sprint)}
-      className={`${BAGLANTI} font-heading text-heading-sm`}
+      className={`${BAGLANTI} ${SATIR_USTU} font-heading text-heading-sm`}
       aria-label={`${ekip.ad} katılım ${hucre.oranMetni}: katılımcı listesini aç`}
     >
       {hucre.oranMetni}
@@ -141,7 +142,7 @@ function UretimHucresi({
     <Link
       prefetch={false}
       href={uretimBaglantisi(ekip, sprint)}
-      className={`${BAGLANTI} flex flex-col gap-0.5 whitespace-nowrap`}
+      className={`${BAGLANTI} ${SATIR_USTU} flex flex-col gap-0.5 whitespace-nowrap`}
       aria-label={`${ekip.ad} üretim: planlanan ${toplam}, tamamlanan ${tamamlanan}, durum ${hucre.durumMetni}. Ekip listesini aç`}
     >
       <span>
@@ -393,27 +394,16 @@ export async function ProgramIlerlemesiEkrani({
                           style={{
                             animationDelay: `${Math.min(i, 20) * 30}ms`,
                           }}
-                          className={`${SATIR} align-top motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3 [&>th]:border-b [&>th]:border-border [&>th]:px-3 [&>th]:py-3`}
+                          className={`${sprint ? TIKLANIR_SATIR : SATIR} align-top motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3 [&>th]:border-b [&>th]:border-border [&>th]:px-3 [&>th]:py-3`}
                         >
-                          <th
-                            scope="row"
-                            className={`font-normal ${ILK_HUCRE}`}
-                          >
-                            <span
-                              className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
-                              >
-                                {e.ad.charAt(0).toLocaleUpperCase("tr")}
-                              </span>
+                          <th scope="row" className="font-normal">
+                            <span className="flex items-center gap-3">
                               <span className="font-medium whitespace-nowrap text-foreground">
                                 {/* E6-T04: ekip açılınca üyeler ve 360 puanları. */}
                                 {sprint ? (
                                   <Link
                                     href={ekipDetayiBaglantisi(e, sprint)}
-                                    className={BAGLANTI}
+                                    className={SATIR_BAGLANTISI}
                                   >
                                     {e.ad}
                                   </Link>

@@ -1,7 +1,7 @@
 import { AcilirSecim } from "@/components/AcilirSecim";
 import { FiltreFormu } from "@/components/FiltreFormu";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 import { RaporIndir } from "./RaporIndir";
 import {
@@ -148,7 +148,7 @@ function Ozet({ ozet }: { ozet: Extract<SprintOzeti, { tur: "ozet" }> }) {
           <tbody>
             {ozet.ekipler.map((e) => (
               <tr key={e.ad} className={SATIR}>
-                <th scope="row" className={`${ILK_HUCRE} px-3 py-2 text-start`}>
+                <th scope="row" className="px-3 py-2 text-start">
                   {e.ad}
                 </th>
                 <td className={`${HUCRE} text-end`}>{e.planlanan}</td>

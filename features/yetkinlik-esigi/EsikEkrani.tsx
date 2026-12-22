@@ -1,12 +1,7 @@
 import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { formatTarihSaat } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
@@ -110,11 +105,9 @@ export async function EsikEkrani() {
                   >
                     <th
                       scope="row"
-                      className={`px-3 py-3 text-left font-medium text-foreground ${ILK_HUCRE}`}
+                      className="px-3 py-3 text-left font-medium text-foreground"
                     >
-                      <span
-                        className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                      >
+                      <span className="flex items-center gap-2">
                         {s.yetkinlikAdi}
                       </span>
                     </th>

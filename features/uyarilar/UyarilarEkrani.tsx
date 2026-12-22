@@ -7,12 +7,7 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { SifirlamaBaglantisi } from "@/components/FiltreleriSifirla";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
@@ -434,10 +429,8 @@ function UyariTablosu({
                 style={{ animationDelay: `${120 + Math.min(i, 20) * 45}ms` }}
                 className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
               >
-                <td className={ILK_HUCRE}>
-                  <span className={`flex ${ILK_HUCRE_ICERIK}`}>
-                    {turAdi(turler, u.tur)}
-                  </span>
+                <td>
+                  <span className="flex">{turAdi(turler, u.tur)}</span>
                 </td>
                 <td>
                   <span className="flex flex-col">

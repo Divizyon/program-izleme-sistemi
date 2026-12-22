@@ -4,7 +4,7 @@ import { KUTU, SAYFA } from "@/components/gorunum";
 import { RAPOR_BASLIGI } from "./dugmeler";
 import { EkipSeyriGrafigi } from "./EkipSeyriGrafigi";
 import { SayacKarti } from "@/components/SayacKarti";
-import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 import { oturumuOku } from "@/lib/oturum";
@@ -384,8 +384,8 @@ function KarsilastirmaTablosu({
         <tbody>
           {k.satirlar.map((s, i) => (
             <tr key={s.id} className={`${SATIR} border-b border-border`}>
-              <th scope="row" className={`px-3 py-2.5 text-start font-normal`}>
-                <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
+              <th scope="row" className="px-3 py-2.5 text-start font-normal">
+                <span className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
                     className={`size-2.5 shrink-0 ${ekipRengi(i).zemin}`}

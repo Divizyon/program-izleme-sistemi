@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { SATIR } from "@/components/tablo";
 import { kritikEsigiOku } from "@/lib/kritik-esik-oku";
 import {
   uyariAyarGuncellemeIzniVar,
@@ -139,8 +139,8 @@ function AyarIcerigi({
           <tbody>
             {turler.map((t) => (
               <tr key={t.kod} className={SATIR}>
-                <th scope="row" className={ILK_HUCRE}>
-                  <span className={ILK_HUCRE_ICERIK}>{t.ad}</span>
+                <th scope="row">
+                  <span>{t.ad}</span>
                 </th>
                 <td className="px-3 py-3 text-body-sm text-muted-foreground">
                   {t.kural}

@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
   SATIR,
+  TIKLANIR_SATIR,
+  SATIR_BAGLANTISI,
   TABLO_BASLIK,
 } from "@/components/tablo";
 
@@ -12,9 +12,6 @@ import type { TamamlananIs } from "./tamamlanan";
 
 // Başlık hücresi: krem bant, koyu Montserrat, uçları yuvarlak.
 const BASLIK = TABLO_BASLIK;
-
-const BAGLANTI =
-  "font-medium text-foreground underline decoration-gri-dolgu underline-offset-4 hover:decoration-2";
 
 /**
  * Tamamlanan işler tablosu (T-54.1, US-54).
@@ -58,12 +55,10 @@ export function TamamlananIslerTablosu({
             <tr
               key={is.id}
               style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-              className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
+              className={`${detayAdresi ? TIKLANIR_SATIR : SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
             >
-              <td className={`w-px whitespace-nowrap ${ILK_HUCRE}`}>
-                <span
-                  className={`flex items-center gap-2 font-mono text-body-sm font-medium text-foreground ${ILK_HUCRE_ICERIK}`}
-                >
+              <td className="w-px whitespace-nowrap">
+                <span className="flex items-center gap-2 font-mono text-body-sm font-medium text-foreground">
                   {is.id}
                 </span>
               </td>
@@ -77,7 +72,7 @@ export function TamamlananIslerTablosu({
                   <Link
                     prefetch={false}
                     href={detayAdresi(is.id)}
-                    className={BAGLANTI}
+                    className={SATIR_BAGLANTISI}
                   >
                     {is.baslik}
                   </Link>

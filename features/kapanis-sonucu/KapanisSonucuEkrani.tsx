@@ -4,12 +4,7 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { KAPANIS_DURUM_METINLERI } from "@/lib/sprint-kapanis";
 import { devirMetni, type SonucBolumu } from "@/lib/sprint-sonucu";
@@ -208,16 +203,8 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
                       style={{ animationDelay: `${120 + i * 45}ms` }}
                       className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
                     >
-                      <td className={ILK_HUCRE}>
-                        <span
-                          className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
-                          >
-                            {ekipAdi(e.ekip).charAt(0).toLocaleUpperCase("tr")}
-                          </span>
+                      <td>
+                        <span className="flex items-center gap-3">
                           <span className="font-medium text-foreground">
                             {ekipAdi(e.ekip)}
                           </span>

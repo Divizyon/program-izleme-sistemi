@@ -1,9 +1,4 @@
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatTarihSaat } from "@/lib/tarih";
 
 // Tek şerit başlık: krem bant, uçları yuvarlak.
@@ -53,10 +48,8 @@ export function HedefGecmisiTablosu({
               style={{ animationDelay: `${120 + i * 45}ms` }}
               className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
             >
-              <td className={`whitespace-nowrap tabular-nums ${ILK_HUCRE}`}>
-                <span className={`flex ${ILK_HUCRE_ICERIK}`}>
-                  {formatTarihSaat(d.zaman)}
-                </span>
+              <td className="whitespace-nowrap tabular-nums">
+                <span className="flex">{formatTarihSaat(d.zaman)}</span>
               </td>
               <td className="text-foreground">{d.kisiAdi}</td>
               <td className="tabular-nums">

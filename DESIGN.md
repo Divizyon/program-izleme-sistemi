@@ -94,16 +94,16 @@ spacing:
 
 ## Nerede ne var
 
-| Değiştirmek istediğin                                            | Dosya                                                                         | Not                                                                                  |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Bir rengin değeri (Gündüz ve Gece)                               | `app/globals.css` · `@theme` ve `[data-mode="gece"]`                          | Anlamsal token'ı değiştir (`--color-secili`, `--color-uzerine`…); bütün site değişir |
-| Yazı boyutu, köşe, gölge, animasyon süresi                       | `app/globals.css` · `@theme`                                                  | `--text-*`, `--radius-*`, `--shadow-*`, `--animate-*`                                |
-| Sayfa boşluğu, kutu, bölüm başlığı, alt başlık, ana düğme, girdi | `components/gorunum.ts`                                                       | `SAYFA`, `KUTU`, `BOLUM_BASLIGI`, `ALT_BASLIK`, `DUGME_BIRINCIL`, `GIRDI`            |
-| Tablo başlığı ve satırı                                          | `components/tablo.ts`                                                         | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `ILK_HUCRE`, `ILK_HUCRE_ICERIK`        |
-| Aç/kapa                                                          | `components/ac-kapa.ts`                                                       | `AC_KAPA_OZET`                                                                       |
-| Filtre                                                           | `components/AcilirFiltre.tsx`, `components/GosterSatiri.tsx`                  |                                                                                      |
-| Açılır seçim                                                     | `components/AcilirSecim.tsx`                                                  |                                                                                      |
-| Çok serili grafik rengi                                          | `features/ekip-haftalik-karsilastirma/grafik.ts`, `.seri-ton` (`globals.css`) |                                                                                      |
+| Değiştirmek istediğin                                            | Dosya                                                                         | Not                                                                                              |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Bir rengin değeri (Gündüz ve Gece)                               | `app/globals.css` · `@theme` ve `[data-mode="gece"]`                          | Anlamsal token'ı değiştir (`--color-secili`, `--color-uzerine`…); bütün site değişir             |
+| Yazı boyutu, köşe, gölge, animasyon süresi                       | `app/globals.css` · `@theme`                                                  | `--text-*`, `--radius-*`, `--shadow-*`, `--animate-*`                                            |
+| Sayfa boşluğu, kutu, bölüm başlığı, alt başlık, ana düğme, girdi | `components/gorunum.ts`                                                       | `SAYFA`, `KUTU`, `BOLUM_BASLIGI`, `ALT_BASLIK`, `DUGME_BIRINCIL`, `GIRDI`                        |
+| Tablo başlığı ve satırı                                          | `components/tablo.ts`                                                         | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `TIKLANIR_SATIR`, `SATIR_BAGLANTISI`, `SATIR_USTU` |
+| Aç/kapa                                                          | `components/ac-kapa.ts`                                                       | `AC_KAPA_OZET`                                                                                   |
+| Filtre                                                           | `components/AcilirFiltre.tsx`, `components/GosterSatiri.tsx`                  |                                                                                                  |
+| Açılır seçim                                                     | `components/AcilirSecim.tsx`                                                  |                                                                                                  |
+| Çok serili grafik rengi                                          | `features/ekip-haftalik-karsilastirma/grafik.ts`, `.seri-ton` (`globals.css`) |                                                                                                  |
 
 Kullanım: ortak tanım + yerleşim sınıfları.
 
@@ -168,23 +168,23 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 ## Layout ve şekil
 
-| Konu           | Kural                                                                          | Kod                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Köşe           | 7px her yerde                                                                  | `rounded-sm` / `rounded-md` / `rounded-lg` (hepsi 7px); `button` ve sekmeler `globals.css`'ten alır |
-| Tam yuvarlak   | Yalnız nokta, madde işareti, avatar                                            | `rounded-full`                                                                                      |
-| Sayfa          | 24px kenar, kutular arası 20px                                                 | `SAYFA`                                                                                             |
-| Kutu           | `card`, 1px `--line`, gölge, 20px iç boşluk, açılışta belirir                  | `KUTU`                                                                                              |
-| Bölüm başlığı  | 16/600, çizgisiz                                                               | `BOLUM_BASLIGI`                                                                                     |
-| Alt başlık     | 14/600                                                                         | `ALT_BASLIK`                                                                                        |
-| Ana düğme      | 40px, `secili` zemin                                                           | `DUGME_BIRINCIL`                                                                                    |
-| Girdi          | 40px, `card`, ince çerçeve                                                     | `GIRDI`                                                                                             |
-| İkon düğme     | 36px, `aria-label` zorunlu                                                     | `size-9`                                                                                            |
-| Tablo          | Gri başlık şeridi; satır üzerine gelince `uzerine`, ilk hücrede `secili` çubuk | `bg-krem` + `TABLO_BASLIK`, `SATIR`, `ILK_HUCRE`                                                    |
-| Aç/kapa        | Beyaz, ince çerçeve, ok                                                        | `AC_KAPA_OZET`                                                                                      |
-| Filtre         | Filtrele düğmesi + tikli liste + Göster                                        | `AcilirFiltre`, `GosterSatiri`                                                                      |
-| Açılır seçim   | `<select>` yerine                                                              | `AcilirSecim`                                                                                       |
-| Gölge          | Kutuda kart gölgesi, açılırda yüzen gölge                                      | `shadow-card`, `shadow-md`                                                                          |
-| Kutu genişliği | İçeriğe göre makul; tek kutu enine gerilmez                                    | `w-fit`, `max-w-*`, `flex-wrap`                                                                     |
+| Konu           | Kural                                                                                      | Kod                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Köşe           | 7px her yerde                                                                              | `rounded-sm` / `rounded-md` / `rounded-lg` (hepsi 7px); `button` ve sekmeler `globals.css`'ten alır |
+| Tam yuvarlak   | Yalnız nokta, madde işareti, avatar                                                        | `rounded-full`                                                                                      |
+| Sayfa          | 24px kenar, kutular arası 20px                                                             | `SAYFA`                                                                                             |
+| Kutu           | `card`, 1px `--line`, gölge, 20px iç boşluk, açılışta belirir                              | `KUTU`                                                                                              |
+| Bölüm başlığı  | 16/600, çizgisiz                                                                           | `BOLUM_BASLIGI`                                                                                     |
+| Alt başlık     | 14/600                                                                                     | `ALT_BASLIK`                                                                                        |
+| Ana düğme      | 40px, `secili` zemin                                                                       | `DUGME_BIRINCIL`                                                                                    |
+| Girdi          | 40px, `card`, ince çerçeve                                                                 | `GIRDI`                                                                                             |
+| İkon düğme     | 36px, `aria-label` zorunlu                                                                 | `size-9`                                                                                            |
+| Tablo          | Gri başlık şeridi; satır üzerine gelince `uzerine`; ayrıntısı olan satırın tamamı tıklanır | `bg-krem` + `TABLO_BASLIK`, `SATIR`, `TIKLANIR_SATIR`                                               |
+| Aç/kapa        | Beyaz, ince çerçeve, ok                                                                    | `AC_KAPA_OZET`                                                                                      |
+| Filtre         | Filtrele düğmesi + tikli liste + Göster                                                    | `AcilirFiltre`, `GosterSatiri`                                                                      |
+| Açılır seçim   | `<select>` yerine                                                                          | `AcilirSecim`                                                                                       |
+| Gölge          | Kutuda kart gölgesi, açılırda yüzen gölge                                                  | `shadow-card`, `shadow-md`                                                                          |
+| Kutu genişliği | İçeriğe göre makul; tek kutu enine gerilmez                                                | `w-fit`, `max-w-*`, `flex-wrap`                                                                     |
 
 ## Hareket
 

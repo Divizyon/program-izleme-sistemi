@@ -7,7 +7,7 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { PlanSekmeleri } from "@/components/PlanSekmeleri";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
+import { TABLO_BASLIK } from "@/components/tablo";
 import type { IlkGuncelKart, Kapsam } from "@/lib/ilk-guncel-plan";
 import { istanbulGunu } from "@/lib/devam";
 import { oturumuOku } from "@/lib/oturum";
@@ -240,11 +240,9 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
                     >
                       <th
                         scope="row"
-                        className={`text-left font-medium text-foreground ${ILK_HUCRE}`}
+                        className="text-left font-medium text-foreground"
                       >
-                        <span
-                          className={`flex flex-wrap items-center gap-y-1 ${ILK_HUCRE_ICERIK}`}
-                        >
+                        <span className="flex flex-wrap items-center gap-y-1">
                           {g.anahtar}
                           {g.eklenenSayisi > 0 && (
                             <span

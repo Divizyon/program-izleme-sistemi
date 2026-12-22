@@ -9,12 +9,7 @@ import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { OrtakYenileme } from "@/components/OrtakYenileme";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { oturumuOku } from "@/lib/oturum";
 import { clickupUyarisiniOku } from "@/lib/clickup-guncelleme-uyarisi-oku";
@@ -383,16 +378,8 @@ export async function EkipListesiEkrani({
                         style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
                         className={`${SATIR} ${SON_SUTUN} align-top motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
                       >
-                        <td className={ILK_HUCRE}>
-                          <span
-                            className={`flex items-center gap-3 ${ILK_HUCRE_ICERIK}`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="flex size-8 shrink-0 items-center justify-center bg-muted font-heading text-heading-sm text-foreground transition-colors duration-200 group-hover/satir:bg-secili group-hover/satir:text-secili-yazi"
-                            >
-                              {s.ad.charAt(0).toLocaleUpperCase("tr")}
-                            </span>
+                        <td>
+                          <span className="flex items-center gap-3">
                             <span className="font-medium whitespace-nowrap text-foreground">
                               {s.ad}
                             </span>

@@ -176,7 +176,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | Süre | Renk ve hover 200 ms; kayan öğe 300 ms; giriş 400 ms (`belir`); oran çubuğu 800 ms (`dolum`). |
 | Eğri | `ease-out` (girişte `cubic-bezier(0.22, 1, 0.36, 1)`, token'da). |
 | Ne canlanır | Yalnız değişen özellik (`transition-colors`, `transition-transform`, `transition-[translate,background-color]`); keyfi süre yok. |
-| Hover | Düğme en çok 1px yükselir; tablo satırında soldan çubuk uzar, içerik 4px sağa kayar. |
+| Hover | Düğme en çok 1px yükselir; tablo satırında yalnız zemin `uzerine` olur. |
 | Hareketi azaltma | Animasyon yalnız `motion-safe:animate-*`; geçişte `motion-reduce:transition-none`. |
 | Anlam | Bilgi animasyon bitmeden de okunur. |
 
@@ -207,7 +207,8 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 
 **Tablo** (`components/tablo.ts`)
 - Başlık satırı `<tr className="bg-krem">`: gri şerit, uçları 7px; başlık hücresi `TABLO_BASLIK` (Montserrat 14/600; yer yetmezse iki satıra iner, alta hizalı) ya da çok sütunlu dar tabloda daha sıkı `TABLO_BASLIK_SIKI`.
-- Satır `SATIR`: üzerine gelince `uzerine`; ilk hücre `ILK_HUCRE`: solunda `secili` renkli çubuk uzar, içerik hafifçe sağa kayar.
+- Satır `SATIR`: üzerine gelince yalnız zemin `uzerine` olur; solda çubuk, adın altında çizgi, adın yanında baş harf kutusu olmaz (22 Aralık).
+- Ayrıntısı olan satırın tamamı tıklanır: satır `TIKLANIR_SATIR`, addaki bağlantı `SATIR_BAGLANTISI`; satırdaki öteki bağlantılar `SATIR_USTU`.
 - Tablo önce sığdırılır: sütunlar daralır, başlık gerekirse iki satıra iner (`TABLO_BASLIK_SIKI`). Yana kaydırma yalnız sütun sayısı veriyle büyüyen tablolarda kalır (ör. haftalar).
 
 **Aç/kapa** (`components/ac-kapa.ts` · `AC_KAPA_OZET`)
@@ -268,7 +269,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 | --- | --- | --- |
 | Renk, yazı, köşe, gölge, hareket token'ları | `app/globals.css` (`@theme` ve `[data-mode="gece"]`) | §3, §6, §7 değerleri |
 | Sayfa, kutu, başlık, düğme, girdi | `components/gorunum.ts` | `SAYFA`, `KUTU`, `BOLUM_BASLIGI`, `ALT_BASLIK`, `DUGME_BIRINCIL`, `GIRDI` |
-| Tablo | `components/tablo.ts` | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `ILK_HUCRE`, `ILK_HUCRE_ICERIK` |
+| Tablo | `components/tablo.ts` | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `TIKLANIR_SATIR`, `SATIR_BAGLANTISI`, `SATIR_USTU` |
 | Aç/kapa | `components/ac-kapa.ts` | `AC_KAPA_OZET` |
 | Filtre | `components/AcilirFiltre.tsx`, `components/GosterSatiri.tsx` | §8 Filtre |
 | Açılır seçim | `components/AcilirSecim.tsx` | §8 |

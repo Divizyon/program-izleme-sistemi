@@ -4,12 +4,7 @@ import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { SayacKarti } from "@/components/SayacKarti";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK_SIKI,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
@@ -164,11 +159,9 @@ function GunlukAktifligi({
                 <tr key={s.gun} className={SATIR}>
                   <th
                     scope="row"
-                    className={`${TABLO_HUCRE} ${DAR} font-normal tabular-nums ${ILK_HUCRE}`}
+                    className={`${TABLO_HUCRE} ${DAR} font-normal tabular-nums`}
                   >
-                    <span className={`block ${ILK_HUCRE_ICERIK}`}>
-                      {formatGun(s.gun)}
-                    </span>
+                    <span className="block">{formatGun(s.gun)}</span>
                   </th>
                   <td className={`${TABLO_HUCRE} whitespace-nowrap`}>
                     {!s.programGunu
@@ -220,10 +213,8 @@ function EtkinlikTablosu({ detay }: { detay: EtkinlikDetayi }) {
         <tbody>
           {detay.satirlar.map((s) => (
             <tr key={s.id} className={SATIR}>
-              <td className={`${TABLO_HUCRE} ${DAR} tabular-nums ${ILK_HUCRE}`}>
-                <span className={`block ${ILK_HUCRE_ICERIK}`}>
-                  {formatTarihSaat(s.baslangic)}
-                </span>
+              <td className={`${TABLO_HUCRE} ${DAR} tabular-nums`}>
+                <span className="block">{formatTarihSaat(s.baslangic)}</span>
               </td>
               <td className={`${TABLO_HUCRE} font-medium`}>{s.baslik}</td>
               <td className={`${TABLO_HUCRE} ${DAR}`}>

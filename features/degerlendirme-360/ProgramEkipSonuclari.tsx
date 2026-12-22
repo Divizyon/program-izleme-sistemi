@@ -6,12 +6,7 @@ import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 import {
   SONUC_TURLERI,
@@ -175,13 +170,9 @@ export function ProgramEkipSonuclari({
                 >
                   <th
                     scope="row"
-                    className={`${HUCRE} ${ILK_HUCRE} font-medium whitespace-nowrap text-foreground`}
+                    className={`${HUCRE} font-medium whitespace-nowrap text-foreground`}
                   >
-                    <span
-                      className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                    >
-                      {p.ad}
-                    </span>
+                    <span className="flex items-center gap-2">{p.ad}</span>
                   </th>
                   <Deger o={p.turler[tur]} />
                   {ekip && !ekip.sonucVar ? (
@@ -197,9 +188,9 @@ export function ProgramEkipSonuclari({
             <tr className={`${SATIR} motion-safe:animate-belir`}>
               <th
                 scope="row"
-                className={`${HUCRE} ${ILK_HUCRE} font-heading text-heading-sm whitespace-nowrap text-foreground`}
+                className={`${HUCRE} font-heading text-heading-sm whitespace-nowrap text-foreground`}
               >
-                <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
+                <span className="flex items-center gap-2">
                   {genelSatirAdi(tur)}
                 </span>
               </th>
