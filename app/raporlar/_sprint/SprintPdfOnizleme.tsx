@@ -5,7 +5,7 @@ import { formatOran } from "@/lib/devam";
 import { PdfPenceresi, type KagitBoyutu } from "../_aylik/PdfPenceresi";
 import { useYorum } from "./DirektorYorumu";
 import { gunMetni, type SayiKarti, type SprintRaporuModeli } from "./model";
-import { DURUM_ZEMINI, EKIP_DURUMU, KART_ZEMINI, ekipZemini } from "./renkler";
+import { DURUM_ZEMINI, EKIP_DURUMU, ekipZemini } from "./renkler";
 
 // Sprint raporunun PDF sayfaları (Sprint raporu V1, tuvaldeki "PDF önizleme").
 // A4'te iki sayfa (1: başlık, plan, tamamlanma · 2: zaman, risk, ekip,
@@ -33,10 +33,6 @@ function Kartlar({ kartlar }: { kartlar: SayiKarti[] }) {
     >
       {kartlar.map((k) => (
         <div key={k.etiket} className="pdf-kart">
-          <span
-            aria-hidden="true"
-            className={`pdf-kart-serit ${KART_ZEMINI[k.renk]}`}
-          />
           <span className="pdf-kucuk">{k.etiket}</span>
           <span className="pdf-kart-deger pdf-kart-deger-kucuk">
             {k.deger ?? "Veri yok"}

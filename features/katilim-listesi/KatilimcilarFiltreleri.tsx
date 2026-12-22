@@ -332,7 +332,9 @@ function Kutu({ isaretli }: { isaretli: boolean }) {
     <span
       aria-hidden="true"
       className={`flex size-5 shrink-0 items-center justify-center rounded-sm border-2 ${
-        isaretli ? "border-brand bg-brand text-siyah" : "border-border bg-card"
+        isaretli
+          ? "border-brand bg-brand text-btn-text"
+          : "border-border bg-card"
       }`}
     >
       {isaretli && <Ikon ad="tik" className="size-3" />}

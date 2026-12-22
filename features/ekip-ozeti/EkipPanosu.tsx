@@ -22,8 +22,8 @@ export interface UretimOzeti {
 }
 
 const RENK = {
-  marka: { cizgi: "stroke-brand", zemin: "bg-brand" },
-  krem: { cizgi: "eo-krem-cizgi", zemin: "eo-krem-zemin" },
+  marka: { cizgi: "stroke-grafik", zemin: "bg-grafik" },
+  ikinci: { cizgi: "stroke-chart-2", zemin: "bg-chart-2" },
   gri: { cizgi: "stroke-muted-foreground", zemin: "bg-muted-foreground" },
   soluk: {
     cizgi: "stroke-muted-foreground/30",
@@ -91,7 +91,7 @@ export function EkipPanosu({
 }) {
   return (
     <div className="flex flex-col gap-4.5">
-      <span className="eo-sekme self-end bg-brand font-bold text-siyah">
+      <span className="eo-sekme self-end bg-brand font-bold text-btn-text">
         Ekipler
       </span>
       <Kartlar pano={pano} uretim={uretim} esik={esik} />
@@ -137,7 +137,7 @@ function Kartlar({
         alt="geldi"
         dilimler={[
           pay("Katıldı", "marka", d.katildi),
-          pay("Online", "krem", d.online),
+          pay("Online", "ikinci", d.online),
           pay("Mazeretli", "gri", d.mazeretli),
           pay("Katılmadı", "kotu", d.katilmadi),
         ]}
@@ -274,7 +274,7 @@ function HalkaKart({
   );
   return (
     <article
-      className={`eo-giris flex min-w-0 flex-col gap-4 rounded-md border bg-card px-6 py-5.5 ${kenar}`}
+      className={`ic-kutu eo-giris flex min-w-0 flex-col gap-4 rounded-md border bg-card px-6 py-5.5 ${kenar}`}
       style={{ animationDelay: `${sira * 150}ms` }}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -331,7 +331,7 @@ function HalkaKart({
             y="58"
             textAnchor="middle"
             fontSize="21"
-            className="fill-foreground font-mono"
+            className="sayi-vurgu fill-foreground font-mono"
           >
             {deger}
           </text>
@@ -425,7 +425,7 @@ function HaftalikDevam({ pano, esik }: { pano: Pano; esik: number }) {
               {ekipler.map((e) => (
                 <li
                   key={e.id}
-                  className={`${SATIR} rounded-md border border-border bg-card px-4.5 py-2 transition-[translate,border-color] duration-150 hover:-translate-y-px hover:border-brand/45 motion-reduce:transition-none`}
+                  className={`ic-kutu ${SATIR} rounded-md border border-border bg-card px-4.5 py-2 transition-[translate,border-color] duration-150 hover:-translate-y-px hover:border-brand/45 motion-reduce:transition-none`}
                 >
                   <div className="min-w-0">
                     <h3 className="eo-ekip truncate text-foreground">{e.ad}</h3>
@@ -598,7 +598,7 @@ function KatilimTablosu({ ekipler }: { ekipler: readonly PanoEkibi[] }) {
                   <Cubuk oran={e.programGunu} renk="marka" />
                 </td>
                 <td>
-                  <Cubuk oran={e.diger} renk="krem" />
+                  <Cubuk oran={e.diger} renk="ikinci" />
                 </td>
                 <td className="text-center">
                   <KritikRozeti sayi={e.kritik} yok="—" />
@@ -620,7 +620,7 @@ function Cubuk({
   renk,
 }: {
   oran: number | null;
-  renk: "marka" | "krem";
+  renk: "marka" | "ikinci";
 }) {
   return (
     <span className="inline-flex items-center gap-2.5">

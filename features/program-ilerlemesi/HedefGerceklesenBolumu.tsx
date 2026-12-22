@@ -96,7 +96,7 @@ function Icerik({
           className="h-2 w-full overflow-hidden rounded-md bg-muted"
         >
           <div
-            className="h-full origin-left rounded-md bg-brand motion-safe:animate-dolum"
+            className="h-full origin-left rounded-md bg-grafik motion-safe:animate-dolum"
             style={{ width: `${Math.min(100, Math.max(0, yuzde))}%` }}
           />
         </div>

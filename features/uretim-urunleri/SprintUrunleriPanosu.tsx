@@ -36,8 +36,11 @@ const TUR_RENKLERI: Record<DalKodu, number[]> = {
   animasyon: [4, 8, 6, 7, 2, 3, 1, 5],
   yeni_medya: [5, 7, 8, 2, 3, 6, 1, 4],
 };
-/** Aşama koyuluğu (Fikir → Yayında), tasarımdaki tint katsayıları. */
-const KOYULUK = [0.16, 0.38, 0.66, 1];
+/**
+ * Aşama koyuluğu (Fikir → Yayında). En koyusu %60: yazı dört aşamada da
+ * `foreground` kalır, kutudan kutuya renk değiştirmez (DESIGN_RULES §4).
+ */
+const KOYULUK = [0.14, 0.3, 0.45, 0.6];
 const tint = (renk: string, a: number) =>
   `color-mix(in srgb, ${renk} ${Math.round(a * 100)}%, var(--color-card))`;
 const degisken = (v: Record<string, string | number>) => v as CSSProperties;
@@ -163,7 +166,7 @@ function Kutular({
                     <div
                       key={si}
                       title={`${col.n} · ${URUN_ASAMALARI[si]}: ${v} ürün`}
-                      className={`${"tmc"} ${kucuk ? "tmcKucuk" : "tmcBuyuk"} ${si >= 2 ? "koyu" : ""}`}
+                      className={`${"tmc"} ${kucuk ? "tmcKucuk" : "tmcBuyuk"}`}
                       style={{
                         top,
                         width: cw,

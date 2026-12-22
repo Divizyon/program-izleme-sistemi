@@ -185,8 +185,8 @@ function Grafik({
               key={nokta.no}
               title={`${nokta.no}. hafta · ${formatKisaGun(nokta.baslangic)}: ${formatOran(n.oran)}${n.devamEdiyor ? " (sürüyor)" : ""}`}
               className={`absolute -translate-x-1/2 -translate-y-1/2 border-2 border-card ${
-                sonMu ? "size-3.5 bg-brand" : "size-2 bg-brand"
-              } ${n.devamEdiyor ? "bg-card ring-2 ring-brand" : ""}`}
+                sonMu ? "size-3.5 bg-grafik" : "size-2 bg-grafik"
+              } ${n.devamEdiyor ? "bg-card ring-2 ring-grafik" : ""}`}
               style={{
                 left: `${(x(n.i, adet) / G) * 100}%`,
                 top: `${(y(n.oran) / Y) * 100}%`,

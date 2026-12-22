@@ -48,7 +48,10 @@ export function SutunGrafik({
     <GrafikBilgiKutusu bosMetin="Bir sütunun üzerine gelin: kesin değer burada görünür.">
       <figure className="flex w-full flex-col gap-3">
         <p className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-          <span aria-hidden="true" className="inline-block size-2.5 bg-brand" />
+          <span
+            aria-hidden="true"
+            className="inline-block size-2.5 bg-grafik"
+          />
           {seriAdi}
         </p>
         <div
@@ -64,7 +67,7 @@ export function SutunGrafik({
             >
               {s.deger !== null && s.deger > 0 && ust > 0 && (
                 <div
-                  className="w-3/4 max-w-10 bg-brand"
+                  className="w-3/4 max-w-10 bg-grafik"
                   style={{ height: `${(s.deger / ust) * 100}%` }}
                 />
               )}

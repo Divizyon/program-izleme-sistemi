@@ -14,7 +14,9 @@ import {
 import { Ikon } from "@/components/Ikon";
 import { DUGME_BIRINCIL, GIRDI } from "@/components/gorunum";
 import { temaSec, useTema } from "@/components/useTema";
+import { useYaziTipi, yaziTipiSec } from "@/components/useYaziTipi";
 import { TEMALAR } from "@/lib/tema";
+import { YAZI_TIPLERI } from "@/lib/yazi-tipi";
 
 import {
   adSoyadKaydet,
@@ -429,8 +431,40 @@ function ParolaFormu({ eposta }: { eposta: string }) {
   );
 }
 
+/** Temanın küçük ekranı: menü, vurgu çizgisi, kart, çubuklar ve düğme. */
+function OrnekEkran() {
+  return (
+    <>
+      <span className="flex w-8 shrink-0 flex-col gap-1.5 border-r border-kabuk-cizgi bg-kabuk p-1.5">
+        <span className="h-1.5 rounded-sm bg-brand" />
+        <span className="h-2.5 rounded-sm bg-menu-secili" />
+        <span className="h-1 rounded-sm bg-accent" />
+        <span className="h-1 rounded-sm bg-accent" />
+        <span className="h-1 rounded-sm bg-accent" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="h-3 border-b-2 border-kehribar bg-kabuk" />
+        <span className="m-2 flex flex-1 flex-col justify-between rounded-md border border-border bg-card p-2 shadow-card">
+          <span className="flex items-center justify-between">
+            <span className="h-1.5 w-8 rounded-sm bg-foreground" />
+            <span className="h-2.5 w-5 rounded-sm bg-brand" />
+          </span>
+          <span className="flex h-7 items-end gap-1">
+            <span className="h-3 flex-1 rounded-sm bg-chart-1/50" />
+            <span className="h-5 flex-1 rounded-sm bg-chart-1" />
+            <span className="h-4 flex-1 rounded-sm bg-chart-2" />
+            <span className="h-6 flex-1 rounded-sm bg-chart-3" />
+            <span className="h-3.5 flex-1 rounded-sm bg-chart-5" />
+          </span>
+        </span>
+      </span>
+    </>
+  );
+}
+
 function GorunumBolumu() {
   const secili = useTema();
+  const seciliYazi = useYaziTipi();
   return (
     <>
       <h3 className="font-heading text-heading-md text-foreground">Görünüm</h3>
@@ -447,25 +481,65 @@ function GorunumBolumu() {
                 name="tema"
                 value={t.anahtar}
                 checked={secili === t.anahtar}
-                onChange={() => temaSec(t.anahtar)}
+                onChange={(e) =>
+                  temaSec(t.anahtar, e.currentTarget.nextElementSibling)
+                }
                 className="peer sr-only"
               />
               {/* Örnek kutusu renklerini kendi data-tema'sından alır. */}
               <span
                 aria-hidden="true"
                 data-tema={t.anahtar}
-                className="tema-ornegi relative mb-1.5 block h-18 overflow-hidden rounded-md border border-border outline-offset-2 outline-foreground peer-checked:outline-2"
+                className="tema-ornegi mb-1.5 flex h-24 overflow-hidden rounded-md border border-border outline-offset-2 outline-foreground transition-transform duration-200 peer-checked:outline-2 hover:-translate-y-0.5 motion-reduce:transition-none"
               >
-                <span className="absolute inset-x-3 -bottom-1.5 flex h-10 justify-between rounded-md bg-card p-2 shadow-card">
-                  <span className="h-1.5 w-8 rounded-sm bg-foreground" />
-                  <span className="size-3.5 rounded-sm bg-brand" />
-                </span>
+                <OrnekEkran />
               </span>
               <span className="font-heading text-body-sm font-bold text-foreground">
                 {t.ad}
               </span>
               <span className="text-label text-muted-foreground">
                 {t.aciklama}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 text-body-md text-muted-foreground">
+          Yazı tipi. Örnekteki sayı ekranlardaki gösterge boyundadır.
+        </legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {YAZI_TIPLERI.map((y) => (
+            <label
+              key={y.anahtar}
+              className="flex min-w-0 cursor-pointer flex-col gap-0.5 rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring"
+            >
+              <input
+                type="radio"
+                name="yazi"
+                value={y.anahtar}
+                checked={seciliYazi === y.anahtar}
+                onChange={() => yaziTipiSec(y.anahtar)}
+                className="peer sr-only"
+              />
+              {/* Örnek, yazı tipini kendi data-yazi'sinden alır. */}
+              <span
+                aria-hidden="true"
+                data-yazi={y.anahtar}
+                className="mb-1.5 flex h-18 flex-col justify-center rounded-md border border-border px-3 outline-offset-2 outline-foreground peer-checked:outline-2"
+              >
+                <span className="font-heading text-display text-foreground">
+                  %68,4
+                </span>
+                <span className="truncate font-sans text-label text-muted-foreground">
+                  1.171 katılım
+                </span>
+              </span>
+              <span className="font-heading text-body-sm font-bold text-foreground">
+                {y.ad}
+              </span>
+              <span className="text-label text-muted-foreground">
+                {y.aciklama}
               </span>
             </label>
           ))}

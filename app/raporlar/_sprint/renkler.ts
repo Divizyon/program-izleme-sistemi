@@ -1,26 +1,8 @@
-import type { DurumRengi, EkipDurumMetni, KartRengi } from "./model";
+import type { DurumRengi, EkipDurumMetni } from "./model";
 
 // Sprint raporunun renk eşlemeleri; ekran ve PDF aynı sınıfları kullanır.
 // Sınıflar tam yazılır (Tailwind taraması için). Renk tek başına anlam
 // taşımaz: her dilim ve durum yazıyla da gösterilir.
-
-/** Sayı kartının sol şeridi (ekran). */
-export const KART_SERIDI: Record<KartRengi, string> = {
-  "squad-1": "border-l-squad-1",
-  "squad-2": "border-l-squad-2",
-  "squad-3": "border-l-squad-3",
-  "squad-4": "border-l-squad-4",
-  destructive: "border-l-destructive",
-};
-
-/** Sayı kartının üst şeridi (PDF). */
-export const KART_ZEMINI: Record<KartRengi, string> = {
-  "squad-1": "bg-squad-1",
-  "squad-2": "bg-squad-2",
-  "squad-3": "bg-squad-3",
-  "squad-4": "bg-squad-4",
-  destructive: "bg-destructive",
-};
 
 /** ClickUp durumunun dilim rengi (tuvaldeki tonlar). */
 export const DURUM_ZEMINI: Record<DurumRengi, string> = {
@@ -30,7 +12,7 @@ export const DURUM_ZEMINI: Record<DurumRengi, string> = {
   pending: "bg-squad-2",
   blocked: "bg-destructive",
   completed: "bg-chart-1",
-  in_review: "bg-kehribar",
+  in_review: "bg-chart-6",
   accepted: "bg-squad-3",
   rejected: "bg-chart-5",
   closed: "bg-squad-4",

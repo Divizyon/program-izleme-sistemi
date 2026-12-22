@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { Montserrat, Open_Sans, Roboto_Mono } from "next/font/google";
+import {
+  Geist,
+  IBM_Plex_Sans,
+  Inter,
+  Montserrat,
+  Open_Sans,
+  Plus_Jakarta_Sans,
+  Roboto_Mono,
+} from "next/font/google";
 import { Suspense } from "react";
 
 import { EtkilesimKatmani } from "@/components/EtkilesimKatmani";
@@ -10,6 +18,7 @@ import { SayfaSekmeleri } from "@/features/oturum/SayfaSekmeleri";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
 import { UyariZili } from "@/features/uyarilar/UyariZili";
 import { TEMA_BETIGI, VARSAYILAN_TEMA, temaModu } from "@/lib/tema";
+import { VARSAYILAN_YAZI, YAZI_BETIGI } from "@/lib/yazi-tipi";
 
 import "./globals.css";
 
@@ -17,20 +26,60 @@ import "./globals.css";
 const openSans = Open_Sans({
   variable: "--font-open-sans",
   subsets: ["latin", "latin-ext"],
+  preload: false,
 });
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin", "latin-ext"],
+  preload: false,
 });
 
 const robotoMono = Roboto_Mono({
   variable: "--font-roboto-mono",
   subsets: ["latin", "latin-ext"],
+  preload: false,
 });
 
 /** Sayfaların sunucu süre sınırı (sn); Vercel varsayılanı 300. Servis yolları etkilenmez. */
 export const maxDuration = 60;
+
+// Varsayılan yazı tipi (lib/yazi-tipi.ts). Yalnız bu önceden yüklenir; Ayarlar
+// › Görünüm'deki ötekiler seçilince ya da oradaki örnekte indirilir.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin", "latin-ext"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext"],
+  preload: false,
+});
+
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin", "latin-ext"],
+  preload: false,
+});
+
+const plex = IBM_Plex_Sans({
+  variable: "--font-plex",
+  subsets: ["latin", "latin-ext"],
+  preload: false,
+});
+
+const YAZI_DEGISKENLERI = [
+  openSans,
+  montserrat,
+  robotoMono,
+  jakarta,
+  inter,
+  geist,
+  plex,
+]
+  .map((y) => y.variable)
+  .join(" ");
 
 export const metadata: Metadata = {
   title: "Program İzleme Sistemi",
@@ -44,14 +93,17 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       lang="tr"
       data-tema={VARSAYILAN_TEMA}
       data-mode={temaModu(VARSAYILAN_TEMA)}
+      data-yazi={VARSAYILAN_YAZI}
       // Satır içi betik kayıtlı temayı hidrasyondan önce yazar (T-0.11).
       suppressHydrationWarning
-      className={`${openSans.variable} ${montserrat.variable} ${robotoMono.variable} h-full antialiased`}
+      className={`${YAZI_DEGISKENLERI} h-full antialiased`}
     >
       <head>
-        {/* Kayıtlı temayı ilk çizimden önce uygular; yanıp
+        {/* Kayıtlı temayı ve yazı tipini ilk çizimden önce uygular; yanıp
             sönme olmaz (DESIGN_RULES §11, lib/tema.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: `${TEMA_BETIGI};${YAZI_BETIGI}` }}
+        />
       </head>
       <body className="min-h-full">
         {/* Etkileşimli zemin ağı, giriş ekranında (deneme/ui-ux) */}

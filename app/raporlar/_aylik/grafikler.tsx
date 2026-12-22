@@ -64,7 +64,7 @@ export function AktifKatilimciGrafigi({
               width={genislik}
               height={h}
               rx="4"
-              className={i === n - 1 ? "fill-chart-7" : "fill-chart-1"}
+              className={i === n - 1 ? "fill-chart-7" : "fill-grafik"}
             >
               <title>{`${g.gun}: ${g.kisi} / ${g.payda}`}</title>
             </rect>
@@ -124,7 +124,7 @@ export function PlanHalkasi({
         strokeWidth="12"
         strokeDasharray={`${yuzde} 100`}
         transform="rotate(-90 60 60)"
-        className="stroke-chart-1"
+        className="stroke-grafik"
       />
       <text
         x="60"

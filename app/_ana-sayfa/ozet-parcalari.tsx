@@ -6,7 +6,7 @@ export const KUTU_BASLIGI = "text-body-sm font-semibold text-foreground";
 
 export function Kutu({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-md border border-border p-3">
+    <div className="ic-kutu flex min-w-0 flex-col gap-3 rounded-md border border-border p-3">
       {children}
     </div>
   );

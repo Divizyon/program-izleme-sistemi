@@ -19,7 +19,7 @@ export const KART =
 /** Başlık ve özet kutusu: turuncu çizgili. */
 export const VURGU_KART =
   "min-w-0 rounded-sonuc border border-sonuc-vurgu-cizgi bg-sonuc-zemin px-5 py-4";
-export const IC_KUTU = "rounded-sonuc-ic border border-sonuc-cizgi";
+export const IC_KUTU = "ic-kutu rounded-sonuc-ic border border-sonuc-cizgi";
 export const KART_BASLIGI =
   "font-heading text-heading-md font-extrabold text-foreground";
 export const SAYI = "font-mono tabular-nums";
@@ -167,7 +167,7 @@ export function Bilgi({ ad, children }: { ad: string; children: ReactNode }) {
       <Ikon ad="bilgi" className="size-3.5" />
       <span
         aria-hidden="true"
-        className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-60 max-sm:w-40 rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic p-3 text-left font-sans text-label font-semibold whitespace-normal text-foreground opacity-0 shadow-md transition-opacity duration-200 group-hover/bilgi:visible group-hover/bilgi:opacity-100 group-focus-visible/bilgi:visible group-focus-visible/bilgi:opacity-100 motion-reduce:transition-none"
+        className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-60 rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic p-3 text-left font-sans text-label font-semibold whitespace-normal text-foreground opacity-0 shadow-md transition-opacity duration-200 group-hover/bilgi:visible max-sm:fixed max-sm:inset-x-4 max-sm:bottom-4 max-sm:mb-0 max-sm:w-auto group-hover/bilgi:opacity-100 group-focus-visible/bilgi:visible group-focus-visible/bilgi:opacity-100 motion-reduce:transition-none"
       >
         {children}
       </span>

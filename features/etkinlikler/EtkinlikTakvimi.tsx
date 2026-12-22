@@ -116,13 +116,17 @@ export function EtkinlikTakvimi({
                                 aria-pressed={e.id === seciliId}
                                 aria-label={`${e.baslangicSaati} ${e.ad}, ${turGrubuBilgisi(e.turGrubu).ad}, ${e.katilim === null && durum === "gerceklesti" ? "Kayıt yok" : durumAdi(durum)}`}
                                 title={`${e.baslangicSaati} · ${e.ad} · ${turGrubuBilgisi(e.turGrubu).ad} · ${durumAdi(durum)}`}
-                                className={`flex w-full min-w-0 flex-col items-start gap-0.5 overflow-hidden border-l-3 ${turGrubuBilgisi(e.turGrubu).kenar} px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                                className={`flex w-full min-w-0 flex-col items-start gap-0.5 overflow-hidden px-1.5 py-1 text-left transition-colors duration-200 motion-reduce:transition-none ${
                                   e.id === seciliId
                                     ? "bg-nav-active"
                                     : "hover:bg-muted"
                                 }`}
                               >
                                 <span className="w-full truncate" title={e.ad}>
+                                  <i
+                                    aria-hidden="true"
+                                    className={`me-1 inline-block size-2 rounded-full ${turGrubuBilgisi(e.turGrubu).zemin}`}
+                                  />
                                   <span className="tabular-nums text-muted-foreground">
                                     {e.baslangicSaati}
                                   </span>{" "}

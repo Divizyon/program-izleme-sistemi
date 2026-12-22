@@ -254,7 +254,7 @@ function Gosterge({
 }) {
   return (
     <div
-      className={`flex min-w-0 items-center gap-4 rounded-sonuc-ic border p-4 text-left ${cizgi}`}
+      className={`ic-kutu flex min-w-0 items-center gap-4 rounded-sonuc-ic border p-4 text-left ${cizgi}`}
     >
       {sol}
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -338,7 +338,7 @@ function YetkinlikOrtalamalari({
         <Bos>Bu dönemde değerlendirmeye katılan ekip yok.</Bos>
       ) : (
         <>
-          <div className="rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic px-4 py-3 text-label">
+          <div className="ic-kutu rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic px-4 py-3 text-label">
             <p className="text-body-sm font-bold text-foreground">
               {ekip}
               <span className="font-normal text-sonuc-soluk">
@@ -492,12 +492,12 @@ function farkOku(fark: number): string {
   return `${f > 0 ? "▲" : "▼"} ${ortYaz(Math.abs(f))} ${f > 0 ? "üstünde" : "altında"}`;
 }
 
-/** Seviye renkleri, en yüksekten en düşüğe. */
+/** Seviye renkleri, en yüksekten en düşüğe: tek rengin tonları, tek yazı rengi. */
 const SEVIYE_ZEMINLERI = [
-  "bg-sonuc-dolu text-sonuc-dolu-yazi",
-  "bg-sonuc-yeterli text-page-acik",
-  "bg-sonuc-gelismeli text-foreground",
-  "bg-muted text-foreground",
+  "bg-chart-1/60 text-foreground",
+  "bg-chart-1/45 text-foreground",
+  "bg-chart-1/30 text-foreground",
+  "bg-chart-1/14 text-foreground",
 ] as const;
 const seviyeZemini = (i: number) =>
   SEVIYE_ZEMINLERI[Math.min(i, SEVIYE_ZEMINLERI.length - 1)];
@@ -580,7 +580,9 @@ function SeviyeDagilimiKarti({
                           {e.kisi > 0 ? `${e.kisi} kişi` : "sonuç yok"}
                         </span>
                       </span>
-                      <span className="flex h-7 overflow-hidden rounded-sm bg-sonuc-vurgu/10">
+                      <span
+                        className={`flex h-7 overflow-hidden rounded-sm ${e.kisi > 0 ? "bg-card" : "bg-sonuc-vurgu/10"}`}
+                      >
                         {seviyeler.map((s, i) => {
                           if (!e.sayilar[i]) return null;
                           const pay = e.sayilar[i] / e.kisi;
