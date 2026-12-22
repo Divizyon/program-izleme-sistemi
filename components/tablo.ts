@@ -29,7 +29,7 @@ export const SATIR_USTU = "relative z-10";
  *   taşmasın diye, 16 Aralık), alta hizalanır.
  * - TABLO_BASLIK_SIKI: çok sütunlu ya da dar tablolar; başlık gerekirse iki
  *   satıra iner, alta hizalanır.
- * Başlık satırının gri zemini ve 7px köşeleri globals.css'te
+ * Başlık satırının gri zemini ve 5px köşeleri globals.css'te
  * (thead > tr.bg-krem): <tr className="bg-krem"> yeterli.
  */
 export const TABLO_BASLIK =

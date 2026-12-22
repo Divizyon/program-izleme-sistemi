@@ -126,10 +126,9 @@ function Ok({ yon }: { yon: "sol" | "sag" }) {
   );
 }
 
-// Tuvaldeki yuvarlak ikon düğmeleri (önceki / sonraki / kapat).
-const YUVARLAK_DUGME =
-  // tasarim-kurallari-yoksay: bildirim ayrıntısındaki yuvarlak düğmeler tuval tasarımı (195, kabuk istisnası)
-  "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-kabuk-cizgi bg-kabuk text-foreground transition-[background-color,translate] duration-200 hover:-translate-y-0.5 hover:bg-kabuk-uzerine motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+// İkon düğmeleri (önceki / sonraki / kapat).
+const IKON_DUGME =
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-kabuk-cizgi bg-kabuk text-foreground transition-[background-color,translate] duration-200 hover:-translate-y-0.5 hover:bg-kabuk-uzerine motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const ALT_DUGME =
   "inline-flex h-11 items-center justify-center gap-2 rounded-md border border-kabuk-cizgi bg-kabuk px-4.5 text-body-md font-semibold whitespace-nowrap text-foreground transition-colors duration-150 hover:bg-kabuk-uzerine motion-reduce:transition-none";
@@ -415,7 +414,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
           </div>
 
           <div
-            className="overflow-y-auto px-2 pt-1 pb-2.5"
+            className="overflow-x-hidden overflow-y-auto px-2 pt-1 pb-2.5"
             aria-busy={okunuyor}
           >
             {okuma === null ? (
@@ -527,7 +526,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 type="button"
                 aria-label="Önceki bildirim"
                 onClick={() => adim(-1)}
-                className={YUVARLAK_DUGME}
+                className={IKON_DUGME}
               >
                 <Ok yon="sol" />
               </button>
@@ -535,7 +534,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 type="button"
                 aria-label="Sonraki bildirim"
                 onClick={() => adim(1)}
-                className={YUVARLAK_DUGME}
+                className={IKON_DUGME}
               >
                 <Ok yon="sag" />
               </button>
@@ -544,7 +543,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 aria-label="Kapat"
                 autoFocus
                 onClick={() => setSecili(null)}
-                className={YUVARLAK_DUGME}
+                className={IKON_DUGME}
               >
                 <svg
                   aria-hidden="true"

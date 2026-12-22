@@ -66,16 +66,14 @@ export type MenuDisiYer =
  * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
-  // Yazılım Programı › Ekip Özeti
-  direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program Geneli" },
-  gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük Aktiflik" },
-  gunluk_talepler: { ust: "ekip_ozeti", sekme: "Talepler" },
-  kritik_esik: { ust: "ekip_ozeti", sekme: "Kritik Eşik" },
-  haftalik_grafik: { ust: "ekip_ozeti", sekme: "Haftalık Devam" },
-  ekip_haftalik_karsilastirma: {
-    ust: "haftalik_grafik",
-    sekme: "Ekip Karşılaştırması",
-  },
+  // Yazılım Programı › Ekip Özeti. Sekme şeridi 22 Aralık'ta kalktı; bu
+  // ekranlar adresle ya da bağlantıyla açılır.
+  direktorluk_ozeti: { ust: "ekip_ozeti" },
+  gunluk_aktiflik: { ust: "ekip_ozeti" },
+  gunluk_talepler: { ust: "ekip_ozeti" },
+  kritik_esik: { ust: "ekip_ozeti" },
+  haftalik_grafik: { ust: "ekip_ozeti" },
+  ekip_haftalik_karsilastirma: { ust: "haftalik_grafik" },
   ekip_haftalik_degisim: { ust: "ekip_ozeti" },
   katilimci_haftalik_degisim: { ust: "ekip_haftalik_degisim" },
   // Katılımcılar › Katılımcı listesi. "Katılım" ekranı kalktı (Sıla Aktaş,
@@ -87,9 +85,9 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
     ust: "degerlendirme_360",
     sekme: "İlerleme Yok Eşikleri",
   },
-  // Yazılım Programı › Program Planı (ürün hedefi bu başlığın içinde, menüde değil)
-  urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün Hedefi" },
-  plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve Gerçekleşme" },
+  // Yazılım Programı › Program Planı (sekmeleri 22 Aralık'ta kalktı)
+  urun_hedefi: { ust: "baslangic_plani" },
+  plan_ozeti: { ust: "baslangic_plani" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
   // Yazılım Programı › Program İlerlemesi
   ekip_listesi: { ust: "program_ilerlemesi" },
@@ -103,6 +101,7 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   kaynak_durumu: { yer: "ayarlar" },
   eslesmeyen_kayitlar: { yer: "ayarlar" },
   erisim_kayitlari: { yer: "ayarlar" },
+  uyari_ayarlari: { yer: "ayarlar" },
 };
 
 /** Bir menü öğesinin sayfa sekmesi (195). */

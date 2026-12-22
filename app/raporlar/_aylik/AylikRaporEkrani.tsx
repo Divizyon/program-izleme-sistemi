@@ -1,9 +1,8 @@
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { KUTU, SAYFA } from "@/components/gorunum";
 
-import { RAPOR_BASLIGI } from "./dugmeler";
+import { AYLIK_KART_RENGI, RAPOR_BASLIGI } from "./dugmeler";
 import { EkipSeyriGrafigi } from "./EkipSeyriGrafigi";
-import { SayacKarti } from "@/components/SayacKarti";
 import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { formatOran } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
@@ -101,9 +100,10 @@ export async function AylikRaporEkrani({
       <RaporGecisi gorunum="aylik">
         <RaporSeridi
           gorunum="aylik"
-          ust="Aylık rapor"
-          baslik={model.baslik}
-          alt={model.aralik}
+          ust="DİVİZYON · PROGRAM İZLEME"
+          baslik="Aylık rapor"
+          alt={model.baslik}
+          tarih={formatGun(veri.bugun)}
           gecisAdresi={raporAdresi("sprint", { ay, sprint: seciliSprint })}
           araclar={
             <RaporAraclari
@@ -151,20 +151,35 @@ export function RaporAraclari({
 export function AylikRaporIcerigi({ model }: { model: AylikRaporModeli }) {
   return (
     <>
+      {/* PDF'in ilk sayfasındaki kartlar: üstte renkli çizgi, etiket, değer. */}
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {model.kartlar.map((k, i) => (
-          <SayacKarti
+          <div
             key={k.etiket}
-            sira={i}
-            etiket={k.etiket}
-            deger={k.deger ?? "Veri yok"}
-            ek={
-              <>
-                {k.ek && <span className="me-2">{k.ek}</span>}
-                {k.alt && <span className="block">{k.alt}</span>}
-              </>
-            }
-          />
+            style={{ animationDelay: `${i * 60}ms` }}
+            className={`${KUTU} relative flex flex-col gap-1 overflow-hidden p-4! pt-5!`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-0 top-0 h-1 ${AYLIK_KART_RENGI[i] ?? "bg-chart-1"}`}
+            />
+            <dt className="text-body-sm text-muted-foreground">{k.etiket}</dt>
+            <dd className="flex flex-col gap-1">
+              <span className="font-heading text-display font-extrabold text-foreground tabular-nums">
+                {k.deger ?? "Veri yok"}
+                {k.ek && (
+                  <span className="ms-2 text-heading-md text-muted-foreground">
+                    {k.ek}
+                  </span>
+                )}
+              </span>
+              {k.alt && (
+                <span className="text-body-sm text-muted-foreground">
+                  {k.alt}
+                </span>
+              )}
+            </dd>
+          </div>
         ))}
       </dl>
 

@@ -476,8 +476,8 @@ function GorunumBolumu() {
 }
 
 /**
- * Veri bölümü (195): kaynak durumu, eşleşmeyen kayıtlar ve erişim kayıtları
- * sayfalarına bağlantılar. Liste sunucuda role göre süzülür
+ * Veri bölümü (195): kaynak durumu, eşleşmeyen kayıtlar, erişim kayıtları ve
+ * uyarı ayarları sayfalarına bağlantılar. Liste sunucuda role göre süzülür
  * (profil.ts · veriBaglantilari). Bağlantıya tıklanınca bu modal kapanır
  * (layout'ta durduğu için kendiliğinden kapanmaz) ve ekran ayrı sayfa değil,
  * sayfa penceresinde açılır (app/@modal, components/SayfaPenceresi.tsx).
@@ -493,7 +493,7 @@ function VeriBolumu({
     <>
       <h3 className="font-heading text-heading-md text-foreground">Veri</h3>
       <p className="text-body-md text-muted-foreground">
-        Veri kaynaklarının durumu ve kayıtlar.
+        Veri kaynaklarının durumu, kayıtlar ve uyarı ayarları.
       </p>
       <ul className="flex flex-col gap-2">
         {baglantilar.map((b) => (

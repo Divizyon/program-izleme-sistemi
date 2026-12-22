@@ -129,27 +129,26 @@
   --color-menu-secili-yazi: #8a4200;
   --color-kehribar: #f5a01a;
   --color-kehribar-yazi: #1b1b1f;
-  /* Kabuk köşeleri (DESIGN_RULES §7 istisnası, 195): menü satırı 14 px,
-     alt satır 10 px, ikon düğmesi ve açılır pencere 12 px, pencere öğesi
-     8 px. Sayfa içi kutu ve düğmeler 7 px kalır. */
-  --radius-menu: 14px;
-  --radius-menu-alt: 10px;
-  --radius-kabuk: 12px;
-  --radius-kabuk-oge: 8px;
+  /* Bütün köşeler 5 px (DESIGN_RULES §7, 22 Aralık): kabuk, bildirim,
+     sonuç ve giriş token'larının adı durur, değeri aynıdır. */
+  --radius-menu: 5px;
+  --radius-menu-alt: 5px;
+  --radius-kabuk: 5px;
+  --radius-kabuk-oge: 5px;
   /* Hesap penceresinin gölgesi (tuval tasarımı). */
   --shadow-kabuk: 0 8px 24px rgb(27 27 31 / 0.12);
   /* Zil penceresi ve bildirim ayrıntısı (195, tuval "Bildirimler"). */
-  --radius-bildirim: 18px;
-  --radius-bildirim-ayrinti: 22px;
+  --radius-bildirim: 5px;
+  --radius-bildirim-ayrinti: 5px;
   /* Bildirim ayrıntısındaki kutular (değer, bilgi kutuları). */
   --radius-bildirim-kutu: 5px;
   /* Sprint ilerlemesi (tuval "squad seçimli" V1): kutular, rozetler, çubuklar. */
   --radius-sprint: 5px;
   /* Değerlendirme sonuçları (PO tasarımı, direktör V2, 20 Aralık): dış kutu,
      iç kutu, etiket ve düğme (hap). Yalnız features/degerlendirme-360. */
-  --radius-sonuc: 16px;
-  --radius-sonuc-ic: 12px;
-  --radius-hap: 999px;
+  --radius-sonuc: 5px;
+  --radius-sonuc-ic: 5px;
+  --radius-hap: 5px;
   --color-sonuc-zemin: #ffffff;
   --color-sonuc-ic: #f6f4ef;
   --color-sonuc-cizgi: #e4e2dc;
@@ -165,8 +164,8 @@
   --color-sonuc-oz: #5b3fb8;
   /* Giriş ekranı (kabuk dışı, DESIGN_RULES §7 istisnası): metin kutusu
      12 px, düğme hap biçimi (tuval PI_MainD). */
-  --radius-giris: 12px;
-  --radius-giris-dugme: 999px;
+  --radius-giris: 5px;
+  --radius-giris-dugme: 5px;
   --shadow-bildirim: 0 24px 60px rgb(20 20 30 / 0.2);
   --shadow-bildirim-ayrinti: 0 30px 80px rgb(0 0 0 / 0.3);
 
@@ -245,11 +244,10 @@
   --text-label--font-weight: 500;
 
   /* ---------- Köşe yarıçapı (§7) ----------
-     deneme/ui-ux (15 Aralık): kutular (kartlar) 7px; DESIGN_RULES'taki 3px
-     tasarım kesinleşince güncellenecek. */
-  --radius-sm: 7px;
-  --radius-md: 7px;
-  --radius-lg: 7px;
+     Her kutu 5px, küçük kutular dahil (Beyza, 22 Aralık). */
+  --radius-sm: 5px;
+  --radius-md: 5px;
+  --radius-lg: 5px;
 
   /* ---------- Gölge: yalnızca kartlarda, Atlassian çift gölgesi (§7) ---------- */
   --shadow-card: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
@@ -1123,7 +1121,7 @@
     min-inline-size: 0;
   }
 
-  /* deneme/ui-ux (15 Aralık): düğmelerin köşesi kutularla aynı (7px):
+  /* deneme/ui-ux (15 Aralık): düğmelerin köşesi kutularla aynı:
      <button>, sekmeler, düğme gibi görünen bağlantılar (inline-flex ve sabit
      yükseklik), kartların ok düğmesi ve bölümlü seçiciler (kutusu ve kayan
      beyaz seçim tuşu dahil). Base katmanında: bir bileşen
@@ -1135,6 +1133,26 @@
   .pano-ok,
   .kayan-secim,
   .kayan-secim > [data-kayan-tus] {
+    border-radius: var(--radius-md);
+  }
+
+  /* Köşesi yazılmamış kutular da 5px (22 Aralık): çerçeveli kutu ve pencere,
+     dolgulu etiket / bilgi kutusu ve üzerine gelince dolan satır. Bitişik
+     hücre ve şerit (border-b, border-r) düz kalır; rounded-* bunu ezer. */
+  .border.border-border,
+  :is(
+      .bg-muted,
+      .bg-card,
+      .bg-krem,
+      .bg-secili,
+      .bg-success-subtle,
+      .bg-warning-subtle,
+      .bg-destructive-subtle,
+      [class*="hover:bg-muted"]
+    ):is([class*=" p-"], [class*=" px-"], [class^="px-"]):not(
+      .border-b,
+      .border-r
+    ) {
     border-radius: var(--radius-md);
   }
 
@@ -1268,7 +1286,7 @@
   position: relative;
 }
 /* Kutuların köşesi (deneme/ui-ux, 15 Aralık): bütün kartlar ve ana sayfanın
- * çerçeveli kutuları 7px; kart ışığı çerçevesi de aynı köşeyi izler. */
+ * çerçeveli kutuları 5px; kart ışığı çerçevesi de aynı köşeyi izler. */
 .kart,
 .cerceve-pano {
   border-radius: var(--radius-md);
@@ -1835,7 +1853,7 @@ main > header:first-child {
 }
 
 /* Tablo başlık satırı (deneme/ui-ux, 16 Aralık): gri zemin hücrelerde,
- * satırın iki ucunda 7px köşe (kutularla aynı). Satıra bg-krem yazmak
+ * satırın iki ucunda 5px köşe (kutularla aynı). Satıra bg-krem yazmak
  * yeterli; zemin satırdan hücrelere taşınır ki köşe görünsün. */
 thead > tr.bg-krem {
   background-color: transparent;
@@ -1925,30 +1943,33 @@ thead > tr.bg-krem > th:last-child {
   }
 }
 
-/* Marketplace vitrini köşeleri: V2 tasarımıyla birebir (Sıla Aktaş, 18 Aralık).
- * 7px kuralından bilerek ayrılır; yalnızca vitrin ve ayrıntı penceresinde. */
+/* Marketplace vitrini köşeleri: V2 tasarımının ayrı ölçüleri 22 Aralık'ta
+ * kalktı, hepsi ortak köşe (5px). Yalnız vitrinin zemin gölgesi elips. */
 .vitrin-hap,
 .kart.vitrin-hap {
+  border-radius: var(--radius-md);
+}
+.vitrin-zemin.vitrin-hap {
   border-radius: 9999px;
 }
 .vitrin-kose-8 {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .vitrin-kose-10 {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .vitrin-kose-14 {
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 .vitrin-kose-16 {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
 }
 .vitrin-kose-20,
 .kart.vitrin-kose-20 {
-  border-radius: 20px;
+  border-radius: var(--radius-md);
 }
 .vitrin-kose-24 {
-  border-radius: 24px;
+  border-radius: var(--radius-md);
 }
 
 /* Sprint ekranları: plana göre geride kalan sütun / çubuk taralı (tuval). */
@@ -2098,6 +2119,8 @@ thead > tr.bg-krem > th:last-child {
 }
 .pdf-kart {
   position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 0.2);
@@ -2422,15 +2445,10 @@ thead > tr.bg-krem > th:last-child {
 
 /* Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint"): tasarımın ölçüleri
  * ve animasyonları. Renkler bileşende token sınıflarıyla. */
-.eo-sekmeler {
-  display: flex;
-  padding: 6px;
-  border-radius: var(--radius-md);
-}
 .eo-sekme {
   display: flex;
   align-items: center;
-  height: 44px;
+  height: 36px;
   padding: 0 20px;
   border-radius: var(--radius-md);
   font-size: 15px;

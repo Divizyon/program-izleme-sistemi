@@ -317,7 +317,7 @@ export async function KatilimciDetayiEkrani({
       <header className="flex items-center gap-4 motion-safe:animate-belir">
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center bg-secili font-heading text-heading-lg text-secili-yazi"
+          className="flex size-12 shrink-0 items-center justify-center rounded-md bg-secili font-heading text-heading-lg text-secili-yazi"
         >
           {ad.charAt(0).toLocaleUpperCase("tr")}
         </span>

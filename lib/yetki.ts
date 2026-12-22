@@ -316,6 +316,14 @@ export const EKRANLAR = {
     veri: "bireysel",
     adres: "/uyarilar",
   },
+  // Uyarı ayarları (E7-T06): türlerin aç / kapat durumu ve eşikler; kişi yok.
+  // 22 Aralık'ta Uyarılar'dan ayrıldı, Ayarlar'dan açılır.
+  uyari_ayarlari: {
+    story: "E7 · Uyarı ayarları",
+    ad: "Uyarı Ayarları",
+    veri: "toplu",
+    adres: "/uyari-ayarlari",
+  },
   // "İlerleme yok" eşikleri (E5-T06, US-5.4.8): yetkinlik başına eşik; kişi yok.
   ilerleme_esikleri: {
     story: "US-5.4.8",

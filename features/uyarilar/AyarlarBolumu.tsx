@@ -71,7 +71,7 @@ function aralikMetni(birim: "percent" | "days" | "periods"): string {
 }
 
 /**
- * Uyarılar sayfasının ayarlar bölümü (E7-T06). 12 tür aç / kapat seçeneği,
+ * Uyarı ayarları (E7-T06; ekranı UyariAyarlariEkrani). 12 tür aç / kapat seçeneği,
  * kuralı ve eşiğiyle listelenir; altında düzenlenebilir ve sabit eşikler.
  */
 export async function AyarlarBolumu() {
@@ -88,7 +88,7 @@ export async function AyarlarBolumu() {
         id="ayarlar-basligi"
         className="flex items-center gap-2 font-heading text-heading-md"
       >
-        Ayarlar
+        Uyarı türleri ve eşikler
       </h2>
       {okuma.durum === "hata" ? (
         <p className="text-body-md text-muted-foreground">Ayarlar okunamadı.</p>

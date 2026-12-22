@@ -126,6 +126,7 @@ describe("panelMenusu (195)", () => {
       "kaynak_durumu",
       "eslesmeyen_kayitlar",
       "erisim_kayitlari",
+      "uyari_ayarlari",
     ] as const) {
       expect(MENU_DISI[e]).toEqual({ yer: "ayarlar" });
     }
@@ -200,24 +201,13 @@ describe("sayfaSekmeleri (195)", () => {
   const adlar = (e: Ekran) => sekmeler[e]?.map((s) => s.ad);
 
   it("menüden çıkan ekranlar bağlı oldukları öğenin sekmelerinde", () => {
-    expect(adlar("ekip_ozeti")).toEqual([
-      "Ekip Özeti",
-      "Program Geneli",
-      "Günlük Aktiflik",
-      "Talepler",
-      "Kritik Eşik",
-      "Haftalık Devam",
-      "Ekip Karşılaştırması",
-    ]);
     expect(adlar("degerlendirme_360")).toEqual([
       "Değerlendirme Sonuçları",
       "İlerleme Yok Eşikleri",
     ]);
-    expect(adlar("baslangic_plani")).toEqual([
-      "Program Planı",
-      "Ürün Hedefi",
-      "Plan ve Gerçekleşme",
-    ]);
+    // Ekip Özeti ve Program Planı'nın sekmeleri 22 Aralık'ta kalktı.
+    expect(adlar("ekip_ozeti")).toBeUndefined();
+    expect(adlar("baslangic_plani")).toBeUndefined();
     // Sprint ilerlemesi tuvalinde sekme yok (20 Aralık): tek sekme kalmaz.
     expect(adlar("program_ilerlemesi")).toBeUndefined();
     expect(sekmeler.raporlar).toBeUndefined();
@@ -231,6 +221,15 @@ describe("sayfaSekmeleri (195)", () => {
       "ilk_guncel_plan", // Plan ve gerçekleşme · PlanSekmeleri
       "katilimci_listesi", // kalktı; adresi katılımcı listesine yönlenir
       "ekip_listesi", // tuvalde sekmesi yok (20 Aralık); adresle açılır
+      // Sekmeleri kalktı (22 Aralık); adresle ya da bağlantıyla açılır.
+      "direktorluk_ozeti",
+      "gunluk_aktiflik",
+      "gunluk_talepler",
+      "kritik_esik",
+      "haftalik_grafik",
+      "ekip_haftalik_karsilastirma",
+      "urun_hedefi",
+      "plan_ozeti",
     ]);
     const sekmede = new Set(
       Object.values(sekmeler).flatMap((l) => l.map((s) => s.ekran)),
@@ -247,13 +246,12 @@ describe("sayfaSekmeleri (195)", () => {
   });
 
   it("seçili sekme en uzun eşleşen adres", () => {
-    const liste = sekmeler.ekip_ozeti ?? [];
-    expect(seciliSekme(liste, "/katilim")).toBe("ekip_ozeti");
-    expect(seciliSekme(liste, "/katilim/haftalik/ekipler")).toBe(
-      "ekip_haftalik_karsilastirma",
+    const liste = sekmeler.degerlendirme_360 ?? [];
+    expect(seciliSekme(liste, EKRANLAR.degerlendirme_360.adres)).toBe(
+      "degerlendirme_360",
     );
-    expect(seciliSekme(liste, "/katilim/gunluk/talepler")).toBe(
-      "gunluk_talepler",
+    expect(seciliSekme(liste, "/degerlendirme/esikler")).toBe(
+      "ilerleme_esikleri",
     );
   });
 

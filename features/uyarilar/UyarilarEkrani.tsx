@@ -1,4 +1,3 @@
-import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
@@ -14,9 +13,6 @@ import { uyarilariYenile } from "@/lib/supabase/uyari-deposu";
 import { formatTarihSaat } from "@/lib/tarih";
 import { kararBekleyenAcikSayisi } from "@/lib/uyari-karar";
 
-import { PanoIskeleti } from "@/components/PanoKarti";
-
-import { AyarlarBolumu } from "./AyarlarBolumu";
 import { uyarilaraEris } from "./erisim";
 import { KararNotuFormu } from "./KararNotuFormu";
 import {
@@ -54,13 +50,13 @@ const KART = KUTU;
 // Başlık hücresi: krem bant, Montserrat; uçları yuvarlak (Ekip özeti tablosu).
 const BASLIK = TABLO_BASLIK;
 
-export const UYARI_TABLOSU =
+const UYARI_TABLOSU =
   "w-full border-separate border-spacing-0 text-left text-body-md";
 
 type Parametre = string | string[] | undefined;
 
-/** Sayfa başlığı ve açıklaması; ekran ve iskeleti (UyarilarIskeleti) ortak. */
-export const UYARILAR_BASLIGI = {
+/** Sayfa başlığı ve açıklaması. */
+const UYARILAR_BASLIGI = {
   baslik: "Uyarılar",
   aciklama: [
     "Program boyunca dikkat isteyen durumlar: ekip, katılımcı ve etkinlik uyarıları.",
@@ -71,9 +67,10 @@ export const UYARILAR_BASLIGI = {
 /**
  * Uyarılar sayfası (E7-T04). Yalnızca Direktörlüğe açık; bildirim yalnızca
  * uygulama içindedir. Açılışta ve "Yenile"de E7-T01'in hesaplaması çalışır,
- * sonra kayıt okunur. Açık uyarılar en yeniden eskiye; kapananlar kapanma
- * zamanıyla "Geçmiş uyarılar"da. Süzme (tür, ekip, konu türü, karar durumu)
- * iki listeye de uygulanır. Katılımcı uyarısında kişinin adı görünür; bunun
+ * sonra kayıt okunur. Açık ve kapanan uyarılar tek listede; durum sütunu
+ * "Açık" ya da kapanma zamanını yazar. Zildeki "Tüm uyarılar"dan pencerede
+ * açılır (app/@modal). Tür ve eşik ayarları ayrı ekranda (UyariAyarlariEkrani).
+ * Süzme (tür, ekip, konu türü, karar durumu) bütün listeye uygulanır. Katılımcı uyarısında kişinin adı görünür; bunun
  * için açılış başına bir erişim kaydı yazılır, yazılamazsa adlar gizlenir
  * (PO Sıla Ergezen, 15 Aralık).
  */
@@ -137,11 +134,6 @@ export async function UyarilarEkrani(
       ) : (
         <Icerik veri={veri} suzme={suzme} />
       )}
-
-      {/* Ayarlar kendi okumasıyla, listeyi bekletmeden akar (performans, 17 Aralık). */}
-      <Suspense fallback={<PanoIskeleti yukseklik="h-64" />}>
-        <AyarlarBolumu />
-      </Suspense>
     </main>
   );
 }
@@ -183,12 +175,19 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
         />
       </section>
 
+      {/* Açık ve geçmiş uyarılar tek listede (22 Aralık): önce açıklar (en
+          yeni önce), sonra kapananlar (en son kapanan önce). */}
       <section
         style={{ animationDelay: "60ms" }}
         className={`flex flex-col gap-4 ${KART}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <BolumBasligi baslik="Açık uyarılar" sayi={acik.length} />
+          <h2 className={BOLUM_BASLIGI}>
+            Tüm uyarılar
+            <span className="text-body-sm font-medium text-muted-foreground tabular-nums">
+              {acik.length} açık · {gecmis.length} geçmiş
+            </span>
+          </h2>
           <p data-karar-bekleyen className="text-body-sm text-muted-foreground">
             Karar alınmamış açık uyarı:{" "}
             <span className="font-medium text-foreground tabular-nums">
@@ -196,49 +195,19 @@ function Icerik({ veri, suzme }: { veri: UyariVerisi; suzme: Suzme }) {
             </span>
           </p>
         </div>
-        {acik.length === 0 ? (
+        {acik.length + gecmis.length === 0 ? (
           <p className="text-body-md text-muted-foreground">
-            {uyarilar.some((u) => u.kapanma === null)
-              ? "Bu seçimde açık uyarı yok."
-              : "Açık uyarı yok."}
+            {uyarilar.length > 0 ? "Bu seçimde uyarı yok." : "Uyarı yok."}
           </p>
         ) : (
-          <UyariTablosu uyarilar={acik} turler={turler} veri={veri} />
-        )}
-      </section>
-
-      <section
-        style={{ animationDelay: "120ms" }}
-        className={`flex flex-col gap-4 ${KART}`}
-      >
-        <BolumBasligi baslik="Geçmiş uyarılar" sayi={gecmis.length} />
-        {gecmis.length === 0 ? (
-          <p className="text-body-md text-muted-foreground">
-            Kapanan uyarı yok.
-          </p>
-        ) : (
-          <UyariTablosu uyarilar={gecmis} turler={turler} veri={veri} gecmis />
+          <UyariTablosu
+            uyarilar={[...acik, ...gecmis]}
+            turler={turler}
+            veri={veri}
+          />
         )}
       </section>
     </>
-  );
-}
-
-export function BolumBasligi({
-  baslik,
-  sayi,
-}: {
-  baslik: string;
-  /** Sayı; iskelette yerine çubuk verilir. */
-  sayi: ReactNode;
-}) {
-  return (
-    <h2 className={BOLUM_BASLIGI}>
-      {baslik}
-      <span className="text-body-sm font-medium text-muted-foreground tabular-nums">
-        {sayi}
-      </span>
-    </h2>
   );
 }
 
@@ -365,8 +334,8 @@ function Suzgec({
   );
 }
 
-/** Uyarı tablosunun başlık satırı; ekran ve iskeleti ortak. */
-export function UyariTablosuBasligi({ gecmis = false }: { gecmis?: boolean }) {
+/** Uyarı tablosunun başlık satırı. */
+function UyariTablosuBasligi() {
   return (
     <thead>
       <tr className="bg-krem">
@@ -388,11 +357,9 @@ export function UyariTablosuBasligi({ gecmis = false }: { gecmis?: boolean }) {
         <th scope="col" className={BASLIK}>
           Açılma
         </th>
-        {gecmis && (
-          <th scope="col" className={BASLIK}>
-            Kapanma
-          </th>
-        )}
+        <th scope="col" className={BASLIK}>
+          Durum
+        </th>
         <th scope="col" className={BASLIK}>
           Karar
         </th>
@@ -408,17 +375,15 @@ function UyariTablosu({
   uyarilar,
   turler,
   veri,
-  gecmis = false,
 }: {
   uyarilar: readonly Uyari[];
   turler: readonly UyariTuru[];
   veri: UyariVerisi;
-  gecmis?: boolean;
 }) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
       <table className={UYARI_TABLOSU}>
-        <UyariTablosuBasligi gecmis={gecmis} />
+        <UyariTablosuBasligi />
         <tbody>
           {uyarilar.map((u, i) => {
             const baglanti = kaynakBaglantisi(u.kaynak);
@@ -448,18 +413,25 @@ function UyariTablosu({
                 <td className="whitespace-nowrap tabular-nums text-muted-foreground">
                   {formatTarihSaat(u.acilma)}
                 </td>
-                {gecmis && (
-                  <td>
-                    <span className="whitespace-nowrap tabular-nums text-muted-foreground">
-                      {u.kapanma ? formatTarihSaat(u.kapanma) : "—"}
-                    </span>
-                    {u.kapanmaNedeni && (
-                      <span className="block text-body-sm text-muted-foreground">
-                        {KAPANMA_NEDENLERI[u.kapanmaNedeni]}
+                <td>
+                  {u.kapanma ? (
+                    <>
+                      <span className="block font-medium text-muted-foreground">
+                        Kapandı
                       </span>
-                    )}
-                  </td>
-                )}
+                      <span className="block text-body-sm whitespace-nowrap text-muted-foreground tabular-nums">
+                        {formatTarihSaat(u.kapanma)}
+                      </span>
+                      {u.kapanmaNedeni && (
+                        <span className="block text-body-sm text-muted-foreground">
+                          {KAPANMA_NEDENLERI[u.kapanmaNedeni]}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="font-medium text-foreground">Açık</span>
+                  )}
+                </td>
                 <td className="min-w-56 align-top">
                   <span className="flex flex-col items-start gap-1.5">
                     <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">

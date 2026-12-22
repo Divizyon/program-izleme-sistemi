@@ -7,9 +7,6 @@ import { BaslangicPlaniEkrani } from "@/features/baslangic-plani/BaslangicPlaniE
 
 const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
   [128, 128, 128, 128].map((y) => ({ kutular: [y] })),
-  [{ kutular: [36], duz: true }],
-  [{ kutular: [62] }],
-  [{ kutular: [26], duz: true }],
 ];
 
 export const metadata: Metadata = {

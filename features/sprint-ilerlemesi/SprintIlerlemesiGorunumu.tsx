@@ -204,14 +204,6 @@ export function SprintIlerlemesiGorunumu({
         ))}
       </div>
 
-      <p className="text-body-sm text-muted-foreground">
-        <b className="text-foreground">Grafikler nasıl okunur?</b> Halka ve
-        yatay çubukta dolu renk tamamlanan, soluk renk bekleyen iştir; çubuktaki
-        dikey çizgi planı gösterir. Haftalık işte soldaki sütun plan, sağdaki
-        tamamlanan iştir; çizgili sütun o haftanın planının %{ESIK}&apos;ının
-        altında kalındığını gösterir.
-      </p>
-
       <div className="grid gap-3 2xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className={`grid gap-3 ${solo ? "" : "lg:grid-cols-2"}`}>
           {etkin.map((s) => (

@@ -3,6 +3,7 @@
 import { formatOran } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
+import { AYLIK_KART_RENGI } from "./dugmeler";
 import { PdfPenceresi, type KagitBoyutu } from "./PdfPenceresi";
 import {
   DOKUM_DURUMLARI,
@@ -32,12 +33,6 @@ export function sayfalaraBol<T>(
   return sayfalar;
 }
 
-const KART_RENGI = [
-  "bg-chart-1",
-  "bg-chart-2",
-  "bg-chart-7",
-  "bg-chart-3",
-] as const;
 const EKIP_RENGI = [
   "bg-chart-1",
   "bg-chart-2",
@@ -97,7 +92,7 @@ function Sayfa({
               <div key={k.etiket} className="pdf-kart">
                 <span
                   aria-hidden="true"
-                  className={`pdf-kart-serit ${KART_RENGI[i] ?? "bg-chart-1"}`}
+                  className={`pdf-kart-serit ${AYLIK_KART_RENGI[i] ?? "bg-chart-1"}`}
                 />
                 <span className="pdf-kucuk">{k.etiket}</span>
                 <span className="pdf-kart-deger">

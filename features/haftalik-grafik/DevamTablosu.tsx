@@ -48,7 +48,7 @@ export function DevamTablosu({
         >
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center bg-krem font-heading text-label text-foreground tabular-nums transition-colors duration-200 group-hover/satir:bg-card"
+            className="flex size-8 shrink-0 items-center justify-center rounded-md bg-krem font-heading text-label text-foreground tabular-nums transition-colors duration-200 group-hover/satir:bg-card"
           >
             {i + 1}
           </span>

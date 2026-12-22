@@ -20,7 +20,7 @@ export function TalepDestekIskeleti() {
       <div aria-hidden="true" className="grafik">
         <IskeletCubugu className="h-5 w-72 max-w-full" />
         <IskeletCubugu className="h-5 w-40" />
-        <svg viewBox="0 0 1200 420" className="cizim" />
+        <div className="cizimAlani" />
         <IskeletCubugu className="h-5 w-80 max-w-full" />
       </div>
     </main>

@@ -1,7 +1,7 @@
 ---
 version: "2.0"
 name: Program İzleme Sistemi
-description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (2.0, 16 Aralık 2026): dokuz tema (varsayılan Buz), Montserrat + Open Sans, 7px köşe, seçili hâl gündüz siyah / gece sarı."
+description: "Direktörlük için katılım, devam ve sprint ilerlemesi izleme paneli. Tek doğru kaynak DESIGN_RULES.md (2.0, 16 Aralık 2026): dokuz tema (varsayılan Buz), Montserrat + Open Sans, 5px köşe, seçili hâl gündüz siyah / gece sarı."
 source: DESIGN_RULES.md
 omitted: # kapsam dışı olanlar
   - section: Voice & Content Strategy
@@ -78,7 +78,7 @@ typography:
   label:
     { fontFamily: Open Sans, fontSize: 12px, fontWeight: 500, lineHeight: 1.4 }
 rounded:
-  her-yer: 7px
+  her-yer: 5px
   nokta: 9999px
 spacing:
   unit: 4px
@@ -170,7 +170,7 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 | Konu           | Kural                                                                                      | Kod                                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Köşe           | 7px her yerde                                                                              | `rounded-sm` / `rounded-md` / `rounded-lg` (hepsi 7px); `button` ve sekmeler `globals.css`'ten alır |
+| Köşe           | 5px her yerde                                                                              | `rounded-sm` / `rounded-md` / `rounded-lg` (hepsi 5px); `button` ve sekmeler `globals.css`'ten alır |
 | Tam yuvarlak   | Yalnız nokta, madde işareti, avatar                                                        | `rounded-full`                                                                                      |
 | Sayfa          | 24px kenar, kutular arası 20px                                                             | `SAYFA`                                                                                             |
 | Kutu           | `card`, 1px `--line`, gölge, 20px iç boşluk, açılışta belirir                              | `KUTU`                                                                                              |
@@ -207,7 +207,7 @@ Gündüz `public/divizyon-logo-gunduz.png`, Gece `public/divizyon-logo-gece.png`
 
 ## Denetim
 
-`npm run check:tasarim` (CI'da ve Claude Code hook'unda) şunları arar: ham renk, renk fonksiyonu, köşeli parantezli keyfi değer, hazır Tailwind paleti, 7px dışı köşe, saydam buz tonu, hareket azaltma, odak halkası, `dark:`, hazır yazı boyutu, marka/grafik rengiyle yazı, durum rengiyle yazı (uyarı), ortak tanımın elle yazılması (uyarı), satır içi görsel stil (uyarı), etiketsiz ikon düğme (uyarı). Bilerek yapılan istisnada satıra `tasarim-kurallari-yoksay: <neden>` yazılır.
+`npm run check:tasarim` (CI'da ve Claude Code hook'unda) şunları arar: ham renk, renk fonksiyonu, köşeli parantezli keyfi değer, hazır Tailwind paleti, 5px dışı köşe, saydam buz tonu, hareket azaltma, odak halkası, `dark:`, hazır yazı boyutu, marka/grafik rengiyle yazı, durum rengiyle yazı (uyarı), ortak tanımın elle yazılması (uyarı), satır içi görsel stil (uyarı), etiketsiz ikon düğme (uyarı). Bilerek yapılan istisnada satıra `tasarim-kurallari-yoksay: <neden>` yazılır.
 
 ## Do's and Don'ts
 

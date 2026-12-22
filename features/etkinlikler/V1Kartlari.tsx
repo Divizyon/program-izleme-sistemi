@@ -235,7 +235,11 @@ export function EkipKirilimiKarti({
   ekipAdlari: Readonly<Record<string, string>>;
 }) {
   const kirilim = ekipKirilimi(ozetler, new Map(Object.entries(ekipAdlari)));
-  const satirlar = kirilim.durum === "var" ? kirilim.satirlar : [];
+  // Ekibi bilinmeyen katılımlar listelenmez (22 Aralık); yalnız ekipler.
+  const satirlar =
+    kirilim.durum === "var"
+      ? kirilim.satirlar.filter((s) => s.ekipId !== null)
+      : [];
   const enCok = Math.max(1, ...satirlar.map((s) => s.katilan));
   // Halkalar dıştan içe; sığmayan ekip yalnız altta yazıyla kalır.
   const halkalar = satirlar.slice(0, HALKA_RENKLERI.length);
@@ -247,7 +251,7 @@ export function EkipKirilimiKarti({
       <h2 id="ekip-kirilimi-karti" className={BOLUM_BASLIGI}>
         Ekip kırılımı
       </h2>
-      {kirilim.durum === "sprint_yok" || kirilim.toplam === 0 ? (
+      {kirilim.durum === "sprint_yok" || satirlar.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
           {kirilim.durum === "sprint_yok"
             ? OZET_METINLERI.sprintYok

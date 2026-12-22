@@ -6,7 +6,7 @@ import { IskeletDuzeni } from "@/components/EkranIskeleti";
 import { SprintRaporuEkrani } from "../_sprint/SprintRaporuEkrani";
 
 const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
-  [{ kutular: [93] }],
+  [{ kutular: [51], duz: true }],
   [{ kutular: [171] }],
   [{ kutular: [436] }],
   [{ kutular: [276] }],
