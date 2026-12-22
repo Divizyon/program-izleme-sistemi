@@ -13,8 +13,6 @@ const kod = (id: number) => String(id).padStart(2, "0");
 // Tuvaldeki squad paleti (01–04 sırasıyla).
 const RENK = ["bg-squad-1", "bg-squad-2", "bg-squad-3", "bg-squad-4"] as const;
 const renk = (i: number) => RENK[i % RENK.length];
-/** Göstergelerin sol çizgisi (tuval: toplam, sonunda, bitmeyen, sonradan). */
-const GOSTERGE_RENGI = [3, 0, 2, 1] as const;
 
 /** Tasarımdaki durum eşikleri: İyi ≥ %90 · Takipte %80–89 · Eşik altı < %80. */
 export const IYI_ESIGI = 90;
@@ -31,17 +29,17 @@ const DURUM = {
   bos: { ad: BOS, sinif: "bg-muted text-muted-foreground", ikon: null },
   iyi: {
     ad: "İyi",
-    sinif: "bg-squad-1 text-siyah",
+    sinif: "bg-success/30 text-foreground",
     ikon: "M3 8.5l3.2 3.2L13 5",
   },
   takipte: {
     ad: "Takipte",
-    sinif: "bg-destructive text-page-acik",
+    sinif: "bg-warning/30 text-foreground",
     ikon: "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 5v4M8 11h.01",
   },
   esik_alti: {
     ad: "Eşik altı",
-    sinif: "bg-squad-3 text-squad-3-yazi",
+    sinif: "bg-destructive/30 text-foreground",
     ikon: "M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5h.01",
   },
 } as const;
@@ -172,13 +170,9 @@ export function SprintSonucuGorunumu({
           <section
             key={k.ad}
             aria-label={k.ad}
-            className={`${KUTU} relative flex flex-col justify-center gap-0.5 overflow-hidden py-2.5! pr-4.5! pl-5.5!`}
+            className={`${KUTU} flex flex-col justify-center gap-0.5 px-4.5! py-2.5!`}
             style={{ animationDelay: `${i * 80}ms` }}
           >
-            <i
-              aria-hidden="true"
-              className={`absolute inset-y-0 left-0 block w-1.5 ${renk(GOSTERGE_RENGI[i])}`}
-            />
             <span className="sp-gosterge-ad truncate text-muted-foreground">
               {k.ad}
             </span>
@@ -244,7 +238,7 @@ export function SprintSonucuGorunumu({
                         <span className="flex items-center gap-2">
                           <i
                             aria-hidden="true"
-                            className={`h-8.5 w-1.5 shrink-0 ${renk(i)}`}
+                            className={`size-2 shrink-0 rounded-full ${renk(i)}`}
                           />
                           <span className="min-w-0">
                             <span className="sp-ust block text-muted-foreground">

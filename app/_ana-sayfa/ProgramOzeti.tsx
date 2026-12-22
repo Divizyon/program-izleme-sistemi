@@ -147,7 +147,7 @@ function UrunGrafigi({ dagilim }: { dagilim: ProgramUrunSayilari }) {
               className="h-2.5 overflow-hidden rounded-sm bg-muted"
             >
               <div
-                className={`h-full rounded-sm ${s.dolgu}`}
+                className={`h-full rounded-sm motion-safe:animate-cubuk-dol origin-left ${s.dolgu}`}
                 style={{
                   width: `${dagilim.toplam ? (s.sayi / dagilim.toplam) * 100 : 0}%`,
                 }}

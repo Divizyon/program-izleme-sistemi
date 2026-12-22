@@ -18,17 +18,15 @@ import { formatGunAraligi } from "@/lib/tarih";
 // V1", 20.12 14.45): sprint akışı şeridi (squad seçici + hafta seçici), dört
 // gösterge, squad kartları, geride / planda listeleri. Geride durumu kırmızı.
 
-// Tuvaldeki squad paleti (01–04 sırasıyla); hafta şeridi ve göstergeler de
-// aynı dört rengi kullanır.
+// Tuvaldeki squad paleti (01–04 sırasıyla); kartın halkası, çubuğu ve
+// sütunları bu rengi kullanır. Kartın kenarında renkli çizgi yok (§1).
 const RENK = [
-  { zemin: "bg-squad-1", cizgi: "stroke-squad-1", kenar: "border-l-squad-1" },
-  { zemin: "bg-squad-2", cizgi: "stroke-squad-2", kenar: "border-l-squad-2" },
-  { zemin: "bg-squad-3", cizgi: "stroke-squad-3", kenar: "border-l-squad-3" },
-  { zemin: "bg-squad-4", cizgi: "stroke-squad-4", kenar: "border-l-squad-4" },
+  { zemin: "bg-squad-1", cizgi: "stroke-squad-1" },
+  { zemin: "bg-squad-2", cizgi: "stroke-squad-2" },
+  { zemin: "bg-squad-3", cizgi: "stroke-squad-3" },
+  { zemin: "bg-squad-4", cizgi: "stroke-squad-4" },
 ] as const;
 const renk = (i: number) => RENK[i % RENK.length];
-/** Göstergelerin sol çizgisi (tuval sırası: toplam, tamamlanan, bekleyen, geride). */
-const GOSTERGE_RENGI = [3, 0, 1, 2] as const;
 
 /**
  * Bekleyen iş her grafikte squad'ın kendi renginin soluk tonu: ayrı bir renk
@@ -128,10 +126,6 @@ export function SprintIlerlemesiGorunumu({
         }}
       >
         <div className="relative flex flex-col justify-center gap-1 border-r border-border px-5 py-4">
-          <i
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 block h-1 origin-left bg-brand motion-safe:animate-cubuk-dol"
-          />
           <div className="flex items-center gap-1">
             <span className={`${UST_ETIKET} flex-1 text-foreground`}>
               SPRINT AKIŞI
@@ -159,11 +153,6 @@ export function SprintIlerlemesiGorunumu({
               dar ? "px-2.5" : "px-4"
             } ${w === g ? "bg-menu-secili" : "hover:bg-muted"}`}
           >
-            <i
-              aria-hidden="true"
-              className={`absolute inset-x-0 top-0 block h-1 origin-left motion-safe:animate-cubuk-dol ${renk(g).zemin}`}
-              style={{ animationDelay: `${g * 100}ms` }}
-            />
             <span
               className={`max-w-full truncate text-foreground ${dar ? "sp-kucuk font-heading font-bold" : "sp-hafta"}`}
             >
@@ -183,13 +172,9 @@ export function SprintIlerlemesiGorunumu({
           <section
             key={k.ad}
             aria-label={k.ad}
-            className={`${KUTU} relative flex flex-col justify-center gap-0.5 overflow-hidden rounded-sprint! py-2.5! pr-4.5! pl-5.5!`}
+            className={`${KUTU} flex flex-col justify-center gap-0.5 rounded-sprint! px-4.5! py-2.5!`}
             style={{ animationDelay: `${i * 80}ms` }}
           >
-            <i
-              aria-hidden="true"
-              className={`absolute inset-y-0 left-0 block w-1.5 ${renk(GOSTERGE_RENGI[i]).zemin}`}
-            />
             <span className="sp-gosterge-ad text-muted-foreground">{k.ad}</span>
             <span className="sp-gosterge-deger text-foreground tabular-nums">
               {k.deger}
@@ -365,7 +350,7 @@ function SquadKarti({
   return (
     <section
       aria-labelledby={`squad-${s.id}`}
-      className={`${KUTU} flex min-w-0 flex-col gap-2 rounded-sprint! border-l-6 px-4.5! pt-3.5! pb-3! ${r.kenar}`}
+      className={`${KUTU} flex min-w-0 flex-col gap-2 rounded-sprint! px-4.5! pt-3.5! pb-3!`}
       style={{ animationDelay: `${i * 90}ms` }}
     >
       <div className="flex items-start gap-2.5">
@@ -587,7 +572,7 @@ function Liste({
             return (
               <li
                 key={s.id}
-                className={`flex flex-col gap-2 rounded-sprint border border-l-4 border-border bg-muted px-3 py-2.5 ${r.kenar}`}
+                className={`ic-kutu flex flex-col gap-2 rounded-sprint border border-border bg-muted px-3 py-2.5`}
               >
                 <div className="flex items-center gap-2">
                   <b className="min-w-0 flex-1 truncate font-heading text-heading-sm font-bold text-foreground">

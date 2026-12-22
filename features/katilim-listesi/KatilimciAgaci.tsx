@@ -314,7 +314,7 @@ export function KatilimciAgaci({
         {/* Merkez düğüm */}
         <div
           aria-hidden="true"
-          className="katilimcilar-daire absolute flex items-center justify-center bg-brand text-siyah"
+          className="katilimcilar-daire absolute flex items-center justify-center bg-brand text-btn-text"
           style={{
             left: MERKEZ_X - MERKEZ_DAIRE / 2,
             top: y.merkezY - MERKEZ_DAIRE / 2,

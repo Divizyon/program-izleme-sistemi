@@ -102,47 +102,29 @@ export function KimKime({
   const sayi = degerlendirmeSayisi(donemler, iliskiler);
   const akranVerdigi = (id: string) =>
     kimKimeOzeti(iliskiler, id, "verdigi", "teammate");
-  const kutucuklar: [string, string, string][] =
+  const kutucuklar: [string, string][] =
     !kisi || !ozet
       ? []
       : yon === "aldigi"
         ? [
-            ["Öz puan", puanYaz(ozet.oz), "border-l-sonuc-oz"],
-            [
-              "Diğerlerinin ortalaması",
-              ortYaz(ozet.digerleri),
-              "border-l-sonuc-dolu",
-            ],
-            [
-              "Fark (öz − diğerleri)",
-              farkYaz(ozet.fark),
-              "border-l-sonuc-soluk",
-            ],
-            [
-              "Değerlendiren akran",
-              String(akranSayisi(iliskiler, kisi.id)),
-              "border-l-sonuc-soluk",
-            ],
+            ["Öz puan", puanYaz(ozet.oz)],
+            ["Diğerlerinin ortalaması", ortYaz(ozet.digerleri)],
+            ["Fark (öz − diğerleri)", farkYaz(ozet.fark)],
+            ["Değerlendiren akran", String(akranSayisi(iliskiler, kisi.id))],
           ]
         : [
             [
               "Verdiği akran puanı ort.",
               ortYaz(akranVerdigi(kisi.id).digerleri),
-              "border-l-sonuc-dolu",
             ],
-            [
-              "Değerlendirdiği kişi",
-              String(akranVerdigi(kisi.id).kisi),
-              "border-l-sonuc-soluk",
-            ],
+            ["Değerlendirdiği kişi", String(akranVerdigi(kisi.id).kisi)],
             [
               "Ekibin verdiği ort.",
               ortYaz(
                 ortalamasi(uyeler.map((u) => akranVerdigi(u.id).digerleri)),
               ),
-              "border-l-sonuc-soluk",
             ],
-            ["Kendine verdiği", puanYaz(ozet.oz), "border-l-sonuc-oz"],
+            ["Kendine verdiği", puanYaz(ozet.oz)],
           ];
 
   return (
@@ -302,8 +284,8 @@ export function KimKime({
               </span>
             </div>
             <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {kutucuklar.map(([ad, deger, cizgi]) => (
-                <Kutucuk key={ad} ad={ad} deger={deger} cizgi={cizgi} />
+              {kutucuklar.map(([ad, deger]) => (
+                <Kutucuk key={ad} ad={ad} deger={deger} />
               ))}
             </dl>
             {ozet.satirlar.length === 0 ? (
@@ -411,7 +393,7 @@ function Sayac({
 }) {
   return (
     <div
-      className={`flex flex-col gap-0.5 rounded-sonuc-ic border p-4 ${cizgi}`}
+      className={`ic-kutu flex flex-col gap-0.5 rounded-sonuc-ic border p-4 ${cizgi}`}
     >
       <dt className="text-label text-muted-foreground">{ad}</dt>
       <dd className={`text-display font-bold ${SAYI} ${renk}`}>{deger}</dd>
@@ -420,18 +402,10 @@ function Sayac({
   );
 }
 
-function Kutucuk({
-  ad,
-  deger,
-  cizgi,
-}: {
-  ad: string;
-  deger: string;
-  cizgi: string;
-}) {
+function Kutucuk({ ad, deger }: { ad: string; deger: string }) {
   return (
     <div
-      className={`rounded-sm border border-l-3 border-sonuc-cizgi bg-sonuc-ic px-3 py-2.5 ${cizgi}`}
+      className={`rounded-sm border border-sonuc-cizgi bg-sonuc-ic px-3 py-2.5`}
     >
       <dt className={SOLUK}>{ad}</dt>
       <dd className={`text-heading-lg font-bold text-foreground ${SAYI}`}>

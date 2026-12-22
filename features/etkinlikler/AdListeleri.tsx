@@ -9,7 +9,8 @@ import {
 // Etkinlik detay panelindeki iki ad listesi · E10-T04. Yalnızca gösterir;
 // veri ve erişim kaydı ad-listeleri-veri.ts ve ad-listeleri-erisim.ts'te.
 
-const bolumSinifi = "flex flex-col gap-3 border border-border bg-card p-4";
+const bolumSinifi =
+  "ic-kutu flex flex-col gap-3 border border-border bg-card p-4";
 
 function KayitOlanlar({ liste }: { liste: KayitOlanlarListesi }) {
   if (liste.durum !== "adlar") {

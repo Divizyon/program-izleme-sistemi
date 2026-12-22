@@ -3,7 +3,6 @@
 import { formatOran } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
-import { AYLIK_KART_RENGI } from "./dugmeler";
 import { PdfPenceresi, type KagitBoyutu } from "./PdfPenceresi";
 import {
   DOKUM_DURUMLARI,
@@ -88,12 +87,8 @@ function Sayfa({
             </div>
           </div>
           <div className="pdf-kartlar">
-            {model.kartlar.map((k, i) => (
+            {model.kartlar.map((k) => (
               <div key={k.etiket} className="pdf-kart">
-                <span
-                  aria-hidden="true"
-                  className={`pdf-kart-serit ${AYLIK_KART_RENGI[i] ?? "bg-chart-1"}`}
-                />
                 <span className="pdf-kucuk">{k.etiket}</span>
                 <span className="pdf-kart-deger">
                   {k.deger ?? "Veri yok"}

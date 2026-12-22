@@ -16,14 +16,15 @@
 | --- | --- |
 | Tasarım stili | Atlassian Design System temelli, Divizyon paleti |
 | Tema | Dokuz tema, Ayarlar › Görünüm'den seçilir; varsayılan **Buz** (§11) |
-| Yazı tipleri | Başlık **Montserrat**, gövde **Open Sans** |
+| Yazı tipleri | **Plus Jakarta Sans** (başlık, gövde, sayı); Ayarlar'dan değişir (§6) |
 | Köşe | **Her yerde 5px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
 | Kabuk (195) | yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: `rounded-menu`, `rounded-menu-alt`, `rounded-kabuk` ve `rounded-kabuk-oge` adları durur, hepsi 5px (22 Aralık). Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
 | Seçili hâl ve ana düğme | Gündüz **siyah**, Gece **sarı** (`secili`); hepsi aynı yükseklikte, 40px (§8) |
 | Bölüm başlığı | Solunda çizgi yok (22 Aralık) |
+| Kart kenarı | Renkli yan ya da üst çizgi yok; kenarlık tek renk ve ince. Renk kimliği nokta, halka, çubuk ve ikonla verilir (22 Aralık). PDF kartlarında da geçerli |
 | Soluk dolgu | Açık gri (`gri-dolgu`): tablo başlık şeridi, ikincil düğme, seçili menü |
 | Üzerine gelme | Buz Mavisi'nin soluk tonu (`uzerine`): tablo satırı, seçilebilir kutu, grafik günü |
-| Grafik | Tek serili grafik **sarı** (`brand`); çok serili grafik kendi paletinde (§3.2) |
+| Grafik | Renkler temayla değişir: tek serili grafik `grafik`, çok serili grafik temanın sekiz renginde (§3.2) |
 | Filtre | Bütün filtreler tek yapıda: Filtrele düğmesi, açılan tikli liste, Göster satırı (§8) |
 | Boş durum | Kabul kriterinde ne yazıyorsa o; yalnız değer boşken "—" (§8) |
 | Erişilebilirlik hedefi | WCAG 2.2 AA |
@@ -57,8 +58,8 @@
 | text | `--color-text` | `#141414` | `#fffcf8` | Ana metin, başlıklar |
 | text2 | `--color-text-2` | `#474741` | `#bcb4a4` | İkincil metin, etiket, açıklama |
 | accent | `--color-accent` | `#bcb4a4` | `#474741` | Yalnız dekoratif çizgi |
-| brand | `--color-brand` | `#fab758` | `#fab758` | Marka sarısı: tek serili grafik, Gece seçili hâl, odak halkası |
-| grafik | `--color-grafik` | `brand` | `brand` | Tek serili grafik çizgisi ve çubuğu; Asagi, Aotake ve Urushi'de temanın kendi rengi |
+| brand | `--color-brand` | `#fab758` | `#fab758` | Marka sarısı: Gece seçili hâl, odak halkası (grafikte `grafik` kullanılır) |
+| grafik | `--color-grafik` | `brand` | `brand` | Tek serili grafik çizgisi ve çubuğu; her temada kendi değeri (§3.2) |
 | siyah | `--color-siyah` | `#141414` | `#141414` | Gündüz seçili hâl, Gece seçili üstündeki yazı |
 | buz | `--color-buz` | `#8ccfff` | `#8ccfff` | Buz Mavisi; yalnız saydam tonlarıyla (§3.3) |
 | fume | `--color-fume` | `#64748b` | `#64748b` | Füme Mavi: ana sayfada üçüncü renk, ikincil seri |
@@ -71,20 +72,25 @@ Türetilen: `--line` (`text` %11, kenarlık), `--color-focus` (`brand`, odak hal
 
 ### 3.2 Grafik serisi paleti
 
-| Token | CSS değişkeni | Gündüz ve Gece | Ad |
-| --- | --- | --- | --- |
-| chart1 | `--color-chart-1` | `#c97a12` | koyu turuncu |
-| chart2 | `--color-chart-2` | `#2f7fd1` | mavi |
-| chart3 | `--color-chart-3` | `#8a5cd6` | mor |
-| chart4 | `--color-chart-4` | `#1f9a8a` | camgöbeği |
-| chart5 | `--color-chart-5` | `#d14f8f` | pembe |
-| chart6 | `--color-chart-6` | `#7f8f1f` | zeytin |
-| chart7 | `--color-chart-7` | `#a86a3c` | kahve |
-| chart8 | `--color-chart-8` | `#5f7a99` | gri-mavi |
+Sekiz seri (`--color-chart-1` … `--color-chart-8`) ve tek serili grafik rengi (`--color-grafik`) her temada ayrıdır; tema değişince grafikler de değişir. Kaynak `globals.css` · `[data-tema]`:
 
-- **Tek serili grafik sarıdır** (`brand`). Palet yalnız birden çok seriyi (ekipler, olgunluk seviyeleri, gelen/yanıtlanan) ayırmak içindir.
+| Tema | grafik | chart1 | chart2 | chart3 | chart4 | chart5 | chart6 | chart7 | chart8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Su yeşili | `#28757c` | `#28757c` | `#744377` | `#8a5619` | `#4d68dc` | `#3d5c36` | `#c74c3d` | `#005a9d` | `#a251c0` |
+| Bambu | `#39794a` | `#39794a` | `#6461da` | `#b747a4` | `#674420` | `#085762` | `#bd4d00` | `#2549a9` | `#76567c` |
+| Bordo | `#e8785a` | `#e8785a` | `#4c8a9d` | `#918a09` | `#8280fc` | `#1fab80` | `#bc81b5` | `#a17557` | `#af5dce` |
+| Ember | `#fdb247` | `#d68d0d` | `#517ee2` | `#da5b79` | `#0da5cd` | `#a38afe` | `#cd5e11` | `#0e915f` | `#888b9f` |
+| Grafit | `#ffc857` | `#c18e06` | `#7c8cff` | `#1194a3` | `#8b864d` | `#d9717a` | `#4b84d0` | `#8b90c5` | `#819c97` |
+| Gece mavisi | `#fdb247` | `#ce880b` | `#4299e6` | `#ce6489` | `#bb77ca` | `#d26b46` | `#00988a` | `#4a8cad` | `#6c8f5c` |
+| Kum | `#c76601` | `#b65e0a` | `#5a33e8` | `#117f94` | `#892d01` | `#5a356f` | `#c54476` | `#0055ad` | `#445548` |
+| Buz | `#be7509` | `#a86606` | `#3b5bdb` | `#0d827f` | `#5e4f01` | `#823f56` | `#a355b4` | `#c54868` | `#045e8c` |
+| Kâğıt | `#b86a00` | `#ac6305` | `#6b4fa0` | `#2f6f6a` | `#784e06` | `#3179a6` | `#72754c` | `#873e45` | `#965a88` |
+
+- **Tek serili grafik `grafik` rengindedir**, `brand` ya da `chart1` yazılmaz. chart1 onunla aynı tondadır, bu yüzden ikisi aynı grafikte yan yana kullanılmaz. Palet yalnız birden çok seriyi (ekipler, olgunluk seviyeleri, gelen/yanıtlanan) ayırmak içindir.
 - Serilere sırayla verilir; bir seri gizlenince ötekilerin rengi değişmez.
 - **Sekizden fazla seri:** ilk sekiz paletten; sonrakiler sıradan hesaplanan ton alır (renk çemberinde altın açı, ≈137,5°). Parlaklık ve doygunluk sabittir, Gece biraz açıktır (`globals.css` · `.seri-ton`). Renk seri sırasına bağlıdır, rastgele değildir.
+- **Sınırlar:** `grafik`, seriler ve `squad-1…4` kutu, sayfa, `gri-dolgu` ve `uzerine` üstünde ≥ 3:1; seri üstündeki yazı `chart-yazi` ile yazılır ve ≥ 4.5:1. Squad renkleri birbirinden gözle ayrılır: aynı rengin iki tonu iki squad'a verilmez (OKLab farkı > 0,095). `lib/tema-kontrast.test.ts` dokuz temada ölçer; yeni tema bu token'ların hepsini tanımlar.
+- **Etkinlik türleri** seri paletinden renk almaz: Sprint `chart1`, Toplantı `tur-toplanti` (mavi), Ders ve atölye `tur-ders` (yeşil; Su yeşili ve Bambu'da kahve, Bordo'da sarı), Diğer `tur-diger` (mor-pembe). Takvimdeki dolu gün karesinin (`chart1` %30) üstünde de ≥ 3:1; birbirine farkı > 0,15.
 - Durum renkleri seri rengi olmaz. Seri rengi yazı rengi olmaz; seri adı `text` renginde yazılır.
 
 ### 3.3 İşe göre adlı renkler (anlamsal token'lar)
@@ -112,6 +118,14 @@ Bileşenler bunları kullanır; değerleri yalnız `globals.css`'te, Gündüz ve
 ## 4. Renk kullanım kuralları
 
 - **Metin** yalnız `text` ya da `text2` ile yazılır; `secili` zemin üstünde `secili-yazi`.
+- **60-30-10:** ekranın en az %60'ı zemin (`page`, `card`), en çok %30'u ikincil (yazı, kenarlık, gri dolgu, açık tonlar), en çok %10'u dolu vurgu ya da seri rengi. Oranlar yaklaşık hedeftir; ekran görüntüsünden ölçülür.
+  - Geniş kutu (alanı veri olan kutu, kart) dolu renk olmaz: zemini rengin %20 tonu ya da `card`; kenarında renkli çizgi olmaz, kimliği içindeki nokta, halka ya da çubuktur. Tek istisna Ürünler'deki orantılı kutulardır: orada kutunun kendisi grafiktir, dolu seri rengiyle çizilir ve yazısı bütün kutularda `chart-yazi`'dır.
+  - Dolu renk yalnız küçük işarette durur: çubuk, halka, ikon, nokta, düğme.
+- **Renkli zemin üstündeki yazı:** bir kart ya da grafik içinde bütün kutuların yazısı ve sayısı **tek renktir**; siyah ile beyaz karışmaz.
+  - Dolu seri rengi (`chart1–8`, %100; yalnız çubuk ve küçük işaret): yazı hep `chart-yazi` (açık temada beyaz, koyu temada siyah). `kehribar`, `turuncu` ve `danger` bu kutuların yanına konmaz; onların yazısı ters renktir.
+  - Kademeli ton (aşama, seviye): tek rengin %14, %30, %45, %60 tonları; yazı hep `text`. %60'tan koyu ton kullanılmaz.
+  - Durum rozeti: `success`, `warning` ya da `danger` %30 tonu, yazı ve ikon `text`; seri ve squad rengi durum anlatmaz (temayla değişir).
+- **Renk sayısı:** tek ölçü tek renktir (`grafik`). Birden çok renk yalnız ayrı kategoriler için; bir grafikte en çok 5–6, seri sırasıyla. Renk tek işaret olmaz: ad, sayı ya da ikon eşlik eder.
 - **Durum renkleri** yazı rengi olmaz: nokta, ikon ya da %16 tonlu zemin olarak kullanılır; etiket yazısı `text`. Hata ve eski veri işareti: başarılı yeşil nokta, eski/kısmi veri sarı nokta, güncellenemedi kırmızı nokta.
 - **Marka sarısı** geniş zemin olmaz; Gündüz'de yazı rengi olmaz.
 - **Tarih, son güncelleme ve bilgi yazılarının arkasında gri zemin olmaz**; yazı doğrudan kutunun beyazında durur.
@@ -139,7 +153,8 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | siyah / danger (Kritik etiketi) | 4.60 | 4.60 | ✅ yazı siyah, iki modda aynı (TL, PR #261) |
 | fume / card | 4.76 | — | ✅ |
 | gri-dolgu / card | 1.25 | 1.34 | Dekoratif zemin; sınır taşımaz |
-| chart1–8 / card, page | ≥ 3.27 | ≥ 3.60 | ✅ (1.2 ölçümü) |
+| grafik, chart1–8, squad1–4 / card, page, gri-dolgu, uzerine | ≥ 3.0 | ≥ 3.0 | ✅ dokuz temada testle ölçülür |
+| chart-yazi / chart1–8 | ≥ 4.5 | ≥ 4.5 | ✅ dokuz temada testle ölçülür |
 
 ---
 
@@ -147,15 +162,17 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 
 | Rol | Font | Boyut | Ağırlık | Satır | Sınıf |
 | --- | --- | --- | --- | --- | --- |
-| H1 (sayfa başlığı) | Montserrat | 24px | 500 | 1.25 | `text-heading-lg` |
-| H2 (bölüm başlığı) | Montserrat | 16px | 600 | 1.3 | `text-heading-md` |
-| Alt başlık, tablo başlığı | Montserrat | 14px | 600 | 1.3 | `text-heading-sm` |
-| KPI değeri | Montserrat | 30px | 500 | 1.1 | `text-display` |
-| Gövde, düğme | Open Sans | 14px | 400 (düğme 500) | 1.45 | `text-body-md` |
-| Küçük metin | Open Sans | 13px | 400 | 1.4 | `text-body-sm` |
-| Etiket | Open Sans | 12px | 500 | 1.4 | `text-label` |
+| H1 (sayfa başlığı) | Plus Jakarta Sans | 24px | 500 | 1.25 | `text-heading-lg` |
+| H2 (bölüm başlığı) | Plus Jakarta Sans | 16px | 600 | 1.3 | `text-heading-md` |
+| Alt başlık, tablo başlığı | Plus Jakarta Sans | 14px | 600 | 1.3 | `text-heading-sm` |
+| KPI değeri | Plus Jakarta Sans | 38px (1280px altında 30px) | 700 | 1.1 | `text-display` |
+| Gövde, düğme | Plus Jakarta Sans | 14px | 400 (düğme 500) | 1.45 | `text-body-md` |
+| Küçük metin | Plus Jakarta Sans | 13px | 400 | 1.4 | `text-body-sm` |
+| Etiket | Plus Jakarta Sans | 12px | 500 | 1.4 | `text-label` |
 
-- Başlıklarda Montserrat, diğer her yerde Open Sans. 12px'ten küçük yazı yok. Büyük harf yalnız kısa etiketlerde.
+- **Yazı tipi seçeneği** (Ayarlar › Görünüm, `<html data-yazi>`, `lib/yazi-tipi.ts`): **Plus Jakarta Sans (varsayılan)**, Inter, Geist, IBM Plex Sans, Montserrat + Open Sans (önceki görünüm). İlk dördünde başlık, gövde ve sayı tek ailedendir; büyük sayıların (24px ve üstü, halka içi değer) ağırlığı en az 700, boyu bir basamak büyük (30 → 38px, 24 → 30px; 1280px ve üstünde; svg içindekiler aynı), bütün rakamlar eşit genişliktedir. Öteki roller ve boyutlar değişmez.
+- Seçeneğe girecek yazı tipinde eşit genişlikte rakam (`tabular-nums`) ve Türkçe harfler bulunmalı. DM Sans, Lexend ve Red Hat Display rakamları hizalanmadığı için alınmadı. Bileşende yazı tipi adı yazılmaz; `font-sans`, `font-heading`, `font-mono` kullanılır.
+- Önceki görünümde başlıklar Montserrat, gövde Open Sans, KPI 30px/500. 12px'ten küçük yazı yok. Büyük harf yalnız kısa etiketlerde.
 
 ---
 
@@ -167,14 +184,14 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | Sayfa | Kenar boşluğu 24px, kutular arası **20px** (`SAYFA`: `p-6 gap-5`); bütün panel sayfalarında aynı. |
 | Kutu | `card` zemin, 1px `--line`, Atlassian gölgesi, 5px köşe, 20px iç boşluk, açılışta belirir (`KUTU`). |
 | Kutu genişliği | İçeriğe göre makul, sabit genişlik; tek kutu ekran enine gerilmez. Yan yana kutular ekranı oranlı doldurabilir, alt kenarları eşit olur. |
-| Gölge | Kutuda `shadow-card`; açılır liste ve menüde yüzen gölge (`shadow-md`). Kutu üzerine gelince parlama yok. |
+| Gölge | Kutuda `shadow-card` (`--kart-golge`): açık temada yazı renginden türeyen yumuşak iki katlı gölge, koyu temada üst kenarda ince ışık ve altta gölge; açılır liste ve menüde yüzen gölge (`shadow-md`). Kutu üzerine gelince parlama yok. |
 | Kenarlık | 1px `--line`. |
 
 ### 7.1 Hareket
 
 | Konu | Kural |
 | --- | --- |
-| Süre | Renk ve hover 200 ms; kayan öğe 300 ms; giriş 400 ms (`belir`); oran çubuğu 800 ms (`dolum`). |
+| Süre | Renk ve hover 200 ms; kayan öğe 300 ms; giriş 400 ms (`belir`); tema geçişi 600 ms (`tema-ac`); oran çubuğu 800 ms (`dolum`). |
 | Eğri | `ease-out` (girişte `cubic-bezier(0.22, 1, 0.36, 1)`, token'da). |
 | Ne canlanır | Yalnız değişen özellik (`transition-colors`, `transition-transform`, `transition-[translate,background-color]`); keyfi süre yok. |
 | Hover | Düğme en çok 1px yükselir; tablo satırında yalnız zemin `uzerine` olur. |
@@ -219,7 +236,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 - Sayfadan sayfaya farklı olabilir (bilerek). Üzerine gelince hafif yükselir, zemine `buz` geçişi.
 
 **Grafik**
-- Tek serili: `brand` (sarı). Çok serili: §3.2. Eksen ve ızgara `--line`.
+- Tek serili: `grafik`. Çok serili: §3.2. Eksen ve ızgara `--line`.
 - Değer ipucu grafiğin üstüne binmez; yanındaki küçük kutuda, yalnız üzerine gelince görünür (ör. Günlük aktiflik). Yeni grafiklerde bu yol izlenir.
 - Renk tek başına bilgi taşımaz: seri adı çizgi ucunda ve lejantta yazar, komşu seri farklı desen alır, ekran okuyucu tablosunda yer alır.
 
@@ -257,9 +274,29 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 ## 11. Temalar
 
 - Kaynak: tuval "Direktörlük özeti V1 · temalar" (PO seçimi, 21 Aralık). Üst bardaki Gündüz/Gece anahtarı 22 Aralık'ta kalktı; tema Ayarlar › Görünüm'den seçilir ve tarayıcıda saklanır.
-- Açık temalar: Asagi, Aotake, Kum, **Buz (varsayılan)**, Kâğıt. Koyu temalar: Urushi, Ember, Grafit, Gece mavisi. Eskiden Gece'yi seçmiş kişi Ember'le açılır.
+- Açık temalar: Su yeşili (`asagi`), Bambu (`aotake`), Kum, **Buz (varsayılan)**, Kâğıt. Koyu temalar: Bordo (`urushi`), Ember, Grafit, Gece mavisi. Eskiden Gece'yi seçmiş kişi Ember'le açılır.
 - `<html data-tema>` renkleri, `<html data-mode>` temanın açık mı koyu mu olduğunu söyler (logo ve koyuya özel kurallar buna bakar).
-- Tema yalnız renk token'larını değiştirir. Şekil, yazı ve yerleşim aynı kalır. Yazdırırken varsayılan açık temaya geçilir.
+- Su yeşili, Bambu ve Bordo'da tema rengi **yalnız kartlarda** durur; sayfa zemini, menü ve üst bar nötrdür, renk geçişi yoktur. İç içe kutularda sıra: sayfa nötr, kart tema renginde, kartın içindeki kutu (`ic-kutu` sınıfı) nötr; onun içindekiler de nötr kalır. Kart içindeki düğme ve alanlar da nötrdür, yalnız seçili olan tema tonunu alır. Tabloda başlık tema renginde, satırlar nötr, seçili satır açık tema tonundadır; başlık ile seçili satır aynı zemini almaz. Kart içine yeni kutu ekleyen `ic-kutu` sınıfını verir.
+- **Her temanın kendi vurgu rengi vardır.** `brand`, `btn`, `kehribar` ve `sonuc-dolu` aynı değerdir; menüde seçili satır, üst çizgi, ana düğme, avatar, takvimde bugün ve tek serili grafik bu renkten gelir. (`kehribar` adı eskiden kalmadır; temanın vurgusu demektir.) Üstündeki yazı `btn-text`tir, elle `text-siyah` yazılmaz. Kart zemininde vurgu renginde kısa yazı `vurgu-yazi` ile yazılır.
+
+  | Tema | Zemin | Vurgu |
+  | --- | --- | --- |
+  | **Buz (varsayılan)** | Soğuk beyaz | Marka sarısı `#e08a00` |
+  | Kum | Sıcak kum | Bakır `#8c4a22` |
+  | Kâğıt | Krem | Mürekkep mavisi `#2f4f92` |
+  | Su yeşili | Nötr beyaz, renkli kart | Petrol `#1f747b` |
+  | Bambu | Nötr beyaz, renkli kart | Yeşil `#2f7544` |
+  | Bordo | Nötr siyah, renkli kart | Mercan `#f08a6c` |
+  | Ember | Sıcak siyah | Marka sarısı `#fdb247` |
+  | Grafit | Nötr koyu gri | Gümüş `#d3dae4` |
+  | Gece mavisi | Lacivert | Gök mavisi `#74b6ff` |
+
+- Aynı kipteki (açık / koyu) iki temanın vurgusu birbirine yakın olamaz; vurgu olumsuz durum kırmızısıyla karışamaz. İkisini de `lib/tema-kontrast.test.ts` ölçer.
+- Tabloda seçili ya da üzerine gelinen satır (`uzerine`) vurgunun soluk tonudur ve başlık şeridiyle (`krem`) aynı olamaz; bunu da test ölçer.
+- Marka sarısı değişmeyen yerler: logo ve metalik marka yüzeyleri (`yuzey-sprint`, `yuzey-siyah`). Durum renkleri de temayla değişmez.
+- Ember, Grafit ve Gece mavisi'nde sayfanın üstünden çok hafif bir vurgu ışığı iner (`--tema-zemin`). Öteki temalarda zemin düzdür.
+- Tema seçilince yeni görünüm seçilen örnekten daire olarak açılır (600 ms); hareketi azaltma tercihinde hemen değişir. Ayarlar'daki örnek, temanın küçük bir ekranıdır.
+- Tema yalnız renk token'larını ve gölgeyi değiştirir. Şekil, yazı ve yerleşim aynı kalır. Yazdırırken varsayılan açık temaya geçilir.
 - Yeni bir renk kararı dokuz temada da denenir; temaya göre değişen token bütün `[data-tema]` bloklarına aynı PR'da eklenir.
 
 ---
@@ -301,6 +338,8 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 ## 14. Kaynaklar
 
 - Atlassian Design System: https://atlassian.design
+- Atlassian, grafik renkleri: https://atlassian.design/foundations/color/data-visualization-color
+- IBM Carbon, grafik paletleri: https://carbondesignsystem.com/data-visualization/color-palettes/
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/
 - Montserrat: https://fonts.google.com/specimen/Montserrat
 - Open Sans: https://fonts.google.com/specimen/Open+Sans

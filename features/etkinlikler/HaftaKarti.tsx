@@ -75,7 +75,7 @@ export function HaftaKarti({
                       <span
                         title={ipucu}
                         aria-label={`${s.ad}, ${g}: ${ipucu}`}
-                        className="flex h-4 w-full items-center justify-center rounded-sm bg-chart-1 text-label text-primary-foreground"
+                        className="flex h-4 w-full items-center justify-center rounded-sm bg-chart-1 text-label text-chart-yazi"
                       >
                         {s.durum === "gerceklesti" && s.katilan !== null
                           ? s.katilan

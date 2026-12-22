@@ -39,7 +39,7 @@ export function PlanKarsilamaKarti({
             className="h-2 w-full overflow-hidden bg-muted"
           >
             <div
-              className="h-full origin-left bg-brand motion-safe:animate-dolum"
+              className="h-full origin-left bg-grafik motion-safe:animate-dolum"
               style={{ width: `${Math.min(100, Math.max(0, sonuc.oran))}%` }}
             />
           </div>

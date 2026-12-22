@@ -105,7 +105,7 @@ export function DevamTablosu({
             >
               {s.oran !== null && (
                 <span
-                  className="block h-full origin-left bg-brand motion-safe:animate-dolum"
+                  className="block h-full origin-left bg-grafik motion-safe:animate-dolum"
                   style={{
                     width: `${Math.max(0, Math.min(100, s.oran))}%`,
                   }}

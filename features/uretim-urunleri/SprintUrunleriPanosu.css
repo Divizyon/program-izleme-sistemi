@@ -446,9 +446,6 @@
 .uroot .tmcKucuk span {
   font-size: 10.5px;
 }
-.uroot .koyu {
-  color: white;
-}
 .uroot .colIn {
   animation-delay: var(--gecikme);
 }

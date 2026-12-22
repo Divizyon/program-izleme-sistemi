@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { KUTU } from "@/components/gorunum";
 import { formatOran } from "@/lib/devam";
 
 import type { EkipKatilimiModeli } from "./ekip-katilimi";
+import { enYakinNokta } from "./en-yakin-nokta";
 
 const G = 1000;
 const X0 = 80;
@@ -42,7 +43,9 @@ function yol(
 /**
  * Ana sayfa · Programın etkinlik katılımı (Dashboard V1): seçili
  * ekibin haftalık ya da sprint bazında etkinlik katılımı ve program
- * ortalaması. Noktanın altındaki düğmeyle hafta/sprint seçilir.
+ * ortalaması. Noktanın altındaki düğmeyle hafta/sprint seçilir. Çizgi soldan
+ * çizilerek gelir; fare (ya da klavye odağı) bir dönemin üzerindeyken o bölüm
+ * öne çıkar, kalanı soluklaşır ve yanında oranı yazar.
  */
 export function EkipKatilimiGrafigi({
   baslik,
@@ -56,6 +59,9 @@ export function EkipKatilimiGrafigi({
   const [ekipNo, setEkipNo] = useState(0);
   const seri = model[donem];
   const [secim, setSecim] = useState<number | null>(null);
+  /** Farenin ya da odağın üzerinde olduğu dönem. */
+  const [uzeri, setUzeri] = useState<number | null>(null);
+  const kirpma = useId();
   const n = seri.etiketler.length;
   const secili = secim === null || secim >= n ? n - 1 : secim;
   const ekip = seri.ekipler[Math.min(ekipNo, seri.ekipler.length - 1)];
@@ -76,6 +82,18 @@ export function EkipKatilimiGrafigi({
     return () => gozcu.disconnect();
   }, [n]);
   const Y = yDegeri(yukseklik);
+  const one = uzeri !== null && uzeri < n ? uzeri : null;
+  const oneDeger = one === null ? null : (ekip?.oranlar[one] ?? null);
+  const oneOrtalama = one === null ? null : (seri.program[one] ?? null);
+  const oneY = Y(oneDeger ?? oneOrtalama ?? 50);
+  const adim = n <= 1 ? X1 - X0 : (X1 - X0) / (n - 1);
+  const soluk = `transition-opacity duration-200 motion-reduce:transition-none ${
+    one === null ? "" : "opacity-40"
+  }`;
+  const imlectenSira = (e: { clientX: number; currentTarget: Element }) => {
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    return enYakinNokta(((e.clientX - left) / width) * G, n, X0, X1);
+  };
 
   const deger = ekip?.oranlar[secili] ?? null;
   const onceki = secili > 0 ? (ekip?.oranlar[secili - 1] ?? null) : null;
@@ -96,7 +114,7 @@ export function EkipKatilimiGrafigi({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
-          <p className="text-label font-semibold tracking-wider text-kehribar uppercase">
+          <p className="text-label font-semibold tracking-wider text-vurgu-yazi uppercase">
             {baslik}
           </p>
           <h2
@@ -120,6 +138,7 @@ export function EkipKatilimiGrafigi({
               onClick={() => {
                 setDonem(a);
                 setSecim(null);
+                setUzeri(null);
               }}
               className={`border-b-2 pb-0.5 text-body-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 donem === a
@@ -169,8 +188,8 @@ export function EkipKatilimiGrafigi({
             onClick={() => setEkipNo(i)}
             className={`h-9 min-w-0 truncate rounded-md border px-3 text-body-sm font-semibold whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none ${
               ekip?.id === e.id
-                ? "border-kehribar bg-chart-1/20 text-foreground"
-                : "border-border bg-muted/40 text-foreground hover:bg-muted"
+                ? "border-kehribar bg-grafik/20 text-foreground"
+                : "ic-kutu border-border bg-muted/40 text-foreground hover:bg-muted"
             }`}
           >
             {e.ad}
@@ -184,7 +203,13 @@ export function EkipKatilimiGrafigi({
         </p>
       ) : (
         <>
-          <div ref={kap} className="relative min-h-28 flex-1">
+          <div
+            ref={kap}
+            className="relative min-h-28 flex-1 cursor-pointer"
+            onPointerMove={(e) => setUzeri(imlectenSira(e))}
+            onPointerLeave={() => setUzeri(null)}
+            onClick={(e) => setSecim(imlectenSira(e))}
+          >
             <svg
               viewBox={`0 0 ${G} ${yukseklik.toFixed(0)}`}
               className="absolute inset-0 block size-full overflow-visible"
@@ -214,36 +239,102 @@ export function EkipKatilimiGrafigi({
                   </text>
                 </g>
               ))}
+              {one !== null && (
+                <line
+                  x1={x(one)}
+                  x2={x(one)}
+                  y1={Y(100)}
+                  y2={Y(0)}
+                  strokeWidth="2"
+                  className="stroke-grafik/40"
+                />
+              )}
               <path
                 d={yol(seri.program, x, Y)}
                 fill="none"
                 strokeWidth="2"
                 strokeDasharray="6 5"
-                className="stroke-muted-foreground"
+                className={`stroke-muted-foreground ${soluk}`}
               />
               <path
+                key={`${donem}-${ekip.id}`}
+                pathLength={1}
                 d={yol(ekip.oranlar, x, Y)}
                 fill="none"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="stroke-chart-1"
+                className={`eo-yol stroke-grafik ${soluk}`}
               />
+              {/* Üzerine gelinen dönemin çizgi parçası: kalın ve dolu renk. */}
+              {one !== null && (
+                <>
+                  <clipPath id={kirpma}>
+                    <rect
+                      x={x(one) - adim / 2}
+                      y={0}
+                      width={adim}
+                      height={yukseklik}
+                    />
+                  </clipPath>
+                  <path
+                    d={yol(ekip.oranlar, x, Y)}
+                    clipPath={`url(#${kirpma})`}
+                    fill="none"
+                    strokeWidth="5"
+                    strokeLinejoin="round"
+                    className="stroke-grafik"
+                  />
+                </>
+              )}
               {ekip.oranlar.map((v, i) =>
                 v === null ? null : (
                   <circle
                     key={i}
                     cx={x(i)}
                     cy={Y(v)}
-                    r={i === secili ? 7 : 4}
+                    r={i === one ? 11 : i === secili ? 7 : 4}
                     strokeWidth="2"
-                    className="fill-card stroke-chart-1"
-                  >
-                    <title>{`${seri.etiketler[i]}: ${formatOran(v)} · ortalama ${formatOran(seri.program[i])}`}</title>
-                  </circle>
+                    className={`grafik-parcasi stroke-grafik ${
+                      i === one
+                        ? "fill-grafik"
+                        : one === null
+                          ? "fill-card"
+                          : "fill-card opacity-40"
+                    }`}
+                  />
                 ),
               )}
             </svg>
+            {one !== null && (
+              <div
+                aria-hidden="true"
+                style={{
+                  left: `${(x(one) / G) * 100}%`,
+                  top: `${(oneY / yukseklik) * 100}%`,
+                }}
+                className={`pointer-events-none absolute z-10 ${
+                  one === 0
+                    ? "-translate-x-4"
+                    : one === n - 1
+                      ? "-translate-x-full"
+                      : "-translate-x-1/2"
+                } ${oneY < yukseklik / 2 ? "pt-4" : "-translate-y-full pb-4"}`}
+              >
+                <div className="ic-kutu flex flex-col gap-0.5 rounded-md border border-border bg-card px-3 py-2 whitespace-nowrap shadow-md motion-safe:animate-belir">
+                  <span className="text-label font-normal text-muted-foreground">
+                    {seri.etiketler[one]}
+                    {donem === "hafta" ? " haftası" : ""}
+                  </span>
+                  <span className="font-heading text-heading-lg font-semibold text-foreground tabular-nums">
+                    {formatOran(oneDeger)}
+                  </span>
+                  <span className="text-label font-normal text-muted-foreground">
+                    Ortalama {formatOran(oneOrtalama)}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
           <div className="relative h-8">
             {seri.etiketler.map((t, i) => (
@@ -252,9 +343,15 @@ export function EkipKatilimiGrafigi({
                 type="button"
                 aria-pressed={i === secili}
                 onClick={() => setSecim(i)}
+                onPointerEnter={() => setUzeri(i)}
+                onPointerLeave={() => setUzeri(null)}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) setUzeri(i);
+                }}
+                onBlur={() => setUzeri(null)}
                 style={{ left: `${(x(i) / G) * 100}%` }}
                 className={`absolute top-0 h-8 max-w-32 -translate-x-1/2 truncate px-2 text-label transition-colors duration-200 motion-reduce:transition-none ${
-                  i === secili
+                  i === secili || i === one
                     ? "font-semibold text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
@@ -265,7 +362,7 @@ export function EkipKatilimiGrafigi({
           </div>
           <div className="flex flex-wrap gap-5 text-label font-normal text-muted-foreground">
             <span className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-0.5 w-5 bg-chart-1" />
+              <span aria-hidden="true" className="h-0.5 w-5 bg-grafik" />
               Seçili ekip
             </span>
             <span className="flex items-center gap-2">

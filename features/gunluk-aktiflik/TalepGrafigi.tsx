@@ -147,7 +147,10 @@ export function TalepGrafigi({
       {gorunum === "sayi" && (
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           <li className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-            <span aria-hidden="true" className="inline-block size-3 bg-brand" />
+            <span
+              aria-hidden="true"
+              className="inline-block size-3 bg-grafik"
+            />
             {M.gelen}
           </li>
           <li className="flex items-center gap-2 text-body-sm font-medium text-foreground">

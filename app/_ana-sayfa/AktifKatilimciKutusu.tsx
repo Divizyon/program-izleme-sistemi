@@ -44,8 +44,8 @@ export function AktifKatilimciKutusu({
             onClick={() => setProgram(program === p.kod ? null : p.kod)}
             className={`h-8 rounded-md border px-2.5 text-label font-semibold whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none ${
               program === p.kod
-                ? "border-kehribar bg-chart-1/20 text-foreground"
-                : "border-border bg-muted/40 text-foreground hover:bg-muted"
+                ? "border-kehribar bg-grafik/20 text-foreground"
+                : "ic-kutu border-border bg-muted/40 text-foreground hover:bg-muted"
             }`}
           >
             {p.ad}
@@ -104,7 +104,7 @@ function Kivrim({
       ))}
       <path
         d={`${d} L${x(degerler.length - 1)} 162 L${x(0)} 162 Z`}
-        className="fill-chart-1"
+        className="fill-grafik"
         fillOpacity={0.18}
       />
       <path
@@ -113,7 +113,7 @@ function Kivrim({
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="stroke-chart-1"
+        className="stroke-grafik"
       />
       {degerler.map((v, i) => {
         const son = i === degerler.length - 1;
@@ -124,7 +124,7 @@ function Kivrim({
               cy={y(v)}
               r={son ? 6 : 4}
               strokeWidth="2"
-              className="fill-card stroke-chart-1"
+              className="fill-card stroke-grafik"
             />
             <text
               x={x(i)}

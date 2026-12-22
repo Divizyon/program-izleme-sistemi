@@ -226,7 +226,7 @@ export function DevamTrendi({
                   {n.oran !== null && (
                     <span
                       className={`block h-full rounded-sm ${
-                        n.esikAltinda ? "bg-destructive" : "bg-brand"
+                        n.esikAltinda ? "bg-destructive" : "bg-grafik"
                       }`}
                       style={{
                         width: `${Math.min(100, Math.max(0, n.oran))}%`,

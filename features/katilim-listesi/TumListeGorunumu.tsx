@@ -115,7 +115,7 @@ function Avatar({ ad, renk }: { ad: string; renk?: string }) {
     <span
       aria-hidden="true"
       className={`inline-flex size-8 shrink-0 items-center justify-center ${YUVARLAK} font-heading text-label font-semibold ${
-        renk ? `${renk} text-secili-yazi` : "bg-muted text-foreground"
+        renk ? `${renk} text-chart-yazi` : "bg-muted text-foreground"
       }`}
     >
       {basHarfler(ad)}
@@ -515,7 +515,7 @@ function Kart({
       <header className="flex flex-wrap gap-x-8 gap-y-3 border-b border-border pb-4">
         {kisiler.map((k, i) => (
           <div key={k.id} className="flex items-center gap-3">
-            <Avatar ad={k.ad} renk={RENK[i] ?? "bg-brand"} />
+            <Avatar ad={k.ad} renk={RENK[i] ?? "bg-chart-1"} />
             <div className="min-w-0">
               <h3 className={`${ALT_BASLIK} truncate`}>{k.ad}</h3>
               <p className="text-body-sm text-muted-foreground">
@@ -629,7 +629,7 @@ function OrtayaGelenPencere({
 /** Karşılaştırmada bir kişinin dikey kartı: kişi, özellikler, Genel profil. */
 function KisiKarti({ kisi, sira }: { kisi: TumListeKisisi; sira: number }) {
   const n = useContext(SprintSayisi);
-  const renk = RENK[sira] ?? "bg-brand";
+  const renk = RENK[sira] ?? "bg-chart-1";
   return (
     <article
       aria-label={`${kisi.ad} kartı`}
@@ -704,7 +704,7 @@ function KarsilastirmaKarti({
                 <Cubuk
                   deger={s.ozellik.deger(k) ?? 0}
                   enBuyuk={s.ozellik.enBuyuk(n)}
-                  renk={RENK[i] ?? "bg-brand"}
+                  renk={RENK[i] ?? "bg-chart-1"}
                   ad={`${k.ad}, ${s.ozellik.ad}: ${bicimle(s.ozellik, k, n)}`}
                 />
                 <span
@@ -787,7 +787,7 @@ function OzellikKarsilastirmasi({
                             <Cubuk
                               deger={o.deger(k) ?? 0}
                               enBuyuk={o.enBuyuk(n)}
-                              renk={RENK[i] ?? "bg-brand"}
+                              renk={RENK[i] ?? "bg-chart-1"}
                               ad={`${k.ad}, ${o.ad}: ${bicimle(o, k, n)}`}
                             />
                           </span>

@@ -3,10 +3,7 @@
 import { useState } from "react";
 
 import { Ikon, type IkonAdi } from "@/components/Ikon";
-import {
-  turGrubuBilgisi,
-  type EtkinlikTuruGrupKodu,
-} from "@/lib/etkinlik-turu";
+import { type EtkinlikTuruGrupKodu } from "@/lib/etkinlik-turu";
 import { formatGun } from "@/lib/tarih";
 
 import { DurumRozeti } from "./DurumRozeti";
@@ -39,23 +36,23 @@ export const TAKVIM_TURLERI: Record<
   toplanti: {
     ikon: "ekip",
     ad: "Toplantı",
-    cizgi: "stroke-chart-8",
-    dolu: "border-chart-8/40 bg-chart-8/30",
-    bos: "border-chart-8/70 bg-chart-8/10",
+    cizgi: "stroke-tur-toplanti",
+    dolu: "border-tur-toplanti/40 bg-tur-toplanti/30",
+    bos: "border-tur-toplanti/70 bg-tur-toplanti/10",
   },
   ders: {
     ikon: "ampul",
     ad: "Atölye",
-    cizgi: "stroke-chart-7",
-    dolu: "border-chart-7/40 bg-chart-7/30",
-    bos: "border-chart-7/70 bg-chart-7/5",
+    cizgi: "stroke-tur-ders",
+    dolu: "border-tur-ders/40 bg-tur-ders/30",
+    bos: "border-tur-ders/70 bg-tur-ders/5",
   },
   diger: {
     ikon: "etiket",
     ad: "Diğer",
-    cizgi: "stroke-chart-6",
-    dolu: "border-chart-6/40 bg-chart-6/30",
-    bos: "border-chart-6/70 bg-chart-6/10",
+    cizgi: "stroke-tur-diger",
+    dolu: "border-tur-diger/40 bg-tur-diger/30",
+    bos: "border-tur-diger/70 bg-tur-diger/10",
   },
 };
 const KAYIT_YOK = {
@@ -112,7 +109,7 @@ export function TakvimKareleri({
   const izgara = ayIzgarasi(ay, etkinlikler);
   return (
     <>
-      <div className="rounded-lg border border-border bg-muted/40 p-2">
+      <div className="ic-kutu rounded-lg border border-border bg-muted/40 p-2">
         <div
           aria-hidden="true"
           className={`mx-1 grid grid-cols-7 rounded-md border border-chart-1/40 bg-chart-1/20 text-center font-semibold text-foreground ${b.baslik}`}
@@ -324,10 +321,7 @@ export function GunKarti({
   simdi: Date;
 }) {
   return (
-    <div className="relative w-72 overflow-hidden rounded-md border border-border bg-card py-3 pr-3 pl-4 text-left shadow-md motion-safe:animate-belir">
-      <span
-        className={`absolute inset-y-0 left-0 w-1 ${turGrubuBilgisi(etkinlikler[0].turGrubu).zemin}`}
-      />
+    <div className="w-72 rounded-md border border-border bg-card p-3 text-left shadow-md motion-safe:animate-belir">
       <ul className="flex flex-col gap-3">
         {etkinlikler.map((e) => (
           <li key={e.id} className="flex items-center gap-2.5">

@@ -8,23 +8,58 @@
 // temayı uygular; böylece ilk yüklemede renk yanıp sönmez.
 
 export const TEMALAR = [
-  { anahtar: "asagi", ad: "Asagi", aciklama: "Soluk mavi-yeşil", koyu: false },
-  { anahtar: "aotake", ad: "Aotake", aciklama: "Yeşil bambu", koyu: false },
-  { anahtar: "urushi", ad: "Urushi", aciklama: "Japon laki", koyu: true },
-  { anahtar: "ember", ad: "Ember", aciklama: "Koyu, marka sarısı", koyu: true },
-  { anahtar: "grafit", ad: "Grafit", aciklama: "Nötr koyu, sade", koyu: true },
+  {
+    anahtar: "asagi",
+    ad: "Su yeşili",
+    aciklama: "Beyaz zemin, petrol vurgu",
+    koyu: false,
+  },
+  {
+    anahtar: "aotake",
+    ad: "Bambu",
+    aciklama: "Beyaz zemin, yeşil vurgu",
+    koyu: false,
+  },
+  {
+    anahtar: "urushi",
+    ad: "Bordo",
+    aciklama: "Koyu kırmızı, mercan vurgu",
+    koyu: true,
+  },
+  {
+    anahtar: "ember",
+    ad: "Ember",
+    aciklama: "Sıcak siyah, marka sarısı",
+    koyu: true,
+  },
+  {
+    anahtar: "grafit",
+    ad: "Grafit",
+    aciklama: "Nötr koyu, gümüş vurgu",
+    koyu: true,
+  },
   {
     anahtar: "gecemavisi",
     ad: "Gece mavisi",
-    aciklama: "Lacivert, kurumsal",
+    aciklama: "Lacivert, gök mavisi vurgu",
     koyu: true,
   },
-  { anahtar: "kum", ad: "Kum", aciklama: "Açık, sıcak gri", koyu: false },
-  { anahtar: "buz", ad: "Buz", aciklama: "Soğuk açık gri", koyu: false },
+  {
+    anahtar: "kum",
+    ad: "Kum",
+    aciklama: "Sıcak kum, bakır vurgu",
+    koyu: false,
+  },
+  {
+    anahtar: "buz",
+    ad: "Buz",
+    aciklama: "Soğuk beyaz, marka sarısı",
+    koyu: false,
+  },
   {
     anahtar: "kagit",
     ad: "Kâğıt",
-    aciklama: "Krem, baskıya uygun",
+    aciklama: "Krem kâğıt, mürekkep mavisi",
     koyu: false,
   },
 ] as const;

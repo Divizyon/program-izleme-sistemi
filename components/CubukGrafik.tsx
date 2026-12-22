@@ -11,17 +11,17 @@ import { GrafikBilgiKutusu } from "./GrafikBilgiKutusu";
 
 // Yatay çubuk grafik (182 · Sayfalara eksik grafikleri ekle).
 //
-// DESIGN_RULES §3.2 ve "Grafik": tek serili grafik marka sarısı; çok serili
+// DESIGN_RULES §3.2 ve "Grafik": tek serili grafik temanın grafik rengi; çok serili
 // grafik paletten sırayla. Renk tek başına bilgi taşımaz: komşu seri farklı
 // desen alır (dolu / içi boş kenarlı), seri adı lejantta, değerler gizli
 // tabloda. Kesin değer, satırın üzerine gelince sağdaki kutuda görünür
 // (GrafikBilgiKutusu). Sayılar sayfanın tablosundan gelir, burada
 // hesaplanmaz.
 
-const TEK_SERI = { cubuk: "bg-brand", isaret: "bg-brand" };
+const TEK_SERI = { cubuk: "bg-grafik", isaret: "bg-grafik" };
 
-// Paletin sarıya yakın ilk rengi (chart-1) ikinci sıraya alınır; ilk seri
-// mavi. Çift sıradaki seri dolu, tek sıradaki içi boş kenarlı.
+// Paletin ilk rengi (chart-1, tek serili grafiğin tonu) ikinci sıraya alınır.
+// Çift sıradaki seri dolu, tek sıradaki içi boş kenarlı.
 const SERILER = [
   { cubuk: "bg-chart-2", isaret: "bg-chart-2" },
   {
