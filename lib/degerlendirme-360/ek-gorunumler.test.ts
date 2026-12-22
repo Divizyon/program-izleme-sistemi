@@ -77,6 +77,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         rol: "Ekip arkadaşı",
         puan: null,
         seviye: null,
+        seviyeSirasi: null,
       },
       {
         katilimciId: "ali",
@@ -85,6 +86,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         rol: "Kendisi",
         puan: 4,
         seviye: null,
+        seviyeSirasi: null,
       },
       {
         katilimciId: "ali",
@@ -93,6 +95,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         rol: "Mentor",
         puan: 3,
         seviye: null,
+        seviyeSirasi: null,
       },
       {
         katilimciId: "buse",
@@ -101,6 +104,7 @@ describe("role göre seviyeler (pizle_360_tur_v1)", () => {
         rol: "Ekip arkadaşı",
         puan: 4.2,
         seviye: null,
+        seviyeSirasi: null,
       },
     ]);
   });

@@ -1,0 +1,317 @@
+import { describe, expect, it } from "vitest";
+
+import type {
+  DonemGorunumu,
+  IliskiGorunumu,
+  KisiPuanSatiri,
+} from "@/lib/degerlendirme-360/okuma";
+import type {
+  EnvanterIterasyonu,
+  KatilimciEnvanteri,
+} from "@/lib/envanter-ilerlemesi";
+
+import {
+  adAra,
+  akranSayisi,
+  bolumIlerlemeleri,
+  envanterDegisimi,
+  envanterOzeti,
+  etiketliKisiSayisi,
+  GENEL_PUAN,
+  GIZLI_GUC,
+  kimKimeOzeti,
+  KOR_NOKTA,
+  kisiEtiketleri,
+  ozFarkiOzeti,
+  puanBandi,
+  rolSatirlari,
+  seviyeDagilimi,
+} from "./sonuc-sayfalari";
+
+function donem(ek: Partial<DonemGorunumu>): DonemGorunumu {
+  return {
+    donemId: "d1",
+    baslik: "Sprint 6",
+    kaynak: "system",
+    sprintId: "6",
+    sprintAdi: "Sprint 6",
+    sprintBaslangic: null,
+    sprintBitis: null,
+    yayimTarihi: null,
+    guncellenme: "2026-12-21T09:00:00Z",
+    ekipSeviyeleri: [],
+    kisiSeviyeleri: [],
+    kisiPuanlari: [],
+    rolSeviyeleri: [],
+    ozFarklari: [],
+    metinler: [],
+    ...ek,
+  };
+}
+
+const oz = (
+  id: string,
+  yetkinlik: string,
+  fark: number | null,
+  etiket: string | null,
+) => ({
+  katilimciId: id,
+  katilimci: id,
+  yetkinlik,
+  oz: 3,
+  akran: 3,
+  mentor: 3,
+  karsilastirma: fark === null ? null : 3,
+  fark,
+  etiket,
+  gizli: fark === null,
+});
+
+function puan(
+  id: string,
+  ekip: string,
+  ek: Partial<KisiPuanSatiri["puanlar"]> = {},
+): KisiPuanSatiri {
+  return {
+    katilimciId: id,
+    ekip,
+    katilimci: id,
+    teknikAlan: null,
+    puanlar: {
+      self_score: null,
+      teammate_score: null,
+      mentor_score: null,
+      program_team_score: null,
+      baseline_inventory_score: null,
+      end_inventory_score: null,
+      technical_score: null,
+      overall_score: null,
+      ...ek,
+    },
+    akranEsigiAltinda: false,
+    envanterFarki: null,
+  };
+}
+
+function iliski(
+  degerlendirenId: string,
+  degerlendirilenId: string,
+  turKodu: string,
+  ortalama: number | null,
+): IliskiGorunumu {
+  return {
+    donemId: "d1",
+    donem: "Sprint 6",
+    degerlendirenId,
+    degerlendiren: degerlendirenId,
+    degerlendirilenId,
+    degerlendirilen: degerlendirilenId,
+    turKodu,
+    tur: turKodu,
+    ortalama,
+    yetkinlikPuanlari: [
+      { yetkinlik: "İletişim", puan: ortalama, yanitSayisi: 1 },
+    ],
+  };
+}
+
+describe("öz algı sayıları", () => {
+  const donemler = [
+    donem({
+      ozFarklari: [
+        oz("ali", "İletişim", 1.2, KOR_NOKTA),
+        oz("ali", "Sahiplik", 1.5, KOR_NOKTA),
+        oz("ali", "Teknik", -1.1, GIZLI_GUC),
+        oz("buse", "İletişim", 0.2, null),
+        oz("can", "İletişim", null, null),
+      ],
+    }),
+  ];
+
+  it("kişi bir etikette bir kez sayılır", () => {
+    expect(etiketliKisiSayisi(donemler, KOR_NOKTA)).toBe(1);
+    expect(etiketliKisiSayisi(donemler, GIZLI_GUC)).toBe(1);
+    expect(kisiEtiketleri(donemler).get("ali")).toEqual([GIZLI_GUC, KOR_NOKTA]);
+  });
+
+  it("her kişi × yetkinlik tek kutuda: etiket 360'tan, farkı olmayan hesaplanamadı", () => {
+    expect(ozFarkiOzeti(donemler)).toEqual({
+      korNokta: 2,
+      gizliGuc: 1,
+      uyumlu: 1,
+      hesaplanamadi: 1,
+    });
+  });
+});
+
+describe("envanter", () => {
+  const k = (
+    kisiId: string,
+    bolum: string,
+    baslangic: number | null,
+    bitis: number | null,
+  ): KatilimciEnvanteri => ({
+    kisiId,
+    ad: kisiId,
+    ekip: null,
+    bolum,
+    baslangic,
+    bitis,
+    fark: baslangic === null || bitis === null ? null : bitis - baslangic,
+    beklenen: null,
+  });
+  const iterasyon: EnvanterIterasyonu = {
+    iterasyonId: 1,
+    ad: "Güz",
+    ekipler: [],
+    program: [],
+    katilimcilar: [
+      k("ali", "İş birliği", 2, 4),
+      k("ali", "Öz yönetim", 3, 3),
+      k("buse", "İş birliği", 3, 2),
+      k("can", "İş birliği", 5, null),
+    ],
+  };
+
+  it("önce kişinin, sonra kişilerin ortalaması; farkı olmayan girmez", () => {
+    expect(envanterOzeti(iterasyon)).toEqual({
+      ortalama: 0,
+      artan: 1,
+      sabit: 0,
+      azalan: 1,
+    });
+    expect(envanterOzeti(null).ortalama).toBeNull();
+  });
+
+  it("bölümde yalnız iki envanteri de olanlar", () => {
+    expect(bolumIlerlemeleri(iterasyon)[0]).toEqual({
+      bolum: "İş birliği",
+      baslangic: 2.5,
+      bitis: 3,
+      fark: 0.5,
+      artan: 1,
+      sabit: 0,
+      azalan: 1,
+    });
+  });
+
+  it("kişi tablosunda fark = bitiş − başlangıç; biri yoksa boş", () => {
+    const p = (b: number | null, e: number | null) =>
+      envanterDegisimi(
+        puan("ali", "Kuzey", {
+          baseline_inventory_score: b,
+          end_inventory_score: e,
+        }),
+      );
+    expect(p(3, 4)).toBe(1);
+    expect(p(3, null)).toBeNull();
+  });
+});
+
+describe("seviye dağılımı", () => {
+  it("bant sınırı üst banda girer", () => {
+    expect([2.99, 3, 3.99, 4].map((p) => puanBandi(p).ad)).toEqual([
+      "Gelişmeli",
+      "Yeterli",
+      "Yeterli",
+      "Güçlü",
+    ]);
+  });
+
+  it("yetkinlikte 360'ın seviyesi, genel puanda bant; en yüksek başta", () => {
+    const seviye = (id: string, ad: string, sira: number) => ({
+      ekip: "Kuzey",
+      katilimciId: id,
+      katilimci: id,
+      yetkinlik: "İletişim",
+      seviye: ad,
+      sira,
+      puan: 1,
+      ekipPuani: null,
+    });
+    const donemler = [
+      donem({
+        kisiSeviyeleri: [
+          seviye("ali", "Gelişmeli", 1),
+          seviye("buse", "Örnek", 4),
+          seviye("can", "Örnek", 4),
+        ],
+        kisiPuanlari: [
+          puan("ali", "Kuzey", { overall_score: 4.5 }),
+          puan("buse", "Kuzey"),
+        ],
+      }),
+    ];
+    const d = seviyeDagilimi(donemler, "İletişim");
+    expect(d.seviyeler.map((s) => s.ad)).toEqual(["Örnek", "Gelişmeli"]);
+    expect(d.ekipler).toEqual([{ ekip: "Kuzey", kisi: 3, sayilar: [2, 1] }]);
+    expect(seviyeDagilimi(donemler, GENEL_PUAN).ekipler).toEqual([
+      { ekip: "Kuzey", kisi: 1, sayilar: [1] },
+    ]);
+  });
+});
+
+describe("kim kime", () => {
+  const iliskiler = [
+    iliski("buse", "ali", "teammate", 3),
+    iliski("ali", "ali", "self", 4),
+    iliski("mentor", "ali", "mentor", 2),
+    iliski("ali", "buse", "teammate", 5),
+  ];
+
+  it("aldığı: kendisi başta, diğerlerinin ortalamasına girmez", () => {
+    const o = kimKimeOzeti(iliskiler, "ali", "aldigi", "hepsi");
+    expect(o.satirlar.map((i) => i.turKodu)).toEqual([
+      "self",
+      "teammate",
+      "mentor",
+    ]);
+    expect(o).toMatchObject({ oz: 4, digerleri: 2.5, fark: 1.5, kisi: 2 });
+  });
+
+  it("değerlendirici süzgeci ve verdiği yönü", () => {
+    expect(kimKimeOzeti(iliskiler, "ali", "aldigi", "mentor")).toMatchObject({
+      digerleri: 2,
+      kisi: 1,
+    });
+    const v = kimKimeOzeti(iliskiler, "ali", "verdigi", "teammate");
+    expect(v.satirlar.map((i) => i.degerlendirilenId)).toEqual(["buse"]);
+    expect(v.digerleri).toBe(5);
+    expect(akranSayisi(iliskiler, "ali")).toBe(1);
+  });
+});
+
+it("role göre satır: rol yoksa boş hücre, ekibi puan satırından", () => {
+  const donemler = [
+    donem({
+      kisiPuanlari: [puan("ali", "Kuzey")],
+      rolSeviyeleri: [
+        {
+          katilimciId: "ali",
+          katilimci: "ali",
+          yetkinlik: "İletişim",
+          rol: "Kendisi",
+          puan: 2.5,
+          seviye: "Düşük",
+          seviyeSirasi: 1,
+        },
+      ],
+    }),
+  ];
+  expect(rolSatirlari(donemler, "İletişim")).toEqual([
+    {
+      id: "ali",
+      ad: "ali",
+      ekip: "Kuzey",
+      oz: { puan: 2.5, seviye: "Düşük", sira: 1 },
+      akran: null,
+      mentor: null,
+    },
+  ]);
+});
+
+it("arama Türkçe büyük/küçük harfe bakmaz", () => {
+  expect(adAra([{ ad: "İrem" }, { ad: "Can" }], "ir")).toEqual([
+    { ad: "İrem" },
+  ]);
+});

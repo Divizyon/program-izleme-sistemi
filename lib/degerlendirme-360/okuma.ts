@@ -361,6 +361,8 @@ export interface IliskiGorunumu {
   /** E5-T01: seçili döneme göre süzmek için. */
   donemId: string;
   donem: string;
+  /** Verdiği puanları süzmek için; yalnız Direktörlükte (iliskiler null değilse). */
+  degerlendirenId: string;
   degerlendiren: string;
   /** E5-T03: katılımcı detayında süzmek için (değerlendirilenin kimliği). */
   degerlendirilenId: string;
@@ -986,6 +988,7 @@ export async function degerlendirmeyiOku(
         .map(({ veri }) => ({
           donemId: veri.period_id,
           donem: donemAdi.get(veri.period_id) ?? ADSIZ_DONEM,
+          degerlendirenId: veri.rater_id,
           degerlendiren: adi(veri.rater_id),
           degerlendirilenId: veri.ratee_id,
           degerlendirilen: adi(veri.ratee_id),

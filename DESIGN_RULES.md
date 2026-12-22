@@ -286,6 +286,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 | 5 | Başlangıç planında ilk 3 + "daha fazla" | İstisna (bilerek) |
 | 6 | İçe aktar kutusunun büyük başlığı (24px) | İstisna (bilerek) |
 | 7 | Sayı kartlarının sayfaya göre farklı görünümü | İstisna (bilerek) |
+| 8 | Değerlendirme sonuçları (PO tasarımı, direktör V2, 20 Aralık): kendi renkleri (`sonuc-*`), köşeleri (`rounded-sonuc` 16px, `rounded-sonuc-ic` 12px, `rounded-hap`), renkli etiket ve sayı yazısı, Roboto Mono sayılar, başlığın sayfa içindeki çerçevede durması | İstisna (bilerek); token'lar yalnız bu ekranda |
 
 ---
 
