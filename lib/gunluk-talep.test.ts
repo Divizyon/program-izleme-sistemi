@@ -204,10 +204,21 @@ describe("talepleriDerle", () => {
         "tech_support",
         "program_mentoring",
         "venue_operations",
+        "support",
+        "feedback",
         "other",
         "yeni_tur",
       ].map(turGrubu),
-    ).toEqual(["oneri", "destek", "destek", "destek", null, null]);
+    ).toEqual([
+      "oneri",
+      "destek",
+      "destek",
+      "destek",
+      "destek",
+      "oneri",
+      null,
+      null,
+    ]);
   });
 
   it("other ve bilinmeyen türdeki talep hiçbir sayıya girmez, hata da değil", async () => {

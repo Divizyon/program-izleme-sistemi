@@ -34,8 +34,15 @@ function sorgu() {
   return z;
 }
 
+const girisDene = vi.fn();
+const parolaYaz = vi.fn();
 vi.mock("@/lib/supabase/sunucu", () => ({
   sunucuIstemcisi: async () => ({
+    auth: {
+      getUser: async () => ({ data: { user: { email: "a@divizyon.test" } } }),
+      signInWithPassword: (g: unknown) => girisDene(g),
+      updateUser: (g: unknown) => parolaYaz(g),
+    },
     schema: () => ({ from: () => sorgu() }),
     storage: {
       from: () => ({
@@ -52,7 +59,7 @@ vi.mock("@/lib/supabase/sunucu", () => ({
   }),
 }));
 
-const { adSoyadKaydet, fotografKaldir, fotografYukle } =
+const { adSoyadKaydet, fotografKaldir, fotografYukle, parolaDegistir } =
   await import("./actions");
 
 function jpegFormu(tur = "image/jpeg", baytlar = [0xff, 0xd8, 0xff, 0xe0]) {
@@ -162,5 +169,47 @@ describe("fotografKaldir", () => {
     guncelleme = { data: null, error: { code: "42501" } };
     expect(await fotografKaldir()).toHaveProperty("hata");
     expect(silinen).toEqual([]);
+  });
+});
+
+describe("parolaDegistir", () => {
+  const girdi = {
+    mevcut: "eskiParola1",
+    yeni: "yeniParola1",
+    tekrar: "yeniParola1",
+  };
+  beforeEach(() => {
+    girisDene.mockReset().mockResolvedValue({ error: null });
+    parolaYaz.mockReset().mockResolvedValue({ error: null });
+    oturum.mockResolvedValue({ kullaniciId: KISI, rol: "direktor" });
+  });
+
+  it("mevcut parola doğruysa değiştirir", async () => {
+    expect(await parolaDegistir(girdi)).toEqual({ tamam: true });
+    expect(parolaYaz).toHaveBeenCalledWith({ password: "yeniParola1" });
+  });
+
+  it("mevcut parola yanlışsa değiştirmez", async () => {
+    girisDene.mockResolvedValue({ error: { code: "invalid_credentials" } });
+    expect(await parolaDegistir(girdi)).toEqual({
+      hata: "Mevcut parola hatalı.",
+    });
+    expect(parolaYaz).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ yeni: "kisa", tekrar: "kisa" }],
+    [{ tekrar: "baska" }],
+    [{ yeni: "eskiParola1", tekrar: "eskiParola1" }],
+    [{ mevcut: "" }],
+  ])("geçersiz girdide hiç denemez: %j", async (fark) => {
+    expect(await parolaDegistir({ ...girdi, ...fark })).toHaveProperty("hata");
+    expect(girisDene).not.toHaveBeenCalled();
+  });
+
+  it("oturum yoksa değiştirmez", async () => {
+    oturum.mockResolvedValue(null);
+    expect(await parolaDegistir(girdi)).toHaveProperty("hata");
+    expect(girisDene).not.toHaveBeenCalled();
   });
 });

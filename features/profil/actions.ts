@@ -15,6 +15,7 @@ import {
   fotografHatasi,
   fotografYolu,
   kendiFotografYoluMu,
+  parolaSemasi,
 } from "./profil";
 
 // Profil değişiklikleri · 181. Hepsi kullanıcının oturumuyla yapılır; yetkiyi
@@ -30,6 +31,7 @@ export type ProfilSonucu = { tamam: true } | { hata: string };
 const KAYDEDILEMEDI = "Bilgiler kaydedilemedi. Lütfen tekrar deneyin.";
 const YUKLENEMEDI = "Fotoğraf yüklenemedi. Lütfen tekrar deneyin.";
 const KALDIRILAMADI = "Fotoğraf kaldırılamadı. Lütfen tekrar deneyin.";
+const PAROLA_DEGISMEDI = "Parola değiştirilemedi. Lütfen tekrar deneyin.";
 const OTURUM_YOK = "Oturumunuz kapanmış. Lütfen yeniden giriş yapın.";
 
 async function kullaniciId(): Promise<string | null> {
@@ -61,6 +63,51 @@ export async function adSoyadKaydet(girdi: {
     return { hata: KAYDEDILEMEDI };
   }
   refresh();
+  return { tamam: true };
+}
+
+/**
+ * Parolayı değiştirir. Önce mevcut parola doğrulanır; açık bırakılmış bir
+ * oturumdan parola değiştirilemez. Parola hiçbir yere yazılmaz.
+ */
+export async function parolaDegistir(girdi: {
+  mevcut: string;
+  yeni: string;
+  tekrar: string;
+}): Promise<ProfilSonucu> {
+  const dogrulama = parolaSemasi.safeParse(girdi);
+  if (!dogrulama.success) {
+    return { hata: dogrulama.error.issues[0]?.message ?? PAROLA_DEGISMEDI };
+  }
+  if (!(await kullaniciId())) return { hata: OTURUM_YOK };
+
+  const supabase = await sunucuIstemcisi();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) return { hata: OTURUM_YOK };
+  const giris = await supabase.auth.signInWithPassword({
+    email: data.user.email,
+    password: dogrulama.data.mevcut,
+  });
+  if (giris.error) {
+    return {
+      hata:
+        giris.error.code === "invalid_credentials"
+          ? "Mevcut parola hatalı."
+          : PAROLA_DEGISMEDI,
+    };
+  }
+  const { error } = await supabase.auth.updateUser({
+    password: dogrulama.data.yeni,
+  });
+  if (error) {
+    console.error("[profil] Parola değiştirilemedi", { kod: error.code });
+    return {
+      hata:
+        error.code === "weak_password"
+          ? "Yeni parola yeterince güçlü değil."
+          : PAROLA_DEGISMEDI,
+    };
+  }
   return { tamam: true };
 }
 

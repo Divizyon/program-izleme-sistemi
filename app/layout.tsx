@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     "Günlük ve 360° verisinden katılım, gelişim, üretim ve program sağlığını gösteren karar destek panosu.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
@@ -98,6 +98,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </div>
         </div>
+        {/* Sayfa penceresi yuvası (app/@modal): Ayarlar → Veri ekranları
+            uygulama içinden açılınca ayrı sayfa değil, modalda görünür. */}
+        {modal}
       </body>
     </html>
   );

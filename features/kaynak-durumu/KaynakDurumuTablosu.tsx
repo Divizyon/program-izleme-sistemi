@@ -1,12 +1,7 @@
 import type { GuncellemeSonucu } from "@/lib/son-guncelleme";
 import type { KaynakDurumu } from "@/lib/kaynak-durumu";
 
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 
 const ROZET = "inline-flex items-center text-body-sm text-foreground";
 
@@ -51,10 +46,10 @@ export function KaynakDurumuTablosu({
               style={{ animationDelay: `${120 + i * 45}ms` }}
               className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3`}
             >
-              <th scope="row" className={`font-medium ${ILK_HUCRE}`}>
-                <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
-                  {d.ad}
-                </span>
+              {/* Satırın üzerine gelince yalnız zemin renklenir; soldaki siyah
+                  çubuk ve kayma yok (kullanıcı revizesi, 22 Aralık). */}
+              <th scope="row" className="font-medium">
+                {d.ad}
               </th>
               {d.durum === "var" ? (
                 <>

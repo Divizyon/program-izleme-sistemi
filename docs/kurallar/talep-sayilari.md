@@ -10,7 +10,7 @@
 
 | Konu          | Kural                                                                                                                                                                                                            |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gelen         | Öneri ve Destek'teki her talep. Geri alınan (`cancelled`) talep okumada düşer, burada da sayılmaz.                                                                                                               |
+| Gelen         | Geri bildirim ve Destek'teki her talep (eski proje önerileri Geri bildirim'de). Geri alınan (`cancelled`) talep okumada düşer, burada da sayılmaz.                                                               |
 | Yanıtlanan    | İlk yanıtı olan talep; çözülmüş ya da kapatılmış olması gerekmez. Bekleyen: ilk yanıtı olmayan. Yanıtlanan + bekleyen = gelen.                                                                                   |
 | Ortalama süre | Yanıtlananların açılış → ilk yanıt süresinin ortalaması; bekleyen girmez. Yeniden açılan talepte ilk yanıt esas.                                                                                                 |
 | Kümülatif     | Programın başından bu yana; tarih aralığından etkilenmez.                                                                                                                                                        |
