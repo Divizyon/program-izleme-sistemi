@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { Ikon } from "@/components/Ikon";
 import {
   ALT_BASLIK,
@@ -19,12 +20,14 @@ import {
   GIRDI,
   KUTU,
 } from "@/components/gorunum";
+import { LISTE_BASLIGI } from "@/components/SecimSatiri";
 import {
   ILK_HUCRE,
   ILK_HUCRE_ICERIK,
   SATIR,
   TABLO_BASLIK_SIKI,
 } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 
 import {
   bicimle,
@@ -152,8 +155,8 @@ export function TumListeGorunumu({
   const { kisiler } = model;
   const toplamSprint = model.sprintAdlari.length;
   const ekipSecenekleri = [
-    { deger: TUMU, ad: "Tümü" },
-    ...model.ekipler.map((e) => ({ deger: e, ad: e })),
+    { deger: TUMU, etiket: "Tümü" },
+    ...model.ekipler.map((e) => ({ deger: e, etiket: e })),
   ];
   const [squad, setSquad] = useState<EkipSuzgeci>(TUMU);
   const [arama, setArama] = useState("");
@@ -227,7 +230,7 @@ export function TumListeGorunumu({
               >
                 {secimModu
                   ? `Karşılaştırmak için ${EN_AZ_SECIM}–${EN_COK_SECIM} kişi seçin · ${secili.length} / ${EN_COK_SECIM} seçili`
-                  : "Kartını görmek için kişinin adına basın; karşılaştırmak için Karşılaştır'a basın."}
+                  : null}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -245,30 +248,18 @@ export function TumListeGorunumu({
                 }}
                 className={`${GIRDI} w-44`}
               />
-              <div
-                role="group"
-                aria-label="Squad"
-                className="flex flex-wrap border border-border"
-              >
-                {ekipSecenekleri.map((s) => (
-                  <button
-                    key={s.deger}
-                    type="button"
-                    aria-pressed={s.deger === squad}
-                    onClick={() => {
-                      setSquad(s.deger);
-                      setSayfaNo(1);
-                    }}
-                    className={`h-10 px-3 text-body-sm transition-colors duration-200 motion-reduce:transition-none ${
-                      s.deger === squad
-                        ? "bg-secili font-medium text-secili-yazi"
-                        : "text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    {s.ad}
-                  </button>
-                ))}
-              </div>
+              <AcilirFiltre sol={null} etkinSayisi={Number(squad !== TUMU)}>
+                <span className={LISTE_BASLIGI}>Ekip</span>
+                <TekliSecimListesi
+                  name="squad"
+                  secili={squad}
+                  secenekler={ekipSecenekleri}
+                  onSec={(d) => {
+                    setSquad(d);
+                    setSayfaNo(1);
+                  }}
+                />
+              </AcilirFiltre>
               {secimModu ? (
                 <button type="button" className={IKINCIL} onClick={vazgec}>
                   Vazgeç
@@ -1018,12 +1009,11 @@ function YetkinlikRadari({
           ))}
         </svg>
       )}
-      <p className="text-body-sm text-muted-foreground">
-        Merkez {PUAN_OLCEGI.min}, dış halka {PUAN_OLCEGI.max} puan.
-        {puansiz.length > 0
-          ? ` Bu dönemde puanı yok: ${puansiz.map((s) => s.kisi.ad).join(", ")}.`
-          : null}
-      </p>
+      {puansiz.length > 0 && (
+        <p className="text-body-sm text-muted-foreground">
+          Bu dönemde puanı yok: {puansiz.map((s) => s.kisi.ad).join(", ")}.
+        </p>
+      )}
     </>
   );
 }

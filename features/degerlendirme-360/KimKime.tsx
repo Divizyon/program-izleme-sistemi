@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { AKRAN_ESIGI } from "@/lib/degerlendirme-360/akran-esigi";
 import type {
@@ -14,15 +14,12 @@ import {
   akranSayisi,
   degerlendirmeSayisi,
   ekipListesi,
-  EKIPLERIN_PROGRAMI,
   etiketliKisiSayisi,
   GIZLI_GUC,
   kimKimeOzeti,
   KOR_NOKTA,
   kisiEtiketleri,
-  PROGRAMLAR,
   type DegerlendiriciFiltresi,
-  type ProgramKodu,
   type Yon,
 } from "./sonuc-sayfalari";
 import {
@@ -30,8 +27,10 @@ import {
   AramaKutusu,
   ARTI,
   BASLIK,
+  type BaslikYaz,
   Bos,
   farkYaz,
+  FiltreAlani,
   HUCRE,
   KART,
   KART_BASLIGI,
@@ -61,12 +60,12 @@ export function KimKime({
   donemler,
   programEkipleri,
   iliskiler,
-  donemSecici,
+  baslik,
 }: {
   donemler: readonly DonemGorunumu[];
   programEkipleri: readonly string[];
   iliskiler: readonly IliskiGorunumu[];
-  donemSecici: ReactNode;
+  baslik: BaslikYaz;
 }) {
   const puanlar = donemler.flatMap((d) => d.kisiPuanlari);
   const { ekipler, varsayilan } = ekipListesi(
@@ -76,7 +75,6 @@ export function KimKime({
     ),
   );
   const etiketler = kisiEtiketleri(donemler);
-  const [program, setProgram] = useState<ProgramKodu>(EKIPLERIN_PROGRAMI);
   const [ekipSecimi, setEkip] = useState<string | null>(null);
   const [filtre, setFiltre] = useState<DegerlendiriciFiltresi>("hepsi");
   const [yon, setYon] = useState<Yon>("aldigi");
@@ -93,44 +91,10 @@ export function KimKime({
 
   if (ekip === null || puanlar.length === 0) {
     return (
-      <section className={KART}>
-        <Bos>{M.katilimciYok}</Bos>
-      </section>
-    );
-  }
-
-  const sekmeler = (
-    <ProgramSekmeleri
-      secili={program}
-      sec={setProgram}
-      kisiSayisi={puanlar.length}
-    />
-  );
-  if (program !== EKIPLERIN_PROGRAMI) {
-    return (
       <>
-        {sekmeler}
-        <section
-          className={`${KART} flex min-h-105 flex-col items-center justify-center gap-2.5 text-center`}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="size-11 fill-none stroke-sonuc-soluk stroke-2"
-            strokeLinecap="round"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M8 12h8" />
-          </svg>
-          <h2 className={KART_BASLIGI}>
-            {PROGRAMLAR.find((p) => p.kod === program)?.ad} için henüz
-            değerlendirme yok
-          </h2>
-          <p className="max-w-lg text-body-sm text-sonuc-soluk">
-            Bu programın katılımcıları 360&apos;ta bir dönem başlatıldığında
-            burada görünür. Katılımcıların programa bağlanması için Ortak
-            Veri&apos;de &quot;program&quot; alanının dolu olması gerekir.
-          </p>
+        {baslik()}
+        <section className={KART}>
+          <Bos>{M.katilimciYok}</Bos>
         </section>
       </>
     );
@@ -186,7 +150,48 @@ export function KimKime({
 
   return (
     <>
-      {sekmeler}
+      {baslik({
+        etkin:
+          Number(ekip !== varsayilan) +
+          Number(filtre !== "hepsi") +
+          Number(yon !== "aldigi"),
+        filtreler: (
+          <>
+            <FiltreAlani ad="Ekip">
+              <Secimler
+                ad="Ekip"
+                secenekler={ekipler.map((e) => ({
+                  deger: e,
+                  ad: e,
+                  sayi: puanlar.filter((p) => p.ekip === e).length,
+                }))}
+                secili={ekip}
+                sec={(e) => {
+                  setEkip(e);
+                  setKisi(null);
+                  setArama("");
+                }}
+              />
+            </FiltreAlani>
+            <FiltreAlani ad="Değerlendirici">
+              <Secimler
+                ad="Değerlendirici"
+                secenekler={DEGERLENDIRICILER}
+                secili={filtre}
+                sec={setFiltre}
+              />
+            </FiltreAlani>
+            <FiltreAlani ad="Yön">
+              <Secimler
+                ad="Yön"
+                secenekler={YONLER}
+                secili={yon}
+                sec={setYon}
+              />
+            </FiltreAlani>
+          </>
+        ),
+      })}
       <dl
         className={`${VURGU_KART} grid gap-3 sm:grid-cols-2 lg:grid-cols-4`}
         aria-label="Değerlendirme özeti"
@@ -217,56 +222,11 @@ export function KimKime({
         />
       </dl>
 
-      <div className={`${KART} flex flex-col gap-3`}>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Alan ad="Dönem">{donemSecici}</Alan>
-          <span
-            aria-hidden="true"
-            className="hidden h-5 w-px bg-sonuc-gelismeli lg:block"
-          />
-          <Alan ad="Ekip">
-            <Secimler
-              ad="Ekip"
-              secenekler={ekipler.map((e) => ({
-                deger: e,
-                ad: e,
-                sayi: puanlar.filter((p) => p.ekip === e).length,
-              }))}
-              secili={ekip}
-              sec={(e) => {
-                setEkip(e);
-                setKisi(null);
-                setArama("");
-              }}
-            />
-          </Alan>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-sonuc-cizgi pt-3">
-          <Alan ad="Değerlendirici">
-            <Secimler
-              ad="Değerlendirici"
-              bicim="bolum"
-              secenekler={DEGERLENDIRICILER}
-              secili={filtre}
-              sec={setFiltre}
-            />
-          </Alan>
-          <Alan ad="Yön">
-            <Secimler
-              bicim="bolum"
-              ad="Yön"
-              secenekler={YONLER}
-              secili={yon}
-              sec={setYon}
-            />
-          </Alan>
-        </div>
-      </div>
-
-      <div className="grid items-start gap-5 lg:grid-cols-[12.5rem_minmax(0,1fr)] min-[90rem]:grid-cols-[17.5rem_minmax(0,1fr)]">
+      <div className="grid gap-5 lg:min-h-128 lg:grid-cols-[12.5rem_minmax(0,1fr)] min-[90rem]:grid-cols-[17.5rem_minmax(0,1fr)]">
         <section
           aria-labelledby="ekip-uyeleri"
-          className={`${KART} flex flex-col gap-3`}
+          // Boyu sağdaki karttan gelir; uzun liste kendi içinde kayar.
+          className={`${KART} flex max-h-128 flex-col gap-3 lg:max-h-none lg:contain-size`}
         >
           <h2 id="ekip-uyeleri" className={KART_BASLIGI}>
             {ekip} · {uyeler.length} kişi
@@ -279,7 +239,7 @@ export function KimKime({
                 : "Eşleşen katılımcı yok."}
             </Bos>
           )}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
             {gorunen.map((u) => (
               <li key={u.id}>
                 <button
@@ -430,12 +390,6 @@ export function KimKime({
                 </tbody>
               </TabloKabi>
             )}
-            <p className={SOLUK}>
-              Puanlar 360&apos;ın kim kime kayıtlarından gelir, yeniden
-              hesaplanmaz. Akran eşiği bu tabloda uygulanmaz. Değerlendirici
-              kimliği ve puanı ekip ve program görünümlerinde yer almaz. Kör
-              nokta / gizli güç eşiği 1,0.
-            </p>
           </section>
         )}
       </div>
@@ -447,52 +401,6 @@ const ortalamasi = (d: readonly (number | null)[]) => {
   const dolu = d.filter((x): x is number => x !== null);
   return dolu.length ? dolu.reduce((a, b) => a + b, 0) / dolu.length : null;
 };
-
-function ProgramSekmeleri({
-  secili,
-  sec,
-  kisiSayisi,
-}: {
-  secili: ProgramKodu;
-  sec: (kod: ProgramKodu) => void;
-  kisiSayisi: number;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label="Program"
-      className="flex w-fit max-w-full flex-wrap gap-1 rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-gelismeli/50 p-1"
-    >
-      {PROGRAMLAR.map((p) => (
-        <button
-          key={p.kod}
-          type="button"
-          aria-pressed={p.kod === secili}
-          onClick={() => sec(p.kod)}
-          className={`inline-flex h-10 items-center gap-2 rounded-sm px-4 text-body-sm font-bold whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none ${
-            p.kod === secili
-              ? "bg-sonuc-dolu text-sonuc-dolu-yazi"
-              : "text-foreground hover:bg-sonuc-gelismeli"
-          }`}
-        >
-          {p.ad}
-          <span className="text-label font-medium opacity-70">
-            {p.kod === EKIPLERIN_PROGRAMI ? `${kisiSayisi} kişi` : "veri yok"}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Alan({ ad, children }: { ad: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <span className={SOLUK}>{ad}</span>
-      {children}
-    </div>
-  );
-}
 
 function Sayac({
   ad,

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition } from "react";
 
+import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { DUGME_BIRINCIL } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
+import { UstSeritBasligi } from "@/components/UstSeritBasligi";
 import {
   secilenDonemler,
   seciliSecenek,
@@ -28,8 +30,20 @@ import {
 import { KatilimciPuanlari } from "./KatilimciPuanlari";
 import { KimKime } from "./KimKime";
 import { RolSeviyeleri } from "./RolSeviyeleri";
-import { KART, SAYI, VURGU_KART } from "./sonuc-parcalari";
-import { SAYFALAR } from "./sonuc-sayfalari";
+import {
+  type BaslikYaz,
+  FiltreAlani,
+  KART,
+  KART_BASLIGI,
+  SAYI,
+  Secimler,
+} from "./sonuc-parcalari";
+import {
+  EKIPLERIN_PROGRAMI,
+  PROGRAMLAR,
+  SAYFALAR,
+  type ProgramKodu,
+} from "./sonuc-sayfalari";
 
 const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
   401: "Oturumunuz sona ermiş. Yeniden giriş yapın.",
@@ -79,6 +93,9 @@ export function Degerlendirme360Paneli({
   // kaldırıldı) en son döneme dönülür (E5-T01).
   const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
   const [sayfaNo, setSayfaNo] = useState(0);
+  const [program, setProgram] = useState<ProgramKodu>(EKIPLERIN_PROGRAMI);
+  const programAdi = PROGRAMLAR.find((p) => p.kod === program)?.ad;
+  const programVar = program === EKIPLERIN_PROGRAMI;
 
   function yenile() {
     baslat(async () => {
@@ -100,7 +117,7 @@ export function Degerlendirme360Paneli({
     ? seciliSecenek(veri.donemSecenekleri, seciliAnahtar)
     : null;
   const donemSecici = veri && secenek && (
-    <span className="relative inline-flex max-w-full items-center">
+    <span className="relative inline-flex w-60 max-w-full items-center">
       <select
         aria-label="Dönem"
         value={secenek.anahtar}
@@ -118,24 +135,44 @@ export function Degerlendirme360Paneli({
       </span>
     </span>
   );
-  // Başlık çerçevesi; Genel bakış'ta özet kutuları da bunun içindedir.
-  const baslik = (icerik?: ReactNode) => (
-    <header className={`${VURGU_KART} flex flex-col gap-4`}>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="min-w-0 flex-1 font-heading text-heading-lg font-extrabold whitespace-nowrap text-foreground">
-          Değerlendirme sonuçları
-        </h1>
-        {donemSecici}
-        {secenek && <SayfaGecisi no={sayfaNo} git={setSayfaNo} />}
-      </div>
-      {icerik}
-    </header>
+  // Sayfa süzgeçlerini kendisi tutar, başlık satırına verir: ekranda tek
+  // "Filtrele" düğmesi olur (PO, 22 Aralık).
+  const baslik: BaslikYaz = ({ filtreler, etkin = 0 } = {}) => (
+    <AcilirFiltre
+      sol={
+        <h2 className="min-w-0 font-heading text-heading-lg font-extrabold text-foreground">
+          {programAdi} programı değerlendirme sonuçları
+        </h2>
+      }
+      sag={
+        <>
+          {donemSecici}
+          {secenek && <SayfaGecisi no={sayfaNo} git={setSayfaNo} />}
+        </>
+      }
+      etkinSayisi={etkin + Number(!programVar)}
+    >
+      <FiltreAlani ad="Program">
+        <Secimler
+          ad="Program"
+          secenekler={PROGRAMLAR.map((p) => ({ deger: p.kod, ad: p.ad }))}
+          secili={program}
+          sec={setProgram}
+        />
+      </FiltreAlani>
+      {filtreler}
+    </AcilirFiltre>
   );
-  const genelBakis = secenek !== null && SAYFALAR[sayfaNo].kod === "genel";
+  const sayfaVar = programVar && secenek !== null;
 
   return (
     <div className="flex flex-col gap-5">
-      {!genelBakis && baslik()}
+      <UstSeritBasligi>
+        <h1 className="font-heading text-heading-lg font-bold text-baslik">
+          Değerlendirme sonuçları
+        </h1>
+      </UstSeritBasligi>
+      {!sayfaVar && baslik()}
 
       {hata && (
         <div
@@ -161,7 +198,15 @@ export function Degerlendirme360Paneli({
         </div>
       )}
 
-      {!veri ? (
+      {!programVar ? (
+        <section
+          className={`${KART} flex min-h-105 items-center justify-center text-center`}
+        >
+          <p className={KART_BASLIGI}>
+            {programAdi} için henüz değerlendirme yok
+          </p>
+        </section>
+      ) : !veri ? (
         // Hiç başarılı okuma yoksa (F4.4, E4-T07) ortak "Veri yok".
         <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>
       ) : !secenek ? (
@@ -175,7 +220,6 @@ export function Degerlendirme360Paneli({
           programEkipleri={programEkipleri}
           secenek={secenek}
           ilerleme={ilerleme}
-          donemSecici={donemSecici}
           baslik={baslik}
         />
       )}
@@ -228,7 +272,6 @@ function Sayfa({
   programEkipleri,
   secenek,
   ilerleme,
-  donemSecici,
   baslik,
 }: {
   kod: (typeof SAYFALAR)[number]["kod"];
@@ -236,8 +279,7 @@ function Sayfa({
   programEkipleri: readonly string[];
   secenek: DonemSecenegi;
   ilerleme: IlerlemeVerisi | null;
-  donemSecici: ReactNode;
-  baslik: (icerik?: ReactNode) => ReactNode;
+  baslik: BaslikYaz;
 }) {
   const donemler = secilenDonemler(veri.donemler, secenek);
   // Seçenekteki dönemler aynı sprintin ekip dönemleridir.
@@ -273,23 +315,29 @@ function Sayfa({
     (kod === "degerlendirme" && veri.iliskiler === null)
   ) {
     return (
-      <section className={KART}>
-        <p className="text-body-md text-muted-foreground">{YETKI_YOK}</p>
-      </section>
+      <>
+        {baslik()}
+        <section className={KART}>
+          <p className="text-body-md text-muted-foreground">{YETKI_YOK}</p>
+        </section>
+      </>
     );
   }
   if (kod === "puanlar") {
     return (
-      <KatilimciPuanlari
-        donemler={donemler}
-        iterasyonId={
-          veri.envanter === null || veri.envanter === "hata"
-            ? null
-            : (seciliIterasyonlar(veri.envanter, sprintId).secili
-                ?.iterasyonId ?? null)
-        }
-        metinGorunur={veri.iliskiler !== null}
-      />
+      <>
+        {baslik()}
+        <KatilimciPuanlari
+          donemler={donemler}
+          iterasyonId={
+            veri.envanter === null || veri.envanter === "hata"
+              ? null
+              : (seciliIterasyonlar(veri.envanter, sprintId).secili
+                  ?.iterasyonId ?? null)
+          }
+          metinGorunur={veri.iliskiler !== null}
+        />
+      </>
     );
   }
   if (kod === "degerlendirme") {
@@ -298,11 +346,15 @@ function Sayfa({
         donemler={donemler}
         programEkipleri={programEkipleri}
         iliskiler={secilenDonemler(veri.iliskiler ?? [], secenek)}
-        donemSecici={donemSecici}
+        baslik={baslik}
       />
     );
   }
   return (
-    <RolSeviyeleri donemler={donemler} programEkipleri={programEkipleri} />
+    <RolSeviyeleri
+      donemler={donemler}
+      programEkipleri={programEkipleri}
+      baslik={baslik}
+    />
   );
 }

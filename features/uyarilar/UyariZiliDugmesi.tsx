@@ -414,7 +414,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
           </div>
 
           <div
-            className="overflow-y-auto px-2 pt-1 pb-2.5"
+            className="overflow-x-hidden overflow-y-auto px-2 pt-1 pb-2.5"
             aria-busy={okunuyor}
           >
             {okuma === null ? (
