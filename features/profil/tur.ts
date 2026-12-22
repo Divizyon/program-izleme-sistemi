@@ -30,7 +30,7 @@ export const ADIMLAR = [
     hedef: "hesap",
     baslik: "Hesabınız ve ayarlar",
     metin:
-      "Profil, renk teması, ayarlar ve çıkış burada. Bu turu yeniden görmek için Ayarlar'da Yardım bölümünü açın.",
+      "Ayarlar, renk teması ve çıkış burada. Bu turu yeniden görmek için Ayarlar'da Yardım bölümünü açın.",
   },
 ] as const;
 

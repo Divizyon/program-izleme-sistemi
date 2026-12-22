@@ -76,14 +76,14 @@ describe("ProfilDugmesi", () => {
     expect(html).toMatch(/<div[^>]*inert=""[^>]*data-acik="false"/);
   });
 
-  it("pencerede ad, e-posta ve sırayla Profil, Ayarlar, Çıkış yap var (195 · 3)", () => {
+  it("pencerede ad, e-posta ve sırayla Ayarlar, Çıkış yap var; Profil yok (195 · 3)", () => {
     const html = ciz();
     expect(html).toContain("ayse@ornek.dev");
-    const profil = html.indexOf(">Profil<");
-    const ayarlar = html.indexOf(">Ayarlar<", profil);
+    const pencere = html.slice(0, html.indexOf("<dialog"));
+    const ayarlar = pencere.indexOf("Ayarlar</button>");
     const cikisYeri = html.indexOf("Çıkış yap");
-    expect(profil).toBeGreaterThan(-1);
-    expect(ayarlar).toBeGreaterThan(profil);
+    expect(pencere).not.toContain("Profil</button>");
+    expect(ayarlar).toBeGreaterThan(-1);
     expect(cikisYeri).toBeGreaterThan(ayarlar);
     expect(html).toContain("<hr");
   });
@@ -107,6 +107,12 @@ describe("Ayarlar modalı · Veri bölümü (195)", () => {
       veriBaglantilari: [{ ad: "Kaynak durumu", adres: "/kaynak-durumu" }],
     });
     expect(html).toMatch(/role="tab"[^>]*>Veri</);
+  });
+
+  it("modalın yüksekliği sabittir; içerik kendi içinde kayar (22 Aralık)", () => {
+    const html = ciz();
+    expect(html).toMatch(/<dialog[^>]*class="[^"]*\bh-176\b/);
+    expect(html).toMatch(/role="tabpanel"[^>]*class="[^"]*overflow-y-auto/);
   });
 
   it("modal ekranın ortasında açılır", () => {
