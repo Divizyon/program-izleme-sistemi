@@ -1,12 +1,19 @@
 "use client";
 
+import { useState } from "react";
+
 import { Ikon, type IkonAdi } from "@/components/Ikon";
-import type { EtkinlikTuruGrupKodu } from "@/lib/etkinlik-turu";
+import {
+  turGrubuBilgisi,
+  type EtkinlikTuruGrupKodu,
+} from "@/lib/etkinlik-turu";
 import { formatGun } from "@/lib/tarih";
 
+import { DurumRozeti } from "./DurumRozeti";
 import {
   ayBasligi,
   ayIzgarasi,
+  durumAdi,
   etkinlikDurumu,
   HAFTA_GUNLERI,
   HAFTA_GUNLERI_KISA,
@@ -80,7 +87,8 @@ function gununTurleri(etkinlikler: readonly EkranEtkinligi[]) {
  * Kare ay takvimi (PO tasarımı, 21 Aralık): etkinliği olan gün türünün
  * renginde kare ve tür ikonları; gerçekleşen dolu, planlanan çerçeveli,
  * kaydı olmayan kırmızı. Ana sayfada küçük, Etkinlikler ekranında büyük.
- * Güne tıklanınca gunSec çağrılır; ne olacağına çağıran karar verir.
+ * Güne tıklanınca gunSec çağrılır; ne olacağına çağıran karar verir. Günün
+ * üzerine gelince (ya da klavyeyle odaklanınca) etkinlikleri kartta açılır.
  */
 export function TakvimKareleri({
   ay,
@@ -127,8 +135,8 @@ export function TakvimKareleri({
             </tr>
           </thead>
           <tbody>
-            {izgara.map((satir) => (
-              <tr key={satir[0].gun}>
+            {izgara.map((satir, s) => (
+              <tr key={satir[0].gun} className="hover:bg-transparent">
                 {satir.map((h, i) => (
                   <td key={h.gun} className={`align-middle ${b.hucre}`}>
                     <Gun
@@ -141,6 +149,15 @@ export function TakvimKareleri({
                       simdi={simdi}
                       sec={() => gunSec(h.gun)}
                       boyut={b}
+                      // Açılan kart takvimin dışına taşmasın: kenar günlerde
+                      // içe, orta günlerde ortalı; son haftalarda yukarı.
+                      kartYeri={`${
+                        i < 2
+                          ? "left-0"
+                          : i > 4
+                            ? "right-0"
+                            : "left-1/2 -translate-x-1/2"
+                      } ${s < izgara.length - 2 ? "top-full pt-1.5" : "bottom-full pb-1.5"}`}
                     />
                   </td>
                 ))}
@@ -191,6 +208,7 @@ function Gun({
   simdi,
   sec,
   boyut,
+  kartYeri,
 }: {
   gun: string;
   buAy: boolean;
@@ -201,7 +219,10 @@ function Gun({
   simdi: Date;
   sec: () => void;
   boyut: (typeof BOYUTLAR)[keyof typeof BOYUTLAR];
+  /** Açılan kartın yerleşim sınıfları. */
+  kartYeri: string;
 }) {
+  const [acik, setAcik] = useState(false);
   const no = Number(gun.slice(8));
   const KARE = `flex flex-col items-center justify-center rounded-md border font-semibold tabular-nums ${boyut.kare}`;
 
@@ -237,31 +258,100 @@ function Gun({
   const turler = gununTurleri(etkinlikler);
 
   return (
-    <button
-      type="button"
-      onClick={sec}
-      aria-pressed={secili}
-      aria-label={`${formatGun(gun)}: ${etkinlikler
-        .map(
-          (e) =>
-            `${e.baslangicSaati} ${e.ad}, ${TAKVIM_TURLERI[e.turGrubu].ad}`,
-        )
-        .join("; ")}${kayitYok ? ", kayıt yok" : gecti ? "" : ", planlandı"}`}
-      title={etkinlikler.map((e) => `${e.baslangicSaati} · ${e.ad}`).join("\n")}
-      className={`${KARE} ${renk} ${
-        bugun || secili ? "ring-2 ring-kehribar" : ""
-      } text-foreground transition-[filter] duration-200 hover:brightness-125 motion-reduce:transition-none`}
+    <div
+      className="relative"
+      onMouseEnter={() => setAcik(true)}
+      onMouseLeave={() => setAcik(false)}
+      onFocus={() => setAcik(true)}
+      onBlur={() => setAcik(false)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setAcik(false);
+      }}
     >
-      <span>{no}</span>
-      <span className="flex gap-0.5">
-        {turler.map((k) => (
-          <Ikon
-            key={k}
-            ad={TAKVIM_TURLERI[k].ikon}
-            className={`${boyut.ikon} ${kayitYok ? KAYIT_YOK.cizgi : TAKVIM_TURLERI[k].cizgi}`}
-          />
+      <button
+        type="button"
+        onClick={sec}
+        aria-pressed={secili}
+        aria-label={`${formatGun(gun)}: ${etkinlikler
+          .map(
+            (e) =>
+              `${e.baslangicSaati} ${e.ad}, ${TAKVIM_TURLERI[e.turGrubu].ad}, ${durumMetni(e, simdi)}`,
+          )
+          .join("; ")}`}
+        className={`${KARE} ${renk} ${
+          bugun || secili ? "ring-2 ring-kehribar" : ""
+        } text-foreground transition-[filter] duration-200 hover:brightness-125 motion-reduce:transition-none`}
+      >
+        <span>{no}</span>
+        <span className="flex gap-0.5">
+          {turler.map((k) => (
+            <Ikon
+              key={k}
+              ad={TAKVIM_TURLERI[k].ikon}
+              className={`${boyut.ikon} ${kayitYok ? KAYIT_YOK.cizgi : TAKVIM_TURLERI[k].cizgi}`}
+            />
+          ))}
+        </span>
+      </button>
+      {acik && (
+        <div
+          // Bilgi düğmenin aria-label'ında da var. data-acik: takvimin kartı
+          // öne çıkar, sonraki kart açılanın üstünü örtmez (globals.css).
+          aria-hidden="true"
+          data-acik="true"
+          className={`pointer-events-none absolute z-30 ${kartYeri}`}
+        >
+          <GunKarti etkinlikler={etkinlikler} simdi={simdi} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+const durumMetni = (e: EkranEtkinligi, simdi: Date) => {
+  const durum = etkinlikDurumu(e, simdi);
+  return durum === "gerceklesti" && e.katilim === null
+    ? "Kayıt yok"
+    : durumAdi(durum);
+};
+
+/** Günün üzerine gelince açılan kart: her etkinliğin adı, saati ve durumu. */
+export function GunKarti({
+  etkinlikler,
+  simdi,
+}: {
+  etkinlikler: readonly EkranEtkinligi[];
+  simdi: Date;
+}) {
+  return (
+    <div className="relative w-72 overflow-hidden rounded-md border border-border bg-card py-3 pr-3 pl-4 text-left shadow-md motion-safe:animate-belir">
+      <span
+        className={`absolute inset-y-0 left-0 w-1 ${turGrubuBilgisi(etkinlikler[0].turGrubu).zemin}`}
+      />
+      <ul className="flex flex-col gap-3">
+        {etkinlikler.map((e) => (
+          <li key={e.id} className="flex items-center gap-2.5">
+            <Ikon
+              ad={TAKVIM_TURLERI[e.turGrubu].ikon}
+              className={`size-4 ${TAKVIM_TURLERI[e.turGrubu].cizgi}`}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-body-sm font-semibold text-foreground">
+                {e.ad}
+              </span>
+              <span className="block text-label font-normal text-muted-foreground">
+                {e.baslangicSaati} · {TAKVIM_TURLERI[e.turGrubu].ad}
+              </span>
+            </span>
+            <span className="shrink-0">
+              <DurumRozeti
+                durum={etkinlikDurumu(e, simdi)}
+                kayitYok={e.katilim === null}
+              />
+            </span>
+          </li>
         ))}
-      </span>
-    </button>
+      </ul>
+    </div>
   );
 }
