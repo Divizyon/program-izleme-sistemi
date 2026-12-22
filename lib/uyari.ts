@@ -76,7 +76,7 @@ const TUR_HEDEFLERI: Readonly<
   surekli_dusus: "/katilim",
   // Kişinin devamı: Katılımcı listesi.
   kritik_devamsizlik: "/katilim/liste",
-  // Geride kalan ekipler: Yazılım ilerlemesi.
+  // Geride kalan ekipler: Program ilerlemesi.
   ekip_geride: "/program/ilerleme",
   // Yetkinlik değişimi: Değerlendirme sonuçları.
   ilerleme_yok: "/degerlendirme",

@@ -21,13 +21,15 @@ const sayfasiVar = (adres: string) =>
   existsSync(join(process.cwd(), "app", adres, "page.tsx"));
 
 describe("panelMenusu (195)", () => {
-  it("Direktörlük yedi başlığı görevdeki sırayla görür; adresler EKRANLAR'dan", () => {
+  it("Direktörlük dokuz başlığı görevdeki sırayla görür; adresler EKRANLAR'dan", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.map((g) => g.baslik)).toEqual([
       "Direktörlük Özeti",
       "Katılımcılar",
       "Etkinlikler",
       "Yazılım programı",
+      "Yeni Medya Programı",
+      "Animasyon Programı",
       "Ürünler",
       "Raporlar",
       "Talep ve Destek",
@@ -52,9 +54,9 @@ describe("panelMenusu (195)", () => {
     expect(altlar).toEqual({
       Katılımcılar: ["Katılımcı listesi", "Değerlendirme sonuçları"],
       "Yazılım programı": [
-        "Yazılım planı",
-        "Yazılım ilerlemesi",
-        "Yazılım sonucu",
+        "Program planı",
+        "Program ilerlemesi",
+        "Program sonucu",
         "Ekip özeti",
       ],
     });
@@ -127,7 +129,7 @@ describe("panelMenusu (195)", () => {
     ] as const) {
       expect(MENU_DISI[e]).toEqual({ yer: "ayarlar" });
     }
-    expect(MENU_TANIMI.length).toBe(7);
+    expect(MENU_TANIMI.length).toBe(9);
   });
 });
 
@@ -212,7 +214,7 @@ describe("sayfaSekmeleri (195)", () => {
       "İlerleme yok eşikleri",
     ]);
     expect(adlar("baslangic_plani")).toEqual([
-      "Yazılım planı",
+      "Program planı",
       "Ürün hedefi",
       "Plan ve gerçekleşme",
     ]);

@@ -87,11 +87,11 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
     ust: "degerlendirme_360",
     sekme: "İlerleme yok eşikleri",
   },
-  // Yazılım programı › Yazılım planı (ürün hedefi bu başlığın içinde, menüde değil)
+  // Yazılım programı › Program planı (ürün hedefi bu başlığın içinde, menüde değil)
   urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün hedefi" },
   plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve gerçekleşme" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
-  // Yazılım programı › Yazılım ilerlemesi
+  // Yazılım programı › Program ilerlemesi
   ekip_listesi: { ust: "program_ilerlemesi" },
   ekip_360_detayi: { ust: "program_ilerlemesi" },
   bekleyen_isler: { ust: "ekip_listesi" },
@@ -203,11 +203,22 @@ export const MENU_TANIMI: ReadonlyArray<{
     baslik: "Yazılım programı",
     acilir: true,
     ogeler: [
-      ["baslangic_plani", "Yazılım planı"],
-      ["program_ilerlemesi", "Yazılım ilerlemesi"],
-      ["kapanis_sonucu", "Yazılım sonucu"],
+      ["baslangic_plani", "Program planı"],
+      ["program_ilerlemesi", "Program ilerlemesi"],
+      ["kapanis_sonucu", "Program sonucu"],
       ["ekip_ozeti", "Ekip özeti"],
     ],
+  },
+  // Ayrıntıları gelene kadar alt başlıksız; boş sayfa açar (CU-z8r3feekud).
+  {
+    baslik: "Yeni Medya Programı",
+    acilir: false,
+    ogeler: [["yeni_medya_programi", "Yeni Medya Programı"]],
+  },
+  {
+    baslik: "Animasyon Programı",
+    acilir: false,
+    ogeler: [["animasyon_programi", "Animasyon Programı"]],
   },
   {
     // Sıla, 19 Ara: Marketplace ve Sprint ürünleri bize ayrı gelmiyor; alt
@@ -285,7 +296,7 @@ function adresinEkrani(yol: string): Ekran | null {
 /**
  * Bu adreste menüde seçili görünecek öğe. Adresin ekranı menüdeyse o;
  * menü dışıysa MENU_DISI'ndaki üst öğe zinciri izlenir (ör. /program →
- * Ekipler → Yazılım ilerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
+ * Ekipler → Program ilerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
  * Program İzleme dışı adreste seçili öğe yok.
  */
 export function aktifOge(

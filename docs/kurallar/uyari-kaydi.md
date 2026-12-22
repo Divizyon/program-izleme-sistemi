@@ -43,13 +43,13 @@ Bağlantı kayıttaki yoldan değil, türden bulunur (`uyariHedefi`, [`lib/uyari
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Ekip kritik, Sürekli düşüş                              | Ekip özeti (`/katilim`)                                                                                      |
 | Kritik devamsızlık                                      | Katılımcı listesi (`/katilim/liste`)                                                                         |
-| Ekip geride                                             | Yazılım ilerlemesi (`/program/ilerleme`)                                                                     |
+| Ekip geride                                             | Program ilerlemesi (`/program/ilerleme`)                                                                     |
 | İlerleme yok, Geriledi, Birden fazla dönem ilerleme yok | Değerlendirme sonuçları (`/degerlendirme`)                                                                   |
 | Talep yanıt bekliyor                                    | Talep ve Destek (`/talep-destek`)                                                                            |
 | Düşük katılımlı etkinlik                                | Etkinlikler (`/etkinlikler`)                                                                                 |
 | Üretim verisi eksik                                     | Ürünler (`/uretim`)                                                                                          |
 | Ürün hedefinin gerisinde                                | Ürün hedefi (`/program/urun-hedefi`)                                                                         |
-| Ekip dikkat                                             | Açıklamadaki ilk neden: Katılım → Ekip özeti, Üretim → Yazılım ilerlemesi, Gelişim → Değerlendirme sonuçları |
+| Ekip dikkat                                             | Açıklamadaki ilk neden: Katılım → Ekip özeti, Üretim → Program ilerlemesi, Gelişim → Değerlendirme sonuçları |
 
 ## Eşikler (Sıla Ergezen 14 Aralık)
 

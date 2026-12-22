@@ -121,6 +121,19 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/talep-destek",
   },
+  // İçeriği henüz belli olmayan programlar (CU-z8r3feekud): boş sayfa, veri yok.
+  yeni_medya_programi: {
+    story: "CU-z8r3feekud",
+    ad: "Yeni Medya Programı",
+    veri: "toplu",
+    adres: "/yeni-medya",
+  },
+  animasyon_programi: {
+    story: "CU-z8r3feekud",
+    ad: "Animasyon Programı",
+    veri: "toplu",
+    adres: "/animasyon",
+  },
   // Kritik eşik ekranı (T-25.1): tek bir eşik değeri; kişi yok.
   kritik_esik: {
     story: "US-25",

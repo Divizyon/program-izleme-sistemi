@@ -7,7 +7,7 @@ import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 import { SprintSonucuGorunumu } from "./SprintSonucuGorunumu";
 
 export const SPRINT_SONUCU_BASLIGI = {
-  baslik: "Yazılım sonucu",
+  baslik: "Program sonucu",
   aciklama: [
     "Programın sprintlerine eşli epic kartları squad bazında: son sprintin sonuna kadar tamamlanan, sonradan tamamlanan ve hâlâ açık olan.",
     "Tamamlanan = ClickUp'ta Closed; kritik eşik %80.",
@@ -35,7 +35,7 @@ function Mesaj({ metin }: { metin: string }) {
   );
 }
 
-/** Yazılım programı › Yazılım sonucu V1. Toplu veri, kişi yok; erişim kaydı gerekmez. */
+/** Yazılım programı › Program sonucu V1. Toplu veri, kişi yok; erişim kaydı gerekmez. */
 export async function SprintSonucuEkrani() {
   const erisim = erisimDurumu(
     await oturumuOku(),

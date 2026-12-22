@@ -13,8 +13,8 @@ export const KENAR_MENU_DAR = "dar";
 /**
  * Açık menünün genişliği (rem). Kenardaki tutamaçla ayarlanır; saklanmaz,
  * sayfa yenilenince varsayılana döner. Varsayılan: bütün başlıklar tek satır
- * (en uzunu oklu "Yazılım programı", 241 px). En az: "Direktörlük Özeti" tek
- * satır, oklu uzun başlık iki satır. En çok: içeriğe yer kalır.
+ * (en uzunu "Yeni Medya Programı", 245 px). En az: "Direktörlük Özeti" tek
+ * satır, daha uzunlar iki satır. En çok: içeriğe yer kalır.
  */
 export const KENAR_MENU_GENISLIK = { enAz: 13.5, varsayilan: 15.5, enCok: 25 };
 

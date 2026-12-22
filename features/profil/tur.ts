@@ -7,7 +7,7 @@ export const ADIMLAR = [
     hedef: "menu",
     baslik: "Bütün ekranlar burada",
     metin:
-      "Özet, katılımcılar, etkinlikler, yazılım programı, ürünler, raporlar ve talepler bu menüde. Üstteki üç çizgiyle menüyü kapatıp açabilirsiniz.",
+      "Özet, katılımcılar, etkinlikler, programlar, ürünler, raporlar ve talepler bu menüde. Üstteki üç çizgiyle menüyü kapatıp açabilirsiniz.",
   },
   {
     hedef: "Katılımcılar",
@@ -18,7 +18,7 @@ export const ADIMLAR = [
   {
     hedef: "Yazılım programı",
     baslik: "Yazılım programı",
-    metin: "Yazılım planı, ilerlemesi, sonucu ve ekip özeti burada.",
+    metin: "Program planı, ilerlemesi, sonucu ve ekip özeti burada.",
   },
   {
     hedef: "uyarilar",

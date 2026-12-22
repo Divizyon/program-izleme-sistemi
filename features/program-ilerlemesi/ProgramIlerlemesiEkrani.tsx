@@ -77,7 +77,7 @@ export const DIKKAT_SUTUNU = "Dikkat";
 
 /** Sayfa başlığı ve açıklaması; ekran ve iskeleti ortak. */
 export const PROGRAM_ILERLEMESI_BASLIGI = {
-  baslik: "Yazılım ilerlemesi",
+  baslik: "Program ilerlemesi",
   aciklama: [
     "Seçili sprintte aktif ekiplerin katılım, üretim ve gelişim durumu.",
   ],
