@@ -1,19 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { HalkaliAvatar } from "./Avatar";
 import { AyarlarModali } from "./AyarlarModali";
 import { HesapPenceresi } from "./HesapPenceresi";
 import { tamAd } from "./profil";
+import { TanitimTuru } from "./TanitimTuru";
+import { turGoruldu } from "./tur";
 import type { Profil } from "./veri";
+
+/** Menü ve üst bar yerleşsin diye turdan önceki bekleme. */
+const TUR_BEKLEMESI = 900;
 
 /**
  * Sağ üstteki profil alanı: solda ad soyad, sağda halkalı fotoğraf (yoksa
  * baş harfler); tuvaldeki tasarım (195 · 2). Rol görünmez, düğmenin
  * ekran okuyucu adında kalır. Tıklanınca altında küçük hesap penceresi
  * açılır (195 · 3); pencerenin "Profil" ve "Ayarlar" seçenekleri ayarlar
- * modalını (181) açar.
+ * modalını (181) açar. Tanıtım turu (207) da buradan açılır: bu tarayıcıda
+ * ilk girişte kendiliğinden, sonra Ayarlar › Yardım'dan.
  */
 export function ProfilDugmesi({
   profil,
@@ -23,7 +29,19 @@ export function ProfilDugmesi({
   cikis: () => Promise<void>;
 }) {
   const [ayarlarAcik, setAyarlarAcik] = useState(false);
+  const [turAcik, setTurAcik] = useState(false);
+  const turuKapat = useCallback(() => setTurAcik(false), []);
   const ad = tamAd(profil.ad, profil.soyad);
+
+  useEffect(() => {
+    if (turGoruldu()) return;
+    const bekle = window.setTimeout(() => {
+      // Kişi bu arada bir pencere açtıysa üstüne binmez; sonraki açılışta gelir.
+      if (!document.querySelector("dialog[open]")) setTurAcik(true);
+    }, TUR_BEKLEMESI);
+    return () => window.clearTimeout(bekle);
+  }, []);
+
   return (
     <>
       <HesapPenceresi
@@ -48,7 +66,12 @@ export function ProfilDugmesi({
         profil={profil}
         acik={ayarlarAcik}
         kapat={() => setAyarlarAcik(false)}
+        turuBaslat={() => {
+          setAyarlarAcik(false);
+          setTurAcik(true);
+        }}
       />
+      {turAcik && <TanitimTuru kapat={turuKapat} />}
     </>
   );
 }

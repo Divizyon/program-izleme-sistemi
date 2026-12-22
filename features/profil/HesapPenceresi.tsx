@@ -80,6 +80,7 @@ export function HesapPenceresi({
       <button
         ref={dugmeRef}
         type="button"
+        data-tur="hesap"
         aria-expanded={acik}
         aria-controls={kimlik}
         aria-label={`${ad || "Profil"}, ${profil.rolEtiketi}: hesap penceresi`}

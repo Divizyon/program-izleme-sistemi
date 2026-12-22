@@ -44,6 +44,16 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
+    // Tanıtım turu (207) ilk girişte açılıp ekranı kaplar; testlerde görülmüş say.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: BASE_URL,
+          localStorage: [{ name: "pizle-tur-goruldu", value: "1" }],
+        },
+      ],
+    },
   },
   // Yalnızca Chromium kullanılır.
   projects: [
