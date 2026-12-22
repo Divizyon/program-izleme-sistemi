@@ -11,6 +11,7 @@ import {
 } from "@/lib/program-ekipleri";
 import { iterasyondanProgram, programKapsami } from "@/lib/program-secimi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranOkumasi } from "@/lib/supabase/ekran-okumasi-deposu";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 import { talepEslesmesiniGetir } from "@/lib/supabase/talep-ekip-sprint-deposu";
@@ -40,14 +41,34 @@ export type TalepDestekVerisi =
       donemBasi: Gun | null;
     };
 
+/** "other" türündeki talepler; ekran okuması varsa ayrı istek gitmez. */
+async function digerTalepler() {
+  const ekran = await ekranOkumasi("talep_ekrani");
+  if (ekran)
+    return {
+      satirlar: ekran[TALEP_GORUNUMU].filter(
+        (t) => (t as { type_code: string }).type_code === "other",
+      ),
+      hata: null,
+    };
+  const gunluk = (servisIstemcisi() as unknown as SupabaseClient).schema(
+    GUNLUK_SEMASI,
+  );
+  return sayfaliOku((bas, son) =>
+    gunluk
+      .from(TALEP_GORUNUMU)
+      .select(DIGER_TALEP_SUTUNLARI)
+      .eq("type_code", "other")
+      .order("request_id", { ascending: true })
+      .range(bas, son),
+  );
+}
+
 export async function talepDestekVerisiniOku(): Promise<TalepDestekVerisi> {
   const eslesme = await talepEslesmesiniGetir();
   if (eslesme.durum !== "tamam") return { durum: "veri_yok" };
 
   const ortak = (await sunucuIstemcisi()).schema("ortak");
-  const gunluk = (servisIstemcisi() as unknown as SupabaseClient).schema(
-    GUNLUK_SEMASI,
-  );
   const [squadlar, uyelikler, iterasyonlar, digerHam] = await Promise.all([
     ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
     ortak
@@ -55,14 +76,7 @@ export async function talepDestekVerisiniOku(): Promise<TalepDestekVerisi> {
       .select("squad_id, user_id, joined_on, left_on")
       .eq("member_role", "uye"),
     ortak.from("iterations").select("id, name, starts_on, ends_on"),
-    sayfaliOku((bas, son) =>
-      gunluk
-        .from(TALEP_GORUNUMU)
-        .select(DIGER_TALEP_SUTUNLARI)
-        .eq("type_code", "other")
-        .order("request_id", { ascending: true })
-        .range(bas, son),
-    ),
+    digerTalepler(),
   ]);
   const hata =
     squadlar.error ?? uyelikler.error ?? iterasyonlar.error ?? digerHam.hata;

@@ -381,7 +381,7 @@ function UyariTablosu({
   veri: UyariVerisi;
 }) {
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <div className="relative -mx-1 overflow-x-auto px-1">
       <table className={UYARI_TABLOSU}>
         <UyariTablosuBasligi />
         <tbody>
@@ -432,7 +432,7 @@ function UyariTablosu({
                     <span className="font-medium text-foreground">Açık</span>
                   )}
                 </td>
-                <td className="min-w-56 align-top">
+                <td className="min-w-40 align-top">
                   <span className="flex flex-col items-start gap-1.5">
                     <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
                       {KARAR_DURUMLARI[u.kararDurumu]}

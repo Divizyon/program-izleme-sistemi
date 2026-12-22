@@ -40,10 +40,10 @@ export interface Kabuk {
 }
 
 /** Fonksiyon veritabanında henüz yoksa PostgREST'in döndüğü kod. */
-const FONKSIYON_YOK = "PGRST202";
+export const FONKSIYON_YOK = "PGRST202";
 
 /** Fonksiyon yoksa bu süre boyunca yeniden sorulmaz; ekranlar eski okumayla açılır. */
-const YOKLAMA_ARALIGI_MS = 60_000;
+export const YOKLAMA_ARALIGI_MS = 60_000;
 let yokBitis = 0;
 
 /**

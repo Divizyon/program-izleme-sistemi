@@ -12,6 +12,7 @@ import {
 import type { HamEnvanter } from "@/lib/envanter-ilerlemesi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
+import { ekranOkumasi } from "@/lib/supabase/ekran-okumasi-deposu";
 import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
 import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
@@ -31,6 +32,8 @@ import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 /** Görünüm dev'de henüz yoksa PostgREST'in döndürdüğü kodlar. */
 const GORUNUM_YOK_KODLARI = new Set(["PGRST205", "PGRST106", "42P01"]);
+
+const ENVANTER_GORUNUMU = "pizle_360_envanter_bolum_farki_v1";
 
 /** E5-T11: dv#280 bölüm farkı görünümünün kolonları (docs/izleme/pizle_360_envanter_gelisim_v1.md). */
 const ENVANTER_KOLONLARI =
@@ -81,6 +84,20 @@ async function hepsiniOku(
   return data ?? [];
 }
 
+/** Envanter bölüm farkı satırları; görünüm henüz yoksa null. */
+async function envanterSatirlari(): Promise<unknown[] | null> {
+  const ekran = await ekranOkumasi("degerlendirme_ekrani");
+  if (ekran) return ekran[ENVANTER_GORUNUMU];
+  const { data, error } = await deg360()
+    .from(ENVANTER_GORUNUMU)
+    .select(ENVANTER_KOLONLARI);
+  if (error) {
+    if (GORUNUM_YOK_KODLARI.has(error.code)) return null;
+    throw new Error(`Envanter farkı okunamadı: ${error.message}`);
+  }
+  return data;
+}
+
 /**
  * 360° ekranının bağımlılıkları.
  *
@@ -91,6 +108,19 @@ async function hepsiniOku(
  */
 export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
   async oku() {
+    // Tek istek (yoksa undefined ve görünümler tek tek); çizim dışında da
+    // (Yenile) yedi kez değil bir kez gitsin diye önce burada okunur.
+    const ekran = await ekranOkumasi("degerlendirme_ekrani");
+    if (ekran)
+      return {
+        sonuclar: ekran.pizle_360_v1,
+        iliskiler: ekran.pizle_360_iliski_v1,
+        seviyeler: ekran.pizle_360_seviye_v1,
+        turler: ekran.pizle_360_tur_v1,
+        metinler: ekran.pizle_360_metin_v1,
+        ozFarklari: ekran.pizle_360_oz_farki_v1,
+        donemler: ekran.pizle_360_donem_v1,
+      };
     const [
       sonuclar,
       iliskiler,
@@ -158,10 +188,8 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
    */
   async envanter(): Promise<HamEnvanter> {
     const ortak = (await sunucuIstemcisi()).schema("ortak");
-    const [gorunum, iterasyonlar, sprintler] = await Promise.all([
-      deg360()
-        .from("pizle_360_envanter_bolum_farki_v1")
-        .select(ENVANTER_KOLONLARI),
+    const [satirlar, iterasyonlar, sprintler] = await Promise.all([
+      envanterSatirlari(),
       ortak.from("iterations").select("id, name, starts_on"),
       ortak.from("sprints").select("id, iteration_id"),
     ]);
@@ -169,14 +197,6 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
       throw new Error(`İterasyonlar okunamadı: ${iterasyonlar.error.message}`);
     if (sprintler.error)
       throw new Error(`Sprintler okunamadı: ${sprintler.error.message}`);
-    let satirlar: unknown[] | null;
-    if (gorunum.error) {
-      if (!GORUNUM_YOK_KODLARI.has(gorunum.error.code))
-        throw new Error(`Envanter farkı okunamadı: ${gorunum.error.message}`);
-      satirlar = null;
-    } else {
-      satirlar = gorunum.data ?? [];
-    }
     return {
       satirlar,
       iterasyonlar: iterasyonlar.data.map((i) => ({
