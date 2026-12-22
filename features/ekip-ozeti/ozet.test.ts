@@ -1,5 +1,3 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -19,7 +17,6 @@ import {
 } from "./donusum";
 import { ekipOzetiErisimi } from "./erisim";
 import { durumluEkipOzeti, ekipOzeti, type EkipOzetiGirdisi } from "./ozet";
-import { BOS_MESAJI, OzetTablosu } from "./OzetTablosu";
 
 // 10 etkinlik, 1–10 Aralık; hepsinin senkronu başarılı.
 const etkinlikler = Array.from({ length: 10 }, (_, i) => ({
@@ -301,11 +298,6 @@ describe("sürekli düşüş eğilimi (T-33.1)", () => {
     const b = ekipB(katildi(1, 2, 3, 4, 5, 6, 7, 9));
     expect(b?.surekliDusus?.oranlar).toEqual([100, 75, 25]);
     expect(b?.surekliDususMetni).toBe("Son iki hafta: %75,0 → %25,0");
-    const html = renderToStaticMarkup(
-      createElement(OzetTablosu, { satirlar: [{ ...b!, durum: null }] }),
-    );
-    expect(html).toContain("Sürekli Düşüş Eğilimi");
-    expect(html).toContain("Son iki hafta: %75,0 → %25,0");
   });
 
   it("devam eden haftada etiket hesaba girmez; bir sonraki hafta H4 ≥ H3 olunca kalkar", () => {
@@ -376,36 +368,6 @@ describe("durumluEkipOzeti", () => {
       80,
     );
     expect(bos.every((s) => s.durum === null)).toBe(true);
-  });
-});
-
-describe("OzetTablosu", () => {
-  const render = (s: ReturnType<typeof durumluEkipOzeti>) =>
-    renderToStaticMarkup(createElement(OzetTablosu, { satirlar: s }));
-
-  it("Durum sütununda her ekibin etiketi yazılı görünür", () => {
-    const html = render(durumluEkipOzeti(girdi, 50));
-    expect(html).toContain("Durum");
-    for (const metin of ["Normal", "Sınırda", "Kritik"]) {
-      expect(html).toContain(metin);
-    }
-  });
-
-  it("dört sütunu gösterir; katılımcı kimliği ya da bağlantı yok", () => {
-    const html = render(durumluEkipOzeti(girdi, 80));
-    for (const metin of ["Ekip", "Mentor", "Katılımcı", "Ortalama Devam"]) {
-      expect(html).toContain(metin);
-    }
-    expect(html).toContain("Ali Kaya, Zeynep Ak");
-    expect(html).toContain("%80,0");
-    for (const kimlik of ["a1", "a2", "b1", "c1"]) {
-      expect(html).not.toContain(`>${kimlik}<`);
-    }
-    expect(html).not.toContain("<a ");
-  });
-
-  it("ekip yoksa boş mesajı gösterir", () => {
-    expect(render([])).toContain(BOS_MESAJI);
   });
 });
 

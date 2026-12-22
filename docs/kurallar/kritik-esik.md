@@ -65,7 +65,7 @@ Tablo `divizyon-veri`'de kurulu ve dev'de var. Yalnızca **ekleme** yapılır: e
 
 ## Eşik ekranı
 
-- **Adres:** `/katilim/kritik-esik` (menüde Katılım → Kritik eşik; ekip özetinde "Eşiği değiştir"). Kod: `features/kritik-esik/`.
+- **Adres:** `/katilim/kritik-esik` (menüde Katılım → Kritik eşik; ekip özetinde "Kritik eşik %…"). Kod: `features/kritik-esik/`.
 - Geçerli eşik `kritikEsigiOku()` ile okunur; kayıt yoksa varsayılan gelir.
 - Form değeri Server Action'da `kritikEsikFormSemasi` ile doğrulanır. Geçersiz değerde uyarı alanın yanında görünür, hiçbir şey yazılmaz.
 - Geçerli değer kullanıcının oturumuyla yeni satır olarak eklenir (`set_by` = oturumdaki kullanıcı). Rol Server Action'da `kritikEsigiDuzenleyebilir()` ile, veritabanında RLS ile kontrol edilir.
