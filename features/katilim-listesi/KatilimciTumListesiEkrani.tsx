@@ -54,10 +54,20 @@ export async function KatilimciTumListesiEkrani() {
     return <Mesaj metin={MESAJLAR[erisim === 200 ? 401 : erisim]} />;
   }
 
+  const listeSozu = listeVerisiniOku();
   const [liste, aktiflik, yetkinlik] = await Promise.all([
-    listeVerisiniOku(),
+    listeSozu,
     gunlukAktifliginiGetir(),
-    yetkinlikVerisiniOku(),
+    yetkinlikVerisiniOku(
+      listeSozu.then(
+        (l) =>
+          new Map(
+            "girdi" in l
+              ? (l.girdi.sprintler ?? []).map((s) => [String(s.id), s.ad])
+              : [],
+          ),
+      ),
+    ),
   ]);
   if (liste.durum === "yetkisiz") return <Mesaj metin={MESAJLAR[403]} />;
   if (
