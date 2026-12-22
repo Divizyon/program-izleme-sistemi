@@ -81,6 +81,8 @@ async function takvimOlaylariniOku() {
   }
 }
 
+const SON_SATIRLAR = 20;
+
 async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
   try {
     const supabase = await sunucuIstemcisi();
@@ -89,17 +91,23 @@ async function gecmisiOku(kaynak: EtkinlikKaynagi): Promise<KaynakGecmisi> {
         .schema("izleme")
         .from("import_log")
         .select("finished_at, started_at, result")
-        .eq("source", kaynak);
-    const [son, basarili] = await Promise.all([
-      tablo().order("started_at", { ascending: false }).limit(1).maybeSingle(),
-      tablo()
+        .eq("source", kaynak)
+        .order("started_at", { ascending: false });
+    // Son başarılı satır neredeyse her zaman son satırların içindedir.
+    const son = await tablo().limit(SON_SATIRLAR);
+    if (son.error) return { durum: "okunamadi" };
+    let sonBasarili =
+      son.data.find((s) => s.result === "success" || s.result === "partial") ??
+      null;
+    if (!sonBasarili && son.data.length === SON_SATIRLAR) {
+      const basarili = await tablo()
         .in("result", ["success", "partial"])
-        .order("started_at", { ascending: false })
         .limit(1)
-        .maybeSingle(),
-    ]);
-    if (son.error || basarili.error) return { durum: "okunamadi" };
-    return { durum: "tamam", son: son.data, sonBasarili: basarili.data };
+        .maybeSingle();
+      if (basarili.error) return { durum: "okunamadi" };
+      sonBasarili = basarili.data;
+    }
+    return { durum: "tamam", son: son.data[0] ?? null, sonBasarili };
   } catch {
     return { durum: "okunamadi" };
   }

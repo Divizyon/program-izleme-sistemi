@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Sayfa çizimini taklit eder: cache() istek boyunca aynı değeri verir.
 const istek = vi.hoisted(() => ({ kayit: new Map<unknown, unknown>() }));
@@ -9,7 +9,7 @@ vi.mock("react", () => ({
   },
 }));
 
-import { sureliFetch } from "./sureli-fetch";
+import { LISTE_SURESI_MS, sureliFetch } from "./sureli-fetch";
 
 const T = "http://localhost:1/rest/v1/";
 const ag = vi.fn(async () => new Response("[1]"));
@@ -23,8 +23,8 @@ beforeEach(() => {
 describe("sureliFetch · aynı çizimde birleştirme", () => {
   it("aynı okuma bir kez gider, iki taraf da gövdeyi okur", async () => {
     const [a, b] = await Promise.all([
-      sureliFetch(`${T}squads?select=id`),
-      sureliFetch(`${T}squads?select=id`),
+      sureliFetch(`${T}alerts?select=id`),
+      sureliFetch(`${T}alerts?select=id`),
     ]);
     expect([await a.text(), await b.text()]).toEqual(["[1]", "[1]"]);
     expect(ag).toHaveBeenCalledTimes(1);
@@ -55,5 +55,41 @@ describe("sureliFetch · aynı çizimde birleştirme", () => {
     ag.mockRejectedValueOnce(new Error("ağ"));
     await expect(sureliFetch(`${T}alerts`)).rejects.toThrow("ağ");
     await expect(sureliFetch(`${T}alerts`)).resolves.toBeInstanceOf(Response);
+  });
+});
+
+describe("sureliFetch · ortak listeler sayfalar arasında", () => {
+  afterEach(() => vi.useRealTimers());
+  const oku = async (tablo: string, jeton = "a") => {
+    istek.kayit.clear(); // yeni sayfa
+    const y = await sureliFetch(`${T}${tablo}?select=id`, {
+      headers: { Authorization: `Bearer ${jeton}` },
+    });
+    return y.text();
+  };
+
+  it("1 dakika saklanır, sonra yeniden okunur; jeton değişirse ayrı", async () => {
+    vi.useFakeTimers();
+    expect([await oku("sprints"), await oku("sprints")]).toEqual([
+      "[1]",
+      "[1]",
+    ]);
+    expect(ag).toHaveBeenCalledTimes(1);
+    await oku("sprints", "b");
+    expect(ag).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(LISTE_SURESI_MS);
+    await oku("sprints");
+    expect(ag).toHaveBeenCalledTimes(3);
+  });
+
+  it("rol ve kişi okumaları ile hatalı yanıt saklanmaz", async () => {
+    for (const tablo of ["user_roles", "users", "squad_members"]) {
+      await oku(tablo);
+      await oku(tablo);
+    }
+    expect(ag).toHaveBeenCalledTimes(6);
+    ag.mockResolvedValueOnce(new Response("yok", { status: 503 }));
+    await oku("events");
+    expect(await oku("events")).toBe("[1]");
   });
 });

@@ -184,6 +184,7 @@ const okumaBagimliliklari: UyariOkumaBagimliliklari = {
           .eq("subject_type", KONU_TURU_DB[filtre.konu.tur])
           .eq("subject_id", filtre.konu.id);
       }
+      if (filtre.yalnizAcik) sorgu = sorgu.is("closed_at", null);
       if (filtre.ekipRef) sorgu = sorgu.eq("squad_ref", filtre.ekipRef);
       return sorgu.order("id", { ascending: true }).range(bas, son);
     });

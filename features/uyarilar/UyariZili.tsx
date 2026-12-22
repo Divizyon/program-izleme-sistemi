@@ -14,6 +14,9 @@ import { zilGorunur, zilUyarilariniOku } from "./zil";
 export async function UyariZili() {
   const oturum = await oturumuOku();
   if (!zilGorunur(oturum)) return null;
-  const ilk = await zilUyarilariniOku({ oturum, oku: () => uyarilariOku() });
+  const ilk = await zilUyarilariniOku({
+    oturum,
+    oku: () => uyarilariOku({ yalnizAcik: true }),
+  });
   return <UyariZiliDugmesi ilk={ilk} />;
 }

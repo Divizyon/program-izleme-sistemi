@@ -52,7 +52,7 @@ export async function EtkinliklerEkrani() {
   // Uyarılar kendi iznini (izleme · alerts · read) kendisi kontrol eder.
   const [veri, uyariOkumasi] = await Promise.all([
     etkinliklerVerisiniOku(),
-    uyarilariOku(),
+    uyarilariOku({ yalnizAcik: true }),
   ]);
   // Son güncelleme okumanın kendisinden (Performans 2); okumadan sonra.
   const sonGuncelleme = await okumaGuncellemesi("gunluk");
