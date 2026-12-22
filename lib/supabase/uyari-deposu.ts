@@ -246,6 +246,16 @@ export function uyarilariYenile(girdi: {
   );
 }
 
+/** Zilin hesaplama aralığı: bütün kullanıcılar için ortak. */
+const ZIL_HESAP_ARALIGI_MS = 5 * 60_000;
+
+/** Son hesaplama 5 dakikadan eski mi (ya da hiç yok mu)? İzin yoksa false. */
+export async function uyariHesabiEskiMi(): Promise<boolean> {
+  if (!(await uyariIzniVar())) return false;
+  const son = await okumaBagimliliklari.sonCalisma();
+  return !son || Date.now() - Date.parse(son.ran_at) > ZIL_HESAP_ARALIGI_MS;
+}
+
 /**
  * Uyarılar (açık ve geçmiş), tür listesi, son hesaplama ve hata veren
  * türlerin son başarılı hesaplaması. E7-T05 için konu ya da ekip süzmesi

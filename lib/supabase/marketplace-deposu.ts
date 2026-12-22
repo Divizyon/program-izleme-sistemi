@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Json } from "@/lib/database.types";
@@ -27,6 +28,7 @@ import {
   okumaSonucunuKaydet,
 } from "@/lib/okuma-logu";
 import { oturumuOku } from "@/lib/oturum";
+import { OZET_ONBELLEGI } from "@/lib/ozet-onbellegi";
 import { sayfaliOku } from "@/lib/sayfali-oku";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
@@ -210,6 +212,23 @@ export async function urunEkipleriniOku(
   }
 }
 
+/** Dönemin ürün sayıları; ürün ve üye kimliği içermez. */
+async function gerceklesenSayilari(
+  bas: Gun,
+  bit: Gun,
+  bugun: Gun,
+): Promise<GerceklesenOzeti> {
+  "use cache: remote";
+  cacheLife(OZET_ONBELLEGI);
+  return gerceklesenOzeti(
+    await izlemeOzeti("marketplace_gerceklesen_ozeti", {
+      p_bas: bas,
+      p_bit: bit,
+      p_bugun: bugun,
+    }),
+  );
+}
+
 export type GerceklesenOkumaSonucu =
   | { durum: "yetkisiz" }
   | { durum: "hata" }
@@ -233,13 +252,7 @@ export async function gerceklesenOzetiniOku(
   }
   const baslangic = new Date();
   try {
-    const ozet = gerceklesenOzeti(
-      await izlemeOzeti("marketplace_gerceklesen_ozeti", {
-        p_bas: donem.baslangic,
-        p_bit: donem.bitis,
-        p_bugun: bugun,
-      }),
-    );
+    const ozet = await gerceklesenSayilari(donem.baslangic, donem.bitis, bugun);
     const bitis = new Date();
     okumaSonucunuKaydet(MARKETPLACE_KAYNAGI, "success", bitis);
     await loguDene(MARKETPLACE_KAYNAGI, () =>

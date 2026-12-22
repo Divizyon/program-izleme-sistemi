@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import type { Database } from "@/lib/database.types";
 import { clientEnv } from "@/lib/env";
+import { sureliFetch } from "@/lib/supabase/sureli-fetch";
 
 /**
  * Sunucu bileşenleri, Server Action'lar ve Route Handler'lar için Supabase
@@ -19,6 +20,7 @@ export async function sunucuIstemcisi() {
     clientEnv.NEXT_PUBLIC_SUPABASE_URL,
     clientEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      global: { fetch: sureliFetch },
       cookies: {
         getAll: () => cerezler.getAll(),
         setAll(yeniler) {
