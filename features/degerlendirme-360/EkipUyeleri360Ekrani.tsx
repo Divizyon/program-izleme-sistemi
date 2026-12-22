@@ -5,7 +5,11 @@ import { oturumuOku } from "@/lib/oturum";
 import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 
-import { ekipDetayiBasligi, ekipUyeleriBagimliliklari } from "./depo";
+import {
+  ekibinSonSprinti,
+  ekipDetayiBasligi,
+  ekipUyeleriBagimliliklari,
+} from "./depo";
 import { ekipUyarilari } from "./ekip-uyarilari";
 import {
   EKIP_DETAYI_METINLERI as M,
@@ -86,20 +90,23 @@ export async function EkipUyeleri360Ekrani({
   sprint: string | string[] | undefined;
 }) {
   const ekipId = tamSayi(ekip);
-  const sprintId = tamSayi(sprint);
+  let sprintId = tamSayi(sprint);
   const geri = `${EKRANLAR.program_ilerlemesi.adres}${sprintId === null ? "" : `?${new URLSearchParams({ sprint: String(sprintId) })}`}`;
   if (ekipId === null) return <Uyari metin="Ekip bulunamadı." />;
 
   const oturum = await oturumuOku();
   if (sprintId === null) {
-    // Sprint yoksa veri okunmaz; yetki yine de önce söylenir.
+    // Uyarı bağlantısında sprint yoktur: yetkiden sonra ekibin son sprinti açılır.
     const erisim = erisimDurumu(oturum, ekipDetayiAdresi(ekipId));
     if (erisim === 401) return <Uyari metin={UYARILAR[401]} />;
     if (erisim !== 200) return <Uyari metin={UYARILAR[403]} />;
+    sprintId = await ekibinSonSprinti(ekipId).catch(() => null);
+  }
+  if (sprintId === null) {
     return (
       <main className={SAYFA}>
         <p className="text-body-md text-muted-foreground">
-          Sprint seçilmedi.{" "}
+          Bu ekibin yayımlanmış 360° sonucu yok.{" "}
           <Link href={geri} className={BAGLANTI}>
             Program İlerlemesi&apos;ne dön
           </Link>

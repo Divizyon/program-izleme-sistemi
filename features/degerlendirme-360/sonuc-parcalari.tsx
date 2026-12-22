@@ -6,6 +6,13 @@ import { Ikon } from "@/components/Ikon";
 // V2). Renk ve köşeler app/globals.css'teki sonuc-* token'larından; yalnız bu
 // ekranda kullanılır (DESIGN_RULES §13 istisnası).
 
+/** Sayfaların başlık satırı; sayfanın süzgeçleri "Filtrele"nin içine girer. */
+export type BaslikYaz = (p?: {
+  filtreler?: ReactNode;
+  /** Varsayılandan farklı süzgeç sayısı. */
+  etkin?: number;
+}) => ReactNode;
+
 /** Dış kutu: siyah zemin, ince çizgi. */
 export const KART =
   "min-w-0 rounded-sonuc border border-sonuc-cizgi bg-sonuc-zemin p-5";
@@ -165,6 +172,85 @@ export function Bilgi({ ad, children }: { ad: string; children: ReactNode }) {
         {children}
       </span>
     </span>
+  );
+}
+
+/** "Filtrele" kutusundaki bir seçim: adı ve altında seçenekleri. */
+export function FiltreAlani({
+  ad,
+  children,
+}: {
+  ad: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2 p-2">
+      <span className="text-body-sm font-bold text-foreground">{ad}</span>
+      {children}
+    </div>
+  );
+}
+
+const SAYFA_DUGMESI =
+  "inline-flex h-7 min-w-8 items-center justify-center rounded-hap border px-3 text-label font-bold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none";
+const SAYFA_NOTR =
+  "border-sonuc-cizgi bg-sonuc-ic text-foreground hover:border-sonuc-vurgu-cizgi";
+
+/** Tablo altı: solda satır özeti, sağda önceki / numaralar / sonraki. */
+export function Sayfalama({
+  sayfa,
+  sayfaSayisi,
+  git,
+  children,
+}: {
+  sayfa: number;
+  sayfaSayisi: number;
+  git: (sayfa: number) => void;
+  children: ReactNode;
+}) {
+  return (
+    <nav
+      aria-label="Sayfalar"
+      className="flex flex-wrap items-center justify-between gap-3"
+    >
+      <span className={SOLUK}>{children}</span>
+      {sayfaSayisi > 1 && (
+        <span className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={sayfa === 1}
+            onClick={() => git(sayfa - 1)}
+            className={`${SAYFA_DUGMESI} ${SAYFA_NOTR}`}
+          >
+            ‹ Önceki
+          </button>
+          {Array.from({ length: sayfaSayisi }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-label={`${n}. sayfa`}
+              aria-current={n === sayfa ? "page" : undefined}
+              onClick={() => git(n)}
+              className={`${SAYFA_DUGMESI} ${
+                n === sayfa
+                  ? "border-transparent bg-sonuc-dolu text-sonuc-dolu-yazi"
+                  : SAYFA_NOTR
+              }`}
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={sayfa === sayfaSayisi}
+            onClick={() => git(sayfa + 1)}
+            className={`${SAYFA_DUGMESI} ${SAYFA_NOTR}`}
+          >
+            Sonraki ›
+          </button>
+        </span>
+      )}
+    </nav>
   );
 }
 

@@ -29,6 +29,9 @@ import {
   type BolumIlerlemesi,
 } from "./sonuc-sayfalari";
 import {
+  type BaslikYaz,
+  FiltreAlani,
+  VURGU_KART,
   ARTI,
   Bilgi,
   Bos,
@@ -75,8 +78,7 @@ export function GenelBakis({
   /** İşaretli katılımcı sayıları; işaretler alınamadıysa null. */
   ilerleme: Sayilar | null;
   kisiDuzeyi: boolean;
-  /** Başlık çerçevesi; özet kutuları içine konur. */
-  baslik: (icerik: ReactNode) => ReactNode;
+  baslik: BaslikYaz;
 }) {
   const [ekipSecimi, setEkip] = useState<string | null>(null);
   const { ekipler, varsayilan } = ekipListesi(
@@ -94,89 +96,97 @@ export function GenelBakis({
 
   return (
     <>
-      {baslik(
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Gosterge
-            ad="Katılımcıların genel dönem puanı"
-            sol={<PuanHalkasi puan={genel.deger} />}
-            alt={
-              genel.deger === null
-                ? "Bu dönemde genel puan yok"
-                : `${genel.sayi} katılımcının ortalaması · ${puanBandi(genel.deger).ad}`
-            }
-          >
-            {ortYaz(genel.deger)}
-            <span className="text-body-md font-normal text-sonuc-soluk">
-              {" "}
-              / 5
+      {baslik({
+        etkin: Number(ekip !== varsayilan),
+        filtreler: ekip !== null && (
+          <FiltreAlani ad="Ekip">
+            <Secimler
+              ad="Ekip"
+              secenekler={ekipler.map((e) => ({ deger: e, ad: e }))}
+              secili={ekip}
+              sec={setEkip}
+            />
+          </FiltreAlani>
+        ),
+      })}
+      <section
+        aria-label="Dönem özeti"
+        className={`${VURGU_KART} grid gap-3 sm:grid-cols-2 lg:grid-cols-3`}
+      >
+        <Gosterge
+          ad="Katılımcıların genel dönem puanı"
+          sol={<PuanHalkasi puan={genel.deger} />}
+          alt={
+            genel.deger === null
+              ? "Bu dönemde genel puan yok"
+              : `${genel.sayi} katılımcının ortalaması · ${puanBandi(genel.deger).ad}`
+          }
+        >
+          {ortYaz(genel.deger)}
+          <span className="text-body-md font-normal text-sonuc-soluk">
+            {" "}
+            / 5
+          </span>
+        </Gosterge>
+        <Gosterge ad="Bu dönem 360° ile değerlendirilen kişi sayısı">
+          {kisiDuzeyi ? ikiHane(kisi) : "—"}
+        </Gosterge>
+        <Gosterge
+          ad="Envanter ilerlemesi (ort.)"
+          renk={isaretRengi(env.ortalama)}
+          alt={
+            env.ortalama === null
+              ? "Envanter farkı henüz yok"
+              : `Dönem içi · ${env.artan} artış · ${env.sabit} sabit · ${env.azalan} düşüş`
+          }
+        >
+          {farkYaz(env.ortalama)}
+        </Gosterge>
+        <Gosterge
+          ad="Öz algı"
+          bilgi="Öz algı: kişinin kendine verdiği puan ile başkalarının (ekip arkadaşları ve mentor) ona verdiği puanın ortalaması arasındaki fark. Fark 1 puan ya da daha fazlaysa kişi kendini farklı görüyor demektir."
+          alt="Kendini farklı gören katılımcı · tıkla, ayrıntıya git"
+        >
+          {kisiDuzeyi ? (
+            <span className="flex flex-wrap items-baseline gap-x-4">
+              <OzAlgiSayisi
+                sayi={etiketliKisiSayisi(donemler, KOR_NOKTA)}
+                ad="kör nokta"
+                bilgi="Kör nokta: kişi kendine, başkalarının verdiğinden en az 1 puan yüksek veriyor."
+                renk={EKSI}
+              />
+              <OzAlgiSayisi
+                sayi={etiketliKisiSayisi(donemler, GIZLI_GUC)}
+                ad="gizli güç"
+                bilgi="Gizli güç: kişi kendine, başkalarının verdiğinden en az 1 puan düşük veriyor."
+                renk={ARTI}
+              />
             </span>
-          </Gosterge>
-          <Gosterge ad="Bu dönem 360° ile değerlendirilen kişi sayısı">
-            {kisiDuzeyi ? ikiHane(kisi) : "—"}
-          </Gosterge>
-          <Gosterge
-            ad="Envanter ilerlemesi (ort.)"
-            renk={isaretRengi(env.ortalama)}
-            alt={
-              env.ortalama === null
-                ? "Envanter farkı henüz yok"
-                : `Dönem içi · ${env.artan} artış · ${env.sabit} sabit · ${env.azalan} düşüş`
-            }
-          >
-            {farkYaz(env.ortalama)}
-          </Gosterge>
-          <Gosterge
-            ad="Öz algı"
-            bilgi="Öz algı: kişinin kendine verdiği puan ile başkalarının (ekip arkadaşları ve mentor) ona verdiği puanın ortalaması arasındaki fark. Fark 1 puan ya da daha fazlaysa kişi kendini farklı görüyor demektir."
-            alt="Kendini farklı gören katılımcı · tıkla, ayrıntıya git"
-          >
-            {kisiDuzeyi ? (
-              <span className="flex flex-wrap items-baseline gap-x-4">
-                <OzAlgiSayisi
-                  sayi={etiketliKisiSayisi(donemler, KOR_NOKTA)}
-                  ad="kör nokta"
-                  bilgi="Kör nokta: kişi kendine, başkalarının verdiğinden en az 1 puan yüksek veriyor."
-                  renk={EKSI}
-                />
-                <OzAlgiSayisi
-                  sayi={etiketliKisiSayisi(donemler, GIZLI_GUC)}
-                  ad="gizli güç"
-                  bilgi="Gizli güç: kişi kendine, başkalarının verdiğinden en az 1 puan düşük veriyor."
-                  renk={ARTI}
-                />
-              </span>
-            ) : (
-              "—"
-            )}
-          </Gosterge>
-          <Gosterge
-            ad="İlerleme yok · katılımcı"
-            alt={
-              ilerleme
-                ? "Yetkinliğinde ilerleme olmayan · kümülatif"
-                : "İlerleme işaretleri henüz alınmadı"
-            }
-          >
-            {ilerleme && kisiDuzeyi ? ikiHane(ilerleme.ilerlemeYok) : "—"}
-          </Gosterge>
-          <Gosterge
-            ad="Geriledi · katılımcı"
-            renk={EKSI}
-            cizgi="border-sonuc-olumsuz/40"
-          >
-            {ilerleme && kisiDuzeyi ? ikiHane(ilerleme.geriledi) : "—"}
-          </Gosterge>
-        </div>,
-      )}
+          ) : (
+            "—"
+          )}
+        </Gosterge>
+        <Gosterge
+          ad="İlerleme yok · katılımcı"
+          alt={
+            ilerleme
+              ? "Yetkinliğinde ilerleme olmayan · kümülatif"
+              : "İlerleme işaretleri henüz alınmadı"
+          }
+        >
+          {ilerleme && kisiDuzeyi ? ikiHane(ilerleme.ilerlemeYok) : "—"}
+        </Gosterge>
+        <Gosterge
+          ad="Geriledi · katılımcı"
+          renk={EKSI}
+          cizgi="border-sonuc-olumsuz/40"
+        >
+          {ilerleme && kisiDuzeyi ? ikiHane(ilerleme.geriledi) : "—"}
+        </Gosterge>
+      </section>
 
       <div className="grid gap-5 min-[90rem]:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
-        <YetkinlikOrtalamalari
-          sonuc={sonuc}
-          donemler={donemler}
-          ekipler={ekipler}
-          ekip={ekip}
-          ekipSec={setEkip}
-        />
+        <YetkinlikOrtalamalari sonuc={sonuc} donemler={donemler} ekip={ekip} />
         <SeviyeDagilimiKarti
           donemler={donemler}
           kisiDuzeyi={kisiDuzeyi}
@@ -302,15 +312,11 @@ const BANT_RENKLERI = [
 function YetkinlikOrtalamalari({
   sonuc,
   donemler,
-  ekipler,
   ekip,
-  ekipSec,
 }: {
   sonuc: DonemSonuclari | null;
   donemler: readonly DonemGorunumu[];
-  ekipler: readonly string[];
   ekip: string | null;
-  ekipSec: (ekip: string) => void;
 }) {
   const satirlar =
     sonuc && ekip !== null ? ekipKarsilastirmasi(sonuc, ekip) : [];
@@ -332,15 +338,6 @@ function YetkinlikOrtalamalari({
         <Bos>Bu dönemde değerlendirmeye katılan ekip yok.</Bos>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className={SOLUK}>Yazılım · ekip</span>
-            <Secimler
-              ad="Ekip"
-              secenekler={ekipler.map((e) => ({ deger: e, ad: e }))}
-              secili={ekip}
-              sec={ekipSec}
-            />
-          </div>
           <div className="rounded-sonuc-ic border border-sonuc-cizgi bg-sonuc-ic px-4 py-3 text-label">
             <p className="text-body-sm font-bold text-foreground">
               {ekip}

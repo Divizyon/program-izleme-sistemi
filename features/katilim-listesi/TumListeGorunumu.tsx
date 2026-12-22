@@ -284,7 +284,7 @@ export function TumListeGorunumu({
               >
                 {secimModu
                   ? `Karşılaştırmak için ${EN_AZ_SECIM}–${EN_COK_SECIM} kişi seçin · ${secili.length} / ${EN_COK_SECIM} seçili`
-                  : "Kartını görmek için kişinin satırına basın; karşılaştırmak için Karşılaştır'a basın."}
+                  : null}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1057,12 +1057,11 @@ function YetkinlikRadari({
           ))}
         </svg>
       )}
-      <p className="text-body-sm text-muted-foreground">
-        Merkez {PUAN_OLCEGI.min}, dış halka {PUAN_OLCEGI.max} puan.
-        {puansiz.length > 0
-          ? ` Bu dönemde puanı yok: ${puansiz.map((s) => s.kisi.ad).join(", ")}.`
-          : null}
-      </p>
+      {puansiz.length > 0 && (
+        <p className="text-body-sm text-muted-foreground">
+          Bu dönemde puanı yok: {puansiz.map((s) => s.kisi.ad).join(", ")}.
+        </p>
+      )}
     </>
   );
 }

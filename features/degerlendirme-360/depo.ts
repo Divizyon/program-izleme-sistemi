@@ -113,6 +113,23 @@ export const ekipUyeleriBagimliliklari: EkipUyeleriBagimliliklari = {
 };
 
 /**
+ * Ekibin yayımlanmış 360 sonucu olan son sprinti (service_role; rol önce
+ * kontrol edilir). Uyarı bağlantısında sprint yoktur. Sonuç yoksa null.
+ */
+export async function ekibinSonSprinti(ekipId: number): Promise<number | null> {
+  const { data, error } = await deg360()
+    .from("pizle_360_donem_v1")
+    .select("sprint_id")
+    .eq("team_id", ekipId)
+    .eq("result_status", GORUNEN_SONUC_DURUMU)
+    .not("sprint_id", "is", null)
+    .order("sprint_starts_on", { ascending: false })
+    .limit(1);
+  if (error) throw new Error(`Son sprint okunamadı: ${error.message}`);
+  return (data?.[0]?.sprint_id as number | undefined) ?? null;
+}
+
+/**
  * Ekip detayının başlığı: ekibin ve sprintin adı (ortak.squads,
  * ortak.sprints), kullanıcının oturumuyla. Bulunamayan null.
  */

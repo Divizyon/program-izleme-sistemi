@@ -15,29 +15,30 @@ import {
   AramaKutusu,
   BASLIK,
   Bos,
+  type BaslikYaz,
+  FiltreAlani,
   HUCRE,
   KART,
   KART_BASLIGI,
   puanYazOndalikli,
   Rozet,
   SAYI,
+  Sayfalama,
   Secimler,
-  SOLUK,
   TabloKabi,
 } from "./sonuc-parcalari";
 
 const SAYFA_BOYU = 20;
 const TUM_EKIPLER = "";
-const DUGME =
-  "inline-flex h-7 min-w-8 items-center justify-center rounded-hap border px-3 text-label font-bold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none";
-
 /** 4. sayfa: kişi başına öz, akran ve mentor puanı ile 360'ın rol seviyesi. */
 export function RolSeviyeleri({
   donemler,
   programEkipleri,
+  baslik,
 }: {
   donemler: readonly DonemGorunumu[];
   programEkipleri: readonly string[];
+  baslik: BaslikYaz;
 }) {
   const yetkinlikler = [
     ...new Set(
@@ -69,30 +70,20 @@ export function RolSeviyeleri({
   const gorunen = satirlar.slice(bas, bas + SAYFA_BOYU);
 
   return (
-    <section
-      aria-labelledby="rol-seviyeleri"
-      className={`${KART} flex flex-col gap-4`}
-    >
-      <h2 id="rol-seviyeleri" className={KART_BASLIGI}>
-        Role göre seviyeler
-      </h2>
-      {yetkinlik === null ? (
-        <Bos>Kayıt yok.</Bos>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Secimler
-              ad="Yetkinlik"
-              secenekler={yetkinlikler.map((y) => ({ deger: y, ad: y }))}
-              secili={yetkinlik}
-              sec={setYetkinlik}
-            />
-            <span
-              aria-hidden="true"
-              className="hidden h-5 w-px bg-sonuc-gelismeli 2xl:block"
-            />
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className={SOLUK}>Yazılım · ekip</span>
+    <>
+      {baslik({
+        etkin: Number(yetkinlikSecimi !== null) + Number(ekip !== TUM_EKIPLER),
+        filtreler: yetkinlik !== null && (
+          <>
+            <FiltreAlani ad="Yetkinlik">
+              <Secimler
+                ad="Yetkinlik"
+                secenekler={yetkinlikler.map((y) => ({ deger: y, ad: y }))}
+                secili={yetkinlik}
+                sec={setYetkinlik}
+              />
+            </FiltreAlani>
+            <FiltreAlani ad="Ekip">
               <Secimler
                 ad="Ekip"
                 secenekler={[
@@ -109,98 +100,73 @@ export function RolSeviyeleri({
                   setSayfaNo(1);
                 }}
               />
-            </div>
+            </FiltreAlani>
+          </>
+        ),
+      })}
+      <section
+        aria-labelledby="rol-seviyeleri"
+        className={`${KART} flex flex-col gap-4`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="rol-seviyeleri" className={KART_BASLIGI}>
+            Role göre seviyeler{yetkinlik !== null && ` · ${yetkinlik}`}
+          </h2>
+          {yetkinlik !== null && (
             <AramaKutusu
               deger={arama}
               degisti={(d) => {
                 setArama(d);
                 setSayfaNo(1);
               }}
-              className="ml-auto w-48"
+              className="w-48"
             />
-          </div>
-          {satirlar.length === 0 ? (
-            <Bos>Eşleşen katılımcı yok.</Bos>
-          ) : (
-            <TabloKabi>
-              <thead>
-                <tr>
-                  {["Katılımcı", "Ekip", "Öz", "Akran", "Mentor"].map((b) => (
-                    <th key={b} scope="col" className={BASLIK}>
-                      {b}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {gorunen.map((s) => (
-                  <tr key={s.id}>
-                    <th scope="row" className={AD_HUCRESI}>
-                      {s.ad}
-                    </th>
-                    <td className={`${HUCRE} text-sonuc-soluk`}>
-                      {s.ekip ?? "—"}
-                    </td>
-                    <Hucre h={s.oz} enYuksek={enYuksek("oz")} />
-                    <Hucre h={s.akran} enYuksek={enYuksek("akran")} akran />
-                    <Hucre h={s.mentor} enYuksek={enYuksek("mentor")} />
-                  </tr>
-                ))}
-              </tbody>
-            </TabloKabi>
           )}
-          <nav
-            aria-label="Sayfalar"
-            className="flex flex-wrap items-center justify-between gap-3"
-          >
-            <span className={SOLUK}>
+        </div>
+        {yetkinlik === null ? (
+          <Bos>Kayıt yok.</Bos>
+        ) : (
+          <>
+            {satirlar.length === 0 ? (
+              <Bos>Eşleşen katılımcı yok.</Bos>
+            ) : (
+              <TabloKabi>
+                <thead>
+                  <tr>
+                    {["Katılımcı", "Ekip", "Öz", "Akran", "Mentor"].map((b) => (
+                      <th key={b} scope="col" className={BASLIK}>
+                        {b}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {gorunen.map((s) => (
+                    <tr key={s.id}>
+                      <th scope="row" className={AD_HUCRESI}>
+                        {s.ad}
+                      </th>
+                      <td className={`${HUCRE} text-sonuc-soluk`}>
+                        {s.ekip ?? "—"}
+                      </td>
+                      <Hucre h={s.oz} enYuksek={enYuksek("oz")} />
+                      <Hucre h={s.akran} enYuksek={enYuksek("akran")} akran />
+                      <Hucre h={s.mentor} enYuksek={enYuksek("mentor")} />
+                    </tr>
+                  ))}
+                </tbody>
+              </TabloKabi>
+            )}
+            <Sayfalama sayfa={sayfa} sayfaSayisi={sayfaSayisi} git={setSayfaNo}>
               {satirlar.length === 0
                 ? "0 katılımcı"
                 : `${bas + 1}–${bas + gorunen.length} / ${satirlar.length} katılımcı`}
-              {` · ${ekip === TUM_EKIPLER ? "Yazılım Programı" : ekip}`}
-            </span>
-            {sayfaSayisi > 1 && (
-              <span className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={sayfa === 1}
-                  onClick={() => setSayfaNo(sayfa - 1)}
-                  className={`${DUGME} border-sonuc-cizgi bg-sonuc-ic text-foreground hover:border-sonuc-vurgu-cizgi`}
-                >
-                  ‹ Önceki
-                </button>
-                {Array.from({ length: sayfaSayisi }, (_, i) => i + 1).map(
-                  (n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      aria-label={`${n}. sayfa`}
-                      aria-current={n === sayfa ? "page" : undefined}
-                      onClick={() => setSayfaNo(n)}
-                      className={`${DUGME} ${
-                        n === sayfa
-                          ? "border-transparent bg-sonuc-dolu text-sonuc-dolu-yazi"
-                          : "border-sonuc-cizgi bg-sonuc-ic text-foreground hover:border-sonuc-vurgu-cizgi"
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  ),
-                )}
-                <button
-                  type="button"
-                  disabled={sayfa === sayfaSayisi}
-                  onClick={() => setSayfaNo(sayfa + 1)}
-                  className={`${DUGME} border-sonuc-cizgi bg-sonuc-ic text-foreground hover:border-sonuc-vurgu-cizgi`}
-                >
-                  Sonraki ›
-                </button>
-              </span>
-            )}
-          </nav>
-        </>
-      )}
-    </section>
+              {ekip !== TUM_EKIPLER && ` · ${ekip}`}
+            </Sayfalama>
+          </>
+        )}
+      </section>
+    </>
   );
 }
 

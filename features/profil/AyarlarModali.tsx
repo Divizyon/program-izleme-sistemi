@@ -435,10 +435,7 @@ function GorunumBolumu() {
     <>
       <h3 className="font-heading text-heading-md text-foreground">Görünüm</h3>
       <fieldset>
-        <legend className="mb-3 text-body-md text-muted-foreground">
-          Ekranların renk teması. Seçim hemen uygulanır ve bu tarayıcıda
-          saklanır.
-        </legend>
+        <legend className="sr-only">Renk teması</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {TEMALAR.map((t) => (
             <label
