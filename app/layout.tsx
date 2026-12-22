@@ -51,7 +51,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
       </head>
       <body className="min-h-full">
-        {/* Etkileşimli zemin ağı ve kart ışığı / eğilmesi (deneme/ui-ux) */}
+        {/* Etkileşimli zemin ağı, giriş ekranında (deneme/ui-ux) */}
         {/* Adres (usePathname) okuduğu için Suspense içinde (Next.js 16). */}
         <Suspense fallback={null}>
           <EtkilesimKatmani />
