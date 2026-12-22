@@ -63,6 +63,9 @@ export const TUR_GRUPLARI: Readonly<Record<string, TurGrubu>> = {
   tech_support: "destek",
   program_mentoring: "destek",
   venue_operations: "destek",
+  // Günlük'ün yeni türleri (dv#320); eskiler pasif, eski talepler duruyor.
+  support: "destek",
+  feedback: "oneri", // geçici: "Geri bildirim" ayrı mı, PO'ya soruldu (22 Aralık)
 };
 
 /**
