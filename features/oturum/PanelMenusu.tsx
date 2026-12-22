@@ -11,14 +11,14 @@ import { Ikon, MenuIkonu } from "./MenuIkonu";
 
 // Tuvaldeki "Üst bar ile sayfa" menüsü (195): 48 px satır, 14 px köşe;
 // üzerine gelince kabuk-uzerine, bulunulan sayfanın başlığı açık kehribar
-// (menu-secili). Alt satır 38 px, 10 px köşe; seçili alt satır daha koyu
+// (menu-secili). Alt satır en az 36 px (uzun ad kesilmez, alt satıra geçer), 10 px köşe; seçili alt satır daha koyu
 // kehribar zeminde kahverengi yazı (menu-alt-secili / menu-secili-yazi).
 const SATIR =
   "flex h-11 w-full items-center gap-2.5 rounded-menu px-2.5 text-left font-heading text-heading-sm text-foreground transition-colors duration-200 ease-out motion-reduce:transition-none";
 const SATIR_SECILI = "bg-menu-secili";
 const SATIR_UZERINE = "hover:bg-kabuk-uzerine";
 const ALT_SATIR =
-  "flex h-9 w-full items-center justify-between gap-2 rounded-menu-alt ps-14 pe-3 text-body-md font-medium transition-colors duration-150 motion-reduce:transition-none";
+  "flex min-h-9 w-full items-center justify-between gap-2 rounded-menu-alt py-1 ps-14 pe-3 text-body-md font-medium transition-colors duration-150 motion-reduce:transition-none";
 
 // Ekranı henüz olmayan ("yakında") satır: öteki satırlar gibi görünür ama
 // tıklanmaz; rozeti ve soluk görünümü yok (195, kullanıcı isteği). Ekran
@@ -34,8 +34,8 @@ const YAKINDA = "cursor-default";
  *   Alt başlığı olmayan grup doğrudan bağlantıdır, oku yoktur.
  * - Bulunulan sayfanın başlığı vurgulanır; alt başlıktaysa hem başlık hem
  *   alt başlık vurgulu.
- * - Dar menü: yalnızca grup ikonları. Açılır gruba basınca menü genişler ve
- *   o grup açılır; ötekiler doğrudan bağlantı.
+ * - Dar menü: yalnızca grup ikonları; ikon grubun ilk sayfasına gider. Menü
+ *   yalnızca üstteki üç çizgili düğmeyle genişler (CU-z8r3feekud).
  * - "Yakında" öğeler (ekranı henüz yok) normal görünür ama tıklanmaz.
  *
  * `data-tur`: tanıtım turunun (207) gösterdiği öğeler.
@@ -50,7 +50,7 @@ export function PanelMenusu({
   gruplar: readonly MenuGrubu[];
   aktif: Ekran | null;
 }) {
-  const { dar, genislet } = useKenarMenu();
+  const { dar } = useKenarMenu();
   // Kullanıcının açıp kapadığı gruplar; seçim yoksa aktif sayfanın grubu açık.
   const [secim, setSecim] = useState<Readonly<Record<string, boolean>>>({});
 
@@ -76,25 +76,18 @@ export function PanelMenusu({
             const ikon = <MenuIkonu baslik={grup.baslik} sira={sira} />;
             return (
               <li key={grup.baslik} data-tur={grup.baslik}>
-                {grup.acilir ? (
-                  <button
-                    type="button"
-                    aria-label={grupEtiketi(grup)}
-                    title={grupEtiketi(grup)}
-                    onClick={() => {
-                      ac(grup.baslik, true);
-                      genislet();
-                    }}
-                    className={sinif}
-                  >
-                    {ikon}
-                  </button>
-                ) : ilk?.adres ? (
+                {ilk?.adres ? (
                   <Link
                     href={ilk.adres}
                     aria-label={grupEtiketi(grup)}
                     title={grupEtiketi(grup)}
-                    aria-current={aktifiIcerir ? "page" : undefined}
+                    aria-current={
+                      ilk.ekran === aktif
+                        ? "page"
+                        : aktifiIcerir
+                          ? "true"
+                          : undefined
+                    }
                     className={sinif}
                   >
                     {ikon}
@@ -266,7 +259,7 @@ function GrupBolumu({
                           : "text-muted-foreground hover:bg-kabuk-uzerine"
                       }`}
                     >
-                      <span className="truncate">{oge.ad}</span>
+                      <span className="min-w-0">{oge.ad}</span>
                       {oge.rozet !== undefined && <Rozet metin={oge.rozet} />}
                     </Link>
                   ) : (
@@ -275,7 +268,7 @@ function GrupBolumu({
                       aria-disabled="true"
                       className={`${ALT_SATIR} ${YAKINDA} text-muted-foreground`}
                     >
-                      <span className="truncate">{oge.ad}</span>
+                      <span className="min-w-0">{oge.ad}</span>
                     </span>
                   )}
                 </li>
