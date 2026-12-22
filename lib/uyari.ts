@@ -99,12 +99,22 @@ const EKIP_DIKKAT_HEDEFLERI = [
   ["Gelişim:", "/degerlendirme"],
 ] as const;
 
-/** Uyarının açacağı ekran; bilinmeyen tür ya da nedende kayıttaki yol. */
+/** Katılımcı listesinde kartı açılacak kişi (/katilim/liste?kisi=). */
+export const KISI_PARAMETRESI = "kisi";
+
+/**
+ * Uyarının açacağı ekran; bilinmeyen tür ya da nedende kayıttaki yol. Konusu
+ * biliniyorsa katılımcı listesi o kişinin kartıyla açılır.
+ */
 export function uyariHedefi(u: {
   tur: string;
   aciklama: string;
   baglanti: string;
+  konu?: UyariKonusu;
 }): string {
+  if (u.tur === "kritik_devamsizlik" && u.konu?.tur === "katilimci") {
+    return `${TUR_HEDEFLERI.kritik_devamsizlik}?${KISI_PARAMETRESI}=${encodeURIComponent(u.konu.id)}`;
+  }
   if (u.tur === "ekip_dikkat") {
     const neden = EKIP_DIKKAT_HEDEFLERI.find(([ad]) =>
       u.aciklama.startsWith(ad),

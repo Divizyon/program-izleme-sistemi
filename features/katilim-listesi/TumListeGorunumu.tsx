@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import {
   createContext,
   type ReactNode,
@@ -26,6 +27,7 @@ import {
   type GelisimProgrami,
   VARSAYILAN_PROGRAM,
 } from "@/lib/gelisim-programi";
+import { KISI_PARAMETRESI } from "@/lib/uyari";
 
 import {
   bicimle,
@@ -169,6 +171,10 @@ export function TumListeGorunumu({
     id: string;
     kaynak: DOMRect;
   } | null>(null);
+  // Bildirimden gelen bağlantı (?kisi=) o kişinin kartını açar.
+  const adresKisi = useSearchParams().get(KISI_PARAMETRESI);
+  const pencere =
+    acikKisi ?? (adresKisi ? { id: adresKisi, kaynak: null } : null);
   const aramaId = useId();
 
   // Program filtresi (Sıla Ergezen, 22 Ara): önce program, sonra o programın
@@ -203,7 +209,7 @@ export function TumListeGorunumu({
   const seciliKisiler = secili
     .map((id) => harita.get(id))
     .filter((k): k is TumListeKisisi => !!k);
-  const pencereKisisi = acikKisi ? harita.get(acikKisi.id) : undefined;
+  const pencereKisisi = pencere ? harita.get(pencere.id) : undefined;
 
   const boy = SAYFA_BOYU;
   const toplamSayfa = sayfaSayisi(suzulen.length, boy);
@@ -237,6 +243,12 @@ export function TumListeGorunumu({
 
   function kisiyiAc(id: string, kaynak: DOMRect) {
     setAcikKisi({ id, kaynak });
+  }
+
+  function kisiyiKapat() {
+    setAcikKisi(null);
+    // Adres temizlenir ki aynı bildirim kartı yeniden açabilsin.
+    if (adresKisi) window.history.replaceState(null, "", "/katilim/liste");
   }
 
   return (
@@ -480,13 +492,13 @@ export function TumListeGorunumu({
           </OrtayaGelenPencere>
         ) : null}
 
-        {pencereKisisi && acikKisi ? (
+        {pencereKisisi && pencere ? (
           <OrtayaGelenPencere
-            key={acikKisi.id}
-            kaynak={acikKisi.kaynak}
+            key={pencere.id}
+            kaynak={pencere.kaynak}
             etiket={`${pencereKisisi.ad} kartı`}
             genislik="max-w-5xl"
-            kapat={() => setAcikKisi(null)}
+            kapat={kisiyiKapat}
           >
             <Kart kisiler={[pencereKisisi]} tek />
           </OrtayaGelenPencere>
@@ -544,7 +556,8 @@ function OrtayaGelenPencere({
   kapat,
   children,
 }: {
-  kaynak: DOMRect;
+  /** Tıklanan yer; adresten açılınca null, pencere ortada büyür. */
+  kaynak: DOMRect | null;
   etiket: string;
   /** Tailwind en çok genişlik sınıfı, ör. "max-w-5xl". */
   genislik: string;
@@ -558,6 +571,7 @@ function OrtayaGelenPencere({
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function kaynaktanDonusum(d: HTMLDialogElement): string {
+    if (!kaynak) return "scale(0.15)";
     const r = d.getBoundingClientRect();
     const dx = kaynak.left + kaynak.width / 2 - (r.left + r.width / 2);
     const dy = kaynak.top + kaynak.height / 2 - (r.top + r.height / 2);

@@ -290,6 +290,17 @@ describe("uyariHedefi", () => {
     expect(hedef("geriledi")).toBe("/degerlendirme");
   });
 
+  it("kritik devamsızlık kişi biliniyorsa onun kartını açar", () => {
+    expect(
+      uyariHedefi({
+        tur: "kritik_devamsizlik",
+        aciklama: "",
+        baglanti: "/x",
+        konu: { tur: "katilimci", id: "k 1" },
+      }),
+    ).toBe("/katilim/liste?kisi=k%201");
+  });
+
   it("ekip dikkat ilk nedenin ekranına gider", () => {
     const git = (n: string) => hedef("ekip_dikkat", n);
     expect(git("Katılım: Kritik, Üretim: Geride")).toBe("/katilim");
