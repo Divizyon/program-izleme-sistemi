@@ -2019,3 +2019,15 @@ thead > tr.bg-krem > th:last-child {
     transform: perspective(160rem) rotateY(0);
   }
 }
+
+/* Tur hedefe kaydırınca ışığın payı ekran dışında kalmasın. */
+[data-tur] {
+  scroll-margin: 0.75rem;
+}
+/* Tanıtım turunun ışığı (207): dört yanı %50 karartır, hedefin çevresinde
+   marka sarısı ince bir çerçeve bırakır (Gece'de de seçilsin). */
+.tur-isigi {
+  box-shadow:
+    0 0 0 2px var(--color-brand),
+    0 0 0 200vmax color-mix(in srgb, var(--color-siyah) 50%, transparent);
+}

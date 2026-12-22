@@ -19,6 +19,7 @@ export function TemaGecisi() {
     <button
       type="button"
       role="switch"
+      data-tur="tema"
       aria-checked={gece}
       aria-label="Gece modu"
       title={etiket}

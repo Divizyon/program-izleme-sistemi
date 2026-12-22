@@ -38,6 +38,8 @@ const YAKINDA = "cursor-default";
  *   o grup açılır; ötekiler doğrudan bağlantı.
  * - "Yakında" öğeler (ekranı henüz yok) normal görünür ama tıklanmaz.
  *
+ * `data-tur`: tanıtım turunun (207) gösterdiği öğeler.
+ *
  * Kapalı grupların bağlantıları sayfada kalır ama `inert` olduğu için
  * odaklanamaz ve tıklanamaz.
  */
@@ -63,7 +65,7 @@ export function PanelMenusu({
 
   if (dar) {
     return (
-      <nav aria-label="Panel menüsü">
+      <nav aria-label="Panel menüsü" data-tur="menu">
         <ul className="flex flex-col items-center gap-0.5">
           {gruplar.map((grup, sira) => {
             const aktifiIcerir = grup.baslik === aktifGrup;
@@ -73,7 +75,7 @@ export function PanelMenusu({
             }`;
             const ikon = <MenuIkonu baslik={grup.baslik} sira={sira} />;
             return (
-              <li key={grup.baslik}>
+              <li key={grup.baslik} data-tur={grup.baslik}>
                 {grup.acilir ? (
                   <button
                     type="button"
@@ -117,7 +119,7 @@ export function PanelMenusu({
   }
 
   return (
-    <nav aria-label="Panel menüsü">
+    <nav aria-label="Panel menüsü" data-tur="menu">
       <ul className="flex flex-col gap-0.5">
         {gruplar.map((grup, sira) =>
           grup.acilir ? (
@@ -212,7 +214,7 @@ function GrupBolumu({
     .find((r) => r !== undefined && /^\d+$/.test(r));
 
   return (
-    <li className="flex flex-col gap-0.5">
+    <li data-tur={grup.baslik} className="flex flex-col gap-0.5">
       <button
         type="button"
         aria-expanded={acik}
