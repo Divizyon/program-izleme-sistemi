@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { AcilirSecim } from "@/components/AcilirSecim";
 import { KUTU } from "@/components/gorunum";
 import {
   gerideMi,
   haftalikArtis,
+  iterasyonAdi,
   PLANDA_ESIGI,
   yuzde,
   type SprintHaftasi,
@@ -36,6 +37,9 @@ const BEKLEYEN_TONU = "opacity-40";
 
 const UST_ETIKET = "sp-ust";
 
+/** Şeritte gösterilen iterasyon sayısı (23 Aralık). */
+const SERIT_BOYU = 5;
+
 const ESIK = Math.round(PLANDA_ESIGI * 100);
 const BOS = "Veri yok";
 const yuzdeMetni = (y: number | null) => (y === null ? BOS : `%${y}`);
@@ -59,7 +63,11 @@ export function SprintIlerlemesiGorunumu({
   );
   const [wSecim, setW] = useState(varsayilan);
   const S = squadlar.find((s) => String(s.id) === secili) ?? squadlar[0];
-  const nSel = Math.max(1, Math.min(S.haftaSayisi, haftalar.length));
+  // Bugünün haftası şeridin dışındaysa son iterasyon seçili açılır.
+  const nSel = Math.max(
+    1,
+    Math.min(S.haftaSayisi, haftalar.length, SERIT_BOYU),
+  );
   const w = Math.min(wSecim, nSel - 1);
   const seridi = haftalar.slice(0, nSel);
   // Seçili haftada programı süren squadlar; işi biten squad ekrandan çıkar.
@@ -114,19 +122,15 @@ export function SprintIlerlemesiGorunumu({
       alt: seciliGeride ? `Planın %${ESIK}'ının altında` : "Planda",
     },
   ];
-  const dar = nSel > 5;
 
   return (
     <>
       <section
         aria-label="Sprint akışı"
-        className={`${KUTU} grid overflow-hidden rounded-sprint! p-0!`}
-        style={{
-          gridTemplateColumns: `230px repeat(${nSel}, minmax(0, 1fr))`,
-        }}
+        className={`${KUTU} @container rounded-sprint! p-3!`}
       >
-        <div className="relative flex flex-col justify-center gap-1 border-r border-border px-5 py-4">
-          <div className="flex items-center gap-1">
+        <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center">
+          <div className="flex shrink-0 items-center gap-1 pl-2 @3xl:w-44">
             <span className={`${UST_ETIKET} flex-1 text-foreground`}>
               SPRINT AKIŞI
             </span>
@@ -142,29 +146,28 @@ export function SprintIlerlemesiGorunumu({
               degisince={setSecili}
             />
           </div>
-        </div>
-        {seridi.map((h, g) => (
-          <button
-            key={h.id}
-            type="button"
-            aria-pressed={w === g}
-            onClick={() => setW(g)}
-            className={`relative flex min-w-0 flex-col items-start gap-0.5 rounded-none scale-none! border-r border-border pt-4 pb-2.5 text-left transition-colors duration-150 last:border-r-0 motion-reduce:transition-none ${
-              dar ? "px-2.5" : "px-4"
-            } ${w === g ? "bg-menu-secili" : "hover:bg-muted"}`}
+          <div
+            className="sp-akis min-w-0 flex-1"
+            style={{ "--sutun": seridi.length } as CSSProperties}
           >
-            <span
-              className={`max-w-full truncate text-foreground ${dar ? "sp-kucuk font-heading font-bold" : "sp-hafta"}`}
-            >
-              {h.ad}
-            </span>
-            <span
-              className={`max-w-full truncate font-semibold text-menu-secili-yazi tabular-nums ${dar ? "sp-kucuk" : "text-body-sm"}`}
-            >
-              {formatGunAraligi(h.baslangic, h.bitis)}
-            </span>
-          </button>
-        ))}
+            {seridi.map((h, g) => (
+              <button
+                key={h.id}
+                type="button"
+                aria-pressed={w === g}
+                title={formatGunAraligi(h.baslangic, h.bitis)}
+                onClick={() => setW(g)}
+                className={`sp-iterasyon flex min-w-0 items-center rounded-sprint px-1.5 py-2 text-left @3xl:px-2.5 ${
+                  w === g ? "bg-menu-secili" : ""
+                }`}
+              >
+                <span className="max-w-full truncate font-heading text-body-sm font-bold text-foreground">
+                  {iterasyonAdi(h.ad)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -182,9 +185,7 @@ export function SprintIlerlemesiGorunumu({
                 {k.birim}
               </span>
             </span>
-            <span className="truncate text-body-sm text-muted-foreground">
-              {k.alt}
-            </span>
+            <span className="text-body-sm text-muted-foreground">{k.alt}</span>
           </section>
         ))}
       </div>
@@ -358,10 +359,7 @@ function SquadKarti({
           <span className={`${UST_ETIKET} text-menu-secili-yazi`}>
             SQUAD {kod(s.id)}
           </span>
-          <h2
-            id={`squad-${s.id}`}
-            className="sp-squad-ad truncate text-foreground"
-          >
+          <h2 id={`squad-${s.id}`} className="sp-squad-ad text-foreground">
             {s.ad}
           </h2>
         </div>
@@ -575,7 +573,7 @@ function Liste({
                 className={`ic-kutu flex flex-col gap-2 rounded-sprint border border-border bg-muted px-3 py-2.5`}
               >
                 <div className="flex items-center gap-2">
-                  <b className="min-w-0 flex-1 truncate font-heading text-heading-sm font-bold text-foreground">
+                  <b className="min-w-0 flex-1 font-heading text-heading-sm font-bold text-foreground">
                     {s.ad}
                   </b>
                   <Durum

@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import { DosyaYigini } from "@/components/DosyaYigini";
 import { KUTU } from "@/components/gorunum";
-import { Ikon } from "@/components/Ikon";
 import { istanbulGunu } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 import {
@@ -15,7 +14,6 @@ import {
 import { formatGun } from "@/lib/tarih";
 
 import {
-  ayBasligi,
   ayinEtkinlikleri,
   ayKaydir,
   etkinlikDurumu,
@@ -25,15 +23,13 @@ import {
   type PlanOzeti,
 } from "./etkinlikler";
 import type { OrnekEkranEtkinligi } from "./ornek-takvim";
+import { TakvimBasligi } from "./TakvimBasligi";
 import { TAKVIM_TURLERI, TakvimKareleri } from "./TakvimKareleri";
 
 const YAKLASAN_SAYISI = 3;
 
 /** Kart başlığı: çizgisiz (Direktörlük Özeti, PO tasarımı 21 Aralık). */
 const KART_BASLIGI = "font-heading text-heading-md text-foreground";
-
-const OK =
-  "inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
 
 /**
  * Ana sayfa · Etkinlik takvimi ve planı (Dashboard V1; PO tasarımı, 21
@@ -93,37 +89,7 @@ export function AnaSayfaTakvimi({
               aria-label={`${ad} etkinlik takvimi`}
               className={`${KUTU} flex min-w-0 flex-col gap-3`}
             >
-              <div className="flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
-                  <p className="text-label font-semibold tracking-wider text-vurgu-yazi uppercase">
-                    {ad}
-                  </p>
-                  <h2 className={`${KART_BASLIGI} mt-0.5`} aria-live="polite">
-                    Etkinlik takvimi · {ayBasligi(ay)}
-                  </h2>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    className={OK}
-                    aria-label="Önceki ay"
-                    onClick={() => setAy(ayKaydir(ay, -1))}
-                  >
-                    <span className="rotate-180">
-                      <Ikon ad="asagi" className="size-4 -rotate-90" />
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className={OK}
-                    aria-label="Sonraki ay"
-                    onClick={() => setAy(ayKaydir(ay, 1))}
-                  >
-                    <Ikon ad="asagi" className="size-4 -rotate-90" />
-                  </button>
-                </div>
-              </div>
+              <TakvimBasligi program={ad} ay={ay} aySec={setAy} />
 
               <TakvimKareleri
                 ay={ay}

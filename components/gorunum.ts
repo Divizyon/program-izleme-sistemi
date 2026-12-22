@@ -9,8 +9,12 @@
  * className={`${KUTU} flex flex-col gap-4`}.
  */
 
-/** Panel sayfasının iskeleti: kenar boşluğu ve kutular arası boşluk. */
-export const SAYFA = "flex flex-1 flex-col gap-5 p-6";
+/**
+ * Panel sayfasının iskeleti: üstte ve kutular arasında 16px, yanlarda ve altta
+ * 24px. Başlığı üst şeride taşınınca boş kalan header yer kaplamaz
+ * (app/globals.css · main > header:empty).
+ */
+export const SAYFA = "flex flex-1 flex-col gap-4 px-6 pt-4 pb-6";
 
 /** Kutu (kart): beyaz zemin, ince çerçeve, 5px köşe, hafif gölge, açılışta belirir. */
 export const KUTU =
