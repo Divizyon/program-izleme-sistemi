@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { EkipKarsilastirmaEkrani } from "@/features/ekip-haftalik-karsilastirma/EkipKarsilastirmaEkrani";
 
 export const metadata: Metadata = {
-  title: "Ekiplerin haftalık devamı · Program İzleme Sistemi",
+  title: "Ekiplerin Haftalık Devamı · Program İzleme Sistemi",
 };
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

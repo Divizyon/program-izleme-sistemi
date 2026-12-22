@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 
+import { DosyaYigini } from "@/components/DosyaYigini";
 import { KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { istanbulGunu } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
+import {
+  etkinlikProgramlari,
+  GELISIM_PROGRAMLARI,
+  type GelisimProgrami,
+} from "@/lib/gelisim-programi";
 import { formatGun } from "@/lib/tarih";
 
 import {
@@ -18,6 +24,7 @@ import {
   type EkranEtkinligi,
   type PlanOzeti,
 } from "./etkinlikler";
+import type { OrnekEkranEtkinligi } from "./ornek-takvim";
 import { TAKVIM_TURLERI, TakvimKareleri } from "./TakvimKareleri";
 
 const YAKLASAN_SAYISI = 3;
@@ -33,70 +40,105 @@ const OK =
  * Aralık). Sıkı ay takvimi: etkinliği olan gün türünün renginde kare ve tür
  * ikonları; gerçekleşen dolu, planlanan çerçeveli, kaydı olmayan kırmızı.
  * Güne tıklayınca o günün etkinlikleri alttaki listede, yoksa yaklaşanlar.
+ * Takvim programlara ayrı üç dosyadır (z8r3feekvg); plan ve yaklaşanlar bütün
+ * programlarındır.
  */
 export function AnaSayfaTakvimi({
   etkinlikler,
+  ornekler,
   simdiIlk,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
+  /** Yalnız kendi programlarının takviminde; plan ve yaklaşanlara girmez. */
+  ornekler: readonly OrnekEkranEtkinligi[];
   simdiIlk: string;
 }) {
   const simdi = new Date(simdiIlk);
   const bugun = istanbulGunu(simdi);
   const buAy = ayKaydir(bugun, 0);
   const [ay, setAy] = useState(buAy);
-  const [seciliGun, setSeciliGun] = useState<string | null>(null);
+  // Seçili gün, öndeki programın takvimindendir; dosya değişince kalkar.
+  const [secim, setSecim] = useState<{
+    gun: string;
+    program: GelisimProgrami;
+  } | null>(null);
+  const seciliGun = secim?.gun ?? null;
 
   const ayinkiler = ayinEtkinlikleri(etkinlikler, ay);
   const plan = planOzeti(ayinkiler, simdi);
   const sirali = [...etkinlikler].sort(etkinlikSirasi);
-  const liste = seciliGun
-    ? sirali.filter((e) => e.gun === seciliGun)
+  const programinkiler = (program: GelisimProgrami): EkranEtkinligi[] => [
+    ...etkinlikler.filter((e) => etkinlikProgramlari(e.id).includes(program)),
+    ...ornekler.filter((e) => e.programlar.includes(program)),
+  ];
+  const liste = secim
+    ? programinkiler(secim.program)
+        .filter((e) => e.gun === secim.gun)
+        .sort(etkinlikSirasi)
     : sirali
         .filter((e) => etkinlikDurumu(e, simdi) !== "gerceklesti")
         .slice(0, YAKLASAN_SAYISI);
 
   return (
     <>
-      <section
-        aria-label="Etkinlik takvimi"
-        className={`${KUTU} flex min-w-0 flex-col gap-3`}
+      <DosyaYigini
+        etiket="Programların etkinlik takvimleri"
+        dosyalar={GELISIM_PROGRAMLARI}
+        degisince={() => setSecim(null)}
       >
-        <div className="flex items-center gap-3">
-          <h2 className={`${KART_BASLIGI} min-w-0 flex-1`} aria-live="polite">
-            Etkinlik takvimi · {ayBasligi(ay)}
-          </h2>
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              className={OK}
-              aria-label="Önceki ay"
-              onClick={() => setAy(ayKaydir(ay, -1))}
+        {(program) => {
+          const { ad } = GELISIM_PROGRAMLARI.find((p) => p.kod === program)!;
+          return (
+            <section
+              aria-label={`${ad} etkinlik takvimi`}
+              className={`${KUTU} flex min-w-0 flex-col gap-3`}
             >
-              <span className="rotate-180">
-                <Ikon ad="asagi" className="size-4 -rotate-90" />
-              </span>
-            </button>
-            <button
-              type="button"
-              className={OK}
-              aria-label="Sonraki ay"
-              onClick={() => setAy(ayKaydir(ay, 1))}
-            >
-              <Ikon ad="asagi" className="size-4 -rotate-90" />
-            </button>
-          </div>
-        </div>
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
+                  <p className="text-label font-semibold tracking-wider text-kehribar uppercase">
+                    {ad}
+                  </p>
+                  <h2 className={`${KART_BASLIGI} mt-0.5`} aria-live="polite">
+                    Etkinlik takvimi · {ayBasligi(ay)}
+                  </h2>
+                </div>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    className={OK}
+                    aria-label="Önceki ay"
+                    onClick={() => setAy(ayKaydir(ay, -1))}
+                  >
+                    <span className="rotate-180">
+                      <Ikon ad="asagi" className="size-4 -rotate-90" />
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className={OK}
+                    aria-label="Sonraki ay"
+                    onClick={() => setAy(ayKaydir(ay, 1))}
+                  >
+                    <Ikon ad="asagi" className="size-4 -rotate-90" />
+                  </button>
+                </div>
+              </div>
 
-        <TakvimKareleri
-          ay={ay}
-          etkinlikler={ayinkiler}
-          simdi={simdi}
-          bugun={bugun}
-          seciliGun={seciliGun}
-          gunSec={(gun) => setSeciliGun((s) => (s === gun ? null : gun))}
-        />
-      </section>
+              <TakvimKareleri
+                ay={ay}
+                etkinlikler={ayinEtkinlikleri(programinkiler(program), ay)}
+                simdi={simdi}
+                bugun={bugun}
+                seciliGun={seciliGun}
+                gunSec={(gun) =>
+                  setSecim(gun === seciliGun ? null : { gun, program })
+                }
+              />
+            </section>
+          );
+        }}
+      </DosyaYigini>
 
       <section
         aria-label="Plan ve yaklaşan etkinlikler"
@@ -126,7 +168,7 @@ export function AnaSayfaTakvimi({
               <button
                 type="button"
                 className="text-body-sm font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                onClick={() => setSeciliGun(null)}
+                onClick={() => setSecim(null)}
               >
                 Yaklaşanlar
               </button>

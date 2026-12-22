@@ -10,7 +10,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Günlük aktifliği · Program İzleme Sistemi",
+  title: "Günlük Aktifliği · Program İzleme Sistemi",
 };
 
 // Filtreler adresten okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

@@ -5,7 +5,11 @@ import { oturumuOku } from "@/lib/oturum";
 import { uyarilariOku } from "@/lib/supabase/uyari-deposu";
 import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 
-import { ekipDetayiBasligi, ekipUyeleriBagimliliklari } from "./depo";
+import {
+  ekibinSonSprinti,
+  ekipDetayiBasligi,
+  ekipUyeleriBagimliliklari,
+} from "./depo";
 import { ekipUyarilari } from "./ekip-uyarilari";
 import {
   EKIP_DETAYI_METINLERI as M,
@@ -19,7 +23,7 @@ import {
 } from "./ekip-uyeleri";
 import { AC_KAPA_OZET } from "@/components/ac-kapa";
 import { Ikon } from "@/components/Ikon";
-import { ILK_HUCRE, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 const UYARILAR = {
@@ -86,20 +90,23 @@ export async function EkipUyeleri360Ekrani({
   sprint: string | string[] | undefined;
 }) {
   const ekipId = tamSayi(ekip);
-  const sprintId = tamSayi(sprint);
+  let sprintId = tamSayi(sprint);
   const geri = `${EKRANLAR.program_ilerlemesi.adres}${sprintId === null ? "" : `?${new URLSearchParams({ sprint: String(sprintId) })}`}`;
   if (ekipId === null) return <Uyari metin="Ekip bulunamadı." />;
 
   const oturum = await oturumuOku();
   if (sprintId === null) {
-    // Sprint yoksa veri okunmaz; yetki yine de önce söylenir.
+    // Uyarı bağlantısında sprint yoktur: yetkiden sonra ekibin son sprinti açılır.
     const erisim = erisimDurumu(oturum, ekipDetayiAdresi(ekipId));
     if (erisim === 401) return <Uyari metin={UYARILAR[401]} />;
     if (erisim !== 200) return <Uyari metin={UYARILAR[403]} />;
+    sprintId = await ekibinSonSprinti(ekipId).catch(() => null);
+  }
+  if (sprintId === null) {
     return (
       <main className={SAYFA}>
         <p className="text-body-md text-muted-foreground">
-          Sprint seçilmedi.{" "}
+          Bu ekibin yayımlanmış 360° sonucu yok.{" "}
           <Link href={geri} className={BAGLANTI}>
             Program İlerlemesi&apos;ne dön
           </Link>
@@ -135,7 +142,7 @@ export async function EkipUyeleri360Ekrani({
           Program İlerlemesi
         </Link>
         <h1 className="font-heading text-heading-lg">
-          {baslik.ekipAdi ?? "Ekip"} · üyelerin 360° puanları
+          {baslik.ekipAdi ?? "Ekip"} · Üyelerin 360° Puanları
         </h1>
         {baslik.sprintAdi && (
           <p className="text-body-md text-muted-foreground">
@@ -161,7 +168,6 @@ export async function EkipUyeleri360Ekrani({
           <>
             <PuanTablosu uyeler={veri.uyeler} />
             <ul className="flex flex-col gap-1 text-body-sm text-muted-foreground">
-              <li>{M.akranNotu}</li>
               <li>{M.kimKimeNotu}</li>
             </ul>
             <SeviyeListesi uyeler={veri.uyeler} />
@@ -217,7 +223,7 @@ function PuanTablosu({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
       <tbody>
         {uyeler.map((u) => (
           <tr key={u.katilimciId} className={SATIR}>
-            <th scope="row" className={`${HUCRE} ${ILK_HUCRE}`}>
+            <th scope="row" className={HUCRE}>
               {u.ad}
             </th>
             {EKIP_PUAN_ALANLARI.map((alan) => {
@@ -275,7 +281,7 @@ function SeviyeListesi({ uyeler }: { uyeler: readonly EkipUyesi360[] }) {
                   <tbody>
                     {u.yetkinlikler.map((y) => (
                       <tr key={y.yetkinlikId} className={SATIR}>
-                        <th scope="row" className={`${HUCRE} ${ILK_HUCRE}`}>
+                        <th scope="row" className={HUCRE}>
                           {y.yetkinlik}
                         </th>
                         {SEVIYE_ROL_LISTESI.map((rol) => (

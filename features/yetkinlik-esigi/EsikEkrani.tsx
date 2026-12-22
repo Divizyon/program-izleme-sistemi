@@ -1,12 +1,7 @@
 import Link from "next/link";
 
 import { BaslikIpucu } from "@/components/BaslikIpucu";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { formatTarihSaat } from "@/lib/tarih";
 import { EKRANLAR } from "@/lib/yetki";
@@ -58,10 +53,10 @@ export async function EsikEkrani() {
           href={EKRANLAR.degerlendirme_360.adres}
           className="inline-flex h-9 items-center gap-2 border border-border bg-card ps-3 pe-4 text-body-sm font-medium text-foreground transition-[translate,background-color] duration-200 ease-out hover:-translate-y-px hover:bg-muted motion-reduce:transition-none"
         >
-          ← Değerlendirme sonuçları
+          ← Değerlendirme Sonuçları
         </Link>
         <BaslikIpucu
-          baslik="İlerleme yok eşikleri"
+          baslik="İlerleme Yok Eşikleri"
           aciklama={[
             'İlerlemesi eşiğin altında kalan yetkinlik program, ekip ve katılımcı düzeyinde "ilerleme yok", düşen yetkinlik "geriledi" olarak işaretlenir.',
             "Her yetkinlik kendi eşiğine göre işaretlenir. Eşik değişince işaretler yeni eşikle yeniden hesaplanır.",
@@ -110,11 +105,9 @@ export async function EsikEkrani() {
                   >
                     <th
                       scope="row"
-                      className={`px-3 py-3 text-left font-medium text-foreground ${ILK_HUCRE}`}
+                      className="px-3 py-3 text-left font-medium text-foreground"
                     >
-                      <span
-                        className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                      >
+                      <span className="flex items-center gap-2">
                         {s.yetkinlikAdi}
                       </span>
                     </th>

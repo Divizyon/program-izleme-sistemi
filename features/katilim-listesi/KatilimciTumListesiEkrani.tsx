@@ -12,7 +12,7 @@ import { listeVerisiniOku } from "./veri";
 import { yetkinlikVerisiniOku } from "./yetkinlik-verisi";
 
 export const KATILIMCI_TUM_LISTESI_BASLIGI = {
-  baslik: "Katılımcı listesi",
+  baslik: "Katılımcı Listesi",
   aciklama: [
     "Programdaki katılımcılar; karşılaştırmak için 2–4 kişi seçin.",
     "Sprint durumu sprintin program günlerindeki devamdan: %80 ve üstü Tam, üstü 0 Kısmen.",

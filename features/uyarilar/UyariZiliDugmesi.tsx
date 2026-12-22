@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import type { AcikUyariOzeti } from "@/components/AcikUyarilar";
+import { uyariHedefi } from "@/lib/uyari";
 
 import { zilSayisiniGetir, zilUyarilariniGetir } from "./actions";
 import {
@@ -125,10 +126,9 @@ function Ok({ yon }: { yon: "sol" | "sag" }) {
   );
 }
 
-// Tuvaldeki yuvarlak ikon düğmeleri (önceki / sonraki / kapat).
-const YUVARLAK_DUGME =
-  // tasarim-kurallari-yoksay: bildirim ayrıntısındaki yuvarlak düğmeler tuval tasarımı (195, kabuk istisnası)
-  "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-kabuk-cizgi bg-kabuk text-foreground transition-[background-color,translate] duration-200 hover:-translate-y-0.5 hover:bg-kabuk-uzerine motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+// İkon düğmeleri (önceki / sonraki / kapat).
+const IKON_DUGME =
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-kabuk-cizgi bg-kabuk text-foreground transition-[background-color,translate] duration-200 hover:-translate-y-0.5 hover:bg-kabuk-uzerine motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const ALT_DUGME =
   "inline-flex h-11 items-center justify-center gap-2 rounded-md border border-kabuk-cizgi bg-kabuk px-4.5 text-body-md font-semibold whitespace-nowrap text-foreground transition-colors duration-150 hover:bg-kabuk-uzerine motion-reduce:transition-none";
@@ -178,7 +178,10 @@ function useOkunanlar() {
   return { okunan, hazir, yaz };
 }
 
-export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
+const acikSayisi = (o: ZilOkumasi) =>
+  o.durum === "tamam" ? o.uyarilar.length : null;
+
+export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
   const kokRef = useRef<HTMLDivElement>(null);
   const zilRef = useRef<HTMLButtonElement>(null);
   const ayrintiRef = useRef<HTMLDialogElement>(null);
@@ -191,12 +194,12 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   // Ayrıntıda öğe değişince içerik yeniden kayarak gelsin diye.
   const [gecis, setGecis] = useState(0);
 
-  const [okuma, setOkuma] = useState<ZilOkumasi | null>(null);
+  const [okuma, setOkuma] = useState<ZilOkumasi | null>(ilk);
   const [okunuyor, okumayiBaslat] = useTransition();
   const { okunan, hazir, yaz } = useOkunanlar();
 
   // Aralıkla okunan açık uyarı sayısı; artınca zil bir kez sallanır.
-  const [sonSayi, setSonSayi] = useState(sayi);
+  const [sonSayi, setSonSayi] = useState(acikSayisi(ilk));
   const [salliyor, setSalliyor] = useState(false);
 
   const uyarilar: readonly AcikUyariOzeti[] =
@@ -206,11 +209,12 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const rozetSayisi = okuma?.durum === "tamam" && hazir ? okunmamis : sonSayi;
   const rozet = zilRozeti(rozetSayisi);
 
-  // Sayfa yeniden çizilip sunucudan yeni sayı gelirse onu al.
-  const [oncekiProp, setOncekiProp] = useState(sayi);
-  if (sayi !== oncekiProp) {
-    setOncekiProp(sayi);
-    setSonSayi(sayi);
+  // Sayfa yeniden çizilip sunucudan yeni okuma gelirse onu al.
+  const [oncekiProp, setOncekiProp] = useState(ilk);
+  if (ilk !== oncekiProp) {
+    setOncekiProp(ilk);
+    setOkuma(ilk);
+    setSonSayi(acikSayisi(ilk));
   }
   // Sayı arttıysa (yeni uyarı) zil bir kez sallanır.
   const [gorulenSayi, setGorulenSayi] = useState(sonSayi);
@@ -219,9 +223,12 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
     if (yeniUyariGeldi(gorulenSayi, sonSayi)) setSalliyor(true);
   }
 
-  // Liste açılışta bir kez, sayı değişince yeniden okunur (rozet okunmamışı
-  // göstersin diye).
+  // İlk liste sayfayla gelir; sayı ondan sonra değişirse yeniden okunur
+  // (rozet okunmamışı göstersin diye).
+  const listedekiSayi = useRef(sonSayi);
   useEffect(() => {
+    if (sonSayi === listedekiSayi.current) return;
+    listedekiSayi.current = sonSayi;
     okumayiBaslat(async () => {
       setOkuma(await zilUyarilariniGetir(false));
     });
@@ -325,7 +332,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
   const s = secili === null ? null : (uyarilar[secili] ?? null);
   const sGrup = s ? bildirimGrubu(s.tur) : null;
   const olcek = s ? cubukOlcegi(s.deger, s.esik) : null;
-  const kaynak = s ? kaynakAdresi(s.baglanti) : null;
+  const kaynak = s ? kaynakAdresi(uyariHedefi(s)) : null;
 
   return (
     <div ref={kokRef} data-tur="uyarilar" className="relative flex">
@@ -422,7 +429,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
           </div>
 
           <div
-            className="overflow-y-auto px-2 pt-1 pb-2.5"
+            className="overflow-x-hidden overflow-y-auto px-2 pt-1 pb-2.5"
             aria-busy={okunuyor}
           >
             {okuma === null ? (
@@ -534,7 +541,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 type="button"
                 aria-label="Önceki bildirim"
                 onClick={() => adim(-1)}
-                className={YUVARLAK_DUGME}
+                className={IKON_DUGME}
               >
                 <Ok yon="sol" />
               </button>
@@ -542,7 +549,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 type="button"
                 aria-label="Sonraki bildirim"
                 onClick={() => adim(1)}
-                className={YUVARLAK_DUGME}
+                className={IKON_DUGME}
               >
                 <Ok yon="sag" />
               </button>
@@ -551,7 +558,7 @@ export function UyariZiliDugmesi({ sayi }: { sayi: number | null }) {
                 aria-label="Kapat"
                 autoFocus
                 onClick={() => setSecili(null)}
-                className={YUVARLAK_DUGME}
+                className={IKON_DUGME}
               >
                 <svg
                   aria-hidden="true"

@@ -1,6 +1,6 @@
 /*
  * Katılımcılar ekranı (196). Ekran, "PO-S Katılımcılar V2.1" tasarımının
- * aynısıdır. Köşe kart gereği 5px; sitenin ortak köşesi (7px, app/globals.css),
+ * aynısıdır. Köşe kart gereği 5px; sitenin ortak köşesi (5px, app/globals.css),
  * DESIGN_RULES ve check:tasarim değişmez. Köşe token'ı yalnız bu ekranın kök
  * öğesinde yeniden tanımlanır. Tasarım gereği daire olan öğeler (merkez düğüm,
  * kişi fotoğrafı düğmesi, kişi kartı kapatma düğmesi) tam yuvarlağı yalnız

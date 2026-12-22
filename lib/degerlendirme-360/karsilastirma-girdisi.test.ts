@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { akranlariSay } from "./akran-esigi";
 import type { DonemSecenegi } from "./donem-secimi";
 import {
   karsilastirmaGirdisiKur,
@@ -44,7 +43,7 @@ function kur(ek: Partial<Parameters<typeof karsilastirmaGirdisiKur>[0]> = {}) {
         participant_id: "ali",
         competency_score: 3.5,
       }),
-      // Ece S2'de Güney'de; Toplam puanı boş, akranı eşik altında.
+      // Ece S2'de Güney'de; Toplam puanı boş.
       seviye({ period_id: "p2b", team_name: "Güney", participant_id: "ece" }),
       {
         period_id: "p2b",
@@ -88,7 +87,6 @@ function kur(ek: Partial<Parameters<typeof karsilastirmaGirdisiKur>[0]> = {}) {
       },
     ],
     secenekler: SECENEKLER,
-    akranSayimi: akranlariSay([]),
     kisiAdi: (id) => ADLAR[id] ?? id,
     yetkinlikAdi: (id) => (id === "7" ? "İletişim" : id),
     ...ek,
@@ -120,17 +118,13 @@ describe("karşılaştırma girdisi (E5-T04)", () => {
       katilimciAdi: "Ali Kaya",
       ekip: "Kuzey",
       yetkinlik: "İletişim",
-      akranEsigiAltinda: false,
     });
   });
 
-  it("eşik altındaki kişide boş Toplam ve gelmeyen akran puanı 'eşik altında'", () => {
+  it("boş Toplam boş kalır; gelmeyen akran puanı için satır üretilmez", () => {
     const ece = v.kayitlar.filter((k) => k.katilimciId === "ece");
-    expect(
-      ece.map((k) => [k.degerlendirici, k.ekip, k.puan, k.akranEsigiAltinda]),
-    ).toEqual([
-      ["genel", "Güney", null, true],
-      ["akran", "Güney", null, true],
+    expect(ece.map((k) => [k.degerlendirici, k.ekip, k.puan])).toEqual([
+      ["genel", "Güney", null],
     ]);
   });
 
@@ -139,13 +133,5 @@ describe("karşılaştırma girdisi (E5-T04)", () => {
       { donem: "s1", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.6 },
       { donem: "s2", ekip: "Kuzey", yetkinlik: "İletişim", puan: 2.9 },
     ]);
-  });
-
-  it("akran puanı dolu gelen kişi eşik altında sayılmaz", () => {
-    expect(
-      v.kayitlar.find(
-        (k) => k.katilimciId === "ali" && k.degerlendirici === "akran",
-      ),
-    ).toMatchObject({ puan: 3.2, akranEsigiAltinda: false });
   });
 });

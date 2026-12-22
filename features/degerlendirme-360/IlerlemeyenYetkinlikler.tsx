@@ -5,9 +5,8 @@ import { useState } from "react";
 import { KayanSecim } from "@/components/KayanSecim";
 import { Ikon } from "@/components/Ikon";
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
+  TIKLANIR_SATIR,
+  SATIR_BAGLANTISI,
   TABLO_BASLIK,
 } from "@/components/tablo";
 
@@ -105,15 +104,15 @@ function IsaretSatiri({
 }) {
   return (
     <tr
-      className={`${SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${secili ? "bg-uzerine" : ""}`}
+      className={`${TIKLANIR_SATIR} motion-safe:animate-belir [&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3 ${secili ? "bg-uzerine" : ""}`}
     >
-      <th scope="row" className={`text-left font-normal ${ILK_HUCRE}`}>
-        <span className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}>
+      <th scope="row" className="text-left font-normal">
+        <span className="flex items-center gap-2">
           <button
             type="button"
             onClick={sec}
             aria-pressed={secili}
-            className="text-left font-medium text-foreground underline decoration-gri-dolgu underline-offset-2 hover:decoration-2"
+            className={`text-left ${SATIR_BAGLANTISI}`}
           >
             {ad}
           </button>

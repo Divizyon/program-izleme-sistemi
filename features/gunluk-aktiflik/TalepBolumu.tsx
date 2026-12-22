@@ -4,12 +4,7 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { SayacKarti } from "@/components/SayacKarti";
 import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK_SIKI,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 import { gunlukTalepVerisiniGetir } from "@/lib/supabase/gunluk-talep-deposu";
 import { type AdresParametreleri, ortakFiltreyiOku } from "@/lib/ortak-filtre";
 import { formatKisaGun } from "@/lib/tarih";
@@ -142,11 +137,9 @@ export async function TalepBolumu({
                         >
                           <th
                             scope="row"
-                            className={`font-normal whitespace-nowrap tabular-nums ${ILK_HUCRE}`}
+                            className="font-normal whitespace-nowrap tabular-nums"
                           >
-                            <span
-                              className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                            >
+                            <span className="flex items-center gap-2">
                               {formatKisaGun(h.baslangic)} –{" "}
                               {formatKisaGun(h.bitis)}
                             </span>

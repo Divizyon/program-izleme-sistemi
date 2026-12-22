@@ -31,6 +31,10 @@ vi.mock("@/lib/supabase/sunucu", () => ({
   }),
 }));
 
+// Fonksiyon veritabanında yokken eski okuma (user_roles) çalışır.
+const kabuguOku = vi.fn<() => Promise<unknown>>(async () => undefined);
+vi.mock("@/lib/supabase/kabuk", () => ({ kabuguOku: () => kabuguOku() }));
+
 const { oturumuOku } = await import("./oturum");
 const { EKRANLAR, erisimDurumu } = await import("./yetki");
 
@@ -66,6 +70,26 @@ describe("oturumuOku (T-0.14)", () => {
       rol: "direktor",
     });
     expect(esitlikler).toContainEqual(["user_id", KULLANICI]);
+  });
+
+  it("kabuk okunduysa rol ondan gelir; süresi dolan rol sayılmaz", async () => {
+    iddialar = { data: { claims: { sub: KULLANICI } } };
+    kabuguOku.mockResolvedValueOnce({
+      roller: [{ key: "direktor", expires_at: null }],
+    });
+    expect((await oturumuOku())?.rol).toBe("direktor");
+    kabuguOku.mockResolvedValueOnce({
+      roller: [{ key: "direktor", expires_at: "2020-01-01T00:00:00Z" }],
+    });
+    expect((await oturumuOku())?.rol).toBeNull();
+    expect(esitlikler).toEqual([]);
+  });
+
+  it("kabuk hata verirse rol yok sayılır; eski okumaya dönülmez", async () => {
+    iddialar = { data: { claims: { sub: KULLANICI } } };
+    kabuguOku.mockRejectedValueOnce(new Error("zaman aşımı"));
+    expect(await oturumuOku()).toEqual({ kullaniciId: KULLANICI, rol: null });
+    expect(esitlikler).toEqual([]);
   });
 
   it("rol okunamazsa rol yok sayılır", async () => {

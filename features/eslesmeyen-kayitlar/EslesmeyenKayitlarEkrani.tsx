@@ -93,7 +93,7 @@ export async function EslesmeyenKayitlarEkrani({
     <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Eşleşmeyen kayıtlar"
+          baslik="Eşleşmeyen Kayıtlar"
           aciklama={[
             "Kaynak sistemlerden gelip ortak katılımcı, ekip ya da sprint listesinde karşılığı bulunamayan kayıtlar.",
             "Kayıt sonradan eşleşirse listeden kendiliğinden kalkar.",

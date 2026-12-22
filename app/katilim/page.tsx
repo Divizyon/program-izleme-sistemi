@@ -5,7 +5,7 @@ import { EkipOzetiEkrani } from "@/features/ekip-ozeti/EkipOzetiEkrani";
 import { EkipOzetiIskeleti } from "@/features/ekip-ozeti/EkipOzetiIskeleti";
 
 export const metadata: Metadata = {
-  title: "Ekip özeti · Program İzleme Sistemi",
+  title: "Ekip Özeti · Program İzleme Sistemi",
 };
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

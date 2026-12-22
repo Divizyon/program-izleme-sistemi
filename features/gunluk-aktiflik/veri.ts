@@ -37,7 +37,7 @@ export async function gunlukAktiflikVerisiniOku(): Promise<GunlukAktiflikVerisi>
     ortak.from("squads").select(PROGRAM_EKIBI_KOLONLARI),
     ortak
       .from("squad_members")
-      .select("squad_id, user_id, joined_on, left_on")
+      .select("squad_id, user_id, member_role, joined_on, left_on")
       .eq("member_role", UYE_ROLU),
     ortak.from("users").select("id, is_active"),
   ]);

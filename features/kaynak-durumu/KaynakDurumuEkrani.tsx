@@ -34,7 +34,7 @@ export async function KaynakDurumuEkrani() {
     <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Kaynak durumu"
+          baslik="Kaynak Durumu"
           aciklama={[
             "Her veri kaynağının aktarım log'undaki son güncellemesi (Türkiye saati) ve sonucu.",
             "Dijital Günlük ve Marketplace için son güncelleme, verinin en son okunduğu andır.",

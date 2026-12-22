@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { AcilirSecim } from "@/components/AcilirSecim";
 import { Ikon } from "@/components/Ikon";
 import {
   ALT_BASLIK,
@@ -19,12 +20,12 @@ import {
   GIRDI,
   KUTU,
 } from "@/components/gorunum";
+import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK_SIKI,
-} from "@/components/tablo";
+  GELISIM_PROGRAMLARI,
+  type GelisimProgrami,
+  VARSAYILAN_PROGRAM,
+} from "@/lib/gelisim-programi";
 
 import {
   bicimle,
@@ -35,6 +36,8 @@ import {
   ilkRadarSecimi,
   karsilastir,
   OZELLIKLER,
+  programdakiler,
+  programEkipSayilari,
   RADAR_EN_AZ,
   radarSeciminiDegistir,
   sayfa,
@@ -56,8 +59,8 @@ import {
 } from "./yetkinlik";
 
 // Katılımcı listesi ekranının içi (z8r3fedvdk modelinin yeni tasarımı).
-//   - Ada basınca kişinin kartı tıklanan yerden büyüyerek ekranın ortasına
-//     gelir: özellikler ve Genel profil.
+//   - Satırın herhangi bir yerine basınca kişinin kartı tıklanan yerden
+//     büyüyerek ekranın ortasına gelir: özellikler ve Genel profil.
 //   - "Karşılaştır" → seçim kutuları; 2–4 kişi seçip yeniden "Karşılaştır" →
 //     kişi kartları ve karşılaştırma kartı yan yana, ekranın ortasında.
 //   - Task ve zamanında teslim için veri kaynağı yok: "Veri yok".
@@ -151,10 +154,7 @@ export function TumListeGorunumu({
 }) {
   const { kisiler } = model;
   const toplamSprint = model.sprintAdlari.length;
-  const ekipSecenekleri = [
-    { deger: TUMU, ad: "Tümü" },
-    ...model.ekipler.map((e) => ({ deger: e, ad: e })),
-  ];
+  const [program, setProgram] = useState<GelisimProgrami>(VARSAYILAN_PROGRAM);
   const [squad, setSquad] = useState<EkipSuzgeci>(TUMU);
   const [arama, setArama] = useState("");
   const [sayfaNo, setSayfaNo] = useState(1);
@@ -164,20 +164,40 @@ export function TumListeGorunumu({
   const [karsilastirma, setKarsilastirma] = useState<{
     kaynak: DOMRect;
   } | null>(null);
-  // Ada basınca kart ekranın ortasına gelir; kaynak, tıklanan satırın yeri.
+  // Satıra basınca kart ekranın ortasına gelir; kaynak, tıklanan hücrenin yeri.
   const [acikKisi, setAcikKisi] = useState<{
     id: string;
     kaynak: DOMRect;
   } | null>(null);
   const aramaId = useId();
 
+  // Program filtresi (Sıla Ergezen, 22 Ara): önce program, sonra o programın
+  // ekibi. Program değişince ekip, arama, sayfa ve seçim baştan başlar.
+  const programKisileri = useMemo(
+    () => programdakiler(kisiler, program),
+    [kisiler, program],
+  );
+  const programSecenekleri = GELISIM_PROGRAMLARI.map((p) => ({
+    deger: p.kod,
+    etiket: p.ad,
+    not: `${programdakiler(kisiler, p.kod).length} kişi`,
+  }));
+  const ekipSecenekleri = [
+    { deger: TUMU, etiket: "Tümü", not: `${programKisileri.length} kişi` },
+    ...programEkipSayilari(model.ekipler, kisiler, program).map((e) => ({
+      deger: e.ad,
+      etiket: e.ad,
+      not: `${e.kisi} kişi`,
+    })),
+  ];
+
   const harita = useMemo(
     () => new Map(kisiler.map((k) => [k.id, k])),
     [kisiler],
   );
   const suzulen = useMemo(
-    () => suz(kisiler, squad, arama),
-    [kisiler, squad, arama],
+    () => suz(programKisileri, squad, arama),
+    [programKisileri, squad, arama],
   );
 
   const seciliKisiler = secili
@@ -204,6 +224,17 @@ export function TumListeGorunumu({
     setKarsilastirma(null);
   }
 
+  function programiSec(kod: string) {
+    const yeni = GELISIM_PROGRAMLARI.find((p) => p.kod === kod)?.kod;
+    if (!yeni || yeni === program) return;
+    setProgram(yeni);
+    setSquad(TUMU);
+    setArama("");
+    setSayfaNo(1);
+    vazgec();
+    setAcikKisi(null);
+  }
+
   function kisiyiAc(id: string, kaynak: DOMRect) {
     setAcikKisi({ id, kaynak });
   }
@@ -211,6 +242,32 @@ export function TumListeGorunumu({
   return (
     <SprintSayisi.Provider value={toplamSprint}>
       <Yetkinlikler.Provider value={yetkinlik}>
+        {/* Program ve ekip filtresi: önce program, sonra o programın ekibi. */}
+        <section
+          aria-label="Program ve ekip filtresi"
+          className="flex flex-wrap items-center gap-3"
+        >
+          <AcilirSecim
+            aria-label="Program"
+            onEtiket="Program"
+            secenekler={programSecenekleri}
+            deger={program}
+            degisince={programiSec}
+            className="rounded-sm"
+          />
+          <AcilirSecim
+            aria-label="Ekip"
+            onEtiket="Ekip"
+            secenekler={ekipSecenekleri}
+            deger={squad}
+            degisince={(e) => {
+              setSquad(e);
+              setSayfaNo(1);
+            }}
+            className="rounded-sm"
+          />
+        </section>
+
         {/* Katılımcılar */}
         <section
           aria-labelledby="liste-baslik"
@@ -227,7 +284,7 @@ export function TumListeGorunumu({
               >
                 {secimModu
                   ? `Karşılaştırmak için ${EN_AZ_SECIM}–${EN_COK_SECIM} kişi seçin · ${secili.length} / ${EN_COK_SECIM} seçili`
-                  : "Kartını görmek için kişinin adına basın; karşılaştırmak için Karşılaştır'a basın."}
+                  : null}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -245,30 +302,6 @@ export function TumListeGorunumu({
                 }}
                 className={`${GIRDI} w-44`}
               />
-              <div
-                role="group"
-                aria-label="Squad"
-                className="flex flex-wrap border border-border"
-              >
-                {ekipSecenekleri.map((s) => (
-                  <button
-                    key={s.deger}
-                    type="button"
-                    aria-pressed={s.deger === squad}
-                    onClick={() => {
-                      setSquad(s.deger);
-                      setSayfaNo(1);
-                    }}
-                    className={`h-10 px-3 text-body-sm transition-colors duration-200 motion-reduce:transition-none ${
-                      s.deger === squad
-                        ? "bg-secili font-medium text-secili-yazi"
-                        : "text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    {s.ad}
-                  </button>
-                ))}
-              </div>
               {secimModu ? (
                 <button type="button" className={IKINCIL} onClick={vazgec}>
                   Vazgeç
@@ -315,20 +348,36 @@ export function TumListeGorunumu({
                       colSpan={9}
                       className="px-3 py-6 text-center text-muted-foreground"
                     >
-                      Aramaya uyan katılımcı yok.
+                      {programKisileri.length === 0
+                        ? "Bu programda henüz veri yok."
+                        : "Aramaya uyan katılımcı yok."}
                     </td>
                   </tr>
                 ) : (
                   gorunen.map((k) => {
-                    const sira = secili.indexOf(k.id);
                     const seciliMi = secili.includes(k.id);
                     return (
                       <tr
                         key={k.id}
-                        className={`${SATIR} border-t border-border ${seciliMi || sira >= 0 ? "bg-uzerine" : ""}`}
+                        // Klavye ve ekran okuyucu addaki düğmeyi kullanır; onun
+                        // tıklaması da buraya gelir.
+                        onClick={(e) => {
+                          const hucresi = (e.target as Element).closest("td");
+                          kisiyiAc(
+                            k.id,
+                            (
+                              hucresi ?? e.currentTarget
+                            ).getBoundingClientRect(),
+                          );
+                        }}
+                        className={`${SATIR} cursor-pointer border-t border-border ${seciliMi ? "bg-uzerine" : ""}`}
                       >
                         {secimModu ? (
-                          <td className="px-2.5 py-2">
+                          // Seçim kutusu kartı açmaz, yalnızca seçer.
+                          <td
+                            className="cursor-default px-2.5 py-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <input
                               type="checkbox"
                               checked={seciliMi}
@@ -343,22 +392,12 @@ export function TumListeGorunumu({
                             />
                           </td>
                         ) : null}
-                        <td className={`px-2.5 py-2 ${ILK_HUCRE}`}>
+                        <td className="px-2.5 py-2">
                           <button
                             type="button"
-                            onClick={(e) =>
-                              kisiyiAc(
-                                k.id,
-                                e.currentTarget.getBoundingClientRect(),
-                              )
-                            }
                             aria-haspopup="dialog"
-                            className={`flex items-center gap-2 text-left font-medium whitespace-nowrap underline-offset-4 hover:underline ${ILK_HUCRE_ICERIK}`}
+                            className="text-left font-medium whitespace-nowrap"
                           >
-                            <Avatar
-                              ad={k.ad}
-                              renk={sira >= 0 ? RENK[sira] : undefined}
-                            />
                             {k.ad}
                           </button>
                         </td>
@@ -1018,12 +1057,11 @@ function YetkinlikRadari({
           ))}
         </svg>
       )}
-      <p className="text-body-sm text-muted-foreground">
-        Merkez {PUAN_OLCEGI.min}, dış halka {PUAN_OLCEGI.max} puan.
-        {puansiz.length > 0
-          ? ` Bu dönemde puanı yok: ${puansiz.map((s) => s.kisi.ad).join(", ")}.`
-          : null}
-      </p>
+      {puansiz.length > 0 && (
+        <p className="text-body-sm text-muted-foreground">
+          Bu dönemde puanı yok: {puansiz.map((s) => s.kisi.ad).join(", ")}.
+        </p>
+      )}
     </>
   );
 }

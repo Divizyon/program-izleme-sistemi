@@ -7,7 +7,7 @@
 
 ## Yer ve yetki
 
-- Uyarılar sayfasının altındaki **Ayarlar** bölümü. Görmek için `izleme · alert_types · read`, değiştirmek için `update` (ikisi de `direktor`'de). İzin kullanıcının oturumuyla `ortak.has_permission`; tablo `service_role` ile okunur ve yazılır.
+- Hesap menüsü › Ayarlar › Veri › **Uyarı Ayarları** (`/uyari-ayarlari`). Görmek için `izleme · alert_types · read`, değiştirmek için `update` (ikisi de `direktor`'de). İzin kullanıcının oturumuyla `ortak.has_permission`; tablo `service_role` ile okunur ve yazılır.
 - Görme izni yoksa bölüm çizilmez; değiştirme izni yoksa değerler görünür, düğmeler görünmez. Server Action rolü ve izni yeniden kontrol eder.
 
 ## Aç / kapat

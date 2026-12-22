@@ -40,11 +40,18 @@ function yol(
 }
 
 /**
- * Ana sayfa · Ekiplerin toplam etkinlik katılımı (Dashboard V1): seçili
+ * Ana sayfa · Programın etkinlik katılımı (Dashboard V1): seçili
  * ekibin haftalık ya da sprint bazında etkinlik katılımı ve program
  * ortalaması. Noktanın altındaki düğmeyle hafta/sprint seçilir.
  */
-export function EkipKatilimiGrafigi({ model }: { model: EkipKatilimiModeli }) {
+export function EkipKatilimiGrafigi({
+  baslik,
+  model,
+}: {
+  /** Kartın üst etiketi, ör. "Yazılım programının etkinlik katılımı". */
+  baslik: string;
+  model: EkipKatilimiModeli;
+}) {
   const [donem, setDonem] = useState<"hafta" | "sprint">("hafta");
   const [ekipNo, setEkipNo] = useState(0);
   const seri = model[donem];
@@ -90,7 +97,7 @@ export function EkipKatilimiGrafigi({ model }: { model: EkipKatilimiModeli }) {
         <div className="min-w-0 flex-1">
           {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
           <p className="text-label font-semibold tracking-wider text-kehribar uppercase">
-            Ekiplerin toplam etkinlik katılımı
+            {baslik}
           </p>
           <h2
             id="ekip-katilimi-basligi"
@@ -126,25 +133,27 @@ export function EkipKatilimiGrafigi({ model }: { model: EkipKatilimiModeli }) {
         </div>
       </div>
 
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="shrink-0 font-heading text-heading-lg font-semibold text-foreground tabular-nums">
-          {formatOran(deger)}
-        </span>
-        {fark !== null && (
-          <span
-            className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-label font-semibold text-foreground ${
-              fark < 0
-                ? "border-destructive/60 bg-destructive-subtle"
-                : "border-success/60 bg-success-subtle"
-            }`}
-          >
-            {fark >= 0 ? `▲ +${fark}` : `▼ ${fark}`} puan
+      {ekip && (
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="shrink-0 font-heading text-heading-lg font-semibold text-foreground tabular-nums">
+            {formatOran(deger)}
           </span>
-        )}
-        <span className="text-label font-normal text-muted-foreground">
-          etkinlik katılımı · {etiket}
-        </span>
-      </div>
+          {fark !== null && (
+            <span
+              className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-label font-semibold text-foreground ${
+                fark < 0
+                  ? "border-destructive/60 bg-destructive-subtle"
+                  : "border-success/60 bg-success-subtle"
+              }`}
+            >
+              {fark >= 0 ? `▲ +${fark}` : `▼ ${fark}`} puan
+            </span>
+          )}
+          <span className="text-label font-normal text-muted-foreground">
+            etkinlik katılımı · {etiket}
+          </span>
+        </div>
+      )}
 
       <div
         role="group"

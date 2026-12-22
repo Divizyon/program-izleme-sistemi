@@ -41,7 +41,7 @@ export async function zilUyarilariniGetir(
               await uyarilariYenile({ kullaniciId });
           }
         : undefined,
-    oku: () => uyarilariOku(),
+    oku: () => uyarilariOku({ yalnizAcik: true }),
   });
 }
 

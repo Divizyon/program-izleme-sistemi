@@ -3,10 +3,10 @@
 // Koşul 2: değerlendirici kimliği ve puanı yalnız "kim kime" listesinde
 //   (Direktörlük) bulunur; ekip, program, kişi puanı, metin, karşılaştırma ve
 //   envanter bölümlerine ve diğer rollerin yanıtına girmez.
-// Koşul 3: akran eşiğinin altındaki katılımcının akran puanı, genel puanı ve
-//   buna bağlı değerleri boştur; program ve ekip ortalamasına girmez.
+// Koşul 3: akran sayısına bakılmaz (PO, 22 Aralık); 360'ın boş verdiği puan
+//   boştur ve ortalamaya girmez, gizli işaretlediği metin gösterilmez.
 //
-// Kim kime'nin görünürlüğü ve "Akran sayısı yetersiz" metni E5-T03'ün kabul
+// Kim kime'nin görünürlüğü ve gizli akran metni E5-T03'ün kabul
 // edilmiş kararıdır; E8-T11 doğrulama işidir ve ekranı değiştirmez. O iki
 // davranış yalnızca `E5_KARARI` bloğunda yazılıdır; farklı bir PO kararı
 // gelirse yalnız o blok değişir.
@@ -21,8 +21,8 @@ import {
 } from "@/lib/degerlendirme-360/okuma";
 
 const D1 = "d0000000-0000-4000-8000-000000000001";
-const ALI = "a0000000-0000-4000-8000-0000000000a1"; // eşik altı (1 akran)
-const BUSE = "a0000000-0000-4000-8000-0000000000b2"; // eşik üstü (3 akran)
+const ALI = "a0000000-0000-4000-8000-0000000000a1"; // 1 akran
+const BUSE = "a0000000-0000-4000-8000-0000000000b2"; // 3 akran
 const DENIZ = "a0000000-0000-4000-8000-0000000000d3"; // yalnız değerlendiren
 const ELIF = "a0000000-0000-4000-8000-0000000000e4"; // yalnız değerlendiren
 const FARUK = "a0000000-0000-4000-8000-0000000000f5"; // yalnız değerlendiren
@@ -69,7 +69,7 @@ const HAM: HamVeri = {
   sonuclar: [
     sonuc({ competency_score: null, team_competency_score: 3.5 }),
     sonuc({ indicator: "level", level_label: "Güçlü", level_rank: 3 }),
-    // Ali: akran puanı boş (eşik altı), öz ve mentor dolu.
+    // Ali: akran puanı boş (360 gizledi), öz ve mentor dolu.
     sonuc({
       participant_id: ALI,
       self_score: 4,
@@ -262,8 +262,8 @@ describe("Koşul 2 · değerlendirici kimliği ve puanı yalnız kim kime listes
   });
 });
 
-describe("Koşul 3 · eşik altı akran puanı ve ekip ortalaması", () => {
-  it("eşik altındaki Ali'de akran, genel puan ve akranı açığa çıkaran değerler boş; öz ve mentor görünür", async () => {
+describe("Koşul 3 · akran puanı ve ekip ortalaması", () => {
+  it("360'ın gizli işaretlediği Ali'de fark ve etiket boş; öz ve mentor görünür", async () => {
     const veri = await oku(DIREKTOR);
     const [d1] = veri.donemler;
     const ali = d1.kisiPuanlari.find((k) => k.katilimci === "Ali Kaya")!;
@@ -271,15 +271,13 @@ describe("Koşul 3 · eşik altı akran puanı ve ekip ortalaması", () => {
     expect(ali.puanlar.mentor_score).toBe(3);
     expect(ali.puanlar.teammate_score).toBeNull();
     expect(ali.puanlar.overall_score).toBeNull();
-    // Akranı açığa çıkarabilecek fark: eşik altında diğerlerinin ortalaması da yok.
     for (const fark of d1.ozFarklari) {
-      expect(fark.gizli).toBe(true);
       expect(fark.etiket).toBeNull();
       expect(fark.fark).toBeNull();
     }
   });
 
-  it("eşiği geçen Buse'nin akran puanı görünür (eşik herkesi gizlemez)", async () => {
+  it("Buse'nin akran puanı 360'ın verdiği gibi görünür", async () => {
     const veri = await oku(DIREKTOR);
     const buse = veri.donemler[0].kisiPuanlari.find(
       (k) => k.katilimci === "Buse Öztürk",
@@ -288,7 +286,7 @@ describe("Koşul 3 · eşik altı akran puanı ve ekip ortalaması", () => {
     expect(buse.puanlar.overall_score).toBe(3.9);
   });
 
-  it("eşik altı kişinin genel puanı program ortalamasına girmez", async () => {
+  it("360'ın boş verdiği genel puan program ortalamasına girmez", async () => {
     const veri = await oku(DIREKTOR);
     const sec = veri.donemSecenekleri.find((s) => s.donemIdleri.includes(D1))!;
     const program = veri.programEkipSonuclari[sec.anahtar].program;
@@ -297,10 +295,9 @@ describe("Koşul 3 · eşik altı akran puanı ve ekip ortalaması", () => {
   });
 });
 
-// E5-T03'ün kabul edilmiş kararı (kim kime Direktörlükte, eşiksiz; eşik altında
-// "Akran sayısı yetersiz"). Farklı bir PO kararı gelirse yalnız bu blok değişir.
-describe("E5_KARARI · kim kime ve eşik altı metni (E5-T03)", () => {
-  it("A: Direktörlük kim kime listesinde değerlendiren adını ve puanını görür; akran eşiği uygulanmaz", async () => {
+// E5-T03'ün kabul edilmiş kararı (kim kime Direktörlükte). Farklı bir PO kararı gelirse yalnız bu blok değişir.
+describe("E5_KARARI · kim kime ve gizli akran metni (E5-T03)", () => {
+  it("A: Direktörlük kim kime listesinde değerlendiren adını ve puanını görür", async () => {
     const veri = await oku(DIREKTOR);
     const ali = veri.iliskiler?.find(
       (i) => i.degerlendirilen === "Ali Kaya" && i.tur === "Ekip arkadaşı",
@@ -311,7 +308,7 @@ describe("E5_KARARI · kim kime ve eşik altı metni (E5-T03)", () => {
     });
   });
 
-  it("B: eşik altında akran metni boş (ekranda 'Akran sayısı yetersiz'), metin gizli işaretli", async () => {
+  it("B: 360'ın gizli işaretlediği akran metni boş", async () => {
     const veri = await oku(DIREKTOR);
     const metin = veri.donemler[0].metinler.find(
       (m) => m.rol === "Ekip arkadaşı",

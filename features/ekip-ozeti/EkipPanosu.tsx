@@ -4,10 +4,10 @@ import { KUTU } from "@/components/gorunum";
 import { karsilastirmaOrani } from "@/lib/durum";
 import { EKRANLAR } from "@/lib/yetki";
 
-import { HAFTA_SAYISI, yuzdeMetni, type Pano, type PanoEkibi } from "./pano";
+import { yuzdeMetni, type Pano, type PanoEkibi } from "./pano";
 
-// Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint", 20.12): sekme
-// şeridi, dört halka kart, ekiplerin haftalık devam grafiği ve katılım
+// Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint", 20.12): dört
+// halka kart, ekiplerin haftalık devam grafiği ve katılım
 // tablosu. Ölçüler ve animasyon tasarımdan (globals.css · .eo-*), renkler
 // token'lardan. Yalnız ekip ve toplu sayılar; kişi verisi yok.
 
@@ -91,14 +91,9 @@ export function EkipPanosu({
 }) {
   return (
     <div className="flex flex-col gap-4.5">
-      <div className="eo-sekmeler w-max border border-border bg-muted">
-        <span className="eo-sekme bg-brand font-bold text-siyah">Ekipler</span>
-      </div>
-      <p className="-mt-1.5 text-body-sm text-muted-foreground">
-        Etkinlik katılımı · Katıldı ve Online &quot;geldi&quot;, Katılmadı ve
-        Mazeretli &quot;gelmedi&quot; sayılır · kişi programa katıldığı tarihten
-        itibaren sayılır
-      </p>
+      <span className="eo-sekme self-end bg-brand font-bold text-siyah">
+        Ekipler
+      </span>
       <Kartlar pano={pano} uretim={uretim} esik={esik} />
       <HaftalikDevam pano={pano} esik={esik} />
       <KatilimTablosu ekipler={pano.ekipler} />
@@ -381,15 +376,9 @@ function HaftalikDevam({ pano, esik }: { pano: Pano; esik: number }) {
   return (
     <section aria-labelledby="ekip-devam" className={KUTU}>
       <div className="mb-5.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="ekip-devam" className="eo-baslik text-foreground">
-            Ekiplerin devam oranı
-          </h2>
-          <p className="mt-0.5 text-body-sm text-muted-foreground">
-            Son {HAFTA_SAYISI} haftanın haftalık devam oranı · noktaların
-            üstünde o haftanın oranı · sağda son sprintteki değişim
-          </p>
-        </div>
+        <h2 id="ekip-devam" className="eo-baslik text-foreground">
+          Ekiplerin devam oranı
+        </h2>
         <Link
           href={EKRANLAR.kritik_esik.adres}
           title="Eşiği değiştir"
@@ -577,12 +566,9 @@ function KritikRozeti({ sayi, yok }: { sayi: number; yok: string }) {
 function KatilimTablosu({ ekipler }: { ekipler: readonly PanoEkibi[] }) {
   return (
     <section aria-labelledby="ekip-katilim" className={KUTU}>
-      <h2 id="ekip-katilim" className="eo-baslik text-foreground">
+      <h2 id="ekip-katilim" className="eo-baslik mb-4 text-foreground">
         Ekiplerin katılımı
       </h2>
-      <p className="mt-0.5 mb-4 text-body-sm text-muted-foreground">
-        &quot;Son sprint&quot; önceki sprinte göre değişim
-      </p>
       <div className="overflow-x-auto">
         <table className="eo-tablo w-full text-body-md">
           <thead>

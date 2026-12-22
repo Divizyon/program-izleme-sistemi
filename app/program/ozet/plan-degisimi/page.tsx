@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { IlkGuncelPlanEkrani } from "@/features/ilk-guncel-plan/IlkGuncelPlanEkrani";
 
 export const metadata: Metadata = {
-  title: "İlk ve güncel plan · Program İzleme Sistemi",
+  title: "İlk ve Güncel Plan · Program İzleme Sistemi",
 };
 
 // Seçili sprint adresten (?sprint=) okunduğu için sayfa isteğe göre oluşur;

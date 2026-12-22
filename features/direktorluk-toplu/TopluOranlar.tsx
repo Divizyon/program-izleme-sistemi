@@ -1,6 +1,6 @@
 import { CubukGrafik } from "@/components/CubukGrafik";
 import { formatOran } from "@/lib/devam";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, SATIR } from "@/components/tablo";
+import { SATIR } from "@/components/tablo";
 import type { DirektorlukOzeti } from "@/lib/direktorluk-toplu";
 import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
 
@@ -83,13 +83,8 @@ export function TopluOranlar({
                 <tbody>
                   {ozet.ekipler.map((ekip) => (
                     <tr key={ekip.ekipId} className={SATIR}>
-                      <th
-                        scope="row"
-                        className={`${TABLO_HUCRE} font-medium ${ILK_HUCRE}`}
-                      >
-                        <span className={`block ${ILK_HUCRE_ICERIK}`}>
-                          {ekip.ekipAdi}
-                        </span>
+                      <th scope="row" className={`${TABLO_HUCRE} font-medium`}>
+                        <span className="block">{ekip.ekipAdi}</span>
                       </th>
                       <td className={`${TABLO_HUCRE} text-right tabular-nums`}>
                         {ekip.oranMetni}

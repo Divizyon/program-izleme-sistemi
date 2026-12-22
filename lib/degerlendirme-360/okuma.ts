@@ -24,7 +24,6 @@ import {
   type Oturum,
 } from "@/lib/yetki";
 
-import { akranEsigiAltinda, akranlariSay, esigiUygula } from "./akran-esigi";
 import {
   donemSecenekleri,
   sonYayimlanan,
@@ -321,11 +320,9 @@ export interface KisiPuanSatiri {
   katilimci: string;
   /** 360 vermezse null. */
   teknikAlan: string | null;
-  /** 360 vermezse null (ör. akran eşiğinin altında akran ve genel puan). */
+  /** 360 vermezse null. */
   puanlar: Record<PuanAlani, number | null>;
-  /** Akran sayısı 3'ün altında: akran ve genel puan boş (akran-esigi.ts). */
-  akranEsigiAltinda: boolean;
-  /** Genel − başlangıç envanteri (baseline_gap); 360 vermezse ya da eşik altında boş. */
+  /** Genel − başlangıç envanteri (baseline_gap); 360 vermezse boş. */
   envanterFarki: number | null;
 }
 
@@ -826,9 +823,6 @@ export async function degerlendirmeyiOku(
     if (!kisi) return id;
     return kisi.ad || ADI_GIRILMEMIS;
   };
-  // Akran eşiği (T-3.3, 10 Aralık 01:26): sayım 360'ın ilişki görünümünden;
-  // kişi eşleşmesinden bağımsızdır.
-  const akranSayimi = akranlariSay(iliskiler.map(({ veri }) => veri));
   const adaptorSatirlari: AdaptorSatiri[] = [];
   const yetkinlikAdlari = new Map<string, string>();
   for (const { veri } of sonuclar) {
@@ -872,25 +866,15 @@ export async function degerlendirmeyiOku(
       donem.guncellenme = veri.source_updated_at;
     }
     if (veri.indicator === "score" && veri.participant_id) {
-      const altinda = akranEsigiAltinda(
-        veri.period_id,
-        veri.participant_id,
-        akranSayimi,
-        veri.teammate_score ?? null,
-      );
       donem.kisiPuanlari.push({
         katilimciId: veri.participant_id,
         ekip: veri.team_name,
         katilimci: adi(veri.participant_id),
         teknikAlan: veri.technical_area ?? null,
-        puanlar: esigiUygula(
-          Object.fromEntries(
-            PUAN_ALANLARI.map((alan) => [alan, veri[alan] ?? null]),
-          ) as KisiPuanSatiri["puanlar"],
-          altinda,
-        ),
-        akranEsigiAltinda: altinda,
-        envanterFarki: altinda ? null : (veri.baseline_gap ?? null),
+        puanlar: Object.fromEntries(
+          PUAN_ALANLARI.map((alan) => [alan, veri[alan] ?? null]),
+        ) as KisiPuanSatiri["puanlar"],
+        envanterFarki: veri.baseline_gap ?? null,
       });
     } else if (veri.level_label !== undefined) {
       const adaptorSatiri = sonucSatirindan(veri);
@@ -928,21 +912,13 @@ export async function degerlendirmeyiOku(
     return harita;
   };
   for (const [donemId, liste] of donemeGore(eslesenTurler)) {
-    donemler.get(donemId)!.rolSeviyeleri = rolSeviyeSatirlari(
-      liste,
-      adlar,
-      akranSayimi,
-    );
+    donemler.get(donemId)!.rolSeviyeleri = rolSeviyeSatirlari(liste, adlar);
   }
   for (const [donemId, liste] of donemeGore(eslesenOzFarklari)) {
-    donemler.get(donemId)!.ozFarklari = ozFarkiSatirlari(
-      liste,
-      adlar,
-      akranSayimi,
-    );
+    donemler.get(donemId)!.ozFarklari = ozFarkiSatirlari(liste, adlar);
   }
   for (const [donemId, liste] of donemeGore(eslesenMetinler)) {
-    donemler.get(donemId)!.metinler = metinSatirlari(liste, adlar, akranSayimi);
+    donemler.get(donemId)!.metinler = metinSatirlari(liste, adlar);
   }
 
   // E5-T02: program ve ekip sonuçları. Toplu değer olduğu için kişi düzeyi
@@ -955,7 +931,6 @@ export async function degerlendirmeyiOku(
       .filter(({ veri }) => !kisiSorunu(kisiler.get(veri.participant_id)))
       .map(({ veri }) => veri),
     dogrulanmis.donemBilgileri.map(({ veri }) => veri),
-    akranSayimi,
     yetkinlikAdlari,
   );
 
@@ -1121,7 +1096,6 @@ export async function degerlendirmeyiOku(
           .filter((v) => gosterilir(v) && donemler.has(v.period_id)),
         turler: eslesenTurler.map(({ veri }) => veri),
         secenekler,
-        akranSayimi,
         kisiAdi: adi,
         yetkinlikAdi: (id) => adlar.yetkinlik(id),
       })

@@ -1,17 +1,10 @@
-import { FiltreFormu } from "@/components/FiltreFormu";
-import Link from "next/link";
-
-import { AcilirFiltre } from "@/components/AcilirFiltre";
 import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { CubukGrafik } from "@/components/CubukGrafik";
-import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
-import { TekliSecimListesi } from "@/components/TekliSecimListesi";
-import { ILK_HUCRE, ILK_HUCRE_ICERIK, TABLO_BASLIK } from "@/components/tablo";
+import { TABLO_BASLIK } from "@/components/tablo";
 
 import { planOzeti, type PlanBolumu } from "@/lib/baslangic-plani-ozeti";
 import { oturumuOku } from "@/lib/oturum";
-import { sprintSec } from "@/lib/program-secimi";
 import {
   planEpicleri,
   planiEpicKartlarinaSuz,
@@ -30,10 +23,6 @@ import { AC_KAPA_OZET } from "@/components/ac-kapa";
 import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 
 type Parametre = string | string[] | undefined;
-
-// Filtre kutusundaki tarih alanı (TarihAraligiSecici ile aynı görünüm).
-const SECIM_SINIFI =
-  "h-9 w-full border border-border bg-muted px-3 text-body-md text-foreground tabular-nums transition-colors duration-200 hover:bg-muted-hover focus-visible:border-ring focus-visible:bg-card";
 
 /** Liste kartlarında ilk görünen kart sayısı (deneme/ui-ux). */
 const ILK_GORUNEN = 3;
@@ -102,6 +91,13 @@ export async function BaslangicPlaniEkrani({
           plan: veri.plan,
         },
   );
+  // Sprint seçilmemişken yalnız şeritler görünür; sprinte basınca planı altta
+  // açılır (22 Aralık).
+  const seritYeter =
+    veri.durum === "tamam" &&
+    veri.sprint === null &&
+    veri.ekipler.length > 0 &&
+    veri.sprintler.length > 0;
   const ekipAdi = (ekip: string | null) =>
     ekip === null
       ? "—"
@@ -113,7 +109,7 @@ export async function BaslangicPlaniEkrani({
     <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Sprint Planı"
+          baslik="Program Planı"
           aciklama={[
             "Sprint başında teslimi planlanan epic kartları, seçilen haftada ve bugüne kadar beklenen teslimler ve kartların teslim durumu.",
           ]}
@@ -135,77 +131,7 @@ export async function BaslangicPlaniEkrani({
         />
       )}
 
-      {veri.durum === "tamam" && veri.sprintler.length > 0 && (
-        // Filtre (deneme/ui-ux, ortak filtre kavramı): "Filtrele" kutusunda
-        // sprint listesi ve tarih; "Göster" adrese ?sprint= ve ?hafta= yazar.
-        <section aria-label="Filtreler" className="motion-safe:animate-belir">
-          <FiltreFormu>
-            <AcilirFiltre
-              etkinSayisi={
-                (veri.sprint &&
-                veri.sprint.id !==
-                  sprintSec(veri.sprintler, undefined, veri.bugun)?.id
-                  ? 1
-                  : 0) + (veri.haftaGunu !== veri.bugun ? 1 : 0)
-              }
-              sol={
-                <p className="inline-flex flex-wrap items-center gap-2 text-body-md text-muted-foreground">
-                  Gösterilen:{" "}
-                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground">
-                    <Ikon
-                      ad="takvim"
-                      className="size-3.5 text-muted-foreground"
-                    />
-                    {veri.sprint ? veri.sprint.ad : "Sprint seçilmedi"}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 py-1 text-body-sm font-medium text-foreground tabular-nums">
-                    {formatGun(veri.haftaGunu)}
-                  </span>
-                </p>
-              }
-            >
-              <div className="flex flex-col gap-2 divide-y divide-border">
-                <fieldset className="flex flex-col gap-2 pb-2">
-                  <legend className="flex w-full items-center justify-between px-2 pb-2 font-heading text-heading-sm text-foreground">
-                    Sprint
-                    <span className="font-sans text-body-sm font-normal text-muted-foreground">
-                      {veri.sprintler.length} sprint
-                    </span>
-                  </legend>
-                  <TekliSecimListesi
-                    name="sprint"
-                    secili={veri.sprint ? String(veri.sprint.id) : ""}
-                    secenekler={[
-                      ...(!veri.sprint
-                        ? [{ deger: "", etiket: "Sprint seçin" }]
-                        : []),
-                      ...veri.sprintler.map((s) => ({
-                        deger: String(s.id),
-                        etiket: s.ad,
-                      })),
-                    ]}
-                  />
-                </fieldset>
-                <div className="pt-2 pb-2">
-                  <label className="flex flex-col gap-1 px-3 text-label text-muted-foreground">
-                    Tarih (hafta ve karşılama oranı)
-                    <input
-                      type="date"
-                      lang="tr"
-                      name="hafta"
-                      defaultValue={veri.haftaGunu}
-                      className={SECIM_SINIFI}
-                    />
-                  </label>
-                </div>
-                <GosterSatiri />
-              </div>
-            </AcilirFiltre>
-          </FiltreFormu>
-        </section>
-      )}
-
-      {gorunum.tur === "mesaj" || veri.durum === "hata" ? (
+      {seritYeter ? null : gorunum.tur === "mesaj" || veri.durum === "hata" ? (
         <Kutu>
           <p className="text-body-md text-muted-foreground">
             {gorunum.tur === "mesaj" ? gorunum.metin : MESAJLAR.hata}
@@ -295,11 +221,9 @@ export async function BaslangicPlaniEkrani({
                         >
                           <th
                             scope="row"
-                            className={`text-left font-medium text-foreground ${ILK_HUCRE}`}
+                            className="text-left font-medium text-foreground"
                           >
-                            <span className={`flex ${ILK_HUCRE_ICERIK}`}>
-                              {g.anahtar}
-                            </span>
+                            <span className="flex">{g.anahtar}</span>
                           </th>
                           <td className="text-right tabular-nums">
                             {g.kartSayisi}
@@ -399,13 +323,6 @@ export async function BaslangicPlaniEkrani({
           );
         })()
       )}
-
-      <Link
-        href="/program"
-        className="inline-flex w-fit items-center gap-1.5 py-1 text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
-      >
-        ← Ekip listesine dön
-      </Link>
     </main>
   );
 }

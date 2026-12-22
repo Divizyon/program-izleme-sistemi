@@ -14,7 +14,7 @@
 | Program listesi         | İlerleme yok ve geriledi birlikte; "Hepsi / İlerleme yok / Geriledi" ile daraltılır. Geriledi üstte.                                                                                                                         |
 | Ekip                    | Her ekibin ilerleme yok ve geriledi sayısı; ekip seçilince işaretli yetkinlikleri; yetkinlik seçilince o yetkinlikte ilerlemeyen bütün ekipler.                                                                              |
 | Katılımcı               | Katılımcı seçilince işaretli yetkinlikleri; yetkinlik seçilince ilerlemeyenler ekiplerine göre gruplu; liste ada ya da işaretli yetkinlik sayısına göre sıralanır.                                                           |
-| Değerlendirici kırılımı | Kendisi, akran, mentor, program yürütücüsü; sabit sırada. Değişim eşiğin altındaysa "Eşiğin altında". Puan yoksa (ör. 3'ten az akran) "Puan yok".                                                                            |
+| Değerlendirici kırılımı | Kendisi, akran, mentor, program yürütücüsü; sabit sırada. Değişim eşiğin altındaysa "Eşiğin altında". Puan yoksa "Puan yok".                                                                                                 |
 | Özet                    | İlerleme yok ve geriledi için farklı yetkinlik, ekip ve katılımcı sayısı; sayıya tıklayınca ilgili liste açılır. Düzey düğmelerinde düzey başına ayrı sayılar.                                                               |
 | Boş                     | "İşaretlenen yetkinlik yok. Seçili karşılaştırmada her yetkinlik eşiğin üstünde."                                                                                                                                            |
 

@@ -2,7 +2,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Json } from "@/lib/database.types";
 import {
   GELISIM_GORUNUMU,
   GELISIM_KAYNAGI,
@@ -14,8 +13,9 @@ import {
   type GelisimOkumaBagimliliklari,
 } from "@/lib/gelisim-sutunu";
 import { sayfaliOku } from "@/lib/sayfali-oku";
+import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
-import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
 
 // Gelişim sütununun veritabanı işleri (E6-T03). Saf kurallar
 // lib/gelisim-sutunu.ts'te.
@@ -42,18 +42,7 @@ function deg360(): ReturnType<SupabaseClient["schema"]> {
 
 export const gelisimBagimliliklari: GelisimOkumaBagimliliklari = {
   async izinVar() {
-    const supabase = await sunucuIstemcisi();
-    const { data: dogrulama } = await supabase.auth.getClaims();
-    if (!dogrulama?.claims.sub) return false;
-    const { data, error } = await supabase
-      .schema("ortak")
-      .rpc("has_permission", {
-        p_app: "izleme",
-        p_resource: IZIN_KAYNAGI,
-        p_action: "read",
-      });
-    if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-    return data === true;
+    return izlemeIzniVar(IZIN_KAYNAGI);
   },
 
   async oku(sprintIdler) {
@@ -74,23 +63,7 @@ export const gelisimBagimliliklari: GelisimOkumaBagimliliklari = {
     return satirlar;
   },
 
-  async logYaz(log) {
-    const { error } = await servisIstemcisi()
-      .schema("izleme")
-      .from("import_log")
-      .insert({
-        source: GELISIM_KAYNAGI,
-        // Ekran açılışı ve Yenile (divizyon-veri 20261211000200).
-        mode: "screen",
-        started_at: log.baslangic.toISOString(),
-        finished_at: log.bitis.toISOString(),
-        result: log.sonuc,
-        processed: log.islenen,
-        rejected: log.reddedilen,
-        errors: log.hatalar as unknown as NonNullable<Json>,
-      });
-    if (error) throw new Error(`Aktarım log'u yazılamadı: ${error.message}`);
-  },
+  logYaz: (log) => ekranLogunuYaz(GELISIM_KAYNAGI, log),
 };
 
 /**

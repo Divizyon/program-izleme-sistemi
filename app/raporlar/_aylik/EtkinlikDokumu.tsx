@@ -5,8 +5,10 @@ import { useState } from "react";
 import { KUTU } from "@/components/gorunum";
 
 import { RAPOR_BASLIGI } from "./dugmeler";
-import { KayanSecim } from "@/components/KayanSecim";
-import { ILK_HUCRE_ICERIK, SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { LISTE_BASLIGI } from "@/components/SecimSatiri";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
+import { TekliSecimListesi } from "@/components/TekliSecimListesi";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
 import {
@@ -14,13 +16,6 @@ import {
   type DokumSatiri,
   type EtkinlikDokumDurumu,
 } from "./model";
-
-const SEKME = (secili: boolean) =>
-  `inline-flex h-8 items-center px-3 text-body-sm font-medium whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none ${
-    secili
-      ? "font-semibold text-secili-yazi"
-      : "text-muted-foreground hover:text-foreground"
-  }`;
 
 /** Durum rengi yalnız noktada ve %16 tonlu zeminde; yazı text rengindedir. */
 export const DURUM_ROZETI: Record<EtkinlikDokumDurumu, string> = {
@@ -37,9 +32,9 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
   const [suzgec, setSuzgec] = useState<EtkinlikDokumDurumu | null>(null);
   const liste =
     suzgec === null ? satirlar : satirlar.filter((s) => s.durum === suzgec);
-  const sekmeler: { kod: EtkinlikDokumDurumu | null; ad: string }[] = [
-    { kod: null, ad: "Tümü" },
-    ...DOKUM_DURUMLARI,
+  const secenekler = [
+    { deger: "", etiket: "Tümü" },
+    ...DOKUM_DURUMLARI.map((d) => ({ deger: d.kod, etiket: d.ad })),
   ];
 
   return (
@@ -58,24 +53,17 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
             {liste.length} etkinlik
           </p>
         </div>
-        <KayanSecim
-          as="div"
-          role="group"
-          aria-label="Durum süzgeci"
-          className="inline-flex w-fit flex-wrap items-center gap-1 bg-muted p-1"
-        >
-          {sekmeler.map((s) => (
-            <button
-              key={s.ad}
-              type="button"
-              aria-pressed={suzgec === s.kod}
-              onClick={() => setSuzgec(s.kod)}
-              className={SEKME(suzgec === s.kod)}
-            >
-              {s.ad}
-            </button>
-          ))}
-        </KayanSecim>
+        <div className="print:hidden">
+          <AcilirFiltre sol={null} etkinSayisi={Number(suzgec !== null)}>
+            <span className={LISTE_BASLIGI}>Durum</span>
+            <TekliSecimListesi
+              name="durum"
+              secili={suzgec ?? ""}
+              secenekler={secenekler}
+              onSec={(d) => setSuzgec((d || null) as typeof suzgec)}
+            />
+          </AcilirFiltre>
+        </div>
       </div>
 
       {liste.length === 0 ? (
@@ -115,10 +103,8 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
                 const durum = DOKUM_DURUMLARI.find((d) => d.kod === s.durum)!;
                 return (
                   <tr key={s.id} className={`${SATIR} border-b border-border`}>
-                    <td className={`px-3 py-2.5 whitespace-nowrap`}>
-                      <span
-                        className={`block font-semibold text-foreground ${ILK_HUCRE_ICERIK}`}
-                      >
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span className="block font-semibold text-foreground">
                         {s.gun}
                       </span>
                     </td>

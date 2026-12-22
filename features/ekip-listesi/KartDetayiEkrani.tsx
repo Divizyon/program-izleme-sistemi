@@ -100,7 +100,7 @@ export async function KartDetayiEkrani({
         {/* Sayfa başlığı üst şeritte (deneme/ui-ux). */}
         <UstSeritBasligi>
           <h1 className="font-heading text-heading-sm text-baslik">
-            {detay ? detay.baslik : "Kart detayı"}
+            {detay ? detay.baslik : "Kart Detayı"}
           </h1>
         </UstSeritBasligi>
         {detay && (

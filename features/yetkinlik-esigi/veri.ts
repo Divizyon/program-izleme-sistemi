@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { esikListesi, type EsikSatirGorunumu } from "@/lib/yetkinlik-esigi";
 import { yetkinlikEsikleriniOku } from "@/lib/yetkinlik-esigi-oku";
 
@@ -22,19 +22,7 @@ export type EsikEkraniVerisi =
   | { durum: "izin_yok" }
   | { durum: "hata" };
 
-async function izinVar(): Promise<boolean> {
-  const { data, error } = await (
-    await sunucuIstemcisi()
-  )
-    .schema("ortak")
-    .rpc("has_permission", {
-      p_app: "izleme",
-      p_resource: SONUC_IZNI,
-      p_action: "read",
-    });
-  if (error) throw new Error(`İzin okunamadı: ${error.message}`);
-  return data === true;
-}
+const izinVar = () => izlemeIzniVar(SONUC_IZNI);
 
 export async function esikEkraniniOku(): Promise<EsikEkraniVerisi> {
   try {

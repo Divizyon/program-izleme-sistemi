@@ -8,14 +8,13 @@ import type { KatilimciDetayiVerisi } from "./katilimci-detayi";
 const DETAY: KatilimciDetayiVerisi = {
   ad: "Ali Kaya",
   ekip: "Kuzey",
-  akranEsigiAltinda: true,
   turPuanlari: [
     { ad: "Öz", puan: { tur: "deger", deger: 4 } },
-    { ad: "Akran (ekip arkadaşı)", puan: { tur: "akranYetersiz" } },
+    { ad: "Akran (ekip arkadaşı)", puan: { tur: "yok" } },
     { ad: "Mentor", puan: { tur: "deger", deger: 3 } },
     { ad: "Program yürütücüsü", puan: { tur: "yok" } },
   ],
-  genelPuan: { tur: "akranYetersiz" },
+  genelPuan: { tur: "yok" },
   yetkinlikPuanlari: [{ yetkinlik: "İletişim", seviye: "Yeterli", puan: 3.5 }],
   ozAlgi: [
     {
@@ -24,7 +23,7 @@ const DETAY: KatilimciDetayiVerisi = {
       digerleri: null,
       fark: null,
       etiket: null,
-      neden: M.akranYetersiz,
+      neden: M.digerleriYok,
     },
     {
       yetkinlik: "Takım çalışması",
@@ -41,12 +40,6 @@ const DETAY: KatilimciDetayiVerisi = {
 };
 
 describe("KatilimciDetayi", () => {
-  it("eşik altında 'Akran sayısı yetersiz' yazar, 'veri yok' yazmaz", () => {
-    const html = renderToStaticMarkup(<Detay detay={DETAY} />);
-    expect(html).toContain(M.akranYetersiz);
-    expect(html.toLowerCase()).not.toContain("veri yok");
-  });
-
   it("farkı işaretiyle ve 360'ın etiketiyle gösterir; 'yeterli' gibi etiket yazmaz", () => {
     const html = renderToStaticMarkup(<Detay detay={DETAY} />);
     expect(html).toContain("+1,2 (öz puan lehine)");

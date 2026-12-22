@@ -1,16 +1,16 @@
 # 360: akran eşiği, rol bazlı seviye ve yeni görünümler
 
 - **Task:** [CU-z8r3fe99hj · 051 · T-3.3 · 360 okuma sorgusunu yaz](https://app.clickup.com/t/z8r3fe99hj)
-- **PO kararı:** Sıla Ergezen, 10 Aralık 01:26 ve 20:37
+- **PO kararı:** Sıla Ergezen, 10 Aralık 01:26 ve 20:37; akran sayısı şartı 22 Aralık'ta kalktı
 - **Görünümler:** divizyon-veri#203 (`20261211074900`), sözleşme `docs/izleme/pizle_360_v1-sozlesme.md` Rev. 18
-- **Kod:** [`akran-esigi.ts`](../../lib/degerlendirme-360/akran-esigi.ts), [`ek-gorunumler.ts`](../../lib/degerlendirme-360/ek-gorunumler.ts), [`seviye-adaptoru.ts`](../../lib/degerlendirme-360/seviye-adaptoru.ts), okuma [`okuma.ts`](../../lib/degerlendirme-360/okuma.ts), depo [`degerlendirme-360-deposu.ts`](../../lib/supabase/degerlendirme-360-deposu.ts)
+- **Kod:** [`ek-gorunumler.ts`](../../lib/degerlendirme-360/ek-gorunumler.ts), [`seviye-adaptoru.ts`](../../lib/degerlendirme-360/seviye-adaptoru.ts), okuma [`okuma.ts`](../../lib/degerlendirme-360/okuma.ts), depo [`degerlendirme-360-deposu.ts`](../../lib/supabase/degerlendirme-360-deposu.ts)
 
-## Akran eşiği (PO 20:37)
+## Akran eşiği (PO, 22 Aralık; 10 Aralık kararının yerine)
 
-1. Bir dönemde katılımcıyı 3'ten az akran (`rater_type = teammate`) değerlendirdiyse şunlar boş gösterilir: akran puanı, genel dönem puanı, envanter farkı, akran metinleri, öz değerlendirme farkındaki akran ve karşılaştırma puanı, fark ve kör nokta / gizli güç etiketi, rol seviyelerinde akran satırının puanı ve seviyesi.
-2. Öz, mentor ve program yürütücüsü puanları görünür. Katılımcı satırı düşmez, değerlendirme dışında sayılmaz.
-3. Eşik altı şöyle bilinir: 360'ın işareti (`peer_hidden`) ya da dönemin ilişki satırlarında farklı akran sayısının 3'ten az olması. `pizle_360_v1` puan satırında 360 akran puanını dolu verdiyse kararı ezilmez.
-4. Kim kime görünümünde (`pizle_360_iliski_v1`) eşik yoktur: ortalama ve yetkinlik puanları görünür.
+1. Program İzleme akran saymaz ve kendi eşiğini tutmaz. Akran puanı, genel dönem puanı, seviye ve metin 360 görünümlerinin verdiği gibi gösterilir; akran sayısı az diye boşaltılmaz. Bu kişiler ekip ve program ortalamalarına ve katılımcı sayısına girer.
+2. Hiç akran değerlendirmesi yoksa 360 akran puanını boş verir; boş yazılır, 0 yazılmaz. Katılımcı satırı düşmez.
+3. En az akran sayısı ayarlanabilirdir ve yeri divizyon-veri'dir (`deg360.pizle_min_peer_raters()`). Ayar değişirse görünümler puanı boş verir ya da `peer_hidden` ile işaretler; Program İzleme'de kod değişmez. İşaretli satırda akran metni, karşılaştırma puanı, fark ve etiket gösterilmez.
+4. Kim kime görünümünde (`pizle_360_iliski_v1`) gizleme yoktur: ortalama ve yetkinlik puanları görünür.
 
 ## Rol bazlı seviye ve T-3.4
 

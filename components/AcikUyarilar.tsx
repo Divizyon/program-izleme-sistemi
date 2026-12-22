@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { formatTarihSaat } from "@/lib/tarih";
-import { UYARI_TURLERI } from "@/lib/uyari";
+import { UYARI_TURLERI, uyariHedefi } from "@/lib/uyari";
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 
 const sayiBicimi = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
@@ -63,9 +63,9 @@ export function AcikUyarilar({
             {u.kararDurumu === "decided" ? "Karar alındı" : "Karar alınmadı"}
           </span>
           {/* Yalnızca uygulama içi bağlantı ("//" başka siteye gider). */}
-          {u.baglanti.startsWith("/") && !u.baglanti.startsWith("//") && (
+          {/^\/(?!\/)/.test(uyariHedefi(u)) && (
             <Link
-              href={u.baglanti}
+              href={uyariHedefi(u)}
               onClick={baglantiTiklandi}
               className="w-fit text-foreground underline decoration-primary underline-offset-2 hover:decoration-2"
             >

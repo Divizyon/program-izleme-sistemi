@@ -33,7 +33,7 @@ describe("AcikUyarilar", () => {
     expect(html).toContain(uyari.aciklama);
     expect(html).toContain("Değer / eşik: 3 / 10");
     expect(html).toContain("Karar alınmadı");
-    expect(html).toContain('href="/program/ilerleme"');
+    expect(html).toContain('href="/talep-destek"');
   });
 
   it("eşiksiz uyarıda eşik yerine çizgi, kararlıda Karar alındı yazar", () => {
@@ -43,9 +43,10 @@ describe("AcikUyarilar", () => {
   });
 
   it("başka siteye giden bağlantıyı göstermez", () => {
-    expect(render([{ ...uyari, baglanti: "//kotu.example" }])).not.toContain(
-      "href=",
-    );
+    // Kayıttaki yol yalnız hedefi bulunamayan uyarıda kullanılır.
+    expect(
+      render([{ ...uyari, tur: "ekip_dikkat", baglanti: "//kotu.example" }]),
+    ).not.toContain("href=");
   });
 
   it("uyarı yoksa Açık uyarı yok yazar", () => {

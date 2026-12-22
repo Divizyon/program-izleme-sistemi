@@ -3,11 +3,16 @@ import {
   ekipHaftalikDevam,
   type EkipHaftalikGirdisi,
 } from "@/lib/ekip-haftalik-devam";
+import {
+  ekipProgrami,
+  programlaraAyir,
+  type GelisimProgrami,
+} from "@/lib/gelisim-programi";
 import { formatKisaGun } from "@/lib/tarih";
 
 import { ekipKisaltmasi } from "./metinler";
 
-// Ana sayfa · "Ekiplerin toplam etkinlik katılımı" kartının modeli
+// Ana sayfa · "Programın etkinlik katılımı" kartlarının modeli
 // (Divizyon Dashboard V1, z8r3fedvdh). Haftalık değerler Ekiplerin haftalık
 // devam karşılaştırmasının (T-32.1) hesabından; sprint değerleri aynı hesabın
 // sprint aralıklarıyla çalışmasıdır. Program ortalaması: ekiplerdeki bütün
@@ -80,4 +85,21 @@ export function ekipKatilimiModeli(
       })),
     },
   };
+}
+
+/**
+ * Her programın kendi ekipleriyle modeli; ortalama da o programındır.
+ * Animasyon ve Yeni Medya'yı EkipKatilimiKarti örnek veriyle doldurur.
+ */
+export function programKatilimModelleri(
+  girdi: EkipHaftalikGirdisi,
+  programi: (ekipId: string) => GelisimProgrami = ekipProgrami,
+): Record<GelisimProgrami, EkipKatilimiModeli> {
+  return programlaraAyir((p) =>
+    ekipKatilimiModeli({
+      ...girdi,
+      ekipler: girdi.ekipler.filter((e) => programi(e.id) === p),
+      uyelikler: girdi.uyelikler.filter((u) => programi(u.ekipId) === p),
+    }),
+  );
 }

@@ -6,6 +6,7 @@ import {
   donemYetkinlikleri,
   kisiYetkinlikleri,
   ortakDonemler,
+  PROFIL_EKSENLERI,
   radarOrani,
 } from "./yetkinlik";
 
@@ -38,9 +39,39 @@ describe("kisiYetkinlikleri", () => {
     expect(kisiler.k1!.map((d) => d.id)).toEqual(["d2", "d1"]);
     expect(kisiler.k1![1]!.yetkinlikler).toEqual([
       "İletişim",
-      "Teknik derinlik",
+      "Teknik liderlik",
     ]);
     expect(kisiler.k2![0]!.yetkinlikler).toEqual(["Sahiplik"]);
+  });
+
+  it("deneme yetkinlikleri profil adlarıyla ve sırasıyla; puan kendi yetkinliğinde kalır", () => {
+    const { kisiler } = kisiYetkinlikleri(
+      [
+        "Kendi işin",
+        "Ürün kararları",
+        "Teknik kararlar",
+        "İş ve ekip",
+        "Seed: İletişim",
+        "Seed: Teknik derinlik",
+        "Yeni yetkinlik",
+      ].map((ad, i) => ({
+        ...satir("k1", "d1", i + 1, ad),
+        competency_score: 1 + i * 0.5,
+      })),
+    );
+    expect(kisiler.k1![0]!.yetkinlikler).toEqual([
+      ...PROFIL_EKSENLERI,
+      "Yeni yetkinlik",
+    ]);
+    expect(kisiler.k1![0]!.puanlar).toEqual({
+      Sahiplik: 1,
+      "Problem çözme": 1.5,
+      "Geri bildirim": 2,
+      "Takım çalışması": 2.5,
+      İletişim: 3,
+      "Teknik liderlik": 3.5,
+      "Yeni yetkinlik": 4,
+    });
   });
 
   it("adı olmayan ya da şemaya uymayan satırı atlar; başlıksız dönem", () => {
@@ -76,8 +107,8 @@ describe("karşılaştırma için birleşik", () => {
   it("seçili dönemin yetkinlikleri birleşir, tekrar etmez", () => {
     expect(donemYetkinlikleri(kisiler, ["a", "b"], "d1")).toEqual([
       "İletişim",
-      "Sahiplik",
       "Geri bildirim",
+      "Sahiplik",
     ]);
   });
 });

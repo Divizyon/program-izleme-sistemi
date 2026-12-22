@@ -23,9 +23,12 @@ import {
   puanYazOndalikli,
   Rozet,
   SAYI,
+  Sayfalama,
   TabloKabi,
 } from "./sonuc-parcalari";
 
+/** Sayfa kaydırılmadan sığan satır sayısı (PO, 22 Aralık). */
+const SAYFA_BOYU = 8;
 const GRUP =
   "border-b border-sonuc-vurgu/50 px-2 pb-1.5 text-center text-label font-bold text-sonuc-vurgu";
 const SAYI_HUCRE = `${HUCRE} text-center font-medium text-foreground ${SAYI}`;
@@ -46,6 +49,11 @@ export function KatilimciPuanlari({
   const satirlar = donemler.flatMap((d) => d.kisiPuanlari);
   const etiketler = kisiEtiketleri(donemler);
   const [acik, setAcik] = useState<KisiPuanSatiri | null>(null);
+  const [sayfaNo, setSayfaNo] = useState(1);
+  const sayfaSayisi = Math.max(1, Math.ceil(satirlar.length / SAYFA_BOYU));
+  const sayfa = Math.min(sayfaNo, sayfaSayisi);
+  const bas = (sayfa - 1) * SAYFA_BOYU;
+  const gorunen = satirlar.slice(bas, bas + SAYFA_BOYU);
 
   return (
     <section
@@ -58,84 +66,78 @@ export function KatilimciPuanlari({
       {satirlar.length === 0 ? (
         <Bos>{M.katilimciYok}</Bos>
       ) : (
-        <TabloKabi>
-          <thead>
-            <tr>
-              <td colSpan={2} />
-              <th scope="colgroup" colSpan={4} className={GRUP}>
-                360° puanları
-              </th>
-              <td colSpan={2} />
-              <th scope="colgroup" colSpan={3} className={GRUP}>
-                Envanter
-              </th>
-              <td colSpan={2} />
-            </tr>
-            <tr>
-              <th scope="col" className={BASLIK}>
-                Katılımcı
-              </th>
-              <th scope="col" className={BASLIK}>
-                Ekip · alan
-              </th>
-              {["Öz", "Akran", "Mentor", "Yürütücü", "Teknik"].map((b) => (
-                <th key={b} scope="col" className={SAYI_BASLIK}>
-                  {b}
+        <>
+          <TabloKabi>
+            <thead>
+              <tr>
+                <td colSpan={2} />
+                <th scope="colgroup" colSpan={4} className={GRUP}>
+                  360° puanları
                 </th>
-              ))}
-              <th scope="col" className={BASLIK}>
-                Genel dönem puanı
-              </th>
-              {["Başı", "Sonu", "Fark"].map((b) => (
-                <th key={b} scope="col" className={SAYI_BASLIK}>
-                  {b}
+                <td colSpan={2} />
+                <th scope="colgroup" colSpan={3} className={GRUP}>
+                  Envanter
                 </th>
-              ))}
-              <th scope="col" className={BASLIK}>
-                Öz algı
-              </th>
-              <th scope="col" className={BASLIK}>
-                Açık uçlu
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {satirlar.map((s) => {
-              const p = s.puanlar;
-              const fark = envanterDegisimi(s);
-              return (
-                <tr key={`${s.katilimciId}|${s.ekip}`}>
-                  <th scope="row" className={AD_HUCRESI}>
-                    {s.katilimci}
+                <td colSpan={2} />
+              </tr>
+              <tr>
+                <th scope="col" className={BASLIK}>
+                  Katılımcı
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Ekip · alan
+                </th>
+                {["Öz", "Akran", "Mentor", "Yürütücü", "Teknik"].map((b) => (
+                  <th key={b} scope="col" className={SAYI_BASLIK}>
+                    {b}
                   </th>
-                  <td
-                    className={`${HUCRE} text-label font-normal text-sonuc-soluk`}
-                  >
-                    {s.teknikAlan ? `${s.ekip} · ${s.teknikAlan}` : s.ekip}
-                  </td>
-                  <td className={SAYI_HUCRE}>
-                    {puanYazOndalikli(p.self_score)}
-                  </td>
-                  <td className={SAYI_HUCRE}>
-                    {s.akranEsigiAltinda ? (
-                      <span className="text-sonuc-soluk">yetersiz</span>
-                    ) : (
-                      puanYazOndalikli(p.teammate_score)
-                    )}
-                  </td>
-                  <td className={SAYI_HUCRE}>
-                    {puanYazOndalikli(p.mentor_score)}
-                  </td>
-                  <td className={SAYI_HUCRE}>
-                    {puanYazOndalikli(p.program_team_score)}
-                  </td>
-                  <td className={SAYI_HUCRE}>
-                    {puanYazOndalikli(p.technical_score)}
-                  </td>
-                  <td className={HUCRE}>
-                    {s.akranEsigiAltinda ? (
-                      <Rozet tur="notr">{M.akranYetersiz}</Rozet>
-                    ) : (
+                ))}
+                <th scope="col" className={BASLIK}>
+                  Genel dönem puanı
+                </th>
+                {["Başı", "Sonu", "Fark"].map((b) => (
+                  <th key={b} scope="col" className={SAYI_BASLIK}>
+                    {b}
+                  </th>
+                ))}
+                <th scope="col" className={BASLIK}>
+                  Öz algı
+                </th>
+                <th scope="col" className={BASLIK}>
+                  Açık uçlu
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {gorunen.map((s) => {
+                const p = s.puanlar;
+                const fark = envanterDegisimi(s);
+                return (
+                  <tr key={`${s.katilimciId}|${s.ekip}`}>
+                    <th scope="row" className={AD_HUCRESI}>
+                      {s.katilimci}
+                    </th>
+                    <td
+                      className={`${HUCRE} text-label font-normal text-sonuc-soluk`}
+                    >
+                      {s.teknikAlan ? `${s.ekip} · ${s.teknikAlan}` : s.ekip}
+                    </td>
+                    <td className={SAYI_HUCRE}>
+                      {puanYazOndalikli(p.self_score)}
+                    </td>
+                    <td className={SAYI_HUCRE}>
+                      {puanYazOndalikli(p.teammate_score)}
+                    </td>
+                    <td className={SAYI_HUCRE}>
+                      {puanYazOndalikli(p.mentor_score)}
+                    </td>
+                    <td className={SAYI_HUCRE}>
+                      {puanYazOndalikli(p.program_team_score)}
+                    </td>
+                    <td className={SAYI_HUCRE}>
+                      {puanYazOndalikli(p.technical_score)}
+                    </td>
+                    <td className={HUCRE}>
                       <span className="flex items-center gap-2.5">
                         <span
                           aria-hidden="true"
@@ -152,52 +154,55 @@ export function KatilimciPuanlari({
                           {puanYazOndalikli(p.overall_score)}
                         </span>
                       </span>
-                    )}
-                  </td>
-                  <td
-                    className={`${HUCRE} text-center font-medium text-sonuc-soluk ${SAYI}`}
-                  >
-                    {puanYazOndalikli(p.baseline_inventory_score)}
-                  </td>
-                  <td className={SAYI_HUCRE}>
-                    {puanYazOndalikli(p.end_inventory_score)}
-                  </td>
-                  <td
-                    className={`${HUCRE} text-center font-medium ${SAYI} ${isaretRengi(fark)}`}
-                  >
-                    {farkYaz(fark)}
-                  </td>
-                  <td className={HUCRE}>
-                    <span className="flex flex-col items-start gap-1">
-                      {(etiketler.get(s.katilimciId) ?? []).map((e) => (
-                        <Rozet
-                          key={e}
-                          tur={e === KOR_NOKTA ? "olumsuz" : "olumlu"}
+                    </td>
+                    <td
+                      className={`${HUCRE} text-center font-medium text-sonuc-soluk ${SAYI}`}
+                    >
+                      {puanYazOndalikli(p.baseline_inventory_score)}
+                    </td>
+                    <td className={SAYI_HUCRE}>
+                      {puanYazOndalikli(p.end_inventory_score)}
+                    </td>
+                    <td
+                      className={`${HUCRE} text-center font-medium ${SAYI} ${isaretRengi(fark)}`}
+                    >
+                      {farkYaz(fark)}
+                    </td>
+                    <td className={HUCRE}>
+                      <span className="flex flex-col items-start gap-1">
+                        {(etiketler.get(s.katilimciId) ?? []).map((e) => (
+                          <Rozet
+                            key={e}
+                            tur={e === KOR_NOKTA ? "olumsuz" : "olumlu"}
+                          >
+                            {e}
+                          </Rozet>
+                        ))}
+                      </span>
+                    </td>
+                    <td className={HUCRE}>
+                      {metinGorunur ? (
+                        <button
+                          type="button"
+                          onClick={() => setAcik(s)}
+                          aria-label={`${s.katilimci} · cevapları gör`}
+                          className="inline-flex h-7 items-center rounded-hap border border-sonuc-gelismeli px-3 text-label font-bold whitespace-nowrap text-foreground transition-colors duration-200 hover:border-sonuc-vurgu motion-reduce:transition-none"
                         >
-                          {e}
-                        </Rozet>
-                      ))}
-                    </span>
-                  </td>
-                  <td className={HUCRE}>
-                    {metinGorunur ? (
-                      <button
-                        type="button"
-                        onClick={() => setAcik(s)}
-                        aria-label={`${s.katilimci} · cevapları gör`}
-                        className="inline-flex h-7 items-center rounded-hap border border-sonuc-gelismeli px-3 text-label font-bold whitespace-nowrap text-foreground transition-colors duration-200 hover:border-sonuc-vurgu motion-reduce:transition-none"
-                      >
-                        Cevapları gör
-                      </button>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </TabloKabi>
+                          Cevapları gör
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </TabloKabi>
+          <Sayfalama sayfa={sayfa} sayfaSayisi={sayfaSayisi} git={setSayfaNo}>
+            {`${bas + 1}–${bas + gorunen.length} / ${satirlar.length} katılımcı`}
+          </Sayfalama>
+        </>
       )}
       {acik && (
         <CevapPenceresi
@@ -268,7 +273,7 @@ function CevapPenceresi({
                   {m.rol} · {m.yetkinlik} · {m.soru}
                 </p>
                 <p className="mt-1 text-body-md whitespace-pre-wrap text-foreground">
-                  {m.metin ?? (m.gizli ? M.akranYetersiz : "—")}
+                  {m.metin ?? "—"}
                 </p>
               </li>
             ))}

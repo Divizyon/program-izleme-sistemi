@@ -369,6 +369,20 @@ describe("uyarilariOkuVe · E7-T04, E7-T05", () => {
     expect(uyarilar).toHaveBeenCalledWith({ ekipRef: "1" });
   });
 
+  it("yalnız açık uyarılar istenince tür listesi ve son hesaplama okunmaz", async () => {
+    const turler = vi.fn(async () => []);
+    const sonCalisma = vi.fn(async () => null);
+    const { b } = okuma({ turler, sonCalisma });
+    expect(await uyarilariOkuVe(b, { yalnizAcik: true })).toMatchObject({
+      durum: "tamam",
+      acik: [{ id: "7" }],
+      turler: [],
+      sonHesaplama: null,
+    });
+    expect(turler).not.toHaveBeenCalled();
+    expect(sonCalisma).not.toHaveBeenCalled();
+  });
+
   it("okuma hatası fırlatılmaz, 'hata' döner", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { b } = okuma({

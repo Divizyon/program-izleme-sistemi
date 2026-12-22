@@ -21,19 +21,6 @@ export const SAYFALAR = [
   { kod: "rol", ad: "Role göre seviyeler" },
 ] as const;
 
-/**
- * Gelişim programları (PO tasarımı). Ekibin programı veritabanında yok;
- * bugünkü bütün 360 ekipleri Yazılım sayılır (geçici, PO'ya soruldu).
- * Kaynak gelince ekipler buradan değil veriden ayrılacak.
- */
-export const PROGRAMLAR = [
-  { kod: "yazilim", ad: "Yazılım" },
-  { kod: "yeni_medya", ad: "Yeni Medya" },
-  { kod: "animasyon", ad: "Animasyon" },
-] as const;
-export type ProgramKodu = (typeof PROGRAMLAR)[number]["kod"];
-export const EKIPLERIN_PROGRAMI: ProgramKodu = "yazilim";
-
 export const KOR_NOKTA = "Kör nokta";
 export const GIZLI_GUC = "Gizli güç";
 

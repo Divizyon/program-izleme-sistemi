@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { KUTU } from "@/components/gorunum";
-
 import { IKINCIL_DUGME } from "./dugmeler";
 import { GecisBaglantisi } from "./gecis";
 
@@ -39,69 +37,110 @@ function GorunumIkonu({ gorunum }: { gorunum: RaporGorunumu }) {
 
 /**
  * Raporlar'ın üst şeridi (Aylık rapor V1, Sprint raporu V1): solda raporun
- * türü ve dönemi, sağda öteki rapora geçiş, Rapor arşivi ve PDF indir.
- * Dönem adresten okunur (?ay=, ?sprint=); şeritte ok yok (PO, 21 Aralık).
+ * türü ve dönemi, sağda öteki rapora geçiş, Rapor arşivi ve PDF indir. Kutusu
+ * yok (22 Aralık). Dönem adresten okunur (?ay=, ?sprint=); şeritte ok yok
+ * (PO, 21 Aralık). `tarih` verilirse PDF'in ilk sayfasındaki başlık düzeni:
+ * dönem başlığın altında, düğmelerin altında hazırlanma tarihi, altta kehribar
+ * çizgi.
  */
 export function RaporSeridi({
   gorunum,
   ust,
   baslik,
   alt,
+  tarih,
   gecisAdresi,
   araclar,
 }: {
   gorunum: RaporGorunumu;
-  /** Başlığın üstündeki küçük etiket ("Aylık rapor"). */
+  /** Başlığın üstündeki küçük etiket. */
   ust: string;
   baslik: string;
   alt?: string;
+  /** Hazırlanma tarihi ("22.12.2026"); PDF'teki başlık düzenini açar. */
+  tarih?: string;
   /** Öteki raporun adresi (seçili dönemler korunur). */
   gecisAdresi: string;
   /** Rapor arşivi ve PDF indir. */
   araclar?: ReactNode;
 }) {
   const diger: RaporGorunumu = gorunum === "aylik" ? "sprint" : "aylik";
+  const pdfDuzeni = tarih !== undefined;
 
   return (
     <section
       aria-label="Rapor dönemi"
-      className={`${KUTU} flex flex-wrap items-center gap-x-4 gap-y-3`}
+      className={`flex flex-wrap justify-between gap-x-4 gap-y-3 ${
+        pdfDuzeni ? "items-end border-b-4 border-kehribar pb-4" : "items-center"
+      }`}
     >
       <div className="flex min-w-0 grow basis-64 flex-col gap-1">
-        <span className="text-label font-medium text-muted-foreground">
+        <span
+          className={
+            pdfDuzeni
+              ? "font-heading text-label font-bold tracking-wider text-menu-secili-yazi"
+              : "text-label font-medium text-muted-foreground"
+          }
+        >
           {ust}
         </span>
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="font-heading text-heading-lg text-foreground">
+        <div
+          className={
+            pdfDuzeni
+              ? "flex flex-col gap-1"
+              : "flex flex-wrap items-baseline gap-x-3 gap-y-1"
+          }
+        >
+          <h2
+            className={`font-heading text-foreground ${
+              pdfDuzeni ? "text-display font-extrabold" : "text-heading-lg"
+            }`}
+          >
             {baslik}
           </h2>
           {alt && (
-            <span className="text-body-sm text-muted-foreground">{alt}</span>
+            <span
+              className={`text-muted-foreground ${
+                pdfDuzeni ? "text-body-md" : "text-body-sm"
+              }`}
+            >
+              {alt}
+            </span>
           )}
         </div>
       </div>
 
-      <nav
-        aria-label="Rapor görünümleri"
-        className="flex flex-wrap items-center gap-2"
-      >
-        <GecisBaglantisi
-          href={gecisAdresi}
-          nereden={gorunum}
-          nereye={diger}
-          className={IKINCIL_DUGME}
+      <div className="flex flex-col items-end gap-3">
+        <nav
+          aria-label="Rapor görünümleri"
+          className="flex flex-wrap items-center gap-2"
         >
-          <GorunumIkonu gorunum={diger} />
-          {AD[diger]}
-        </GecisBaglantisi>
+          <GecisBaglantisi
+            href={gecisAdresi}
+            nereden={gorunum}
+            nereye={diger}
+            className={IKINCIL_DUGME}
+          >
+            <GorunumIkonu gorunum={diger} />
+            {AD[diger]}
+          </GecisBaglantisi>
 
-        {araclar && (
-          <>
-            <span aria-hidden="true" className="mx-1 h-7 w-px bg-border" />
-            <span className="flex items-center gap-2">{araclar}</span>
-          </>
+          {araclar && (
+            <>
+              <span aria-hidden="true" className="mx-1 h-7 w-px bg-border" />
+              <span className="flex items-center gap-2">{araclar}</span>
+            </>
+          )}
+        </nav>
+        {tarih && (
+          <p className="flex flex-col items-end text-label text-muted-foreground">
+            Hazırlanma tarihi
+            <b className="font-heading text-body-md font-bold text-foreground tabular-nums">
+              {tarih}
+            </b>
+          </p>
         )}
-      </nav>
+      </div>
     </section>
   );
 }

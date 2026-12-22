@@ -12,7 +12,7 @@
 /** Panel sayfasının iskeleti: kenar boşluğu ve kutular arası boşluk. */
 export const SAYFA = "flex flex-1 flex-col gap-5 p-6";
 
-/** Kutu (kart): beyaz zemin, ince çerçeve, 7px köşe, hafif gölge, açılışta belirir. */
+/** Kutu (kart): beyaz zemin, ince çerçeve, 5px köşe, hafif gölge, açılışta belirir. */
 export const KUTU =
   "kart border border-border bg-card p-5 shadow-card motion-safe:animate-belir";
 

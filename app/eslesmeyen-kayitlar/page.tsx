@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { EslesmeyenKayitlarEkrani } from "@/features/eslesmeyen-kayitlar/EslesmeyenKayitlarEkrani";
 
 export const metadata: Metadata = {
-  title: "Eşleşmeyen kayıtlar · Program İzleme Sistemi",
+  title: "Eşleşmeyen Kayıtlar · Program İzleme Sistemi",
 };
 
 // Süzme adresten (?kaynak=, ?alan=) okunduğu ve ekran oturuma bağlı olduğu

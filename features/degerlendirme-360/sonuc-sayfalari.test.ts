@@ -91,7 +91,6 @@ function puan(
       overall_score: null,
       ...ek,
     },
-    akranEsigiAltinda: false,
     envanterFarki: null,
   };
 }

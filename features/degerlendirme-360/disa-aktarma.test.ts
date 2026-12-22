@@ -350,7 +350,6 @@ describe("dönemler arası değişim (E5-T08 takip, E5-T04)", () => {
     yetkinlik: "İletişim",
     degerlendirici: "genel" as const,
     puan,
-    akranEsigiAltinda: false,
   });
   const SECENEKLER = [
     { anahtar: "s3", ad: "Sprint 3" },

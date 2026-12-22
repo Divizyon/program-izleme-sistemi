@@ -25,7 +25,7 @@ import { TABLO_BASLIK } from "@/components/tablo";
 import { DUGME_BIRINCIL, GIRDI, KUTU, SAYFA } from "@/components/gorunum";
 
 export const METINLER = {
-  baslik: "Erişim kayıtları",
+  baslik: "Erişim Kayıtları",
   aciklama:
     "Kişi düzeyindeki sonuçları kimin, ne zaman ve hangi ekrandan görüntülediği. Kayıtlar yalnızca eklenir; bu ekrandan değiştirilemez ya da silinemez.",
   hata: "Erişim kayıtları okunamadı.",

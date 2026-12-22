@@ -1,6 +1,7 @@
 # Divizyon — Tasarım Kuralları (DESIGN_RULES)
 
 > Sürüm: 2.0 · Tarih: 16 Aralık 2026 (1.3: 14 Aralık · 1.2: 10 Aralık · 1.1: 9 Aralık · 1.0: 5 Aralık 2026)
+> 22 Aralık 2026: köşeler her yerde **5px** (küçük kutular dahil); kabuk, giriş, bildirim, değerlendirme ve vitrin köşe istisnaları kalktı.
 > 2.0 değişikliği: Beyza'nın site geneli tasarımı (deneme/ui-ux dalı, 14–16 Aralık). Köşeler her yerde 7px; seçili ve ana düğme gündüz siyah, gece sarı; soluk dolgular açık gri; üzerine gelme ve vurgu zeminleri Buz Mavisi; tek serili grafik sarı; ortak kutu, başlık, düğme, tablo, aç/kapa, filtre ve açılır liste tanımları tek dosyada (§12). Renk ve yazı tipi kararları bağlayıcıdır; 1.3'teki köşe ölçeği, hap düğme ve krem şerit kalktı.
 > 1.3 değişikliği: Ana sayfa panosu ve panelin yeni tasarımı (CU-z8r3febqpk). 1.2: grafik serisi paleti. 1.1: Gece modu Gündüz'ün kodlarından türetildi.
 > Kaynak: Tema Seçici (v20) kararları + Beyza'nın tasarımı (TL kararı 14 Aralık 2026: DESIGN_RULES tasarıma göre güncellenir).
@@ -16,8 +17,8 @@
 | Tasarım stili | Atlassian Design System temelli, Divizyon paleti |
 | Tema | Dokuz tema, Ayarlar › Görünüm'den seçilir; varsayılan **Buz** (§11) |
 | Yazı tipleri | Başlık **Montserrat**, gövde **Open Sans** |
-| Köşe | **Her yerde 7px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
-| Kabuk köşesi (195) | **İstisna:** yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: menü satırı `rounded-menu` 14px, alt satır `rounded-menu-alt` 10px, ikon düğmesi ve açılır pencere `rounded-kabuk` 12px, pencere öğesi `rounded-kabuk-oge` 8px. Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
+| Köşe | **Her yerde 5px**: kutu, düğme, girdi, açılır liste, tablo başlık şeridi, rozet. Tam yuvarlak yalnız nokta ve madde işareti (§7) |
+| Kabuk (195) | yan menü, üst bar ve hesap penceresi tuvaldeki tasarımla ("Üst bar ile sayfa") yazılır: `rounded-menu`, `rounded-menu-alt`, `rounded-kabuk` ve `rounded-kabuk-oge` adları durur, hepsi 5px (22 Aralık). Renkleri `kabuk`, `kabuk-uzerine`, `kabuk-cizgi`, `menu-secili`, `menu-alt-secili`, `menu-secili-yazi`, `kehribar` token'larından gelir (gündüz / gece). Sayfa içinde bu token'lar kullanılmaz. |
 | Seçili hâl ve ana düğme | Gündüz **siyah**, Gece **sarı** (`secili`); hepsi aynı yükseklikte, 40px (§8) |
 | Bölüm başlığı | Solunda çizgi yok (22 Aralık) |
 | Soluk dolgu | Açık gri (`gri-dolgu`): tablo başlık şeridi, ikincil düğme, seçili menü |
@@ -162,9 +163,9 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 
 | Konu | Kural |
 | --- | --- |
-| Köşe | **7px her yerde** (`rounded-sm` = `rounded-md` = `rounded-lg` = 7px): kutu, düğme, girdi, açılır liste, tablo başlık şeridinin uçları, rozet ve sayaç. `button`, sekme ve düğme gibi bağlantılar köşesini `globals.css`'ten alır. `rounded-xl` ve üstü yazılmaz. Tam yuvarlak (`rounded-full`) yalnız durum noktası, madde işareti ve avatar. **İstisna, giriş ekranı** (kabuk dışında): metin kutuları `rounded-giris` (12px), "Devam et" düğmesi `rounded-giris-dugme` (hap); tuval PI_MainD. |
+| Köşe | **5px her yerde** (`rounded-sm` = `rounded-md` = `rounded-lg` = 5px): kutu, düğme, girdi, açılır liste, tablo başlık şeridinin uçları, rozet ve sayaç. Köşesi yazılmamış çerçeveli / dolgulu kutu 5px'i `globals.css`'ten alır. `button`, sekme ve düğme gibi bağlantılar köşesini `globals.css`'ten alır. `rounded-xl` ve üstü yazılmaz. Tam yuvarlak (`rounded-full`) yalnız durum noktası, madde işareti ve avatar. Giriş ekranı da aynıdır (22 Aralık). |
 | Sayfa | Kenar boşluğu 24px, kutular arası **20px** (`SAYFA`: `p-6 gap-5`); bütün panel sayfalarında aynı. |
-| Kutu | `card` zemin, 1px `--line`, Atlassian gölgesi, 7px köşe, 20px iç boşluk, açılışta belirir (`KUTU`). |
+| Kutu | `card` zemin, 1px `--line`, Atlassian gölgesi, 5px köşe, 20px iç boşluk, açılışta belirir (`KUTU`). |
 | Kutu genişliği | İçeriğe göre makul, sabit genişlik; tek kutu ekran enine gerilmez. Yan yana kutular ekranı oranlı doldurabilir, alt kenarları eşit olur. |
 | Gölge | Kutuda `shadow-card`; açılır liste ve menüde yüzen gölge (`shadow-md`). Kutu üzerine gelince parlama yok. |
 | Kenarlık | 1px `--line`. |
@@ -176,7 +177,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | Süre | Renk ve hover 200 ms; kayan öğe 300 ms; giriş 400 ms (`belir`); oran çubuğu 800 ms (`dolum`). |
 | Eğri | `ease-out` (girişte `cubic-bezier(0.22, 1, 0.36, 1)`, token'da). |
 | Ne canlanır | Yalnız değişen özellik (`transition-colors`, `transition-transform`, `transition-[translate,background-color]`); keyfi süre yok. |
-| Hover | Düğme en çok 1px yükselir; tablo satırında soldan çubuk uzar, içerik 4px sağa kayar. |
+| Hover | Düğme en çok 1px yükselir; tablo satırında yalnız zemin `uzerine` olur. |
 | Hareketi azaltma | Animasyon yalnız `motion-safe:animate-*`; geçişte `motion-reduce:transition-none`. |
 | Anlam | Bilgi animasyon bitmeden de okunur. |
 
@@ -185,14 +186,14 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 ## 8. Bileşenler
 
 **Ana düğme** (`DUGME_BIRINCIL`)
-- `secili` zemin, `secili-yazi` yazı (Gündüz siyah, Gece sarı), 40px yükseklik, 7px köşe, 14/500, kart gölgesi; üzerine gelince `secili-2` ve 1px yükselme.
+- `secili` zemin, `secili-yazi` yazı (Gündüz siyah, Gece sarı), 40px yükseklik, 5px köşe, 14/500, kart gölgesi; üzerine gelince `secili-2` ve 1px yükselme.
 - Bütün eylem düğmeleri (Göster, Kaydet, Süz, İçe aktar, CSV, Yazdır…) bu görünümdedir; ekranda birden çok olabilir.
 
 **İkincil düğme ve ikon düğme**
-- `card` ya da `muted` zemin, 1px `--line`, `text` yazı, 7px köşe. İkon düğme 36px, `aria-label` zorunlu.
+- `card` ya da `muted` zemin, 1px `--line`, `text` yazı, 5px köşe. İkon düğme 36px, `aria-label` zorunlu.
 
 **Girdi ve açılır seçim**
-- Girdi (`GIRDI`): `card` zemin, 1px `--line`, 7px köşe, 40px; üzerine gelince `muted`; odakta kenar `--color-focus`.
+- Girdi (`GIRDI`): `card` zemin, 1px `--line`, 5px köşe, 40px; üzerine gelince `muted`; odakta kenar `--color-focus`.
 - Açılır seçim yerel `<select>` değil, `components/AcilirSecim.tsx`: `combobox` + `listbox`, tam klavye.
 - Her girdinin görünür etiketi ya da `aria-label`'ı olur.
 
@@ -206,12 +207,13 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 - Seçilebilir (süzen) kutu: üzerine gelince `uzerine`; seçiliyken `secili` zemin, `secili-yazi` yazı.
 
 **Tablo** (`components/tablo.ts`)
-- Başlık satırı `<tr className="bg-krem">`: gri şerit, uçları 7px; başlık hücresi `TABLO_BASLIK` (Montserrat 14/600; yer yetmezse iki satıra iner, alta hizalı) ya da çok sütunlu dar tabloda daha sıkı `TABLO_BASLIK_SIKI`.
-- Satır `SATIR`: üzerine gelince `uzerine`; ilk hücre `ILK_HUCRE`: solunda `secili` renkli çubuk uzar, içerik hafifçe sağa kayar.
+- Başlık satırı `<tr className="bg-krem">`: gri şerit, uçları 5px; başlık hücresi `TABLO_BASLIK` (Montserrat 14/600; yer yetmezse iki satıra iner, alta hizalı) ya da çok sütunlu dar tabloda daha sıkı `TABLO_BASLIK_SIKI`.
+- Satır `SATIR`: üzerine gelince yalnız zemin `uzerine` olur; solda çubuk, adın altında çizgi, adın yanında baş harf kutusu olmaz (22 Aralık).
+- Ayrıntısı olan satırın tamamı tıklanır: satır `TIKLANIR_SATIR`, addaki bağlantı `SATIR_BAGLANTISI`; satırdaki öteki bağlantılar `SATIR_USTU`.
 - Tablo önce sığdırılır: sütunlar daralır, başlık gerekirse iki satıra iner (`TABLO_BASLIK_SIKI`). Yana kaydırma yalnız sütun sayısı veriyle büyüyen tablolarda kalır (ör. haftalar).
 
 **Aç/kapa** (`components/ac-kapa.ts` · `AC_KAPA_OZET`)
-- Beyaz zemin, ince çerçeve, 7px köşe, sağda aşağı ok (açılınca döner); üzerine gelince çerçeve koyulaşır.
+- Beyaz zemin, ince çerçeve, 5px köşe, sağda aşağı ok (açılınca döner); üzerine gelince çerçeve koyulaşır.
 
 **Sayı kartı** (`components/SayacKarti.tsx`)
 - Sayfadan sayfaya farklı olabilir (bilerek). Üzerine gelince hafif yükselir, zemine `buz` geçişi.
@@ -268,7 +270,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 | --- | --- | --- |
 | Renk, yazı, köşe, gölge, hareket token'ları | `app/globals.css` (`@theme` ve `[data-mode="gece"]`) | §3, §6, §7 değerleri |
 | Sayfa, kutu, başlık, düğme, girdi | `components/gorunum.ts` | `SAYFA`, `KUTU`, `BOLUM_BASLIGI`, `ALT_BASLIK`, `DUGME_BIRINCIL`, `GIRDI` |
-| Tablo | `components/tablo.ts` | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `ILK_HUCRE`, `ILK_HUCRE_ICERIK` |
+| Tablo | `components/tablo.ts` | `TABLO_BASLIK`, `TABLO_BASLIK_SIKI`, `SATIR`, `TIKLANIR_SATIR`, `SATIR_BAGLANTISI`, `SATIR_USTU` |
 | Aç/kapa | `components/ac-kapa.ts` | `AC_KAPA_OZET` |
 | Filtre | `components/AcilirFiltre.tsx`, `components/GosterSatiri.tsx` | §8 Filtre |
 | Açılır seçim | `components/AcilirSecim.tsx` | §8 |
@@ -291,7 +293,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 | 5 | Başlangıç planında ilk 3 + "daha fazla" | İstisna (bilerek) |
 | 6 | İçe aktar kutusunun büyük başlığı (24px) | İstisna (bilerek) |
 | 7 | Sayı kartlarının sayfaya göre farklı görünümü | İstisna (bilerek) |
-| 8 | Değerlendirme sonuçları (PO tasarımı, direktör V2, 20 Aralık): kendi renkleri (`sonuc-*`), köşeleri (`rounded-sonuc` 16px, `rounded-sonuc-ic` 12px, `rounded-hap`), renkli etiket ve sayı yazısı, Roboto Mono sayılar, başlığın sayfa içindeki çerçevede durması | İstisna (bilerek); token'lar yalnız bu ekranda |
+| 8 | Değerlendirme sonuçları (PO tasarımı, direktör V2, 20 Aralık): kendi renkleri (`sonuc-*`), renkli etiket ve sayı yazısı, Roboto Mono sayılar, başlığın sayfa içindeki çerçevede durması | İstisna (bilerek; köşeleri 22 Aralık'ta 5px oldu); token'lar yalnız bu ekranda |
 | 9 | Sprint › Ekip özeti (Ekip özeti V1 tuvali, 22 Aralık): ölçü ve animasyon `globals.css` `.eo-*`; artış/düşüş yazısı `sonuc-olumlu` / `sonuc-olumsuz`, Roboto Mono sayılar | İstisna (bilerek) |
 
 ---
