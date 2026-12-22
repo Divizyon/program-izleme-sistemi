@@ -4,12 +4,7 @@ import { FiltreFormu } from "@/components/FiltreFormu";
 import { GosterSatiri } from "@/components/GosterSatiri";
 import { Ikon } from "@/components/Ikon";
 import { KatlanirTekliSecim } from "@/components/TekliSecimListesi";
-import {
-  ILK_HUCRE,
-  ILK_HUCRE_ICERIK,
-  SATIR,
-  TABLO_BASLIK,
-} from "@/components/tablo";
+import { SATIR, TABLO_BASLIK } from "@/components/tablo";
 import { oturumuOku } from "@/lib/oturum";
 import { erisimKaydiDeposu } from "@/lib/supabase/erisim-kaydi-deposu";
 
@@ -201,13 +196,11 @@ export async function EslesmeyenKayitlarEkrani({
                     }}
                     className={`${SATIR} motion-safe:animate-belir [&>td]:border-b [&>td]:border-border [&>td]:px-3 [&>td]:py-3`}
                   >
-                    <td className={ILK_HUCRE}>
-                      <span
-                        className={`flex items-center gap-2 ${ILK_HUCRE_ICERIK}`}
-                      >
-                        <span className="inline-flex items-center bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
-                          {s.kaynak}
-                        </span>
+                    {/* Üzerine gelince yalnız zemin renklenir; soldaki siyah
+                        çubuk ve kayma yok (kullanıcı revizesi, 22 Aralık). */}
+                    <td>
+                      <span className="inline-flex items-center bg-muted px-2.5 py-0.5 text-body-sm font-medium whitespace-nowrap text-foreground">
+                        {s.kaynak}
                       </span>
                     </td>
                     <td className="tabular-nums">{s.kaynakKaydi}</td>

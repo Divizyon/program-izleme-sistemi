@@ -396,8 +396,9 @@ function GorunumBolumu() {
 /**
  * Veri bölümü (195): kaynak durumu, eşleşmeyen kayıtlar ve erişim kayıtları
  * sayfalarına bağlantılar. Liste sunucuda role göre süzülür
- * (profil.ts · veriBaglantilari). Bağlantıya tıklanınca modal kapanır;
- * sayfa layout'ta durduğu için kendiliğinden kapanmaz.
+ * (profil.ts · veriBaglantilari). Bağlantıya tıklanınca bu modal kapanır
+ * (layout'ta durduğu için kendiliğinden kapanmaz) ve ekran ayrı sayfa değil,
+ * sayfa penceresinde açılır (app/@modal, components/SayfaPenceresi.tsx).
  */
 function VeriBolumu({
   baglantilar,

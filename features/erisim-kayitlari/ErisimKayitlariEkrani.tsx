@@ -1,5 +1,7 @@
+import Form from "next/form";
 import Link from "next/link";
 
+import { BaslikIpucu } from "@/components/BaslikIpucu";
 import { Ikon } from "@/components/Ikon";
 
 import { oturumuOku } from "@/lib/oturum";
@@ -78,18 +80,15 @@ export async function ErisimKayitlariEkrani({
 
   return (
     <main className={SAYFA}>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-heading-lg">{METINLER.baslik}</h1>
-        <p className="max-w-3xl text-body-md text-muted-foreground">
-          {METINLER.aciklama}
-        </p>
+      {/* Başlık öteki ekranlar gibi üst şeritte (pencerede pencerenin başlık
+          şeridinde); açıklama başlığın ipucunda. */}
+      <header className="motion-safe:animate-belir">
+        <BaslikIpucu baslik={METINLER.baslik} aciklama={[METINLER.aciklama]} />
       </header>
 
-      <form
-        method="get"
-        action={adres}
-        className={`${KUTU} flex flex-wrap items-end gap-4`}
-      >
+      {/* next/form: süzme istemci tarafında gider, tam sayfa yüklenmez; ekran
+          pencerede açıksa pencerede kalır. JavaScript kapalıyken düz GET formu. */}
+      <Form action={adres} className={`${KUTU} flex flex-wrap items-end gap-4`}>
         <label className="flex flex-col gap-1 text-label text-muted-foreground">
           Başlangıç günü
           <input
@@ -130,7 +129,7 @@ export async function ErisimKayitlariEkrani({
             Süzgeci temizle
           </Link>
         </div>
-      </form>
+      </Form>
 
       {suzgec.uyari !== null && (
         <p role="status" className="text-body-md text-foreground nokta-warning">
