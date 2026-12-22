@@ -157,7 +157,7 @@ export function RolSeviyeleri({
               {satirlar.length === 0
                 ? "0 katılımcı"
                 : `${bas + 1}–${bas + gorunen.length} / ${satirlar.length} katılımcı`}
-              {` · ${ekip === TUM_EKIPLER ? "Yazılım programı" : ekip}`}
+              {` · ${ekip === TUM_EKIPLER ? "Yazılım Programı" : ekip}`}
             </span>
             {sayfaSayisi > 1 && (
               <span className="flex flex-wrap items-center gap-1.5">

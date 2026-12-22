@@ -66,15 +66,15 @@ export type MenuDisiYer =
  * öğe seçili görünür; üst öğe de menüde olmayabilir, zincir izlenir.
  */
 export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
-  // Yazılım programı › Ekip özeti
-  direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program geneli" },
-  gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük aktiflik" },
+  // Yazılım Programı › Ekip Özeti
+  direktorluk_ozeti: { ust: "ekip_ozeti", sekme: "Program Geneli" },
+  gunluk_aktiflik: { ust: "ekip_ozeti", sekme: "Günlük Aktiflik" },
   gunluk_talepler: { ust: "ekip_ozeti", sekme: "Talepler" },
-  kritik_esik: { ust: "ekip_ozeti", sekme: "Kritik eşik" },
-  haftalik_grafik: { ust: "ekip_ozeti", sekme: "Haftalık devam" },
+  kritik_esik: { ust: "ekip_ozeti", sekme: "Kritik Eşik" },
+  haftalik_grafik: { ust: "ekip_ozeti", sekme: "Haftalık Devam" },
   ekip_haftalik_karsilastirma: {
     ust: "haftalik_grafik",
-    sekme: "Ekip karşılaştırması",
+    sekme: "Ekip Karşılaştırması",
   },
   ekip_haftalik_degisim: { ust: "ekip_ozeti" },
   katilimci_haftalik_degisim: { ust: "ekip_haftalik_degisim" },
@@ -85,13 +85,13 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   // Katılımcılar › Değerlendirme sonuçları
   ilerleme_esikleri: {
     ust: "degerlendirme_360",
-    sekme: "İlerleme yok eşikleri",
+    sekme: "İlerleme Yok Eşikleri",
   },
-  // Yazılım programı › Program planı (ürün hedefi bu başlığın içinde, menüde değil)
-  urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün hedefi" },
-  plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve gerçekleşme" },
+  // Yazılım Programı › Program Planı (ürün hedefi bu başlığın içinde, menüde değil)
+  urun_hedefi: { ust: "baslangic_plani", sekme: "Ürün Hedefi" },
+  plan_ozeti: { ust: "baslangic_plani", sekme: "Plan ve Gerçekleşme" },
   ilk_guncel_plan: { ust: "plan_ozeti" },
-  // Yazılım programı › Program ilerlemesi
+  // Yazılım Programı › Program İlerlemesi
   ekip_listesi: { ust: "program_ilerlemesi" },
   ekip_360_detayi: { ust: "program_ilerlemesi" },
   bekleyen_isler: { ust: "ekip_listesi" },
@@ -189,8 +189,8 @@ export const MENU_TANIMI: ReadonlyArray<{
     acilir: true,
     ogeler: [
       // Sıla, 19 Ara: kendi sayfası; içi sonra dolacak.
-      ["katilimci_tum_listesi", "Katılımcı listesi"],
-      ["degerlendirme_360", "Değerlendirme sonuçları"],
+      ["katilimci_tum_listesi", "Katılımcı Listesi"],
+      ["degerlendirme_360", "Değerlendirme Sonuçları"],
     ],
   },
   {
@@ -200,13 +200,13 @@ export const MENU_TANIMI: ReadonlyArray<{
   },
   {
     // Eski adı "Sprint" (CU-z8r3feekvf).
-    baslik: "Yazılım programı",
+    baslik: "Yazılım Programı",
     acilir: true,
     ogeler: [
-      ["baslangic_plani", "Program planı"],
-      ["program_ilerlemesi", "Program ilerlemesi"],
-      ["kapanis_sonucu", "Program sonucu"],
-      ["ekip_ozeti", "Ekip özeti"],
+      ["baslangic_plani", "Program Planı"],
+      ["program_ilerlemesi", "Program İlerlemesi"],
+      ["kapanis_sonucu", "Program Sonucu"],
+      ["ekip_ozeti", "Ekip Özeti"],
     ],
   },
   // Ayrıntıları gelene kadar alt başlıksız; boş sayfa açar (CU-z8r3feekud).
@@ -296,7 +296,7 @@ function adresinEkrani(yol: string): Ekran | null {
 /**
  * Bu adreste menüde seçili görünecek öğe. Adresin ekranı menüdeyse o;
  * menü dışıysa MENU_DISI'ndaki üst öğe zinciri izlenir (ör. /program →
- * Ekipler → Program ilerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
+ * Ekipler → Program İlerlemesi). Zil ve Ayarlar'dan açılan ekranlarda ya da
  * Program İzleme dışı adreste seçili öğe yok.
  */
 export function aktifOge(

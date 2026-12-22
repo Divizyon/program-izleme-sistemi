@@ -277,7 +277,7 @@ export const EKRANLAR = {
   // erişim kaydı (Kural 5) uygulanmaz (Selçuk, 6 Aralık; T-17.2).
   eslesmeyen_kayitlar: {
     story: "US-17",
-    ad: "Eşleşmeyen kayıtlar",
+    ad: "Eşleşmeyen Kayıtlar",
     veri: "toplu",
     adres: "/eslesmeyen-kayitlar",
   },
@@ -285,7 +285,7 @@ export const EKRANLAR = {
   // sonucu; kişi yok.
   kaynak_durumu: {
     story: "US-12",
-    ad: "Kaynak durumu",
+    ad: "Kaynak Durumu",
     veri: "toplu",
     adres: "/kaynak-durumu",
   },
@@ -303,7 +303,7 @@ export const EKRANLAR = {
   // için bireysel; yalnızca Direktörlük (tüm Direktörlük kullanıcıları) görür.
   erisim_kayitlari: {
     story: "US-5.5.3",
-    ad: "Erişim kayıtları",
+    ad: "Erişim Kayıtları",
     veri: "bireysel",
     adres: "/erisim-kayitlari",
   },

@@ -80,7 +80,7 @@ export async function GecikmisKartlarEkrani({
 
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik={`${ekipAdi} · Gecikmiş kartlar`}
+          baslik={`${ekipAdi} · Gecikmiş Kartlar`}
           aciklama={[
             "Ekibin aktif sprintinde hedef tarihi geçmiş ve kapanmamış kartlar; en uzun gecikme en üstte.",
           ]}

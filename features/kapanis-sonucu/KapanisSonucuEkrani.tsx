@@ -91,7 +91,7 @@ export async function KapanisSonucuEkrani({ sprint }: { sprint: Parametre }) {
     <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Program sonucu"
+          baslik="Program Sonucu"
           aciklama={[
             "Kapanmış sprintte plandan teslim edilen, teslim edilmeyen, sonradan eklenip teslim edilen ve sonradan eklenip açık kalan kartlar; kapanış anındaki kayıtla.",
           ]}

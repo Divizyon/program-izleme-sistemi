@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { UrunHedefiEkrani } from "@/features/urun-hedefi/UrunHedefiEkrani";
 
 export const metadata: Metadata = {
-  title: "Ürün hedefi · Program İzleme Sistemi",
+  title: "Ürün Hedefi · Program İzleme Sistemi",
 };
 
 // Program dönemi adresten (?program=) ve oturum çerezden okunduğu için sayfa isteğe göre

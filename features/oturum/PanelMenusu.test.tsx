@@ -12,13 +12,13 @@ describe("PanelMenusu", () => {
     );
     for (const [ad, adres] of [
       ["Direktörlük Özeti", "/"],
-      ["Ekip özeti", "/katilim"],
-      ["Katılımcı listesi", "/katilim/liste"],
-      ["Değerlendirme sonuçları", "/degerlendirme"],
+      ["Ekip Özeti", "/katilim"],
+      ["Katılımcı Listesi", "/katilim/liste"],
+      ["Değerlendirme Sonuçları", "/degerlendirme"],
       ["Etkinlikler", "/etkinlikler"],
-      ["Program planı", "/program/plan"],
-      ["Program ilerlemesi", "/program/ilerleme"],
-      ["Program sonucu", "/program/kapanis"],
+      ["Program Planı", "/program/plan"],
+      ["Program İlerlemesi", "/program/ilerleme"],
+      ["Program Sonucu", "/program/kapanis"],
       ["Yeni Medya Programı", "/yeni-medya"],
       ["Animasyon Programı", "/animasyon"],
       ["Ürünler", "/uretim"],
@@ -69,7 +69,7 @@ describe("PanelMenusu", () => {
     const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
     expect(secili).toContain('href="/program/ilerleme"');
     const sprint = html.match(
-      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Yazılım programı<\/span>/,
+      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Yazılım Programı<\/span>/,
     );
     expect(sprint?.[1]).toBe("true");
     expect(sprint?.[0]).toContain("bg-menu-secili");

@@ -10,7 +10,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Katılımcı listesi · Program İzleme Sistemi",
+  title: "Katılımcı Listesi · Program İzleme Sistemi",
 };
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { KaynakDurumuEkrani } from "@/features/kaynak-durumu/KaynakDurumuEkrani";
 
 export const metadata: Metadata = {
-  title: "Kaynak durumu · Program İzleme Sistemi",
+  title: "Kaynak Durumu · Program İzleme Sistemi",
 };
 
 // Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu

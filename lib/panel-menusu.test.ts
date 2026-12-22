@@ -27,7 +27,7 @@ describe("panelMenusu (195)", () => {
       "Direktörlük Özeti",
       "Katılımcılar",
       "Etkinlikler",
-      "Yazılım programı",
+      "Yazılım Programı",
       "Yeni Medya Programı",
       "Animasyon Programı",
       "Ürünler",
@@ -40,11 +40,11 @@ describe("panelMenusu (195)", () => {
     }
   });
 
-  it("Katılımcılar ve Yazılım programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
+  it("Katılımcılar ve Yazılım Programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
       "Katılımcılar",
-      "Yazılım programı",
+      "Yazılım Programı",
     ]);
     const altlar = Object.fromEntries(
       gruplar
@@ -52,12 +52,12 @@ describe("panelMenusu (195)", () => {
         .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
     );
     expect(altlar).toEqual({
-      Katılımcılar: ["Katılımcı listesi", "Değerlendirme sonuçları"],
-      "Yazılım programı": [
-        "Program planı",
-        "Program ilerlemesi",
-        "Program sonucu",
-        "Ekip özeti",
+      Katılımcılar: ["Katılımcı Listesi", "Değerlendirme Sonuçları"],
+      "Yazılım Programı": [
+        "Program Planı",
+        "Program İlerlemesi",
+        "Program Sonucu",
+        "Ekip Özeti",
       ],
     });
     for (const g of gruplar.filter((g) => !g.acilir)) {
@@ -201,22 +201,22 @@ describe("sayfaSekmeleri (195)", () => {
 
   it("menüden çıkan ekranlar bağlı oldukları öğenin sekmelerinde", () => {
     expect(adlar("ekip_ozeti")).toEqual([
-      "Ekip özeti",
-      "Program geneli",
-      "Günlük aktiflik",
+      "Ekip Özeti",
+      "Program Geneli",
+      "Günlük Aktiflik",
       "Talepler",
-      "Kritik eşik",
-      "Haftalık devam",
-      "Ekip karşılaştırması",
+      "Kritik Eşik",
+      "Haftalık Devam",
+      "Ekip Karşılaştırması",
     ]);
     expect(adlar("degerlendirme_360")).toEqual([
-      "Değerlendirme sonuçları",
-      "İlerleme yok eşikleri",
+      "Değerlendirme Sonuçları",
+      "İlerleme Yok Eşikleri",
     ]);
     expect(adlar("baslangic_plani")).toEqual([
-      "Program planı",
-      "Ürün hedefi",
-      "Plan ve gerçekleşme",
+      "Program Planı",
+      "Ürün Hedefi",
+      "Plan ve Gerçekleşme",
     ]);
     // Sprint ilerlemesi tuvalinde sekme yok (20 Aralık): tek sekme kalmaz.
     expect(adlar("program_ilerlemesi")).toBeUndefined();

@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { EkipUyeleri360Ekrani } from "@/features/degerlendirme-360/EkipUyeleri360Ekrani";
 
 export const metadata: Metadata = {
-  title: "Ekip detayı · Program İzleme Sistemi",
+  title: "Ekip Detayı · Program İzleme Sistemi",
 };
 
 // Ekip kimliği ve sprint (?sprint=) adresten okunduğu için sayfa isteğe göre

@@ -121,7 +121,7 @@ export async function PlanOzetiEkrani({
       <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Plan ve gerçekleşme"
+          baslik="Plan ve Gerçekleşme"
           aciklama={[
             `${
               gecmisMi

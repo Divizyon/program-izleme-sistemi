@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { KartDetayiEkrani } from "@/features/ekip-listesi/KartDetayiEkrani";
 
 export const metadata: Metadata = {
-  title: "Kart detayı · Program İzleme Sistemi",
+  title: "Kart Detayı · Program İzleme Sistemi",
 };
 
 // Kart kimliği ve dönüş filtreleri adresten (?liste=&program=&ekip=&sprint=&ara=)

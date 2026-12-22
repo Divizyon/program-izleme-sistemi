@@ -93,7 +93,7 @@ export async function GunlukAktiflikEkrani({
       <OzeteDon adres={guvenliGeriAdresi(parametreler[GERI_PARAMETRESI])} />
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Günlük aktifliği"
+          baslik="Günlük Aktifliği"
           aciklama={[
             "Dijital Günlük'e kayıt bırakan katılımcıların oranı: o gün kayıt bırakan katılımcı sayısı ÷ o gün programa başlamış katılımcı sayısı.",
             "Aynı kişinin aynı gündeki kayıtları bir kez sayılır; gizli kayıtlar da sayılır, kayıt içeriği gösterilmez.",

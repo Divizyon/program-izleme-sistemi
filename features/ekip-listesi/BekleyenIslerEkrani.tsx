@@ -141,7 +141,7 @@ export async function BekleyenIslerEkrani({
         {/* Sayfa başlığı üst şeritte (deneme/ui-ux). */}
         <UstSeritBasligi>
           <h1 className="font-heading text-heading-sm text-baslik">
-            {liste ? `${liste.ekipAdi} · Bekleyen işler` : "Bekleyen işler"}
+            {liste ? `${liste.ekipAdi} · Bekleyen İşler` : "Bekleyen İşler"}
           </h1>
         </UstSeritBasligi>
         {liste?.sprintAdi && (

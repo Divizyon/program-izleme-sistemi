@@ -320,7 +320,7 @@ export async function KatilimciDetayiEkrani({
           ad="ok"
           className="size-4 rotate-180 transition-transform duration-200 ease-out group-hover/geri:-translate-x-0.5 motion-reduce:transition-none"
         />
-        Katılımcı listesi
+        Katılımcı Listesi
       </Link>
 
       <header className="flex items-center gap-4 motion-safe:animate-belir">

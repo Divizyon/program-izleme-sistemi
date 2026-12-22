@@ -41,15 +41,15 @@ Bağlantı kayıttaki yoldan değil, türden bulunur (`uyariHedefi`, [`lib/uyari
 
 | Tür                                                     | Açılan sayfa                                                                                                 |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Ekip kritik, Sürekli düşüş                              | Ekip özeti (`/katilim`)                                                                                      |
-| Kritik devamsızlık                                      | Katılımcı listesi (`/katilim/liste`)                                                                         |
-| Ekip geride                                             | Program ilerlemesi (`/program/ilerleme`)                                                                     |
-| İlerleme yok, Geriledi, Birden fazla dönem ilerleme yok | Değerlendirme sonuçları (`/degerlendirme`)                                                                   |
+| Ekip kritik, Sürekli düşüş                              | Ekip Özeti (`/katilim`)                                                                                      |
+| Kritik devamsızlık                                      | Katılımcı Listesi (`/katilim/liste`)                                                                         |
+| Ekip geride                                             | Program İlerlemesi (`/program/ilerleme`)                                                                     |
+| İlerleme yok, Geriledi, Birden fazla dönem ilerleme yok | Değerlendirme Sonuçları (`/degerlendirme`)                                                                   |
 | Talep yanıt bekliyor                                    | Talep ve Destek (`/talep-destek`)                                                                            |
 | Düşük katılımlı etkinlik                                | Etkinlikler (`/etkinlikler`)                                                                                 |
 | Üretim verisi eksik                                     | Ürünler (`/uretim`)                                                                                          |
-| Ürün hedefinin gerisinde                                | Ürün hedefi (`/program/urun-hedefi`)                                                                         |
-| Ekip dikkat                                             | Açıklamadaki ilk neden: Katılım → Ekip özeti, Üretim → Program ilerlemesi, Gelişim → Değerlendirme sonuçları |
+| Ürün hedefinin gerisinde                                | Ürün Hedefi (`/program/urun-hedefi`)                                                                         |
+| Ekip dikkat                                             | Açıklamadaki ilk neden: Katılım → Ekip Özeti, Üretim → Program İlerlemesi, Gelişim → Değerlendirme Sonuçları |
 
 ## Eşikler (Sıla Ergezen 14 Aralık)
 

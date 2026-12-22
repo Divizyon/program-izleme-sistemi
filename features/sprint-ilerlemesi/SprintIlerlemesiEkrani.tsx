@@ -8,7 +8,7 @@ import { EKRANLAR, erisimDurumu } from "@/lib/yetki";
 import { SprintIlerlemesiGorunumu } from "./SprintIlerlemesiGorunumu";
 
 export const SPRINT_ILERLEMESI_BASLIGI = {
-  baslik: "Program ilerlemesi",
+  baslik: "Program İlerlemesi",
   aciklama: [
     "Programın sprintlerine eşli epic kartları squad bazında: plan, sprintin sonuna kadar tamamlanan ve bekleyen.",
     "Tamamlanan = ClickUp'ta Closed; bir squad seçili haftada planın %90'ının altındaysa geride sayılır.",
@@ -36,7 +36,7 @@ function Mesaj({ metin }: { metin: string }) {
   );
 }
 
-/** Yazılım programı › Program ilerlemesi V1. Toplu veri, kişi yok; erişim kaydı gerekmez. */
+/** Yazılım Programı › Program İlerlemesi V1. Toplu veri, kişi yok; erişim kaydı gerekmez. */
 export async function SprintIlerlemesiEkrani() {
   const erisim = erisimDurumu(
     await oturumuOku(),

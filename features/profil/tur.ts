@@ -16,8 +16,8 @@ export const ADIMLAR = [
       "Katılımcı listesi ve 360° değerlendirme sonuçları burada. Katılımcı listesinde kişileri yan yana karşılaştırabilirsiniz.",
   },
   {
-    hedef: "Yazılım programı",
-    baslik: "Yazılım programı",
+    hedef: "Yazılım Programı",
+    baslik: "Yazılım Programı",
     metin: "Program planı, ilerlemesi, sonucu ve ekip özeti burada.",
   },
   {

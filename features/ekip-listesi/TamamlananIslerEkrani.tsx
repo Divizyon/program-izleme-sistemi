@@ -126,7 +126,7 @@ export async function TamamlananIslerEkrani({
         {/* Sayfa başlığı üst şeritte (deneme/ui-ux). */}
         <UstSeritBasligi>
           <h1 className="font-heading text-heading-sm text-baslik">
-            {liste ? `${liste.ekipAdi} · Tamamlanan işler` : "Tamamlanan işler"}
+            {liste ? `${liste.ekipAdi} · Tamamlanan İşler` : "Tamamlanan İşler"}
           </h1>
         </UstSeritBasligi>
         {liste?.sprintAdi && (

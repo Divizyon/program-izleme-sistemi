@@ -6,7 +6,7 @@ import { EkranIskeleti } from "@/components/EkranIskeleti";
 import { BekleyenIslerEkrani } from "@/features/ekip-listesi/BekleyenIslerEkrani";
 
 export const metadata: Metadata = {
-  title: "Bekleyen işler · Program İzleme Sistemi",
+  title: "Bekleyen İşler · Program İzleme Sistemi",
 };
 
 // Program, ekip, sprint ve arama adresten (?program=&ekip=&sprint=&ara=) okunduğu

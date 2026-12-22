@@ -127,7 +127,7 @@ export async function IlkGuncelPlanEkrani({ sprint }: { sprint: Parametre }) {
     <main className={SAYFA}>
       <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Plan ve gerçekleşme"
+          baslik="Plan ve Gerçekleşme"
           aciklama={[
             "Sprint başında planlanan epic kartlarının ilk teslim tarihi, bugünkü teslim tarihi ve teslim tarihi değişen kart sayısı.",
           ]}

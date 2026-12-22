@@ -15,7 +15,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Sprint raporu · Raporlar · Program İzleme Sistemi",
+  title: "Sprint Raporu · Raporlar · Program İzleme Sistemi",
 };
 
 // Sprint (?sprint=) adresten okunur ve ekran oturuma bağlıdır; bu yüzden

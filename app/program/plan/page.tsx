@@ -13,7 +13,7 @@ const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Program planı · Program İzleme Sistemi",
+  title: "Program Planı · Program İzleme Sistemi",
 };
 
 // Sprint ve hafta adresten (?sprint=&hafta=) okunduğu için sayfa isteğe göre

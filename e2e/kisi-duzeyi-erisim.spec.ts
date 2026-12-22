@@ -50,7 +50,7 @@ test("direktör erişim kayıtları ekranını açar; değiştirme ve silme dü�
 
   await expect(page).toHaveURL(/\/erisim-kayitlari$/, { timeout: 20_000 });
   await expect(
-    page.getByRole("heading", { name: "Erişim kayıtları", level: 1 }),
+    page.getByRole("heading", { name: "Erişim Kayıtları", level: 1 }),
   ).toBeVisible();
   await expect(page.getByLabel("Başlangıç günü")).toBeVisible();
   await expect(page.getByLabel("Bitiş günü")).toBeVisible();

@@ -58,7 +58,7 @@ export async function DirektorlukTopluEkrani() {
     <main className={SAYFA}>
       <header className="motion-safe:animate-belir">
         <BaslikIpucu
-          baslik="Toplu katılım"
+          baslik="Toplu Katılım"
           aciklama={[
             "Program geneli ve squad bazlı ortalama devam.",
             "Oranlar programın başından bugüne, ortak devam kuralıyla hesaplanır; kişi bazlı veri gösterilmez.",

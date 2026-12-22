@@ -123,7 +123,7 @@ export function Degerlendirme360Paneli({
     <header className={`${VURGU_KART} flex flex-col gap-4`}>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="min-w-0 flex-1 font-heading text-heading-lg font-extrabold whitespace-nowrap text-foreground">
-          Değerlendirme sonuçları
+          Değerlendirme Sonuçları
         </h1>
         {donemSecici}
         {secenek && <SayfaGecisi no={sayfaNo} git={setSayfaNo} />}

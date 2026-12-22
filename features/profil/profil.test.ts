@@ -120,9 +120,9 @@ describe("fotograf yolu", () => {
 describe("veriBaglantilari (195)", () => {
   it("Direktörlük üç veri ekranını görür, sırayla", () => {
     expect(veriBaglantilari("direktor")).toEqual([
-      { ad: "Kaynak durumu", adres: "/kaynak-durumu" },
-      { ad: "Eşleşmeyen kayıtlar", adres: "/eslesmeyen-kayitlar" },
-      { ad: "Erişim kayıtları", adres: "/erisim-kayitlari" },
+      { ad: "Kaynak Durumu", adres: "/kaynak-durumu" },
+      { ad: "Eşleşmeyen Kayıtlar", adres: "/eslesmeyen-kayitlar" },
+      { ad: "Erişim Kayıtları", adres: "/erisim-kayitlari" },
     ]);
   });
 

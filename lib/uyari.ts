@@ -71,12 +71,12 @@ export type UyariTuru = (typeof UYARI_TURLERI)[number]["kod"];
 const TUR_HEDEFLERI: Readonly<
   Record<Exclude<UyariTuru, "ekip_dikkat">, string>
 > = {
-  // Ekibin devamı, kritik eşik ve haftalık gidiş: Ekip özeti.
+  // Ekibin devamı, kritik eşik ve haftalık gidiş: Ekip Özeti.
   ekip_kritik: "/katilim",
   surekli_dusus: "/katilim",
   // Kişinin devamı: Katılımcı listesi.
   kritik_devamsizlik: "/katilim/liste",
-  // Geride kalan ekipler: Program ilerlemesi.
+  // Geride kalan ekipler: Program İlerlemesi.
   ekip_geride: "/program/ilerleme",
   // Yetkinlik değişimi: Değerlendirme sonuçları.
   ilerleme_yok: "/degerlendirme",
