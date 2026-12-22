@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { OrnekVeriEtiketi } from "@/components/OrnekVeriEtiketi";
 import { DosyaYigini } from "@/components/DosyaYigini";
 import { KUTU } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
@@ -98,6 +99,7 @@ export function AnaSayfaTakvimi({
                   {/* tasarim-kurallari-yoksay: kartın üst etiketi kehribar (PO tasarımı, 21 Aralık). */}
                   <p className="text-label font-semibold tracking-wider text-kehribar uppercase">
                     {ad}
+                    <OrnekVeriEtiketi program={program} />
                   </p>
                   <h2 className={`${KART_BASLIGI} mt-0.5`} aria-live="polite">
                     Etkinlik takvimi · {ayBasligi(ay)}

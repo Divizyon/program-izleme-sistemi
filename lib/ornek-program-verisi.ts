@@ -9,8 +9,8 @@ import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
 // etkinlikleri henüz verilmedi; gelene kadar Direktörlük Özeti'nde örnek veri
 // görünür. Buradaki ekip, kişi, etkinlik ve oranların hiçbiri gerçek değildir.
 // Kurallar:
-// - Ekranda örnek olduğu yazmaz (PO kararı, 22 Aralık: showcase); hiçbir yere
-//   kaydedilmez.
+// - Ekranda "Örnek veri" etiketiyle görünür (Selçuk, 22 Aralık;
+//   components/OrnekVeriEtiketi.tsx); hiçbir yere kaydedilmez.
 // - Gerçek sayılara karışmaz: Tümü, Planlanan ve gerçekleşen, Yaklaşan
 //   etkinlikler ve Yazılım programı bu dosyayı kullanmaz.
 // - Gerçek veri gelince bu dosya ve kullanıldığı yerler silinir.

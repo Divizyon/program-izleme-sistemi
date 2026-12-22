@@ -24,6 +24,7 @@ export function EkipKatilimiYigini({
     <DosyaYigini etiket="Programların etkinlik katılımı" dosyalar={DOSYALAR}>
       {(kod) => (
         <EkipKatilimiGrafigi
+          program={kod}
           baslik={DOSYALAR.find((d) => d.kod === kod)!.ad}
           model={modeller[kod]}
         />
