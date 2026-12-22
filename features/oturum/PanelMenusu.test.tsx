@@ -36,22 +36,13 @@ describe("PanelMenusu", () => {
   });
 
   it("'yakında' öğeler tıklanmaz; rozetsiz ve soluk değil (195)", () => {
-    // Menüde şu an "yakında" öğe yok (Talep ve Destek açıldı, 20 Ara);
-    // görünüm elle kurulan bir grupla denenir.
+    // Yeni Medya programı ve Animasyon programı (22 Ara).
     const html = renderToStaticMarkup(
-      <PanelMenusu
-        gruplar={[
-          ...panelMenusu("direktor"),
-          {
-            baslik: "Talep ve Destek",
-            acilir: false,
-            ogeler: [{ ad: "Talep ve Destek", yakinda: true }],
-          },
-        ]}
-        aktif={null}
-      />,
+      <PanelMenusu gruplar={panelMenusu("direktor")} aktif={null} />,
     );
-    expect(html.match(/aria-disabled="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(2);
+    expect(html).toContain(">Yeni Medya programı</span>");
+    expect(html).toContain(">Animasyon programı</span>");
     expect(html).not.toContain(">yakında<");
     expect(html).not.toContain("opacity-60");
   });
@@ -67,7 +58,7 @@ describe("PanelMenusu", () => {
     const secili = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
     expect(secili).toContain('href="/program/ilerleme"');
     const sprint = html.match(
-      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Sprint<\/span>/,
+      /<button[^>]*aria-expanded="(true|false)"[^>]*>(?:(?!<\/button>)[\s\S])*>Yazılım programı<\/span>/,
     );
     expect(sprint?.[1]).toBe("true");
     expect(sprint?.[0]).toContain("bg-menu-secili");

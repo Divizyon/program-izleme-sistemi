@@ -1259,22 +1259,18 @@
 /* ======================================================================
  * Etkileşim dili (deneme/ui-ux, 14 Aralık): kare köşe, Riviera Blue derinlik,
  * marka turuncusu ışık. JavaScript tarafı components/EtkilesimKatmani.tsx:
- * zemin ağı (canvas) ve imlecin kart üzerindeki yeri (--mx / --my). Hepsi
- * hareketi azaltma tercihinde kapanır.
+ * zemin ağı (canvas). Hepsi hareketi azaltma tercihinde kapanır.
  * ====================================================================== */
 
-/* ---- Kart: imleci izleyen ışık çerçevesi ve derinlik gölgesi ---- */
+/* ---- Kart: derinlik gölgesi ---- */
 .kart {
   position: relative;
 }
 /* Kutuların köşesi (deneme/ui-ux, 15 Aralık): bütün kartlar ve ana sayfanın
- * çerçeveli kutuları 7px; kart ışığı çerçevesi de aynı köşeyi izler. */
+ * çerçeveli kutuları 7px. */
 .kart,
 .cerceve-pano {
   border-radius: var(--radius-md);
-}
-.kart::after {
-  border-radius: inherit;
 }
 /* İçinde açılır liste (AcilirFiltre) açık olan kart öne çıkar. Kartlar
  * kaydırma animasyonuyla ayrı katman olduğu için listenin z-index'i kartın
@@ -1282,29 +1278,9 @@
 .kart:has([data-acik="true"]) {
   z-index: 20;
 }
-.kart::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  padding: 1px;
-  background: radial-gradient(
-    18rem circle at var(--mx, 50%) var(--my, 0%),
-    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 75%, transparent) 0%,
-    color-mix(in srgb, var(--kart-isik, var(--color-brand)) 25%, transparent)
-      40%,
-    transparent 72%
-  );
-  mask:
-    linear-gradient(black 0 0) content-box exclude,
-    linear-gradient(black 0 0);
-  opacity: 0;
-  transition: opacity 300ms ease-out;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  /* deneme/ui-ux (16 Aralık): üzerine gelince sarı ışık çerçevesi kapalı
-     (kullanıcı kararı); .kart::after hep opacity 0. Gölge kalır. */
+  /* Üzerine gelince ışık çerçevesi yok (kullanıcı kararı, 16 Aralık);
+     yalnız gölge değişir. */
   .kart:hover {
     box-shadow:
       0 18px 40px -22px color-mix(in srgb, var(--color-siyah) 30%, transparent),
@@ -1313,7 +1289,7 @@
 }
 
 /* Kutular üzerine gelince yerinden oynamaz (kullanıcı kararı): eğilme,
- * büyüme ve yükselme yok; yalnızca ışık çerçevesi ve gölge değişir. */
+ * büyüme ve yükselme yok; yalnızca gölge değişir. */
 :is(.kart, .one-cikan-kart):hover {
   translate: none;
   scale: none;
@@ -1358,7 +1334,6 @@
 /* ---- Metal yüzeyler (ana sayfa; sarı ve siyah) ----
  * İçindeki token'lar yüzeye göre yeniden tanımlanır; içerideki
  * text-foreground, bg-muted, bg-card, border-border … kendiliğinden uyar.
- * --kart-isik: imleci izleyen çerçeve ışığının rengi (.kart::after).
  * Arada bir yüzeyden yumuşak, çapraz bir parıltı geçer (::before). */
 .metal-yuzey {
   position: relative;
@@ -1475,7 +1450,6 @@
   --color-muted-hover: color-mix(in srgb, white 55%, transparent);
   --color-card: color-mix(in srgb, white 28%, transparent);
   --color-border: color-mix(in srgb, var(--color-siyah) 16%, transparent);
-  --kart-isik: var(--color-siyah);
 
   color: var(--color-foreground);
   background-color: var(--color-brand);
@@ -1510,7 +1484,7 @@
 }
 
 /* Dikkat gerektirenler: metalik siyah (kenar menüsüyle aynı yüzey), yazılar
- * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi, kart ışığı). İçteki satırlar yarı saydam açık katman. */
+ * açık; sarı yalnız yüzeylerde (ikon kutusu, ok düğmesi). İçteki satırlar yarı saydam açık katman. */
 .yuzey-siyah,
 [data-mode="gece"] .deste-onde,
 [data-mode="gece"] main[data-giris] {
@@ -1525,7 +1499,6 @@
   --color-muted-hover: color-mix(in srgb, white 15%, transparent);
   --color-card: color-mix(in srgb, white 5%, transparent);
   --color-border: color-mix(in srgb, white 12%, transparent);
-  --kart-isik: var(--color-brand);
   --parilti-rengi: var(--color-brand);
   --color-baslik-cizgi: var(--color-brand);
 
