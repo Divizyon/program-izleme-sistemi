@@ -64,7 +64,7 @@ export function SprintCiktisiBolumu({
     >
       <h2
         id="sprint-ciktisi"
-        className="flex items-center gap-2 font-heading text-heading-md text-foreground before:h-5 before:w-1 before:rounded-full before:bg-primary"
+        className="flex items-center gap-2 font-heading text-heading-md text-foreground"
       >
         {M.baslik}
       </h2>

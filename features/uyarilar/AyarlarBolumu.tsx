@@ -86,7 +86,7 @@ export async function AyarlarBolumu() {
     >
       <h2
         id="ayarlar-basligi"
-        className="flex items-center gap-2 font-heading text-heading-md before:h-5 before:w-1 before:rounded-full before:bg-primary"
+        className="flex items-center gap-2 font-heading text-heading-md"
       >
         Ayarlar
       </h2>

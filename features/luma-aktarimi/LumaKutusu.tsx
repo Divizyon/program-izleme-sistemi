@@ -12,7 +12,7 @@ export function LumaKutusu({ children }: { children: ReactNode }) {
       className="flex h-full w-full flex-col gap-3 rounded-md border border-border bg-card p-5 shadow-card"
     >
       {/* tasarim-kurallari-yoksay: İçe aktar kutusunun büyük başlığı (istisna, DESIGN_RULES §13). */}
-      <h2 className="flex items-center gap-2 font-heading text-heading-lg text-foreground before:h-6 before:w-1 before:bg-baslik-cizgi">
+      <h2 className="flex items-center gap-2 font-heading text-heading-lg text-foreground">
         İçe aktar · Luma kayıtları (CSV)
       </h2>
       {children}
