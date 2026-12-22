@@ -32,7 +32,8 @@ import type { Profil } from "./veri";
 // kararır, kullanıcı aynı sayfada kalır (AC-3, AC-9). Yerel <dialog> kullanılır:
 // odak modalın içinde kalır, Esc kapatır, arkası etkisizdir. Solda bölüm
 // menüsü (Hesap, Görünüm, Veri, Yardım), sağda seçilen bölüm (AC-4). Ekranın tam
-// ortasında açılır (195). Veri bölümü (195) yalnız rolün görebildiği veri
+// ortasında açılır (195). Boyutu sabittir: bölüm değişince pencere büyüyüp
+// küçülmez, sığmayan içerik sağda kayar (22 Aralık). Veri bölümü (195) yalnız rolün görebildiği veri
 // ekranı varsa görünür.
 
 const TUM_BOLUMLER = [
@@ -99,9 +100,9 @@ export function AyarlarModali({
       onClick={(e) => {
         if (e.target === e.currentTarget) kapat();
       }}
-      className="fixed inset-0 m-auto w-full max-w-3xl border border-border bg-card p-0 text-foreground shadow-md backdrop:bg-siyah/50"
+      className="fixed inset-0 m-auto h-176 w-full max-w-3xl overflow-hidden border border-border bg-card p-0 text-foreground shadow-md backdrop:bg-siyah/50"
     >
-      <div className="flex min-h-96 flex-col md:flex-row">
+      <div className="flex h-full flex-col md:flex-row">
         <nav
           aria-label="Ayarlar bölümleri"
           className="flex shrink-0 flex-col gap-1 border-b border-border bg-sidebar p-4 md:w-48 md:border-r md:border-b-0"
@@ -143,20 +144,22 @@ export function AyarlarModali({
           </div>
         </nav>
 
-        <div className="relative flex min-w-0 flex-1 flex-col p-6">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <button
             type="button"
             onClick={kapat}
             aria-label="Ayarları kapat"
-            className="absolute top-3 right-3 inline-flex size-9 items-center justify-center text-foreground hover:bg-muted"
+            className="absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center text-foreground hover:bg-muted"
           >
             <Ikon ad="kapat" />
           </button>
           <div
+            // Bölüm değişince içerik en üstten başlar.
+            key={bolum}
             role="tabpanel"
             id={`${sekmeId}-${bolum}-panel`}
             aria-labelledby={`${sekmeId}-${bolum}`}
-            className="flex flex-col gap-6"
+            className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-6"
           >
             {bolum === "hesap" ? (
               <HesapBolumu profil={profil} />

@@ -17,7 +17,7 @@ const TUR_BEKLEMESI = 900;
  * Sağ üstteki profil alanı: solda ad soyad, sağda halkalı fotoğraf (yoksa
  * baş harfler); tuvaldeki tasarım (195 · 2). Rol görünmez, düğmenin
  * ekran okuyucu adında kalır. Tıklanınca altında küçük hesap penceresi
- * açılır (195 · 3); pencerenin "Profil" ve "Ayarlar" seçenekleri ayarlar
+ * açılır (195 · 3); pencerenin "Ayarlar" seçeneği ayarlar
  * modalını (181) açar. Tanıtım turu (207) da buradan açılır: bu tarayıcıda
  * ilk girişte kendiliğinden, sonra Ayarlar › Yardım'dan.
  */
