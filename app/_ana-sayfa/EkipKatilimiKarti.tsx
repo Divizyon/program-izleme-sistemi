@@ -2,13 +2,14 @@ import { KUTU } from "@/components/gorunum";
 import { ekipKarsilastirmaErisimi } from "@/features/ekip-haftalik-karsilastirma/erisim";
 import { karsilastirmaVerisiniOku } from "@/features/ekip-haftalik-karsilastirma/veri";
 import { devamla } from "@/lib/devam-sayilari";
+import { ornekKatilimGirdisi } from "@/lib/ornek-program-verisi";
 import { oturumuOku } from "@/lib/oturum";
 
-import { ekipKatilimiModeli } from "./ekip-katilimi";
-import { EkipKatilimiGrafigi } from "./EkipKatilimiGrafigi";
+import { ekipKatilimiModeli, programKatilimModelleri } from "./ekip-katilimi";
+import { EkipKatilimiYigini } from "./EkipKatilimiYigini";
 
 /**
- * Ana sayfa · Ekiplerin toplam etkinlik katılımı (Dashboard V1). Ekiplerin
+ * Ana sayfa · Programların etkinlik katılımı (Dashboard V1). Ekiplerin
  * haftalık devam karşılaştırmasının (T-32.1) yetkisi ve okuması (programın
  * sprintleri dahil). Tarayıcıya yalnız ekip adı ve oranlar gider.
  */
@@ -27,6 +28,16 @@ export async function EkipKatilimiKarti() {
       </section>
     );
   }
-  const model = await devamla(veri, () => ekipKatilimiModeli(veri));
-  return <EkipKatilimiGrafigi model={model} />;
+  const modeller = await devamla(veri, () => programKatilimModelleri(veri));
+  const ornek = (program: "animasyon" | "yeni_medya") =>
+    ekipKatilimiModeli(ornekKatilimGirdisi(program, veri));
+  return (
+    <EkipKatilimiYigini
+      modeller={{
+        yazilim: modeller.yazilim,
+        animasyon: ornek("animasyon"),
+        yeni_medya: ornek("yeni_medya"),
+      }}
+    />
+  );
 }

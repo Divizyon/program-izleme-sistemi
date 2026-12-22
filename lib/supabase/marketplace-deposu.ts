@@ -5,7 +5,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Gun } from "@/lib/devam";
 import { getServerEnv } from "@/lib/env";
-import type { SayimDonemi } from "@/lib/gerceklesen-urun-sayimi";
+import {
+  programUrunSayilari,
+  type ProgramUrunSayilari,
+} from "@/lib/gelisim-programi";
+import {
+  gerceklesenUrunSayimi,
+  type SayimDonemi,
+} from "@/lib/gerceklesen-urun-sayimi";
 import {
   gerceklesenOzeti,
   urunEkipleri,
@@ -360,4 +367,80 @@ export async function urunDalDonemleriniOku(): Promise<ReadonlyMap<
         u.period_id == null ? null : (donem.get(String(u.period_id)) ?? null),
     });
   return harita;
+}
+
+/** Dönemin ürünlerinin programlara dağılımı; ürün ve üye kimliği içermez. */
+async function programSayilari(
+  baslangic: Gun,
+  bitis: Gun,
+): Promise<ProgramUrunSayilari> {
+  "use cache: remote";
+  cacheLife(OZET_ONBELLEGI);
+  const mp = marketplace();
+  const [urunler, kategoriler] = await Promise.all([
+    sayfaliOku((bas, son) =>
+      mp
+        .from(MARKETPLACE_GORUNUMU)
+        .select("product_id, category, status, published_at, is_past_period")
+        .order("product_id", { ascending: true })
+        .range(bas, son),
+    ),
+    mp.from("categories").select("code, unit"),
+  ]);
+  const hata = urunler.hata ?? kategoriler.error;
+  if (hata) throw new Error(`Program dağılımı okunamadı: ${hata.message}`);
+  const satirlar = (urunler.satirlar ?? []) as unknown as {
+    product_id: string;
+    category: string | null;
+    status: "published" | "archived";
+    published_at: string | null;
+    is_past_period: boolean;
+  }[];
+  const birim = new Map(
+    ((kategoriler.data ?? []) as { code: string; unit: string | null }[]).map(
+      (k) => [k.code, k.unit],
+    ),
+  );
+  const urunBirimi = new Map<string, string>();
+  for (const u of satirlar) {
+    const b = u.category && birim.get(u.category);
+    if (b) urunBirimi.set(u.product_id, b);
+  }
+  const sayim = gerceklesenUrunSayimi(
+    satirlar.map((u) => ({
+      id: u.product_id,
+      durum: u.status,
+      ilkYayinTarihi: u.published_at,
+      gecmisDonem: u.is_past_period,
+      // Program dağılımında kullanılmaz.
+      olgunluk: null,
+      sprintEslesme: "yok",
+      sprintId: null,
+      kaynak: null,
+      uyeKimlikleri: [],
+    })),
+    { baslangic, bitis },
+  );
+  return programUrunSayilari(
+    sayim.urunler.map((u) => u.id),
+    urunBirimi,
+  );
+}
+
+/**
+ * Dönemin gerçekleşen ürünlerinin gelişim programlarına dağılımı (Direktörlük
+ * Özeti · Çıkan ürün, z8r3feekvg). Hangi ürünün sayıldığı E6-T10'un kuralıdır
+ * (gerceklesenUrunSayimi); program kategorinin birimidir (categories.unit).
+ * Üye kimliği okunmaz. İzin yoksa ya da okunamazsa null.
+ */
+export async function programUrunSayilariniOku(
+  donem: SayimDonemi,
+): Promise<ProgramUrunSayilari | null> {
+  try {
+    if (!(await marketplaceBagimliliklari.izinVar())) return null;
+    return await programSayilari(donem.baslangic, donem.bitis);
+  } catch (hata) {
+    console.error("[marketplace]", hata);
+    return null;
+  }
 }
