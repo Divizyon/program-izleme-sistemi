@@ -54,6 +54,10 @@ const OLGUNLUK_RENGI: Record<
   discontinued: "var(--color-chart-8)",
 };
 
+/** Kutunun arkasındaki soluk fotoğraf; dosya adı program ya da olgunluk kodudur. */
+const kutuFotografi = (kod: DalKodu | OlgunlukAnahtari) =>
+  `url(/kutu-fotograflari/${kod}.jpg)`;
+
 const degisken = (v: Record<string, string | number>) => v as CSSProperties;
 
 type OlgunlukAnahtari = (typeof OLGUNLUK_KUTULARI)[number]["kod"];
@@ -66,6 +70,7 @@ interface Kutu {
   ad: string;
   sayi: number;
   z: string;
+  foto?: string;
   secili: boolean;
   kucuk?: boolean;
   sec: () => void;
@@ -76,7 +81,11 @@ function KutuDugmesi({ k }: { k: Kutu }) {
     <button
       type="button"
       className={`sbx${k.kucuk ? " sm" : ""}${k.secili ? " on" : ""}`}
-      style={degisken({ flex: Math.max(k.sayi, 1), "--z": k.z })}
+      style={degisken({
+        flex: Math.max(k.sayi, 1),
+        "--z": k.z,
+        "--foto": k.foto ?? "none",
+      })}
       aria-pressed={k.secili}
       onClick={k.sec}
     >
@@ -196,6 +205,7 @@ export function ProgramUrunleriPanosu({
         ad: d.ad,
         sayi: donemde.filter((u) => u.dal === d.kod).length,
         z: DAL_RENGI[d.kod],
+        foto: kutuFotografi(d.kod),
         secili: false,
         sec: () => programSec(d.kod),
       }));
@@ -207,6 +217,7 @@ export function ProgramUrunleriPanosu({
     ad: o.ad,
     sayi: programda.filter((u) => u.olgunluk === o.kod).length,
     z: OLGUNLUK_RENGI[o.kod],
+    foto: kutuFotografi(o.kod),
     secili: pencere?.tur === "olgunluk" && pencere.kod === o.kod,
     sec: () => olgunlukSec(o.kod),
   }));
