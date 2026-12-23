@@ -83,7 +83,7 @@ describe("zamanSayilari", () => {
       zamaninda: 1,
       gec: 1,
       erken: 1,
-      enUzun: { gun: 5, kart: "Kart g1" },
+      enUzun: 5,
       ortalama: 3.5,
     });
   });
@@ -96,30 +96,24 @@ describe("zamanSayilari", () => {
 
 describe("epicKirilimi", () => {
   it("epic etiketine göre kapanan / toplam; etiketsiz kart girmez", () => {
-    const satirlar = epicKirilimi(
-      {
-        kartlar: [
-          { id: "1", durum: "closed" },
-          { id: "2", durum: "open" },
-          { id: "3", durum: "closed" },
-          { id: "4", durum: "open" },
-        ],
-        etiketler: new Map([
-          ["1", ["pi-e2"]],
-          ["2", ["pi-e2"]],
-          ["3", ["gnl-e1"]],
-        ]),
-      },
-      new Map([
-        ["pi", "Program İzleme"],
-        ["gnl", "Divizyon Günlüğü"],
+    const satirlar = epicKirilimi({
+      kartlar: [
+        { id: "1", durum: "closed" },
+        { id: "2", durum: "open" },
+        { id: "3", durum: "closed" },
+        { id: "4", durum: "open" },
+      ],
+      etiketler: new Map([
+        ["1", ["pi-e2"]],
+        ["2", ["pi-e2"]],
+        ["3", ["gnl-e1"]],
       ]),
-    );
+    });
     expect(satirlar).toEqual([
       {
         anahtar: "gnl-e1",
         squad: "gnl",
-        ad: "Divizyon Günlüğü · Epic 1",
+        ad: "Günlük · Epic 1",
         kapanan: 1,
         toplam: 1,
         ekipSirasi: 0,
@@ -218,7 +212,12 @@ describe("sprintRaporuModeli", () => {
       ["Alfa", "Devam düşük"],
       ["Beta", "Geride"],
     ]);
-    expect(model.geride.map((g) => g.ad)).toEqual(["Alfa", "Beta"]);
+  });
+
+  it("plan, zaman ve kapanış kartlarında açıklama yazmaz (PO, 23 Aralık)", () => {
+    for (const k of [...model.plan, ...model.zaman, ...model.kapanis])
+      expect(k.alt).toBeUndefined();
+    expect(model.kapanis[0]?.etiket).toBe("Hedeflenen");
   });
 
   it("plan kaydı yoksa başlangıç, eklenen ve çıkarılan Veri yok", () => {

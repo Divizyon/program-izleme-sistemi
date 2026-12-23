@@ -2644,16 +2644,8 @@ thead > tr.bg-krem > th:last-child {
 .pdf-satir b {
   color: var(--color-foreground);
 }
-.pdf-satir-iki {
-  grid-template-columns: 1.4fr 1fr;
-}
 .pdf-satir-ekip {
   grid-template-columns: 1.8fr 0.8fr 1fr 1fr 1.2fr;
-}
-.pdf-metin {
-  flex: none;
-  font-size: calc(var(--u) * 0.9);
-  line-height: 1.4;
 }
 .pdf-yorum {
   flex: none;
