@@ -43,6 +43,9 @@
 
 - **Bağlantı:** Her üründe "Ürüne git" yazar ve ürünün Marketplace sayfasını açar; durdurulan üründe de. Ürünün sayfası yoksa Marketplace ana sayfası açılır. `MARKETPLACE_SITE_URL` boşsa adres `https://marketplace.divizyon.dev/`.
 - **Örnek olgunluk:** Olgunluğu Marketplace'te girilmemiş ürün (ör. 2024 Güz) bu panoda ürün kimliğinden sabit üretilen örnek bir seviyeyle sayılır (`ornekOlgunluk`). Kaydedilmez, ekranda örnek olduğu yazmaz. Gerçek seviyeler girilince silinir.
+- **Kutu fotoğrafları:** Program ve olgunluk kutularının arkasında soluk fotoğraf durur (`public/kutu-fotograflari/<kod>.jpg`); kutunun rengi kalır. Kategori kutuları düz renktir. Hepsi CC0:
+  - `yazilim`: stocksnap.io FSPLFPQBCZ · `animasyon`: rawpixel.com 5911590 · `yeni_medya`: stocksnap.io TBGNSSQV6B · `demo`: stocksnap.io DZ1EFM9PIK
+  - `live`: Wikimedia Commons, Falcon 9 kalkışı · `beta`: Wikimedia Commons, "Richtige Höhe der Befestigung am Stativ.jpg" · `discontinued`: Wikimedia Commons, "Stop sign 2.jpg"
 
 ## Kararlar
 

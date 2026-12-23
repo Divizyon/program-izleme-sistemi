@@ -79,6 +79,15 @@ describe("donemlikIlerlemeYokDurumlari", () => {
     );
   });
 
+  it("açıklamada yetkinlik ekrandaki adıyla yazar (PO, 23 Aralık)", () => {
+    const [d] = durumlar([
+      katilimci("d2", "Kendi işin"),
+      katilimci("d3", "Kendi işin"),
+    ]);
+    expect(d.aciklama).toContain("Sahiplik (2 dönem)");
+    expect(d.yetkinlikler[0].yetkinlikId).toBe("Kendi işin");
+  });
+
   it("yalnızca son dönemde ilerleme yoksa durum dönmez", () => {
     expect(durumlar([katilimci("d3", "İletişim")])).toEqual([]);
   });

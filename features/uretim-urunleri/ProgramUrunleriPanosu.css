@@ -231,6 +231,7 @@
 /* Orantılı kutu: ad ve sayı ortada, alt alta (PO, 23 Aralık) */
 .purt .sbx {
   position: relative;
+  isolation: isolate;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -240,7 +241,8 @@
   min-width: 0;
   /* Ad ve sayı her zaman okunur (208). */
   min-height: 116px;
-  padding: 6px 10px;
+  /* Alt boşluk yazıyı ortadan 8px yukarı alır. */
+  padding: 6px 10px 22px;
   border: 0;
   border-radius: 5px;
   /* Dolu seri rengi; yazı bütün kutularda aynı (DESIGN_RULES §4). */
@@ -250,6 +252,16 @@
   cursor: pointer;
   box-sizing: border-box;
   transition: transform 0.15s;
+}
+/* Soluk fotoğraf rengin üstünde, yazının altında; fotoğrafı olmayan kutu düz renk. */
+.purt .sbx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--foto) 62% center / cover;
+  opacity: 0.22;
 }
 .purt .sbx:hover {
   transform: translateY(-2px);
@@ -266,7 +278,7 @@
   text-transform: uppercase;
 }
 .purt .sbx b {
-  font: 800 56px/1 var(--font-heading);
+  font: 800 54px/1 var(--font-heading);
 }
 .purt .sbx.on {
   box-shadow:
@@ -281,19 +293,19 @@
 }
 .purt .sbx.sm span {
   min-width: 0;
-  font-size: 18px;
+  font-size: 16px;
   overflow-wrap: break-word;
 }
 .purt .sbx.sm b {
   flex: none;
-  font-size: 26px;
+  font-size: 24px;
 }
 @media (max-width: 639px) {
   .purt .sbx:not(.sm) {
     padding-inline: 8px;
   }
   .purt .sbx:not(.sm) b {
-    font-size: 44px;
+    font-size: 42px;
   }
   .purt .sbx.sm span {
     font-size: 15px;

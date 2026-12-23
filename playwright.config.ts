@@ -41,9 +41,14 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
+  // Paralel tarayıcılar işlemciyi paylaşırken varsayılan 5 sn yetmiyor.
+  expect: { timeout: 15_000 },
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
+    // Giriş animasyonu başsız tarayıcıda işlemciyi doldurup testleri zaman
+    // aşımına düşürüyor; hareketi azaltma tercihiyle animasyon çalışmaz.
+    contextOptions: { reducedMotion: "reduce" },
     // Tanıtım turu (207) ilk girişte açılıp ekranı kaplar; testlerde görülmüş say.
     storageState: {
       cookies: [],

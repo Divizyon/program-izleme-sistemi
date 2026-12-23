@@ -39,7 +39,7 @@ describe("kisiYetkinlikleri", () => {
     expect(kisiler.k1!.map((d) => d.id)).toEqual(["d2", "d1"]);
     expect(kisiler.k1![1]!.yetkinlikler).toEqual([
       "İletişim",
-      "Teknik liderlik",
+      "Teknik derinlik",
     ]);
     expect(kisiler.k2![0]!.yetkinlikler).toEqual(["Sahiplik"]);
   });
@@ -69,7 +69,7 @@ describe("kisiYetkinlikleri", () => {
       "Geri bildirim": 2,
       "Takım çalışması": 2.5,
       İletişim: 3,
-      "Teknik liderlik": 3.5,
+      "Teknik derinlik": 3.5,
       "Yeni yetkinlik": 4,
     });
   });

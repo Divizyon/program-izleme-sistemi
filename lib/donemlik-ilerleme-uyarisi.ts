@@ -1,4 +1,5 @@
 import type { IsaretTuru, YetkinlikIsareti } from "@/lib/ilerleme-isareti";
+import { yetkinlikAdi } from "@/lib/yetkinlik-adlari";
 
 // "Birden fazla dönem ilerleme yok" uyarısının kural fonksiyonu · E7-T03
 // (AC-01.6). Kural: docs/kurallar/donemlik-ilerleme-uyarisi.md.
@@ -52,7 +53,7 @@ export interface UyariDurumu {
   /** Uyarının açıldığı dönem sayısı. */
   esik: number;
   kaynak: string;
-  /** Eşiği geçen yetkinlikler, uzun seri önce. */
+  /** Eşiği geçen yetkinlikler (ekrandaki adıyla), uzun seri önce. */
   yetkinlikler: readonly { yetkinlikId: string; ad: string; donem: number }[];
 }
 
@@ -148,7 +149,7 @@ export function donemlikIlerlemeYokDurumlari(
     if (!y) {
       k.yetkinlikler.set(
         i.yetkinlikId,
-        (y = { ad: i.yetkinlikAdi, donemler: new Set() }),
+        (y = { ad: yetkinlikAdi(i.yetkinlikAdi), donemler: new Set() }),
       );
     }
     y.donemler.add(s);

@@ -87,6 +87,20 @@ describe("esikListesi", () => {
       },
     ]);
   });
+
+  it("360 adı ekrandaki adıyla ve ona göre sıralı; eşik kimlikle eşleşir", () => {
+    const liste = esikListesi(
+      [
+        { id: Y1, ad: "İş ve ekip" },
+        { id: Y2, ad: "Teknik kararlar" },
+      ],
+      [{ yetkinlikId: Y1, esik: 0.3, degisti: "2026-12-11T09:00:00Z" }],
+    );
+    expect(liste.map((s) => [s.yetkinlikId, s.yetkinlikAdi, s.esik])).toEqual([
+      [Y2, "Geri bildirim", VARSAYILAN_ILERLEME_ESIGI],
+      [Y1, "Takım çalışması", 0.3],
+    ]);
+  });
 });
 
 describe("diğer", () => {
