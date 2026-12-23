@@ -38,9 +38,9 @@ describe("ekranOkumasi", () => {
     ]);
   });
 
-  it("başka hatada fırlatır; eksik veriyle devam etmez", async () => {
+  it("başka hatada da undefined; çağıran görünümleri tek tek okur", async () => {
     yanit = { data: null, error: { code: "57014", message: "zaman aşımı" } };
     const { ekranOkumasi } = await import("./ekran-okumasi-deposu");
-    await expect(ekranOkumasi("talep_ekrani")).rejects.toThrow("zaman aşımı");
+    expect(await ekranOkumasi("talep_ekrani")).toBeUndefined();
   });
 });

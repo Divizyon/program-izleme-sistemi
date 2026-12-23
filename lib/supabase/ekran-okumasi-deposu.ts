@@ -14,8 +14,8 @@ import { servisIstemcisi } from "@/lib/supabase/servis";
 const yokBitis = new Map<string, number>();
 
 /**
- * Görünüm adı → satırlar; aynı çizimde bir kez. Fonksiyon henüz yoksa
- * undefined: çağıran görünümleri tek tek okur. Başka hata fırlatılır.
+ * Görünüm adı → satırlar; aynı çizimde bir kez. Fonksiyon yoksa ya da
+ * hata verirse (ör. süre aşımı) undefined: çağıran görünümleri tek tek okur.
  */
 export const ekranOkumasi = cache(
   async (
@@ -27,11 +27,12 @@ export const ekranOkumasi = cache(
     )
       .schema("izleme")
       .rpc(fonksiyon);
-    if (error?.code === FONKSIYON_YOK) {
+    if (error) {
+      if (error.code !== FONKSIYON_YOK)
+        console.error(`[${fonksiyon}] okunamadı, görünümler tek tek:`, error);
       yokBitis.set(fonksiyon, performance.now() + YOKLAMA_ARALIGI_MS);
       return undefined;
     }
-    if (error) throw new Error(`${fonksiyon} okunamadı: ${error.message}`);
     return data as Record<string, unknown[]>;
   },
 );
