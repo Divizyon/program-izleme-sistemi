@@ -2821,3 +2821,15 @@ table.sr-only > caption {
 .liste-sigar > tbody > tr > td {
   height: clamp(1.75rem, calc((100dvh - 24rem) / 10), 3.75rem);
 }
+
+/* Genel 40px satır kuralı (§8) alçak ekranda sayfayı kaydırıyordu. */
+.liste-sigar > tbody > tr,
+.envanter-sigar > tbody > tr {
+  height: auto;
+}
+
+/* Envanter Değerlendirmesi: 8 satır da aynı şekilde sığar (PO, 23 Aralık). */
+.envanter-sigar > tbody > tr > * {
+  height: clamp(2.125rem, calc((100dvh - 24rem) / 8), 3.0625rem);
+  padding-block: 0.125rem;
+}

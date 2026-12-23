@@ -10,6 +10,7 @@ import { degerlendirme360uOku } from "@/lib/degerlendirme-360-oku";
 import { Degerlendirme360Paneli } from "./Degerlendirme360Paneli";
 import { programEkipAdlari } from "./depo";
 import { ilerlemeyiHazirla } from "./ilerleme-erisimi";
+import { sayfaVerisi } from "./sayfa-verisi";
 import { ilerlemeyiHesapla } from "@/lib/degerlendirme-360/ilerleme-hesabi";
 import { SAYFA } from "@/components/gorunum";
 
@@ -40,7 +41,7 @@ export async function Degerlendirme360Ekrani({
   // okunamazsa işaretler hesaplanmaz ("İlerleme işaretleri henüz alınmadı.").
   const [oturum, { sonuc, esikler }, programEkipleri] = await Promise.all([
     oturumuOku(),
-    degerlendirme360uOku("ekran"),
+    degerlendirme360uOku(program === "yazilim" ? "ekran" : "ornek"),
     programEkipAdlari(),
   ]);
 
@@ -58,9 +59,9 @@ export async function Degerlendirme360Ekrani({
   }
 
   // E5-T07: işaretler (E5-T06) bu ekranın okuduğu veriden hesaplanır;
-  // katılımcı adları için erişim kaydı yazılır.
+  // katılımcı adları için erişim kaydı yazılır. Yalnız ilk sayfa kullanır.
   const ilerleme =
-    sonuc.durum === 200
+    sonuc.durum === 200 && program === "yazilim" && sayfa === "genel"
       ? await ilerlemeyiHazirla(
           ilerlemeyiHesapla({
             veri: sonuc.veri,
@@ -75,7 +76,7 @@ export async function Degerlendirme360Ekrani({
     <main className={SAYFA}>
       <OzeteDon adres={guvenliGeriAdresi(geri)} />
       <Degerlendirme360Paneli
-        ilkVeri={sonuc.durum === 200 ? sonuc.veri : null}
+        ilkVeri={sonuc.durum === 200 ? sayfaVerisi(sonuc.veri, sayfa) : null}
         ilkHata={
           sonuc.durum === 502
             ? `${KAYNAK_ULASILAMIYOR.degerlendirme} Yenile'yi deneyin.`

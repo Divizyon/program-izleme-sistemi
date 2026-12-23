@@ -64,7 +64,7 @@ export function KatilimciPuanlari({
         <Bos>{M.katilimciYok}</Bos>
       ) : (
         <>
-          <TabloKabi>
+          <TabloKabi className="envanter-sigar">
             <thead>
               <tr>
                 <td colSpan={2} />
@@ -115,7 +115,11 @@ export function KatilimciPuanlari({
                       {s.katilimci}
                     </th>
                     <td
-                      className={`${HUCRE} text-label font-normal text-sonuc-soluk`}
+                      // Dar dizüstünde satır büyümesin: ad tek satırda kısalır.
+                      title={
+                        s.teknikAlan ? `${s.ekip} · ${s.teknikAlan}` : s.ekip
+                      }
+                      className={`${HUCRE} text-label font-normal text-sonuc-soluk lg:max-[90rem]:w-full lg:max-[90rem]:max-w-0 lg:max-[90rem]:truncate`}
                     >
                       {s.teknikAlan ? `${s.ekip} · ${s.teknikAlan}` : s.ekip}
                     </td>
@@ -138,7 +142,7 @@ export function KatilimciPuanlari({
                       <span className="flex items-center gap-2.5">
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-10 shrink-0 min-[90rem]:w-20 overflow-hidden rounded-hap bg-sonuc-gelismeli/60"
+                          className="hidden h-1.5 w-10 shrink-0 min-[90rem]:block min-[100rem]:w-20 overflow-hidden rounded-hap bg-sonuc-gelismeli/60"
                         >
                           <span
                             className="block h-full rounded-hap bg-canli"
@@ -166,7 +170,7 @@ export function KatilimciPuanlari({
                       {farkYaz(fark)}
                     </td>
                     <td className={HUCRE}>
-                      <span className="flex flex-col items-start gap-1">
+                      <span className="flex items-center gap-1">
                         {(etiketler.get(s.katilimciId) ?? []).map((e) => (
                           <Rozet
                             key={e}

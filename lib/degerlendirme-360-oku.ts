@@ -38,8 +38,11 @@ import { yetkinlikEsikleriniOku } from "@/lib/yetkinlik-esigi-oku";
  * - "isaret": yalnız işaret hesabı için; ekrana yalnız ekip düzeyi sayılar
  *   gider (docs/kurallar/dikkat-isaretleri.md), kişi gösterilmediği için
  *   erişim kaydı yazılmaz.
+ * - "ornek": Animasyon ve Yeni Medya sayfaları örnek veri gösterir. Rol ve
+ *   izin aynı yerde kontrol edilir, 360 görünümleri okunmaz; gerçek kişi
+ *   gösterilmediği için erişim kaydı ve aktarım log'u yazılmaz.
  */
-export type OkumaAmaci = "ekran" | "isaret";
+export type OkumaAmaci = "ekran" | "isaret" | "ornek";
 
 export interface Degerlendirme360Okumasi {
   sonuc: OkumaSonucu;
@@ -52,6 +55,13 @@ const KAYIT_YOK: TopluErisimKaydiDeposu = {
   async ekleHepsi() {},
 };
 
+/** Okuma yapılmadan yalnız rol ve izin kontrolü çalışsın diye. */
+const OKUMA_YOK = {
+  oku: async () => ({ sonuclar: [], iliskiler: [], seviyeler: [] }),
+  envanter: undefined,
+  logYaz: async () => {},
+};
+
 export const degerlendirme360uOku = cache(
   async (amac: OkumaAmaci): Promise<Degerlendirme360Okumasi> => {
     const oturum = await oturumuOku();
@@ -59,9 +69,10 @@ export const degerlendirme360uOku = cache(
       degerlendirmeyiOku({
         oturum,
         ...degerlendirme360Bagimliliklari,
+        ...(amac === "ornek" ? OKUMA_YOK : {}),
         erisimDeposu: amac === "ekran" ? erisimKaydiDeposu : KAYIT_YOK,
       }),
-      yetkinlikEsikleriniOku().catch(() => null),
+      amac === "ornek" ? null : yetkinlikEsikleriniOku().catch(() => null),
     ]);
     return { sonuc, esikler };
   },

@@ -252,6 +252,11 @@ function GrupBolumu({
                   {oge.adres ? (
                     <Link
                       href={oge.adres}
+                      prefetch={
+                        oge.adres.startsWith("/degerlendirme/")
+                          ? false
+                          : undefined
+                      }
                       aria-current={secili ? "page" : undefined}
                       onClick={sayfaSecildi}
                       className={`${ALT_SATIR} ${

@@ -283,7 +283,7 @@ describe("sayfaSekmeleri (195)", () => {
       "ekip_haftalik_karsilastirma",
       "urun_hedefi",
       "plan_ozeti",
-      // Boş program sayfaları menüden kalktı (23 Ara); adresle açılır.
+      // Ayrı sayfaları yok; adresleri değerlendirme sonuçlarına yönlenir (23 Ara).
       "yeni_medya_programi",
       "animasyon_programi",
     ]);

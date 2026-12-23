@@ -1,18 +1,9 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { ProgramTaslagiEkrani } from "@/features/program-taslagi/ProgramTaslagiEkrani";
+import { degerlendirmeAdresi } from "@/lib/degerlendirme-sayfalari";
 
-export const metadata: Metadata = {
-  title: "Animasyon Programı · Program İzleme Sistemi",
-};
-
-// Oturum çerezden okunduğu için sayfa isteğe göre oluşur; Next.js 16 bu
-// okumanın bir Suspense sınırı içinde olmasını ister.
+// Animasyon programının ayrı bir sayfası henüz yok; eski adres boş ekran yerine
+// değerlendirme sonuçlarını açar (Sıla Aktaş, 23 Aralık).
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <ProgramTaslagiEkrani ekran="animasyon_programi" />
-    </Suspense>
-  );
+  redirect(degerlendirmeAdresi("animasyon", "genel"));
 }

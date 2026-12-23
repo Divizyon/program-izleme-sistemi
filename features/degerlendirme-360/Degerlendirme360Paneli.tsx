@@ -96,7 +96,8 @@ export function Degerlendirme360Paneli({
   // Yenile sonrası seçenek listede kaldıysa korunur; kalktıysa (yayından
   // kaldırıldı) en son döneme dönülür (E5-T01).
   const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
-  const programAdi = GELISIM_PROGRAMLARI.find((p) => p.kod === program)?.ad;
+  const programBilgisi = GELISIM_PROGRAMLARI.find((p) => p.kod === program)!;
+  const programAdi = programBilgisi.ad;
   const sayfaAdi = SAYFALAR.find((s) => s.kod === sayfa)?.ad;
   const ornekProgram = program === "yazilim" ? null : program;
   // Örnek veri gerçek okumanın yetkisini izler (kişi düzeyi, kim kimi).
@@ -226,6 +227,7 @@ export function Degerlendirme360Paneli({
           secenek={secenek}
           ilerleme={ilerleme}
           baslik={baslik}
+          programAdi={programBilgisi.kisa}
         />
       )}
     </div>
@@ -239,6 +241,7 @@ function Sayfa({
   secenek,
   ilerleme,
   baslik,
+  programAdi,
 }: {
   kod: (typeof SAYFALAR)[number]["kod"];
   veri: Degerlendirme360Verisi;
@@ -246,6 +249,7 @@ function Sayfa({
   secenek: DonemSecenegi;
   ilerleme: IlerlemeVerisi | null;
   baslik: BaslikYaz;
+  programAdi: string;
 }) {
   const donemler = secilenDonemler(veri.donemler, secenek);
   // Seçenekteki dönemler aynı sprintin ekip dönemleridir.
@@ -255,6 +259,7 @@ function Sayfa({
     return (
       <GenelBakis
         baslik={baslik}
+        programAdi={programAdi}
         donemler={donemler}
         programEkipleri={programEkipleri}
         sonuc={veri.programEkipSonuclari[secenek.anahtar] ?? null}

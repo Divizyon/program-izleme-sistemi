@@ -59,6 +59,7 @@ export function GenelBakis({
   sprintId,
   ilerleme,
   kisiDuzeyi,
+  programAdi,
   baslik,
 }: {
   donemler: readonly DonemGorunumu[];
@@ -70,6 +71,7 @@ export function GenelBakis({
   /** İşaretli katılımcı sayıları; işaretler alınamadıysa null. */
   ilerleme: Sayilar | null;
   kisiDuzeyi: boolean;
+  programAdi: string;
   baslik: BaslikYaz;
 }) {
   const [ekipSecimi, setEkip] = useState<string | null>(null);
@@ -155,7 +157,12 @@ export function GenelBakis({
         </Gosterge>
       </section>
 
-      <YetkinlikOrtalamalari sonuc={sonuc} ekipler={ekipler} ekip={ekip} />
+      <YetkinlikOrtalamalari
+        programAdi={programAdi}
+        sonuc={sonuc}
+        ekipler={ekipler}
+        ekip={ekip}
+      />
     </>
   );
 }
@@ -235,10 +242,12 @@ const BANT_RENKLERI = [
 ] as const;
 
 function YetkinlikOrtalamalari({
+  programAdi,
   sonuc,
   ekipler,
   ekip,
 }: {
+  programAdi: string;
   sonuc: DonemSonuclari | null;
   ekipler: readonly string[];
   /** Çubuğun ve fark sütununun ekibi. */
@@ -255,7 +264,7 @@ function YetkinlikOrtalamalari({
       className={`${KART} flex flex-col gap-4`}
     >
       <h2 id="yetkinlik-ortalamalari" className={KART_BASLIGI}>
-        Yazılım değerlendirme sonuçları
+        {programAdi} değerlendirme sonuçları
       </h2>
       {ekip === null ? (
         <Bos>Bu dönemde değerlendirmeye katılan ekip yok.</Bos>

@@ -115,11 +115,32 @@ export function kumulatif<T extends { donem: string }>(
   return urunler.filter((u) => icinde.has(u.donem));
 }
 
-/** Programın kategorileri: çoktan aza, eşitse ada göre. */
+/** Yazılım'ın her dönemde duran kategorileri (Sıla Aktaş, 23 Aralık). */
+const YAZILIM_KATEGORILERI = [
+  "Web",
+  "Mobil",
+  "Yapay zekâ",
+  "Araç/Kütüphane",
+  "Blockchain",
+  "Oyun",
+];
+
+/**
+ * Programın kategorileri: çoktan aza, eşitse ada göre. Seçili dönemde ürünü
+ * olmayan kategori de durur (0): Yazılım'ın sabit listesi ve programın başka
+ * dönemlerinde ürünü olanlar.
+ */
 export function kategoriler(
   urunler: readonly ProgramUrunu[],
+  dal: DalKodu,
+  tumDonemler: readonly ProgramUrunu[] = urunler,
 ): { ad: string; sayi: number }[] {
-  const sayac = new Map<string, number>();
+  const sayac = new Map<string, number>(
+    [
+      ...(dal === "yazilim" ? YAZILIM_KATEGORILERI : []),
+      ...tumDonemler.filter((u) => u.dal === dal).map((u) => u.kategori),
+    ].map((ad) => [ad, 0]),
+  );
   for (const u of urunler)
     sayac.set(u.kategori, (sayac.get(u.kategori) ?? 0) + 1);
   return [...sayac]
@@ -139,12 +160,14 @@ export function ikiSutun<T extends { sayi: number }>(
   let sl = 0;
   let sr = 0;
   for (const k of kutular) {
+    // Boş kutu da yer kaplar.
+    const pay = Math.max(k.sayi, 1);
     if (sl <= sr) {
       sol.push(k);
-      sl += k.sayi;
+      sl += pay;
     } else {
       sag.push(k);
-      sr += k.sayi;
+      sr += pay;
     }
   }
   return { sol, sag, solOran: sl || 1, sagOran: sr || 1 };
