@@ -11,6 +11,7 @@ import { LumaAktarimFormu } from "../luma-aktarimi/LumaAktarimFormu";
 import { etkinliklerErisimi } from "./erisim";
 import { etkinlikUyarilari } from "./etkinlik-uyarilari";
 import { EtkinlikGorunumu } from "./EtkinlikGorunumu";
+import { ornekTakvim } from "./ornek-takvim";
 import { etkinliklerVerisiniOku } from "./veri";
 import { SAYFA } from "@/components/gorunum";
 
@@ -94,6 +95,7 @@ export async function EtkinliklerEkrani() {
         ) : (
           <EtkinlikGorunumu
             etkinlikler={veri.etkinlikler}
+            ornekler={ornekTakvim(veri.etkinlikler, simdi)}
             ekipAdlari={veri.ekipAdlari}
             simdiIlk={simdi.toISOString()}
             acikUyarilar={

@@ -131,6 +131,15 @@ export function varsayilanHafta(
   return Math.max(0, basladi - 1);
 }
 
+/**
+ * Ekranda gösterilen hafta sayısı: gelinen haftaya (`varsayilanHafta`) kadar.
+ * Gelecek haftalar gösterilmez, başlayınca eklenir; programı biten squad'da
+ * son haftasında durur.
+ */
+export function gorunenHafta(s: SquadIlerlemesi, gelinen: number): number {
+  return Math.min(s.haftaSayisi, gelinen + 1);
+}
+
 /** Yüzde, tam sayıya yuvarlı; payda 0 ise null ("Veri yok"). */
 export function yuzde(pay: number, payda: number): number | null {
   return payda > 0 ? Math.round((pay / payda) * 100) : null;

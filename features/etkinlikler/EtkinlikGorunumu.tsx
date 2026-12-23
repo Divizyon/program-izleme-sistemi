@@ -13,6 +13,7 @@ import {
   type GelisimProgrami,
   VARSAYILAN_PROGRAM,
 } from "@/lib/gelisim-programi";
+import { ornekEkipAdlari } from "@/lib/ornek-program-verisi";
 import type { OkunanUyari } from "@/lib/uyari-kayit";
 import { formatGun } from "@/lib/tarih";
 
@@ -32,6 +33,7 @@ import {
 } from "./etkinlikler";
 import { HaftaKarti } from "./HaftaKarti";
 import { KatilimDetayi } from "./KatilimSayilari";
+import type { OrnekEkranEtkinligi } from "./ornek-takvim";
 import { TakvimBasligi } from "./TakvimBasligi";
 import { TakvimKareleri } from "./TakvimKareleri";
 import { EkipKirilimiKarti, KatilimOzetiKarti, PlanKarti } from "./V1Kartlari";
@@ -53,12 +55,15 @@ const SAAT_ARALIGI_MS = 60_000;
  */
 export function EtkinlikGorunumu({
   etkinlikler: tumEtkinlikler,
+  ornekler = [],
   ekipAdlari = {},
   simdiIlk,
   acikUyarilar,
   iceAktarFormu,
 }: {
   etkinlikler: readonly EkranEtkinligi[];
+  /** Animasyon ve Yeni Medya'nın etkinlikleri (lib/ornek-program-verisi). */
+  ornekler?: readonly OrnekEkranEtkinligi[];
   /** Ekip kimliği → ad; ekip kırılımı için (E10-T05). */
   ekipAdlari?: Readonly<Record<string, string>>;
   /** Sunucunun okuma anı (ISO); ilk çizim sunucuyla aynı olsun. */
@@ -87,13 +92,18 @@ export function EtkinlikGorunumu({
   // Program filtresi (Sıla Ergezen, 22 Ara): ekran seçili programın
   // etkinlikleriyle çizilir. Program değişince açık etkinlik kapanır.
   const [program, setProgram] = useState<GelisimProgrami>(VARSAYILAN_PROGRAM);
-  const etkinlikler = tumEtkinlikler.filter((e) =>
-    etkinlikProgramlari(e.id).includes(program),
-  );
+  const programinkiler = (kod: GelisimProgrami): EkranEtkinligi[] => [
+    ...tumEtkinlikler.filter((e) => etkinlikProgramlari(e.id).includes(kod)),
+    ...ornekler.filter((e) => e.programlar.includes(kod)),
+  ];
+  const etkinlikler = programinkiler(program);
+  // Yalnız Yazılım sprint düzeninde çalışır.
+  const sprintli = program === "yazilim";
+  const ornekEkipAdi = program === "yazilim" ? {} : ornekEkipAdlari(program);
   const programSecenekleri = GELISIM_PROGRAMLARI.map((p) => ({
     deger: p.kod,
     etiket: p.ad,
-    not: `${tumEtkinlikler.filter((e) => etkinlikProgramlari(e.id).includes(p.kod)).length} etkinlik`,
+    not: `${programinkiler(p.kod).length} etkinlik`,
   }));
   const programFiltresi = (
     <section
@@ -161,10 +171,28 @@ export function EtkinlikGorunumu({
         <KatilimOzetiKarti
           turlar={turKatilimlari(ayinkiler, simdi)}
           ozetler={ozetler}
+          sprintli={sprintli}
         />
-        <EkipKirilimiKarti ozetler={ozetler} ekipAdlari={ekipAdlari} />
+        <EkipKirilimiKarti
+          ozetler={ozetler}
+          ekipAdlari={sprintli ? ekipAdlari : ornekEkipAdi}
+          sprintli={sprintli}
+        />
       </div>
     </div>
+  );
+
+  // Sprintsiz programlarda içerik kısadır (haftada iki etkinlik): takvimde
+  // kartlar iki sıraya yayılır, boşluk kalmaz. Üstte takvim ile haftalık
+  // katılım ve özet, altta plan ile ekip kırılımı aynı çizgide biter.
+  const ikiSira = !sprintli && !liste;
+  const genisEkipKarti = (
+    <EkipKirilimiKarti
+      ozetler={ozetler}
+      ekipAdlari={ornekEkipAdi}
+      sprintli={false}
+      genis
+    />
   );
 
   return (
@@ -202,7 +230,7 @@ export function EtkinlikGorunumu({
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[23rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] 2xl:grid-cols-[24rem_minmax(0,1fr)]">
         <section
           aria-label="Etkinlik takvimi"
-          className={`${KUTU} flex min-w-0 flex-col gap-3 ${liste ? "lg:col-span-2" : "max-w-96"}`}
+          className={`${KUTU} flex min-w-0 flex-col gap-3 ${liste ? "lg:col-span-2" : "max-w-96"} ${ikiSira && !secili ? "lg:self-stretch" : ""}`}
         >
           <TakvimBasligi
             program={GELISIM_PROGRAMLARI.find((p) => p.kod === program)!.ad}
@@ -242,7 +270,13 @@ export function EtkinlikGorunumu({
         </section>
 
         <div
-          className={`flex min-w-0 flex-col gap-4 lg:col-start-2 lg:self-stretch ${liste ? "lg:row-start-2" : "lg:row-span-2 lg:row-start-1"}`}
+          className={`flex min-w-0 flex-col gap-4 lg:col-start-2 lg:self-stretch ${
+            liste
+              ? "lg:row-start-2"
+              : ikiSira && !secili
+                ? "lg:row-start-1"
+                : "lg:row-span-2 lg:row-start-1"
+          }`}
         >
           {secili && (
             <EtkinlikDetayi
@@ -251,7 +285,10 @@ export function EtkinlikGorunumu({
               kapat={() => setSeciliId(null)}
               sayilar={<KatilimDetayi etkinlik={secili} simdi={simdi} />}
               adListeleri={
-                <AdListeleriPaneli key={secili.id} etkinlikId={secili.id} />
+                // Örnek etkinliğin ad listesi yok.
+                ornekler.some((e) => e.id === secili.id) ? undefined : (
+                  <AdListeleriPaneli key={secili.id} etkinlikId={secili.id} />
+                )
               }
               uyarilar={
                 acikUyarilar && (
@@ -264,8 +301,26 @@ export function EtkinlikGorunumu({
           <div className={liste ? "grid flex-1" : "grid"}>
             <HaftaKarti {...hafta} />
           </div>
-          {!liste && altKartlar}
+          {ikiSira ? (
+            <>
+              <KatilimOzetiKarti
+                turlar={turKatilimlari(ayinkiler, simdi)}
+                ozetler={ozetler}
+                sprintli={false}
+                genis
+              />
+              {/* Etkinlik ayrıntısı açıkken sağ sütun iki sırayı da kaplar. */}
+              {secili && genisEkipKarti}
+            </>
+          ) : (
+            !liste && altKartlar
+          )}
         </div>
+        {ikiSira && !secili && (
+          <div className="grid min-w-0 lg:col-start-2 lg:row-start-2 lg:self-stretch">
+            {genisEkipKarti}
+          </div>
+        )}
 
         {/* Etkinlik ayrıntısı açıkken sağ sütun çok uzar; plan kartı uzamaz. */}
         <div

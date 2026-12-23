@@ -4,9 +4,12 @@ import {
   ORNEK_PROGRAMLAR,
   ornekAktifKatilimci,
   ornekEkipler,
+  ornekEkipAdlari,
   ornekEtkinlikler,
   ornekKatilan,
+  ornekKatilanEkipleri,
   ornekKatilimGirdisi,
+  ornekKayit,
 } from "./ornek-program-verisi";
 
 describe("örnek program verisi", () => {
@@ -54,6 +57,41 @@ describe("örnek program verisi", () => {
       ),
     ).toHaveLength(
       ornekKatilan(ornekEtkinlikler("2026-12-01", "2026-12-01")[0]),
+    );
+  });
+
+  it("etkinlik adı haftanın üretim adımıdır; liste bitince döner", () => {
+    const adlar = (bas: string, bit: string) =>
+      ornekEtkinlikler(bas, bit).map((x) => x.ad);
+    // Üretim başlamadan önce genel ad.
+    expect(adlar("2026-11-16", "2026-11-17")).toEqual([
+      "Yeni Medya atölyesi",
+      "Animasyon atölyesi",
+    ]);
+    expect(adlar("2026-12-14", "2026-12-17")).toEqual([
+      "Kurgu atölyesi",
+      "Konsept tasarımı atölyesi",
+      "Yayın onayı toplantısı",
+      "Storyboard toplantısı",
+    ]);
+    // Yeni Medya 5. haftada başa, Animasyon 8. haftada üretime döner.
+    expect(adlar("2026-12-21", "2026-12-21")).toEqual(["Fikir atölyesi"]);
+    expect(adlar("2027-01-14", "2027-01-14")).toEqual([
+      "Film 2 konu toplantısı",
+    ]);
+  });
+
+  it("ekip kırılımı: Animasyon tek ekip, Yeni Medya dört ekip; toplam katılana eşit", () => {
+    const [ortak] = ornekEtkinlikler("2026-12-04", "2026-12-04");
+    expect(ornekKayit(ortak)).toBe(110);
+    const ekipler = ornekKatilanEkipleri(ortak);
+    expect(ekipler).toHaveLength(ornekKatilan(ortak));
+    expect(Object.values(ornekEkipAdlari("animasyon"))).toEqual([
+      "Animasyon ekibi",
+    ]);
+    expect(Object.keys(ornekEkipAdlari("yeni_medya"))).toHaveLength(4);
+    expect(new Set(ekipler)).toEqual(
+      new Set(ORNEK_PROGRAMLAR.flatMap((p) => Object.keys(ornekEkipAdlari(p)))),
     );
   });
 });

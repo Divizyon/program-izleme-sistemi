@@ -22,6 +22,8 @@ Bütün değerler Etkinlikler ekranındaki **seçili filtrenin** etkinliklerinde
 - Ekip, kişinin etkinlik tarihindeki sprint ekibidir (Günlük `squad_id`).
 - Ekibi bilinmeyenler "Ekip bilgisi yok" satırında sayılır, toplamdan düşmez; bu satır en sondadır.
 - Sprint dışı etkinlikler ekip satırlarına girmez.
+- Animasyon ve Yeni Medya sprint düzeninde çalışmaz; bu programlar seçiliyken
+  bütün etkinlikler sayılır ve sprint göstergesi çıkmaz.
 - Ekip büyüklüğü payda olmaz. Ekipler adına göre (tr-TR) sıralanır; büyüklüğe göre sıralanmaz, karşılaştırılmaz.
 - Satırların toplamı sprint etkinliklerinin katılan toplamına eşittir.
 - Filtrede sprint etkinliği yoksa "Bu dönemde sprint etkinliği yok".
