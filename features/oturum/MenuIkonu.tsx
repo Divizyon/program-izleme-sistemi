@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 /**
  * Menü başlığı ikonları (195, tuval "Üst bar ile sayfa"). Dolu ve iki
  * renkli: koyu kısım yazı rengi (currentColor; gece açık), vurgu kehribar
- * (gece de aynı). Delikler kabuk renginde.
+ * (`canli`). Delikler kabuk renginde.
  *
  * Hareket: ikon sağa sola yavaşça döner (rotateY, hafif rotateX); beş katman
  * arka arkaya dizilip koyulaşarak derinlik verir. İkonlar aynı anda değil,
@@ -21,14 +21,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
         rx="2.5"
         className="fill-current"
       />
-      <rect
-        x="13"
-        y="3"
-        width="8"
-        height="6"
-        rx="2.5"
-        className="fill-kehribar"
-      />
+      <rect x="13" y="3" width="8" height="6" rx="2.5" className="fill-canli" />
       <rect
         x="13"
         y="11"
@@ -50,8 +43,8 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
   ),
   Katılımcılar: (
     <>
-      <circle cx="16.5" cy="8" r="3" className="fill-kehribar" />
-      <path d="M12 20c0-3 2-5 4.5-5S21 17 21 20z" className="fill-kehribar" />
+      <circle cx="16.5" cy="8" r="3" className="fill-canli" />
+      <path d="M12 20c0-3 2-5 4.5-5S21 17 21 20z" className="fill-canli" />
       <circle cx="9" cy="8" r="3.5" className="fill-current" />
       <path
         d="M2.5 21c0-3.6 2.8-6 6.5-6s6.5 2.4 6.5 6z"
@@ -71,7 +64,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
       />
       <path
         d="M3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2z"
-        className="fill-kehribar"
+        className="fill-canli"
       />
       <rect
         x="7.5"
@@ -110,7 +103,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
         fill="none"
         strokeWidth="3"
         strokeLinecap="round"
-        className="stroke-kehribar"
+        className="stroke-canli"
       />
       <circle cx="12" cy="12" r="2.2" className="fill-current" />
     </>
@@ -126,7 +119,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
         rx="4"
         className="fill-current"
       />
-      <path d="M10 7.2l6 3.3-6 3.3z" className="fill-kehribar" />
+      <path d="M10 7.2l6 3.3-6 3.3z" className="fill-canli" />
       <rect
         x="7.5"
         y="19"
@@ -141,7 +134,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
   // Film klaketi.
   "Animasyon Programı": (
     <>
-      <path d="M3 7.6l16.4-4.4 1 3.6L4 11.2z" className="fill-kehribar" />
+      <path d="M3 7.6l16.4-4.4 1 3.6L4 11.2z" className="fill-canli" />
       <rect
         x="3"
         y="11.5"
@@ -155,7 +148,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
   ),
   Ürünler: (
     <>
-      <path d="M12 2.5l8.5 4.5-8.5 4.5L3.5 7z" className="fill-kehribar" />
+      <path d="M12 2.5l8.5 4.5-8.5 4.5L3.5 7z" className="fill-canli" />
       <path d="M3.5 8.2l8 4.2v9.1l-8-4.2z" className="fill-current" />
       <path
         d="M20.5 8.2l-8 4.2v9.1l8-4.2z"
@@ -170,7 +163,7 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
         d="M6 2.5h8l5 5V19a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4 19V5A2.5 2.5 0 0 1 6 2.5z"
         className="fill-current"
       />
-      <path d="M14 2.5l5 5h-3a2 2 0 0 1-2-2z" className="fill-kehribar" />
+      <path d="M14 2.5l5 5h-3a2 2 0 0 1-2-2z" className="fill-canli" />
       <rect x="7.5" y="14" width="2" height="4" rx="1" className="fill-kabuk" />
       <rect
         x="11"
@@ -196,9 +189,9 @@ const CIZIMLER: Readonly<Record<string, ReactNode>> = {
         d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"
         className="fill-current"
       />
-      <circle cx="8" cy="10" r="1.5" className="fill-kehribar" />
-      <circle cx="12" cy="10" r="1.5" className="fill-kehribar" />
-      <circle cx="16" cy="10" r="1.5" className="fill-kehribar" />
+      <circle cx="8" cy="10" r="1.5" className="fill-canli" />
+      <circle cx="12" cy="10" r="1.5" className="fill-canli" />
+      <circle cx="16" cy="10" r="1.5" className="fill-canli" />
     </>
   ),
 };

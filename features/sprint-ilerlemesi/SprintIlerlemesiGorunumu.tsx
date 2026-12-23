@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 import { AcilirSecim } from "@/components/AcilirSecim";
 import { KUTU } from "@/components/gorunum";
 import {
   gerideMi,
+  gorunenHafta,
   haftalikArtis,
   iterasyonAdi,
   PLANDA_ESIGI,
@@ -37,9 +38,6 @@ const BEKLEYEN_TONU = "opacity-40";
 
 const UST_ETIKET = "sp-ust";
 
-/** Şeritte gösterilen iterasyon sayısı (23 Aralık). */
-const SERIT_BOYU = 5;
-
 const ESIK = Math.round(PLANDA_ESIGI * 100);
 const BOS = "Veri yok";
 const yuzdeMetni = (y: number | null) => (y === null ? BOS : `%${y}`);
@@ -52,6 +50,7 @@ export function SprintIlerlemesiGorunumu({
 }: {
   haftalar: readonly SprintHaftasi[];
   squadlar: readonly SquadIlerlemesi[];
+  /** Gelinen hafta: sonrası şeritte ve grafiklerde yer almaz. */
   varsayilan: number;
 }) {
   // Varsayılan squad: programı en uzun olan (bütün haftalar seçilebilir).
@@ -63,11 +62,7 @@ export function SprintIlerlemesiGorunumu({
   );
   const [wSecim, setW] = useState(varsayilan);
   const S = squadlar.find((s) => String(s.id) === secili) ?? squadlar[0];
-  // Bugünün haftası şeridin dışındaysa son iterasyon seçili açılır.
-  const nSel = Math.max(
-    1,
-    Math.min(S.haftaSayisi, haftalar.length, SERIT_BOYU),
-  );
+  const nSel = gorunenHafta(S, varsayilan);
   const w = Math.min(wSecim, nSel - 1);
   const seridi = haftalar.slice(0, nSel);
   // Seçili haftada programı süren squadlar; işi biten squad ekrandan çıkar.
@@ -90,7 +85,7 @@ export function SprintIlerlemesiGorunumu({
     1,
     ...etkin.flatMap((s) =>
       haftalar
-        .slice(0, s.haftaSayisi)
+        .slice(0, gorunenHafta(s, varsayilan))
         .map((_, g) =>
           Math.max(haftalikArtis(s.plan, g), haftalikArtis(s.tamamlanan, g)),
         ),
@@ -146,10 +141,7 @@ export function SprintIlerlemesiGorunumu({
               degisince={setSecili}
             />
           </div>
-          <div
-            className="sp-akis min-w-0 flex-1"
-            style={{ "--sutun": seridi.length } as CSSProperties}
-          >
+          <div className="sp-akis min-w-0 flex-1">
             {seridi.map((h, g) => (
               <button
                 key={h.id}
@@ -198,13 +190,17 @@ export function SprintIlerlemesiGorunumu({
               s={s}
               i={renkSirasi(s)}
               w={w}
-              haftalar={haftalar.slice(0, s.haftaSayisi)}
+              haftalar={haftalar.slice(0, gorunenHafta(s, varsayilan))}
               enBuyuk={enBuyuk}
               solo={solo}
             />
           ))}
         </div>
-        <div className="flex flex-col gap-3">
+        {/* Geride ve planda olanlar yan yana, squad kartlarıyla aynı hizada; çok
+            geniş ekranda sağdaki dar sütunda alt alta. */}
+        <div
+          className={`flex flex-col gap-3 ${solo ? "" : "lg:max-2xl:grid lg:max-2xl:grid-cols-2"}`}
+        >
           {(!solo || geride.length > 0) && (
             <Liste
               baslik="Geride olan squadlar"
@@ -467,7 +463,7 @@ function SquadKarti({
         </span>
       </div>
       <div
-        className={`grid pt-1 ${solo ? "h-72" : "h-28"} ${sik ? "gap-1.5" : "gap-3"}`}
+        className={`grid pt-4 ${solo ? "h-72" : "h-28"} ${sik ? "gap-1.5" : "gap-3"}`}
         style={{
           gridTemplateColumns: `repeat(${haftalar.length}, minmax(0, 1fr))`,
         }}

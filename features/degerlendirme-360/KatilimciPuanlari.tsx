@@ -144,7 +144,7 @@ export function KatilimciPuanlari({
                           className="h-1.5 w-10 shrink-0 min-[90rem]:w-20 overflow-hidden rounded-hap bg-sonuc-gelismeli/60"
                         >
                           <span
-                            className="block h-full rounded-hap bg-sonuc-dolu"
+                            className="block h-full rounded-hap bg-canli"
                             style={{
                               width: `${((p.overall_score ?? 0) / 5) * 100}%`,
                             }}

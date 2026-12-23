@@ -10,10 +10,16 @@ import type { GelisimProgrami } from "@/lib/gelisim-programi";
 // Kurallar:
 // - Ekranda örnek olduğu yazmaz (PO kararı, 22 Aralık: showcase); hiçbir yere
 //   kaydedilmez.
-// - Gerçek sayılara karışmaz: Aktif katılımcı, Planlanan ve gerçekleşen ve
-//   Yazılım programı bu dosyayı kullanmaz. Yaklaşan etkinliklerde görünür
-//   (PO kararı, 23 Aralık).
+// - Gerçek sayılara karışmaz: Direktörlük Özeti'ndeki Aktif katılımcı,
+//   Planlanan ve gerçekleşen ve Yazılım programı bu dosyayı kullanmaz. Yaklaşan
+//   etkinliklerde görünür (PO kararı, 23 Aralık).
+// - Raporlar'da (Sıla Aktaş, 23 Aralık) Katılım seyri, Etkinlik dökümü ve Aktif
+//   katılımcı (toplam 150 kişi) örnek veriyi de gösterir.
 // - Gerçek veri gelince bu dosya ve kullanıldığı yerler silinir.
+// - Etkinlikler ekranında program seçilince kendi programında görünür;
+//   Yazılım'ın sayılarına girmez.
+// - Etkinlik adları ekiplerle yapılan görüşmedeki üretim adımlarıdır (tuval:
+//   Animasyon Programı, Yeni Medya Programı); günler ve sayılar örnektir.
 
 export type OrnekProgram = Exclude<GelisimProgrami, "yazilim">;
 
@@ -76,7 +82,58 @@ export interface OrnekEtkinlik {
   programlar: readonly OrnekProgram[];
 }
 
-/** Haftanın günü (1 = Pazartesi) → o gün yapılan örnek etkinlik. */
+/** Örnek üretimin ilk haftası (Pazartesi). */
+const URETIM_BASLANGICI: Gun = "2026-11-23";
+
+/**
+ * Üretim haftalarının [atölye, toplantı] adları. Animasyon iki filmi sırayla
+ * üretir: listesi bitince son iki hafta döner. Yeni Medya'nın içerik adımları
+ * (fikir, senaryo, çekim, kurgu) onaylarıyla birlikte baştan döner.
+ */
+const HAFTA_ADLARI: Record<OrnekProgram, readonly [string, string][]> = {
+  animasyon: [
+    ["Hikâye atölyesi", "Senaryo toplantısı"],
+    ["Senaryo atölyesi", "Dramatürji toplantısı"],
+    ["Karakter tasarımı atölyesi", "Mekân tasarımı toplantısı"],
+    ["Konsept tasarımı atölyesi", "Storyboard toplantısı"],
+    ["Rig atölyesi", "Gazze filmi toplantısı"],
+    ["Animasyon üretim atölyesi", "Film 2 konu toplantısı"],
+    ["Animasyon üretim atölyesi", "Gazze filmi toplantısı"],
+  ],
+  yeni_medya: [
+    ["Fikir atölyesi", "Fikir onayı toplantısı"],
+    ["Senaryo atölyesi", "Senaryo onayı toplantısı"],
+    ["Çekim atölyesi", "Çekim planı toplantısı"],
+    ["Kurgu atölyesi", "Yayın onayı toplantısı"],
+  ],
+};
+/** Liste bitince baştan değil bu sıradan döner. */
+const DONGU_BASI: Record<OrnekProgram, number> = {
+  animasyon: 5,
+  yeni_medya: 0,
+};
+
+/** Haftanın etkinlik adı; üretim başlamadan önceki haftalarda null. */
+function haftaAdi(
+  program: OrnekProgram,
+  gun: Gun,
+  kind: OrnekEtkinlik["kind"],
+): string | null {
+  const hafta = Math.floor(
+    (Date.parse(gun) - Date.parse(URETIM_BASLANGICI)) / (7 * 86_400_000),
+  );
+  if (hafta < 0) return null;
+  const adlar = HAFTA_ADLARI[program];
+  const bas = DONGU_BASI[program];
+  const i =
+    hafta < adlar.length ? hafta : bas + ((hafta - bas) % (adlar.length - bas));
+  return adlar[i][kind === "ders" ? 0 : 1];
+}
+
+/**
+ * Haftanın günü (1 = Pazartesi) → o gün yapılan örnek etkinlik; `ad` üretim
+ * başlamadan önceki haftalarda kullanılır.
+ */
 const HAFTALIK: Record<
   number,
   Pick<OrnekEtkinlik, "ad" | "kind" | "baslangicSaati" | "bitisSaati"> & {
@@ -125,6 +182,7 @@ export function ornekEtkinlikler(bas: Gun, bit: Gun): OrnekEtkinlik[] {
         id: `ornek-${gun}`,
         gun,
         ...e,
+        ad: haftaAdi(program, gun, e.kind) ?? e.ad,
         programlar: [program],
       });
     } else if (haftaGunu === 5 && Number(gun.slice(8)) <= 7) {
@@ -150,6 +208,16 @@ export function ornekKatilan(e: OrnekEtkinlik): number {
   return e.programlar
     .flatMap(ornekKisiler)
     .filter((kisi) => katildi(e.id, kisi)).length;
+}
+
+/** Raporlar'daki toplam katılımcı (Sıla Aktaş, 23 Aralık). */
+export const TOPLAM_KATILIMCI = 150;
+
+/** İlk `kisiSayisi` örnek kişiden o hafta aktif sayılanlar. */
+export function ornekAktifKatilimci(hafta: Gun, kisiSayisi: number): number {
+  return ORNEK_PROGRAMLAR.flatMap(ornekKisiler)
+    .slice(0, Math.max(0, kisiSayisi))
+    .filter((kisi) => yuzdelik(`aktif|${hafta}|${kisi}`) < 72).length;
 }
 
 /** Örnek programın devam girdisi; dönem, bugün ve sprintler gerçektir. */
@@ -193,4 +261,40 @@ export function ornekKatilimGirdisi(
       })),
     ),
   };
+}
+
+/** Örnek etkinliğe kayıtlı kişi sayısı: programlarının bütün kişileri. */
+export function ornekKayit(e: OrnekEtkinlik): number {
+  return e.programlar.flatMap(ornekKisiler).length;
+}
+
+/**
+ * Ekip kırılımının ekipleri. Animasyon ilk iki ay ekiplere ayrılmaz (ekiple
+ * görüşme, 23 Aralık): bütün kişiler tek ekiptir.
+ */
+function kirilimEkipleri(program: OrnekProgram) {
+  const ekipler = ornekEkipler(program);
+  return program === "animasyon"
+    ? [
+        {
+          id: `ornek-${program}`,
+          ad: "Animasyon ekibi",
+          uyeler: ekipler.flatMap((e) => e.uyeler),
+        },
+      ]
+    : ekipler;
+}
+
+/** Katılan başına ekip kimliği. */
+export function ornekKatilanEkipleri(e: OrnekEtkinlik): string[] {
+  return e.programlar.flatMap((p) =>
+    kirilimEkipleri(p).flatMap((ekip) =>
+      ekip.uyeler.filter((kisi) => katildi(e.id, kisi)).map(() => ekip.id),
+    ),
+  );
+}
+
+/** Ekip kırılımı için ekip kimliği → ad. */
+export function ornekEkipAdlari(program: OrnekProgram): Record<string, string> {
+  return Object.fromEntries(kirilimEkipleri(program).map((e) => [e.id, e.ad]));
 }

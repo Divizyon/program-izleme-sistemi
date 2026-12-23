@@ -206,6 +206,8 @@ export const MENU_TANIMI: ReadonlyArray<{
       ["baslangic_plani", "Program Planı"],
       ["program_ilerlemesi", "Program İlerlemesi"],
       ["kapanis_sonucu", "Program Sonucu"],
+      // Raporlar'daki sprint raporu (Sıla Aktaş, 23 Ara).
+      ["program_raporu", "Program Raporu"],
       ["ekip_ozeti", "Ekip Özeti"],
     ],
   },

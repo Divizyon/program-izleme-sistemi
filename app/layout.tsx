@@ -121,8 +121,9 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
             {/* Üst bar (195, tuval "Üst bar ile sayfa"): başlık, ayırıcı, zil ve
                 hesap. 68 px; altındaki
                 2 px kehribar çizgi kenar menünün başlığıyla aynı yükseklikte,
-                ikisi tek çizgi gibi görünür (KenarMenuKabugu). */}
-            <header className="relative z-40 flex h-17 shrink-0 items-center gap-5 border-b-2 border-kehribar bg-kabuk ps-8 pe-6">
+                ikisi tek çizgi gibi görünür (KenarMenuKabugu). Sayfa kaydırılınca
+                yerinde kalır; kaydırma payı globals.css'te. */}
+            <header className="sticky top-0 z-40 flex h-17 shrink-0 items-center gap-5 border-b-2 border-kehribar bg-kabuk ps-8 pe-6">
               {/* Sayfa başlığının yuvası (components/UstSeritBasligi.tsx). */}
               <div
                 id={UST_SERIT_YUVASI}

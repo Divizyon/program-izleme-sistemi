@@ -42,9 +42,11 @@ function Kartlar({
               </span>
             )}
           </dd>
-          <dd className="truncate text-body-sm text-muted-foreground">
-            {k.alt}
-          </dd>
+          {k.alt && (
+            <dd className="truncate text-body-sm text-muted-foreground">
+              {k.alt}
+            </dd>
+          )}
         </div>
       ))}
     </dl>
@@ -201,52 +203,9 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
         <Kartlar kartlar={model.zaman} sutun="lg:grid-cols-3 2xl:grid-cols-6" />
       </Bolum>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Bolum id="sprint-risk" baslik="Risk ve engeller">
-          <div className="overflow-x-auto">
-            <table className="w-full text-body-md">
-              <thead>
-                <tr className="bg-krem">
-                  <th scope="col" className={`${TABLO_BASLIK} text-start`}>
-                    Dış bağımlılık
-                  </th>
-                  <th scope="col" className={`${TABLO_BASLIK} text-start`}>
-                    Bağımlı olunan taraf
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td
-                    colSpan={2}
-                    className="px-3 py-8 text-center text-body-md text-muted-foreground"
-                  >
-                    Dış bağımlılık kaydı henüz tutulmuyor.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Bolum>
-
-        <Bolum id="sprint-ekip" baslik="Ekip görünümü">
-          <EkipTablosu model={model} />
-          {model.geride.length > 0 && (
-            <div className="flex flex-col gap-1.5 rounded-md border border-destructive bg-destructive-subtle px-3.5 py-2.5">
-              <h3 className="font-heading text-body-md font-bold text-foreground">
-                Geride kalan ekipler
-              </h3>
-              <ul className="flex flex-col gap-1">
-                {model.geride.map((g) => (
-                  <li key={g.ad} className="text-body-sm text-foreground">
-                    <b className="font-heading">{g.ad}</b> · {g.aciklama}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </Bolum>
-      </div>
+      <Bolum id="sprint-ekip" baslik="Ekip görünümü">
+        <EkipTablosu model={model} />
+      </Bolum>
 
       <Bolum id="sprint-kapanis" baslik="Sprint kapanışı">
         <Kartlar kartlar={model.kapanis} sutun="xl:grid-cols-4" />
@@ -256,13 +215,13 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
   );
 }
 
-// Sütunlar tuvaldeki gibi sabit genişlikte (US 60, İlerleme 100, Devam 64,
-// Durum 112 px: tuvalde 104, rozetin noktası tasarım sisteminde daha geniş).
-// Ekip adı kalan yeri alır, sığmazsa alt satıra geçer; kutu 448 px'ten darsa
-// İlerleme'de yalnız yüzde görünür. Böylece yarım genişlikte, kenar menüsü
-// açıkken de tablo yatay kaymaz (Selçuk, 21 Aralık).
-const EKIP_BASLIK = `${TABLO_BASLIK.replace("px-3", "px-1.5")} text-label`;
-const EKIP_HUCRE = "px-1.5 py-2.5";
+// Dar kutuda sütunlar tuvaldeki gibi sabit genişlikte (US 60, İlerleme 100,
+// Devam 64, Durum 112 px); ekip adı kalan yeri alır, sığmazsa alt satıra
+// geçer. Kutu 448 px'ten darsa ad kendi satırına çıkar, İlerleme'de yalnız
+// yüzde görünür; 768 px'ten genişse sütunlar genişler. Tablo yatay kaymaz (Selçuk, 21 Aralık).
+const EKIP_BASLIK = `${TABLO_BASLIK.replace("px-3", "px-1.5 @3xl:px-4")} text-label`;
+const EKIP_HUCRE = "px-1.5 py-2.5 @3xl:px-4";
+const EKIP_DAR_SATIR = "@max-md:grid @max-md:h-auto! @max-md:grid-cols-4";
 
 function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
   if (model.ekipler.length === 0)
@@ -273,17 +232,20 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
     );
   return (
     <div className="@container">
-      <table className="w-full table-fixed text-body-sm">
-        <colgroup>
+      <table className="w-full table-fixed text-body-sm @max-md:block">
+        <colgroup className="@max-md:hidden">
           <col />
-          <col className="w-15" />
-          <col className="w-14 @md:w-25" />
-          <col className="w-16" />
-          <col className="w-28" />
+          <col className="w-15 @3xl:w-28" />
+          <col className="w-14 @md:w-25 @3xl:w-80" />
+          <col className="w-16 @3xl:w-28" />
+          <col className="w-28 @3xl:w-40" />
         </colgroup>
-        <thead>
-          <tr className="bg-krem">
-            <th scope="col" className={`${EKIP_BASLIK} text-start`}>
+        <thead className="@max-md:block">
+          <tr className={`bg-krem ${EKIP_DAR_SATIR}`}>
+            <th
+              scope="col"
+              className={`${EKIP_BASLIK} text-start @max-md:hidden`}
+            >
               Ekip
             </th>
             <th scope="col" className={`${EKIP_BASLIK} text-end`}>
@@ -300,12 +262,15 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="@max-md:block">
           {model.ekipler.map((e, i) => (
-            <tr key={e.anahtar} className={`${SATIR} border-b border-border`}>
+            <tr
+              key={e.anahtar}
+              className={`${SATIR} border-b border-border ${EKIP_DAR_SATIR}`}
+            >
               <th
                 scope="row"
-                className={`${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground`}
+                className={`${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground @max-md:col-span-4 @max-md:pb-0`}
               >
                 <span className="flex items-center gap-2">
                   <span
@@ -335,7 +300,7 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
               >
                 {formatOran(e.devam)}
               </td>
-              <td className="py-2.5 ps-1.5">
+              <td className="py-2.5 ps-1.5 @3xl:ps-4">
                 <span
                   className={`inline-flex items-center px-1.5 py-0.5 text-label font-semibold whitespace-nowrap text-foreground ${EKIP_DURUMU[e.durum].rozet}`}
                 >
@@ -345,11 +310,11 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
             </tr>
           ))}
         </tbody>
-        <tfoot>
-          <tr className="border-t-2 border-foreground">
+        <tfoot className="@max-md:block">
+          <tr className={`border-t-2 border-foreground ${EKIP_DAR_SATIR}`}>
             <th
               scope="row"
-              className={`${EKIP_HUCRE} text-start font-semibold text-foreground`}
+              className={`${EKIP_HUCRE} text-start font-semibold text-foreground @max-md:col-span-4 @max-md:pb-0`}
             >
               Program ortalaması
             </th>

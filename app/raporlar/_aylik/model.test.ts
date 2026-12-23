@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
+import { ornekAktifKatilimci } from "@/lib/ornek-program-verisi";
 
 import type { EkranEtkinligi } from "@/features/etkinlikler/etkinlikler";
 
@@ -58,7 +59,8 @@ function girdi(ek: Partial<AylikRaporGirdisi> = {}): AylikRaporGirdisi {
     aktiflik: null,
     urun: null,
     etkinlikler: [],
-    ekip: null,
+    ornekEtkinlikler: [],
+    programlar: null,
     ...ek,
   };
 }
@@ -127,6 +129,26 @@ describe("etkinlik dökümü", () => {
     expect(m.plan.not).toBe("20.12.2026 itibarıyla");
   });
 
+  it("örnek etkinlikler dökümde tarih sırasıyla; planlanana girmez", () => {
+    const m = aylikRaporModeli(
+      girdi({
+        etkinlikler: [etkinlik("1", "2026-12-02"), etkinlik("2", "2026-12-18")],
+        ornekEtkinlikler: [
+          etkinlik("ornek-kasim", "2026-11-30"),
+          etkinlik("ornek-1", "2026-12-08", { ad: "Animasyon atölyesi" }),
+          etkinlik("ornek-2", "2026-12-21", { katilim: null }),
+        ],
+      }),
+    );
+    expect(m.dokum.map((d) => [d.id, d.durum])).toEqual([
+      ["1", "gerceklesti"],
+      ["ornek-1", "gerceklesti"],
+      ["2", "gerceklesti"],
+      ["ornek-2", "planlandi"],
+    ]);
+    expect(m.plan).toMatchObject({ planlanan: 2, gerceklesen: 2 });
+  });
+
   it("geçmiş ay tamamlandı der; aralıkta bugünün notu yok", () => {
     const m = aylikRaporModeli(
       girdi({ ay: "2026-11", etkinlikler: [etkinlik("k", "2026-11-30")] }),
@@ -140,31 +162,48 @@ describe("etkinlik dökümü", () => {
 });
 
 describe("aktif katılımcı", () => {
-  it("ayın gerçekleşmiş son beş program günü; son gün kartta", () => {
+  const gelecek: OranGunu = {
+    gun: "2026-12-21",
+    gelecek: true,
+    kisiSayisi: null,
+    payda: null,
+    oran: null,
+  };
+
+  it("son dört haftanın ortalaması; toplam 150'ye örnek kişilerle tamamlanır", () => {
     const m = aylikRaporModeli(
       girdi({
         aktiflik: [
-          gun("2026-11-30", 40, 46),
-          gun("2026-12-11", 33, 46),
+          gun("2026-11-20", 40, 46),
+          gun("2026-11-25", 41, 46),
+          gun("2026-12-04", 33, 46),
+          gun("2026-12-11", 36, 46),
           gun("2026-12-14", 30, 46),
           gun("2026-12-15", 35, 46),
-          gun("2026-12-16", 32, 46),
-          gun("2026-12-17", 35, 46),
-          gun("2026-12-18", 30, 46),
-          {
-            gun: "2026-12-21",
-            gelecek: true,
-            kisiSayisi: null,
-            payda: null,
-            oran: null,
-          },
+          gun("2026-12-18", 31, 46),
+          gelecek,
         ],
       }),
     );
-    expect(m.aktif?.gunler.map((g) => g.kisi)).toEqual([30, 35, 32, 35, 30]);
-    expect(m.aktif?.son).toMatchObject({ gun: "18 Ara", kisi: 30, payda: 46 });
-    expect(m.kartlar[0]).toMatchObject({ deger: "30", ek: "/ 46" });
-    expect(m.kartlar[0].alt).toBe("");
+    const ornek = (hafta: string) => ornekAktifKatilimci(hafta, 104);
+    expect(m.aktif?.haftalar).toEqual([
+      { hafta: "23 Kas", kisi: 41 + ornek("2026-11-23"), payda: 150 },
+      { hafta: "30 Kas", kisi: 33 + ornek("2026-11-30"), payda: 150 },
+      { hafta: "7 Ara", kisi: 36 + ornek("2026-12-07"), payda: 150 },
+      { hafta: "14 Ara", kisi: 32 + ornek("2026-12-14"), payda: 150 },
+    ]);
+    expect(m.kartlar[0]).toMatchObject({
+      deger: String(32 + ornek("2026-12-14")),
+      ek: "/ 150",
+      alt: "",
+    });
+  });
+
+  it("ayda gerçekleşmiş program günü yoksa önceki haftalar gösterilmez", () => {
+    const m = aylikRaporModeli(
+      girdi({ aktiflik: [gun("2026-11-25", 41, 46), gelecek] }),
+    );
+    expect(m.aktif).toBeNull();
   });
 
   it("veri yoksa kart Veri yok, ay boşsa rapor yok", () => {
@@ -190,12 +229,12 @@ describe("çıkan ürün", () => {
     expect(m.kartlar[1]).toMatchObject({
       deger: "9",
       ek: "/ Hedef 3",
-      alt: "Program dönemi · hedefin %300'i",
+      alt: "Hedefin %300'i",
     });
   });
 });
 
-describe("ekiplerin etkinlik katılımı", () => {
+describe("katılım seyri", () => {
   const ekipGirdisi = {
     bugun: "2026-12-20",
     programBaslangic: "2026-12-01",
@@ -222,16 +261,56 @@ describe("ekiplerin etkinlik katılımı", () => {
     ],
   };
 
-  it("haftalar, son iki haftanın farkı ve program ortalaması", () => {
-    const m = aylikRaporModeli(girdi({ ekip: ekipGirdisi }));
-    expect(m.seyir?.etiketler).toEqual(["30 Kas", "7 Ara", "14 Ara"]);
-    expect(m.seyir?.sonDevamEdiyor).toBe(true);
-    expect(m.karsilastirma?.onceki).toBe("7 Ara");
-    expect(m.karsilastirma?.son).toBe("14 Ara");
-    const a = m.karsilastirma?.satirlar.find((s) => s.id === "a");
-    expect(a).toMatchObject({ onceki: 100, son: 50, fark: -50 });
-    expect(m.karsilastirma?.program).toMatchObject({ fark: 0 });
-    expect(m.kartlar[3].alt).toBe("Program ortalaması · 14 Ara haftası");
+  /** Tek ekipli program; her etkinliğe `katilan` kişi katıldı. */
+  const program = (gunler: string[], kisi: number, katilan: number) => ({
+    bugun: "2026-12-22",
+    programBaslangic: "2026-12-01",
+    ekipler: [{ id: "x", ad: "Ekip X" }],
+    uyelikler: Array.from({ length: kisi }, (_, i) => ({
+      ekipId: "x",
+      katilimciId: `x${i}`,
+      giris: "2026-12-01",
+      cikis: null,
+    })),
+    etkinlikler: gunler.map((g) => ({ id: g, gun: g, senkronBasarili: true })),
+    kayitlar: gunler.flatMap((g) =>
+      Array.from({ length: kisi }, (_, i) => ({
+        etkinlikId: g,
+        katilimciId: `x${i}`,
+        durum: i < katilan ? ("attended" as const) : ("absent" as const),
+      })),
+    ),
+  });
+  const programlar = {
+    yazilim: { ...ekipGirdisi, bugun: "2026-12-22" },
+    animasyon: program(["2026-12-08", "2026-12-15", "2026-12-21"], 4, 3),
+    yeni_medya: program(["2026-12-08", "2026-12-15", "2026-12-21"], 3, 3),
+  };
+
+  it("ekipler yerine programlar; ortalama kişi sayısıyla ağırlıklı", () => {
+    const m = aylikRaporModeli(girdi({ bugun: "2026-12-22", programlar }));
+    expect(m.seyir?.etiketler).toEqual(["30 Kas", "7 Ara", "14 Ara", "21 Ara"]);
+    expect(m.seyir?.programlar.map((p) => p.ad)).toEqual([
+      "Animasyon",
+      "Yazılım",
+      "Yeni Medya",
+    ]);
+    expect(m.seyir?.programlar[0].oranlar).toEqual([null, 75, 75, 75]);
+    // Yazılım: 7 Ara 2/3, 14 Ara 2/3; süren haftada etkinliği yok.
+    expect(m.seyir?.programlar[1].oranlar[1]).toBeCloseTo(66.67, 1);
+    expect(m.seyir?.programlar[1].oranlar[3]).toBeNull();
+    // (3 + 2 + 3) / (4 + 3 + 3)
+    expect(m.seyir?.ortalama[1]).toBeCloseTo(80);
+    expect(m.seyir?.ortalama[3]).toBeNull();
+  });
+
+  it("Etkinlik katılımı kartı verisi tam olan son haftayı yazar; alt yazı yok", () => {
+    const m = aylikRaporModeli(girdi({ bugun: "2026-12-22", programlar }));
+    expect(m.kartlar[3]).toMatchObject({ deger: "%80,0", ek: "", alt: "" });
+  });
+
+  it("okunamadıysa seyir yok", () => {
+    expect(aylikRaporModeli(girdi()).seyir).toBeNull();
   });
 });
 

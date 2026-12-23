@@ -80,7 +80,7 @@ Sekiz seri (`--color-chart-1` … `--color-chart-8`) ve tek serili grafik rengi 
 | Bambu | `#39794a` | `#39794a` | `#6461da` | `#b747a4` | `#674420` | `#085762` | `#bd4d00` | `#2549a9` | `#76567c` |
 | Bordo | `#e8785a` | `#e8785a` | `#4c8a9d` | `#918a09` | `#8280fc` | `#1fab80` | `#bc81b5` | `#a17557` | `#af5dce` |
 | Ember | `#fdb247` | `#d68d0d` | `#517ee2` | `#da5b79` | `#0da5cd` | `#a38afe` | `#cd5e11` | `#0e915f` | `#888b9f` |
-| Grafit | `#ffc857` | `#c18e06` | `#7c8cff` | `#1194a3` | `#8b864d` | `#d9717a` | `#4b84d0` | `#8b90c5` | `#819c97` |
+| Grafit | `#ffc857` | `#c18e06` | `#7c8cff` | `#1194a3` | `#7a9a45` | `#d9717a` | `#4b84d0` | `#a878b8` | `#95a1b2` |
 | Gece mavisi | `#fdb247` | `#ce880b` | `#4299e6` | `#ce6489` | `#bb77ca` | `#d26b46` | `#00988a` | `#4a8cad` | `#6c8f5c` |
 | Kum | `#c76601` | `#b65e0a` | `#5a33e8` | `#117f94` | `#892d01` | `#5a356f` | `#c54476` | `#0055ad` | `#445548` |
 | Buz | `#be7509` | `#a86606` | `#3b5bdb` | `#0d827f` | `#5e4f01` | `#823f56` | `#a355b4` | `#c54868` | `#045e8c` |
@@ -291,6 +291,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
   | Grafit | Nötr koyu gri | Gümüş `#d3dae4` |
   | Gece mavisi | Lacivert | Gök mavisi `#74b6ff` |
 
+- Simgelerin ikinci rengi ve değerlendirme grafikleri `canli` ile boyanır. `canli` vurguyla aynıdır; yalnız Grafit'te, vurgu gümüş olduğu için paletin sarısıdır (`#ffc857`). Grafit'te `grafik` ve `vurgu-yazi` da bu sarıdır; menü seçimi, düğme ve odak gümüş kalır.
 - Aynı kipteki (açık / koyu) iki temanın vurgusu birbirine yakın olamaz; vurgu olumsuz durum kırmızısıyla karışamaz. İkisini de `lib/tema-kontrast.test.ts` ölçer.
 - Tabloda seçili ya da üzerine gelinen satır (`uzerine`) vurgunun soluk tonudur ve başlık şeridiyle (`krem`) aynı olamaz; bunu da test ölçer.
 - Marka sarısı değişmeyen yerler: logo ve metalik marka yüzeyleri (`yuzey-sprint`, `yuzey-siyah`). Durum renkleri de temayla değişmez.

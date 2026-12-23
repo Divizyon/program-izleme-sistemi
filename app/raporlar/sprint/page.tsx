@@ -1,36 +1,26 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { IskeletDuzeni } from "@/components/EkranIskeleti";
+import { EKRANLAR } from "@/lib/yetki";
 
-import { SprintRaporuEkrani } from "../_sprint/SprintRaporuEkrani";
-
-const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
-  [{ kutular: [51], duz: true }],
-  [{ kutular: [171] }],
-  [{ kutular: [436] }],
-  [{ kutular: [276] }],
-  [{ kutular: [507, 507], izgara: "lg:grid-cols-2" }],
-  [{ kutular: [345] }],
-];
-
-export const metadata: Metadata = {
-  title: "Sprint Raporu · Raporlar · Program İzleme Sistemi",
-};
-
-// Sprint (?sprint=) adresten okunur ve ekran oturuma bağlıdır; bu yüzden
-// istek anında, Suspense içinde çizilir.
+// Sprint raporu Yazılım Programı › Program Raporu oldu (Sıla Aktaş, 23 Aralık
+// 2026); eski bağlantılar seçili sprintle oraya gider.
 export default function Page(props: PageProps<"/raporlar/sprint">) {
   return (
-    <Suspense fallback={<IskeletDuzeni gruplar={DUZEN} />}>
-      <Ekran searchParams={props.searchParams} />
+    <Suspense>
+      <Yonlendir searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function Ekran({
+async function Yonlendir({
   searchParams,
-}: Pick<PageProps<"/raporlar/sprint">, "searchParams">) {
-  const p = await searchParams;
-  return <SprintRaporuEkrani sprint={p.sprint} ay={p.ay} />;
+}: Pick<PageProps<"/raporlar/sprint">, "searchParams">): Promise<never> {
+  const { sprint } = await searchParams;
+  const { adres } = EKRANLAR.program_raporu;
+  redirect(
+    typeof sprint === "string"
+      ? `${adres}?${new URLSearchParams({ sprint })}`
+      : adres,
+  );
 }

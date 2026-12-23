@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { raporlarErisimi } from "./erisim";
+import { programRaporuErisimi, raporlarErisimi } from "./erisim";
 
-describe("Raporlar erişimi", () => {
+describe.each([
+  ["Raporlar", raporlarErisimi],
+  ["Program Raporu", programRaporuErisimi],
+])("%s erişimi", (_, erisimi) => {
   it("Direktörlük açar", () => {
-    expect(raporlarErisimi({ kullaniciId: "k1", rol: "direktor" })).toBe(200);
+    expect(erisimi({ kullaniciId: "k1", rol: "direktor" })).toBe(200);
   });
 
   it("rolü olmayan hesap 403, oturumu olmayan 401", () => {
-    expect(raporlarErisimi({ kullaniciId: "k2", rol: null })).toBe(403);
-    expect(raporlarErisimi(null)).toBe(401);
+    expect(erisimi({ kullaniciId: "k2", rol: null })).toBe(403);
+    expect(erisimi(null)).toBe(401);
   });
 });

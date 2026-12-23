@@ -138,6 +138,9 @@
   --color-menu-secili-yazi: #8a4200;
   --color-kehribar: #f5a01a;
   --color-kehribar-yazi: #1b1b1f;
+  /* Renk noktası: menü simgeleri ve değerlendirme grafikleri. Vurguyla aynı;
+   * vurgusu renksiz olan Grafit'te paletin sarısı. */
+  --color-canli: var(--color-kehribar);
   /* Bütün köşeler 5 px (DESIGN_RULES §7, 22 Aralık): kabuk, bildirim,
      sonuç ve giriş token'larının adı durur, değeri aynıdır. */
   --radius-menu: 5px;
@@ -276,15 +279,6 @@
    *   olur ve sonraki kart, öncekinden taşan ipucu kutusunu örter.
    * dolum: çubuk soldan sağa dolar (oran çubuğu). */
   --animate-belir: belir 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  /* Raporlar · görünümler arası geçiş (app/raporlar/_aylik/gecis.tsx). */
-  --animate-rapor-cik-ileri: rapor-cik-ileri 260ms
-    cubic-bezier(0.55, 0, 1, 0.45) both;
-  --animate-rapor-cik-geri: rapor-cik-geri 260ms cubic-bezier(0.55, 0, 1, 0.45)
-    both;
-  --animate-rapor-gir-ileri: rapor-gir-ileri 380ms
-    cubic-bezier(0, 0.55, 0.45, 1) both;
-  --animate-rapor-gir-geri: rapor-gir-geri 380ms cubic-bezier(0, 0.55, 0.45, 1)
-    both;
   --animate-dolum: dolum 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   /* parilti: zemindeki geçiş soldan sağa yavaşça kayar (ana sayfa kartları). */
   --animate-parilti: parilti 3s ease-in-out infinite alternate;
@@ -532,6 +526,11 @@ html {
   --kart-golge:
     0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent),
     0 10px 24px -14px color-mix(in srgb, var(--color-text) 24%, transparent);
+}
+/* Üst bar kaydırınca yerinde kalır (app/layout.tsx): bağlantıyla ya da odakla
+ * gidilen öğe barın altında gizlenmesin. */
+html {
+  scroll-padding-top: calc(var(--spacing) * 17);
 }
 html[data-mode="gece"] {
   --kart-golge:
@@ -801,6 +800,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #cee0e2;
   --color-menu-secili-yazi: #17595f;
   --color-kehribar: #1f747b;
+  --color-canli: #1f747b;
   --color-kehribar-yazi: #ffffff;
   --color-squad-1: #ac7000;
   --color-squad-2: #28757c;
@@ -863,6 +863,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #d1e1d6;
   --color-menu-secili-yazi: #235c35;
   --color-kehribar: #2f7544;
+  --color-canli: #2f7544;
   --color-kehribar-yazi: #ffffff;
   --color-squad-1: #af740b;
   --color-squad-2: #39794a;
@@ -925,6 +926,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #553730;
   --color-menu-secili-yazi: #ffab92;
   --color-kehribar: #f08a6c;
+  --color-canli: #f08a6c;
   --color-kehribar-yazi: #2a0d08;
   --color-squad-1: #fab758;
   --color-squad-2: #e8785a;
@@ -986,6 +988,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #553d1c;
   --color-menu-secili-yazi: #fdb247;
   --color-kehribar: #fdb247;
+  --color-canli: #fdb247;
   --color-kehribar-yazi: #2a1a00;
   --color-squad-1: #fdb247;
   --color-squad-2: #a48bff;
@@ -1023,17 +1026,17 @@ html:not([data-yazi="divizyon"])
   --color-btn: #d3dae4;
   --color-btn-hover: color-mix(in srgb, #d3dae4 88%, white);
   --color-btn-text: #15181c;
-  --color-grafik: #c3ccd8;
-  --color-chart-1: #95a1b2;
+  --color-grafik: #ffc857;
+  --color-chart-1: #c18e06;
   --color-chart-2: #7c8cff;
   --color-chart-3: #1194a3;
-  --color-chart-4: #8b864d;
+  --color-chart-4: #7a9a45;
   --color-chart-5: #d9717a;
   --color-chart-6: #4b84d0;
   --color-chart-7: #a878b8;
-  --color-chart-8: #c18e06;
+  --color-chart-8: #95a1b2;
   --color-chart-yazi: #141414;
-  --color-tur-toplanti: #ffb84a;
+  --color-tur-toplanti: #5cb0ff;
   --color-tur-ders: #5fe39a;
   --color-tur-diger: #ee82e0;
   --color-secili: #d3dae4;
@@ -1047,6 +1050,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #4b4e53;
   --color-menu-secili-yazi: #e4e9f0;
   --color-kehribar: #d3dae4;
+  --color-canli: #ffc857;
   --color-kehribar-yazi: #15181c;
   --color-squad-1: #ffc857;
   --color-squad-2: #7c8cff;
@@ -1062,7 +1066,7 @@ html:not([data-yazi="divizyon"])
   --color-sonuc-gelismeli: #4a4d54;
   --color-sonuc-soluk: #a3a8b0;
   --color-sonuc-vurgu: #e4e9f0;
-  --color-vurgu-yazi: #e4e9f0;
+  --color-vurgu-yazi: #ffc857;
 }
 [data-tema="gecemavisi"] {
   --tema-zemin: none;
@@ -1108,6 +1112,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #294366;
   --color-menu-secili-yazi: #a3cfff;
   --color-kehribar: #74b6ff;
+  --color-canli: #74b6ff;
   --color-kehribar-yazi: #06162c;
   --color-squad-1: #fdb247;
   --color-squad-2: #5ab0ff;
@@ -1169,6 +1174,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #e6d5c9;
   --color-menu-secili-yazi: #713815;
   --color-kehribar: #8c4a22;
+  --color-canli: #8c4a22;
   --color-kehribar-yazi: #ffffff;
   --color-squad-1: #a86200;
   --color-squad-2: #5a33e8;
@@ -1231,6 +1237,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #f8e5c7;
   --color-menu-secili-yazi: #7f5000;
   --color-kehribar: #e08a00;
+  --color-canli: #e08a00;
   --color-kehribar-yazi: #141414;
   --color-squad-1: #be7509;
   --color-squad-2: #3b5bdb;
@@ -1293,6 +1300,7 @@ html:not([data-yazi="divizyon"])
   --color-menu-alt-secili: #d1d8e4;
   --color-menu-secili-yazi: #263f76;
   --color-kehribar: #2f4f92;
+  --color-canli: #2f4f92;
   --color-kehribar-yazi: #ffffff;
   --color-squad-1: #b86a00;
   --color-squad-2: #2f6f6a;
@@ -2244,7 +2252,8 @@ thead > tr.bg-krem > th:last-child {
   text-transform: uppercase;
 }
 /* Sprint akışı: hücreler çizgiyle değil boşlukla ayrılır; adlar
- * kesilmesin diye telefonda ikili ya da üçlü, genişte tek sıra. */
+ * kesilmesin diye telefonda ikili ya da üçlü; genişte tek sıra, iterasyon
+ * çoğalıp sığmayınca alt satıra geçer. */
 .sp-akis {
   display: grid;
   gap: 6px;
@@ -2257,7 +2266,7 @@ thead > tr.bg-krem > th:last-child {
 }
 @container (min-width: 40rem) {
   .sp-akis {
-    grid-template-columns: repeat(var(--sutun), minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
   }
 }
 /* Üzerine gelince hücre içeri basılır; seçili hücre basılı kalır. Ortak
@@ -2446,9 +2455,8 @@ thead > tr.bg-krem > th:last-child {
 .pdf-iki {
   display: grid;
   flex: none;
-  grid-template-columns: 1.2fr 1fr;
-  gap: calc(var(--u) * 1.6);
-  margin-top: calc(var(--u) * 1.4);
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--u) * 1.6);
 }
 .pdf-bolum {
   flex: none;
@@ -2460,7 +2468,6 @@ thead > tr.bg-krem > th:last-child {
 .pdf-bolum-bosluk {
   margin-top: calc(var(--u) * 1.4);
 }
-.pdf-ekip,
 .pdf-etkinlik {
   display: grid;
   flex: none;
@@ -2471,13 +2478,6 @@ thead > tr.bg-krem > th:last-child {
   font-size: calc(var(--u) * 0.85);
   line-height: 1;
   color: var(--color-muted-foreground);
-}
-.pdf-ekip {
-  grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1.2fr;
-  height: calc(var(--u) * 2.1);
-}
-.pdf-ekip b {
-  color: var(--color-foreground);
 }
 .pdf-etkinlik {
   grid-template-columns:
@@ -2557,7 +2557,7 @@ thead > tr.bg-krem > th:last-child {
   font-size: calc(var(--u) * 0.72);
   color: var(--color-muted-foreground);
 }
-/* Raporlar · Sprint raporu · PDF sayfası (tuval "Sprint raporu V1"). Aylık
+/* Program Raporu · PDF sayfası (tuval "Sprint raporu V1"). Aylık
  * raporun kâğıdını kullanır; bölümler sayfanın boş yüksekliğine yayılır. A4'te
  * iki sayfa olduğu için birim büyük, A3'te tek sayfa. */
 .pdf-kagit[data-rapor="sprint"] {
@@ -2644,16 +2644,8 @@ thead > tr.bg-krem > th:last-child {
 .pdf-satir b {
   color: var(--color-foreground);
 }
-.pdf-satir-iki {
-  grid-template-columns: 1.4fr 1fr;
-}
 .pdf-satir-ekip {
   grid-template-columns: 1.8fr 0.8fr 1fr 1fr 1.2fr;
-}
-.pdf-metin {
-  flex: none;
-  font-size: calc(var(--u) * 0.9);
-  line-height: 1.4;
 }
 .pdf-yorum {
   flex: none;
@@ -2675,52 +2667,6 @@ thead > tr.bg-krem > th:last-child {
   }
   [data-yazdirma-raporu] .pdf-kagit:last-child {
     break-after: auto;
-  }
-}
-
-/* Raporlar · görünümler arası geçiş: kart çevirme. Düğmeye basınca içerik
- * dikey eksende dönerek arkaya kapanır (çıkış), yeni görünüm arka yüzden
- * dönerek açılır (giriş). Sıradaki görünüme (Aylık rapor → Sprint özeti →
- * Arşiv) giderken sola, geri dönerken sağa döner. Hareketi azaltma
- * tercihinde oynamaz (gecis.tsx). */
-@keyframes rapor-cik-ileri {
-  from {
-    opacity: 1;
-    transform: perspective(160rem) rotateY(0);
-  }
-  to {
-    opacity: 0.4;
-    transform: perspective(160rem) rotateY(-90deg);
-  }
-}
-@keyframes rapor-cik-geri {
-  from {
-    opacity: 1;
-    transform: perspective(160rem) rotateY(0);
-  }
-  to {
-    opacity: 0.4;
-    transform: perspective(160rem) rotateY(90deg);
-  }
-}
-@keyframes rapor-gir-ileri {
-  from {
-    opacity: 0.4;
-    transform: perspective(160rem) rotateY(90deg);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(160rem) rotateY(0);
-  }
-}
-@keyframes rapor-gir-geri {
-  from {
-    opacity: 0.4;
-    transform: perspective(160rem) rotateY(-90deg);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(160rem) rotateY(0);
   }
 }
 

@@ -8,18 +8,17 @@ import { gunMetni, type SayiKarti, type SprintRaporuModeli } from "./model";
 import { DURUM_ZEMINI, EKIP_DURUMU, ekipZemini } from "./renkler";
 
 // Sprint raporunun PDF sayfaları (Sprint raporu V1, tuvaldeki "PDF önizleme").
-// A4'te iki sayfa (1: başlık, plan, tamamlanma · 2: zaman, risk, ekip,
+// A4'te iki sayfa (1: başlık, plan, tamamlanma · 2: zaman, ekip,
 // kapanış), A3'te tek sayfa. Bölümler sayfanın boş yüksekliğine yayılır.
 
-type Bolum =
-  "ust" | "plan" | "tamamlanma" | "zaman" | "risk" | "ekip" | "kapanis";
+type Bolum = "ust" | "plan" | "tamamlanma" | "zaman" | "ekip" | "kapanis";
 
 const DUZEN: Record<KagitBoyutu, Bolum[][]> = {
   A4: [
     ["ust", "plan", "tamamlanma"],
-    ["zaman", "risk", "ekip", "kapanis"],
+    ["zaman", "ekip", "kapanis"],
   ],
-  A3: [["ust", "plan", "tamamlanma", "zaman", "risk", "ekip", "kapanis"]],
+  A3: [["ust", "plan", "tamamlanma", "zaman", "ekip", "kapanis"]],
 };
 
 /** A4'ün ilk sayfasına sığan epic satırı; fazlası "ve N epic daha". */
@@ -38,7 +37,7 @@ function Kartlar({ kartlar }: { kartlar: SayiKarti[] }) {
             {k.deger ?? "Veri yok"}
             {k.deger !== null && k.ek && <em>{k.ek}</em>}
           </span>
-          <span className="pdf-kucuk">{k.alt}</span>
+          {k.alt && <span className="pdf-kucuk">{k.alt}</span>}
         </div>
       ))}
     </div>
@@ -76,7 +75,7 @@ function Sayfa({
         <div className="pdf-ust">
           <div>
             <div className="pdf-ust-etiket">DİVİZYON · PROGRAM İZLEME</div>
-            <div className="pdf-ust-baslik">Sprint raporu</div>
+            <div className="pdf-ust-baslik">Program raporu</div>
             <div className="pdf-ust-ay">
               {model.baslik} · {model.aralik}
             </div>
@@ -177,20 +176,6 @@ function Sayfa({
         </div>
       )}
 
-      {var_("risk") && (
-        <div className="pdf-sprint-bolum">
-          <div className="pdf-bolum">Risk ve engeller · Dış bağımlılıklar</div>
-          <div className="pdf-satir pdf-baslik-satiri pdf-satir-iki">
-            <span>Dış bağımlılık</span>
-            <span>Bağımlı olunan taraf</span>
-          </div>
-          <div className="pdf-satir pdf-satir-iki">
-            <span>Dış bağımlılık kaydı henüz tutulmuyor.</span>
-            <span />
-          </div>
-        </div>
-      )}
-
       {var_("ekip") && (
         <div className="pdf-sprint-bolum">
           <div className="pdf-bolum">Ekip görünümü</div>
@@ -226,16 +211,6 @@ function Sayfa({
             <b>{formatOran(model.programDevam)}</b>
             <span />
           </div>
-          {model.geride.length > 0 && (
-            <>
-              <div className="pdf-alt-baslik">Geride kalan ekipler</div>
-              {model.geride.map((g) => (
-                <div key={g.ad} className="pdf-metin">
-                  <b>{g.ad}</b> · {g.aciklama}
-                </div>
-              ))}
-            </>
-          )}
         </div>
       )}
 
@@ -249,7 +224,7 @@ function Sayfa({
       )}
 
       <div className="pdf-alt">
-        <span>Program İzleme · Sprint raporu · {model.baslik}</span>
+        <span>Program İzleme · Program raporu · {model.baslik}</span>
         <span>
           Sayfa {no} / {toplam}
         </span>
@@ -269,7 +244,7 @@ export function SprintPdfOnizleme({
   const yorum = useYorum();
   return (
     <PdfPenceresi
-      altBaslik={`Sprint raporu · ${model.baslik}`}
+      altBaslik={`Program raporu · ${model.baslik}`}
       sayfaSayisi={(boyut) => DUZEN[boyut].length}
       sayfalar={(boyut) =>
         DUZEN[boyut].map((bolumler, i) => (
