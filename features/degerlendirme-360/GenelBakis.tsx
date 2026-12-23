@@ -466,7 +466,7 @@ function YetkinlikOrtalamalari({
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="h-3 w-0.5 bg-foreground" />
-              Program geneli ortalaması (Yazılım)
+              Program geneli ortalaması
             </li>
             <li>Çubuk dikey çizgiyi geçiyorsa ekip programın üstünde</li>
           </ul>

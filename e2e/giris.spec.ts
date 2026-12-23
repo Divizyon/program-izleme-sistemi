@@ -93,7 +93,7 @@ test.describe("dev hesaplarıyla", () => {
     for (const [ad, adres] of [
       ["Program İlerlemesi", "/program/ilerleme"],
       ["Ekip Özeti", "/katilim"],
-      ["Katılımcı Listesi", "/katilim/liste"],
+      ["Katılımcılar", "/katilim/liste"],
       ["Program Geneli", "/katilim/toplu"],
       ["Haftalık Devam", "/katilim/haftalik"],
       ["Günlük Aktifliği", "/katilim/gunluk"],
@@ -103,10 +103,11 @@ test.describe("dev hesaplarıyla", () => {
       ["Program Planı", "/program/plan"],
       ["Program Sonucu", "/program/kapanis"],
       ["Program Raporu", "/program/rapor"],
-      ["Değerlendirme Sonuçları", "/degerlendirme"],
+      ["Değerlendirme Sonuçları", "/degerlendirme/yazilim/sonuclar"],
       ["Eşleşmeyen Kayıtlar", "/eslesmeyen-kayitlar"],
     ]) {
-      await menu.getByRole("link", { name: ad, exact: true }).click();
+      // Değerlendirme başlıkları üç programda var; ilki Yazılım'ınki.
+      await menu.getByRole("link", { name: ad, exact: true }).first().click();
       await expect(page).toHaveURL(new RegExp(`${adres}$`));
       await expect(page.getByText("403 Yetkisiz Erişim")).toHaveCount(0);
     }

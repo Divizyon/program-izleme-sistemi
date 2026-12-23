@@ -13,12 +13,13 @@ export const ADIMLAR = [
     hedef: "Katılımcılar",
     baslik: "Kişiler ve gelişimleri",
     metin:
-      "Katılımcı listesi ve 360° değerlendirme sonuçları burada. Katılımcı listesinde kişileri yan yana karşılaştırabilirsiniz.",
+      "Katılımcı listesi burada. Kişileri yan yana karşılaştırabilirsiniz.",
   },
   {
     hedef: "Yazılım Programı",
     baslik: "Yazılım Programı",
-    metin: "Program planı, ilerlemesi, sonucu ve ekip özeti burada.",
+    metin:
+      "Program planı, ilerlemesi, sonucu, ekip özeti ve değerlendirme sonuçları burada.",
   },
   {
     hedef: "uyarilar",

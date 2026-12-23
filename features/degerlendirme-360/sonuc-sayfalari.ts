@@ -5,21 +5,18 @@ import {
   type IliskiGorunumu,
   type KisiPuanSatiri,
 } from "@/lib/degerlendirme-360/okuma";
+import { DEGERLENDIRME_SAYFALARI } from "@/lib/degerlendirme-sayfalari";
 import { yonu, type EnvanterIterasyonu } from "@/lib/envanter-ilerlemesi";
 
 import { katilimciSecenekleri } from "./katilimci-detayi";
 
 // Değerlendirme sonuçları · direktör V2 (PO tasarımı: Sıla Ergezen, 20
-// Aralık). Dört sayfa: Genel bakış, Katılımcı puanları, Değerlendirme, Role
-// göre seviyeler. Saf mantık: 360'ın hazır değerleri sayılır, süzülür ve
+// Aralık). Dört sayfa (23 Ara'dan beri menüde): Değerlendirme Sonuçları,
+// Envanter Değerlendirmesi, Değerlendirme Detayı, Yetkinlik Seviyeleri. Saf mantık: 360'ın hazır değerleri sayılır, süzülür ve
 // ortalaması alınır; kör nokta / gizli güç ve seviye etiketleri 360'tandır.
 
-export const SAYFALAR = [
-  { kod: "genel", ad: "Genel bakış" },
-  { kod: "puanlar", ad: "Katılımcı puanları" },
-  { kod: "degerlendirme", ad: "Değerlendirme" },
-  { kod: "rol", ad: "Role göre seviyeler" },
-] as const;
+// 23 Ara (Sıla Ergezen): dört sayfa menüde, yeni adlarıyla; tanım lib'de.
+export const SAYFALAR = DEGERLENDIRME_SAYFALARI;
 
 export const KOR_NOKTA = "Kör nokta";
 export const GIZLI_GUC = "Gizli güç";
