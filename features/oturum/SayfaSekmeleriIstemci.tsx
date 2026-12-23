@@ -24,8 +24,12 @@ export function SayfaSekmeleriIstemci({
   const oge = aktifOge(gruplar, yol);
   const liste = oge ? sekmeler[oge] : undefined;
   // Değerlendirme sonuçları kendi başlık çerçevesiyle başlar (PO tasarımı, 20
-  // Aralık); eşiklere Uyarılar'ın ayarlarından gidilir.
-  if (!liste || yol === "/degerlendirme") return null;
+  // Aralık); eşiklere Uyarılar'ın ayarlarından gidilir. Dört sayfası
+  // /degerlendirme/<program>/<sayfa>'da (23 Ara).
+  const degerlendirme =
+    yol === "/degerlendirme" ||
+    (yol.startsWith("/degerlendirme/") && yol !== "/degerlendirme/esikler");
+  if (!liste || degerlendirme) return null;
   const secili = seciliSekme(liste, yol);
 
   return (

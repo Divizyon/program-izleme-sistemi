@@ -1,4 +1,6 @@
 import { OzeteDon } from "@/components/OzeteDon";
+import type { DegerlendirmeSayfasi } from "@/lib/degerlendirme-sayfalari";
+import type { GelisimProgrami } from "@/lib/gelisim-programi";
 import { guvenliGeriAdresi } from "@/lib/geri-adresi";
 import { KAYNAK_ULASILAMIYOR } from "@/lib/kaynak-uyarisi";
 import { oturumuOku } from "@/lib/oturum";
@@ -24,9 +26,14 @@ const UYARILAR = {
  */
 export async function Degerlendirme360Ekrani({
   geri,
+  program = "yazilim",
+  sayfa = "genel",
 }: {
   /** Özetten gelindiyse dönüş adresi (?geri=, E8-T10). */
   geri?: string | string[];
+  /** Menüdeki program ve sayfa (23 Ara). */
+  program?: GelisimProgrami;
+  sayfa?: DegerlendirmeSayfasi;
 } = {}) {
   // 360 okuması ve eşikler (oturumla, RLS) tek giriş noktasından; Program
   // İlerlemesi'nin işaretleri de aynı okumayı kullanır (A2). Eşikler
@@ -76,6 +83,8 @@ export async function Degerlendirme360Ekrani({
         }
         programEkipleri={programEkipleri}
         ilerleme={ilerleme}
+        program={program}
+        sayfa={sayfa}
       />
     </main>
   );

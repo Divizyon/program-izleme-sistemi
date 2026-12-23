@@ -97,36 +97,37 @@ Kontrol iki katmanda yapılır ve biri diğerinin yerine geçmez:
 
 Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rotalar açılırken farklı bir adres seçilirse yalnızca `EKRANLAR` güncellenir.
 
-| Ekran                            | Adres                           |
-| -------------------------------- | ------------------------------- |
-| Raporlar                         | `/raporlar`                     |
-| Ekip özet tablosu                | `/katilim`                      |
-| Katılımcı devam listesi (kalktı) | listeye yönlenir (22 Aralık)    |
-| Katılımcı listesi (boş sayfa)    | `/katilim/liste`                |
-| Katılımcı detayı                 | `/katilim/katilimcilar/[id]`    |
-| Direktörlük toplu görünümü       | `/katilim/toplu`                |
-| Günlük aktifliği                 | `/katilim/gunluk`               |
-| Talepler (Günlük aktifliği altı) | `/katilim/gunluk/talepler`      |
-| Haftalık grafik                  | `/katilim/haftalik`             |
-| Ekip haftalık karşılaştırması    | `/katilim/haftalik/ekipler`     |
-| Ekip haftalık değişimi           | `/katilim/degisim`              |
-| Etkinlikler                      | `/etkinlikler`                  |
-| Ürün listesi                     | `/uretim`                       |
-| Ürün detayı                      | `/uretim/[id]`                  |
-| Katılımcı haftalık değişimi      | `/katilim/degisim/katilimcilar` |
-| Ekip listesi                     | `/program`                      |
-| Bekleyen işler (Ekipler altı)    | `/program/bekleyen`             |
-| Program İlerlemesi               | `/program/ilerleme`             |
-| Sprint plan / gerçekleşme özeti  | `/program/ozet`                 |
-| İlk ve güncel plan               | `/program/ozet/plan-degisimi`   |
-| Başlangıç planı ve teslimler     | `/program/plan`                 |
-| Kapanmış sprint sonucu           | `/program/kapanis`              |
-| Program Raporu                   | `/program/rapor`                |
-| Eşleşmeyen kayıtlar              | `/eslesmeyen-kayitlar`          |
-| Erişim kayıtları                 | `/erisim-kayitlari`             |
-| Kaynak durumu                    | `/kaynak-durumu`                |
-| 360° değerlendirme sonuçları     | `/degerlendirme`                |
-| İlerleme yok eşikleri            | `/degerlendirme/esikler`        |
+| Ekran                            | Adres                                                                               |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| Raporlar                         | `/raporlar`                                                                         |
+| Ekip özet tablosu                | `/katilim`                                                                          |
+| Katılımcı devam listesi (kalktı) | listeye yönlenir (22 Aralık)                                                        |
+| Katılımcı listesi (boş sayfa)    | `/katilim/liste`                                                                    |
+| Katılımcı detayı                 | `/katilim/katilimcilar/[id]`                                                        |
+| Direktörlük toplu görünümü       | `/katilim/toplu`                                                                    |
+| Günlük aktifliği                 | `/katilim/gunluk`                                                                   |
+| Talepler (Günlük aktifliği altı) | `/katilim/gunluk/talepler`                                                          |
+| Haftalık grafik                  | `/katilim/haftalik`                                                                 |
+| Ekip haftalık karşılaştırması    | `/katilim/haftalik/ekipler`                                                         |
+| Ekip haftalık değişimi           | `/katilim/degisim`                                                                  |
+| Etkinlikler                      | `/etkinlikler`                                                                      |
+| Ürün listesi                     | `/uretim`                                                                           |
+| Ürün detayı                      | `/uretim/[id]`                                                                      |
+| Katılımcı haftalık değişimi      | `/katilim/degisim/katilimcilar`                                                     |
+| Ekip listesi                     | `/program`                                                                          |
+| Bekleyen işler (Ekipler altı)    | `/program/bekleyen`                                                                 |
+| Program İlerlemesi               | `/program/ilerleme`                                                                 |
+| Sprint plan / gerçekleşme özeti  | `/program/ozet`                                                                     |
+| İlk ve güncel plan               | `/program/ozet/plan-degisimi`                                                       |
+| Başlangıç planı ve teslimler     | `/program/plan`                                                                     |
+| Kapanmış sprint sonucu           | `/program/kapanis`                                                                  |
+| Program Raporu                   | `/program/rapor`                                                                    |
+| Eşleşmeyen kayıtlar              | `/eslesmeyen-kayitlar`                                                              |
+| Erişim kayıtları                 | `/erisim-kayitlari`                                                                 |
+| Kaynak durumu                    | `/kaynak-durumu`                                                                    |
+| 360° değerlendirme sonuçları     | `/degerlendirme`                                                                    |
+| 360° sonuçlarının dört sayfası   | `/degerlendirme/[program]/[sayfa]` (23 Aralık; [kural](degerlendirme-sayfalari.md)) |
+| İlerleme yok eşikleri            | `/degerlendirme/esikler`                                                            |
 
 ## Tamamlanma koşulları ve testler
 

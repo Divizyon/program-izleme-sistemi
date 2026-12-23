@@ -28,10 +28,10 @@ test("ilk girişte açılır, atlanınca kalkar, Ayarlar'dan yeniden başlar", a
 
   const ilk = page.getByRole("dialog", { name: "Bütün ekranlar burada" });
   await expect(ilk).toBeVisible({ timeout: 20_000 });
-  await expect(ilk).toContainText("1 / 5");
+  await expect(ilk).toContainText("1 / 6");
   await ilk.getByRole("button", { name: "İleri" }).click();
   const ikinci = page.getByRole("dialog", { name: "Kişiler ve gelişimleri" });
-  await expect(ikinci).toContainText("2 / 5");
+  await expect(ikinci).toContainText("2 / 6");
   await ikinci.getByRole("button", { name: "Turu atla" }).click();
   await expect(ikinci).toBeHidden();
 
@@ -43,4 +43,18 @@ test("ilk girişte açılır, atlanınca kalkar, Ayarlar'dan yeniden başlar", a
   await expect(ilk).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(ilk).toBeHidden();
+
+  // Zilin solundaki soru işareti görüntülenen ekranın turunu başlatır.
+  await page.goto("/katilim/liste");
+  await expect(page.locator("main tbody tr").first()).toBeVisible();
+  await page.getByRole("button", { name: "Bu ekranın turunu başlat" }).click();
+  const ekran = page.locator("dialog[open]");
+  await expect(ekran).toContainText("1 / 7");
+  await expect(ekran).toContainText("Katılımcı Listesi");
+  await ekran.getByRole("button", { name: "İleri" }).click();
+  await expect(ekran).toContainText("Program ve ekip");
+  await ekran.getByRole("button", { name: "Geri" }).click();
+  await expect(ekran).toContainText("1 / 7");
+  await ekran.getByRole("button", { name: "Turu atla" }).click();
+  await expect(ekran).toBeHidden();
 });

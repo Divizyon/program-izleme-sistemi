@@ -7,7 +7,7 @@ import { AyarlarModali } from "./AyarlarModali";
 import { HesapPenceresi } from "./HesapPenceresi";
 import { tamAd } from "./profil";
 import { TanitimTuru } from "./TanitimTuru";
-import { turGoruldu } from "./tur";
+import { ADIMLAR, turGoruldu, turuGorulduYap } from "./tur";
 import type { Profil } from "./veri";
 
 /** Menü ve üst bar yerleşsin diye turdan önceki bekleme. */
@@ -30,7 +30,10 @@ export function ProfilDugmesi({
 }) {
   const [ayarlarAcik, setAyarlarAcik] = useState(false);
   const [turAcik, setTurAcik] = useState(false);
-  const turuKapat = useCallback(() => setTurAcik(false), []);
+  const turuKapat = useCallback(() => {
+    turuGorulduYap();
+    setTurAcik(false);
+  }, []);
   const ad = tamAd(profil.ad, profil.soyad);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export function ProfilDugmesi({
           setTurAcik(true);
         }}
       />
-      {turAcik && <TanitimTuru kapat={turuKapat} />}
+      {turAcik && <TanitimTuru adimlar={ADIMLAR} kapat={turuKapat} />}
     </>
   );
 }
