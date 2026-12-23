@@ -181,7 +181,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  height: 560px;
+  /* Kutular sığmazsa kart uzar; iki sütun aynı hizada biter. */
+  min-height: 560px;
   min-width: 0;
   padding: 20px 24px;
   border-radius: 5px;
@@ -207,8 +208,7 @@
   color: var(--color-muted-foreground);
 }
 .purt .kutular {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   gap: 10px;
 }
@@ -252,6 +252,10 @@
   cursor: pointer;
   box-sizing: border-box;
   transition: transform 0.15s;
+}
+/* Fotoğrafsız (kategori) kutuda yazı tam ortada. */
+.purt .sbx.duz {
+  padding-block: 14px;
 }
 /* Soluk fotoğraf rengin üstünde, yazının altında; fotoğrafı olmayan kutu düz renk. */
 .purt .sbx::before {

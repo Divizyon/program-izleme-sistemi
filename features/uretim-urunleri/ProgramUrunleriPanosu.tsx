@@ -28,6 +28,9 @@ import { DALLAR, donemler, type DalKodu } from "./sprint-urunleri";
 // ama adı ve sayısı okunacak boydan küçük olmaz (208). Programa basınca
 // kategorileri açılır; kategoriye ya da olgunluğa basınca ürünler pencerede.
 
+/** Büyük kutudan bir sütuna en çok bu kadar sığar; küçük kutuda sınır yok. */
+const SUTUNDA_EN_COK = 4;
+
 /** Program renkleri (tuval: Yazılım çivit, Animasyon camgöbeği, Yeni Medya mor). */
 const DAL_RENGI: Record<DalKodu, string> = {
   yazilim: "var(--color-chart-2)",
@@ -80,7 +83,7 @@ function KutuDugmesi({ k }: { k: Kutu }) {
   return (
     <button
       type="button"
-      className={`sbx${k.kucuk ? " sm" : ""}${k.secili ? " on" : ""}`}
+      className={`sbx${k.foto ? "" : " duz"}${k.kucuk ? " sm" : ""}${k.secili ? " on" : ""}`}
       style={degisken({
         flex: Math.max(k.sayi, 1),
         "--z": k.z,
@@ -99,7 +102,10 @@ function KutuDugmesi({ k }: { k: Kutu }) {
 function Kutular({ kutular }: { kutular: Kutu[] }) {
   if (kutular.every((k) => k.sayi === 0))
     return <div className="bos">Henüz ürün yok</div>;
-  const { sol, sag, solOran, sagOran } = ikiSutun(kutular);
+  const { sol, sag, solOran, sagOran } = ikiSutun(
+    kutular,
+    kutular.some((k) => k.kucuk) ? undefined : SUTUNDA_EN_COK,
+  );
   return (
     <div className="kutular">
       <div className="sutun" style={{ flex: solOran }}>
