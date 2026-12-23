@@ -99,13 +99,17 @@ test.describe("dev hesaplarıyla", () => {
       ["Direktörlük Özeti", "/"],
     ] as const) {
       const baglanti = menu.getByRole("link", { name: ad, exact: true });
-      if (grup) {
-        const baslik = menu.getByRole("button", { name: grup });
-        if ((await baslik.getAttribute("aria-expanded")) !== "true") {
-          await baslik.click();
+      // Sayfa yüklenirken menü bir kez yeniden çizilir; o sırada açılan grup
+      // kapanabilir, o yüzden açma ve seçme birlikte yeniden denenir.
+      await expect(async () => {
+        if (grup) {
+          const baslik = menu.getByRole("button", { name: grup });
+          if ((await baslik.getAttribute("aria-expanded")) !== "true") {
+            await baslik.click({ timeout: 2_000 });
+          }
         }
-      }
-      await baglanti.click();
+        await baglanti.click({ timeout: 2_000 });
+      }).toPass({ timeout: 15_000 });
       await expect(page).toHaveURL((u) => u.pathname === adres);
       await expect(baglanti).toHaveAttribute("aria-current", "page");
       await expect(page.getByText("403 Yetkisiz Erişim")).toHaveCount(0);
@@ -175,6 +179,7 @@ test.describe("dev hesaplarıyla", () => {
   test("bir tarayıcıda çıkış, aynı hesabın başka tarayıcıdaki oturumunu kapatmaz (T-0.12)", async ({
     browser,
   }) => {
+    test.slow(); // giriş ekranı dört kez açılır
     test.skip(
       !direktor.eposta || !direktor.parola,
       "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
