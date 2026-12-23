@@ -217,10 +217,11 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
 
 // Dar kutuda sütunlar tuvaldeki gibi sabit genişlikte (US 60, İlerleme 100,
 // Devam 64, Durum 112 px); ekip adı kalan yeri alır, sığmazsa alt satıra
-// geçer. Kutu 448 px'ten darsa İlerleme'de yalnız yüzde görünür; 768 px'ten
-// genişse sütunlar genişler. Tablo yatay kaymaz (Selçuk, 21 Aralık).
+// geçer. Kutu 448 px'ten darsa ad kendi satırına çıkar, İlerleme'de yalnız
+// yüzde görünür; 768 px'ten genişse sütunlar genişler. Tablo yatay kaymaz (Selçuk, 21 Aralık).
 const EKIP_BASLIK = `${TABLO_BASLIK.replace("px-3", "px-1.5 @3xl:px-4")} text-label`;
 const EKIP_HUCRE = "px-1.5 py-2.5 @3xl:px-4";
+const EKIP_DAR_SATIR = "@max-md:grid @max-md:grid-cols-4";
 
 function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
   if (model.ekipler.length === 0)
@@ -231,17 +232,20 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
     );
   return (
     <div className="@container">
-      <table className="w-full table-fixed text-body-sm">
-        <colgroup>
+      <table className="w-full table-fixed text-body-sm @max-md:block">
+        <colgroup className="@max-md:hidden">
           <col />
           <col className="w-15 @3xl:w-28" />
           <col className="w-14 @md:w-25 @3xl:w-80" />
           <col className="w-16 @3xl:w-28" />
           <col className="w-28 @3xl:w-40" />
         </colgroup>
-        <thead>
-          <tr className="bg-krem">
-            <th scope="col" className={`${EKIP_BASLIK} text-start`}>
+        <thead className="@max-md:block">
+          <tr className={`bg-krem ${EKIP_DAR_SATIR}`}>
+            <th
+              scope="col"
+              className={`${EKIP_BASLIK} text-start @max-md:hidden`}
+            >
               Ekip
             </th>
             <th scope="col" className={`${EKIP_BASLIK} text-end`}>
@@ -258,12 +262,15 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="@max-md:block">
           {model.ekipler.map((e, i) => (
-            <tr key={e.anahtar} className={`${SATIR} border-b border-border`}>
+            <tr
+              key={e.anahtar}
+              className={`${SATIR} border-b border-border ${EKIP_DAR_SATIR}`}
+            >
               <th
                 scope="row"
-                className={`${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground`}
+                className={`${EKIP_HUCRE} text-start font-semibold whitespace-normal text-foreground @max-md:col-span-4 @max-md:pb-0`}
               >
                 <span className="flex items-center gap-2">
                   <span
@@ -303,11 +310,11 @@ function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
             </tr>
           ))}
         </tbody>
-        <tfoot>
-          <tr className="border-t-2 border-foreground">
+        <tfoot className="@max-md:block">
+          <tr className={`border-t-2 border-foreground ${EKIP_DAR_SATIR}`}>
             <th
               scope="row"
-              className={`${EKIP_HUCRE} text-start font-semibold text-foreground`}
+              className={`${EKIP_HUCRE} text-start font-semibold text-foreground @max-md:col-span-4 @max-md:pb-0`}
             >
               Program ortalaması
             </th>
