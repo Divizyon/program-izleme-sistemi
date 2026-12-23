@@ -161,12 +161,15 @@ const adSiralamasi = new Intl.Collator("tr-TR", { sensitivity: "base" });
  *   - Ekip büyüklüğü payda olmaz; ekipler adına göre sıralanır.
  *   - Satırların toplamı sprint etkinliklerinin katılan toplamına eşittir.
  *   - Filtrede sprint etkinliği yoksa "sprint_yok".
+ * Sprint düzeninde çalışmayan programda (Animasyon, Yeni Medya) kapsam
+ * "hepsi"dir: bütün etkinlikler sayılır.
  */
 export function ekipKirilimi(
   etkinlikler: readonly OzetEtkinligi[],
   ekipAdlari: ReadonlyMap<string, string>,
+  kapsam: "sprint" | "hepsi" = "sprint",
 ): EkipKirilimi {
-  const sprintler = etkinlikler.filter((e) => e.sprint);
+  const sprintler = etkinlikler.filter((e) => kapsam === "hepsi" || e.sprint);
   if (sprintler.length === 0) return { durum: "sprint_yok" };
 
   const sayilar = new Map<string, number>();

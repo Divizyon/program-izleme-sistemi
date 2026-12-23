@@ -78,7 +78,8 @@ export function EtkinlikDokumu({ satirlar }: { satirlar: DokumSatiri[] }) {
           tabIndex={0}
           role="region"
           aria-label="Etkinlik listesi"
-          className="max-h-96 min-h-0 flex-1 overflow-auto overscroll-contain xl:max-h-none print:max-h-none print:overflow-visible"
+          // relative: satırlardaki sr-only öğeler kutudan taşıp sayfayı uzatmasın.
+          className="relative max-h-96 min-h-0 flex-1 overflow-auto overscroll-contain xl:max-h-none print:max-h-none print:overflow-visible"
         >
           <table className="w-full text-body-md">
             <thead>

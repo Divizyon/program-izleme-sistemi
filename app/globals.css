@@ -533,6 +533,11 @@ html {
     0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent),
     0 10px 24px -14px color-mix(in srgb, var(--color-text) 24%, transparent);
 }
+/* Üst bar kaydırınca yerinde kalır (app/layout.tsx): bağlantıyla ya da odakla
+ * gidilen öğe barın altında gizlenmesin. */
+html {
+  scroll-padding-top: calc(var(--spacing) * 17);
+}
 html[data-mode="gece"] {
   --kart-golge:
     inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 28px -18px rgb(0 0 0 / 0.85);
@@ -2244,7 +2249,8 @@ thead > tr.bg-krem > th:last-child {
   text-transform: uppercase;
 }
 /* Sprint akışı: hücreler çizgiyle değil boşlukla ayrılır; adlar
- * kesilmesin diye telefonda ikili ya da üçlü, genişte tek sıra. */
+ * kesilmesin diye telefonda ikili ya da üçlü; genişte tek sıra, iterasyon
+ * çoğalıp sığmayınca alt satıra geçer. */
 .sp-akis {
   display: grid;
   gap: 6px;
@@ -2257,7 +2263,7 @@ thead > tr.bg-krem > th:last-child {
 }
 @container (min-width: 40rem) {
   .sp-akis {
-    grid-template-columns: repeat(var(--sutun), minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
   }
 }
 /* Üzerine gelince hücre içeri basılır; seçili hücre basılı kalır. Ortak

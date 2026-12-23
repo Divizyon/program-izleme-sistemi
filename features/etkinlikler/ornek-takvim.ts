@@ -1,6 +1,10 @@
 import { etkinlikTuruGrubu } from "@/lib/etkinlik-turu";
 import type { GelisimProgrami } from "@/lib/gelisim-programi";
-import { ornekEtkinlikler, ornekKatilan } from "@/lib/ornek-program-verisi";
+import {
+  ornekEtkinlikler,
+  ornekKatilanEkipleri,
+  ornekKayit,
+} from "@/lib/ornek-program-verisi";
 import { formatGun } from "@/lib/tarih";
 
 import type { EkranEtkinligi } from "./etkinlikler";
@@ -20,7 +24,7 @@ export function ornekTakvim(
   return ornekEtkinlikler(gunler[0], gunler.at(-1)!).map((e) => {
     const an = (saat: string) => `${e.gun}T${saat}:00+03:00`;
     const gecti = new Date(an(e.bitisSaati)) < simdi;
-    const katilan = gecti ? ornekKatilan(e) : 0;
+    const katilanEkipleri = gecti ? ornekKatilanEkipleri(e) : [];
     const tur = etkinlikTuruGrubu(e.kind);
     return {
       id: e.id,
@@ -34,12 +38,12 @@ export function ornekTakvim(
       tarihMetni: formatGun(e.gun),
       baslangicSaati: e.baslangicSaati,
       bitisSaati: e.bitisSaati,
-      kayit: { durum: "bilinmiyor" },
+      kayit: { durum: "var", sayi: ornekKayit(e) },
       katilim: gecti
         ? {
-            katilan,
+            katilan: katilanEkipleri.length,
             eslesmeyen: 0,
-            katilanEkipleri: Array<null>(katilan).fill(null),
+            katilanEkipleri,
           }
         : null,
       programlar: e.programlar,

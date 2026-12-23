@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   gerideMi,
+  gorunenHafta,
   haftalikArtis,
   iterasyonAdi,
   squadIlerlemesi,
@@ -68,6 +69,15 @@ describe("squadIlerlemesi", () => {
     ]);
     expect(kisa.haftaSayisi).toBe(1);
     expect(bos.haftaSayisi).toBe(2);
+  });
+
+  it("gelinen haftaya kadar gösterilir, sonraki hafta başlayınca eklenir", () => {
+    const uzun = { ...g, haftaSayisi: 12 };
+    expect(gorunenHafta(uzun, 0)).toBe(1);
+    expect(gorunenHafta(uzun, 4)).toBe(5);
+    expect(gorunenHafta(uzun, 5)).toBe(6);
+    expect(gorunenHafta(uzun, 11)).toBe(12);
+    expect(gorunenHafta({ ...g, haftaSayisi: 3 }, 5)).toBe(3);
   });
 
   it("haftalık artış", () => {
