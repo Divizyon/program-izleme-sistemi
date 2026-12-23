@@ -117,6 +117,16 @@ describe.each(TEMALAR)("$ad temasının grafik renkleri", ({ anahtar, koyu }) =>
       expect(oran(renk("text-2"), zemin)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("renk noktası vurguyla aynı; Grafit'te sarı ve her zeminde 3:1", () => {
+    if (anahtar !== "grafit") {
+      expect(renk("canli")).toBe(renk("brand"));
+      return;
+    }
+    expect(renk("canli")).toBe(renk("grafik"));
+    for (const zemin of [...zeminler, renk("kabuk"), renk("menu-secili")])
+      expect(oran(renk("canli"), zemin), zemin).toBeGreaterThan(3);
+  });
+
   it("tabloda seçili satır başlıktan ayrılır, yazısı okunur", () => {
     if (!["asagi", "aotake", "urushi"].includes(anahtar)) {
       const satir = renk("uzerine");

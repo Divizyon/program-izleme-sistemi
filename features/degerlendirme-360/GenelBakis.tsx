@@ -296,7 +296,7 @@ function PuanHalkasi({ puan }: { puan: number | null }) {
           strokeWidth="6"
           strokeLinecap="round"
           strokeDasharray={`${(puan / PUAN_OLCEGI.enCok) * 100} 100`}
-          className="stroke-sonuc-dolu"
+          className="stroke-canli"
         />
       )}
     </svg>
@@ -424,7 +424,7 @@ function YetkinlikOrtalamalari({
                       >
                         {s.ekip !== null && (
                           <div
-                            className="h-full rounded-hap bg-sonuc-dolu"
+                            className="h-full rounded-hap bg-canli"
                             style={{ width: `${yuzde(s.ekip)}%` }}
                           />
                         )}
@@ -460,7 +460,7 @@ function YetkinlikOrtalamalari({
             <li className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-1.5 w-4 rounded-hap bg-sonuc-dolu"
+                className="h-1.5 w-4 rounded-hap bg-canli"
               />
               Seçili ekibin ortalaması
             </li>
@@ -768,7 +768,7 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
             y1={y(b.baslangic)}
             y2={y(b.bitis)}
             strokeWidth="3"
-            className="stroke-sonuc-dolu"
+            className="stroke-canli"
           />
           <circle
             cx="20%"
@@ -784,7 +784,7 @@ function BolumGrafigi({ b }: { b: BolumIlerlemesi }) {
             strokeWidth="14"
             onMouseEnter={() => setIpucu(true)}
             onMouseLeave={() => setIpucu(false)}
-            className="cursor-pointer fill-sonuc-dolu stroke-transparent"
+            className="cursor-pointer fill-canli stroke-transparent"
           />
           <text
             x="20%"

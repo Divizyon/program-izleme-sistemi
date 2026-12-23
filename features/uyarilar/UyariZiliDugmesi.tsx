@@ -379,7 +379,7 @@ export function UyariZiliDugmesi({ ilk }: { ilk: ZilOkumasi }) {
             d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z"
             className="fill-current"
           />
-          <path d="M9.5 19h5a2.5 2.5 0 0 1-5 0z" className="fill-kehribar" />
+          <path d="M9.5 19h5a2.5 2.5 0 0 1-5 0z" className="fill-canli" />
         </svg>
         {rozet ? (
           <span
