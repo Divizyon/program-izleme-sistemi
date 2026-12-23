@@ -17,7 +17,7 @@ const clientSchema = z.object({
 const serverSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1).optional(),
   // Marketplace sitesinin kök adresi (ör. https://marketplace.example). Ürün
-  // bağlantısı = bu adres + product_path (T-4.6). Boşsa ürün adı bağlantısız.
+  // bağlantısı = bu adres + product_path (T-4.6). Boşsa MARKETPLACE_ADRESI.
   MARKETPLACE_SITE_URL: z.url().optional(),
   // Vercel Cron'un ay sonu isteğinde gönderdiği anahtar (E8-T09); Vercel'de
   // girilir. Boşsa ay sonu rotası her isteği reddeder.
