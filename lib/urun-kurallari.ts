@@ -9,6 +9,9 @@ import type { MarketplaceUrunu } from "@/lib/marketplace-urunleri";
 /** Boş olgunluk ya da kaynak değerinin ekrandaki adı. */
 export const BELIRTILMEMIS = "Belirtilmemiş";
 
+/** Marketplace sitesi; MARKETPLACE_SITE_URL boşsa ve ürünün sayfası yoksa bu açılır. */
+export const MARKETPLACE_ADRESI = "https://marketplace.divizyon.dev/";
+
 /** Olgunluk seviyeleri (marketplace.maturity_levels, dv sözlük verisi). */
 export const OLGUNLUK_SEVIYELERI = [
   { kod: "demo", ad: "Demo" },
