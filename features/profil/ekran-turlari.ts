@@ -230,12 +230,6 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
         "Squad'ların planladığı ve tamamladığı işler. Tamamlanan, ClickUp'ta Closed olan kartlardır.",
     },
     {
-      hedef: etiket("Squad seç"),
-      baslik: "Squad seçimi",
-      metin:
-        "Oka basıp bir squad seçin. Alttaki dört sayı seçtiğiniz squad'a göre değişir.",
-    },
-    {
       hedef: { css: "main .sp-akis" },
       baslik: "İterasyon seçimi",
       metin:
@@ -245,7 +239,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: etiket("Toplam iş"),
       baslik: "Dört sayı",
       metin:
-        "Seçili squad'ın toplam, tamamlanan, bekleyen ve geride kalan işleri yan yana durur. Squad'ın adı bu kutuda yazar.",
+        "Bütün squad'ların toplam, tamamlanan, bekleyen ve geride kalan işleri yan yana durur.",
     },
     {
       hedef: { css: 'main svg[aria-label*="iş tamamlandı"]', kap: "section" },
@@ -254,15 +248,10 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
         "Halka işlerin ne kadarının bittiğini gösterir. Alttaki sütunlarda gri plan, renkli tamamlanandır. Çizgili sütun o haftanın plandan geride kaldığını anlatır.",
     },
     {
-      hedef: etiket("Geride olan squadlar"),
-      baslik: "Geride olan squadlar",
+      hedef: etiket("Squad durumu"),
+      baslik: "Squad durumu",
       metin:
-        "Seçili haftada planının %90'ının altında kalan squad'lar, en çok geride olan üstte.",
-    },
-    {
-      hedef: etiket("Planda olan squadlar"),
-      baslik: "Planda olan squadlar",
-      metin: "Seçili haftada planının en az %90'ına ulaşan squad'lar.",
+        "Seçili haftada planının %90'ının altında kalan squad'lar geride sayılır. En çok geride olan üstte durur.",
     },
   ],
 
