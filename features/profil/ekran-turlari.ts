@@ -209,12 +209,6 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
         "Her kutu bir ekiptir. Çizginin üstünde programın iterasyonları ve tarihleri sırayla durur.",
     },
     {
-      hedef: { css: 'main a[href^="?sprint="]' },
-      baslik: "Bir iterasyonun planı",
-      metin:
-        "İterasyona basınca o dönemin planı yol haritalarının altında açılır. Plan kaydı alınmamış dönemde bunu yazan bir not görürsünüz.",
-    },
-    {
       hedef: bolum("Teslim durumu"),
       baslik: "Teslim durumu",
       metin:
