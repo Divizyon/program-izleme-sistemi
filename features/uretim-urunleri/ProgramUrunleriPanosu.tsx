@@ -93,7 +93,10 @@ function KutuDugmesi({ k }: { k: Kutu }) {
       onClick={k.sec}
     >
       {/* Dar kutuda "Araç/Kütüphane" eğik çizgiden bölünür. */}
-      <span>{k.ad.replace("/", "/\u200b")}</span>
+      {/* Türkçe büyütme "BLOCKCHAİN" yazar. */}
+      <span lang={k.ad === "Blockchain" ? "en" : undefined}>
+        {k.ad.replace("/", "/\u200b")}
+      </span>
       <b>{k.sayi}</b>
     </button>
   );

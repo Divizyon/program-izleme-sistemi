@@ -173,7 +173,11 @@ export function durumDagilimi(kartlar: readonly EkipKarti[]): DurumDilimi[] {
     const kod = durumKodu(k.durum);
     const onceki = sayac.get(kod);
     if (onceki) onceki.sayi++;
-    else sayac.set(kod, { ad: k.durum.trim(), sayi: 1 });
+    else {
+      // Bilinenler gibi büyük harfle başlar ("backlog list" → "Backlog list").
+      const ad = k.durum.trim();
+      sayac.set(kod, { ad: ad.charAt(0).toUpperCase() + ad.slice(1), sayi: 1 });
+    }
   }
   const bilinen = DURUM_SIRASI.flatMap((d) => {
     const s = sayac.get(d.kod);
