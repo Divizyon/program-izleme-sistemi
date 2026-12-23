@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
+import type { DegerlendirmeSayfasi } from "@/lib/degerlendirme-sayfalari";
+import {
+  GELISIM_PROGRAMLARI,
+  type GelisimProgrami,
+} from "@/lib/gelisim-programi";
 import { DUGME_BIRINCIL } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { UstSeritBasligi } from "@/components/UstSeritBasligi";
@@ -28,8 +33,12 @@ import {
 } from "./ilerlemeyen-yetkinlikler";
 import { KatilimciPuanlari } from "./KatilimciPuanlari";
 import { KimKime } from "./KimKime";
+import {
+  ornekDegerlendirme,
+  ornekProgramEkipleri,
+} from "./ornek-degerlendirme";
 import { RolSeviyeleri } from "./RolSeviyeleri";
-import { type BaslikYaz, KART, SAYI } from "./sonuc-parcalari";
+import { type BaslikYaz, KART } from "./sonuc-parcalari";
 import { iterasyonluAd, SAYFALAR } from "./sonuc-sayfalari";
 
 const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
@@ -58,29 +67,56 @@ function donemEtiketi(s: DonemSecenegi): string {
 
 /**
  * Değerlendirme sonuçları · direktör V2 (PO tasarımı, 20 Aralık). Üstte dönem
- * seçici ve sayfa geçişi; altta dört sayfadan biri. Sayfa ve süzgeçler ekran
- * içi durumdur, adrese yazılmaz. Okuma başarısız olursa hata satırı ve
- * "Tekrar dene" çıkar, son okunan veri ekranda kalır (T-3.3).
+ * seçici; altta dört sayfadan biri. Sayfa ve program menüden, adresle gelir
+ * (Sıla Ergezen, 23 Ara); ekranda sayfa geçişi ve program süzgeci yok.
+ * Süzgeçler ekran içi durumdur, adrese yazılmaz. Okuma başarısız olursa hata
+ * satırı ve "Tekrar dene" çıkar, son okunan veri ekranda kalır (T-3.3).
+ * Animasyon ve Yeni Medya'da 360 verisi yok; örnek veri gösterilir
+ * (ornek-degerlendirme.ts).
  */
 export function Degerlendirme360Paneli({
   ilkVeri,
   ilkHata,
-  programEkipleri = [],
-  ilerleme = null,
+  programEkipleri: yazilimEkipleri = [],
+  ilerleme: yazilimIlerlemesi = null,
+  program = "yazilim",
+  sayfa = "genel",
 }: {
   ilkVeri: Degerlendirme360Verisi | null;
   ilkHata: string | null;
   programEkipleri?: readonly string[];
   /** E5-T07: "ilerleme yok" işaretleri (E5-T06); gelene kadar null. */
   ilerleme?: IlerlemeVerisi | null;
+  program?: GelisimProgrami;
+  sayfa?: DegerlendirmeSayfasi;
 }) {
-  const [veri, setVeri] = useState(ilkVeri);
+  const [okunan, setVeri] = useState(ilkVeri);
   const [hata, setHata] = useState(ilkHata);
   const [yenileniyor, baslat] = useTransition();
   // Yenile sonrası seçenek listede kaldıysa korunur; kalktıysa (yayından
   // kaldırıldı) en son döneme dönülür (E5-T01).
   const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
-  const [sayfaNo, setSayfaNo] = useState(0);
+  const programAdi = GELISIM_PROGRAMLARI.find((p) => p.kod === program)?.ad;
+  const sayfaAdi = SAYFALAR.find((s) => s.kod === sayfa)?.ad;
+  const ornekProgram = program === "yazilim" ? null : program;
+  // Örnek veri gerçek okumanın yetkisini izler (kişi düzeyi, kim kimi).
+  const kisiDuzeyi = okunan?.kisiDuzeyiGosteriliyor ?? true;
+  const iliskiGorur = okunan ? okunan.iliskiler !== null : true;
+  const ornek = useMemo(
+    () =>
+      ornekProgram &&
+      ornekDegerlendirme(ornekProgram, {
+        okunduguAn: "2026-12-23T09:00:00.000Z",
+        kisiDuzeyi,
+        iliskiGorur,
+      }),
+    [ornekProgram, kisiDuzeyi, iliskiGorur],
+  );
+  const veri = ornek ?? okunan;
+  const programEkipleri = ornekProgram
+    ? ornekProgramEkipleri(ornekProgram)
+    : yazilimEkipleri;
+  const ilerleme = ornekProgram ? null : yazilimIlerlemesi;
 
   function yenile() {
     baslat(async () => {
@@ -120,29 +156,25 @@ export function Degerlendirme360Paneli({
       </span>
     </span>
   );
-  // Sayfa süzgeçlerini kendisi tutar, başlık satırına verir. Program süzgeci
-  // yok: öteki programların 360 sonucu yok (PO, 23 Aralık).
+  // Sayfa süzgeçlerini kendisi tutar, başlık satırına verir: ekranda tek
+  // "Filtrele" düğmesi olur (PO, 22 Aralık). Süzgeci olmayan sayfada düğme yok.
   const baslik: BaslikYaz = ({ filtreler, etkin = 0 } = {}) => {
     const sol = (
       <h2 className="min-w-0 font-heading text-heading-lg font-extrabold text-foreground">
-        Yazılım programı değerlendirme sonuçları
+        {programAdi}
       </h2>
     );
-    const sag = (
-      <>
-        {donemSecici}
-        {secenek && <SayfaGecisi no={sayfaNo} git={setSayfaNo} />}
-      </>
-    );
-    return filtreler ? (
-      <AcilirFiltre sol={sol} sag={sag} etkinSayisi={etkin}>
+    if (!filtreler)
+      return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {sol}
+          {donemSecici}
+        </div>
+      );
+    return (
+      <AcilirFiltre sol={sol} sag={donemSecici} etkinSayisi={etkin}>
         {filtreler}
       </AcilirFiltre>
-    ) : (
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {sol}
-        <div className="ms-auto flex flex-wrap items-center gap-2">{sag}</div>
-      </div>
     );
   };
 
@@ -150,12 +182,12 @@ export function Degerlendirme360Paneli({
     <div className="flex flex-col gap-5">
       <UstSeritBasligi>
         <h1 className="font-heading text-heading-lg font-bold text-baslik">
-          Değerlendirme sonuçları
+          {sayfaAdi}
         </h1>
       </UstSeritBasligi>
       {secenek === null && baslik()}
 
-      {hata && (
+      {hata && !ornekProgram && (
         <div
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 bg-destructive-subtle px-3 py-2"
@@ -188,7 +220,7 @@ export function Degerlendirme360Paneli({
         </p>
       ) : (
         <Sayfa
-          kod={SAYFALAR[sayfaNo].kod}
+          kod={sayfa}
           veri={veri}
           programEkipleri={programEkipleri}
           secenek={secenek}
@@ -197,45 +229,6 @@ export function Degerlendirme360Paneli({
         />
       )}
     </div>
-  );
-}
-
-function SayfaGecisi({ no, git }: { no: number; git: (no: number) => void }) {
-  const OK =
-    "inline-flex size-7 items-center justify-center rounded-sm text-sonuc-vurgu transition-colors duration-200 hover:bg-sonuc-vurgu/15 disabled:pointer-events-none disabled:text-sonuc-soluk disabled:opacity-40 motion-reduce:transition-none";
-  return (
-    <nav
-      aria-label="Sonuç sayfaları"
-      className="flex h-9 items-center gap-1 rounded-sonuc-ic border border-sonuc-vurgu/60 bg-sonuc-ic px-1.5"
-    >
-      <button
-        type="button"
-        aria-label="Önceki sayfa"
-        disabled={no === 0}
-        onClick={() => git(no - 1)}
-        className={OK}
-      >
-        <Ikon ad="asagi" className="size-4 rotate-90" />
-      </button>
-      <span
-        aria-live="polite"
-        className="min-w-48 text-center text-body-sm font-bold whitespace-nowrap text-foreground"
-      >
-        <span className={`mr-2 text-sonuc-vurgu ${SAYI}`}>
-          {no + 1} / {SAYFALAR.length}
-        </span>
-        {SAYFALAR[no].ad}
-      </span>
-      <button
-        type="button"
-        aria-label="Sonraki sayfa"
-        disabled={no === SAYFALAR.length - 1}
-        onClick={() => git(no + 1)}
-        className={OK}
-      >
-        <Ikon ad="asagi" className="size-4 -rotate-90" />
-      </button>
-    </nav>
   );
 }
 

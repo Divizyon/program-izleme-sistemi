@@ -12,7 +12,7 @@ import {
 
 import { DUGME_BIRINCIL } from "@/components/gorunum";
 
-import { ADIMLAR, balonYeri, PAY, turuGorulduYap } from "./tur";
+import { balonYeri, isikYeri, PAY, type Adim, type Hedef } from "./tur";
 
 // Tanıtım turu · 207. Sayfa kararır, anlatılan öğe aydınlık kalır; okla bağlı
 // balon ve ışık bir sonraki öğeye kayar. Yerel <dialog>: odak içeride kalır,
@@ -20,18 +20,60 @@ import { ADIMLAR, balonYeri, PAY, turuGorulduYap } from "./tur";
 // (ör. telefonda kapalı menü). Yerler doğrudan stile yazılır: ölçüm çizimden
 // sonra yapılır, yeniden çizim gerekmez.
 
-const hedefiBul = (ad: string) =>
-  document.querySelector<HTMLElement>(`[data-tur="${ad}"]`);
+const adi = (e: Element) =>
+  (e.getAttribute("aria-label") ?? e.textContent ?? "").trim();
 
-function gorunur(ad: string): boolean {
-  const kutu = hedefiBul(ad)?.getBoundingClientRect();
-  return kutu !== undefined && kutu.width > 0 && kutu.height > 0;
+const cizili = (e: Element) => {
+  const kutu = e.getBoundingClientRect();
+  return kutu.width > 0 && kutu.height > 0;
+};
+
+/** Hedefin ekrandaki öğesi; çizilmemişse (ör. telefonda kapalı menü) null. */
+function hedefiBul(hedef: Hedef): Element | null {
+  const ara = (secici: string, ad = "") =>
+    [...document.querySelectorAll(secici)].find(
+      (e) => adi(e).includes(ad) && cizili(e),
+    ) ?? null;
+  if (typeof hedef === "string") return ara(`[data-tur="${hedef}"]`);
+  if ("dugme" in hedef) return ara("main button, main a", hedef.dugme);
+  if ("bolum" in hedef) {
+    const baslik = ara("main h2, main h3", hedef.bolum);
+    return (
+      baslik?.closest('section, article, [role="group"]') ??
+      baslik?.parentElement ??
+      null
+    );
+  }
+  const e = ara(hedef.css);
+  return (hedef.kap && e?.closest(hedef.kap)) || e;
+}
+
+/** Üst barın altında kalan boşluk: kaydırılan hedefin durduğu yer. */
+const UST_PAY = 68 + 2 * PAY;
+
+/** Hedef ve balonu ekranda değilse sayfayı hedefin başına kaydırır. */
+function gorunureKaydir(e: Element, balonBoyu: number) {
+  // Sabit kabuk (menü, üst bar) kaydırmayla yerinden oynamaz.
+  if (!e.closest("main")) return e.scrollIntoView({ block: "nearest" });
+  const kutu = e.getBoundingClientRect();
+  if (
+    kutu.top >= UST_PAY - PAY &&
+    kutu.bottom + balonBoyu + 4 * PAY <= window.innerHeight
+  )
+    return;
+  window.scrollBy({ top: kutu.top - UST_PAY, behavior: "instant" });
 }
 
 const IKINCIL =
   "inline-flex h-10 items-center justify-center border border-border bg-card px-4 text-body-md font-medium text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
 
-export function TanitimTuru({ kapat }: { kapat: () => void }) {
+export function TanitimTuru({
+  adimlar: tumAdimlar,
+  kapat,
+}: {
+  adimlar: readonly Adim[];
+  kapat: () => void;
+}) {
   const pencere = useRef<HTMLDialogElement>(null);
   const isikRef = useRef<HTMLDivElement>(null);
   const balonRef = useRef<HTMLDivElement>(null);
@@ -39,7 +81,9 @@ export function TanitimTuru({ kapat }: { kapat: () => void }) {
   const ileriRef = useRef<HTMLButtonElement>(null);
   const baslikId = useId();
   const metinId = useId();
-  const [adimlar] = useState(() => ADIMLAR.filter((a) => gorunur(a.hedef)));
+  const [adimlar] = useState(() =>
+    tumAdimlar.filter((a) => hedefiBul(a.hedef) !== null),
+  );
   const [no, setNo] = useState(0);
   const adim = adimlar[no];
   const hedef = adim?.hedef;
@@ -53,17 +97,14 @@ export function TanitimTuru({ kapat }: { kapat: () => void }) {
       okRef.current,
     ];
     if (!kutu || !isik || !balon || !ok) return;
-    const alan = {
-      sol: kutu.left - PAY,
-      ust: kutu.top - PAY,
-      en: kutu.width + 2 * PAY,
-      boy: kutu.height + 2 * PAY,
-    };
-    const yer = balonYeri(
-      alan,
-      { en: balon.offsetWidth, boy: balon.offsetHeight },
-      { en: window.innerWidth, boy: window.innerHeight },
+    const balonBoyutu = { en: balon.offsetWidth, boy: balon.offsetHeight };
+    const ekran = { en: window.innerWidth, boy: window.innerHeight };
+    const alan = isikYeri(
+      { sol: kutu.left, ust: kutu.top, en: kutu.width, boy: kutu.height },
+      balonBoyutu,
+      ekran,
     );
+    const yer = balonYeri(alan, balonBoyutu, ekran);
     Object.assign(isik.style, {
       left: `${alan.sol}px`,
       top: `${alan.ust}px`,
@@ -90,7 +131,8 @@ export function TanitimTuru({ kapat }: { kapat: () => void }) {
       d.showModal();
       ileriRef.current?.focus();
     }
-    hedefiBul(hedef)?.scrollIntoView({ block: "nearest" });
+    const oge = hedefiBul(hedef);
+    if (oge) gorunureKaydir(oge, balonRef.current?.offsetHeight ?? 0);
     yerlestir();
     window.addEventListener("resize", yerlestir);
     window.addEventListener("scroll", yerlestir, true);
@@ -123,10 +165,7 @@ export function TanitimTuru({ kapat }: { kapat: () => void }) {
       ref={pencere}
       aria-labelledby={baslikId}
       aria-describedby={metinId}
-      onClose={() => {
-        turuGorulduYap();
-        kapat();
-      }}
+      onClose={kapat}
       onKeyDown={tus}
       className="group/tur fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-foreground backdrop:bg-transparent"
     >

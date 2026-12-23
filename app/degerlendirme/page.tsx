@@ -19,9 +19,10 @@ export default function Page(props: PageProps<"/degerlendirme">) {
 }
 
 // Adres yalnızca "Özete dön" için okunur (?geri=, E8-T10); ekranda süzgeç yok.
+// Eski adres: Yazılım Programı › Değerlendirme Sonuçları'nı açar (23 Ara).
 async function Degerlendirme({
   searchParams,
 }: Pick<PageProps<"/degerlendirme">, "searchParams">) {
   const { geri } = await searchParams;
-  return <Degerlendirme360Ekrani geri={geri} />;
+  return <Degerlendirme360Ekrani geri={geri} program="yazilim" sayfa="genel" />;
 }

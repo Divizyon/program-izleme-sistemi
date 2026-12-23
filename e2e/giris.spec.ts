@@ -85,20 +85,26 @@ test.describe("dev hesaplarıyla", () => {
 
     // Alt başlığı olan gruplar okla açılır; açık olan grup açık kalır.
     for (const [ad, adres, grup] of [
-      ["Katılımcı Listesi", "/katilim/liste", "Katılımcılar"],
-      ["Değerlendirme Sonuçları", "/degerlendirme", "Katılımcılar"],
+      ["Katılımcılar", "/katilim/liste"],
       ["Etkinlikler", "/etkinlikler"],
       ["Program Planı", "/program/plan", "Yazılım Programı"],
       ["Program İlerlemesi", "/program/ilerleme", "Yazılım Programı"],
       ["Program Sonucu", "/program/kapanis", "Yazılım Programı"],
       ["Program Raporu", "/program/rapor", "Yazılım Programı"],
       ["Ekip Özeti", "/katilim", "Yazılım Programı"],
+      [
+        "Yetkinlik Seviyeleri",
+        "/degerlendirme/yazilim/seviyeler",
+        "Yazılım Programı",
+      ],
       ["Ürünler", "/uretim"],
       ["Raporlar", "/raporlar"],
       ["Talep ve Destek", "/talep-destek"],
       ["Direktörlük Özeti", "/"],
     ] as const) {
-      const baglanti = menu.getByRole("link", { name: ad, exact: true });
+      const baglanti = menu
+        .getByRole("link", { name: ad, exact: true })
+        .first();
       // Sayfa yüklenirken menü bir kez yeniden çizilir; o sırada açılan grup
       // kapanabilir, o yüzden açma ve seçme birlikte yeniden denenir.
       await expect(async () => {
@@ -123,7 +129,7 @@ test.describe("dev hesaplarıyla", () => {
       page.getByRole("button", { name: "Menüyü kapat" }),
     ).toBeVisible();
     await expect(
-      menu.getByRole("link", { name: "Katılımcı Listesi" }),
+      menu.getByRole("link", { name: "Katılımcılar", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     await page.reload();
     await expect(

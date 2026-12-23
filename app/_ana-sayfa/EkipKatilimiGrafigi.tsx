@@ -6,7 +6,7 @@ import { KUTU } from "@/components/gorunum";
 import { formatOran } from "@/lib/devam";
 
 import type { EkipKatilimiModeli } from "./ekip-katilimi";
-import { enYakinNokta } from "./en-yakin-nokta";
+import { enYakinNokta, sonVeriliNokta } from "./en-yakin-nokta";
 
 const G = 1000;
 const X0 = 80;
@@ -43,7 +43,8 @@ function yol(
 /**
  * Ana sayfa · Programın etkinlik katılımı (Dashboard V1): seçili
  * ekibin haftalık ya da sprint bazında etkinlik katılımı ve program
- * ortalaması. Noktanın altındaki düğmeyle hafta/sprint seçilir. Çizgi soldan
+ * ortalaması. Noktanın altındaki düğmeyle hafta/sprint seçilir; açılışta
+ * verisi olan son dönem seçilidir. Çizgi soldan
  * çizilerek gelir; fare (ya da klavye odağı) bir dönemin üzerindeyken o bölüm
  * öne çıkar, kalanı soluklaşır ve yanında oranı yazar.
  */
@@ -66,7 +67,10 @@ export function EkipKatilimiGrafigi({
   const [uzeri, setUzeri] = useState<number | null>(null);
   const kirpma = useId();
   const n = seri.etiketler.length;
-  const secili = secim === null || secim >= n ? n - 1 : secim;
+  // Açılışta verisi olan son dönem; ekip değişince dönem değişmesin diye
+  // program ortalamasına bakılır.
+  const secili =
+    secim === null || secim >= n ? sonVeriliNokta(seri.program) : secim;
   const ekip = seri.ekipler[Math.min(ekipNo, seri.ekipler.length - 1)];
   const x = (i: number) =>
     n <= 1 ? (X0 + X1) / 2 : X0 + (i * (X1 - X0)) / (n - 1);

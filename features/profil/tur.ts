@@ -2,6 +2,23 @@
 // TanitimTuru.tsx'te). Hedefler bütün panel sayfalarında duran kabuk
 // öğeleridir, `data-tur` ile işaretlenir; menü gruplarında değer grubun adıdır.
 
+/**
+ * Anlatılacak öğe: düz yazı `data-tur` adıdır (kabuk öğeleri). Ekran
+ * turlarında öğe görünen adıyla ya da seçiciyle bulunur; `kap` bulunan öğenin
+ * ışık tutulacak dış kutusudur.
+ */
+export type Hedef =
+  | string
+  | { bolum: string }
+  | { dugme: string }
+  | { css: string; kap?: string };
+
+export interface Adim {
+  hedef: Hedef;
+  baslik: string;
+  metin: string;
+}
+
 export const ADIMLAR = [
   {
     hedef: "menu",
@@ -13,12 +30,19 @@ export const ADIMLAR = [
     hedef: "Katılımcılar",
     baslik: "Kişiler ve gelişimleri",
     metin:
-      "Katılımcı listesi ve 360° değerlendirme sonuçları burada. Katılımcı listesinde kişileri yan yana karşılaştırabilirsiniz.",
+      "Katılımcı listesi burada. Kişileri yan yana karşılaştırabilirsiniz.",
   },
   {
     hedef: "Yazılım Programı",
     baslik: "Yazılım Programı",
-    metin: "Program planı, ilerlemesi, sonucu ve ekip özeti burada.",
+    metin:
+      "Program planı, ilerlemesi, sonucu, ekip özeti ve değerlendirme sonuçları burada.",
+  },
+  {
+    hedef: "ekran-turu",
+    baslik: "Her ekranın kendi turu",
+    metin:
+      "Bir ekranda ne nerede, hangi düğme ne yapıyor görmek için o ekranda soru işaretine basın.",
   },
   {
     hedef: "uyarilar",
@@ -32,7 +56,7 @@ export const ADIMLAR = [
     metin:
       "Ayarlar, renk teması ve çıkış burada. Bu turu yeniden görmek için Ayarlar'da Yardım bölümünü açın.",
   },
-] as const;
+] as const satisfies readonly Adim[];
 
 /** Işığın hedefin çevresinde bıraktığı pay. */
 export const PAY = 10;
@@ -57,6 +81,24 @@ export interface Boyut {
 
 const sinirla = (deger: number, enAz: number, enCok: number) =>
   Math.max(enAz, Math.min(deger, Math.max(enAz, enCok)));
+
+/**
+ * Işığın yeri: hedef ve payı, ekranın içinde. Uzun hedefin (tablo, kart) üst
+ * kısmı aydınlatılır ki balon üstüne binmesin, altına sığsın.
+ */
+export function isikYeri(hedef: Kutu, balon: Boyut, ekran: Boyut): Kutu {
+  const sol = Math.max(hedef.sol - PAY, 0);
+  const ust = hedef.ust - PAY;
+  const en = Math.min(hedef.sol + hedef.en + PAY, ekran.en) - sol;
+  const boy = hedef.boy + 2 * PAY;
+  const yandaYer = sol + en + ARALIK + balon.en + KENAR <= ekran.en;
+  const usteSigar = ust - ARALIK - balon.boy >= KENAR;
+  const altaKalan = ekran.boy - KENAR - balon.boy - ARALIK - ust;
+  if (yandaYer) return { sol, ust, en, boy: Math.min(boy, ekran.boy - ust) };
+  if (boy <= altaKalan) return { sol, ust, en, boy };
+  if (usteSigar) return { sol, ust, en, boy: Math.min(boy, ekran.boy - ust) };
+  return { sol, ust, en, boy: Math.max(altaKalan, 4 * PAY) };
+}
 
 /**
  * Balonun yeri: dar hedefin (yan menü) sağına, sığmazsa altına, o da
