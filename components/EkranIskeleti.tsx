@@ -184,19 +184,15 @@ export function IskeletAlani({ yukseklik }: { yukseklik: number }) {
 /**
  * Gerçek ekranla aynı boyda iskelet: veri gelince sayfa zıplamaz (Sıla Aktaş,
  * 22 Aralık). Ekranın düzeni değişince yükseklikler de güncellenir. Gruplar
- * arası 20 px, grup içi 12 px. `ustBosluk`: başlığı üst şeride taşınan
- * ekranlarda sayfada kalan boş başlığın payı.
+ * arası 16 px (SAYFA), grup içi 12 px.
  */
 export function IskeletDuzeni({
   gruplar,
-  ustBosluk = true,
 }: {
   gruplar: readonly (readonly IskeletSirasi[])[];
-  ustBosluk?: boolean;
 }) {
   return (
     <IskeletSayfasi>
-      {ustBosluk && <div />}
       {gruplar.map((grup, i) => (
         <div key={i} className="flex flex-col gap-3">
           {grup.map((sira, j) => (

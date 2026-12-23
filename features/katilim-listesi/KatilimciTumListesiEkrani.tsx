@@ -109,9 +109,8 @@ export async function KatilimciTumListesiEkrani() {
 
   return (
     <main className={SAYFA}>
-      <header className="flex flex-col gap-3 motion-safe:animate-belir">
-        <BaslikIpucu {...KATILIMCI_TUM_LISTESI_BASLIGI} />
-      </header>
+      {/* Başlık üst şeritte çizilir; sarmalayıcı kutu burada boşluk bırakırdı. */}
+      <BaslikIpucu {...KATILIMCI_TUM_LISTESI_BASLIGI} />
       {model.kisiler.length === 0 ? (
         <section className={KUTU}>
           <p className="text-body-md text-muted-foreground">

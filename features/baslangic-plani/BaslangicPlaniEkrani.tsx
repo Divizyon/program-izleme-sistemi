@@ -107,11 +107,18 @@ export async function BaslangicPlaniEkrani({
 
   return (
     <main className={SAYFA}>
-      <header className="flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir">
+      {/* Başlık üst şeritte çizilir; seçim yokken burada boş satır kalmasın. */}
+      <header
+        className={
+          seritYeter
+            ? "contents"
+            : "flex flex-wrap items-center justify-between gap-3 motion-safe:animate-belir"
+        }
+      >
         <BaslikIpucu
           baslik="Program Planı"
           aciklama={[
-            "Sprint başında teslimi planlanan epic kartları, seçilen haftada ve bugüne kadar beklenen teslimler ve kartların teslim durumu.",
+            "İterasyon başında teslimi planlanan epic kartları, seçilen haftada ve bugüne kadar beklenen teslimler ve kartların teslim durumu.",
           ]}
         />
         {veri.durum === "tamam" && veri.sprint && (

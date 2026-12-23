@@ -28,6 +28,10 @@ export interface SprintHaftasi {
   bitis: Gun;
 }
 
+/** Şeritteki ad: "Sprint 3" → "İterasyon 3"; başka biçimdeki ad olduğu gibi. */
+export const iterasyonAdi = (ad: string) =>
+  ad.replace(/^sprint(?=\s*\d)\s*/i, "İterasyon ");
+
 export interface SquadKarti {
   /** ortak.squads.app_id (izleme.tasks.team). */
   ekip: string | null;

@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import type { EkranEtkinligi } from "./etkinlikler";
-import { MiniAyTakvimi } from "./MiniAyTakvimi";
 import { GunKarti, TakvimKareleri } from "./TakvimKareleri";
 
 const SIMDI = new Date("2026-12-22T09:00:00Z");
@@ -63,25 +62,6 @@ describe("GunKarti", () => {
     expect(html).toContain("Planlandı");
     expect(html).not.toContain("Kayıt yok");
   });
-});
-
-it("mini ay takviminin altında yazı yok; tür simgeyle, bilgi düğmede", () => {
-  const html = renderToStaticMarkup(
-    <MiniAyTakvimi
-      ay="2026-12-01"
-      etkinlikler={[etkinlik({}), HAFTALIK]}
-      simdi={SIMDI}
-      bugun="2026-12-22"
-      seciliGun={null}
-      gunSec={() => {}}
-    />,
-  );
-  expect(html).not.toContain("data-acik");
-  expect(html).not.toContain("Takvim işaretleri");
-  expect(html).toContain("stroke-tur-toplanti");
-  expect(html).toContain(
-    "09.12.2026: 09:00 Program günü, Sprint, Gerçekleşti; 14:00 Haftalık değerlendirme, Toplantı, Kayıt yok",
-  );
 });
 
 it("kart açılışta kapalı; bilgi günün düğmesinde okunur", () => {

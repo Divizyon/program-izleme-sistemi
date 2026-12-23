@@ -4,8 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { AcikUyarilar } from "@/components/AcikUyarilar";
 import { AcilirSecim } from "@/components/AcilirSecim";
-import { BOLUM_BASLIGI, KUTU } from "@/components/gorunum";
-import { Ikon } from "@/components/Ikon";
+import { KUTU } from "@/components/gorunum";
 import { KayanSecim } from "@/components/KayanSecim";
 import { istanbulGunu } from "@/lib/devam";
 import {
@@ -21,20 +20,20 @@ import { AdListeleriPaneli } from "./AdListeleriPaneli";
 import { AyListesi } from "./AyListesi";
 import { EtkinlikDetayi } from "./EtkinlikDetayi";
 import {
-  ayBasligi,
   ayinEtkinlikleri,
   ayKaydir,
   ETKINLIK_EKRANI_METINLERI as M,
   etkinlikSirasi,
-  haftaninEtkinlikleri,
+  oncekiHaftaninEtkinlikleri,
   ozetEtkinligi,
   planOzeti,
   turKatilimlari,
   type EkranEtkinligi,
 } from "./etkinlikler";
 import { HaftaKarti } from "./HaftaKarti";
-import { MiniAyTakvimi } from "./MiniAyTakvimi";
 import { KatilimDetayi } from "./KatilimSayilari";
+import { TakvimBasligi } from "./TakvimBasligi";
+import { TakvimKareleri } from "./TakvimKareleri";
 import { EkipKirilimiKarti, KatilimOzetiKarti, PlanKarti } from "./V1Kartlari";
 
 type Gorunum = "takvim" | "liste";
@@ -42,15 +41,13 @@ type Gorunum = "takvim" | "liste";
 /** Durumlar dakikada bir yeniden hesaplanır: 22.00'de biten etkinlik 22.01'de Gerçekleşti olur. */
 const SAAT_ARALIGI_MS = 60_000;
 
-const OK =
-  "inline-flex size-8 items-center justify-center border border-border bg-card text-foreground transition-colors duration-200 hover:bg-muted motion-reduce:transition-none";
-
 /**
  * Etkinlikler V1 (z8r3fedvdj; tasarım: Program İzleme navigasyonu ·
  * Etkinlikler). Solda Direktörlük Özeti'ndeki ölçüde ay takvimi ve gösterilen
  * ayın planlanan/gerçekleşeni; sağda seçili etkinliğin detayı, bu haftanın
  * etkinlikleri, tür başına katılım ve ekip kırılımı. Liste görünümü geniş
- * satır istediği için üstte tam genişliktedir.
+ * satır istediği için üstte tam genişliktedir. Takvim/Liste seçimi program
+ * filtresinin satırındadır.
  * Luma CSV formu (E10-T06) yalnız hiç etkinlik yokken görünür; "İçe aktar"
  * düğmesi 22 Aralık'ta kalktı.
  */
@@ -122,7 +119,7 @@ export function EtkinlikGorunumu({
   const ayinkiler = ayinEtkinlikleri(etkinlikler, ay);
   const ozetler = ayinkiler.map((e) => ozetEtkinligi(e, simdi));
   const plan = planOzeti(ayinkiler, simdi);
-  const hafta = haftaninEtkinlikleri(etkinlikler, bugun, simdi);
+  const hafta = oncekiHaftaninEtkinlikleri(etkinlikler, bugun, simdi);
   const secili = etkinlikler.find((e) => e.id === seciliId) ?? null;
 
   const buAy = ayKaydir(bugun, 0);
@@ -155,70 +152,66 @@ export function EtkinlikGorunumu({
     );
   }
 
+  const liste = gorunum === "liste";
+  // Kartlar aynı çizgide biter: kısa kalan uzar. Takvimde sağ sütunun altında,
+  // listede hafta ve plan satırının altında tam genişliktedir.
+  const altKartlar = (
+    <div className="@container flex flex-1 flex-col">
+      <div className="grid flex-1 gap-4 @xl:grid-cols-2">
+        <KatilimOzetiKarti
+          turlar={turKatilimlari(ayinkiler, simdi)}
+          ozetler={ozetler}
+        />
+        <EkipKirilimiKarti ozetler={ozetler} ekipAdlari={ekipAdlari} />
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {programFiltresi}
+      <div className="flex flex-wrap items-center gap-3">
+        {programFiltresi}
+        <KayanSecim
+          as="div"
+          role="group"
+          aria-label="Görünüm"
+          className="ml-auto inline-flex w-fit items-center gap-1 bg-muted p-1"
+        >
+          {(
+            [
+              ["takvim", "Takvim"],
+              ["liste", "Liste"],
+            ] as const
+          ).map(([anahtar, ad]) => (
+            <button
+              key={anahtar}
+              type="button"
+              aria-pressed={gorunum === anahtar}
+              onClick={() => setGorunum(anahtar)}
+              className={`inline-flex h-8 items-center px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
+                gorunum === anahtar
+                  ? "bg-secili font-semibold text-secili-yazi shadow-card"
+                  : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+              }`}
+            >
+              {ad}
+            </button>
+          ))}
+        </KayanSecim>
+      </div>
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[23rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] 2xl:grid-cols-[24rem_minmax(0,1fr)]">
         <section
           aria-label="Etkinlik takvimi"
-          className={`${KUTU} flex min-w-0 flex-col gap-3 ${gorunum === "liste" ? "lg:col-span-2" : "max-w-96"}`}
+          className={`${KUTU} flex min-w-0 flex-col gap-3 ${liste ? "lg:col-span-2" : "max-w-96"}`}
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className={BOLUM_BASLIGI} aria-live="polite">
-              {ayBasligi(ay)}
-            </h2>
-            <div className="flex gap-1">
-              <button
-                type="button"
-                className={OK}
-                aria-label="Önceki ay"
-                onClick={() => setAy(ayKaydir(ay, -1))}
-              >
-                <span className="rotate-180">
-                  <Ikon ad="ok" className="size-4" />
-                </span>
-              </button>
-              <button
-                type="button"
-                className={OK}
-                aria-label="Sonraki ay"
-                onClick={() => setAy(ayKaydir(ay, 1))}
-              >
-                <Ikon ad="ok" className="size-4" />
-              </button>
-            </div>
-            <span className="flex-1" />
-            <KayanSecim
-              as="div"
-              role="group"
-              aria-label="Görünüm"
-              className="inline-flex w-fit items-center gap-1 bg-muted p-1"
-            >
-              {(
-                [
-                  ["takvim", "Takvim"],
-                  ["liste", "Liste"],
-                ] as const
-              ).map(([anahtar, ad]) => (
-                <button
-                  key={anahtar}
-                  type="button"
-                  aria-pressed={gorunum === anahtar}
-                  onClick={() => setGorunum(anahtar)}
-                  className={`inline-flex h-8 items-center px-2.5 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
-                    gorunum === anahtar
-                      ? "bg-secili font-semibold text-secili-yazi shadow-card"
-                      : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
-                  }`}
-                >
-                  {ad}
-                </button>
-              ))}
-            </KayanSecim>
-          </div>
+          <TakvimBasligi
+            program={GELISIM_PROGRAMLARI.find((p) => p.kod === program)!.ad}
+            ay={ay}
+            aySec={setAy}
+          />
 
           {gorunum === "takvim" ? (
-            <MiniAyTakvimi
+            <TakvimKareleri
               ay={ay}
               etkinlikler={ayinkiler}
               simdi={simdi}
@@ -249,7 +242,7 @@ export function EtkinlikGorunumu({
         </section>
 
         <div
-          className={`flex min-w-0 flex-col gap-4 lg:col-start-2 ${gorunum === "liste" ? "lg:row-start-2" : "lg:row-span-2 lg:row-start-1"}`}
+          className={`flex min-w-0 flex-col gap-4 lg:col-start-2 lg:self-stretch ${liste ? "lg:row-start-2" : "lg:row-span-2 lg:row-start-1"}`}
         >
           {secili && (
             <EtkinlikDetayi
@@ -268,21 +261,22 @@ export function EtkinlikGorunumu({
             />
           )}
 
-          <HaftaKarti {...hafta} />
-          <div className="@container">
-            <div className="grid items-start gap-4 @xl:grid-cols-2">
-              <KatilimOzetiKarti
-                turlar={turKatilimlari(ayinkiler, simdi)}
-                ozetler={ozetler}
-              />
-              <EkipKirilimiKarti ozetler={ozetler} ekipAdlari={ekipAdlari} />
-            </div>
+          <div className={liste ? "grid flex-1" : "grid"}>
+            <HaftaKarti {...hafta} />
           </div>
+          {!liste && altKartlar}
         </div>
 
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        {/* Etkinlik ayrıntısı açıkken sağ sütun çok uzar; plan kartı uzamaz. */}
+        <div
+          className={`grid min-w-0 lg:col-start-1 lg:row-start-2 ${secili ? "" : "lg:self-stretch"}`}
+        >
           <PlanKarti ozet={plan} not={planNotu} />
         </div>
+
+        {liste && (
+          <div className="grid min-w-0 lg:col-span-2">{altKartlar}</div>
+        )}
       </div>
     </div>
   );

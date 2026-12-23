@@ -24,7 +24,6 @@ import {
 import { SATIR, TABLO_BASLIK_SIKI } from "@/components/tablo";
 import {
   GELISIM_PROGRAMLARI,
-  type GelisimProgrami,
   VARSAYILAN_PROGRAM,
 } from "@/lib/gelisim-programi";
 import { KISI_PARAMETRESI } from "@/lib/uyari";
@@ -40,6 +39,7 @@ import {
   OZELLIKLER,
   programdakiler,
   programEkipSayilari,
+  type ProgramSuzgeci,
   RADAR_EN_AZ,
   radarSeciminiDegistir,
   sayfa,
@@ -63,12 +63,10 @@ import {
 // Katılımcı listesi ekranının içi (z8r3fedvdk modelinin yeni tasarımı).
 //   - Satırın herhangi bir yerine basınca kişinin kartı tıklanan yerden
 //     büyüyerek ekranın ortasına gelir: özellikler ve Genel profil.
-//   - "Karşılaştır" → seçim kutuları; 2–4 kişi seçip yeniden "Karşılaştır" →
+//   - "Karşılaştır" → satıra (ya da kutusuna) basınca kişi seçilir, yeniden
+//     basınca bırakılır; 2–4 kişi seçip yeniden "Karşılaştır" →
 //     kişi kartları ve karşılaştırma kartı yan yana, ekranın ortasında.
 //   - Task ve zamanında teslim için veri kaynağı yok: "Veri yok".
-
-// tasarim-kurallari-yoksay: avatar tam yuvarlaktır (DESIGN_RULES §7 izin verir).
-const YUVARLAK = "rounded-full";
 
 const RENK = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4"] as const;
 
@@ -104,27 +102,6 @@ const SAYFA_OKU =
 const IKINCIL =
   "inline-flex h-10 items-center justify-center gap-2 border border-border bg-card px-4 text-body-md text-foreground transition-colors duration-200 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 
-function basHarfler(ad: string): string {
-  return ad
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => (Array.from(p)[0] ?? "").toLocaleUpperCase("tr-TR"))
-    .join("");
-}
-
-function Avatar({ ad, renk }: { ad: string; renk?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex size-8 shrink-0 items-center justify-center ${YUVARLAK} font-heading text-label font-semibold ${
-        renk ? `${renk} text-chart-yazi` : "bg-muted text-foreground"
-      }`}
-    >
-      {basHarfler(ad)}
-    </span>
-  );
-}
-
 function Cubuk({
   deger,
   enBuyuk,
@@ -156,7 +133,7 @@ export function TumListeGorunumu({
 }) {
   const { kisiler } = model;
   const toplamSprint = model.sprintAdlari.length;
-  const [program, setProgram] = useState<GelisimProgrami>(VARSAYILAN_PROGRAM);
+  const [program, setProgram] = useState<ProgramSuzgeci>(VARSAYILAN_PROGRAM);
   const [squad, setSquad] = useState<EkipSuzgeci>(TUMU);
   const [arama, setArama] = useState("");
   const [sayfaNo, setSayfaNo] = useState(1);
@@ -183,11 +160,14 @@ export function TumListeGorunumu({
     () => programdakiler(kisiler, program),
     [kisiler, program],
   );
-  const programSecenekleri = GELISIM_PROGRAMLARI.map((p) => ({
-    deger: p.kod,
-    etiket: p.ad,
-    not: `${programdakiler(kisiler, p.kod).length} kişi`,
-  }));
+  const programSecenekleri = [
+    { deger: TUMU, etiket: "Tümü", not: `${kisiler.length} kişi` },
+    ...GELISIM_PROGRAMLARI.map((p) => ({
+      deger: p.kod,
+      etiket: p.ad,
+      not: `${programdakiler(kisiler, p.kod).length} kişi`,
+    })),
+  ];
   const ekipSecenekleri = [
     { deger: TUMU, etiket: "Tümü", not: `${programKisileri.length} kişi` },
     ...programEkipSayilari(model.ekipler, kisiler, program).map((e) => ({
@@ -216,6 +196,9 @@ export function TumListeGorunumu({
   const etkinSayfa = Math.min(sayfaNo, toplamSayfa);
   const gorunen = sayfa(suzulen, etkinSayfa, boy);
 
+  const secimDolu = secili.length >= EN_COK_SECIM;
+  const secimiCevir = (id: string) => setSecili((s) => secimiDegistir(s, id));
+
   function karsilastirDugmesi(kaynak: DOMRect) {
     if (!secimModu) {
       setSecimModu(true);
@@ -231,7 +214,8 @@ export function TumListeGorunumu({
   }
 
   function programiSec(kod: string) {
-    const yeni = GELISIM_PROGRAMLARI.find((p) => p.kod === kod)?.kod;
+    const yeni: ProgramSuzgeci | undefined =
+      kod === TUMU ? TUMU : GELISIM_PROGRAMLARI.find((p) => p.kod === kod)?.kod;
     if (!yeni || yeni === program) return;
     setProgram(yeni);
     setSquad(TUMU);
@@ -295,7 +279,9 @@ export function TumListeGorunumu({
                 aria-live="polite"
               >
                 {secimModu
-                  ? `Karşılaştırmak için ${EN_AZ_SECIM}–${EN_COK_SECIM} kişi seçin · ${secili.length} / ${EN_COK_SECIM} seçili`
+                  ? secimDolu
+                    ? `En çok ${EN_COK_SECIM} kişi seçilir · bırakmak için seçili satıra yeniden tıklayın`
+                    : `Karşılaştırmak için satırlara tıklayın (${EN_AZ_SECIM}–${EN_COK_SECIM} kişi) · ${secili.length} / ${EN_COK_SECIM} seçili`
                   : null}
               </p>
             </div>
@@ -333,7 +319,7 @@ export function TumListeGorunumu({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
+            <table className="liste-sigar w-full text-body-sm">
               <thead>
                 <tr className="bg-krem">
                   {secimModu ? (
@@ -373,7 +359,12 @@ export function TumListeGorunumu({
                         key={k.id}
                         // Klavye ve ekran okuyucu addaki düğmeyi kullanır; onun
                         // tıklaması da buraya gelir.
+                        // Seçim açıkken satır kartı açmaz, kişiyi seçer ya da bırakır.
                         onClick={(e) => {
+                          if (secimModu) {
+                            secimiCevir(k.id);
+                            return;
+                          }
                           const hucresi = (e.target as Element).closest("td");
                           kisiyiAc(
                             k.id,
@@ -385,41 +376,36 @@ export function TumListeGorunumu({
                         className={`${SATIR} cursor-pointer border-t border-border ${seciliMi ? "bg-uzerine" : ""}`}
                       >
                         {secimModu ? (
-                          // Seçim kutusu kartı açmaz, yalnızca seçer.
-                          <td
-                            className="cursor-default px-2.5 py-2"
-                            onClick={(e) => e.stopPropagation()}
-                          >
+                          <td className="px-2.5">
                             <input
                               type="checkbox"
+                              // Kutu kendi seçer; tıklama satıra da gidip geri almasın.
+                              onClick={(e) => e.stopPropagation()}
                               checked={seciliMi}
-                              disabled={
-                                !seciliMi && secili.length >= EN_COK_SECIM
-                              }
-                              onChange={() =>
-                                setSecili((s) => secimiDegistir(s, k.id))
-                              }
+                              disabled={!seciliMi && secimDolu}
+                              onChange={() => secimiCevir(k.id)}
                               aria-label={`${k.ad} kişisini karşılaştırmaya ${seciliMi ? "çıkar" : "ekle"}`}
                               className="size-4 accent-secili"
                             />
                           </td>
                         ) : null}
-                        <td className="px-2.5 py-2">
+                        <td className="px-2.5">
                           <button
                             type="button"
-                            aria-haspopup="dialog"
+                            aria-haspopup={secimModu ? undefined : "dialog"}
+                            aria-pressed={secimModu ? seciliMi : undefined}
                             className="text-left font-medium whitespace-nowrap"
                           >
                             {k.ad}
                           </button>
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap text-muted-foreground">
+                        <td className="px-2.5 whitespace-nowrap text-muted-foreground">
                           {k.ekip ?? "—"}
                         </td>
                         {OZELLIKLER.map((o) => (
                           <td
                             key={o.anahtar}
-                            className={`px-2.5 py-2 text-right whitespace-nowrap tabular-nums ${o.kaynakVar ? "" : "text-muted-foreground"}`}
+                            className={`px-2.5 text-right whitespace-nowrap tabular-nums ${o.kaynakVar ? "" : "text-muted-foreground"}`}
                           >
                             {hucre(o, k, toplamSprint)}
                           </td>
@@ -500,7 +486,7 @@ export function TumListeGorunumu({
             genislik="max-w-5xl"
             kapat={kisiyiKapat}
           >
-            <Kart kisiler={[pencereKisisi]} tek />
+            <Kart kisi={pencereKisisi} />
           </OrtayaGelenPencere>
         ) : null}
       </Yetkinlikler.Provider>
@@ -508,38 +494,35 @@ export function TumListeGorunumu({
   );
 }
 
-/**
- * Tek kart (geniş, dikey): üstte kişiler, altında özellikler, en altta
- * Genel profil.
- */
-function Kart({
-  kisiler,
-  tek,
-}: {
-  kisiler: readonly TumListeKisisi[];
-  tek: boolean;
-}) {
+/** Kişi kartı (geniş, dikey): üstte kişi, altında özellikler ve Genel profil. */
+function Kart({ kisi }: { kisi: TumListeKisisi }) {
   return (
     <article
-      aria-label={tek ? "Kişi kartı" : "Karşılaştırma kartı"}
+      aria-label="Kişi kartı"
       className={`${KUTU} flex w-full flex-col gap-5`}
     >
-      <header className="flex flex-wrap gap-x-8 gap-y-3 border-b border-border pb-4">
-        {kisiler.map((k, i) => (
-          <div key={k.id} className="flex items-center gap-3">
-            <Avatar ad={k.ad} renk={RENK[i] ?? "bg-chart-1"} />
-            <div className="min-w-0">
-              <h3 className={`${ALT_BASLIK} truncate`}>{k.ad}</h3>
-              <p className="text-body-sm text-muted-foreground">
-                {k.ekip ?? "—"}
-              </p>
-            </div>
-          </div>
-        ))}
-      </header>
-      <OzellikKarsilastirmasi kisiler={kisiler} tek={tek} />
-      <GenelProfil kisiler={kisiler} />
+      <KartBasligi kisi={kisi} className="pe-12" />
+      <Ozellikler kisi={kisi} />
+      <GenelProfil kisiler={[kisi]} />
     </article>
+  );
+}
+
+/** Kartın başı: büyük ad ve ekip (fotoğraf yok: PO, 23 Aralık). */
+function KartBasligi({
+  kisi,
+  className = "",
+}: {
+  kisi: TumListeKisisi;
+  className?: string;
+}) {
+  return (
+    <header className={`border-b border-border pb-4 ${className}`}>
+      <h3 className="font-heading text-heading-lg font-bold break-words text-foreground">
+        {kisi.ad}
+      </h3>
+      <p className="text-body-sm text-muted-foreground">{kisi.ekip ?? "—"}</p>
+    </header>
   );
 }
 
@@ -649,15 +632,7 @@ function KisiKarti({ kisi, sira }: { kisi: TumListeKisisi; sira: number }) {
       aria-label={`${kisi.ad} kartı`}
       className={`${KUTU} flex flex-col gap-4`}
     >
-      <header className="flex items-center gap-3 border-b border-border pb-4">
-        <Avatar ad={kisi.ad} renk={renk} />
-        <div className="min-w-0">
-          <h3 className={`${ALT_BASLIK} truncate`}>{kisi.ad}</h3>
-          <p className="text-body-sm text-muted-foreground">
-            {kisi.ekip ?? "—"}
-          </p>
-        </div>
-      </header>
+      <KartBasligi kisi={kisi} />
       <dl className="flex flex-col gap-2.5">
         {OZELLIKLER.map((o) => (
           <div key={o.anahtar} className="flex flex-col gap-1">
@@ -736,90 +711,33 @@ function KarsilastirmaKarti({
   );
 }
 
-function OzellikKarsilastirmasi({
-  kisiler,
-  tek,
-}: {
-  kisiler: readonly TumListeKisisi[];
-  tek: boolean;
-}) {
-  const sonuclar = tek ? [] : karsilastir(kisiler);
+/** Kişi kartındaki özellikler: solda ad, sağda değer ve çubuk. */
+function Ozellikler({ kisi }: { kisi: TumListeKisisi }) {
   const n = useContext(SprintSayisi);
   return (
-    <section
-      aria-label="Özellik karşılaştırması"
-      className="flex flex-col gap-3"
-    >
-      <h3 className={ALT_BASLIK}>
-        {tek ? "Özellikler" : "Özellik karşılaştırması"}
-      </h3>
-      <div className="overflow-x-auto">
-        <table className="w-full text-body-sm">
-          <thead>
-            <tr className="bg-krem">
-              <th className={`${TABLO_BASLIK_SIKI} text-left`}>Özellik</th>
-              {kisiler.map((k, i) => (
-                <th key={k.id} className={`${TABLO_BASLIK_SIKI} text-left`}>
-                  <span className="flex items-center gap-1.5 whitespace-nowrap">
-                    <span
-                      aria-hidden="true"
-                      className={`size-2 ${YUVARLAK} ${RENK[i]}`}
-                    />
-                    {k.ad}
-                  </span>
-                </th>
-              ))}
-              {tek ? null : (
-                <th className={`${TABLO_BASLIK_SIKI} text-left`}>Önde olan</th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {OZELLIKLER.map((o) => {
-              const s = sonuclar.find((x) => x.ozellik.anahtar === o.anahtar);
-              return (
-                <tr key={o.anahtar} className="border-t border-border">
-                  <td className="px-2.5 py-2 whitespace-nowrap text-muted-foreground">
-                    {o.ad}
-                  </td>
-                  {kisiler.map((k, i) => {
-                    const onde = s?.ondeOlanlar.includes(k.id) ?? false;
-                    return (
-                      <td key={k.id} className="min-w-28 px-2.5 py-2">
-                        <span
-                          className={`block tabular-nums ${onde ? "font-semibold" : ""}`}
-                        >
-                          {bicimle(o, k, n)}
-                          {onde && s?.ondeOlanlar.length === 1 ? (
-                            <span aria-label="önde" className="ms-1">
-                              ★
-                            </span>
-                          ) : null}
-                        </span>
-                        {o.kaynakVar ? (
-                          <span className="mt-1 block">
-                            <Cubuk
-                              deger={o.deger(k) ?? 0}
-                              enBuyuk={o.enBuyuk(n)}
-                              renk={RENK[i] ?? "bg-chart-1"}
-                              ad={`${k.ad}, ${o.ad}: ${bicimle(o, k, n)}`}
-                            />
-                          </span>
-                        ) : null}
-                      </td>
-                    );
-                  })}
-                  {tek ? null : (
-                    <td className="px-2.5 py-2 font-medium whitespace-nowrap">
-                      {s?.metin}
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+    <section aria-label="Özellikler" className="flex flex-col gap-3">
+      <h3 className={ALT_BASLIK}>Özellikler</h3>
+      <dl className="ic-kutu border border-border text-body-sm">
+        {OZELLIKLER.map((o) => (
+          <div
+            key={o.anahtar}
+            className="grid grid-cols-2 items-center gap-3 border-t border-border px-2.5 py-2 first:border-t-0"
+          >
+            <dt className="text-muted-foreground">{o.ad}</dt>
+            <dd className="flex flex-col gap-1 tabular-nums">
+              {bicimle(o, kisi, n)}
+              {o.kaynakVar ? (
+                <Cubuk
+                  deger={o.deger(kisi) ?? 0}
+                  enBuyuk={o.enBuyuk(n)}
+                  renk={RENK[0]}
+                  ad={`${o.ad}: ${bicimle(o, kisi, n)}`}
+                />
+              ) : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
