@@ -54,8 +54,7 @@ test("direktör hesabıyla aylık rapor açılır; arşiv penceresi ve Program R
   await expect(
     page
       .getByRole("region", { name: "Rapor dönemi" })
-      .getByText("Program raporu")
-      .first(),
+      .getByRole("button", { name: "Rapor arşivi" }),
   ).toBeVisible();
 });
 
