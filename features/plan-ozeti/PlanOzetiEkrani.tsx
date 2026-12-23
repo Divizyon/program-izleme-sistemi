@@ -45,7 +45,7 @@ const BASLIK = TABLO_BASLIK;
 const SATIR_HUCRELERI =
   "[&>*]:border-b [&>*]:border-border [&>*]:px-3 [&>*]:py-3";
 
-// Tablodaki sayı: tıklanınca o sayının epic'leri listelenir.
+// Tablodaki sayı: tıklanınca o sayının epicleri listelenir.
 const SAYI_BAGLANTISI =
   "inline-flex h-8 min-w-9 items-center justify-center px-2.5 font-heading text-heading-sm text-foreground tabular-nums underline decoration-gri-dolgu underline-offset-2 transition-[background-color,color] duration-200 ease-out hover:bg-brand hover:text-primary-foreground hover:no-underline motion-reduce:transition-none";
 
@@ -126,8 +126,8 @@ export async function PlanOzetiEkrani({
           aciklama={[
             `${
               gecmisMi
-                ? "Seçilen günü kapsayan sprintlerde sprint başında planlanan epic'ler, o güne kadar teslimi planlananlar ve bunların kaçının o gün tamamlanmış olduğu."
-                : "Aktif sprintlerde sprint başında planlanan epic'ler, bugüne kadar teslimi planlananlar ve bunların kaçının tamamlandığı."
+                ? "Seçilen günü kapsayan sprintlerde sprint başında planlanan epicler, o güne kadar teslimi planlananlar ve bunların kaçının o gün tamamlanmış olduğu."
+                : "Aktif sprintlerde sprint başında planlanan epicler, bugüne kadar teslimi planlananlar ve bunların kaçının tamamlandığı."
             } Her epic bir kez sayılır.`,
           ]}
         />
@@ -296,7 +296,7 @@ export async function PlanOzetiEkrani({
           <p className="text-body-sm text-muted-foreground">
             Tamamlanan + Açık = {sayiAdi("planlanan")}. Teslim tarihi{" "}
             {gecmisMi ? "seçilen günden" : "bugünden"} sonra olan epic, erken
-            kapansa da planlananlara girmez. Sayıya tıklayınca epic&apos;ler
+            kapansa da planlananlara girmez. Sayıya tıklayınca epicler
             listelenir.
           </p>
         </Kutu>

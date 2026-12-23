@@ -41,7 +41,7 @@ import {
 } from "./agac-yerlesimi";
 
 export const AGAC_METINLERI = {
-  ipucu: "Dalları açmak için soldaki squad'lardan birine tıkla",
+  ipucu: "Dalları açmak için soldaki squadlardan birine tıklayın",
   kritik: "Kritik eşiğin altında",
   ustunde: "Eşiğin üstünde",
   veriYok: "Veri yok",

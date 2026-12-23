@@ -23,13 +23,13 @@ describe("iterasyonAdiyla", () => {
     ).toEqual(["İterasyon 1", "İterasyon 2"]);
   });
 
-  it("iterasyonda birden çok sprint varsa ya da ad yoksa sprintin adı kalır", () => {
+  it("iterasyonda birden çok sprint varsa ya da ad yoksa numara sprintten gelir", () => {
     expect(
       iterasyonAdiyla(
         [sprint(1, 10), sprint(2, 10), sprint(3, 30)],
         iterasyonlar,
       ).map((s) => s.ad),
-    ).toEqual(["Sprint 1", "Sprint 2", "Sprint 3"]);
+    ).toEqual(["İterasyon 1", "İterasyon 2", "İterasyon 3"]);
   });
 });
 

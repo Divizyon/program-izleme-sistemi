@@ -16,7 +16,7 @@ export const KATILIMCI_TUM_LISTESI_BASLIGI = {
   baslik: "Katılımcı Listesi",
   aciklama: [
     "Programdaki katılımcılar; karşılaştırmak için 2–4 kişi seçin.",
-    "Sprint durumu sprintin program günlerindeki devamdan: %80 ve üstü Tam, üstü 0 Kısmen.",
+    "Sprint durumu sprintin program günlerindeki devamdan: %80 ve üstü Tam, 0'ın üstü Kısmen.",
     "Bu ekranın her açılışı erişim kaydına yazılır.",
   ],
 } as const;

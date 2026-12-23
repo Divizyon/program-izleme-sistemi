@@ -34,7 +34,7 @@ describe("TumListeGorunumu", () => {
 
   it("program ve ekip seçimi üstte, sayfa başına 10 kişi", () => {
     expect(html).toContain('aria-label="Program ve ekip filtresi"');
-    expect(html).toContain(">Yazılım programı<");
+    expect(html).toContain(">Yazılım Programı<");
     expect(html).toContain('aria-label="Ekip"');
     expect(html).toContain(">Tümü<");
     expect(html).not.toContain('aria-label="Squad"');

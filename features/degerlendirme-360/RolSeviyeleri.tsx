@@ -13,9 +13,10 @@ import {
   type RolHucresi,
 } from "./sonuc-sayfalari";
 import {
+  type BaslikYaz,
   Bos,
+  FiltreAlani,
   KART,
-  KART_BASLIGI,
   puanYazOndalikli,
   SAYI,
   Secimler,
@@ -43,13 +44,16 @@ const PUANSIZ = "border border-dashed border-sonuc-gelismeli";
 /**
  * 4. sayfa: seçili yetkinlikte kişi başına öz, akran ve mentor puanı. Ekipler
  * yan yana, puanın rengi diliminden (tasarım: Ayşegül Avcuoğlu, 23 Aralık).
+ * Ekip ve yetkinlik başlık satırındaki "Filtrele" kutusunda.
  */
 export function RolSeviyeleri({
   donemler,
   programEkipleri,
+  baslik,
 }: {
   donemler: readonly DonemGorunumu[];
   programEkipleri: readonly string[];
+  baslik: BaslikYaz;
 }) {
   const yetkinlikler = [
     ...new Set(
@@ -77,71 +81,88 @@ export function RolSeviyeleri({
     .filter((e) => ekip === TUM_EKIPLER || e === ekip)
     .map((e) => ({ ekip: e, kisiler: tum.filter((s) => s.ekip === e) }));
 
+  if (yetkinlik === null) {
+    return (
+      <>
+        {baslik()}
+        <section aria-label="Role göre seviyeler" className={KART}>
+          <Bos>Kayıt yok.</Bos>
+        </section>
+      </>
+    );
+  }
+
   return (
-    <section
-      aria-labelledby="rol-seviyeleri"
-      className={`${KART} flex flex-col gap-4`}
-    >
-      <h2 id="rol-seviyeleri" className={KART_BASLIGI}>
-        Role göre seviyeler
-      </h2>
-      {yetkinlik === null ? (
-        <Bos>Kayıt yok.</Bos>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-3 border-b border-sonuc-cizgi pb-4">
-            <span className={SOLUK}>Ekip</span>
-            <Secimler
-              ad="Ekip"
-              secenekler={[
-                { deger: TUM_EKIPLER, ad: "Tüm ekipler", sayi: tum.length },
-                ...ekipler.map((e) => ({
-                  deger: e,
-                  ad: e,
-                  sayi: tum.filter((s) => s.ekip === e).length,
-                })),
-              ]}
-              secili={ekip}
-              sec={setEkip}
-            />
-          </div>
-          <Secimler
-            ad="Yetkinlik"
-            secenekler={yetkinlikler.map((y) => ({
-              deger: y,
-              ad: yetkinlikAdi(y),
-            }))}
-            secili={yetkinlik}
-            sec={setYetkinlik}
-          />
-          <ul className={`flex flex-wrap gap-x-4 gap-y-1 ${SOLUK}`}>
-            {PUAN_DILIMLERI.map((d, i) => (
-              <li key={d.ad} className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`h-3 w-5 rounded-xs ${DILIM_ZEMINLERI[i]}`}
-                />
-                {d.ad}
-              </li>
-            ))}
-            <li className="flex items-center gap-1.5">
+    <>
+      {baslik({
+        etkin:
+          Number(ekip !== TUM_EKIPLER) + Number(yetkinlik !== yetkinlikler[0]),
+        filtreler: (
+          <>
+            <FiltreAlani ad="Ekip">
+              <Secimler
+                ad="Ekip"
+                secenekler={[
+                  { deger: TUM_EKIPLER, ad: "Tüm ekipler", sayi: tum.length },
+                  ...ekipler.map((e) => ({
+                    deger: e,
+                    ad: e,
+                    sayi: tum.filter((s) => s.ekip === e).length,
+                  })),
+                ]}
+                secili={ekip}
+                sec={setEkip}
+              />
+            </FiltreAlani>
+            <FiltreAlani ad="Yetkinlik">
+              <Secimler
+                ad="Yetkinlik"
+                secenekler={yetkinlikler.map((y) => ({
+                  deger: y,
+                  ad: yetkinlikAdi(y),
+                }))}
+                secili={yetkinlik}
+                sec={setYetkinlik}
+              />
+            </FiltreAlani>
+          </>
+        ),
+      })}
+      <section
+        aria-label="Role göre seviyeler"
+        className={`${KART} flex flex-col gap-4`}
+      >
+        <p className="text-body-md text-sonuc-soluk">
+          Yetkinlik:{" "}
+          <b className="font-bold text-foreground">{yetkinlikAdi(yetkinlik)}</b>
+        </p>
+        <ul className={`flex flex-wrap gap-x-4 gap-y-1 ${SOLUK}`}>
+          {PUAN_DILIMLERI.map((d, i) => (
+            <li key={d.ad} className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={`h-3 w-5 rounded-xs ${PUANSIZ}`}
+                className={`h-3 w-5 rounded-xs ${DILIM_ZEMINLERI[i]}`}
               />
-              puan yok
+              {d.ad}
             </li>
-          </ul>
-          <div
-            className={`grid gap-x-6 gap-y-5 ${ekip === TUM_EKIPLER ? "lg:grid-cols-2 min-[90rem]:grid-cols-4" : "max-w-xl"}`}
-          >
-            {gruplar.map((g) => (
-              <EkipTablosu key={g.ekip} {...g} />
-            ))}
-          </div>
-        </>
-      )}
-    </section>
+          ))}
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={`h-3 w-5 rounded-xs ${PUANSIZ}`}
+            />
+            puan yok
+          </li>
+        </ul>
+        <div
+          className={`grid gap-x-6 gap-y-5 ${ekip === TUM_EKIPLER ? "lg:grid-cols-2 min-[90rem]:grid-cols-4" : "max-w-xl"}`}
+        >
+          {gruplar.map((g) => (
+            <EkipTablosu key={g.ekip} {...g} />
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 
