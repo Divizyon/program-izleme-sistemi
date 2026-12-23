@@ -29,7 +29,7 @@ export function SayfaSekmeleriIstemci({
   const secili = seciliSekme(liste, yol);
 
   return (
-    <div className="overflow-x-auto px-6 pt-6">
+    <div className="overflow-x-auto px-6 pt-4">
       <KayanSecim
         aria-label="Sayfa sekmeleri"
         className="inline-flex w-fit items-center gap-1 bg-muted p-1"

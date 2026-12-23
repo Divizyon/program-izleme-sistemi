@@ -446,7 +446,7 @@ export const HAFTA_GUNLERI = [
   "Pazar",
 ] as const;
 
-/** Dar başlıklar için (Haftalık sprint katılımı). */
+/** Dar başlıklar için (Haftalık katılım). */
 export const HAFTA_GUNLERI_KISA = [
   "Pzt",
   "Sal",
@@ -572,13 +572,16 @@ export interface HaftaninEtkinligi {
   durum: EtkinlikDurumu;
 }
 
-/** Bugünün haftasındaki (Pazartesi–Pazar) etkinlikler, sırasıyla. */
-export function haftaninEtkinlikleri(
+/**
+ * Bugünün haftasından bir önceki haftanın (Pazartesi–Pazar) etkinlikleri,
+ * sırasıyla: biten haftanın katılımı tamdır.
+ */
+export function oncekiHaftaninEtkinlikleri(
   etkinlikler: readonly EkranEtkinligi[],
   bugun: Gun,
   simdi: Date,
 ): { baslangic: Gun; bitis: Gun; satirlar: HaftaninEtkinligi[] } {
-  const { baslangic, bitis } = haftaAraligi(bugun);
+  const { baslangic, bitis } = haftaAraligi(gunEkle(bugun, -7));
   const satirlar = etkinlikler
     .filter((e) => e.gun >= baslangic && e.gun <= bitis)
     .sort(etkinlikSirasi)

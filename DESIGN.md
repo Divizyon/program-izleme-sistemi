@@ -107,7 +107,8 @@ rounded:
 spacing:
   unit: 4px
   sayfa: 24px
-  kutular-arasi: 20px
+  sayfa-ust: 16px
+  kutular-arasi: 16px
   kutu-ici: 20px
   dugme-yuksekligi: 40px
 ---
@@ -200,7 +201,7 @@ import { BOLUM_BASLIGI, KUTU, SAYFA } from "@/components/gorunum";
 | -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | Köşe           | 5px her yerde                                                                              | `rounded-sm` / `rounded-md` / `rounded-lg` (hepsi 5px); `button` ve sekmeler `globals.css`'ten alır |
 | Tam yuvarlak   | Yalnız nokta, madde işareti, avatar                                                        | `rounded-full`                                                                                      |
-| Sayfa          | 24px kenar, kutular arası 20px                                                             | `SAYFA`                                                                                             |
+| Sayfa          | Üst ve kutular arası 16px, yan ve alt 24px                                                 | `SAYFA`                                                                                             |
 | Kutu           | `card`, 1px `--line`, gölge, 20px iç boşluk, açılışta belirir                              | `KUTU`                                                                                              |
 | Bölüm başlığı  | 16/600, çizgisiz                                                                           | `BOLUM_BASLIGI`                                                                                     |
 | Alt başlık     | 14/600                                                                                     | `ALT_BASLIK`                                                                                        |

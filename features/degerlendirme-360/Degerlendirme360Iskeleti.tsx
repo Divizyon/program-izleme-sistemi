@@ -4,7 +4,6 @@ import { IskeletDuzeni } from "@/components/EkranIskeleti";
 export function Degerlendirme360Iskeleti() {
   return (
     <IskeletDuzeni
-      ustBosluk={false}
       gruplar={[
         [{ kutular: [321] }],
         [
