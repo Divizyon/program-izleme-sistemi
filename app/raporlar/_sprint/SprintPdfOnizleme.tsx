@@ -76,7 +76,7 @@ function Sayfa({
         <div className="pdf-ust">
           <div>
             <div className="pdf-ust-etiket">DİVİZYON · PROGRAM İZLEME</div>
-            <div className="pdf-ust-baslik">Sprint raporu</div>
+            <div className="pdf-ust-baslik">Program raporu</div>
             <div className="pdf-ust-ay">
               {model.baslik} · {model.aralik}
             </div>
@@ -249,7 +249,7 @@ function Sayfa({
       )}
 
       <div className="pdf-alt">
-        <span>Program İzleme · Sprint raporu · {model.baslik}</span>
+        <span>Program İzleme · Program raporu · {model.baslik}</span>
         <span>
           Sayfa {no} / {toplam}
         </span>
@@ -269,7 +269,7 @@ export function SprintPdfOnizleme({
   const yorum = useYorum();
   return (
     <PdfPenceresi
-      altBaslik={`Sprint raporu · ${model.baslik}`}
+      altBaslik={`Program raporu · ${model.baslik}`}
       sayfaSayisi={(boyut) => DUZEN[boyut].length}
       sayfalar={(boyut) =>
         DUZEN[boyut].map((bolumler, i) => (

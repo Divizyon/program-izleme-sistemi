@@ -57,6 +57,7 @@ describe("panelMenusu (195)", () => {
         "Program Planı",
         "Program İlerlemesi",
         "Program Sonucu",
+        "Program Raporu",
         "Ekip Özeti",
       ],
     });
@@ -145,6 +146,7 @@ describe("aktifOge", () => {
     expect(aktifOge(gruplar, "/program/ilerleme/ekip/7")).toBe(
       "program_ilerlemesi",
     );
+    expect(aktifOge(gruplar, "/program/rapor")).toBe("program_raporu");
     expect(aktifOge(gruplar, "/uretim/42")).toBe("uretim_urunleri");
   });
 

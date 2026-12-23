@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ORNEK_PROGRAMLAR,
+  ornekAktifKatilimci,
   ornekEkipler,
   ornekEtkinlikler,
   ornekKatilan,
@@ -26,6 +27,14 @@ describe("örnek program verisi", () => {
       ["2026-12-04", ["animasyon", "yeni_medya"]],
       ["2026-12-07", ["yeni_medya"]],
     ]);
+  });
+
+  it("haftalık aktif örnek kişi: her açılışta aynı, verilen sayıyı aşmaz", () => {
+    const hafta = ornekAktifKatilimci("2026-12-14", 104);
+    expect(ornekAktifKatilimci("2026-12-14", 104)).toBe(hafta);
+    expect(hafta).toBeGreaterThan(0);
+    expect(hafta).toBeLessThanOrEqual(104);
+    expect(ornekAktifKatilimci("2026-12-14", -3)).toBe(0);
   });
 
   it("devam girdisi yalnız programın etkinlikleri; katılan sayısı takvimle aynı", () => {

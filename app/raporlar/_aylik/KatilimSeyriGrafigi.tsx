@@ -4,12 +4,13 @@ import { useRef, useState } from "react";
 
 import { formatOran } from "@/lib/devam";
 
-import { ekipRengi } from "./grafikler";
+import { PROGRAM_RENGI } from "./grafikler";
 import type { AylikRaporModeli } from "./model";
 
-// Ekip katılım seyri. Fare bir ekibin çizgisine ya da noktasına gelince o
-// ekip öne çıkar, öbürleri soluklaşır; imlecin yanında ekip adı (noktadaysa
-// haftası ve oranı) yazar (Sıla Aktaş, 22 Aralık: "ilgili ekip yazsın").
+// Katılım seyri. Fare bir programın çizgisine ya da noktasına gelince o
+// program öne çıkar, öbürleri soluklaşır; imlecin yanında programın adı
+// (noktadaysa haftası ve oranı) yazar (Sıla Aktaş, 22 Aralık). Ekiplerin yerine
+// programlar 23 Aralık'ta geldi.
 // Değerlerin tamamı aria-label ile okunur.
 
 const G = 640;
@@ -38,14 +39,14 @@ function yol(
 }
 
 interface Ipucu {
-  ekip: number;
+  program: number;
   /** Noktanın üzerindeyse hafta sırası. */
   hafta: number | null;
   sol: number;
   ust: number;
 }
 
-export function EkipSeyriGrafigi({
+export function KatilimSeyriGrafigi({
   seyir,
 }: {
   seyir: NonNullable<AylikRaporModeli["seyir"]>;
@@ -55,8 +56,8 @@ export function EkipSeyriGrafigi({
 
   const n = seyir.etiketler.length;
   const degerler = [
-    ...seyir.program,
-    ...seyir.ekipler.flatMap((e) => e.oranlar),
+    ...seyir.ortalama,
+    ...seyir.programlar.flatMap((e) => e.oranlar),
   ].filter((v): v is number => v !== null);
   // Alt sınır verinin altındaki ilk 10'luk; en çok 0.
   const alt = Math.max(
@@ -67,33 +68,31 @@ export function EkipSeyriGrafigi({
   const x = (i: number) =>
     n <= 1 ? (X0 + X1) / 2 : X0 + (i * (X1 - X0)) / (n - 1);
   const y = (v: number) => Y1 - ((v - alt) / (ust - alt)) * (Y1 - Y0);
-  const adim = ust - alt > 40 ? 20 : 10;
+  const adim = ust - alt > 50 ? 20 : 10;
   const izgara: number[] = [];
   for (let v = alt; v <= ust; v += adim) izgara.push(v);
 
   const goster = (
     olay: React.PointerEvent<SVGElement>,
-    ekip: number,
+    program: number,
     hafta: number | null,
   ) => {
     const alan = kutu.current?.getBoundingClientRect();
     if (!alan) return;
     setIpucu({
-      ekip,
+      program,
       hafta,
       sol: olay.clientX - alan.left,
       ust: olay.clientY - alan.top,
     });
   };
 
-  const secili = ipucu?.ekip ?? null;
+  const secili = ipucu?.program ?? null;
   const soluk = (s: number) =>
     secili !== null && secili !== s ? "opacity-25" : "opacity-100";
-  const aktifEkip = ipucu ? seyir.ekipler[ipucu.ekip] : null;
+  const aktif = ipucu ? seyir.programlar[ipucu.program] : null;
   const aktifDeger =
-    ipucu && aktifEkip && ipucu.hafta !== null
-      ? aktifEkip.oranlar[ipucu.hafta]
-      : null;
+    ipucu && aktif && ipucu.hafta !== null ? aktif.oranlar[ipucu.hafta] : null;
 
   return (
     <div ref={kutu} className="relative" onPointerLeave={() => setIpucu(null)}>
@@ -101,12 +100,12 @@ export function EkipSeyriGrafigi({
         viewBox={`0 0 ${G} 210`}
         className="block h-auto w-full overflow-visible"
         role="img"
-        aria-label={`Ekiplerin haftalık etkinlik katılımı: ${seyir.ekipler
+        aria-label={`Programların haftalık etkinlik katılımı: ${seyir.programlar
           .map(
             (e) =>
               `${e.ad} ${e.oranlar.map((v, i) => `${seyir.etiketler[i]} ${formatOran(v)}`).join(", ")}`,
           )
-          .join("; ")}. Program ortalaması: ${seyir.program
+          .join("; ")}. Program ortalaması: ${seyir.ortalama
           .map((v, i) => `${seyir.etiketler[i]} ${formatOran(v)}`)
           .join(", ")}`}
       >
@@ -130,7 +129,7 @@ export function EkipSeyriGrafigi({
           </g>
         ))}
         <path
-          d={yol(seyir.program, x, y)}
+          d={yol(seyir.ortalama, x, y)}
           fill="none"
           strokeWidth="2"
           strokeDasharray="6 5"
@@ -138,9 +137,9 @@ export function EkipSeyriGrafigi({
             secili === null ? "opacity-100" : "opacity-25"
           }`}
         />
-        {seyir.ekipler.map((e, s) => (
+        {seyir.programlar.map((e, s) => (
           <g
-            key={e.id}
+            key={e.kod}
             className={`transition-opacity duration-200 motion-reduce:transition-none ${soluk(s)}`}
           >
             <path
@@ -149,7 +148,7 @@ export function EkipSeyriGrafigi({
               strokeWidth={secili === s ? 3 : 2}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={ekipRengi(s).cizgi}
+              className={PROGRAM_RENGI[e.kod].cizgi}
             />
             {e.oranlar.map((v, i) =>
               v === null ? null : (
@@ -159,7 +158,7 @@ export function EkipSeyriGrafigi({
                   cy={y(v)}
                   r="4"
                   strokeWidth="2"
-                  className={`fill-card ${ekipRengi(s).cizgi}`}
+                  className={`fill-card ${PROGRAM_RENGI[e.kod].cizgi}`}
                 />
               ),
             )}
@@ -167,9 +166,9 @@ export function EkipSeyriGrafigi({
         ))}
         {/* Görünmez geniş hedefler: ince çizgiyi ve noktayı yakalamak kolay
             olsun. Çizgiler önce, noktalar üstte. */}
-        {seyir.ekipler.map((e, s) => (
+        {seyir.programlar.map((e, s) => (
           <path
-            key={`hedef-${e.id}`}
+            key={`hedef-${e.kod}`}
             d={yol(e.oranlar, x, y)}
             fill="none"
             stroke="transparent"
@@ -180,11 +179,11 @@ export function EkipSeyriGrafigi({
             onPointerMove={(o) => goster(o, s, null)}
           />
         ))}
-        {seyir.ekipler.map((e, s) =>
+        {seyir.programlar.map((e, s) =>
           e.oranlar.map((v, i) =>
             v === null ? null : (
               <circle
-                key={`hedef-${e.id}-${i}`}
+                key={`hedef-${e.kod}-${i}`}
                 cx={x(i)}
                 cy={y(v)}
                 r="10"
@@ -206,7 +205,7 @@ export function EkipSeyriGrafigi({
           </text>
         ))}
       </svg>
-      {ipucu && aktifEkip && (
+      {ipucu && aktif && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-full flex-col gap-0.5 rounded-md border border-border bg-card px-2.5 py-1.5 whitespace-nowrap shadow-card"
@@ -214,9 +213,9 @@ export function EkipSeyriGrafigi({
         >
           <span className="flex items-center gap-1.5 font-heading text-heading-sm text-foreground">
             <span
-              className={`size-2.5 shrink-0 ${ekipRengi(ipucu.ekip).zemin}`}
+              className={`size-2.5 shrink-0 ${PROGRAM_RENGI[aktif.kod].zemin}`}
             />
-            {aktifEkip.ad}
+            {aktif.ad}
           </span>
           {ipucu.hafta !== null && (
             <span className="text-body-sm text-muted-foreground tabular-nums">

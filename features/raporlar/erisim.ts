@@ -13,3 +13,8 @@ import {
 export function raporlarErisimi(oturum: Oturum): ErisimDurumu {
   return erisimDurumu(oturum, EKRANLAR.raporlar.adres);
 }
+
+/** Yazılım Programı · Program Raporu (eski sprint raporu); kural aynı. */
+export function programRaporuErisimi(oturum: Oturum): ErisimDurumu {
+  return erisimDurumu(oturum, EKRANLAR.program_raporu.adres);
+}

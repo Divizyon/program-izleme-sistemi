@@ -47,6 +47,7 @@ const MATRIS: Record<Ekran, Record<Rol, boolean>> = {
   ilk_guncel_plan: { direktor: true },
   baslangic_plani: { direktor: true },
   kapanis_sonucu: { direktor: true },
+  program_raporu: { direktor: true },
   urun_hedefi: { direktor: true },
   eslesmeyen_kayitlar: { direktor: true },
   kaynak_durumu: { direktor: true },

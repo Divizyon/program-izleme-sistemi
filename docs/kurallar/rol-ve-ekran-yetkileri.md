@@ -67,6 +67,7 @@ Bir ekranda tek bir bireysel alan varsa ekran bireyseldir.
 | Sprint başlangıç planı ve teslimler      | US-41       | Toplu    |      ✓      |    ✗     |
 | İlk ve güncel plan                       | US-44       | Toplu    |      ✓      |    ✗     |
 | Kapanmış sprint sonucu                   | US-45       | Toplu    |      ✓      |    ✗     |
+| Program Raporu                           | US-9.2.1    | Toplu    |      ✓      |    ✗     |
 | Ürün hedefi                              | F6.4        | Toplu    |      ✓      |    ✗     |
 | Eşleşmeyen kayıtlar                      | US-17       | Toplu    |      ✓      |    ✗     |
 | Erişim kayıtları                         | US-5.5.3    | Bireysel |      ✓      |    ✗     |
@@ -120,6 +121,7 @@ Ekran rotaları henüz yazılmadı. `lib/yetki.ts`'teki adresler öneridir; rota
 | İlk ve güncel plan               | `/program/ozet/plan-degisimi`   |
 | Başlangıç planı ve teslimler     | `/program/plan`                 |
 | Kapanmış sprint sonucu           | `/program/kapanis`              |
+| Program Raporu                   | `/program/rapor`                |
 | Eşleşmeyen kayıtlar              | `/eslesmeyen-kayitlar`          |
 | Erişim kayıtları                 | `/erisim-kayitlari`             |
 | Kaynak durumu                    | `/kaynak-durumu`                |

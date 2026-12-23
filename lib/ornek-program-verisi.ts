@@ -10,9 +10,11 @@ import type { GelisimProgrami } from "@/lib/gelisim-programi";
 // Kurallar:
 // - Ekranda örnek olduğu yazmaz (PO kararı, 22 Aralık: showcase); hiçbir yere
 //   kaydedilmez.
-// - Gerçek sayılara karışmaz: Aktif katılımcı, Planlanan ve gerçekleşen ve
-//   Yazılım programı bu dosyayı kullanmaz. Yaklaşan etkinliklerde görünür
-//   (PO kararı, 23 Aralık).
+// - Gerçek sayılara karışmaz: Direktörlük Özeti'ndeki Aktif katılımcı,
+//   Planlanan ve gerçekleşen ve Yazılım programı bu dosyayı kullanmaz. Yaklaşan
+//   etkinliklerde görünür (PO kararı, 23 Aralık).
+// - Raporlar'da (Sıla Aktaş, 23 Aralık) Katılım seyri, Etkinlik dökümü ve Aktif
+//   katılımcı (toplam 150 kişi) örnek veriyi de gösterir.
 // - Gerçek veri gelince bu dosya ve kullanıldığı yerler silinir.
 
 export type OrnekProgram = Exclude<GelisimProgrami, "yazilim">;
@@ -150,6 +152,16 @@ export function ornekKatilan(e: OrnekEtkinlik): number {
   return e.programlar
     .flatMap(ornekKisiler)
     .filter((kisi) => katildi(e.id, kisi)).length;
+}
+
+/** Raporlar'daki toplam katılımcı (Sıla Aktaş, 23 Aralık). */
+export const TOPLAM_KATILIMCI = 150;
+
+/** İlk `kisiSayisi` örnek kişiden o hafta aktif sayılanlar. */
+export function ornekAktifKatilimci(hafta: Gun, kisiSayisi: number): number {
+  return ORNEK_PROGRAMLAR.flatMap(ornekKisiler)
+    .slice(0, Math.max(0, kisiSayisi))
+    .filter((kisi) => yuzdelik(`aktif|${hafta}|${kisi}`) < 72).length;
 }
 
 /** Örnek programın devam girdisi; dönem, bugün ve sprintler gerçektir. */

@@ -1,6 +1,5 @@
 "use client";
 
-import { formatOran } from "@/lib/devam";
 import { turGrubuBilgisi } from "@/lib/etkinlik-turu";
 
 import { PdfPenceresi, type KagitBoyutu } from "./PdfPenceresi";
@@ -15,7 +14,7 @@ import {
 
 /** İlk sayfada özet bölümlerinin altına sığan ve sonraki sayfalara sığan satır. */
 const SATIR_SINIRI: Record<KagitBoyutu, { ilk: number; sonraki: number }> = {
-  A4: { ilk: 14, sonraki: 34 },
+  A4: { ilk: 28, sonraki: 34 },
   A3: { ilk: 36, sonraki: 50 },
 };
 
@@ -32,24 +31,11 @@ export function sayfalaraBol<T>(
   return sayfalar;
 }
 
-const EKIP_RENGI = [
-  "bg-chart-1",
-  "bg-chart-2",
-  "bg-chart-3",
-  "bg-chart-4",
-  "bg-chart-5",
-  "bg-chart-6",
-] as const;
 const DURUM_YAZISI: Record<DokumSatiri["durum"], string> = {
   gerceklesti: "nokta-success",
   planlandi: "nokta-notr",
   kayit_yok: "nokta-warning",
 };
-
-function farkMetni(fark: number | null) {
-  if (fark === null) return "—";
-  return fark > 0 ? `▲ +${fark} puan` : fark < 0 ? `▼ ${fark} puan` : "0 puan";
-}
 
 function Sayfa({
   model,
@@ -98,70 +84,30 @@ function Sayfa({
               </div>
             ))}
           </div>
+          <div className="pdf-bolum pdf-bolum-bosluk">
+            Planlanan ve gerçekleşen · {model.plan.gerceklesen} /{" "}
+            {model.plan.planlanan}
+          </div>
           <div className="pdf-iki">
-            <div>
-              <div className="pdf-bolum">Ekip karşılaştırması</div>
-              {model.karsilastirma ? (
-                <>
-                  <div className="pdf-ekip pdf-baslik-satiri">
-                    <span>Ekip</span>
-                    <span>{model.karsilastirma.onceki}</span>
-                    <span>{model.karsilastirma.son}</span>
-                    <span>Fark</span>
+            {model.plan.turler.map((t) => {
+              const renk = turGrubuBilgisi(t.kod).zemin;
+              const doluluk =
+                t.planlanan === 0 ? 0 : (t.gerceklesen / t.planlanan) * 100;
+              return (
+                <div key={t.kod} className="pdf-tur">
+                  <div className="pdf-tur-satir">
+                    <i className={renk} />
+                    <span>{t.ad}</span>
+                    <b>
+                      {t.gerceklesen} / {t.planlanan}
+                    </b>
                   </div>
-                  {model.karsilastirma.satirlar.map((s, i) => (
-                    <div key={s.id} className="pdf-ekip">
-                      <span className="pdf-ad">
-                        <i
-                          className={
-                            EKIP_RENGI[Math.min(i, EKIP_RENGI.length - 1)]
-                          }
-                        />
-                        {s.ad}
-                      </span>
-                      <span>{formatOran(s.onceki)}</span>
-                      <b>{formatOran(s.son)}</b>
-                      <span>{farkMetni(s.fark)}</span>
-                    </div>
-                  ))}
-                  <div className="pdf-ekip pdf-toplam">
-                    <span className="pdf-ad">Program ortalaması</span>
-                    <span>
-                      {formatOran(model.karsilastirma.program.onceki)}
-                    </span>
-                    <b>{formatOran(model.karsilastirma.program.son)}</b>
-                    <span>{farkMetni(model.karsilastirma.program.fark)}</span>
+                  <div className="pdf-tur-cubuk">
+                    <i className={renk} style={{ width: `${doluluk}%` }} />
                   </div>
-                </>
-              ) : (
-                <p className="pdf-kucuk">Veri yok</p>
-              )}
-            </div>
-            <div>
-              <div className="pdf-bolum">
-                Planlanan ve gerçekleşen · {model.plan.gerceklesen} /{" "}
-                {model.plan.planlanan}
-              </div>
-              {model.plan.turler.map((t) => {
-                const renk = turGrubuBilgisi(t.kod).zemin;
-                const doluluk =
-                  t.planlanan === 0 ? 0 : (t.gerceklesen / t.planlanan) * 100;
-                return (
-                  <div key={t.kod} className="pdf-tur">
-                    <div className="pdf-tur-satir">
-                      <i className={renk} />
-                      <span>{t.ad}</span>
-                      <b>
-                        {t.gerceklesen} / {t.planlanan}
-                      </b>
-                    </div>
-                    <div className="pdf-tur-cubuk">
-                      <i className={renk} style={{ width: `${doluluk}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </>
       )}

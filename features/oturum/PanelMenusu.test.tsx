@@ -19,6 +19,7 @@ describe("PanelMenusu", () => {
       ["Program Planı", "/program/plan"],
       ["Program İlerlemesi", "/program/ilerleme"],
       ["Program Sonucu", "/program/kapanis"],
+      ["Program Raporu", "/program/rapor"],
       ["Yeni Medya Programı", "/yeni-medya"],
       ["Animasyon Programı", "/animasyon"],
       ["Ürünler", "/uretim"],

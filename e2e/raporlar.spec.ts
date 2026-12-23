@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Raporlar (E9-T01, US-9.1.1) · Aylık rapor V1 · Sprint raporu V1.
+// Raporlar (E9-T01, US-9.1.1) · Aylık rapor V1 · Program Raporu.
 //
 // Oturumsuz erişimin girişe yönlenmesi her zaman çalışır. Direktör hesabıyla
 // yapılan kontroller hesap bilgisi ortam değişkeniyle verilmezse atlanır
@@ -21,7 +21,7 @@ test("oturumu olmayan istek girişe yönlenir ve dönüş adresi korunur", async
   await expect(page).toHaveURL(/\/giris\?sonra=%2Fraporlar$/);
 });
 
-test("direktör hesabıyla aylık rapor açılır; arşiv penceresi ve sprint raporu çalışır", async ({
+test("direktör hesabıyla aylık rapor açılır; arşiv penceresi ve Program Raporu çalışır", async ({
   page,
 }) => {
   test.skip(
@@ -45,12 +45,14 @@ test("direktör hesabıyla aylık rapor açılır; arşiv penceresi ve sprint ra
   await arsiv.getByRole("button", { name: "Arşivi kapat" }).click();
   await expect(arsiv).toBeHidden();
 
-  await serit.getByRole("link", { name: "Sprint özeti" }).click();
-  await expect(page).toHaveURL(/\/raporlar\/sprint/);
+  // Sprint raporu Yazılım Programı'na taşındı; eski adresi oraya yönlenir.
+  await expect(serit.getByRole("link")).toHaveCount(0);
+  await page.goto("/raporlar/sprint");
+  await expect(page).toHaveURL(/\/program\/rapor$/, { timeout: GIRIS_SURESI });
   await expect(
     page
       .getByRole("region", { name: "Rapor dönemi" })
-      .getByText("Sprint raporu")
+      .getByText("Program raporu")
       .first(),
   ).toBeVisible();
 });
