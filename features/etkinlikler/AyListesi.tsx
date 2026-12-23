@@ -8,7 +8,7 @@ import { EtkinlikTuruEtiketi } from "@/components/EtkinlikTuruEtiketi";
 import { DurumRozeti } from "./DurumRozeti";
 import {
   etkinlikDurumu,
-  HAFTA_GUNLERI,
+  HAFTA_GUNLERI_KISA,
   ozetEtkinligi,
   type EkranEtkinligi,
 } from "./etkinlikler";
@@ -71,10 +71,7 @@ export function AyListesi({
                     {Number(e.gun.slice(8))}
                   </span>
                   <span className="block text-body-sm text-muted-foreground">
-                    {HAFTA_GUNLERI[(new Date(e.gun).getUTCDay() + 6) % 7].slice(
-                      0,
-                      3,
-                    )}
+                    {HAFTA_GUNLERI_KISA[(new Date(e.gun).getUTCDay() + 6) % 7]}
                   </span>
                 </span>
                 <span className="min-w-0">

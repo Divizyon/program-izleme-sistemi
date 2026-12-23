@@ -1,88 +1,86 @@
+import type { GelisimProgrami } from "@/lib/gelisim-programi";
+
 import type { AylikRaporModeli } from "./model";
 
 // Aylık raporun grafikleri (sunucuda çizilir). Renkler DESIGN_RULES grafik
-// token'larından; seriler sabit sırayla (ekip sırası sabit, renk sırası
-// değişmez). Her noktanın değeri üzerine gelince <title> ile, grafiğin
-// tamamı aria-label ile okunur; kesin değerler yanındaki tabloda da yazar.
+// token'larından; her programın rengi sabittir. Her noktanın değeri üzerine
+// gelince <title> ile, grafiğin tamamı aria-label ile okunur.
 
-/** Ekip serilerinin renkleri; sırayla, döngüye girmeden. */
-export const EKIP_RENKLERI = [
-  { cizgi: "stroke-chart-1", zemin: "bg-chart-1" },
-  { cizgi: "stroke-chart-2", zemin: "bg-chart-2" },
-  { cizgi: "stroke-chart-3", zemin: "bg-chart-3" },
-  { cizgi: "stroke-chart-4", zemin: "bg-chart-4" },
-  { cizgi: "stroke-chart-5", zemin: "bg-chart-5" },
-  { cizgi: "stroke-chart-6", zemin: "bg-chart-6" },
-] as const;
+/** Programların seri renkleri (Ürünler panosuyla aynı). */
+export const PROGRAM_RENGI: Record<
+  GelisimProgrami,
+  { cizgi: string; zemin: string }
+> = {
+  yazilim: { cizgi: "stroke-chart-1", zemin: "bg-chart-1" },
+  animasyon: { cizgi: "stroke-chart-4", zemin: "bg-chart-4" },
+  yeni_medya: { cizgi: "stroke-chart-3", zemin: "bg-chart-3" },
+};
 
-export function ekipRengi(sira: number) {
-  return EKIP_RENKLERI[Math.min(sira, EKIP_RENKLERI.length - 1)];
-}
-
+/** Son dört haftada haftalık ortalama aktif katılımcı; hafta başına çubuk. */
 export function AktifKatilimciGrafigi({
   aktif,
 }: {
   aktif: NonNullable<AylikRaporModeli["aktif"]>;
 }) {
-  const en = Math.max(...aktif.gunler.map((g) => g.payda), 1);
-  const n = aktif.gunler.length;
-  const genislik = 40;
-  const aralik = 300 / n;
+  const en = Math.max(...aktif.haftalar.map((h) => h.payda), 1);
+  const n = aktif.haftalar.length;
+  const genislik = 56;
+  const aralik = 400 / n;
   return (
     <svg
-      viewBox="0 0 300 160"
+      viewBox="0 0 400 170"
       className="block h-auto w-full overflow-visible"
       role="img"
-      aria-label={`Son program günlerinde Günlük'e yazan katılımcı: ${aktif.gunler
-        .map((g) => `${g.gun} ${g.kisi} / ${g.payda}`)
+      aria-label={`Haftalık aktif katılımcı: ${aktif.haftalar
+        .map((h) => `${h.hafta} haftası ${h.kisi} / ${h.payda}`)
         .join(", ")}`}
     >
       <line
         x1="0"
-        x2="300"
+        x2="400"
         y1="20"
         y2="20"
         strokeDasharray="5 4"
         className="stroke-border"
       />
       <text
-        x="300"
+        x="400"
         y="14"
         textAnchor="end"
         className="fill-muted-foreground text-label"
       >
         {en} katılımcı
       </text>
-      {aktif.gunler.map((g, i) => {
-        const h = (g.kisi / en) * 110;
+      {aktif.haftalar.map((h, i) => {
+        const boy = (h.kisi / en) * 120;
         const cx = aralik * i + aralik / 2;
         return (
-          <g key={g.gun}>
+          <g key={h.hafta}>
             <rect
               x={cx - genislik / 2}
-              y={130 - h}
+              y={140 - boy}
               width={genislik}
-              height={h}
+              height={boy}
               rx="4"
               className={i === n - 1 ? "fill-chart-7" : "fill-grafik"}
             >
-              <title>{`${g.gun}: ${g.kisi} / ${g.payda}`}</title>
+              <title>{`${h.hafta} haftası: ${h.kisi} / ${h.payda}`}</title>
             </rect>
             <text
               x={cx}
-              y={130 - h - 6}
+              y={140 - boy - 6}
               textAnchor="middle"
               className="fill-foreground text-label font-semibold tabular-nums"
             >
-              {g.kisi}
+              {h.kisi}
             </text>
             <text
               x={cx}
-              y="154"
+              y="164"
               textAnchor="middle"
               className="fill-muted-foreground text-label"
             >
-              {g.gun}
+              {h.hafta}
             </text>
           </g>
         );

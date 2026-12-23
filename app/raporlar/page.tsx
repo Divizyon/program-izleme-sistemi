@@ -7,9 +7,8 @@ import { AylikRaporEkrani } from "./_aylik/AylikRaporEkrani";
 
 const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
   [{ kutular: [116] }],
-  [{ kutular: [118, 118, 118, 118], izgara: "sm:grid-cols-2 lg:grid-cols-4" }],
-  [{ kutular: [357, 357], izgara: "lg:grid-cols-[3fr_2fr]" }],
-  [{ kutular: [377, 377, 377], izgara: "lg:grid-cols-[4fr_4fr_7fr]" }],
+  [{ kutular: [310, 310], izgara: "lg:grid-cols-[3fr_2fr]" }],
+  [{ kutular: [377, 377], izgara: "xl:grid-cols-[2fr_3fr]" }],
 ];
 
 export const metadata: Metadata = {
@@ -30,5 +29,5 @@ async function Ekran({
   searchParams,
 }: Pick<PageProps<"/raporlar">, "searchParams">) {
   const p = await searchParams;
-  return <AylikRaporEkrani ay={p.ay} sprint={p.sprint} />;
+  return <AylikRaporEkrani ay={p.ay} />;
 }

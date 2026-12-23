@@ -36,7 +36,8 @@ export interface SayiKarti {
   /** null: "Veri yok". */
   deger: string | null;
   ek?: string;
-  alt: string;
+  /** Sayının altındaki açıklama; yoksa çıkmaz. */
+  alt?: string;
 }
 
 export interface DurumDilimi {
@@ -101,7 +102,6 @@ export interface SprintRaporuModeli {
   ortalamaGecikme: number | null;
   ekipler: EkipRaporSatiri[];
   programDevam: number | null;
-  geride: { ad: string; aciklama: string }[];
   kapanis: SayiKarti[];
 }
 
@@ -193,7 +193,8 @@ export interface ZamanSayilari {
   zamaninda: number;
   gec: number;
   erken: number;
-  enUzun: { gun: number; kart: string } | null;
+  /** En uzun gecikme (gün); geciken yoksa null. */
+  enUzun: number | null;
   ortalama: number | null;
 }
 
@@ -208,13 +209,12 @@ export function zamanSayilari(
   let zamaninda = 0;
   let gec = 0;
   let erken = 0;
-  const gecikmeler: { gun: number; kart: string }[] = [];
+  const gecikmeler: number[] = [];
   for (const k of kartlar) {
     const kapali = tamamlandiMi(k.durum);
     if (!kapali) {
       const g = gecikme(k, an);
-      if (g.durum === "gecikmis")
-        gecikmeler.push({ gun: g.gun, kart: k.baslik ?? k.id });
+      if (g.durum === "gecikmis") gecikmeler.push(g.gun);
       if (surer && k.hedefTarih !== null && hedefGunu(k.hedefTarih) === bugun)
         bugunBiten++;
       continue;
@@ -228,28 +228,31 @@ export function zamanSayilari(
     else if (fark > 0) gec++;
     else erken++;
   }
-  const enUzun = gecikmeler.reduce<{ gun: number; kart: string } | null>(
-    (en, g) => (en === null || g.gun > en.gun ? g : en),
-    null,
-  );
   return {
     geciken: gecikmeler.length,
     bugunBiten,
     zamaninda,
     gec,
     erken,
-    enUzun,
+    enUzun: gecikmeler.length === 0 ? null : Math.max(...gecikmeler),
     ortalama:
       gecikmeler.length === 0
         ? null
-        : gecikmeler.reduce((t, g) => t + g.gun, 0) / gecikmeler.length,
+        : gecikmeler.reduce((t, g) => t + g, 0) / gecikmeler.length,
   };
 }
+
+/** Epic etiketindeki squad kodunun ekrandaki adı (PO, 23 Aralık). */
+const SQUAD_ADLARI: Readonly<Record<string, string>> = {
+  gnl: "Günlük",
+  d360: "360 Değerlendirme",
+  mkt: "Marketplace",
+  pi: "Program İzleme",
+};
 
 /** Epic kırılımı: epic etiketine göre kapanan / toplam. */
 export function epicKirilimi(
   kartlar: SprintRaporuGirdisi["kartlar"],
-  ekipAdlari: ReadonlyMap<string, string>,
 ): EpicSatiri[] {
   if (kartlar === null) return [];
   const gruplar = new Map<
@@ -271,7 +274,7 @@ export function epicKirilimi(
     gruplar.set(anahtar, g);
   }
   const squadlar = [...new Set([...gruplar.values()].map((g) => g.squad))]
-    .map((s) => ({ s, ad: ekipAdlari.get(s) ?? s.toUpperCase() }))
+    .map((s) => ({ s, ad: SQUAD_ADLARI[s] ?? s.toUpperCase() }))
     .sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   return [...gruplar]
     .map(([anahtar, g]) => {
@@ -365,41 +368,31 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
   const bekleyen = toplam - tamamlanan;
   const ilerleme = oranHesapla(tamamlanan, toplam);
   const baslangic = g.plan?.baslangic ?? null;
-  const baslangicaGore =
-    baslangic === null ? null : oranHesapla(tamamlanan, baslangic);
 
   const plan: SayiKarti[] = [
     {
       etiket: "Başlangıç planı",
       deger: baslangic === null ? null : sayi(baslangic),
       ek: baslangic === null ? undefined : "iş",
-      alt: "Sprint başında planlanan",
     },
     {
       etiket: "Güncel plan",
       deger: sayi(toplam),
       ek: "iş",
-      alt: "Sprintteki iş, bugün",
     },
     {
       etiket: "Eklenen",
       deger: g.plan ? `+${g.plan.eklenen}` : null,
       ek: g.plan ? "iş" : undefined,
-      alt: "Sprint başladıktan sonra",
     },
     {
       etiket: "Çıkarılan",
       deger: g.plan ? `−${g.plan.cikarilan}` : null,
       ek: g.plan ? "iş" : undefined,
-      alt: "Sprint başladıktan sonra",
     },
     {
       etiket: "Plan uyumu",
       deger: oranMetni(ilerleme),
-      alt:
-        baslangicaGore === null
-          ? "Tamamlanan ÷ güncel plan"
-          : `Başlangıç planına göre ${formatOran(baslangicaGore)}`,
     },
   ];
 
@@ -429,95 +422,56 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
       etiket: "Geciken",
       deger: sayi(z.geciken),
       ek: "iş",
-      alt: "Hedef tarihi geçti, kapanmadı",
     },
     {
       etiket: "Bugün biten",
       deger: sayi(z.bugunBiten),
       ek: "iş",
-      alt: surer ? "Bugün bitmesi gereken" : "Sprint bitti",
     },
     {
       etiket: "Zamanında kapanan",
       deger: sayi(z.zamaninda),
       ek: "iş",
-      alt: "Hedef tarihinde",
     },
     {
       etiket: "Geç kapanan",
       deger: sayi(z.gec),
       ek: "iş",
-      alt: "Hedef tarihinden sonra",
     },
     {
       etiket: "Erken kapanan",
       deger: sayi(z.erken),
       ek: "iş",
-      alt: "Hedef tarihinden önce",
     },
     {
       etiket: "En uzun gecikme",
-      deger: z.enUzun ? sayi(z.enUzun.gun) : "0",
+      deger: sayi(z.enUzun ?? 0),
       ek: "gün",
-      alt: z.enUzun?.kart ?? "Geciken iş yok",
     },
   ];
 
-  const geride = ekipler.flatMap((e) =>
-    e.durum === "Geride"
-      ? [
-          {
-            ad: e.ad,
-            aciklama: `gecikmiş işi var, ilerleme ${formatOran(e.ilerleme)}${
-              ilerleme === null
-                ? ""
-                : ` (program ortalaması ${formatOran(ilerleme)})`
-            }`,
-          },
-        ]
-      : e.durum === "Devam düşük"
-        ? [
-            {
-              ad: e.ad,
-              aciklama: `devam ${formatOran(e.devam)}, program ortalamasının (${formatOran(programDevam)}) altında`,
-            },
-          ]
-        : [],
-  );
-
   const kapanis: SayiKarti[] = [
     {
-      etiket: "Hedeflenen (başlangıç)",
+      etiket: "Hedeflenen",
       deger: baslangic === null ? null : sayi(baslangic),
       ek: baslangic === null ? undefined : "iş",
-      alt: "Sprint başındaki plan",
     },
     {
       etiket: "Güncel hedef",
       deger: sayi(toplam),
       ek: "iş",
-      alt: "Eklenen ve çıkarılanlarla",
     },
     {
       etiket: "Gerçekleşen",
       deger: sayi(tamamlanan),
       ek: "iş",
-      alt:
-        ilerleme === null
-          ? "CLOSED kartlar"
-          : `CLOSED · güncel hedefin ${formatOran(ilerleme)}'i`,
     },
     {
       etiket: surer ? "Devredecek" : "Devreden",
       deger: sayi(bekleyen),
       ek: "iş",
-      alt: surer ? "Sprint sürüyor; bugün açık olan" : "Sonraki sprint'e geçen",
     },
   ];
-
-  const ekipAdlari = new Map(
-    (g.uretim?.ekipler ?? []).map((e) => [e.anahtar, e.ad]),
-  );
 
   return {
     baslik: sprint.ad,
@@ -530,12 +484,11 @@ export function sprintRaporuModeli(g: SprintRaporuGirdisi): SprintRaporuModeli {
     toplam,
     tamamlanan,
     ilerleme,
-    epicler: epicKirilimi(g.kartlar, ekipAdlari),
+    epicler: epicKirilimi(g.kartlar),
     zaman,
     ortalamaGecikme: z.ortalama,
     ekipler,
     programDevam,
-    geride,
     kapanis,
   };
 }

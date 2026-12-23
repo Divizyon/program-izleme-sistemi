@@ -131,7 +131,7 @@ export function HesapPenceresi({
                   opacity=".35"
                 />
                 <circle cx="9" cy="6" r="2.6" fill="currentColor" />
-                <circle cx="15" cy="12" r="2.6" className="fill-kehribar" />
+                <circle cx="15" cy="12" r="2.6" className="fill-canli" />
                 <circle cx="8" cy="18" r="2.6" fill="currentColor" />
               </SecenekIkonu>
               Ayarlar
@@ -151,7 +151,7 @@ export function HesapPenceresi({
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="stroke-kehribar"
+                    className="stroke-canli"
                   />
                 </SecenekIkonu>
                 Çıkış yap

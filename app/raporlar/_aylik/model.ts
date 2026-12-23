@@ -1,14 +1,22 @@
-import { formatOran, gunEkle, type Gun } from "@/lib/devam";
+import { formatOran, gunEkle, haftaAraligi, type Gun } from "@/lib/devam";
 import {
+  aktifEkipKimlikleri,
   aralikDevami,
-  ekipHaftalikDevam,
   type EkipHaftalikGirdisi,
 } from "@/lib/ekip-haftalik-devam";
 import {
   ETKINLIK_TURU_GRUPLARI,
   type EtkinlikTuruGrupKodu,
 } from "@/lib/etkinlik-turu";
+import {
+  GELISIM_PROGRAMLARI,
+  type GelisimProgrami,
+} from "@/lib/gelisim-programi";
 import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
+import {
+  ornekAktifKatilimci,
+  TOPLAM_KATILIMCI,
+} from "@/lib/ornek-program-verisi";
 import { formatGun, formatKisaGun } from "@/lib/tarih";
 
 import {
@@ -21,10 +29,18 @@ import {
 // PO-S, 20 Aralık). Yeni hesap yok: sayılar Direktörlük Özeti'nin (Programın
 // özeti, Ekiplerin toplam etkinlik katılımı) ve Etkinlikler ekranının
 // kurallarıyla, seçilen takvim ayına göre süzülür. Ekrana yalnız sayılar,
-// ekip adları ve etkinlik adları gider; kişi düzeyi veri yok.
+// program adları ve etkinlik adları gider; kişi düzeyi veri yok.
+//
+// Sıla Aktaş, 23 Aralık: Katılım seyri ekiplere değil programlara göre; Etkinlik
+// dökümünde ve Aktif katılımcı'da Animasyon ile Yeni Medya da var. İki
+// programın gerçek verisi gelene kadar örnek veri (lib/ornek-program-verisi).
 
-/** Grafikte gösterilen en çok hafta ve program günü. */
-export const SON_NOKTA_SAYISI = 5;
+/** Katılım seyrinde gösterilen en çok hafta. */
+export const SEYIR_HAFTA_SAYISI = 5;
+/** Aktif katılımcı grafiğindeki hafta (Sıla Aktaş, 23 Aralık). */
+export const AKTIF_HAFTA_SAYISI = 4;
+/** Katılım seyrindeki sıra. */
+const SEYIR_PROGRAMLARI = ["animasyon", "yazilim", "yeni_medya"] as const;
 
 const AY_ADLARI = [
   "Ocak",
@@ -115,8 +131,9 @@ export interface SayiKarti {
   alt: string;
 }
 
-export interface SeyirEkibi {
-  id: string;
+export interface SeyirProgrami {
+  kod: GelisimProgrami;
+  /** "Yeni Medya" */
   ad: string;
   oranlar: (number | null)[];
 }
@@ -128,28 +145,17 @@ export interface AylikRaporModeli {
   aralik: string;
   /** Ayda gösterilecek hiçbir veri yoksa false. */
   veriVar: boolean;
+  /** PDF'in ilk sayfasındaki kartlar; ekranda yok (Sıla Aktaş, 23 Aralık). */
   kartlar: SayiKarti[];
   seyir: {
     etiketler: string[];
-    sonDevamEdiyor: boolean;
-    ekipler: SeyirEkibi[];
-    program: (number | null)[];
+    programlar: SeyirProgrami[];
+    /** Üç programın toplu katılımı; birinin verisi yoksa o hafta null. */
+    ortalama: (number | null)[];
   } | null;
-  karsilastirma: {
-    onceki: string;
-    son: string;
-    satirlar: {
-      id: string;
-      ad: string;
-      onceki: number | null;
-      son: number | null;
-      fark: number | null;
-    }[];
-    program: { onceki: number | null; son: number | null; fark: number | null };
-  } | null;
+  /** Haftada ortalama aktif katılımcı; `hafta` pazartesi ("14 Ara"). */
   aktif: {
-    gunler: { gun: string; kisi: number; payda: number }[];
-    son: { gun: string; kisi: number; payda: number; oran: number | null };
+    haftalar: { hafta: string; kisi: number; payda: number }[];
   } | null;
   plan: {
     planlanan: number;
@@ -182,8 +188,10 @@ export interface AylikRaporGirdisi {
   } | null;
   /** Etkinlikler (T10.1); okunamadıysa null. */
   etkinlikler: readonly EkranEtkinligi[] | null;
-  /** Ekiplerin haftalık devamının girdisi (T-32.1); okunamadıysa null. */
-  ekip: EkipHaftalikGirdisi | null;
+  /** Animasyon ve Yeni Medya'nın örnek etkinlikleri; yalnız dökümde. */
+  ornekEtkinlikler: readonly EkranEtkinligi[];
+  /** Programların haftalık devam girdisi (T-32.1); okunamadıysa null. */
+  programlar: Record<GelisimProgrami, EkipHaftalikGirdisi> | null;
 }
 
 /** Gerçekleşmiş etkinlikte Günlük'te katılım kaydı yoksa "Kayıt yok". */
@@ -193,10 +201,6 @@ export function dokumDurumu(
 ): EtkinlikDokumDurumu {
   if (etkinlikDurumu(e, simdi) === "planlandi") return "planlandi";
   return e.katilim === null ? "kayit_yok" : "gerceklesti";
-}
-
-function fark(a: number | null, b: number | null): number | null {
-  return a === null || b === null ? null : Math.round(b - a);
 }
 
 function yuzde(pay: number, payda: number): number | null {
@@ -211,25 +215,29 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
   const itibariyla = `${formatGun(g.bugun)} itibarıyla`;
 
   // Etkinlikler: ayın etkinlikleri, Etkinlikler ekranının durum kuralıyla.
-  const ayinEtkinlikleri = (g.etkinlikler ?? [])
-    .filter((e) => ilk <= e.gun && e.gun <= son)
-    .sort(etkinlikSirasi);
-  const dokum: DokumSatiri[] = ayinEtkinlikleri.map((e) => ({
-    id: e.id,
-    gun: formatKisaGun(e.gun),
-    saat: e.baslangicSaati,
-    ad: e.ad,
-    turGrubu: e.turGrubu,
-    durum: dokumDurumu(e, g.simdi),
-  }));
-  const gerceklesen = dokum.filter((d) => d.durum !== "planlandi").length;
+  const satirlar = (etkinlikler: readonly EkranEtkinligi[]): DokumSatiri[] =>
+    etkinlikler
+      .filter((e) => ilk <= e.gun && e.gun <= son)
+      .sort(etkinlikSirasi)
+      .map((e) => ({
+        id: e.id,
+        gun: formatKisaGun(e.gun),
+        saat: e.baslangicSaati,
+        ad: e.ad,
+        turGrubu: e.turGrubu,
+        durum: dokumDurumu(e, g.simdi),
+      }));
+  // Planlanan ve gerçekleşen yalnız gerçek etkinlikleri sayar.
+  const gercek = satirlar(g.etkinlikler ?? []);
+  const dokum = satirlar([...(g.etkinlikler ?? []), ...g.ornekEtkinlikler]);
+  const gerceklesen = gercek.filter((d) => d.durum !== "planlandi").length;
   const plan = {
-    planlanan: dokum.length,
+    planlanan: gercek.length,
     gerceklesen,
-    yuzde: yuzde(gerceklesen, dokum.length),
+    yuzde: yuzde(gerceklesen, gercek.length),
     not: g.ay < g.bugun.slice(0, 7) ? "Ay tamamlandı" : itibariyla,
     turler: ETKINLIK_TURU_GRUPLARI.map((t) => {
-      const turun = dokum.filter((d) => d.turGrubu === t.kod);
+      const turun = gercek.filter((d) => d.turGrubu === t.kod);
       return {
         kod: t.kod,
         ad: t.ad,
@@ -239,68 +247,19 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
     }),
   };
 
-  // Aktif katılımcı: ayın gerçekleşmiş son program günleri.
-  const gunler = (g.aktiflik ?? [])
-    .filter(
-      (o) =>
-        !o.gelecek &&
-        o.payda !== null &&
-        o.payda > 0 &&
-        ilk <= o.gun &&
-        o.gun <= kesim,
-    )
-    .slice(-SON_NOKTA_SAYISI);
-  const sonAktif = gunler.at(-1);
-  const aktif = sonAktif
-    ? {
-        gunler: gunler.map((o) => ({
-          gun: formatKisaGun(o.gun),
-          kisi: o.kisiSayisi ?? 0,
-          payda: o.payda ?? 0,
-        })),
-        son: {
-          gun: formatKisaGun(sonAktif.gun),
-          kisi: sonAktif.kisiSayisi ?? 0,
-          payda: sonAktif.payda ?? 0,
-          oran: sonAktif.oran,
-        },
-      }
-    : null;
-
-  // Ekiplerin etkinlik katılımı: ayın son haftasına kadar son beş hafta.
-  const seyir = ekipSeyri(g.ekip, son);
-  const karsilastirma =
-    seyir && seyir.etiketler.length >= 2
-      ? (() => {
-          const i = seyir.etiketler.length - 1;
-          return {
-            onceki: seyir.etiketler[i - 1],
-            son: seyir.etiketler[i],
-            satirlar: seyir.ekipler.map((e) => ({
-              id: e.id,
-              ad: e.ad,
-              onceki: e.oranlar[i - 1],
-              son: e.oranlar[i],
-              fark: fark(e.oranlar[i - 1], e.oranlar[i]),
-            })),
-            program: {
-              onceki: seyir.program[i - 1],
-              son: seyir.program[i],
-              fark: fark(seyir.program[i - 1], seyir.program[i]),
-            },
-          };
-        })()
-      : null;
-
-  const sonHaftaOrani = seyir?.program.at(-1) ?? null;
+  const aktif = aktifHaftalar(g.aktiflik ?? [], ilk, kesim);
+  const sonAktif = aktif?.haftalar.at(-1);
+  const seyir = katilimSeyri(g.programlar, son);
+  // Süren haftanın verisi eksik olabilir: verisi tam olan son hafta yazar.
+  const sonOrtalama = seyir?.ortalama.findLast((o) => o !== null) ?? null;
   const kartlar: SayiKarti[] = [
     {
       etiket: "Aktif katılımcı",
-      deger: aktif ? String(aktif.son.kisi) : null,
-      ek: aktif ? `/ ${aktif.son.payda}` : "",
+      deger: sonAktif ? String(sonAktif.kisi) : null,
+      ek: sonAktif ? `/ ${sonAktif.payda}` : "",
       // Alt yazı yok: "18 Ara program günü · %65,2" kaldırıldı (Sıla Aktaş,
       // 22 Aralık). Veri yoksa uyarı kalır.
-      alt: aktif ? "" : "Bu ay program günü verisi yok",
+      alt: sonAktif ? "" : "Bu ay program günü verisi yok",
     },
     {
       etiket: "Çıkan ürün",
@@ -310,8 +269,8 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
         : "",
       alt:
         g.urun?.tamamlanmaYuzdesi != null
-          ? `Program dönemi · hedefin %${g.urun.tamamlanmaYuzdesi}'i`
-          : "Program dönemi",
+          ? `Hedefin %${g.urun.tamamlanmaYuzdesi}'i`
+          : "",
     },
     {
       etiket: "Gerçekleşen etkinlik",
@@ -324,11 +283,9 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
     },
     {
       etiket: "Etkinlik katılımı",
-      deger: sonHaftaOrani === null ? null : formatOran(sonHaftaOrani),
+      deger: sonOrtalama === null ? null : formatOran(sonOrtalama),
       ek: "",
-      alt: seyir?.etiketler.length
-        ? `Program ortalaması · ${seyir.etiketler.at(-1)} haftası`
-        : "Program ortalaması",
+      alt: "",
     },
   ];
 
@@ -339,37 +296,104 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
     veriVar: dokum.length > 0 || aktif !== null || seyir !== null,
     kartlar,
     seyir,
-    karsilastirma,
     aktif,
     plan,
     dokum,
   };
 }
 
-/** Ekiplerin ve programın haftalık etkinlik katılımı; ayın sonuna kadar. */
-function ekipSeyri(
-  girdi: EkipHaftalikGirdisi | null,
+/**
+ * Ayın sonuna kadarki son dört haftada, haftanın program günlerinde ortalama
+ * aktif katılımcı. Toplam 150 kişidir (Sıla Aktaş, 23 Aralık): Günlük'teki
+ * katılımcıların gerçek sayısına, 150'ye tamamlayan örnek kişiler eklenir.
+ * Ayda gerçekleşmiş program günü yoksa null.
+ */
+function aktifHaftalar(
+  aktiflik: readonly OranGunu[],
+  ayBasi: Gun,
+  kesim: Gun,
+): AylikRaporModeli["aktif"] {
+  const gunler = aktiflik.flatMap(({ gun, gelecek, kisiSayisi, payda }) =>
+    !gelecek && payda !== null && payda > 0 && gun <= kesim
+      ? [{ gun, kisi: kisiSayisi ?? 0, payda }]
+      : [],
+  );
+  if (!gunler.some((o) => ayBasi <= o.gun)) return null;
+  const haftalar = [
+    ...new Set(gunler.map((o) => haftaAraligi(o.gun).baslangic)),
+  ]
+    .sort()
+    .slice(-AKTIF_HAFTA_SAYISI);
+  return {
+    haftalar: haftalar.map((hafta) => {
+      const o = gunler.filter((x) => haftaAraligi(x.gun).baslangic === hafta);
+      const gercek = Math.round(o.reduce((t, x) => t + x.kisi, 0) / o.length);
+      const gercekPayda = Math.max(...o.map((x) => x.payda));
+      return {
+        hafta: formatKisaGun(hafta),
+        kisi:
+          gercek + ornekAktifKatilimci(hafta, TOPLAM_KATILIMCI - gercekPayda),
+        payda: Math.max(TOPLAM_KATILIMCI, gercekPayda),
+      };
+    }),
+  };
+}
+
+/** Programların haftalık etkinlik katılımı; ayın sonuna kadar son beş hafta. */
+function katilimSeyri(
+  girdiler: AylikRaporGirdisi["programlar"],
   aySonu: Gun,
 ): AylikRaporModeli["seyir"] {
-  if (girdi === null) return null;
-  const seriler = ekipHaftalikDevam(girdi);
-  const haftalar = (seriler[0]?.noktalar ?? [])
-    .map((n, i) => ({ ...n, i }))
-    .filter((n) => n.baslangic <= aySonu)
-    .slice(-SON_NOKTA_SAYISI);
-  if (haftalar.length === 0) return null;
-  const ekipKimlikleri = new Set(seriler.map((e) => e.id));
-  // Program ortalaması: ekiplerdeki bütün katılımcıların toplu devamı
-  // (ekip oranlarının ortalaması değil; ana sayfa kartıyla aynı).
-  const uyeler = girdi.uyelikler.filter((u) => ekipKimlikleri.has(u.ekipId));
+  if (girdiler === null) return null;
+  const { programBaslangic, bugun } = girdiler.yazilim;
+  const kesim = bugun < aySonu ? bugun : aySonu;
+  const haftalar: { baslangic: Gun; bitis: Gun }[] = [];
+  for (
+    let baslangic = haftaAraligi(programBaslangic).baslangic;
+    programBaslangic <= bugun && baslangic <= kesim;
+    baslangic = gunEkle(baslangic, 7)
+  ) {
+    haftalar.push({ baslangic, bitis: gunEkle(baslangic, 6) });
+  }
+  const gosterilen = haftalar.slice(-SEYIR_HAFTA_SAYISI);
+  if (gosterilen.length === 0) return null;
+
+  const seriler = SEYIR_PROGRAMLARI.map((kod) => {
+    const girdi = girdiler[kod];
+    // Ana sayfa kartıyla aynı: aktif ekiplerdeki bütün katılımcıların toplu
+    // devamı (ekip oranlarının ortalaması değil).
+    const aktif = aktifEkipKimlikleri(girdi.uyelikler, girdi.bugun);
+    const ekipler = new Set(
+      girdi.ekipler.map((e) => e.id).filter((id) => aktif.has(id)),
+    );
+    return {
+      kod,
+      ad: GELISIM_PROGRAMLARI.find((p) => p.kod === kod)!.kisa,
+      noktalar: aralikDevami(
+        girdi,
+        girdi.uyelikler.filter((u) => ekipler.has(u.ekipId)),
+        gosterilen,
+      ),
+    };
+  });
+
   return {
-    etiketler: haftalar.map((h) => formatKisaGun(h.baslangic)),
-    sonDevamEdiyor: haftalar.at(-1)?.devamEdiyor ?? false,
-    ekipler: seriler.map((e) => ({
-      id: e.id,
-      ad: e.ad,
-      oranlar: haftalar.map((h) => e.noktalar[h.i]?.oran ?? null),
+    etiketler: gosterilen.map((h) => formatKisaGun(h.baslangic)),
+    programlar: seriler.map(({ kod, ad, noktalar }) => ({
+      kod,
+      ad,
+      oranlar: noktalar.map((n) => n.oran),
     })),
-    program: aralikDevami(girdi, uyeler, haftalar).map((n) => n.oran),
+    ortalama: gosterilen.map((_, i) => {
+      let katilan = 0;
+      let payda = 0;
+      for (const { noktalar } of seriler) {
+        const n = noktalar[i];
+        if (n.oran === null) return null;
+        katilan += n.oran * n.payda;
+        payda += n.payda;
+      }
+      return katilan / payda;
+    }),
   };
 }

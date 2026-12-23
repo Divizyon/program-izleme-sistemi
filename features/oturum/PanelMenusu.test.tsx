@@ -19,6 +19,7 @@ describe("PanelMenusu", () => {
       ["Program Planı", "/program/plan"],
       ["Program İlerlemesi", "/program/ilerleme"],
       ["Program Sonucu", "/program/kapanis"],
+      ["Program Raporu", "/program/rapor"],
       ["Yeni Medya Programı", "/yeni-medya"],
       ["Animasyon Programı", "/animasyon"],
       ["Ürünler", "/uretim"],
@@ -101,7 +102,7 @@ describe("Menü ikonları (195)", () => {
 
   it("iki renklidir: koyu kısım yazı renginde, vurgu kehribar", () => {
     expect(html).toContain("fill-current");
-    expect(html).toContain("fill-kehribar");
+    expect(html).toContain("fill-canli");
   });
 
   it("sırayla döner (beş katmanlı); hareketi azaltma açıkken durur", () => {

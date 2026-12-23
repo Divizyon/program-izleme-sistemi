@@ -102,6 +102,7 @@ test.describe("dev hesaplarıyla", () => {
       ["Bekleyen İşler", "/program/bekleyen"],
       ["Program Planı", "/program/plan"],
       ["Program Sonucu", "/program/kapanis"],
+      ["Program Raporu", "/program/rapor"],
       ["Değerlendirme Sonuçları", "/degerlendirme"],
       ["Eşleşmeyen Kayıtlar", "/eslesmeyen-kayitlar"],
     ]) {

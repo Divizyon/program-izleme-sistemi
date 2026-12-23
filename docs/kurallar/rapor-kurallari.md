@@ -7,6 +7,7 @@
 
 ## Ekran
 
+- **Güncel ekran (Sıla Aktaş, 23 Aralık):** Raporlar'da yalnız **Aylık rapor** var; sprint raporu Yazılım Programı › **Program Raporu** oldu (`/program/rapor`, eski `/raporlar/sprint` oraya yönlenir). Katılım seyri programlara göre (Animasyon, Yazılım, Yeni Medya). Aktif katılımcı son 4 haftanın haftalık ortalaması, toplam 150 kişi. Animasyon ve Yeni Medya verisi ile 150'ye tamamlayan kişiler örnektir ([`lib/ornek-program-verisi.ts`](../../lib/ornek-program-verisi.ts)); Planlanan ve gerçekleşen yalnız gerçek etkinlikleri sayar. Aşağıdaki üç bölüm ilk sürümün kuralıdır.
 - Üç bölüm: **Aylık gösterge raporu**, **Sprint özeti**, **Rapor arşivi**. Bölümlerin içeriği kendi işleriyle gelir (E9-T02 göstergeler, E9-T04 sprint özeti, E9-T05 dosyalar).
 - Yalnız Direktörlük açar (toplu ekran, `lib/yetki.ts` · `raporlar`); rolü olmayan 403, oturumu olmayan 401. Kişi verisi olmadığı için erişim kaydı yazılmaz.
 - Ay adresten okunur: `/raporlar?ay=2026-12`. Listede olmayan ya da verisi olmayan ay seçilmemiş sayılır.

@@ -56,8 +56,7 @@ export const EKRANLAR = {
     veri: "toplu",
     adres: "/",
   },
-  // Raporlar (E9-T01, US-9.1.1): aylık gösterge raporu, sprint özeti ve
-  // rapor arşivi; toplu, kişi adı ve kişi düzeyi sonuç yok (US-9.1.3,
+  // Raporlar (E9-T01, US-9.1.1): aylık rapor ve rapor arşivi; toplu, kişi adı ve kişi düzeyi sonuç yok (US-9.1.3,
   // US-9.2.2).
   raporlar: {
     story: "US-9.1.1",
@@ -263,6 +262,14 @@ export const EKRANLAR = {
     ad: "Kapanmış sprint sonucu",
     veri: "toplu",
     adres: "/program/kapanis",
+  },
+  // Program Raporu: seçilen sprintin raporu. Raporlar'dan Yazılım Programı'na
+  // taşındı (Sıla Aktaş, 23 Aralık); kişi yok.
+  program_raporu: {
+    story: "US-9.2.1",
+    ad: "Program Raporu",
+    veri: "toplu",
+    adres: "/program/rapor",
   },
   // Ürün hedefi (E6-T09): dönemin hedef ürün adedi ve değişiklik geçmişi
   // (değiştiren Direktörlük üyesinin adı); katılımcı verisi yok.
