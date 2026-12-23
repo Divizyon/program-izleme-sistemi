@@ -21,7 +21,6 @@ import {
   type AylikRaporModeli,
 } from "./model";
 import { PdfOnizleme } from "./PdfOnizleme";
-import { RaporSeridi } from "./RaporSeridi";
 import { aylikRaporVerisiniOku } from "./veri";
 
 const RAPORLAR_ACIKLAMASI =
@@ -94,19 +93,27 @@ export async function AylikRaporEkrani({
       </header>
 
       <div className="flex flex-col gap-5">
-        <RaporSeridi
-          ust="DİVİZYON · PROGRAM İZLEME"
-          baslik="Aylık rapor"
-          alt={model.baslik}
-          tarih={formatGun(veri.bugun)}
-          araclar={
+        {/* Başlık, ay ve alt çizgi kalktı (Sıla Aktaş, 23 Aralık); yalnız
+            arşivden açılan ayın adı yazar, bu ayla karışmasın. */}
+        <section
+          aria-label="Rapor dönemi"
+          className="flex flex-wrap items-center gap-x-4 gap-y-3"
+        >
+          {ay !== buAy && <h2 className={RAPOR_BASLIGI}>{model.baslik}</h2>}
+          <p className="ml-auto text-label text-muted-foreground">
+            Hazırlanma tarihi{" "}
+            <b className="font-bold text-foreground tabular-nums">
+              {formatGun(veri.bugun)}
+            </b>
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
             <RaporAraclari
               model={model}
               hazirlanma={formatGun(veri.bugun)}
               arsiv={arsiv}
             />
-          }
-        />
+          </div>
+        </section>
         {model.veriVar ? (
           <AylikRaporIcerigi model={model} />
         ) : (

@@ -275,10 +275,16 @@ export function AramaKutusu({
 }
 
 /** Yatay taşan tablo kabı. */
-export function TabloKabi({ children }: { children: ReactNode }) {
+export function TabloKabi({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className={TABLO}>{children}</table>
+      <table className={`${TABLO} ${className}`}>{children}</table>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { IskeletDuzeni } from "@/components/EkranIskeleti";
 import { AylikRaporEkrani } from "./_aylik/AylikRaporEkrani";
 
 const DUZEN: React.ComponentProps<typeof IskeletDuzeni>["gruplar"] = [
-  [{ kutular: [116] }],
+  [{ kutular: [40] }],
   [{ kutular: [310, 310], izgara: "lg:grid-cols-[3fr_2fr]" }],
   [{ kutular: [377, 377], izgara: "xl:grid-cols-[2fr_3fr]" }],
 ];
