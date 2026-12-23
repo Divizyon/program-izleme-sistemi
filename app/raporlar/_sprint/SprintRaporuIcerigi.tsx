@@ -221,7 +221,7 @@ export function SprintRaporuIcerigi({ model }: { model: SprintRaporuModeli }) {
 // yüzde görünür; 768 px'ten genişse sütunlar genişler. Tablo yatay kaymaz (Selçuk, 21 Aralık).
 const EKIP_BASLIK = `${TABLO_BASLIK.replace("px-3", "px-1.5 @3xl:px-4")} text-label`;
 const EKIP_HUCRE = "px-1.5 py-2.5 @3xl:px-4";
-const EKIP_DAR_SATIR = "@max-md:grid @max-md:grid-cols-4";
+const EKIP_DAR_SATIR = "@max-md:grid @max-md:h-auto! @max-md:grid-cols-4";
 
 function EkipTablosu({ model }: { model: SprintRaporuModeli }) {
   if (model.ekipler.length === 0)
