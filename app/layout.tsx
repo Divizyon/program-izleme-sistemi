@@ -19,7 +19,6 @@ import { EkranTuru } from "@/features/profil/EkranTuru";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
 import { UyariZili } from "@/features/uyarilar/UyariZili";
 import { TEMA_BETIGI, VARSAYILAN_TEMA, temaModu } from "@/lib/tema";
-import { VARSAYILAN_YAZI, YAZI_BETIGI } from "@/lib/yazi-tipi";
 
 import "./globals.css";
 
@@ -45,8 +44,8 @@ const robotoMono = Roboto_Mono({
 /** Sayfaların sunucu süre sınırı (sn); Vercel varsayılanı 300. Servis yolları etkilenmez. */
 export const maxDuration = 60;
 
-// Varsayılan yazı tipi (lib/yazi-tipi.ts). Yalnız bu önceden yüklenir; Ayarlar
-// › Görünüm'deki ötekiler seçilince ya da oradaki örnekte indirilir.
+// Uygulamanın yazı tipi; seçim Ayarlar'dan kalktı (Selçuk, 23 Aralık). Alttaki
+// ötekiler kullanılmadıkça indirilmez.
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin", "latin-ext"],
@@ -94,17 +93,15 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       lang="tr"
       data-tema={VARSAYILAN_TEMA}
       data-mode={temaModu(VARSAYILAN_TEMA)}
-      data-yazi={VARSAYILAN_YAZI}
+      data-yazi="jakarta"
       // Satır içi betik kayıtlı temayı hidrasyondan önce yazar (T-0.11).
       suppressHydrationWarning
       className={`${YAZI_DEGISKENLERI} h-full antialiased`}
     >
       <head>
-        {/* Kayıtlı temayı ve yazı tipini ilk çizimden önce uygular; yanıp
+        {/* Kayıtlı temayı ilk çizimden önce uygular; yanıp
             sönme olmaz (DESIGN_RULES §11, lib/tema.ts). */}
-        <script
-          dangerouslySetInnerHTML={{ __html: `${TEMA_BETIGI};${YAZI_BETIGI}` }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
       </head>
       <body className="min-h-full">
         {/* Etkileşimli zemin ağı, giriş ekranında (deneme/ui-ux) */}

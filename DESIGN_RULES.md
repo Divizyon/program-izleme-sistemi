@@ -170,7 +170,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | Küçük metin | Plus Jakarta Sans | 13px | 400 | 1.4 | `text-body-sm` |
 | Etiket | Plus Jakarta Sans | 12px | 500 | 1.4 | `text-label` |
 
-- **Yazı tipi seçeneği** (Ayarlar › Görünüm, `<html data-yazi>`, `lib/yazi-tipi.ts`): **Plus Jakarta Sans (varsayılan)**, Inter, Geist, IBM Plex Sans, Montserrat + Open Sans (önceki görünüm). İlk dördünde başlık, gövde ve sayı tek ailedendir; büyük sayıların (24px ve üstü, halka içi değer) ağırlığı en az 700, boyu bir basamak büyük (30 → 38px, 24 → 30px; 1280px ve üstünde; svg içindekiler aynı), bütün rakamlar eşit genişliktedir. Öteki roller ve boyutlar değişmez.
+- **Yazı tipi** her yerde **Plus Jakarta Sans** (`<html data-yazi="jakarta">`); Ayarlar'daki seçim 23 Aralık'ta kalktı (Selçuk). `app/globals.css`'te tanımlı ötekiler kullanılmıyor: Inter, Geist, IBM Plex Sans, Montserrat + Open Sans (önceki görünüm). İlk dördünde başlık, gövde ve sayı tek ailedendir; büyük sayıların (24px ve üstü, halka içi değer) ağırlığı en az 700, boyu bir basamak büyük (30 → 38px, 24 → 30px; 1280px ve üstünde; svg içindekiler aynı), bütün rakamlar eşit genişliktedir. Öteki roller ve boyutlar değişmez.
 - Seçeneğe girecek yazı tipinde eşit genişlikte rakam (`tabular-nums`) ve Türkçe harfler bulunmalı. DM Sans, Lexend ve Red Hat Display rakamları hizalanmadığı için alınmadı. Bileşende yazı tipi adı yazılmaz; `font-sans`, `font-heading`, `font-mono` kullanılır.
 - Önceki görünümde başlıklar Montserrat, gövde Open Sans, KPI 30px/500. 12px'ten küçük yazı yok. Büyük harf yalnız kısa etiketlerde.
 
