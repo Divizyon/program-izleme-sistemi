@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Avatar } from "./Avatar";
 import { tamAd } from "./profil";
+import { turuSifirla } from "./tur";
 import type { Profil } from "./veri";
 
 // Hesap penceresi · 195 (3). Profil fotoğrafına tıklanınca fotoğrafın altında
@@ -138,7 +139,13 @@ export function HesapPenceresi({
             </button>
           </li>
           <li>
-            <form action={cikis} onSubmit={() => setAcik(false)}>
+            <form
+              action={cikis}
+              onSubmit={() => {
+                turuSifirla();
+                setAcik(false);
+              }}
+            >
               <button type="submit" className={SECENEK}>
                 <SecenekIkonu>
                   <path
