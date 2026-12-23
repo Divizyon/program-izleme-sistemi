@@ -537,9 +537,9 @@ html[data-mode="gece"] {
     inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 28px -18px rgb(0 0 0 / 0.85);
 }
 
-/* Vurgu ışığı (§11): Ember, Grafit ve Gece mavisi'nde sayfanın üstünden inen
-   çok hafif vurgu. Su yeşili, Bambu ve Bordo'da sayfa zemini düz nötrdür. */
-:is([data-tema="ember"], [data-tema="grafit"], [data-tema="gecemavisi"]) {
+/* Vurgu ışığı (§11): Ember ve Grafit'te sayfanın üstünden inen çok hafif
+   vurgu. Su yeşili, Bambu, Bordo ve Gece mavisi'nde sayfa zemini düz nötrdür. */
+:is([data-tema="ember"], [data-tema="grafit"]) {
   --tema-zemin: radial-gradient(
     70rem 34rem at 78% -12rem,
     color-mix(in srgb, var(--color-brand) 16%, transparent),
@@ -553,9 +553,14 @@ html[data-mode="gece"] {
   --color-brand: #fdb247;
 }
 
-/* İç içe kutular (DESIGN_RULES §11): Su yeşili, Bambu ve Bordo'da sayfa
-   zemini nötr, kart tema renginde, kartın içindeki kutu (.ic-kutu) nötrdür. */
-:is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"]) {
+/* İç içe kutular (DESIGN_RULES §11): Su yeşili, Bambu, Bordo ve Gece
+   mavisi'nde sayfa zemini nötr, kart tema renginde, kartın içindeki kutu (.ic-kutu) nötrdür. */
+:is(
+  [data-tema="asagi"],
+  [data-tema="aotake"],
+  [data-tema="urushi"],
+  [data-tema="gecemavisi"]
+) {
   --notr-kart: #ffffff;
   --notr-dolgu: #eceeee;
   --notr-panel: #f4f5f5;
@@ -567,7 +572,18 @@ html[data-tema="urushi"] {
   --notr-panel: #242122;
   --notr-cizgi: #3a3637;
 }
-:is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"])
+html[data-tema="gecemavisi"] {
+  --notr-kart: #1a1c20;
+  --notr-dolgu: #282b30;
+  --notr-panel: #212327;
+  --notr-cizgi: #373b42;
+}
+:is(
+    [data-tema="asagi"],
+    [data-tema="aotake"],
+    [data-tema="urushi"],
+    [data-tema="gecemavisi"]
+  )
   :is(.ic-kutu, .kart .one-cikan-kart) {
   --color-card: var(--notr-kart);
   --color-sonuc-zemin: var(--notr-kart);
@@ -581,13 +597,23 @@ html[data-tema="urushi"] {
   --color-border: var(--notr-cizgi);
   --color-sonuc-cizgi: var(--notr-cizgi);
 }
-:is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"])
+:is(
+    [data-tema="asagi"],
+    [data-tema="aotake"],
+    [data-tema="urushi"],
+    [data-tema="gecemavisi"]
+  )
   :is(.ic-kutu, .kart .one-cikan-kart):not(button:hover) {
   background-color: var(--color-card);
 }
 
 /* Kart içindeki düğme ve alanlar da en içteki kutudur: nötr. */
-:is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"])
+:is(
+    [data-tema="asagi"],
+    [data-tema="aotake"],
+    [data-tema="urushi"],
+    [data-tema="gecemavisi"]
+  )
   :is(.bg-card, .bg-sonuc-zemin)
   :is(button, a, select, input):is(.bg-card, .bg-sonuc-ic) {
   --color-card: var(--notr-kart);
@@ -597,7 +623,12 @@ html[data-tema="urushi"] {
 
 /* Tablo: başlık tema renginde, satırlar nötr, seçili satır açık tema tonunda.
    Başlık ile seçili satır aynı zemini almaz. */
-:is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"])
+:is(
+    [data-tema="asagi"],
+    [data-tema="aotake"],
+    [data-tema="urushi"],
+    [data-tema="gecemavisi"]
+  )
   table:has(> thead > tr.bg-krem)
   > tbody {
   --color-card: var(--notr-kart);
@@ -617,13 +648,23 @@ html[data-tema="urushi"] {
   );
 }
 @layer base {
-  :is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"])
+  :is(
+      [data-tema="asagi"],
+      [data-tema="aotake"],
+      [data-tema="urushi"],
+      [data-tema="gecemavisi"]
+    )
     table:has(> thead > tr.bg-krem)
     > tbody
     > tr {
     background-color: var(--notr-kart);
   }
-  :is([data-tema="asagi"], [data-tema="aotake"], [data-tema="urushi"])
+  :is(
+      [data-tema="asagi"],
+      [data-tema="aotake"],
+      [data-tema="urushi"],
+      [data-tema="gecemavisi"]
+    )
     table:has(> thead > tr.bg-krem)
     > tbody
     > tr:hover {
@@ -1071,10 +1112,10 @@ html:not([data-yazi="divizyon"])
 [data-tema="gecemavisi"] {
   --tema-zemin: none;
   --line: #2c4068;
-  --color-page: #070e1f;
+  --color-page: #101215;
   --color-panel: #182746;
   --color-card: #101c36;
-  --color-gri-dolgu: #1a2a4b;
+  --color-gri-dolgu: #1f3157;
   --color-muted: var(--color-gri-dolgu);
   --color-krem: var(--color-gri-dolgu);
   --color-uzerine: #14223e;
@@ -1105,9 +1146,9 @@ html:not([data-yazi="divizyon"])
   --color-secili-2: color-mix(in srgb, #74b6ff 80%, white);
   --color-secili-yazi: #06162c;
   --color-baslik-cizgi: #74b6ff;
-  --color-kabuk: #0c162b;
-  --color-kabuk-uzerine: #182746;
-  --color-kabuk-cizgi: #22335a;
+  --color-kabuk: #16181c;
+  --color-kabuk-uzerine: #212327;
+  --color-kabuk-cizgi: #2d3036;
   --color-menu-secili: #1f3351;
   --color-menu-alt-secili: #294366;
   --color-menu-secili-yazi: #a3cfff;
