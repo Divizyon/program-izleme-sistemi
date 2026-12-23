@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-import { aktifOge, type MenuGrubu } from "@/lib/panel-menusu";
+import { aktifAdres, type MenuGrubu } from "@/lib/panel-menusu";
 
 import { PanelMenusu } from "./PanelMenusu";
 
@@ -25,5 +25,5 @@ export function PanelMenusuIstemci({
       for (const oge of grup.ogeler) if (oge.adres) router.prefetch(oge.adres);
   }, [router, gruplar]);
 
-  return <PanelMenusu gruplar={gruplar} aktif={aktifOge(gruplar, yol)} />;
+  return <PanelMenusu gruplar={gruplar} aktif={aktifAdres(gruplar, yol)} />;
 }

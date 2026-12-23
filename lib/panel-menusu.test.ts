@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  aktifAdres,
   aktifOge,
   MENU_DISI,
   MENU_TANIMI,
@@ -35,32 +36,55 @@ describe("panelMenusu (195)", () => {
       "Talep ve Destek",
     ]);
     for (const oge of gruplar.flatMap((g) => g.ogeler)) {
-      if (oge.ekran) expect(oge.adres).toBe(EKRANLAR[oge.ekran].adres);
+      // Değerlendirme sayfaları kendi adresinde (23 Ara).
+      if (oge.ekran === "degerlendirme_360")
+        expect(oge.adres).toMatch(/^\/degerlendirme\/[a-z-]+\/[a-z]+$/);
+      else if (oge.ekran) expect(oge.adres).toBe(EKRANLAR[oge.ekran].adres);
       else expect(oge.adres).toBeUndefined();
     }
   });
 
-  it("Katılımcılar ve Yazılım Programı açılır (oklu); Direktörlük Özeti tek bağlantı (20 Ara)", () => {
+  it("üç program açılır (oklu); Katılımcılar ve Direktörlük Özeti tek bağlantı (23 Ara)", () => {
     const gruplar = panelMenusu("direktor");
     expect(gruplar.filter((g) => g.acilir).map((g) => g.baslik)).toEqual([
-      "Katılımcılar",
       "Yazılım Programı",
+      "Yeni Medya Programı",
+      "Animasyon Programı",
     ]);
+    const degerlendirme = [
+      "Değerlendirme Sonuçları",
+      "Envanter Değerlendirmesi",
+      "Değerlendirme Detayı",
+      "Yetkinlik Seviyeleri",
+    ];
     const altlar = Object.fromEntries(
       gruplar
         .filter((g) => g.acilir)
         .map((g) => [g.baslik, g.ogeler.map((o) => o.ad)]),
     );
     expect(altlar).toEqual({
-      Katılımcılar: ["Katılımcı Listesi", "Değerlendirme Sonuçları"],
       "Yazılım Programı": [
         "Program Planı",
         "Program İlerlemesi",
         "Program Sonucu",
         "Program Raporu",
         "Ekip Özeti",
+        ...degerlendirme,
       ],
+      "Yeni Medya Programı": degerlendirme,
+      "Animasyon Programı": degerlendirme,
     });
+    const katilimcilar = gruplar.find((g) => g.baslik === "Katılımcılar");
+    expect(katilimcilar?.ogeler.map((o) => [o.ad, o.adres])).toEqual([
+      ["Katılımcılar", "/katilim/liste"],
+    ]);
+    const yeniMedya = gruplar.find((g) => g.baslik === "Yeni Medya Programı");
+    expect(yeniMedya?.ogeler.map((o) => o.adres)).toEqual([
+      "/degerlendirme/yeni-medya/sonuclar",
+      "/degerlendirme/yeni-medya/envanter",
+      "/degerlendirme/yeni-medya/detay",
+      "/degerlendirme/yeni-medya/seviyeler",
+    ]);
     for (const g of gruplar.filter((g) => !g.acilir)) {
       expect(g.ogeler, g.baslik).toHaveLength(1);
     }
@@ -176,6 +200,33 @@ describe("aktifOge", () => {
   });
 });
 
+describe("aktifAdres (23 Ara)", () => {
+  const gruplar = panelMenusu("direktor");
+
+  it("aynı ekranı açan öğelerden adresi eşleşen seçili", () => {
+    expect(aktifAdres(gruplar, "/degerlendirme/animasyon/detay")).toBe(
+      "/degerlendirme/animasyon/detay",
+    );
+    expect(aktifAdres(gruplar, "/degerlendirme/yazilim/envanter")).toBe(
+      "/degerlendirme/yazilim/envanter",
+    );
+  });
+
+  it("eşleşen öğe yoksa ekranın ilk öğesi; öteki ekranlar eskisi gibi", () => {
+    expect(aktifAdres(gruplar, "/degerlendirme")).toBe(
+      "/degerlendirme/yazilim/sonuclar",
+    );
+    expect(aktifAdres(gruplar, "/degerlendirme/esikler")).toBe(
+      "/degerlendirme/yazilim/sonuclar",
+    );
+    expect(aktifAdres(gruplar, "/")).toBe("/");
+    expect(aktifAdres(gruplar, "/katilim/katilimcilar/abc")).toBe(
+      "/katilim/liste",
+    );
+    expect(aktifAdres(gruplar, "/uyarilar")).toBeNull();
+  });
+});
+
 describe("uyarı rozeti (E7-T04)", () => {
   it('açık uyarı sayısını yazar; sıfırsa "Açık uyarı yok"', () => {
     expect(uyariRozeti(3)).toBe("3");
@@ -232,6 +283,9 @@ describe("sayfaSekmeleri (195)", () => {
       "ekip_haftalik_karsilastirma",
       "urun_hedefi",
       "plan_ozeti",
+      // Boş program sayfaları menüden kalktı (23 Ara); adresle açılır.
+      "yeni_medya_programi",
+      "animasyon_programi",
     ]);
     const sekmede = new Set(
       Object.values(sekmeler).flatMap((l) => l.map((s) => s.ekran)),
@@ -249,7 +303,7 @@ describe("sayfaSekmeleri (195)", () => {
 
   it("seçili sekme en uzun eşleşen adres", () => {
     const liste = sekmeler.degerlendirme_360 ?? [];
-    expect(seciliSekme(liste, EKRANLAR.degerlendirme_360.adres)).toBe(
+    expect(seciliSekme(liste, "/degerlendirme/yazilim/sonuclar")).toBe(
       "degerlendirme_360",
     );
     expect(seciliSekme(liste, "/degerlendirme/esikler")).toBe(

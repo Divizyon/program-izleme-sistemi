@@ -1,4 +1,9 @@
 import {
+  DEGERLENDIRME_SAYFALARI,
+  degerlendirmeAdresi,
+} from "./degerlendirme-sayfalari";
+import type { GelisimProgrami } from "./gelisim-programi";
+import {
   EKRANLAR,
   ekranBul,
   ekraniGorebilir,
@@ -15,8 +20,10 @@ import {
 // (ekraniGorebilir). Rolü olmayan hesaba menü boş döner.
 //
 // 195 (Sıla, 18 Ara): menü yedi başlığa indi; 22 Ara'da Yeni Medya Programı ve
-// Animasyon Programı eklendi (dokuz). Alt başlığı olan iki grup
-// (Katılımcılar, Yazılım Programı) okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
+// Animasyon Programı eklendi (dokuz). 23 Ara (Sıla Ergezen): Katılımcılar tek
+// bağlantı oldu; değerlendirme sonuçlarının dört sayfası üç programın altına
+// geldi. Alt başlığı olan üç grup (Yazılım, Yeni Medya ve Animasyon Programı)
+// okla açılır; Direktörlük Özeti 20 Ara'dan beri tek bağlantı (/); ötekiler doğrudan
 // bağlantıdır (Ürünler'in alt başlıkları 19 Ara'da kalktı). Sayfa başlıkları
 // menüdeki adla aynıdır (tüm ekranlar düzeltmesi, 19 Ara).
 // Sayfası olup menüde görünmeyen ekranlar MENU_DISI'nda: her biri ya bir
@@ -81,7 +88,7 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   // 22 Ara); adresi listeye yönlenir.
   katilimci_listesi: { ust: "katilimci_tum_listesi" },
   katilimci_detayi: { ust: "katilimci_tum_listesi" },
-  // Katılımcılar › Değerlendirme sonuçları
+  // Yazılım Programı › Değerlendirme Sonuçları
   ilerleme_esikleri: {
     ust: "degerlendirme_360",
     sekme: "İlerleme Yok Eşikleri",
@@ -97,6 +104,9 @@ export const MENU_DISI: Readonly<Partial<Record<Ekran, MenuDisiYer>>> = {
   tamamlanan_isler: { ust: "ekip_listesi" },
   // Ürünler › Marketplace ürünleri
   urun_detayi: { ust: "uretim_urunleri" },
+  // Programların boş sayfaları menüden kalktı (23 Ara); adresle açılır.
+  yeni_medya_programi: { ust: "degerlendirme_360" },
+  animasyon_programi: { ust: "degerlendirme_360" },
   // Zil ve Ayarlar
   uyarilar: { yer: "zil" },
   kaynak_durumu: { yer: "ayarlar" },
@@ -137,7 +147,8 @@ export function sayfaSekmeleri(
   const menude = new Set(ogeler.flatMap((o) => (o.ekran ? [o.ekran] : [])));
   const sonuc: Partial<Record<Ekran, Sekme[]>> = {};
   for (const oge of ogeler) {
-    if (!oge.ekran || !oge.adres) continue;
+    // Aynı ekranı açan öğelerden (değerlendirme sayfaları) ilki sekmeleri tutar.
+    if (!oge.ekran || !oge.adres || sonuc[oge.ekran]) continue;
     const liste: Sekme[] = [{ ekran: oge.ekran, ad: oge.ad, adres: oge.adres }];
     for (const [ekran, yer] of Object.entries(MENU_DISI) as [
       Ekran,
@@ -168,8 +179,21 @@ export function seciliSekme(
   return secilen?.ekran ?? null;
 }
 
-/** Menü tanımında öğe: ekran + ad ya da ekranı henüz olmayan "yakında". */
-type OgeTanimi = readonly [Ekran, string] | { readonly yakinda: string };
+/**
+ * Menü tanımında öğe: ekran + ad (+ ekranın adresinden farklıysa adres) ya da
+ * ekranı henüz olmayan "yakında".
+ */
+type OgeTanimi =
+  | readonly [Ekran, string]
+  | readonly [Ekran, string, string]
+  | { readonly yakinda: string };
+
+/** Programın değerlendirme sayfaları (Sıla Ergezen, 23 Ara). */
+const degerlendirmeOgeleri = (program: GelisimProgrami): OgeTanimi[] =>
+  DEGERLENDIRME_SAYFALARI.map(
+    (s) =>
+      ["degerlendirme_360", s.ad, degerlendirmeAdresi(program, s.kod)] as const,
+  );
 
 /** Grup → öğeler; sıra menüdeki sırayla aynı (195). */
 export const MENU_TANIMI: ReadonlyArray<{
@@ -185,13 +209,11 @@ export const MENU_TANIMI: ReadonlyArray<{
     ogeler: [["ozet", "Direktörlük Özeti"]],
   },
   {
+    // Sıla Ergezen, 23 Ara: "Katılımcı listesi" tek "Katılımcılar" bağlantısı;
+    // Değerlendirme Sonuçları programların altına taşındı.
     baslik: "Katılımcılar",
-    acilir: true,
-    ogeler: [
-      // Sıla, 19 Ara: kendi sayfası; içi sonra dolacak.
-      ["katilimci_tum_listesi", "Katılımcı Listesi"],
-      ["degerlendirme_360", "Değerlendirme Sonuçları"],
-    ],
+    acilir: false,
+    ogeler: [["katilimci_tum_listesi", "Katılımcılar"]],
   },
   {
     baslik: "Etkinlikler",
@@ -209,18 +231,20 @@ export const MENU_TANIMI: ReadonlyArray<{
       // Raporlar'daki sprint raporu (Sıla Aktaş, 23 Ara).
       ["program_raporu", "Program Raporu"],
       ["ekip_ozeti", "Ekip Özeti"],
+      ...degerlendirmeOgeleri("yazilim"),
     ],
   },
-  // Ayrıntıları gelene kadar alt başlıksız; boş sayfa açar (CU-z8r3feekud).
+  // Yalnız değerlendirme sayfaları (örnek veri, 23 Ara). Programın boş
+  // sayfası (CU-z8r3feekud) menüden kalktı; adresiyle açılır.
   {
     baslik: "Yeni Medya Programı",
-    acilir: false,
-    ogeler: [["yeni_medya_programi", "Yeni Medya Programı"]],
+    acilir: true,
+    ogeler: degerlendirmeOgeleri("yeni_medya"),
   },
   {
     baslik: "Animasyon Programı",
-    acilir: false,
-    ogeler: [["animasyon_programi", "Animasyon Programı"]],
+    acilir: true,
+    ogeler: degerlendirmeOgeleri("animasyon"),
   },
   {
     // Sıla, 19 Ara: Marketplace ve Sprint ürünleri bize ayrı gelmiyor; alt
@@ -268,7 +292,7 @@ export function panelMenusu(rol: Rol | null): MenuGrubu[] {
         ogeler: gorunen.map((o): MenuOgesi =>
           "yakinda" in o
             ? { ad: o.yakinda, yakinda: true }
-            : { ekran: o[0], ad: o[1], adres: EKRANLAR[o[0]].adres },
+            : { ekran: o[0], ad: o[1], adres: o[2] ?? EKRANLAR[o[0]].adres },
         ),
       },
     ];
@@ -310,6 +334,28 @@ export function aktifOge(
   );
   const ekran = adresinEkrani(yol);
   return ekran ? menudekiUst(ekran, menude) : null;
+}
+
+/**
+ * Bu adreste menüde seçili görünecek öğenin adresi. Seçili ekran aktifOge'den
+ * gelir; aynı ekranı açan birden çok öğe varsa (değerlendirme sayfaları, 23
+ * Ara) adresi bu yol ya da yolun öneki olan en uzun öğe, o da yoksa ilki.
+ */
+export function aktifAdres(
+  gruplar: readonly MenuGrubu[],
+  yol: string,
+): string | null {
+  const ekran = aktifOge(gruplar, yol);
+  if (!ekran) return null;
+  const adresler = gruplar
+    .flatMap((g) => g.ogeler)
+    .flatMap((o) => (o.ekran === ekran && o.adres ? [o.adres] : []));
+  let secilen: string | null = null;
+  for (const adres of adresler) {
+    const eslesir = yol === adres || yol.startsWith(`${adres}/`);
+    if (eslesir && (!secilen || adres.length > secilen.length)) secilen = adres;
+  }
+  return secilen ?? adresler[0] ?? null;
 }
 
 /**

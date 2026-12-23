@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useId, useState, type CSSProperties } from "react";
 
 import type { MenuGrubu } from "@/lib/panel-menusu";
-import type { Ekran } from "@/lib/yetki";
 
 import { useKenarMenu } from "./KenarMenuKabugu";
 import { Ikon, MenuIkonu } from "./MenuIkonu";
@@ -48,7 +47,7 @@ export function PanelMenusu({
   aktif,
 }: {
   gruplar: readonly MenuGrubu[];
-  aktif: Ekran | null;
+  aktif: string | null;
 }) {
   const { dar, ikonSecildi } = useKenarMenu();
   // Kullanıcının açıp kapadığı gruplar; seçim yoksa aktif sayfanın grubu açık.
@@ -57,7 +56,7 @@ export function PanelMenusu({
   if (gruplar.length === 0) return null;
 
   const aktifGrup =
-    gruplar.find((g) => g.ogeler.some((o) => o.ekran === aktif))?.baslik ??
+    gruplar.find((g) => g.ogeler.some((o) => o.adres === aktif))?.baslik ??
     null;
   const acikMi = (baslik: string) => secim[baslik] ?? baslik === aktifGrup;
   const ac = (baslik: string, acik: boolean) =>
@@ -83,7 +82,7 @@ export function PanelMenusu({
                     aria-label={grupEtiketi(grup)}
                     title={grupEtiketi(grup)}
                     aria-current={
-                      ilk.ekran === aktif
+                      ilk.adres === aktif
                         ? "page"
                         : aktifiIcerir
                           ? "true"
@@ -195,7 +194,7 @@ function GrupBolumu({
 }: {
   grup: MenuGrubu;
   sira: number;
-  aktif: Ekran | null;
+  aktif: string | null;
   aktifiIcerir: boolean;
   acik: boolean;
   degistir: () => void;
@@ -243,7 +242,7 @@ function GrupBolumu({
         <div className="overflow-hidden">
           <ul className="flex flex-col gap-0.5 pt-0.5 pb-1" data-acik={acik}>
             {grup.ogeler.map((oge, k) => {
-              const secili = oge.ekran !== undefined && oge.ekran === aktif;
+              const secili = oge.adres !== undefined && oge.adres === aktif;
               return (
                 <li
                   key={oge.ad}
