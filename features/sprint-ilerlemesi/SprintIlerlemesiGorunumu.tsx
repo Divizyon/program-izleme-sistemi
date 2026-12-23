@@ -107,7 +107,7 @@ export function SprintIlerlemesiGorunumu({
           <span
             className={`${UST_ETIKET} shrink-0 pl-2 text-foreground @3xl:w-32`}
           >
-            SPRINT AKIŞI
+            Sprint akışı
           </span>
           <div className="sp-akis min-w-0 flex-1">
             {seridi.map((h, g) => (

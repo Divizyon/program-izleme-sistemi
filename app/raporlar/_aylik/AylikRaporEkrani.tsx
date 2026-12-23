@@ -96,7 +96,6 @@ export async function AylikRaporEkrani({
       <div className="flex flex-col gap-5">
         <RaporSeridi
           donem={ay === buAy ? undefined : model.baslik}
-          hazirlanma={formatGun(veri.bugun)}
           araclar={
             <RaporAraclari
               model={model}
