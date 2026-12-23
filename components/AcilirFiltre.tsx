@@ -72,7 +72,7 @@ export function AcilirFiltre({
     <div className="flex flex-wrap items-center justify-between gap-3">
       {sol}
       {/* Sol boşken de düğme sağda kalır (ms-auto). */}
-      <div className="ms-auto flex flex-wrap items-center gap-2">
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
         <div ref={kokRef} className="relative">
           <button
             ref={dugmeRef}
