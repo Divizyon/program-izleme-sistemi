@@ -18,8 +18,8 @@ const TUR_BEKLEMESI = 900;
  * baş harfler); tuvaldeki tasarım (195 · 2). Rol görünmez, düğmenin
  * ekran okuyucu adında kalır. Tıklanınca altında küçük hesap penceresi
  * açılır (195 · 3); pencerenin "Ayarlar" seçeneği ayarlar
- * modalını (181) açar. Tanıtım turu (207) da buradan açılır: bu tarayıcıda
- * ilk girişte kendiliğinden, sonra Ayarlar › Yardım'dan.
+ * modalını (181) açar. Tanıtım turu (207) da buradan açılır: her girişte bir
+ * kez kendiliğinden, sonra Ayarlar › Yardım'dan.
  */
 export function ProfilDugmesi({
   profil,
@@ -30,17 +30,17 @@ export function ProfilDugmesi({
 }) {
   const [ayarlarAcik, setAyarlarAcik] = useState(false);
   const [turAcik, setTurAcik] = useState(false);
-  const turuKapat = useCallback(() => {
-    turuGorulduYap();
-    setTurAcik(false);
-  }, []);
+  const turuKapat = useCallback(() => setTurAcik(false), []);
   const ad = tamAd(profil.ad, profil.soyad);
 
   useEffect(() => {
     if (turGoruldu()) return;
     const bekle = window.setTimeout(() => {
       // Kişi bu arada bir pencere açtıysa üstüne binmez; sonraki açılışta gelir.
-      if (!document.querySelector("dialog[open]")) setTurAcik(true);
+      if (document.querySelector("dialog[open]")) return;
+      // Açılınca görülmüş sayılır: kapatmadan sayfa yenilenirse tekrar gelmez.
+      turuGorulduYap();
+      setTurAcik(true);
     }, TUR_BEKLEMESI);
     return () => window.clearTimeout(bekle);
   }, []);
