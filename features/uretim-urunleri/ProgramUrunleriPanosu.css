@@ -231,15 +231,16 @@
 /* Orantılı kutu: ad ve sayı ortada, alt alta (PO, 23 Aralık) */
 .purt .sbx {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
   /* Ad ve sayı her zaman okunur (208). */
   min-height: 116px;
-  padding: 12px 14px;
+  padding: 6px 10px;
   border: 0;
   border-radius: 5px;
   /* Dolu seri rengi; yazı bütün kutularda aynı (DESIGN_RULES §4). */
@@ -259,7 +260,8 @@
   scale: none !important;
 }
 .purt .sbx span {
-  font: 800 24px/1.15 var(--font-heading);
+  /* Yazı kutunun genişliğine göre küçülür; en uzun tek ad "Durduruldu". */
+  font: 800 clamp(12px, 15cqi, 22px) / 1.1 var(--font-heading);
   letter-spacing: 0.4px;
   text-transform: uppercase;
 }
@@ -289,9 +291,6 @@
 @media (max-width: 639px) {
   .purt .sbx:not(.sm) {
     padding-inline: 8px;
-  }
-  .purt .sbx:not(.sm) span {
-    font-size: 15px;
   }
   .purt .sbx:not(.sm) b {
     font-size: 44px;
