@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { MENU_TANIMI } from "@/lib/panel-menusu";
 
-import { ADIMLAR, balonYeri } from "./tur";
+import { ADIMLAR, balonYeri, isikYeri } from "./tur";
 
 const EKRAN = { en: 1440, boy: 900 };
 const BALON = { en: 320, boy: 180 };
@@ -33,6 +33,34 @@ describe("balonYeri", () => {
     const y = balonYeri({ sol: 2, ust: 0, en: 60, boy: 40 }, BALON, EKRAN);
     expect(y.ust).toBe(12);
     expect(y.ok.ust).toBe(14);
+  });
+});
+
+describe("isikYeri", () => {
+  it("hedefin çevresinde 10 px pay bırakır", () => {
+    expect(
+      isikYeri({ sol: 300, ust: 100, en: 400, boy: 40 }, BALON, EKRAN),
+    ).toEqual({ sol: 290, ust: 90, en: 420, boy: 60 });
+  });
+
+  it("uzun hedefin üst kısmını aydınlatır, balon altına sığar", () => {
+    const isik = isikYeri(
+      { sol: 272, ust: 88, en: 1144, boy: 2300 },
+      BALON,
+      EKRAN,
+    );
+    const yer = balonYeri(isik, BALON, EKRAN);
+    expect(yer.taraf).toBe("alt");
+    expect(yer.ust).toBeGreaterThanOrEqual(isik.ust + isik.boy);
+    expect(yer.ust + BALON.boy).toBeLessThanOrEqual(888);
+  });
+
+  it("telefonda ışık ekranın dışına taşmaz", () => {
+    const isik = isikYeri({ sol: 4, ust: 90, en: 900, boy: 60 }, BALON, {
+      en: 390,
+      boy: 844,
+    });
+    expect(isik).toMatchObject({ sol: 0, en: 390 });
   });
 });
 

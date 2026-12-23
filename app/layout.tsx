@@ -15,6 +15,7 @@ import { UST_SERIT_YUVASI } from "@/components/UstSeritBasligi";
 import { cikisYap } from "@/features/oturum/actions";
 import { PanelKenarMenusu } from "@/features/oturum/PanelKenarMenusu";
 import { SayfaSekmeleri } from "@/features/oturum/SayfaSekmeleri";
+import { EkranTuru } from "@/features/profil/EkranTuru";
 import { ProfilAlani } from "@/features/profil/ProfilAlani";
 import { UyariZili } from "@/features/uyarilar/UyariZili";
 import { TEMA_BETIGI, VARSAYILAN_TEMA, temaModu } from "@/lib/tema";
@@ -123,7 +124,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
                 2 px kehribar çizgi kenar menünün başlığıyla aynı yükseklikte,
                 ikisi tek çizgi gibi görünür (KenarMenuKabugu). Sayfa kaydırılınca
                 yerinde kalır; kaydırma payı globals.css'te. */}
-            <header className="sticky top-0 z-40 flex h-17 shrink-0 items-center gap-5 border-b-2 border-kehribar bg-kabuk ps-8 pe-6">
+            <header className="sticky top-0 z-40 flex h-17 shrink-0 items-center gap-2 border-b-2 sm:gap-5 border-kehribar bg-kabuk ps-8 pe-6">
               {/* Sayfa başlığının yuvası (components/UstSeritBasligi.tsx). */}
               <div
                 id={UST_SERIT_YUVASI}
@@ -134,6 +135,10 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
                 aria-hidden="true"
                 className="h-7 w-px shrink-0 bg-kabuk-cizgi"
               />
+              {/* Soru işareti: görüntülenen ekranın turu (z8r3feet64). */}
+              <Suspense fallback={null}>
+                <EkranTuru />
+              </Suspense>
               {/* Zil oturuma bağlı; istek anında çizilir (195). Açık uyarılar
                   modalda; Uyarılar menüde değil. */}
               <Suspense fallback={null}>
