@@ -2687,14 +2687,6 @@ thead > tr.bg-krem > th:last-child {
 
 /* Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint"): tasarımın ölçüleri
  * ve animasyonları. Renkler bileşende token sınıflarıyla. */
-.eo-sekme {
-  display: flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 20px;
-  border-radius: var(--radius-md);
-  font-size: 15px;
-}
 .eo-kart-ad {
   font-family: var(--font-sans);
   font-size: 15px;
@@ -2720,26 +2712,6 @@ thead > tr.bg-krem > th:last-child {
 }
 .eo-cizgi {
   max-width: 640px;
-}
-.eo-cubuk {
-  border-radius: 4px;
-}
-.eo-tablo {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-.eo-tablo :is(th, td) {
-  padding: 13px 10px;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-.eo-tablo thead th {
-  font-weight: 700;
-  padding-top: 0;
-  padding-bottom: 10px;
-}
-.eo-tablo tbody tr:last-child :is(th, td) {
-  border-bottom: 0;
 }
 .eo-yol {
   stroke-dasharray: 1;

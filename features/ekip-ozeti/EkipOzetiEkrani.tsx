@@ -44,7 +44,6 @@ async function uretimiOku(): Promise<UretimOzeti | null> {
     gerceklesen: b.gerceklesen,
     hedef: b.hedef,
     hedefMetni: b.hedefMetni,
-    yuzde: b.tamamlanmaYuzdesi,
     oncekiAyFarki:
       oncekiDeger === undefined ? null : b.gerceklesen - oncekiDeger,
   };

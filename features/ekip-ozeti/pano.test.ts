@@ -5,7 +5,7 @@ import type { EtkinlikKaydi, KayitDurumu } from "@/lib/devam";
 import { ekipPanosu, type PanoGirdisi } from "./pano";
 
 // Haftalar: 23–29 Kasım (E1, E2), 30 Kasım–6 Aralık (E3, E4), 14–20 Aralık
-// (E5, E6); 7–13 Aralık'ta etkinlik yok. E7 gelecekte. Tek numaralar program günü.
+// (E5, E6); 7–13 Aralık'ta etkinlik yok. E7 gelecekte.
 const gunler = [
   "2026-11-24",
   "2026-11-26",
@@ -43,7 +43,6 @@ const girdi: PanoGirdisi = {
     })),
     kayitlar: [...k("a", "KKKOKK"), ...k("b", "KXKMXX")],
   },
-  programGunleri: new Set(["E1", "E3", "E5", "E7"]),
   sprintler: [
     { baslangic: "2026-12-14", bitis: "2026-12-18" },
     { baslangic: "2026-11-30", bitis: "2026-12-06" },
@@ -69,10 +68,9 @@ describe("ekipPanosu", () => {
 
   it("son sprint etkinliği olan son sprinttir; fark tam puan", () => {
     // Son: 2/4, önceki: 3/4.
-    expect(p.fark).toBe(-25);
     expect(cinar.fark).toBe(-25);
-    // Son sprintte b hiç gelmedi: pasif. Öncekinde ikisi de aktifti.
-    expect(p.aktivasyon).toEqual({ aktif: 1, dusuk: 0, pasif: 1, fark: -1 });
+    // Son sprintte b hiç gelmedi: pasif.
+    expect(p.aktivasyon).toEqual({ aktif: 1, dusuk: 0, pasif: 1 });
   });
 
   it("kişi durumları ortak kuralla; ekip kritik sayısı aynı kişiler", () => {
@@ -85,16 +83,10 @@ describe("ekipPanosu", () => {
     expect(cinar.haftalik).toEqual([75, 75, 50]);
   });
 
-  it("program günü ve diğer etkinlik oranları ayrı", () => {
-    expect(cinar.programGunu).toBeCloseTo((5 / 6) * 100);
-    expect(cinar.diger).toBeCloseTo((3 / 6) * 100);
-  });
-
   it("üyesi olmayan ekipte ve etkinlik yokken değer null, sıfır değil", () => {
     expect(p.ekipler.find((e) => e.ad === "Boş")).toMatchObject({
       oran: null,
       fark: null,
-      diger: null,
       kritik: 0,
     });
     const bos = ekipPanosu(
@@ -103,7 +95,6 @@ describe("ekipPanosu", () => {
     );
     expect(bos).toMatchObject({
       oran: null,
-      fark: null,
       aktivasyon: null,
       haftalar: [],
     });
