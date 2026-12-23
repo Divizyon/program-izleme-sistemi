@@ -11,6 +11,7 @@ import {
   seciliIterasyonlar,
   type EnvanterVerisi,
 } from "@/lib/envanter-ilerlemesi";
+import { yetkinlikAdi } from "@/lib/yetkinlik-adlari";
 
 import type { Sayilar } from "./ilerlemeyen-yetkinlikler";
 import {
@@ -20,7 +21,6 @@ import {
   ozFarkiOzeti,
   PUAN_BANTLARI,
   puanBandi,
-  yetkinlikAdi,
 } from "./sonuc-sayfalari";
 import {
   type BaslikYaz,

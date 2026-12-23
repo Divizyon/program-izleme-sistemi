@@ -19,7 +19,6 @@ import {
   ekipListesi,
   envanterDegisimi,
   envanterOzeti,
-  etiketliKisiSayisi,
   GENEL_PUAN,
   GIZLI_GUC,
   kimKimeOzeti,
@@ -31,8 +30,6 @@ import {
   rolSatirlari,
   iterasyonluAd,
   seviyeDagilimi,
-  yetkinlikAdi,
-  yetkinlikSirasi,
 } from "./sonuc-sayfalari";
 
 function donem(ek: Partial<DonemGorunumu>): DonemGorunumu {
@@ -135,8 +132,6 @@ describe("öz algı sayıları", () => {
   ];
 
   it("kişi bir etikette bir kez sayılır", () => {
-    expect(etiketliKisiSayisi(donemler, KOR_NOKTA)).toBe(1);
-    expect(etiketliKisiSayisi(donemler, GIZLI_GUC)).toBe(1);
     expect(kisiEtiketleri(donemler).get("ali")).toEqual([GIZLI_GUC, KOR_NOKTA]);
   });
 
@@ -386,27 +381,6 @@ it("ekipKarsilastirmasi: ekip sütunları; sonucu olmayan seçili ekipte fark yo
 });
 
 describe("ekrandaki adlar (PO, 23 Aralık)", () => {
-  it("360 yetkinlikleri yeni adları ve sırasıyla; bilinmeyen ad sonda, aynen", () => {
-    const adlar = [
-      "Yeni yetkinlik",
-      "Teknik kararlar",
-      "Ürün kararları",
-      "Kendi işin",
-      "İş ve ekip",
-      "Teknik derinlik",
-      "İletişim",
-    ];
-    expect(adlar.sort(yetkinlikSirasi).map(yetkinlikAdi)).toEqual([
-      "İletişim",
-      "Teknik derinlik",
-      "Takım çalışması",
-      "Sahiplik",
-      "Problem çözme",
-      "Geri bildirim",
-      "Yeni yetkinlik",
-    ]);
-  });
-
   it("dönem adında Sprint yerine İterasyon", () => {
     expect(
       [

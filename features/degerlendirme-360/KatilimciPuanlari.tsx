@@ -3,18 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Ikon } from "@/components/Ikon";
+import { yetkinlikAdi } from "@/lib/yetkinlik-adlari";
 import type {
   DonemGorunumu,
   KisiPuanSatiri,
 } from "@/lib/degerlendirme-360/okuma";
 
 import { KATILIMCI_DETAYI_METINLERI as M } from "./katilimci-detayi";
-import {
-  envanterDegisimi,
-  KOR_NOKTA,
-  kisiEtiketleri,
-  yetkinlikAdi,
-} from "./sonuc-sayfalari";
+import { envanterDegisimi, KOR_NOKTA, kisiEtiketleri } from "./sonuc-sayfalari";
 import {
   AD_HUCRESI,
   BASLIK,

@@ -30,11 +30,11 @@ export type YetkinlikVerisi =
 
 export const ADSIZ_DONEM = "Adsız dönem";
 
-/** Genel profilin eksen adları ve sırası (22 Aralık). */
+/** Genel profilin eksen adları ve sırası (22 Aralık; "Teknik derinlik" 23 Aralık). */
 export const PROFIL_EKSENLERI = [
   "İletişim",
   "Geri bildirim",
-  "Teknik liderlik",
+  "Teknik derinlik",
   "Problem çözme",
   "Sahiplik",
   "Takım çalışması",
@@ -49,9 +49,7 @@ const EKSEN_ADI: ReadonlyMap<string, (typeof PROFIL_EKSENLERI)[number]> =
   new Map([
     ["Seed: İletişim", "İletişim"],
     ["Teknik kararlar", "Geri bildirim"],
-    ["Seed: Teknik derinlik", "Teknik liderlik"],
-    // divizyon-veri#344 "Seed:" önekini kaldırır.
-    ["Teknik derinlik", "Teknik liderlik"],
+    ["Seed: Teknik derinlik", "Teknik derinlik"],
     ["Ürün kararları", "Problem çözme"],
     ["Kendi işin", "Sahiplik"],
     ["İş ve ekip", "Takım çalışması"],
