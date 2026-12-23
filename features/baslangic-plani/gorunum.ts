@@ -1,3 +1,4 @@
+import type { Program, Sprint } from "@/lib/program-secimi";
 import type { PlanOkumaSonucu } from "@/lib/sprint-baslangic-plani-oku";
 import {
   planGorunumu,
@@ -11,13 +12,31 @@ import {
 export const MESAJLAR = {
   hata: "Plan verisi okunamadı. Sayfayı yenileyip tekrar deneyin.",
   programYok: "Bugün süren bir program yok.",
-  sprintYok: "Bu programda sprint tanımlı değil.",
-  sprintSecilmedi: "Bugünü kapsayan sprint yok. Listeden bir sprint seçin.",
+  sprintYok: "Bu programda iterasyon tanımlı değil.",
+  sprintSecilmedi:
+    "Bugünü kapsayan iterasyon yok. Listeden bir iterasyon seçin.",
   tabloYok: "Başlangıç planı kaydı henüz kurulmadı.",
   planOkunamadi: "Başlangıç planı okunamadı. Sayfayı yenileyip tekrar deneyin.",
   epicYok:
     "Plandaki kartların hiçbirinde epic etiketi yok; plan epic'lere göre gösterilir.",
 } as const;
+
+/**
+ * Bu ekranda dönemler sprint değil iterasyon adıyla görünür (PO, 22 Aralık);
+ * takvimde her iterasyonun tek sprinti var. Bir iterasyonda birden çok sprint
+ * olursa adlar karışmasın diye sprintin kendi adı kalır.
+ */
+export function iterasyonAdiyla(
+  sprintler: readonly Sprint[],
+  iterasyonlar: readonly Pick<Program, "id" | "ad">[],
+): Sprint[] {
+  const adlar = new Map(iterasyonlar.map((i) => [i.id, i.ad]));
+  return sprintler.map((s) => {
+    const tek =
+      sprintler.filter((d) => d.programId === s.programId).length === 1;
+    return { ...s, ad: (tek ? adlar.get(s.programId) : undefined) ?? s.ad };
+  });
+}
 
 export type EkranGorunumu =
   | { tur: "mesaj"; metin: string }
