@@ -14,9 +14,7 @@ import {
 import { Ikon } from "@/components/Ikon";
 import { DUGME_BIRINCIL, GIRDI } from "@/components/gorunum";
 import { temaSec, useTema } from "@/components/useTema";
-import { useYaziTipi, yaziTipiSec } from "@/components/useYaziTipi";
 import { TEMALAR } from "@/lib/tema";
-import { YAZI_TIPLERI } from "@/lib/yazi-tipi";
 
 import {
   adSoyadKaydet,
@@ -469,7 +467,6 @@ const TEMA_GRUPLARI = [
 
 function GorunumBolumu() {
   const secili = useTema();
-  const seciliYazi = useYaziTipi();
   return (
     <>
       <h3 className="font-heading text-heading-md text-foreground">Görünüm</h3>
@@ -541,47 +538,6 @@ function GorunumBolumu() {
           </span>
         </div>
       </div>
-      <fieldset>
-        <legend className="mb-3 text-body-md text-muted-foreground">
-          Yazı tipi. Örnekteki sayı ekranlardaki gösterge boyundadır.
-        </legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {YAZI_TIPLERI.map((y) => (
-            <label
-              key={y.anahtar}
-              className="flex min-w-0 cursor-pointer flex-col gap-0.5 rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring"
-            >
-              <input
-                type="radio"
-                name="yazi"
-                value={y.anahtar}
-                checked={seciliYazi === y.anahtar}
-                onChange={() => yaziTipiSec(y.anahtar)}
-                className="peer sr-only"
-              />
-              {/* Örnek, yazı tipini kendi data-yazi'sinden alır. */}
-              <span
-                aria-hidden="true"
-                data-yazi={y.anahtar}
-                className="mb-1.5 flex h-18 flex-col justify-center rounded-md border border-border px-3 outline-offset-2 outline-foreground peer-checked:outline-2"
-              >
-                <span className="font-heading text-display text-foreground">
-                  %68,4
-                </span>
-                <span className="truncate font-sans text-label text-muted-foreground">
-                  1.171 katılım
-                </span>
-              </span>
-              <span className="font-heading text-body-sm font-bold text-foreground">
-                {y.ad}
-              </span>
-              <span className="text-label text-muted-foreground">
-                {y.aciklama}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
     </>
   );
 }
