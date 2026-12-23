@@ -132,6 +132,15 @@ describe("ikiSutun", () => {
     expect([s.solOran, s.sagOran]).toEqual([14, 13]);
   });
 
+  it("sütun dolunca kutu öbür sütuna geçer", () => {
+    const s = ikiSutun(
+      [19, 1, 1, 1, 1, 1].map((sayi) => ({ sayi })),
+      4,
+    );
+    expect(s.sol.map((k) => k.sayi)).toEqual([19, 1]);
+    expect(s.sag.map((k) => k.sayi)).toEqual([1, 1, 1, 1]);
+  });
+
   it("boş sütunun oranı 1", () => {
     expect(ikiSutun([]).solOran).toBe(1);
   });

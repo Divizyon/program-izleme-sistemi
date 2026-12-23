@@ -150,10 +150,12 @@ export function kategoriler(
 
 /**
  * Tuvaldeki iki sütunlu yerleşim: kutular sırayla, toplamı küçük ya da eşit
- * olan sütuna girer. Sütun genişliği toplamıyla orantılı (boşsa 1).
+ * olan sütuna girer. Bir sütunda `enCok` kutu varsa sıradaki öbürüne geçer
+ * (kutular karttan taşmasın). Sütun genişliği toplamıyla orantılı (boşsa 1).
  */
 export function ikiSutun<T extends { sayi: number }>(
   kutular: readonly T[],
+  enCok = Infinity,
 ): { sol: T[]; sag: T[]; solOran: number; sagOran: number } {
   const sol: T[] = [];
   const sag: T[] = [];
@@ -162,7 +164,9 @@ export function ikiSutun<T extends { sayi: number }>(
   for (const k of kutular) {
     // Boş kutu da yer kaplar.
     const pay = Math.max(k.sayi, 1);
-    if (sl <= sr) {
+    const solDolu = sol.length >= enCok;
+    const sagDolu = sag.length >= enCok;
+    if (solDolu === sagDolu ? sl <= sr : sagDolu) {
       sol.push(k);
       sl += pay;
     } else {
