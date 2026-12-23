@@ -13,6 +13,7 @@ import {
   type GelisimProgrami,
 } from "@/lib/gelisim-programi";
 import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
+import { iyelikli } from "@/lib/iyelik-eki";
 import {
   ornekAktifKatilimci,
   TOPLAM_KATILIMCI,
@@ -269,7 +270,7 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
         : "",
       alt:
         g.urun?.tamamlanmaYuzdesi != null
-          ? `Hedefin %${g.urun.tamamlanmaYuzdesi}'i`
+          ? `Hedefin ${iyelikli(`%${g.urun.tamamlanmaYuzdesi}`)}`
           : "",
     },
     {
@@ -279,7 +280,7 @@ export function aylikRaporModeli(g: AylikRaporGirdisi): AylikRaporModeli {
       alt:
         plan.yuzde === null
           ? "Bu ay planlanan etkinlik yok"
-          : `Planlananın ${formatOran(plan.yuzde)}'ü`,
+          : `Planlananın ${iyelikli(formatOran(plan.yuzde))}`,
     },
     {
       etiket: "Etkinlik katılımı",

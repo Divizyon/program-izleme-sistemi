@@ -229,7 +229,7 @@ describe("çıkan ürün", () => {
     expect(m.kartlar[1]).toMatchObject({
       deger: "9",
       ek: "/ Hedef 3",
-      alt: "Hedefin %300'i",
+      alt: "Hedefin %300'ü",
     });
   });
 });

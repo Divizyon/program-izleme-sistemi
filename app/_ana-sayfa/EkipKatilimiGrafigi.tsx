@@ -53,7 +53,7 @@ export function EkipKatilimiGrafigi({
   model,
   sprintSecimi,
 }: {
-  /** Kartın üst etiketi, ör. "Yazılım programının etkinlik katılımı". */
+  /** Kartın üst etiketi, ör. "Yazılım Programı'nın etkinlik katılımı". */
   baslik: string;
   model: EkipKatilimiModeli;
   /** Haftalık / Sprint düğmeleri; yoksa grafik haftalıktır. */

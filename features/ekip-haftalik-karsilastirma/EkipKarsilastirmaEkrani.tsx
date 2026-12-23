@@ -38,7 +38,7 @@ export async function EkipKarsilastirmaEkrani() {
         <BaslikIpucu
           baslik="Ekiplerin Haftalık Devamı"
           aciklama={[
-            "Her ekibin program başından bugüne haftalık devam oranı (Pazartesi–Pazar, Türkiye saati).",
+            "Her ekibin program başından bugüne haftalık devam oranı (pazartesi–pazar, Türkiye saati).",
             "Katılımcı, etkinliğin gününde hangi ekipteyse o ekipte sayılır. Kişi bazlı veri gösterilmez.",
           ]}
         />

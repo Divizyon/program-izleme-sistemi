@@ -6,6 +6,7 @@ import {
 } from "@/lib/gelisim-programi";
 import { gunlukOranlar } from "@/lib/gunluk-aktiflik-orani";
 import { hedefGerceklesenVerisiniOku } from "@/lib/hedef-gerceklesen-oku";
+import { iyelikli } from "@/lib/iyelik-eki";
 import { programUrunSayilariniOku } from "@/lib/supabase/marketplace-deposu";
 
 import { AktifKatilimciKutusu } from "./AktifKatilimciKutusu";
@@ -76,7 +77,7 @@ export async function ProgramOzeti() {
               <p className="-mt-2 text-label font-normal text-muted-foreground">
                 Program dönemi
                 {bolum.tamamlanmaYuzdesi !== null &&
-                  ` · hedefin %${bolum.tamamlanmaYuzdesi}'i`}
+                  ` · hedefin ${iyelikli(`%${bolum.tamamlanmaYuzdesi}`)}`}
               </p>
               {dagilim ? (
                 <UrunGrafigi dagilim={dagilim} />
