@@ -21,6 +21,42 @@ export const SAYFALAR = [
   { kod: "rol", ad: "Role göre seviyeler" },
 ] as const;
 
+/** Yetkinliklerin ekrandaki sırası ve adları (PO, 23 Aralık). */
+const YETKINLIK_SIRASI = [
+  "İletişim",
+  "Teknik derinlik",
+  "Takım çalışması",
+  "Sahiplik",
+  "Problem çözme",
+  "Geri bildirim",
+];
+
+/**
+ * 360'taki ad → ekrandaki ad. Yalnız gösterim: hesap, süzgeç ve eşikler 360'ın
+ * adıyla çalışır. Eşleme Katılımcı listesi'ndeki radarla aynıdır
+ * (features/katilim-listesi/yetkinlik.ts); listede olmayan ad değişmez.
+ */
+const YETKINLIK_ADLARI: ReadonlyMap<string, string> = new Map([
+  ["İş ve ekip", "Takım çalışması"],
+  ["Kendi işin", "Sahiplik"],
+  ["Ürün kararları", "Problem çözme"],
+  ["Teknik kararlar", "Geri bildirim"],
+]);
+export const yetkinlikAdi = (ad: string) => YETKINLIK_ADLARI.get(ad) ?? ad;
+
+/** 360 adlarını ekrandaki sıraya dizer; listede olmayan sonda, ada göre. */
+export function yetkinlikSirasi(a: string, b: string): number {
+  const yer = (ad: string) => {
+    const i = YETKINLIK_SIRASI.indexOf(yetkinlikAdi(ad));
+    return i < 0 ? YETKINLIK_SIRASI.length : i;
+  };
+  return yer(a) - yer(b) || a.localeCompare(b, "tr");
+}
+
+/** "Sprint 5" → "İterasyon 5", "Hazırlık Sprinti 3" → "Hazırlık İterasyonu 3". */
+export const iterasyonluAd = (ad: string) =>
+  ad.replace(/Sprinti\b/g, "İterasyonu").replace(/Sprint\b/g, "İterasyon");
+
 export const KOR_NOKTA = "Kör nokta";
 export const GIZLI_GUC = "Gizli güç";
 
@@ -40,6 +76,22 @@ export function puanBandi(puan: number): { ad: string; sira: number } {
   const i = puan < 3 ? 0 : puan < 4 ? 1 : 2;
   return { ad: PUAN_BANTLARI[i].ad, sira: i + 1 };
 }
+
+/** Role göre seviyelerin puan dilimleri (tasarım, 23 Aralık); alt sınır dahil. */
+export const PUAN_DILIMLERI = [
+  { ad: "1–2", alt: 1 },
+  { ad: "2–3 gelişmeli", alt: 2 },
+  { ad: "3–4 yeterli", alt: 3 },
+  { ad: "4–4,5 güçlü", alt: 4 },
+  { ad: "4,5–5", alt: 4.5 },
+] as const;
+
+/** Puanın PUAN_DILIMLERI'ndeki sırası. */
+export const puanDilimi = (puan: number) =>
+  Math.max(
+    0,
+    PUAN_DILIMLERI.findLastIndex((d) => puan >= d.alt),
+  );
 
 const tr = (a: string, b: string) => a.localeCompare(b, "tr");
 const ort = (d: readonly number[]) =>
@@ -160,6 +212,8 @@ export interface PuanKarsilastirmasi {
   ekip: number | null;
   program: number | null;
   fark: number | null;
+  /** Bütün ekiplerin ortalaması: ekip adı → değer. */
+  ekipler: ReadonlyMap<string, number | null>;
 }
 
 /**
@@ -179,33 +233,42 @@ export function ekipListesi(
 }
 
 /**
- * Seçili ekibin yetkinlik ortalamaları ve genel dönem puanı, programla;
- * ekibin sonucu yoksa yalnız program dolu.
+ * Yetkinlik ortalamaları ve genel dönem puanı: bütün ekipler, program ve
+ * seçili ekibin programa farkı. Sonucu olmayan ekibin değeri boştur.
  */
 export function ekipKarsilastirmasi(
   sonuc: DonemSonuclari,
   ekipAdi: string,
 ): PuanKarsilastirmasi[] {
   const ekip = sonuc.ekipler.find((e) => e.ekip === ekipAdi);
-  const satir = (ad: string, e: number | null, p: number | null) => ({
-    ad,
-    ekip: e,
-    program: p,
-    fark: e === null || p === null ? null : e - p,
-  });
+  const satir = (
+    ad: string,
+    p: number | null,
+    oku: (e: DonemSonuclari["ekipler"][number]) => number | null | undefined,
+  ) => {
+    const e = ekip ? (oku(ekip) ?? null) : null;
+    return {
+      ad,
+      ekip: e,
+      program: p,
+      fark: e === null || p === null ? null : e - p,
+      ekipler: new Map(sonuc.ekipler.map((x) => [x.ekip, oku(x) ?? null])),
+    };
+  };
   return [
-    ...(ekip ?? sonuc.program).yetkinlikler.map((y) =>
-      satir(
-        y.ad,
-        ekip ? y.turler.toplam.deger : null,
-        sonuc.program.yetkinlikler.find((p) => p.id === y.id)?.turler.toplam
-          .deger ?? null,
+    ...[...sonuc.program.yetkinlikler]
+      .sort((a, b) => yetkinlikSirasi(a.ad, b.ad))
+      .map((y) =>
+        satir(
+          y.ad,
+          y.turler.toplam.deger,
+          (e) => e.yetkinlikler.find((x) => x.id === y.id)?.turler.toplam.deger,
+        ),
       ),
-    ),
     satir(
-      "Genel dönem puanı",
-      ekip?.genel.toplam.deger ?? null,
+      GENEL_PUAN,
       sonuc.program.genel.toplam.deger,
+      (e) => e.genel.toplam.deger,
     ),
   ];
 }
@@ -330,7 +393,7 @@ export function kimKimeOzeti(
       ...new Set(
         satirlar.flatMap((i) => i.yetkinlikPuanlari.map((p) => p.yetkinlik)),
       ),
-    ].sort(tr),
+    ].sort(yetkinlikSirasi),
     oz,
     digerleri,
     fark: oz === null || digerleri === null ? null : oz - digerleri,

@@ -8,9 +8,13 @@ import type {
   KisiPuanSatiri,
 } from "@/lib/degerlendirme-360/okuma";
 
-import { AcikUcluCevaplar } from "./AcikUcluCevaplar";
 import { KATILIMCI_DETAYI_METINLERI as M } from "./katilimci-detayi";
-import { envanterDegisimi, KOR_NOKTA, kisiEtiketleri } from "./sonuc-sayfalari";
+import {
+  envanterDegisimi,
+  KOR_NOKTA,
+  kisiEtiketleri,
+  yetkinlikAdi,
+} from "./sonuc-sayfalari";
 import {
   AD_HUCRESI,
   BASLIK,
@@ -34,15 +38,12 @@ const GRUP =
 const SAYI_HUCRE = `${HUCRE} text-center font-medium text-foreground ${SAYI}`;
 const SAYI_BASLIK = `${BASLIK} text-center`;
 
-/** 2. sayfa: kişi başına 360 puanları, envanter ve açık uçlu cevaplar. */
+/** 2. sayfa: kişi başına 360 ve envanter puanları, 360'ın açık uçlu cevapları. */
 export function KatilimciPuanlari({
   donemler,
-  iterasyonId,
   metinGorunur,
 }: {
   donemler: readonly DonemGorunumu[];
-  /** Envanterin açık uçlu cevapları için; iterasyon bilinmiyorsa null. */
-  iterasyonId: number | null;
   /** Açık uçlu cevaplar yalnız Direktörlükte. */
   metinGorunur: boolean;
 }) {
@@ -208,7 +209,6 @@ export function KatilimciPuanlari({
         <CevapPenceresi
           kisi={acik}
           donemler={donemler}
-          iterasyonId={iterasyonId}
           kapat={() => setAcik(null)}
         />
       )}
@@ -219,12 +219,10 @@ export function KatilimciPuanlari({
 function CevapPenceresi({
   kisi,
   donemler,
-  iterasyonId,
   kapat,
 }: {
   kisi: KisiPuanSatiri;
   donemler: readonly DonemGorunumu[];
-  iterasyonId: number | null;
   kapat: () => void;
 }) {
   const pencere = useRef<HTMLDialogElement>(null);
@@ -270,7 +268,7 @@ function CevapPenceresi({
                 className="ic-kutu rounded-sonuc-ic border border-sonuc-cizgi p-3"
               >
                 <p className="text-label text-muted-foreground">
-                  {m.rol} · {m.yetkinlik} · {m.soru}
+                  {m.rol} · {yetkinlikAdi(m.yetkinlik)} · {m.soru}
                 </p>
                 <p className="mt-1 text-body-md whitespace-pre-wrap text-foreground">
                   {m.metin ?? "—"}
@@ -278,20 +276,6 @@ function CevapPenceresi({
               </li>
             ))}
           </ul>
-        )}
-        {iterasyonId !== null && (
-          <div className="flex flex-col gap-2 border-t border-sonuc-cizgi pt-4">
-            <h3 className="font-heading text-heading-sm text-foreground">
-              Envanter cevapları
-            </h3>
-            <ul>
-              <AcikUcluCevaplar
-                kisiId={kisi.katilimciId}
-                iterasyonId={iterasyonId}
-                ad={kisi.katilimci}
-              />
-            </ul>
-          </div>
         )}
       </div>
     </dialog>

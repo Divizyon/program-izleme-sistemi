@@ -6,7 +6,7 @@ import { Ikon } from "@/components/Ikon";
 // V2). Renk ve köşeler app/globals.css'teki sonuc-* token'larından; yalnız bu
 // ekranda kullanılır (DESIGN_RULES §13 istisnası).
 
-/** Sayfaların başlık satırı; sayfanın süzgeçleri "Filtrele"nin içine girer. */
+/** Sayfaların başlık satırı; süzgeç verilmezse "Filtrele" çıkmaz. */
 export type BaslikYaz = (p?: {
   filtreler?: ReactNode;
   /** Varsayılandan farklı süzgeç sayısı. */
@@ -196,7 +196,7 @@ const SAYFA_DUGMESI =
 const SAYFA_NOTR =
   "border-sonuc-cizgi bg-sonuc-ic text-foreground hover:border-sonuc-vurgu-cizgi";
 
-/** Tablo altı: solda satır özeti, sağda önceki / numaralar / sonraki. */
+/** Tablo altı: solda satır özeti, sağda önceki, "1/6", sonraki (PO, 23 Aralık). */
 export function Sayfalama({
   sayfa,
   sayfaSayisi,
@@ -224,22 +224,12 @@ export function Sayfalama({
           >
             ‹ Önceki
           </button>
-          {Array.from({ length: sayfaSayisi }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-label={`${n}. sayfa`}
-              aria-current={n === sayfa ? "page" : undefined}
-              onClick={() => git(n)}
-              className={`${SAYFA_DUGMESI} ${
-                n === sayfa
-                  ? "border-transparent bg-sonuc-dolu text-sonuc-dolu-yazi"
-                  : SAYFA_NOTR
-              }`}
-            >
-              {n}
-            </button>
-          ))}
+          <span
+            aria-live="polite"
+            className={`min-w-12 text-center text-label font-bold text-foreground ${SAYI}`}
+          >
+            {sayfa}/{sayfaSayisi}
+          </span>
           <button
             type="button"
             disabled={sayfa === sayfaSayisi}

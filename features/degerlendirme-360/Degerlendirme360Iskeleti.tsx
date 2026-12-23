@@ -3,18 +3,6 @@ import { IskeletDuzeni } from "@/components/EkranIskeleti";
 /** 360° sonuçları yüklenirken düzeni (yazısız): 1. sayfanın kutuları. */
 export function Degerlendirme360Iskeleti() {
   return (
-    <IskeletDuzeni
-      gruplar={[
-        [{ kutular: [321] }],
-        [
-          {
-            kutular: [691, 691],
-            izgara: "min-[90rem]:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]",
-          },
-        ],
-        [{ kutular: [149] }],
-        [{ kutular: [95] }],
-      ]}
-    />
+    <IskeletDuzeni gruplar={[[{ kutular: [277] }], [{ kutular: [475] }]]} />
   );
 }
