@@ -36,7 +36,7 @@ export async function KaynakDurumuEkrani() {
         <BaslikIpucu
           baslik="Kaynak Durumu"
           aciklama={[
-            "Her veri kaynağının aktarım log'undaki son güncellemesi (Türkiye saati) ve sonucu.",
+            "Her veri kaynağının aktarım logundaki son güncellemesi (Türkiye saati) ve sonucu.",
             "Dijital Günlük ve Marketplace için son güncelleme, verinin en son okunduğu andır.",
           ]}
         />

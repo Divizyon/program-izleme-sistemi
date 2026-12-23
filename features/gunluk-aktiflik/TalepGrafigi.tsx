@@ -257,7 +257,7 @@ export function TalepGrafigi({
       </div>
       <figcaption className="text-body-sm text-muted-foreground">
         {gorunum === "sayi"
-          ? "Hafta Pazartesi–Pazar (Türkiye saati); etiket haftanın Pazartesi'si. Çubuğun üzerine gelince kesin değer görünür."
+          ? "Hafta pazartesi–pazar (Türkiye saati); etiket haftanın pazartesi günü. Çubuğun üzerine gelince kesin değer görünür."
           : "Noktanın üzerine gelince kesin değer görünür. Çizgideki boşluk, o hafta yanıtlanan talep olmadığını gösterir."}
       </figcaption>
 

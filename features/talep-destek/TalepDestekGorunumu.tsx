@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { Gun } from "@/lib/devam";
 import {
@@ -19,6 +19,8 @@ const X0 = 46;
 const YT = 14;
 /** Bir haftanın adının sığdığı en dar aralık; dar ekranda çizim küçülür. */
 const EN_DAR_HAFTA = 56;
+/** Bilgi kutusunun noktanın üstüne sığdığı en az yer (px); yoksa yana geçer. */
+const KUTU_BOYU = 130;
 
 const haftaAdi = (g: Gun) =>
   new Date(`${g}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -102,6 +104,10 @@ export function TalepDestekGorunumu({
 
   const [secim, setSecim] = useState<number | null>(null);
   const sec = secim ?? haftalar.length - 1;
+  /** Farenin ya da klavye odağının üzerinde olduğu hafta. */
+  const [uzeri, setUzeri] = useState<number | null>(null);
+  const one = uzeri !== null && uzeri < haftalar.length ? uzeri : null;
+  const kirpma = useId();
 
   const alanRef = useRef<HTMLDivElement>(null);
   const [alan, setAlan] = useState(ILK_ALAN);
@@ -128,11 +134,14 @@ export function TalepDestekGorunumu({
   const yol = (d: readonly number[]) =>
     d.length < 2 ? "" : ileri(egri(d.map((v, i) => [xs[i], yv(v)] as const)));
   const h = haftalar[sec];
-  const sx = xs[sec];
   const cizgiler = [
     ["destek", destek],
     ["oneri", oneri],
   ] as const;
+  // Kutu, üstteki noktanın üstünde açılır; yer yoksa çizgiyi örtmesin diye yanında.
+  const oneY = one === null ? 0 : yv(Math.max(destek[one], oneri[one]));
+  const yanda = (oneY * alan.boy) / BOY < KUTU_BOYU;
+  const solda = one !== null && one > (haftalar.length - 1) / 2;
 
   return (
     <>
@@ -184,7 +193,11 @@ export function TalepDestekGorunumu({
             Geri bildirim
           </span>
         </div>
-        <div ref={alanRef} className="cizimAlani">
+        <div
+          ref={alanRef}
+          className={`cizimAlani ${one === null ? "" : "uzerinde"}`}
+          onPointerLeave={() => setUzeri(null)}
+        >
           <svg
             viewBox={`0 0 ${EN} ${BOY}`}
             className="cizim"
@@ -213,10 +226,31 @@ export function TalepDestekGorunumu({
                 </g>
               );
             })}
-            <line x1={sx} x2={sx} y1={YT} y2={YB} className="secim" />
+            {one !== null && (
+              <line
+                x1={xs[one]}
+                x2={xs[one]}
+                y1={YT}
+                y2={YB}
+                className="secim"
+              />
+            )}
             {cizgiler.map(([tur, d]) => (
               <path key={tur} d={yol(d)} className={`cizgi ${tur}`} />
             ))}
+            {/* Üzerine gelinen haftanın çizgi parçası: kalın ve dolu renk. */}
+            {one !== null && (
+              <>
+                <clipPath id={kirpma}>
+                  <rect x={xs[one] - gen / 2} y={0} width={gen} height={BOY} />
+                </clipPath>
+                <g clipPath={`url(#${kirpma})`}>
+                  {cizgiler.map(([tur, d]) => (
+                    <path key={tur} d={yol(d)} className={`cizgi one ${tur}`} />
+                  ))}
+                </g>
+              </>
+            )}
             {haftalar.map((x, i) => (
               <g
                 key={x.baslangic}
@@ -227,13 +261,18 @@ export function TalepDestekGorunumu({
                 // Fareyle basınca odak almaz, çerçeve çıkmaz; klavyede odak durur.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setSecim(i)}
+                onPointerEnter={() => setUzeri(i)}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) setUzeri(i);
+                }}
+                onBlur={() => setUzeri(null)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setSecim(i);
                   }
                 }}
-                className="hafta"
+                className={`hafta ${i === one ? "one" : ""}`}
               >
                 <rect
                   x={xs[i] - gen / 2}
@@ -247,8 +286,8 @@ export function TalepDestekGorunumu({
                     key={tur}
                     cx={xs[i]}
                     cy={yv(d[i])}
-                    r={i === sec ? 7 : 5}
-                    className={`nokta ${tur}`}
+                    r={i === one ? 9 : i === sec ? 7 : 5}
+                    className={`nokta grafik-parcasi ${tur}`}
                   />
                 ))}
                 <text x={xs[i]} y={YB + 24} textAnchor="middle">
@@ -256,25 +295,52 @@ export function TalepDestekGorunumu({
                 </text>
               </g>
             ))}
-            <g
-              aria-hidden="true"
-              className="ipucu"
-              transform={`translate(${sx > X1 - 236 ? sx - 228 : sx + 12},16)`}
-            >
-              <rect width="216" height="58" rx="5" />
-              <text x="12" y="22">
-                {haftaAdi(h.baslangic)} haftası
-              </text>
-              <circle cx="16" cy="40" r="4" className="dolu destek" />
-              <text x="26" y="44" className="deger">
-                {destek[sec]} destek
-              </text>
-              <circle cx="104" cy="40" r="4" className="dolu oneri" />
-              <text x="114" y="44" className="deger">
-                {oneri[sec]} geri bildirim
-              </text>
-            </g>
           </svg>
+          {one !== null && (
+            <div
+              aria-hidden="true"
+              style={{
+                left: `${(xs[one] / EN) * 100}%`,
+                top: `${(oneY / BOY) * 100}%`,
+              }}
+              className={`pointer-events-none absolute z-10 ${
+                yanda
+                  ? solda
+                    ? "-translate-x-full pr-5"
+                    : "pl-5"
+                  : `-translate-y-full pb-4 ${
+                      one === 0
+                        ? "-translate-x-4"
+                        : one === haftalar.length - 1
+                          ? "-translate-x-full"
+                          : "-translate-x-1/2"
+                    }`
+              }`}
+            >
+              <div className="ic-kutu flex flex-col gap-0.5 rounded-md border border-border bg-card px-3 py-2 whitespace-nowrap shadow-md motion-safe:animate-belir">
+                <span className="text-label font-normal text-muted-foreground">
+                  {haftaAdi(haftalar[one].baslangic)} haftası
+                </span>
+                {(
+                  [
+                    ["bg-chart-1", destek[one], "destek"],
+                    ["bg-chart-3", oneri[one], "geri bildirim"],
+                  ] as const
+                ).map(([renk, sayi, ad]) => (
+                  <span
+                    key={ad}
+                    className="flex items-center gap-2 text-body-sm text-foreground"
+                  >
+                    <i className={`size-2 rounded-full ${renk}`} />
+                    <b className="font-heading text-heading-md font-semibold tabular-nums">
+                      {sayi}
+                    </b>
+                    {ad}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <p className="ozet" aria-live="polite">
           {haftaAdi(h.baslangic)} haftası · {h.gelen} gelen ({destek[sec]}{" "}

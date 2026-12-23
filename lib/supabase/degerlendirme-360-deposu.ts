@@ -75,13 +75,23 @@ function deg360(): ReturnType<SupabaseClient["schema"]> {
   return (servisIstemcisi() as unknown as SupabaseClient).schema("deg360");
 }
 
+/** Bütün satırlar, sayfa sayfa; `sira` satırı tek başına belirleyen kolonlar. */
 async function hepsiniOku(
   gorunum: string,
   kolonlar: string,
+  sira: readonly string[],
 ): Promise<unknown[]> {
-  const { data, error } = await deg360().from(gorunum).select(kolonlar);
-  if (error) throw new Error(`${gorunum} okunamadı: ${error.message}`);
-  return data ?? [];
+  const { satirlar, hata } = await sayfaliOku<unknown, { message: string }>(
+    (bas, son) =>
+      sira
+        .reduce(
+          (sorgu, kolon) => sorgu.order(kolon),
+          deg360().from(gorunum).select(kolonlar),
+        )
+        .range(bas, son),
+  );
+  if (hata) throw new Error(`${gorunum} okunamadı: ${hata.message}`);
+  return satirlar;
 }
 
 /** Envanter bölüm farkı satırları; görünüm henüz yoksa null. */
@@ -130,32 +140,52 @@ export const degerlendirme360Bagimliliklari: OkumaBagimliliklari = {
       ozFarklari,
       donemler,
     ] = await Promise.all([
-      hepsiniOku("pizle_360_v1", SONUC_KOLONLARI),
+      hepsiniOku("pizle_360_v1", SONUC_KOLONLARI, [
+        "period_id",
+        "indicator",
+        "team_id",
+        "participant_id",
+        "competency_id",
+        "rater_role",
+      ]),
       hepsiniOku(
         "pizle_360_iliski_v1",
         "period_id, period_source, rater_id, ratee_id, rater_type, average_score, competency_scores",
+        ["period_id", "rater_id", "ratee_id", "rater_type"],
       ),
       hepsiniOku(
         "pizle_360_seviye_v1",
         "period_id, level_label, level_rank, rater_type",
+        ["period_id", "rater_type", "level_rank", "level_label"],
       ),
       hepsiniOku(
         "pizle_360_tur_v1",
         "period_id, participant_id, competency_id, rater_type, score, level_label, level_rank",
+        ["period_id", "participant_id", "competency_id", "rater_type"],
       ),
       hepsiniOku(
         "pizle_360_metin_v1",
         "period_id, ratee_id, rater_type, competency_id, question_body, text_answer, peer_hidden",
+        [
+          "period_id",
+          "ratee_id",
+          "rater_type",
+          "competency_id",
+          "question_body",
+          "text_answer",
+        ],
       ),
       hepsiniOku(
         "pizle_360_oz_farki_v1",
         "period_id, participant_id, competency_id, self_score, peer_score, mentor_score, comparison_score, self_gap, self_gap_label, peer_rater_count, peer_hidden",
+        ["period_id", "participant_id", "competency_id"],
       ),
       // E5-T01: dönem listesi için yayım tarihi ve sprint tarihleri.
       // E5-T02: genel dönem puanına dayalı ekip ortalaması ve sayısı.
       hepsiniOku(
         "pizle_360_donem_v1",
         "period_id, sprint_id, published_at, sprint_starts_on, sprint_ends_on, team_name, sprint_average_score, scored_count",
+        ["period_id", "team_name"],
       ),
     ]);
     return {

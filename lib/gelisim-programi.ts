@@ -10,20 +10,20 @@ export const GELISIM_PROGRAMLARI = [
   {
     kod: "yazilim",
     kisa: "Yazılım",
-    ad: "Yazılım programı",
-    iyelik: "Yazılım programının",
+    ad: "Yazılım Programı",
+    iyelik: "Yazılım Programı'nın",
   },
   {
     kod: "animasyon",
     kisa: "Animasyon",
-    ad: "Animasyon programı",
-    iyelik: "Animasyon programının",
+    ad: "Animasyon Programı",
+    iyelik: "Animasyon Programı'nın",
   },
   {
     kod: "yeni_medya",
     kisa: "Yeni Medya",
-    ad: "Yeni Medya programı",
-    iyelik: "Yeni Medya programının",
+    ad: "Yeni Medya Programı",
+    iyelik: "Yeni Medya Programı'nın",
   },
 ] as const;
 
