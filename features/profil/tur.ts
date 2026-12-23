@@ -147,7 +147,8 @@ export function balonYeri(isik: Kutu, balon: Boyut, ekran: Boyut) {
   };
 }
 
-// Tur görüldü mü: bu tarayıcıda tutulur, sunucuya yazılmaz.
+// Tur görüldü mü: bu tarayıcıda, çıkış yapılana kadar tutulur; sunucuya
+// yazılmaz. Her çıkıştan sonraki girişte tur yeniden gelir (Selçuk, 23 Aralık).
 const GORULDU_ANAHTARI = "pizle-tur-goruldu";
 
 export function turGoruldu(): boolean {
@@ -156,6 +157,15 @@ export function turGoruldu(): boolean {
   } catch {
     // Depolama kapalıysa her sayfada yeniden açılmasın.
     return true;
+  }
+}
+
+/** Çıkışta çağrılır: sonraki girişte tur yeniden açılır. */
+export function turuSifirla(): void {
+  try {
+    localStorage.removeItem(GORULDU_ANAHTARI);
+  } catch {
+    // Depolama kapalı: tur zaten kendiliğinden açılmıyor.
   }
 }
 
