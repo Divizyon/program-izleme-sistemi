@@ -1,3 +1,4 @@
+import { iterasyonAdi } from "@/lib/sprint-squad-ilerlemesi";
 import type { Program, Sprint } from "@/lib/program-secimi";
 import type { PlanOkumaSonucu } from "@/lib/sprint-baslangic-plani-oku";
 import {
@@ -24,7 +25,7 @@ export const MESAJLAR = {
 /**
  * Bu ekranda dönemler sprint değil iterasyon adıyla görünür (PO, 22 Aralık);
  * takvimde her iterasyonun tek sprinti var. Bir iterasyonda birden çok sprint
- * olursa adlar karışmasın diye sprintin kendi adı kalır.
+ * olursa adlar karışmasın diye sprintin numarası kalır ("Sprint 3" → "İterasyon 3").
  */
 export function iterasyonAdiyla(
   sprintler: readonly Sprint[],
@@ -34,7 +35,8 @@ export function iterasyonAdiyla(
   return sprintler.map((s) => {
     const tek =
       sprintler.filter((d) => d.programId === s.programId).length === 1;
-    return { ...s, ad: (tek ? adlar.get(s.programId) : undefined) ?? s.ad };
+    const ad = (tek ? adlar.get(s.programId) : undefined) ?? s.ad;
+    return { ...s, ad: iterasyonAdi(ad) };
   });
 }
 
