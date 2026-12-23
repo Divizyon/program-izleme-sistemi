@@ -34,7 +34,8 @@ export const oturumuOku = cache(async (): Promise<Oturum> => {
   let kabuk;
   try {
     kabuk = await kabuguOku();
-  } catch {
+  } catch (hata) {
+    console.error("[oturum] rol okunamadı, ekran 403 verir:", hata);
     return { kullaniciId, rol: null };
   }
   if (kabuk !== undefined) {

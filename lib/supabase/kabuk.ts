@@ -53,7 +53,11 @@ let yokBitis = 0;
 export const kabuguOku = cache(async (): Promise<Kabuk | null | undefined> => {
   if (performance.now() < yokBitis) return undefined;
   const istemci = (await sunucuIstemcisi()) as unknown as SupabaseClient;
-  const { data, error } = await istemci.schema("izleme").rpc("ekran_kabugu");
+  // GET: anlık bağlantı hatasında ve 503'te istemci yeniden dener (POST'ta
+  // denemez, tek hata "403 Yetkisiz Erişim" ekranına dönüşür).
+  const { data, error } = await istemci
+    .schema("izleme")
+    .rpc("ekran_kabugu", undefined, { get: true });
   if (error?.code === FONKSIYON_YOK) {
     yokBitis = performance.now() + YOKLAMA_ARALIGI_MS;
     return undefined;

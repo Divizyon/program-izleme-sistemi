@@ -5,13 +5,15 @@ vi.mock("server-only", () => ({}));
 let yanit: { data: unknown; error: { code?: string; message: string } | null };
 const cagrilar: string[] = [];
 let sub: string | undefined = "u1";
+let getIle = false;
 
 vi.mock("@/lib/supabase/sunucu", () => ({
   sunucuIstemcisi: async () => ({
     auth: { getClaims: async () => ({ data: { claims: { sub } } }) },
     schema: () => ({
-      rpc: async (ad: string) => {
+      rpc: async (ad: string, _p?: unknown, secenek?: { get?: boolean }) => {
         cagrilar.push(ad);
+        if (ad === "ekran_kabugu") getIle = secenek?.get === true;
         return ad === "ekran_kabugu" ? yanit : { data: true, error: null };
       },
     }),
@@ -35,6 +37,8 @@ describe("izlemeIzniVar", () => {
     expect(await izlemeIzniVar("alerts")).toBe(true);
     expect(await izlemeIzniVar("alerts", "update")).toBe(false);
     expect(cagrilar).not.toContain("has_permission");
+    // Yalnız GET'te istemci anlık hatayı yeniden dener.
+    expect(getIle).toBe(true);
   });
 
   it("fonksiyon yoksa has_permission'a döner ve hemen yeniden sormaz", async () => {

@@ -327,7 +327,7 @@ export function TumListeGorunumu({
                       <span className="sr-only">Seç</span>
                     </th>
                   ) : null}
-                  <th className={`${TABLO_BASLIK_SIKI} text-left`}>Ad Soyad</th>
+                  <th className={`${TABLO_BASLIK_SIKI} text-left`}>Ad soyad</th>
                   <th className={`${TABLO_BASLIK_SIKI} text-left`}>Squad</th>
                   {OZELLIKLER.map((o) => (
                     <th
