@@ -50,7 +50,6 @@ describe("ekipKatilimiModeli", () => {
       [0, 100],
     ]);
     expect(m.hafta.program).toEqual([50, 100]);
-    expect(m.hafta.sonDevamEdiyor).toBe(true);
     expect(m.hafta.etiketler).toHaveLength(2);
   });
 
@@ -58,7 +57,6 @@ describe("ekipKatilimiModeli", () => {
     expect(m.sprint.etiketler).toEqual(["Sprint 1", "Sprint 2"]);
     expect(m.sprint.ekipler[1].oranlar).toEqual([0, 100]);
     expect(m.sprint.program).toEqual([50, 100]);
-    expect(m.sprint.sonDevamEdiyor).toBe(true);
   });
 });
 

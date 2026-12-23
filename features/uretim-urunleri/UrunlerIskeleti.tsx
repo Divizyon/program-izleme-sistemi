@@ -4,7 +4,6 @@ import { IskeletDuzeni } from "@/components/EkranIskeleti";
 export function UrunlerIskeleti() {
   return (
     <IskeletDuzeni
-      ustBosluk={false}
       gruplar={[
         [{ kutular: [52], duz: true }],
         [{ kutular: [560, 560], izgara: "md:grid-cols-2" }],

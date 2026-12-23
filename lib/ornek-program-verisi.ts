@@ -1,7 +1,6 @@
 import { gunEkle, type Gun } from "@/lib/devam";
 import type { EkipHaftalikGirdisi } from "@/lib/ekip-haftalik-devam";
 import type { GelisimProgrami } from "@/lib/gelisim-programi";
-import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
 
 // ÖRNEK VERİ · Animasyon ve Yeni Medya programları (CU-z8r3feekvg)
 //
@@ -11,8 +10,9 @@ import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
 // Kurallar:
 // - Ekranda örnek olduğu yazmaz (PO kararı, 22 Aralık: showcase); hiçbir yere
 //   kaydedilmez.
-// - Gerçek sayılara karışmaz: Tümü, Planlanan ve gerçekleşen, Yaklaşan
-//   etkinlikler ve Yazılım programı bu dosyayı kullanmaz.
+// - Gerçek sayılara karışmaz: Aktif katılımcı, Planlanan ve gerçekleşen ve
+//   Yazılım programı bu dosyayı kullanmaz. Yaklaşan etkinliklerde görünür
+//   (PO kararı, 23 Aralık).
 // - Gerçek veri gelince bu dosya ve kullanıldığı yerler silinir.
 
 export type OrnekProgram = Exclude<GelisimProgrami, "yazilim">;
@@ -21,10 +21,6 @@ export const ORNEK_PROGRAMLAR: readonly OrnekProgram[] = [
   "animasyon",
   "yeni_medya",
 ];
-
-export function ornekMi(program: GelisimProgrami): program is OrnekProgram {
-  return program !== "yazilim";
-}
 
 /** Animasyon 50, Yeni Medya 60 kişi; dört ekipte. */
 const EKIP_BOYLARI: Record<OrnekProgram, readonly number[]> = {
@@ -197,24 +193,4 @@ export function ornekKatilimGirdisi(
       })),
     ),
   };
-}
-
-/** Verilen program günlerinde örnek programın aktif katılımcıları. */
-export function ornekAktiflik(
-  program: OrnekProgram,
-  gunler: readonly Gun[],
-): OranGunu[] {
-  const kisiler = ornekKisiler(program);
-  return gunler.map((gun) => {
-    const kisiSayisi = kisiler.filter(
-      (kisi) => yuzdelik(`gunluk|${gun}|${kisi}`) < 75,
-    ).length;
-    return {
-      gun,
-      gelecek: false,
-      kisiSayisi,
-      payda: kisiler.length,
-      oran: (kisiSayisi / kisiler.length) * 100,
-    };
-  });
 }

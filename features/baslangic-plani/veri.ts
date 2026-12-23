@@ -23,6 +23,8 @@ import {
   type Sprint,
 } from "@/lib/program-secimi";
 
+import { iterasyonAdiyla } from "./gorunum";
+
 // Başlangıç planı ekranının verisi (T-41.2 · T-42.1). Hepsi kullanıcının
 // oturumuyla, RLS altında okunur; service_role kullanılmaz:
 //   - program, sprintler ve ekip adları: ortak.iterations, ortak.sprints,
@@ -81,19 +83,24 @@ export async function planEkraniVerisiniOku(parametreler: {
   // aynı kural): şeritler ve sprint seçimi yalnız güncel iterasyonla sınırlı kalmaz.
   const kapsam = programKapsami(programlar, bugun);
   const sprintler = kapsam
-    ? sprintSatirlari.data
-        .filter(
-          (s) =>
-            s.iteration_id !== null && kapsam.kimlikler.has(s.iteration_id),
-        )
-        .map((s) => ({
-          id: s.id,
-          programId: s.iteration_id,
-          ad: s.name,
-          baslangic: s.starts_on,
-          bitis: s.ends_on,
-        }))
-        .sort((a, b) => a.baslangic.localeCompare(b.baslangic) || a.id - b.id)
+    ? iterasyonAdiyla(
+        sprintSatirlari.data
+          .filter(
+            (s) =>
+              s.iteration_id !== null && kapsam.kimlikler.has(s.iteration_id),
+          )
+          .map((s) => ({
+            id: s.id,
+            programId: s.iteration_id,
+            ad: s.name,
+            baslangic: s.starts_on,
+            bitis: s.ends_on,
+          }))
+          .sort(
+            (a, b) => a.baslangic.localeCompare(b.baslangic) || a.id - b.id,
+          ),
+        programlar,
+      )
     : [];
   const sprint = sprintSec(sprintler, parametreler.sprint, bugun);
   const ortakAlanlar = {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   gerideMi,
   haftalikArtis,
+  iterasyonAdi,
   squadIlerlemesi,
   varsayilanHafta,
   yuzde,
@@ -84,5 +85,13 @@ describe("varsayilanHafta ve yuzde", () => {
   it("payda 0 ise null", () => {
     expect(yuzde(1, 0)).toBeNull();
     expect(yuzde(2, 3)).toBe(67);
+  });
+});
+
+describe("iterasyonAdi", () => {
+  it("Sprint N adını İterasyon N yapar, başka ada dokunmaz", () => {
+    expect(iterasyonAdi("Sprint 1")).toBe("İterasyon 1");
+    expect(iterasyonAdi("Sprint 12")).toBe("İterasyon 12");
+    expect(iterasyonAdi("Hazırlık")).toBe("Hazırlık");
   });
 });

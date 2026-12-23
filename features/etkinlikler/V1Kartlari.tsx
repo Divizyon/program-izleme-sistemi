@@ -18,8 +18,6 @@ import type { PlanOzeti, TurKatilimi } from "./etkinlikler";
 // katilimToplamlari, ekipKirilimi); burada yalnız çizilir.
 
 const BOS = "Veri yok";
-/** Göstergenin kutusunda yazılan en çok etkinlik adı. */
-const EN_COK_AD = 4;
 
 export function PlanKarti({
   ozet,
@@ -41,7 +39,7 @@ export function PlanKarti({
       {ozet.planlanan === 0 ? (
         <p className="text-body-md text-muted-foreground">Bu ay etkinlik yok</p>
       ) : (
-        <div className="flex items-center gap-5">
+        <div className="flex flex-1 items-center gap-5">
           <svg
             viewBox="0 0 120 120"
             className="size-36 shrink-0 -rotate-90"
@@ -108,7 +106,8 @@ export function PlanKarti({
 
 /**
  * Yarım daire gösterge: tür başına katılım oranı (kayıt → katılan). Yay
- * çizilerek gelir; fare üzerindeyken kalınlaşır, sayısı ve etkinlikleri yazar.
+ * çizilerek gelir; fare üzerindeyken kalınlaşır, ortasındaki değer büyük yazar.
+ * Yay, ad ve etkinlik sayısı bütün türlerde aynı satırda hizalıdır (subgrid).
  */
 function Gosterge({
   tur,
@@ -125,12 +124,6 @@ function Gosterge({
   onUzeri: (uzerinde: boolean) => void;
 }) {
   const kalinlik = uzerinde ? 19 : 14;
-  // Aynı adlı etkinlikler tek satırda: "Program günü × 19".
-  const adlar = new Map<string, number>();
-  for (const ad of tur.gerceklesenler) adlar.set(ad, (adlar.get(ad) ?? 0) + 1);
-  const gorunen = [...adlar].slice(0, EN_COK_AD);
-  const fazla =
-    tur.gerceklesenler.length - gorunen.reduce((t, [, adet]) => t + adet, 0);
   // Sprintte oran yok, katılan sayısı; kaydı olmayan türde "Kayıt yok" (T10.3).
   const metin =
     tur.sprintKatilan !== null
@@ -145,7 +138,7 @@ function Gosterge({
       onPointerEnter={() => onUzeri(true)}
       onPointerLeave={() => onUzeri(false)}
       data-acik={uzerinde}
-      className={`relative flex min-w-0 flex-1 flex-col items-center gap-1.5 transition-opacity duration-200 motion-reduce:transition-none ${
+      className={`relative row-span-3 grid min-w-0 grid-cols-1 grid-rows-subgrid justify-items-center transition-opacity duration-200 motion-reduce:transition-none ${
         solgun ? "opacity-40" : ""
       }`}
     >
@@ -185,9 +178,8 @@ function Gosterge({
       <span className="text-center font-heading text-heading-sm text-foreground">
         {tur.grup.ad}
       </span>
-      <span className="text-body-sm text-muted-foreground">
+      <span className="text-body-sm whitespace-nowrap text-muted-foreground">
         {tur.gerceklesenler.length} etkinlik
-        {tur.sprintKatilan !== null && " · katılan"}
         <span className="sr-only">
           {tur.gerceklesenler.length > 0 &&
             `: ${tur.gerceklesenler.join(", ")}`}
@@ -206,19 +198,6 @@ function Gosterge({
             <span className="font-heading text-heading-lg font-semibold text-foreground tabular-nums">
               {metin === "—" ? BOS : metin}
             </span>
-            {gorunen.map(([ad, adet]) => (
-              <span
-                key={ad}
-                className="truncate text-label font-normal text-muted-foreground"
-              >
-                {adet > 1 ? `${ad} × ${adet}` : ad}
-              </span>
-            ))}
-            {fazla > 0 && (
-              <span className="text-label font-normal text-muted-foreground">
-                +{fazla} etkinlik daha
-              </span>
-            )}
           </div>
         </div>
       )}
@@ -243,7 +222,7 @@ export function KatilimOzetiKarti({
       <h2 id="katilim-ozeti-karti" className={BOLUM_BASLIGI}>
         Katılım özeti
       </h2>
-      <ul className="flex justify-evenly gap-2.5">
+      <ul className="grid grid-cols-4 gap-x-2.5 gap-y-1.5">
         {turlar.map((tur, i) => (
           <Gosterge
             key={tur.grup.kod}
@@ -261,7 +240,7 @@ export function KatilimOzetiKarti({
           />
         ))}
       </ul>
-      <dl className="flex flex-col text-body-md text-foreground">
+      <dl className="mt-auto flex flex-col text-body-md text-foreground">
         <div className="flex items-center gap-2.5 border-t border-border py-2.5">
           <dt>Toplam kayıt (sprint dışı)</dt>
           <dd className="ml-auto font-heading text-heading-sm tabular-nums">
@@ -348,7 +327,7 @@ export function EkipKirilimiKarti({
             // Ay değişince yaylar yeniden çizilir.
             key={halkalar.map((s) => `${s.ekipId}:${s.katilan}`).join()}
             viewBox="0 0 400 240"
-            className="block h-auto w-full overflow-visible"
+            className="my-auto block h-auto w-full overflow-visible"
             role="img"
             aria-label={satirlar.map((s) => `${s.ad} ${s.katilan}`).join(", ")}
           >

@@ -13,7 +13,7 @@ import {
   filtrele,
   filtreCipleri,
   haftalaraGrupla,
-  haftaninEtkinlikleri,
+  oncekiHaftaninEtkinlikleri,
   haftalikKatilim,
   konumlanilacakHafta,
   ozetEtkinligi,
@@ -452,8 +452,12 @@ describe("Etkinlikler V1 (z8r3fedvdj)", () => {
     expect(ayinEtkinlikleri(v1, "2026-11-01").map((e) => e.id)).toEqual(["13"]);
   });
 
-  it("haftanın etkinlikleri günüyle ve katılanıyla", () => {
-    const h = haftaninEtkinlikleri(v1, "2026-12-20", simdi);
+  it("önceki haftanın etkinlikleri günüyle ve katılanıyla", () => {
+    const h = oncekiHaftaninEtkinlikleri(v1, "2026-12-21", simdi);
+    // Haftanın son gününde de bir önceki hafta.
+    expect(oncekiHaftaninEtkinlikleri(v1, "2026-12-27", simdi).baslangic).toBe(
+      "2026-12-14",
+    );
     expect(h.baslangic).toBe("2026-12-14");
     expect(h.bitis).toBe("2026-12-20");
     expect(h.satirlar).toEqual([

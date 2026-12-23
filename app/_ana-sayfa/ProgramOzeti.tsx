@@ -1,14 +1,11 @@
 import { KUTU } from "@/components/gorunum";
 import { gunlukAktiflikVerisiniOku } from "@/features/gunluk-aktiflik/veri";
 import {
-  ekipProgrami,
   GELISIM_PROGRAMLARI,
-  programlaraAyir,
   type ProgramUrunSayilari,
 } from "@/lib/gelisim-programi";
 import { gunlukOranlar } from "@/lib/gunluk-aktiflik-orani";
 import { hedefGerceklesenVerisiniOku } from "@/lib/hedef-gerceklesen-oku";
-import { ornekAktiflik, ornekMi } from "@/lib/ornek-program-verisi";
 import { programUrunSayilariniOku } from "@/lib/supabase/marketplace-deposu";
 
 import { AktifKatilimciKutusu } from "./AktifKatilimciKutusu";
@@ -32,8 +29,6 @@ async function urunleriOku() {
  * Ana sayfa · Programın özeti (Dashboard V1):
  * - Aktif katılımcı: Günlük aktiflik oranının (E4-T01) son gerçekleşmiş
  *   program günleri; o gün kayıt bırakan / programa başlamış katılımcı.
- *   Program filtresi ekiplerin programıyla süzer; Animasyon ve Yeni Medya
- *   örnek veridir ve Tümü'ye girmez.
  * - Çıkan ürün / hedef: Program İlerlemesi'nin hedef–gerçekleşen okuması
  *   (E6-T11). Hedef program dönemi için tek (E6-T09); programlara ayrı hedef
  *   ve aylık hedef yok. Programın ürünü kategorisinin birimindendir.
@@ -44,14 +39,12 @@ export async function ProgramOzeti() {
     gunlukAktiflikVerisiniOku(),
     urunleriOku(),
   ]);
-  const sonGunler = (ekipler: ReadonlySet<string> | null) =>
+  const gunler =
     aktiflik.durum === "tamam"
-      ? gunlukOranlar(aktiflik.girdi, ekipler)
+      ? gunlukOranlar(aktiflik.girdi, null)
           .filter((g) => !g.gelecek && g.payda)
           .slice(-GUN_SAYISI)
       : [];
-  const ekipler = aktiflik.durum === "tamam" ? aktiflik.girdi.ekipler : [];
-  const tumu = sonGunler(null);
   const { bolum, dagilim } = urun;
 
   return (
@@ -64,21 +57,7 @@ export async function ProgramOzeti() {
       </h2>
       <div className="grid flex-1 gap-2.5 sm:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
         <AktifKatilimciKutusu
-          tumu={tumu}
-          programlar={programlaraAyir((p) =>
-            ornekMi(p)
-              ? ornekAktiflik(
-                  p,
-                  tumu.map((g) => g.gun),
-                )
-              : sonGunler(
-                  new Set(
-                    ekipler
-                      .filter((e) => ekipProgrami(e.id) === p)
-                      .map((e) => e.id),
-                  ),
-                ),
-          )}
+          gunler={gunler}
           hata={aktiflik.durum === "hata"}
         />
         <Kutu>

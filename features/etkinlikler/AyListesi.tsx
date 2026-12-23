@@ -49,7 +49,7 @@ export function AyListesi({
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-2">
+    <div className="@container flex min-w-0 flex-1 flex-col gap-2">
       <ul className="flex flex-col gap-2">
         {gorunen.map((e) => {
           const durum = etkinlikDurumu(e, simdi);
@@ -60,7 +60,7 @@ export function AyListesi({
                 type="button"
                 onClick={() => sec(e.id)}
                 aria-pressed={e.id === seciliId}
-                className={`grid w-full grid-cols-[4rem_minmax(0,1fr)_9rem_8rem_9rem] items-center gap-4 border px-5 py-3 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                className={`grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border px-4 py-3 @2xl:grid-cols-[4rem_minmax(0,1fr)_9rem_8rem_9rem] @2xl:px-5 text-left transition-colors duration-200 motion-reduce:transition-none ${
                   e.id === seciliId
                     ? "border-secili bg-nav-active"
                     : "border-border bg-card hover:bg-muted"
@@ -79,7 +79,7 @@ export function AyListesi({
                 </span>
                 <span className="min-w-0">
                   <span
-                    className="block truncate font-heading text-heading-sm text-foreground"
+                    className="block font-heading text-heading-sm text-foreground"
                     title={e.ad}
                   >
                     {e.ad}
@@ -88,16 +88,19 @@ export function AyListesi({
                     {e.baslangicSaati} – {e.bitisSaati}
                   </span>
                 </span>
-                <EtkinlikTuruEtiketi kod={e.turGrubu} />
-                <DurumRozeti durum={durum} kayitYok={e.katilim === null} />
-                <span className="text-body-sm text-foreground tabular-nums">
-                  {ozet.katilan === null ? "—" : `Katılan ${ozet.katilan}`}
-                  {ozet.katilan !== null && ozet.kayit !== null && (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      / {ozet.kayit} kayıt
-                    </span>
-                  )}
+                {/* Dar kartta adın altında, geniş kartta kendi sütunlarında. */}
+                <span className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 @2xl:contents">
+                  <EtkinlikTuruEtiketi kod={e.turGrubu} />
+                  <DurumRozeti durum={durum} kayitYok={e.katilim === null} />
+                  <span className="text-body-sm text-foreground tabular-nums">
+                    {ozet.katilan === null ? "—" : `Katılan ${ozet.katilan}`}
+                    {ozet.katilan !== null && ozet.kayit !== null && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        / {ozet.kayit} kayıt
+                      </span>
+                    )}
+                  </span>
                 </span>
               </button>
             </li>

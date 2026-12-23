@@ -64,7 +64,7 @@ const KAYIT_YOK = {
  * Açılan kart takvimin dışına taşmasın: kenar günlerde içe, orta günlerde
  * ortalı; son iki haftada yukarı.
  */
-export const kartYeri = (sutun: number, satir: number, satirSayisi: number) =>
+const kartYeri = (sutun: number, satir: number, satirSayisi: number) =>
   `${
     sutun < 2 ? "left-0" : sutun > 4 ? "right-0" : "left-1/2 -translate-x-1/2"
   } ${satir < satirSayisi - 2 ? "top-full pt-1.5" : "bottom-full pb-1.5"}`;
@@ -77,10 +77,9 @@ function gununTurleri(etkinlikler: readonly EkranEtkinligi[]) {
 /**
  * Kare ay takvimi (PO tasarımı, 21 Aralık): etkinliği olan gün türünün
  * renginde kare ve tür ikonları; gerçekleşen dolu, planlanan çerçeveli,
- * kaydı olmayan kırmızı. Ana sayfada; Etkinlikler ekranı MiniAyTakvimi'ni
- * kullanır. Güne tıklanınca gunSec çağrılır; ne olacağına çağıran karar
- * verir. Günün üzerine gelince (ya da klavyeyle odaklanınca) etkinlikleri
- * kartta açılır.
+ * kaydı olmayan kırmızı. Direktörlük Özeti ve Etkinlikler ekranında aynı.
+ * Güne tıklanınca gunSec çağrılır; ne olacağına çağıran karar verir. Günün
+ * üzerine gelince (ya da klavyeyle odaklanınca) etkinlikleri kartta açılır.
  */
 export function TakvimKareleri({
   ay,
@@ -288,7 +287,7 @@ const durumMetni = (e: EkranEtkinligi, simdi: Date) => {
 };
 
 /** Gün düğmesinin ekran okuyucu adı: tarih ve günün bütün etkinlikleri. */
-export const gunEtiketi = (
+const gunEtiketi = (
   gun: string,
   etkinlikler: readonly EkranEtkinligi[],
   simdi: Date,
