@@ -39,6 +39,11 @@
 - Kaynağı Sprint case olan ama sprinti ortak listede bulunmayan (ya da boş olan) ürün **"Sprint bilinmiyor"** grubuna girer; grup yalnızca içinde ürün varsa en sonda görünür.
 - Kaynağı Sprint case olmayan ürün ve geçmiş dönem ürünü sprint çıktısına girmez.
 
+## Ürünler panosu (PO, 23 Aralık)
+
+- **Bağlantı:** Her üründe "Ürüne git" yazar ve ürünün Marketplace sayfasını açar; durdurulan üründe de. Ürünün sayfası yoksa Marketplace ana sayfası açılır. `MARKETPLACE_SITE_URL` boşsa adres `https://marketplace.divizyon.dev/`.
+- **Örnek olgunluk:** Olgunluğu Marketplace'te girilmemiş ürün (ör. 2024 Güz) bu panoda ürün kimliğinden sabit üretilen örnek bir seviyeyle sayılır (`ornekOlgunluk`). Kaydedilmez, ekranda örnek olduğu yazmaz. Gerçek seviyeler girilince silinir.
+
 ## Kararlar
 
 - **Seviyesi boş ürün:** Görünüm olgunluk seviyesini boş verebilir (şema izin veriyor). Böyle bir ürün listede "Belirtilmemiş" görünür, sayılan ürünlere girer, dört seviyenin hiçbirine girmez; dağılımın altında "Olgunluk seviyesi belirtilmemiş N ürün" diye ayrıca yazılır. Böylece dört seviye + belirtilmemiş = sayılan ürün.

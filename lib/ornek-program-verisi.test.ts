@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   ORNEK_PROGRAMLAR,
-  ornekAktiflik,
   ornekEkipler,
   ornekEtkinlikler,
   ornekKatilan,
@@ -47,11 +46,5 @@ describe("örnek program verisi", () => {
     ).toHaveLength(
       ornekKatilan(ornekEtkinlikler("2026-12-01", "2026-12-01")[0]),
     );
-  });
-
-  it("aktiflik her çağrıda aynı ve 60 kişi üzerinden", () => {
-    const a = ornekAktiflik("yeni_medya", ["2026-12-21"]);
-    expect(a).toEqual(ornekAktiflik("yeni_medya", ["2026-12-21"]));
-    expect(a[0].payda).toBe(60);
   });
 });

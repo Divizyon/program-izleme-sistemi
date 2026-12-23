@@ -181,7 +181,7 @@ Eşikler (WCAG 2.2 AA): normal metin 4.5:1, büyük metin 3:1, metin dışı ö�
 | Konu | Kural |
 | --- | --- |
 | Köşe | **5px her yerde** (`rounded-sm` = `rounded-md` = `rounded-lg` = 5px): kutu, düğme, girdi, açılır liste, tablo başlık şeridinin uçları, rozet ve sayaç. Köşesi yazılmamış çerçeveli / dolgulu kutu 5px'i `globals.css`'ten alır. `button`, sekme ve düğme gibi bağlantılar köşesini `globals.css`'ten alır. `rounded-xl` ve üstü yazılmaz. Tam yuvarlak (`rounded-full`) yalnız durum noktası, madde işareti ve avatar. Giriş ekranı da aynıdır (22 Aralık). |
-| Sayfa | Kenar boşluğu 24px, kutular arası **20px** (`SAYFA`: `p-6 gap-5`); bütün panel sayfalarında aynı. |
+| Sayfa | Üst boşluk ve kutular arası **16px**, yanlar ve alt 24px (`SAYFA`: `gap-4 px-6 pt-4 pb-6`); bütün panel sayfalarında aynı (23 Aralık). Başlığı üst şeride taşınan boş `header` yer kaplamaz. |
 | Kutu | `card` zemin, 1px `--line`, Atlassian gölgesi, 5px köşe, 20px iç boşluk, açılışta belirir (`KUTU`). |
 | Kutu genişliği | İçeriğe göre makul, sabit genişlik; tek kutu ekran enine gerilmez. Yan yana kutular ekranı oranlı doldurabilir, alt kenarları eşit olur. |
 | Gölge | Kutuda `shadow-card` (`--kart-golge`): açık temada yazı renginden türeyen yumuşak iki katlı gölge, koyu temada üst kenarda ince ışık ve altta gölge; açılır liste ve menüde yüzen gölge (`shadow-md`). Kutu üzerine gelince parlama yok. |

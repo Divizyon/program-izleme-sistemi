@@ -4,12 +4,19 @@ import { KUTU } from "@/components/gorunum";
 import type { Sprint } from "@/lib/program-secimi";
 import { formatGunAraligi } from "@/lib/tarih";
 
-// Sprint planı V1 (tuval, Sıla Aktaş 19.12 02.30): her squad için bir şerit;
-// solda squad, sağda programın haftaları. Haftaya basınca o sprintin planı
-// açılır (?sprint=). Sprint takvimi programındır, squad'a göre değişmez; bu
-// yüzden şeritlerde aynı haftalar görünür.
+// Program Planı · ekip yol haritaları (Sıla Ergezen'in yol haritası görseli,
+// 22 Aralık): her ekip için bir kutu; üstte "<ekip> Yol Haritası", altında
+// çizgi üzerinde programın iterasyonları. İterasyona basınca o dönemin planı
+// altta açılır (?sprint=). Takvim programındır, ekibe göre değişmez; bu yüzden
+// kutularda aynı iterasyonlar görünür.
 
-const kod = (id: number) => String(id).padStart(2, "0");
+// Nokta ve seçili halkası: squad paleti, ekip sırasıyla.
+const RENK = [
+  { nokta: "bg-squad-1", halka: "ring-squad-1" },
+  { nokta: "bg-squad-2", halka: "ring-squad-2" },
+  { nokta: "bg-squad-3", halka: "ring-squad-3" },
+  { nokta: "bg-squad-4", halka: "ring-squad-4" },
+] as const;
 
 export function SprintSeritleri({
   ekipler,
@@ -22,42 +29,61 @@ export function SprintSeritleri({
 }) {
   if (ekipler.length === 0 || sprintler.length === 0) return null;
   return (
-    <div className="flex flex-col gap-3">
-      {ekipler.map((e, k) => (
-        <section
-          key={e.id}
-          aria-label={`${e.ad} sprint planı`}
-          style={{ animationDelay: `${k * 60}ms` }}
-          className={`${KUTU} flex min-h-32 flex-wrap overflow-hidden p-0! lg:flex-nowrap`}
-        >
-          <div className="relative flex w-full shrink-0 flex-col justify-center gap-1.5 border-r border-border px-5 py-4 lg:w-57.5">
-            <span className="sp-ust text-foreground">SQUAD {kod(e.id)}</span>
-            <span className="truncate font-heading text-heading-sm font-extrabold text-foreground">
-              {e.ad}
-            </span>
-          </div>
-          {sprintler.map((s) => {
-            const secili = s.id === seciliId;
-            return (
-              <Link
-                key={s.id}
-                href={`?sprint=${s.id}`}
-                aria-current={secili ? "page" : undefined}
-                className={`relative flex min-w-0 grow basis-1/3 flex-col justify-center gap-1.5 border-r border-border px-3 py-4 lg:basis-0 transition-colors duration-150 last:border-r-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${secili ? "bg-menu-secili" : ""}`}
-              >
+    // Seçim yokken kutular ekranı eşit paylaşır, hepsi kaydırmadan görünür;
+    // plan açılınca kendi yüksekliklerine iner.
+    <div className={`flex flex-col gap-2 ${seciliId === null ? "flex-1" : ""}`}>
+      {ekipler.map((e, k) => {
+        const renk = RENK[k % RENK.length] ?? RENK[0];
+        return (
+          <section
+            key={e.id}
+            aria-label={`${e.ad} yol haritası`}
+            style={{ animationDelay: `${k * 60}ms` }}
+            className={`${KUTU} flex flex-1 flex-col justify-evenly gap-2 px-6! py-2!`}
+          >
+            <h2 className="ps-2.5 font-heading text-heading-lg font-extrabold text-foreground">
+              {e.ad} Yol Haritası
+            </h2>
+            <div className="overflow-x-auto">
+              <div className="relative min-w-180 pt-1.5">
                 <span
-                  className={`truncate font-heading font-bold text-foreground ${sprintler.length > 5 ? "text-body-sm" : "text-body-md"}`}
-                >
-                  {s.ad}
-                </span>
-                <span className="truncate text-body-sm font-semibold text-menu-secili-yazi tabular-nums">
-                  {formatGunAraligi(s.baslangic, s.bitis)}
-                </span>
-              </Link>
-            );
-          })}
-        </section>
-      ))}
+                  aria-hidden="true"
+                  className="absolute start-3 end-0 top-2.75 h-0.5 bg-accent"
+                />
+                <ol className="flex gap-2">
+                  {sprintler.map((s) => {
+                    const secili = s.id === seciliId;
+                    return (
+                      <li key={s.id} className="relative min-w-0 flex-1">
+                        <Link
+                          href={`?sprint=${s.id}`}
+                          aria-current={secili ? "page" : undefined}
+                          className="group/adim flex flex-col gap-1.5 focus-visible:-outline-offset-2"
+                        >
+                          <i
+                            aria-hidden="true"
+                            className={`ms-2.5 block size-3 rounded-full ${renk.nokta} ${secili ? `ring-2 ring-offset-2 ring-offset-card ${renk.halka}` : "ring-4 ring-card"}`}
+                          />
+                          <span
+                            className={`flex flex-col px-2.5 py-1 transition-colors duration-150 group-hover/adim:bg-uzerine ${secili ? "bg-menu-secili" : ""}`}
+                          >
+                            <span className="truncate font-heading text-heading-md font-bold text-foreground italic">
+                              {s.ad}
+                            </span>
+                            <span className="truncate text-body-sm font-semibold text-muted-foreground tabular-nums">
+                              {formatGunAraligi(s.baslangic, s.bitis)}
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

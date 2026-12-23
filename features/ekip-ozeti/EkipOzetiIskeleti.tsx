@@ -1,16 +1,8 @@
 import { IskeletDuzeni } from "@/components/EkranIskeleti";
 
-/** Ekip özeti yüklenirken düzeni: düğme satırı, kartlar, grafik, tablo. */
+/** Ekip özeti yüklenirken düzeni: kartlar, grafik. */
 export function EkipOzetiIskeleti() {
   return (
-    <IskeletDuzeni
-      ustBosluk={false}
-      gruplar={[
-        [{ kutular: [36], duz: true }],
-        [{ kutular: [467] }],
-        [{ kutular: [430] }],
-        [{ kutular: [336] }],
-      ]}
-    />
+    <IskeletDuzeni gruplar={[[{ kutular: [467] }], [{ kutular: [430] }]]} />
   );
 }

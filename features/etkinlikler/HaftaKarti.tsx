@@ -8,8 +8,8 @@ import {
 } from "./etkinlikler";
 
 /**
- * Haftalık sprint katılımı (tasarım: Etkinlikler V1). Tasarımdaki örnek
- * satırlar yerine bu haftanın gerçek etkinlikleri: her satır bir etkinlik,
+ * Haftalık katılım (tasarım: Etkinlikler V1). Tasarımdaki örnek
+ * satırlar yerine bir önceki haftanın gerçek etkinlikleri: her satır bir etkinlik,
  * çubuk etkinliğin günündedir. Gerçekleşenin katılanı yazar;
  * planlananın çubuğu da aynı renktedir, sayısı yoktur.
  */
@@ -25,11 +25,11 @@ export function HaftaKarti({
   return (
     <section
       aria-labelledby="hafta-karti"
-      className={`${KUTU} flex flex-col gap-3`}
+      className={`${KUTU} @container flex flex-col gap-3`}
     >
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id="hafta-karti" className={BOLUM_BASLIGI}>
-          Haftalık sprint katılımı
+          Haftalık katılım
         </h2>
         <span className="text-body-sm text-muted-foreground">
           {formatGun(baslangic)} – {formatGun(bitis)}
@@ -37,16 +37,16 @@ export function HaftaKarti({
       </div>
       {satirlar.length === 0 ? (
         <p className="text-body-md text-muted-foreground">
-          Bu hafta etkinlik yok
+          Önceki hafta etkinlik yok
         </p>
       ) : (
-        <div className="grid grid-cols-[8rem_repeat(7,minmax(0,1fr))] items-center gap-y-2 text-body-sm">
+        <div className="grid grid-cols-[5rem_repeat(7,minmax(0,1fr))] items-center gap-y-2 text-label @md:grid-cols-[8rem_repeat(7,minmax(0,1fr))] @md:text-body-sm">
           <span />
           {HAFTA_GUNLERI.map((g, i) => (
             <abbr
               key={g}
               title={g}
-              className="truncate text-center font-medium text-muted-foreground no-underline"
+              className="text-center font-medium text-muted-foreground no-underline"
             >
               {HAFTA_GUNLERI_KISA[i]}
             </abbr>
@@ -61,7 +61,7 @@ export function HaftaKarti({
             return (
               <div key={s.id} className="contents">
                 <span
-                  className="truncate pr-2 font-medium text-foreground"
+                  className="pr-2 font-medium wrap-break-word text-foreground"
                   title={s.ad}
                 >
                   {s.ad}
@@ -69,7 +69,7 @@ export function HaftaKarti({
                 {HAFTA_GUNLERI.map((g, i) => (
                   <span
                     key={g}
-                    className="flex h-6 items-center border-l border-dashed border-border px-1.5"
+                    className="flex h-full min-h-6 items-center border-l border-dashed border-border px-px @md:px-1.5"
                   >
                     {i === s.gunSirasi && (
                       <span

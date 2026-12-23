@@ -1,6 +1,37 @@
 import { describe, expect, it } from "vitest";
 
-import { ekranGorunumu, MESAJLAR } from "./gorunum";
+import { ekranGorunumu, iterasyonAdiyla, MESAJLAR } from "./gorunum";
+
+describe("iterasyonAdiyla", () => {
+  const sprint = (id: number, programId: number) => ({
+    id,
+    programId,
+    ad: `Sprint ${id}`,
+    baslangic: "2026-11-19",
+    bitis: "2026-11-24",
+  });
+  const iterasyonlar = [
+    { id: 10, ad: "İterasyon 1" },
+    { id: 20, ad: "İterasyon 2" },
+  ];
+
+  it("tek sprintli iterasyonda iterasyonun adı görünür", () => {
+    expect(
+      iterasyonAdiyla([sprint(1, 10), sprint(2, 20)], iterasyonlar).map(
+        (s) => s.ad,
+      ),
+    ).toEqual(["İterasyon 1", "İterasyon 2"]);
+  });
+
+  it("iterasyonda birden çok sprint varsa ya da ad yoksa sprintin adı kalır", () => {
+    expect(
+      iterasyonAdiyla(
+        [sprint(1, 10), sprint(2, 10), sprint(3, 30)],
+        iterasyonlar,
+      ).map((s) => s.ad),
+    ).toEqual(["Sprint 1", "Sprint 2", "Sprint 3"]);
+  });
+});
 
 const tamam = {
   durum: "tamam" as const,

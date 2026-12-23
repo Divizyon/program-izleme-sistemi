@@ -1,70 +1,27 @@
-"use client";
-
-import { useState } from "react";
-
-import { formatOran } from "@/lib/devam";
-import {
-  GELISIM_PROGRAMLARI,
-  type GelisimProgrami,
-} from "@/lib/gelisim-programi";
 import type { OranGunu } from "@/lib/gunluk-aktiflik-orani";
 import { formatKisaGun } from "@/lib/tarih";
 
 import { Bos, Kutu, KUTU_BASLIGI } from "./ozet-parcalari";
 
-/**
- * Ana sayfa · Aktif katılımcı: son program günleri; program filtresine
- * basınca o programın katılımcıları, yeniden basınca hepsi.
- */
+/** Ana sayfa · Aktif katılımcı: son program günleri. */
 export function AktifKatilimciKutusu({
-  tumu,
-  programlar,
+  gunler,
   hata,
 }: {
-  tumu: readonly OranGunu[];
-  programlar: Record<GelisimProgrami, readonly OranGunu[]>;
+  gunler: readonly OranGunu[];
   hata: boolean;
 }) {
-  const [program, setProgram] = useState<GelisimProgrami | null>(null);
-  const gunler = program ? programlar[program] : tumu;
   const son = gunler.at(-1);
   return (
     <Kutu>
       <h3 className={KUTU_BASLIGI}>Aktif katılımcı</h3>
-      <div
-        role="group"
-        aria-label="Program filtresi"
-        className="flex flex-wrap gap-1.5"
-      >
-        {GELISIM_PROGRAMLARI.map((p) => (
-          <button
-            key={p.kod}
-            type="button"
-            aria-pressed={program === p.kod}
-            onClick={() => setProgram(program === p.kod ? null : p.kod)}
-            className={`h-8 rounded-md border px-2.5 text-label font-semibold whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none ${
-              program === p.kod
-                ? "border-kehribar bg-grafik/20 text-foreground"
-                : "ic-kutu border-border bg-muted/40 text-foreground hover:bg-muted"
-            }`}
-          >
-            {p.ad}
-          </button>
-        ))}
-      </div>
       {son ? (
-        <div className="flex items-start gap-3">
-          <p className="flex shrink-0 items-baseline gap-1.5 font-heading text-heading-lg font-semibold text-foreground tabular-nums">
-            {son.kisiSayisi}
-            <span className="text-body-md font-normal text-muted-foreground">
-              / {son.payda}
-            </span>
-          </p>
-          <p className="min-w-0 text-label font-normal text-muted-foreground">
-            {formatKisaGun(son.gun)} program günü · programdakilerin{" "}
-            {formatOran(son.oran)}&apos;i Günlük&apos;e yazdı
-          </p>
-        </div>
+        <p className="flex items-baseline gap-1.5 font-heading text-heading-lg font-semibold text-foreground tabular-nums">
+          {son.kisiSayisi}
+          <span className="text-body-md font-normal text-muted-foreground">
+            / {son.payda}
+          </span>
+        </p>
       ) : (
         <Bos hata={hata} />
       )}

@@ -14,7 +14,10 @@ const DOSYALAR = GELISIM_PROGRAMLARI.map((p) => ({
   ad: `${p.iyelik} etkinlik katılımı`,
 }));
 
-/** Ana sayfa · Programların etkinlik katılımı: her program bir dosya. */
+/**
+ * Ana sayfa · Programların etkinlik katılımı: her program bir dosya. Sprint
+ * görünümü yalnız Yazılım'da (PO, 23 Aralık).
+ */
 export function EkipKatilimiYigini({
   modeller,
 }: {
@@ -26,6 +29,7 @@ export function EkipKatilimiYigini({
         <EkipKatilimiGrafigi
           baslik={DOSYALAR.find((d) => d.kod === kod)!.ad}
           model={modeller[kod]}
+          sprintSecimi={kod === "yazilim"}
         />
       )}
     </DosyaYigini>

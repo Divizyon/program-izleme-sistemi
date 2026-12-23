@@ -11,55 +11,46 @@ export const TEMALAR = [
   {
     anahtar: "asagi",
     ad: "Su yeşili",
-    aciklama: "Beyaz zemin, petrol vurgu",
     koyu: false,
   },
   {
     anahtar: "aotake",
     ad: "Bambu",
-    aciklama: "Beyaz zemin, yeşil vurgu",
     koyu: false,
   },
   {
     anahtar: "urushi",
     ad: "Bordo",
-    aciklama: "Koyu kırmızı, mercan vurgu",
     koyu: true,
   },
   {
     anahtar: "ember",
     ad: "Ember",
-    aciklama: "Sıcak siyah, marka sarısı",
     koyu: true,
   },
   {
     anahtar: "grafit",
     ad: "Grafit",
-    aciklama: "Nötr koyu, gümüş vurgu",
     koyu: true,
   },
   {
     anahtar: "gecemavisi",
     ad: "Gece mavisi",
-    aciklama: "Lacivert, gök mavisi vurgu",
     koyu: true,
   },
   {
     anahtar: "kum",
     ad: "Kum",
-    aciklama: "Sıcak kum, bakır vurgu",
     koyu: false,
   },
   {
     anahtar: "buz",
     ad: "Buz",
-    aciklama: "Soğuk beyaz, marka sarısı",
     koyu: false,
   },
   {
     anahtar: "kagit",
     ad: "Kâğıt",
-    aciklama: "Krem kâğıt, mürekkep mavisi",
     koyu: false,
   },
 ] as const;
