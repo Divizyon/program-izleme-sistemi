@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { YetkinlikEsigi } from "@/lib/ilerleme-isareti";
 import type { Rol } from "@/lib/yetki";
+import { yetkinlikAdi } from "@/lib/yetkinlik-adlari";
 
 // "İlerleme yok" eşikleri · E5-T06 (US-5.4.8). Saf kurallar: formdaki değerin
 // doğrulanması, kayıtlardan geçerli eşiklerin seçilmesi ve ekrandaki liste.
@@ -95,14 +96,18 @@ export interface EsikSatirGorunumu {
 
 const tr = new Intl.Collator("tr", { sensitivity: "base" });
 
-/** Bütün yetkinliklerin güncel eşikleri tek listede, ada göre. */
+/**
+ * Bütün yetkinliklerin güncel eşikleri tek listede, ekrandaki ada göre. Eşik
+ * 360 kimliğiyle eşleşir; yalnız gösterilen ad değişir (PO, 23 Aralık).
+ */
 export function esikListesi(
   yetkinlikler: readonly Yetkinlik[],
   esikler: readonly YetkinlikEsigi[],
   varsayilanEsik: number = VARSAYILAN_ILERLEME_ESIGI,
 ): EsikSatirGorunumu[] {
   const harita = new Map(esikler.map((e) => [e.yetkinlikId, e]));
-  return [...yetkinlikler]
+  return yetkinlikler
+    .map((y) => ({ id: y.id, ad: yetkinlikAdi(y.ad) }))
     .sort((a, b) => tr.compare(a.ad, b.ad))
     .map((y) => {
       const e = harita.get(y.id);

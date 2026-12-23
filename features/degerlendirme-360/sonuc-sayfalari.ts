@@ -6,6 +6,7 @@ import {
   type KisiPuanSatiri,
 } from "@/lib/degerlendirme-360/okuma";
 import { yonu, type EnvanterIterasyonu } from "@/lib/envanter-ilerlemesi";
+import { yetkinlikSirasi } from "@/lib/yetkinlik-adlari";
 
 import { katilimciSecenekleri } from "./katilimci-detayi";
 
@@ -20,38 +21,6 @@ export const SAYFALAR = [
   { kod: "degerlendirme", ad: "Değerlendirme" },
   { kod: "rol", ad: "Role göre seviyeler" },
 ] as const;
-
-/** Yetkinliklerin ekrandaki sırası ve adları (PO, 23 Aralık). */
-const YETKINLIK_SIRASI = [
-  "İletişim",
-  "Teknik derinlik",
-  "Takım çalışması",
-  "Sahiplik",
-  "Problem çözme",
-  "Geri bildirim",
-];
-
-/**
- * 360'taki ad → ekrandaki ad. Yalnız gösterim: hesap, süzgeç ve eşikler 360'ın
- * adıyla çalışır. Eşleme Katılımcı listesi'ndeki radarla aynıdır
- * (features/katilim-listesi/yetkinlik.ts); listede olmayan ad değişmez.
- */
-const YETKINLIK_ADLARI: ReadonlyMap<string, string> = new Map([
-  ["İş ve ekip", "Takım çalışması"],
-  ["Kendi işin", "Sahiplik"],
-  ["Ürün kararları", "Problem çözme"],
-  ["Teknik kararlar", "Geri bildirim"],
-]);
-export const yetkinlikAdi = (ad: string) => YETKINLIK_ADLARI.get(ad) ?? ad;
-
-/** 360 adlarını ekrandaki sıraya dizer; listede olmayan sonda, ada göre. */
-export function yetkinlikSirasi(a: string, b: string): number {
-  const yer = (ad: string) => {
-    const i = YETKINLIK_SIRASI.indexOf(yetkinlikAdi(ad));
-    return i < 0 ? YETKINLIK_SIRASI.length : i;
-  };
-  return yer(a) - yer(b) || a.localeCompare(b, "tr");
-}
 
 /** "Sprint 5" → "İterasyon 5", "Hazırlık Sprinti 3" → "Hazırlık İterasyonu 3". */
 export const iterasyonluAd = (ad: string) =>
@@ -96,18 +65,6 @@ export const puanDilimi = (puan: number) =>
 const tr = (a: string, b: string) => a.localeCompare(b, "tr");
 const ort = (d: readonly number[]) =>
   d.length === 0 ? null : d.reduce((t, x) => t + x, 0) / d.length;
-
-/** Etiketi (kör nokta / gizli güç) en az bir yetkinlikte taşıyan kişi sayısı. */
-export function etiketliKisiSayisi(
-  donemler: readonly DonemGorunumu[],
-  etiket: string,
-): number {
-  return new Set(
-    donemler.flatMap((d) =>
-      d.ozFarklari.filter((o) => o.etiket === etiket).map((o) => o.katilimciId),
-    ),
-  ).size;
-}
 
 /** Kişi → taşıdığı farklı öz algı etiketleri. */
 export function kisiEtiketleri(

@@ -8,6 +8,7 @@ import type {
   DonemGorunumu,
   IliskiGorunumu,
 } from "@/lib/degerlendirme-360/okuma";
+import { yetkinlikAdi } from "@/lib/yetkinlik-adlari";
 
 import { KATILIMCI_DETAYI_METINLERI as M } from "./katilimci-detayi";
 import {
@@ -15,19 +16,13 @@ import {
   akranSayisi,
   degerlendirmeSayisi,
   ekipListesi,
-  etiketliKisiSayisi,
-  GIZLI_GUC,
   kimKimeOzeti,
-  KOR_NOKTA,
-  kisiEtiketleri,
   type DegerlendiriciFiltresi,
   type Yon,
-  yetkinlikAdi,
 } from "./sonuc-sayfalari";
 import {
   AD_HUCRESI,
   AramaKutusu,
-  ARTI,
   BASLIK,
   type BaslikYaz,
   Bos,
@@ -61,7 +56,8 @@ const TUM_EKIPLER = "";
 
 /**
  * 3. sayfa: kişi seçilir, kim kime hangi puanı verdi görünür. Liste bütün
- * ekiplerle açılır, ekibe göre daraltılır (PO, 23 Aralık).
+ * ekiplerle açılır, ekibe göre daraltılır; kör nokta ve gizli güç bu sayfada
+ * gösterilmez (PO, 23 Aralık).
  */
 export function KimKime({
   donemler,
@@ -81,7 +77,6 @@ export function KimKime({
       a.localeCompare(b, "tr"),
     ),
   );
-  const etiketler = kisiEtiketleri(donemler);
   const [ekipSecimi, setEkip] = useState(TUM_EKIPLER);
   const [filtre, setFiltre] = useState<DegerlendiriciFiltresi>("hepsi");
   const [yon, setYon] = useState<Yon>("aldigi");
@@ -145,7 +140,7 @@ export function KimKime({
     <>
       {baslik()}
       <dl
-        className={`${VURGU_KART} grid gap-3 sm:grid-cols-2 lg:grid-cols-4`}
+        className={`${VURGU_KART} grid gap-3 sm:grid-cols-2`}
         aria-label="Değerlendirme özeti"
       >
         <Sayac
@@ -157,20 +152,6 @@ export function KimKime({
           ad="Yapılan değerlendirme"
           deger={sayi.yapilan}
           alt={`beklenen ${sayi.beklenen}${sayi.oran === null ? "" : ` · %${sayi.oran}`}`}
-        />
-        <Sayac
-          ad="Kör nokta"
-          deger={etiketliKisiSayisi(donemler, KOR_NOKTA)}
-          alt="öz, diğerlerinden 1+ yüksek"
-          renk="text-sonuc-vurgu"
-          cizgi="border-sonuc-vurgu/50"
-        />
-        <Sayac
-          ad="Gizli güç"
-          deger={etiketliKisiSayisi(donemler, GIZLI_GUC)}
-          alt="öz, diğerlerinden 1+ düşük"
-          renk={ARTI}
-          cizgi="border-sonuc-olumlu/40"
         />
       </dl>
 
@@ -227,16 +208,6 @@ export function KimKime({
                       {yon === "aldigi"
                         ? `${akranSayisi(iliskiler, u.id)} akran`
                         : `${akranVerdigi(u.id).kisi} kişiye verdi`}
-                    </span>
-                    <span className="mt-1 flex flex-wrap gap-1 empty:hidden">
-                      {(etiketler.get(u.id) ?? []).map((e) => (
-                        <Rozet
-                          key={e}
-                          tur={e === KOR_NOKTA ? "vurgu" : "olumlu"}
-                        >
-                          {e}
-                        </Rozet>
-                      ))}
                     </span>
                   </span>
                   <span
@@ -380,25 +351,13 @@ const ortalamasi = (d: readonly (number | null)[]) => {
   return dolu.length ? dolu.reduce((a, b) => a + b, 0) / dolu.length : null;
 };
 
-function Sayac({
-  ad,
-  deger,
-  alt,
-  renk = "text-foreground",
-  cizgi = "border-sonuc-cizgi",
-}: {
-  ad: string;
-  deger: number;
-  alt: string;
-  renk?: string;
-  cizgi?: string;
-}) {
+function Sayac({ ad, deger, alt }: { ad: string; deger: number; alt: string }) {
   return (
-    <div
-      className={`ic-kutu flex flex-col gap-0.5 rounded-sonuc-ic border p-4 ${cizgi}`}
-    >
+    <div className="ic-kutu flex flex-col gap-0.5 rounded-sonuc-ic border border-sonuc-cizgi p-4">
       <dt className="text-label text-muted-foreground">{ad}</dt>
-      <dd className={`text-display font-bold ${SAYI} ${renk}`}>{deger}</dd>
+      <dd className={`text-display font-bold text-foreground ${SAYI}`}>
+        {deger}
+      </dd>
       <dd className={SOLUK}>{alt}</dd>
     </div>
   );

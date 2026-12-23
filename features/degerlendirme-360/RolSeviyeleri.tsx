@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { DonemGorunumu } from "@/lib/degerlendirme-360/okuma";
+import { yetkinlikAdi, yetkinlikSirasi } from "@/lib/yetkinlik-adlari";
 
 import {
   ekipListesi,
@@ -10,8 +11,6 @@ import {
   PUAN_DILIMLERI,
   rolSatirlari,
   type RolHucresi,
-  yetkinlikAdi,
-  yetkinlikSirasi,
 } from "./sonuc-sayfalari";
 import {
   Bos,
