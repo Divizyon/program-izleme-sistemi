@@ -1,13 +1,11 @@
-import Link from "next/link";
-
 import { KUTU } from "@/components/gorunum";
 import type { Sprint } from "@/lib/program-secimi";
 import { formatGunAraligi } from "@/lib/tarih";
 
 // Program Planı · ekip yol haritaları (Sıla Ergezen'in yol haritası görseli,
 // 22 Aralık): her ekip için bir kutu; üstte "<ekip> Yol Haritası", altında
-// çizgi üzerinde programın iterasyonları. İterasyona basınca o dönemin planı
-// altta açılır (?sprint=). Takvim programındır, ekibe göre değişmez; bu yüzden
+// çizgi üzerinde programın iterasyonları. İterasyonlar tıklanmaz (23 Aralık);
+// ?sprint= ile gelinirse o dönem işaretlidir. Takvim programındır, ekibe göre değişmez; bu yüzden
 // kutularda aynı iterasyonlar görünür.
 
 // Nokta ve seçili halkası: squad paleti, ekip sırasıyla.
@@ -55,17 +53,16 @@ export function SprintSeritleri({
                     const secili = s.id === seciliId;
                     return (
                       <li key={s.id} className="relative min-w-0 flex-1">
-                        <Link
-                          href={`?sprint=${s.id}`}
-                          aria-current={secili ? "page" : undefined}
-                          className="group/adim flex flex-col gap-1.5 focus-visible:-outline-offset-2"
+                        <div
+                          aria-current={secili ? "true" : undefined}
+                          className="flex flex-col gap-1.5"
                         >
                           <i
                             aria-hidden="true"
                             className={`ms-2.5 block size-3 rounded-full ${renk.nokta} ${secili ? `ring-2 ring-offset-2 ring-offset-card ${renk.halka}` : "ring-4 ring-card"}`}
                           />
                           <span
-                            className={`flex flex-col px-2.5 py-1 transition-colors duration-150 group-hover/adim:bg-uzerine ${secili ? "bg-menu-secili" : ""}`}
+                            className={`flex flex-col px-2.5 py-1 ${secili ? "bg-menu-secili" : ""}`}
                           >
                             <span className="truncate font-heading text-heading-md font-bold text-foreground">
                               {s.ad}
@@ -74,7 +71,7 @@ export function SprintSeritleri({
                               {formatGunAraligi(s.baslangic, s.bitis)}
                             </span>
                           </span>
-                        </Link>
+                        </div>
                       </li>
                     );
                   })}

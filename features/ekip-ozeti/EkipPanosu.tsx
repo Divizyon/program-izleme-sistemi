@@ -33,15 +33,6 @@ const RENK = {
   kotu: { cizgi: "stroke-destructive", zemin: "bg-destructive" },
 } as const;
 
-const KAYNAK = {
-  "Dijital Günlük": { nokta: "bg-chart-4", kenar: "border-chart-4/40" },
-  Marketplace: { nokta: "bg-chart-5", kenar: "border-chart-5/40" },
-  "Program İzleme": {
-    nokta: "bg-muted-foreground",
-    kenar: "border-muted-foreground/40",
-  },
-} as const;
-
 const YON = {
   artis: {
     ikon: "▲",
@@ -131,7 +122,6 @@ function Kartlar({ pano, uretim }: { pano: Pano; uretim: UretimOzeti | null }) {
       <HalkaKart
         sira={1}
         ad="Üretilen ürün"
-        kaynak="Marketplace"
         deger={uretim ? String(uretim.gerceklesen) : "—"}
         alt={
           uretim === null
@@ -183,7 +173,6 @@ function Kartlar({ pano, uretim }: { pano: Pano; uretim: UretimOzeti | null }) {
       <HalkaKart
         sira={2}
         ad="Kritik devamsızlık"
-        kaynak="Dijital Günlük"
         kenar="border-destructive/40"
         deger={String(durumlar.kritik)}
         alt="kişi kritik"
@@ -196,7 +185,6 @@ function Kartlar({ pano, uretim }: { pano: Pano; uretim: UretimOzeti | null }) {
       <HalkaKart
         sira={3}
         ad="Sprint aktivasyonu"
-        kaynak="Program İzleme"
         deger={
           a && pano.kisi > 0
             ? `%${Math.round((a.aktif / pano.kisi) * 100)}`
@@ -221,7 +209,6 @@ function Kartlar({ pano, uretim }: { pano: Pano; uretim: UretimOzeti | null }) {
 function HalkaKart({
   sira,
   ad,
-  kaynak,
   deger,
   alt,
   dilimler,
@@ -231,8 +218,6 @@ function HalkaKart({
 }: {
   sira: number;
   ad: string;
-  /** Sayının geldiği ürün; yoksa rozet çıkmaz. */
-  kaynak?: keyof typeof KAYNAK;
   deger: string;
   alt: string;
   dilimler: readonly Dilim[];
@@ -250,20 +235,7 @@ function HalkaKart({
       className={`ic-kutu eo-giris row-span-3 grid min-w-0 grid-rows-subgrid rounded-md border bg-card px-6 py-5.5 ${kenar}`}
       style={{ animationDelay: `${sira * 150}ms` }}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="eo-kart-ad text-muted-foreground">{ad}</h2>
-        {kaynak && (
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 font-mono text-label whitespace-nowrap text-muted-foreground ${KAYNAK[kaynak].kenar}`}
-          >
-            <i
-              aria-hidden="true"
-              className={`block size-1.5 rounded-full ${KAYNAK[kaynak].nokta}`}
-            />
-            {kaynak}
-          </span>
-        )}
-      </div>
+      <h2 className="eo-kart-ad text-muted-foreground">{ad}</h2>
       <div className="flex flex-col items-center gap-4">
         <svg
           viewBox="0 0 112 112"

@@ -91,8 +91,8 @@ export async function BaslangicPlaniEkrani({
           plan: veri.plan,
         },
   );
-  // Sprint seçilmemişken yalnız şeritler görünür; sprinte basınca planı altta
-  // açılır (22 Aralık).
+  // Sprint seçilmemişken yalnız şeritler görünür; plan bugünü kapsayan
+  // dönemde ya da ?sprint= ile altta açılır.
   const seritYeter =
     veri.durum === "tamam" &&
     veri.sprint === null &&
