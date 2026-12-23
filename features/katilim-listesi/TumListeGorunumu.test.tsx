@@ -53,12 +53,22 @@ describe("TumListeGorunumu", () => {
       );
     };
     expect(ciz("kisi=k11")).toContain('aria-label="Kişi 11 Soyad kartı"');
+    const kart = ciz("kisi=k11").split("<dialog")[1]!;
+    expect(kart).toContain("İterasyon katılım oranı");
+    expect(kart).not.toContain(">K1<");
+    expect(kart).not.toContain("<thead");
     expect(ciz("kisi=yok")).not.toContain("<dialog");
     expect(ciz("")).not.toContain("<dialog");
   });
 
   it("sütunlar ve değerler: sprint x / n, ekipsiz —", () => {
-    for (const b of ["Etkinlik katılımı", "Sprint", "Ort. devam", "Task"]) {
+    for (const b of [
+      "Etkinlik katılımı",
+      "Sprint",
+      "Ort. devam",
+      "Task",
+      "İterasyon katılım oranı",
+    ]) {
       expect(html).toContain(`>${b}</th>`);
     }
     expect(html).not.toContain(">Aktiflik</th>");

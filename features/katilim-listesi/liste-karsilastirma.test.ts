@@ -54,6 +54,21 @@ describe("suz", () => {
     expect(suz(liste, "360", "").map((k) => k.id)).toEqual(["2"]);
     expect(suz(liste, TUMU, "  ").length).toBe(3);
   });
+
+  it("ekibe değil ada göre Türkçe sıralar", () => {
+    const karisik = [
+      kisi("1", "Şule Ak", "360"),
+      kisi("2", "Selin Ak", "Marketplace"),
+      kisi("3", "Çınar Ak", "Marketplace"),
+      kisi("4", "Can Ak", null),
+    ];
+    expect(suz(karisik, TUMU, "").map((k) => k.id)).toEqual([
+      "4",
+      "3",
+      "2",
+      "1",
+    ]);
+  });
 });
 
 describe("sayfalama", () => {
@@ -120,7 +135,7 @@ describe("ekrandan kaldırılanlar", () => {
   });
 });
 
-describe("Sprint katılımı", () => {
+describe("İterasyon katılım oranı", () => {
   const o = OZELLIKLER.find((x) => x.anahtar === "sprintKatilimi")!;
 
   it("tam katıldığı sprintlerin oranı; sprint yoksa —", () => {
@@ -173,6 +188,7 @@ describe("program filtresi", () => {
     ]);
     expect(programdakiler(liste, "animasyon")).toEqual([]);
     expect(programdakiler(liste, "yeni_medya")).toEqual([]);
+    expect(programdakiler(liste, TUMU)).toHaveLength(4);
   });
 
   it("programın ekiplerini kişi sayılarıyla ekip sırasında verir", () => {
