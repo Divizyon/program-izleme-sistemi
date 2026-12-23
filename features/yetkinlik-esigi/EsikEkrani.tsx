@@ -78,7 +78,7 @@ export async function EsikEkrani() {
       )}
       {veri.durum === "tamam" && veri.satirlar.length > 0 && (
         <section className={KUTU}>
-          <div className="-mx-1 overflow-x-auto px-1">
+          <div className="relative -mx-1 overflow-x-auto px-1">
             <table className="w-full border-separate border-spacing-0 text-left text-body-md">
               <thead>
                 <tr className="bg-krem">

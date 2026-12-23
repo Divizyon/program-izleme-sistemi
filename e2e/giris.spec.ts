@@ -68,6 +68,7 @@ test.describe("dev hesaplarıyla", () => {
   });
 
   test("direktor menüden ekranlara gider (T-0.7)", async ({ page }) => {
+    test.slow(); // on iki ekran açılır
     test.skip(
       !direktor.eposta || !direktor.parola,
       "E2E_DIREKTOR_EPOSTA ve E2E_DIREKTOR_PAROLA tanımlı değil",
@@ -82,34 +83,48 @@ test.describe("dev hesaplarıyla", () => {
     const menu = page.getByRole("navigation", { name: "Panel menüsü" });
     await expect(menu).toBeVisible();
 
-    await menu.getByRole("link", { name: "Ekipler" }).click();
-    await expect(page).toHaveURL(/\/program$/);
-    await expect(page.getByRole("heading", { name: "Ekipler" })).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Ekipler" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-
-    for (const [ad, adres] of [
-      ["Program İlerlemesi", "/program/ilerleme"],
-      ["Ekip Özeti", "/katilim"],
-      ["Katılımcı Listesi", "/katilim/liste"],
-      ["Program Geneli", "/katilim/toplu"],
-      ["Haftalık Devam", "/katilim/haftalik"],
-      ["Günlük Aktifliği", "/katilim/gunluk"],
-      ["Talepler", "/katilim/gunluk/talepler"],
-      ["Tamamlanan İşler", "/program/tamamlanan"],
-      ["Bekleyen İşler", "/program/bekleyen"],
-      ["Program Planı", "/program/plan"],
-      ["Program Sonucu", "/program/kapanis"],
-      ["Program Raporu", "/program/rapor"],
-      ["Değerlendirme Sonuçları", "/degerlendirme"],
-      ["Eşleşmeyen Kayıtlar", "/eslesmeyen-kayitlar"],
-    ]) {
-      await menu.getByRole("link", { name: ad, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`${adres}$`));
+    // Alt başlığı olan gruplar okla açılır; açık olan grup açık kalır.
+    for (const [ad, adres, grup] of [
+      ["Katılımcı Listesi", "/katilim/liste", "Katılımcılar"],
+      ["Değerlendirme Sonuçları", "/degerlendirme", "Katılımcılar"],
+      ["Etkinlikler", "/etkinlikler"],
+      ["Program Planı", "/program/plan", "Yazılım Programı"],
+      ["Program İlerlemesi", "/program/ilerleme", "Yazılım Programı"],
+      ["Program Sonucu", "/program/kapanis", "Yazılım Programı"],
+      ["Program Raporu", "/program/rapor", "Yazılım Programı"],
+      ["Ekip Özeti", "/katilim", "Yazılım Programı"],
+      ["Ürünler", "/uretim"],
+      ["Raporlar", "/raporlar"],
+      ["Talep ve Destek", "/talep-destek"],
+      ["Direktörlük Özeti", "/"],
+    ] as const) {
+      const baglanti = menu.getByRole("link", { name: ad, exact: true });
+      if (grup) {
+        const baslik = menu.getByRole("button", { name: grup });
+        if ((await baslik.getAttribute("aria-expanded")) !== "true") {
+          await baslik.click();
+        }
+      }
+      await baglanti.click();
+      await expect(page).toHaveURL((u) => u.pathname === adres);
+      await expect(baglanti).toHaveAttribute("aria-current", "page");
       await expect(page.getByText("403 Yetkisiz Erişim")).toHaveCount(0);
     }
+
+    // Dar menüde ikona basınca sayfa açılır, menü genişler ve açık kalır.
+    await page.getByRole("button", { name: "Menüyü kapat" }).click();
+    await menu.getByRole("link", { name: "Katılımcılar", exact: true }).click();
+    await expect(page).toHaveURL(/\/katilim\/liste$/);
+    await expect(
+      page.getByRole("button", { name: "Menüyü kapat" }),
+    ).toBeVisible();
+    await expect(
+      menu.getByRole("link", { name: "Katılımcı Listesi" }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Menüyü kapat" }),
+    ).toBeVisible();
   });
 
   test("izleme rolü olmayan hesap panelde 403 alır", async ({ page }) => {
@@ -148,7 +163,7 @@ test.describe("dev hesaplarıyla", () => {
 
     await expect(page).toHaveURL(/\/$/, { timeout: GIRIS_SURESI });
     await expect(
-      page.getByRole("heading", { name: "Program İzleme Sistemi" }),
+      page.getByRole("heading", { name: "Direktörlük Özeti", level: 1 }),
     ).toBeVisible();
 
     // Çıkış üst bardaki hesap penceresinde (195).

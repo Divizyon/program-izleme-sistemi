@@ -34,8 +34,8 @@ const YAKINDA = "cursor-default";
  *   Alt başlığı olmayan grup doğrudan bağlantıdır, oku yoktur.
  * - Bulunulan sayfanın başlığı vurgulanır; alt başlıktaysa hem başlık hem
  *   alt başlık vurgulu.
- * - Dar menü: yalnızca grup ikonları; ikon grubun ilk sayfasına gider. Menü
- *   yalnızca üstteki üç çizgili düğmeyle genişler (CU-z8r3feekud).
+ * - Dar menü: yalnızca grup ikonları; ikon grubun ilk sayfasına gider ve
+ *   menüyü açar (23 Aralık). Üstteki üç çizgili düğme de açar.
  * - "Yakında" öğeler (ekranı henüz yok) normal görünür ama tıklanmaz.
  *
  * `data-tur`: tanıtım turunun (207) gösterdiği öğeler.
@@ -50,7 +50,7 @@ export function PanelMenusu({
   gruplar: readonly MenuGrubu[];
   aktif: Ekran | null;
 }) {
-  const { dar } = useKenarMenu();
+  const { dar, ikonSecildi } = useKenarMenu();
   // Kullanıcının açıp kapadığı gruplar; seçim yoksa aktif sayfanın grubu açık.
   const [secim, setSecim] = useState<Readonly<Record<string, boolean>>>({});
 
@@ -79,6 +79,7 @@ export function PanelMenusu({
                 {ilk?.adres ? (
                   <Link
                     href={ilk.adres}
+                    onClick={ikonSecildi}
                     aria-label={grupEtiketi(grup)}
                     title={grupEtiketi(grup)}
                     aria-current={

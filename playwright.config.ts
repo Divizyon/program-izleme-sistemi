@@ -44,6 +44,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
+    // Giriş animasyonu başsız tarayıcıda işlemciyi doldurup testleri zaman
+    // aşımına düşürüyor; hareketi azaltma tercihiyle animasyon çalışmaz.
+    contextOptions: { reducedMotion: "reduce" },
     // Tanıtım turu (207) ilk girişte açılıp ekranı kaplar; testlerde görülmüş say.
     storageState: {
       cookies: [],

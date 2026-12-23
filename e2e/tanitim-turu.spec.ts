@@ -28,10 +28,10 @@ test("ilk girişte açılır, atlanınca kalkar, Ayarlar'dan yeniden başlar", a
 
   const ilk = page.getByRole("dialog", { name: "Bütün ekranlar burada" });
   await expect(ilk).toBeVisible({ timeout: 20_000 });
-  await expect(ilk).toContainText("1 / 6");
+  await expect(ilk).toContainText("1 / 5");
   await ilk.getByRole("button", { name: "İleri" }).click();
   const ikinci = page.getByRole("dialog", { name: "Kişiler ve gelişimleri" });
-  await expect(ikinci).toContainText("2 / 6");
+  await expect(ikinci).toContainText("2 / 5");
   await ikinci.getByRole("button", { name: "Turu atla" }).click();
   await expect(ikinci).toBeHidden();
 
