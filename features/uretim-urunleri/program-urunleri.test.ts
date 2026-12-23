@@ -96,10 +96,30 @@ describe("kategoriler", () => {
         ]),
       ),
     );
-    expect(kategoriler(u)).toEqual([
+    expect(kategoriler(u, "yazilim").filter((k) => k.sayi > 0)).toEqual([
       { ad: "Web", sayi: 2 },
       { ad: "Araç", sayi: 1 },
       { ad: "Mobil", sayi: 1 },
+    ]);
+    // Ürünü olmayan sabit kategoriler 0 ile sonda durur (23 Aralık).
+    expect(
+      kategoriler(u, "yazilim")
+        .filter((k) => k.sayi === 0)
+        .map((k) => k.ad),
+    ).toEqual(["Araç/Kütüphane", "Blockchain", "Oyun", "Yapay zekâ"]);
+  });
+
+  it("başka dönemde ürünü olan kategori seçili dönemde 0 ile durur", () => {
+    const u = programUrunleri(
+      [satir("a", { kategori: "Video" }), satir("b", { kategori: "Fotoğraf" })],
+      new Map([
+        ["a", { dal: "yeni_medya", donem: "2024 Güz" }],
+        ["b", { dal: "yeni_medya", donem: "2025 Güz" }],
+      ]),
+    );
+    expect(kategoriler([u[0]!], "yeni_medya", u)).toEqual([
+      { ad: "Video", sayi: 1 },
+      { ad: "Fotoğraf", sayi: 0 },
     ]);
   });
 });

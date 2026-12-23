@@ -36,7 +36,9 @@ test("direktör hesabıyla aylık rapor açılır; arşiv penceresi ve Program R
   await expect(page).toHaveURL(/\/raporlar$/, { timeout: GIRIS_SURESI });
 
   const serit = page.getByRole("region", { name: "Rapor dönemi" });
-  await expect(serit.getByText("Aylık rapor")).toBeVisible();
+  // Başlık kalktı (Sıla Aktaş, 23 Aralık); düğmeler duruyor.
+  await expect(serit.getByText("Hazırlanma tarihi")).toBeVisible();
+  await expect(serit.getByText("Aylık rapor")).toHaveCount(0);
 
   // Rapor arşivi bir pencere: aylar listelenir, kapatılınca sayfa yerinde.
   await serit.getByRole("button", { name: "Rapor arşivi" }).click();

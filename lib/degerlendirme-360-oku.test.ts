@@ -71,6 +71,23 @@ describe("degerlendirme360uOku · 360 okumasının tek giriş noktası (A2)", ()
     expect(ekleHepsi).not.toHaveBeenCalled();
   });
 
+  it("ornek: izin aynı yerde, 360 görünümleri okunmaz, kayıt ve log yazılmaz", async () => {
+    const { esikler } = await degerlendirme360uOku("ornek");
+    const girdi = girdiler[0] as unknown as typeof bagimliliklar;
+    expect(girdi.izinler).toBe(bagimliliklar.izinler);
+    expect(await girdi.oku()).toEqual({
+      sonuclar: [],
+      iliskiler: [],
+      seviyeler: [],
+    });
+    await girdi.logYaz();
+    expect(bagimliliklar.oku).not.toHaveBeenCalled();
+    expect(bagimliliklar.logYaz).not.toHaveBeenCalled();
+    expect(ekleHepsi).not.toHaveBeenCalled();
+    expect(esikleriOku).not.toHaveBeenCalled();
+    expect(esikler).toBeNull();
+  });
+
   it("eşikler okunamazsa null (okuma sürer)", async () => {
     esikleriOku.mockRejectedValue(new Error("RLS"));
     const { sonuc, esikler } = await degerlendirme360uOku("isaret");

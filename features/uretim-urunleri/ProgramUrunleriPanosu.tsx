@@ -189,7 +189,7 @@ export function ProgramUrunleriPanosu({
 
   const sol: Kutu[] = dal
     ? (() => {
-        const liste = kategoriler(programda);
+        const liste = kategoriler(programda, dal, urunler);
         return liste.map((c, i) => ({
           anahtar: c.ad,
           ad: c.ad,

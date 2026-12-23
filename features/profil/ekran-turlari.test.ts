@@ -9,7 +9,7 @@ import { EKRANLAR } from "@/lib/yetki";
 import { EKRAN_TURLARI, ekranTuru } from "./ekran-turlari";
 
 /** Yalnız başka bir ekrana yönlenen adresler. */
-const YONLENEN = ["/katilim/katilimcilar"];
+const YONLENEN = ["/katilim/katilimcilar", "/yeni-medya", "/animasyon"];
 
 const kaynak = ["app", "features", "components", "lib"]
   .flatMap((k) =>

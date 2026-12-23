@@ -643,24 +643,6 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
     },
   ],
 
-  "/yeni-medya": [
-    {
-      hedef: BASLIK,
-      baslik: "Yeni Medya Programı",
-      metin:
-        "Bu sayfa henüz boş. Programın etkinlikleri, katılımcıları ve değerlendirmeleri menüdeki ekranlarda.",
-    },
-  ],
-
-  "/animasyon": [
-    {
-      hedef: BASLIK,
-      baslik: "Animasyon Programı",
-      metin:
-        "Bu sayfa henüz boş. Programın etkinlikleri, katılımcıları ve değerlendirmeleri menüdeki ekranlarda.",
-    },
-  ],
-
   "/katilim/katilimcilar/[id]": [
     {
       hedef: BASLIK,
