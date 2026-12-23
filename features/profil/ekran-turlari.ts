@@ -479,15 +479,10 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
     },
     DEGERLENDIRME_DONEMI,
     {
-      hedef: { css: 'main [role="group"][aria-label="Ekip"]' },
-      baslik: "Ekip seçimi",
+      hedef: dugme("Filtrele"),
+      baslik: "Ekip ve yetkinlik",
       metin:
-        "Tek bir ekibe bakmak için adına basın. Adın yanındaki sayı ekipteki kişi sayısıdır.",
-    },
-    {
-      hedef: { css: 'main [role="group"][aria-label="Yetkinlik"]' },
-      baslik: "Yetkinlik seçimi",
-      metin: "Bir yetkinliğe basınca tablodaki bütün puanlar ona geçer.",
+        "Tek bir ekibe bakmak için ekibi seçin. Bir yetkinliğe basınca tablodaki bütün puanlar ona geçer.",
     },
     {
       hedef: TABLO,

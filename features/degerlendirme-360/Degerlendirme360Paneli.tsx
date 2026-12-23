@@ -316,9 +316,10 @@ function Sayfa({
     );
   }
   return (
-    <>
-      {baslik()}
-      <RolSeviyeleri donemler={donemler} programEkipleri={programEkipleri} />
-    </>
+    <RolSeviyeleri
+      donemler={donemler}
+      programEkipleri={programEkipleri}
+      baslik={baslik}
+    />
   );
 }
