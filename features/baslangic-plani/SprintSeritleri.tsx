@@ -67,7 +67,7 @@ export function SprintSeritleri({
                           <span
                             className={`flex flex-col px-2.5 py-1 transition-colors duration-150 group-hover/adim:bg-uzerine ${secili ? "bg-menu-secili" : ""}`}
                           >
-                            <span className="truncate font-heading text-heading-md font-bold text-foreground italic">
+                            <span className="truncate font-heading text-heading-md font-bold text-foreground">
                               {s.ad}
                             </span>
                             <span className="truncate text-body-sm font-semibold text-muted-foreground tabular-nums">

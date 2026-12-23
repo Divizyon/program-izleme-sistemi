@@ -56,7 +56,7 @@ describe("durumDagilimi", () => {
     expect(d).toEqual([
       { ad: "Open", sayi: 1, renk: "open" },
       { ad: "Closed", sayi: 2, renk: "closed" },
-      { ad: "beklemede", sayi: 1, renk: "diger" },
+      { ad: "Beklemede", sayi: 1, renk: "diger" },
     ]);
   });
 });
