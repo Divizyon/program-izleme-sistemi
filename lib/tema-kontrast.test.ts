@@ -79,6 +79,20 @@ function temaRengi(tema: string, ad: string): string {
   return kod;
 }
 
+/** Kartı renkli, sayfası ve iç kutuları nötr temalar (DESIGN_RULES §11). */
+const NOTR_IC_KUTU = ["asagi", "aotake", "urushi", "gecemavisi"];
+
+/** İç kutunun nötr rengi; koyu temalar kendi değerini yazar. */
+function notrRenk(tema: string, ad: "kart" | "dolgu" | "panel"): string {
+  const blok =
+    css.match(
+      new RegExp(`\\nhtml\\[data-tema="${tema}"\\] \\{([\\s\\S]*?)\\n\\}`),
+    )?.[1] ?? css;
+  const kod = blok.match(new RegExp(`--notr-${ad}: (#[0-9a-f]{6});`))?.[1];
+  if (!kod) throw new Error(`${tema}: --notr-${ad} tanımlı değil`);
+  return kod;
+}
+
 describe("temalar birbirinden ayırt edilir", () => {
   it.each([false, true])("aynı kiptekilerin vurgusu farklı (koyu: %s)", (k) => {
     const grup = TEMALAR.filter((t) => t.koyu === k).map((t) => t.anahtar);
@@ -128,15 +142,13 @@ describe.each(TEMALAR)("$ad temasının grafik renkleri", ({ anahtar, koyu }) =>
   });
 
   it("tabloda seçili satır başlıktan ayrılır, yazısı okunur", () => {
-    if (!["asagi", "aotake", "urushi"].includes(anahtar)) {
+    if (!NOTR_IC_KUTU.includes(anahtar)) {
       const satir = renk("uzerine");
       expect(oran(renk("text-2"), satir)).toBeGreaterThanOrEqual(4.5);
       expect(oran(satir, renk("gri-dolgu"))).toBeGreaterThan(1.08);
       return;
     }
-    const notr = [...css.matchAll(/--notr-kart: (#[0-9a-f]{6});/g)][
-      koyu ? 1 : 0
-    ][1];
+    const notr = notrRenk(anahtar, "kart");
     const kanal = (h: string) =>
       [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const [ton, zemin] = [kanal(renk("chart-1")), kanal(notr)];
@@ -151,16 +163,12 @@ describe.each(TEMALAR)("$ad temasının grafik renkleri", ({ anahtar, koyu }) =>
   });
 
   it("iç içe kutuların nötr zemininde de en az 3:1", () => {
-    if (!["asagi", "aotake", "urushi"].includes(anahtar)) return;
-    const notr = [
-      ...css.matchAll(/--notr-(?:kart|dolgu|panel): (#[0-9a-f]{6});/g),
-    ].map((m) => m[1]);
-    expect(notr).toHaveLength(6);
-    // İlk üçü açık temaların, son üçü Bordo'nun.
-    for (const zemin of koyu ? notr.slice(3) : notr.slice(0, 3)) {
+    if (!NOTR_IC_KUTU.includes(anahtar)) return;
+    for (const ad of ["kart", "dolgu", "panel"] as const) {
+      const zemin = notrRenk(anahtar, ad);
       expect(oran(renk("text-2"), zemin)).toBeGreaterThanOrEqual(4.5);
-      for (const ad of [...SERILER, ...SQUADLAR, ...TURLER])
-        expect(oran(renk(ad), zemin), `${ad} / ${zemin}`).toBeGreaterThan(3);
+      for (const r of [...SERILER, ...SQUADLAR, ...TURLER])
+        expect(oran(renk(r), zemin), `${r} / ${zemin}`).toBeGreaterThan(3);
     }
   });
 

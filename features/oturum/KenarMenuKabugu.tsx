@@ -37,11 +37,14 @@ interface KenarMenuDurumu {
   dar: boolean;
   /** Sayfa seçilince dar ekrandaki menüyü kapatır; masaüstünde menü değişmez. */
   sayfaSecildi: () => void;
+  /** Dar menüde ikona basılınca menüyü açar; açık kalır (23 Aralık). */
+  ikonSecildi: () => void;
 }
 
 const Durum = createContext<KenarMenuDurumu>({
   dar: false,
   sayfaSecildi: () => {},
+  ikonSecildi: () => {},
 });
 
 export function useKenarMenu() {
@@ -52,8 +55,9 @@ export function useKenarMenu() {
  * Kenar menüsünün kabuğu: üstte üç çizgili aç/kapa düğmesi ve uygulama adı,
  * altında menü (çıkış üst bardaki hesap penceresinde, 195). Masaüstünde düğme menüyü daraltır (ikon şeridi)
  * ya da genişletir; seçim çerezde saklanır.
- * Masaüstünde menü açık başlar ve yalnızca bu düğmeyle değişir: fareyle
- * üzerine gelmek ya da sayfa seçmek açıp kapatmaz (CU-z8r3feekud). Dar
+ * Masaüstünde menü açık başlar ve bu düğmeyle değişir: fareyle üzerine
+ * gelmek açmaz, sayfa seçmek kapatmaz (CU-z8r3feekud). Dar menüde bir ikona
+ * basmak da menüyü açar; menü düğmeyle kapatılana kadar açık kalır. Dar
  * ekranda menü kapalı başlar, düğmeyle açılır.
  * Açık menünün genişliği sağ kenarındaki tutamaçla ayarlanır; tutamaç menüyü
  * kapatmaz, en dar genişlikte durur. Sayfa yenilenince genişlik normale döner.
@@ -96,6 +100,7 @@ export function KenarMenuKabugu({
       value={{
         dar: etkinDar,
         sayfaSecildi: () => setMobilAcik(false),
+        ikonSecildi: () => darligiYaz(false),
       }}
     >
       {/* Yer tutucu menüyle aynı genişlikte: menü açılınca

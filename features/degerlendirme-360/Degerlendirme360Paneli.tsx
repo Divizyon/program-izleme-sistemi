@@ -3,11 +3,6 @@
 import { useState, useTransition } from "react";
 
 import { AcilirFiltre } from "@/components/AcilirFiltre";
-import {
-  GELISIM_PROGRAMLARI,
-  type GelisimProgrami,
-  VARSAYILAN_PROGRAM,
-} from "@/lib/gelisim-programi";
 import { DUGME_BIRINCIL } from "@/components/gorunum";
 import { Ikon } from "@/components/Ikon";
 import { UstSeritBasligi } from "@/components/UstSeritBasligi";
@@ -20,7 +15,6 @@ import type {
   Degerlendirme360Verisi,
   OkumaSonucu,
 } from "@/lib/degerlendirme-360/okuma";
-import { seciliIterasyonlar } from "@/lib/envanter-ilerlemesi";
 import { KAYNAK_ULASILAMIYOR, VERI_YOK } from "@/lib/kaynak-uyarisi";
 import { formatKisaGun } from "@/lib/tarih";
 
@@ -35,15 +29,8 @@ import {
 import { KatilimciPuanlari } from "./KatilimciPuanlari";
 import { KimKime } from "./KimKime";
 import { RolSeviyeleri } from "./RolSeviyeleri";
-import {
-  type BaslikYaz,
-  FiltreAlani,
-  KART,
-  KART_BASLIGI,
-  SAYI,
-  Secimler,
-} from "./sonuc-parcalari";
-import { SAYFALAR } from "./sonuc-sayfalari";
+import { type BaslikYaz, KART, SAYI } from "./sonuc-parcalari";
+import { iterasyonluAd, SAYFALAR } from "./sonuc-sayfalari";
 
 const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
   401: "Oturumunuz sona ermiş. Yeniden giriş yapın.",
@@ -55,16 +42,17 @@ const HATA_MESAJLARI: Record<Exclude<OkumaSonucu["durum"], 200>, string> = {
 
 const YETKI_YOK = "Kişi düzeyi sonuçları görme yetkiniz yok.";
 
-/** "Sprint 6 · 07–20 Ara", ay değişirse "28 Eyl–11 Eki"; gün yoksa yalnız ad. */
+/** "İterasyon 5 · 07–20 Ara", ay değişirse "28 Eyl–11 Eki"; gün yoksa yalnız ad. */
 function donemEtiketi(s: DonemSecenegi): string {
-  if (!s.baslangic || !s.bitis) return s.ad;
+  const ad = iterasyonluAd(s.ad);
+  if (!s.baslangic || !s.bitis) return ad;
   try {
     const bas = formatKisaGun(s.baslangic).padStart(6, "0");
     const son = formatKisaGun(s.bitis).padStart(6, "0");
     const ayniAy = s.baslangic.slice(0, 7) === s.bitis.slice(0, 7);
-    return `${s.ad} · ${ayniAy ? bas.slice(0, 2) : bas}–${son}`;
+    return `${ad} · ${ayniAy ? bas.slice(0, 2) : bas}–${son}`;
   } catch {
-    return s.ad;
+    return ad;
   }
 }
 
@@ -93,9 +81,6 @@ export function Degerlendirme360Paneli({
   // kaldırıldı) en son döneme dönülür (E5-T01).
   const [seciliAnahtar, setSeciliAnahtar] = useState<string | null>(null);
   const [sayfaNo, setSayfaNo] = useState(0);
-  const [program, setProgram] = useState<GelisimProgrami>(VARSAYILAN_PROGRAM);
-  const programAdi = GELISIM_PROGRAMLARI.find((p) => p.kod === program)?.ad;
-  const programVar = program === VARSAYILAN_PROGRAM;
 
   function yenile() {
     baslat(async () => {
@@ -135,38 +120,31 @@ export function Degerlendirme360Paneli({
       </span>
     </span>
   );
-  // Sayfa süzgeçlerini kendisi tutar, başlık satırına verir: ekranda tek
-  // "Filtrele" düğmesi olur (PO, 22 Aralık).
-  const baslik: BaslikYaz = ({ filtreler, etkin = 0 } = {}) => (
-    <AcilirFiltre
-      sol={
-        <h2 className="min-w-0 font-heading text-heading-lg font-extrabold text-foreground">
-          {programAdi} değerlendirme sonuçları
-        </h2>
-      }
-      sag={
-        <>
-          {donemSecici}
-          {secenek && <SayfaGecisi no={sayfaNo} git={setSayfaNo} />}
-        </>
-      }
-      etkinSayisi={etkin + Number(!programVar)}
-    >
-      <FiltreAlani ad="Program">
-        <Secimler
-          ad="Program"
-          secenekler={GELISIM_PROGRAMLARI.map((p) => ({
-            deger: p.kod,
-            ad: p.kisa,
-          }))}
-          secili={program}
-          sec={setProgram}
-        />
-      </FiltreAlani>
-      {filtreler}
-    </AcilirFiltre>
-  );
-  const sayfaVar = programVar && secenek !== null;
+  // Sayfa süzgeçlerini kendisi tutar, başlık satırına verir. Program süzgeci
+  // yok: öteki programların 360 sonucu yok (PO, 23 Aralık).
+  const baslik: BaslikYaz = ({ filtreler, etkin = 0 } = {}) => {
+    const sol = (
+      <h2 className="min-w-0 font-heading text-heading-lg font-extrabold text-foreground">
+        Yazılım programı değerlendirme sonuçları
+      </h2>
+    );
+    const sag = (
+      <>
+        {donemSecici}
+        {secenek && <SayfaGecisi no={sayfaNo} git={setSayfaNo} />}
+      </>
+    );
+    return filtreler ? (
+      <AcilirFiltre sol={sol} sag={sag} etkinSayisi={etkin}>
+        {filtreler}
+      </AcilirFiltre>
+    ) : (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {sol}
+        <div className="ms-auto flex flex-wrap items-center gap-2">{sag}</div>
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -175,7 +153,7 @@ export function Degerlendirme360Paneli({
           Değerlendirme sonuçları
         </h1>
       </UstSeritBasligi>
-      {!sayfaVar && baslik()}
+      {secenek === null && baslik()}
 
       {hata && (
         <div
@@ -201,15 +179,7 @@ export function Degerlendirme360Paneli({
         </div>
       )}
 
-      {!programVar ? (
-        <section
-          className={`${KART} flex min-h-105 items-center justify-center text-center`}
-        >
-          <p className={KART_BASLIGI}>
-            {programAdi} için henüz değerlendirme yok
-          </p>
-        </section>
-      ) : !veri ? (
+      {!veri ? (
         // Hiç başarılı okuma yoksa (F4.4, E4-T07) ortak "Veri yok".
         <p className="text-body-md text-muted-foreground">{VERI_YOK}</p>
       ) : !secenek ? (
@@ -332,12 +302,6 @@ function Sayfa({
         {baslik()}
         <KatilimciPuanlari
           donemler={donemler}
-          iterasyonId={
-            veri.envanter === null || veri.envanter === "hata"
-              ? null
-              : (seciliIterasyonlar(veri.envanter, sprintId).secili
-                  ?.iterasyonId ?? null)
-          }
           metinGorunur={veri.iliskiler !== null}
         />
       </>
@@ -354,10 +318,9 @@ function Sayfa({
     );
   }
   return (
-    <RolSeviyeleri
-      donemler={donemler}
-      programEkipleri={programEkipleri}
-      baslik={baslik}
-    />
+    <>
+      {baslik()}
+      <RolSeviyeleri donemler={donemler} programEkipleri={programEkipleri} />
+    </>
   );
 }

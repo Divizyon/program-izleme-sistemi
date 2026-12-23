@@ -29,6 +29,7 @@
 
 - Kaynak `pizle_360_envanter_cevap_degisimi_v1`: katılımcının başlangıç ve bitiş envanterindeki cevapları yan yana (açık uçlu metin, çok seçimli seçenekler).
 - Yalnız katılımcı düzeyinde, "Açık uçlu soruları göster" düğmesinin arkasında. Cevaplar sayfayla gelmez; düğmeye her basışta sunucudan okunur (`features/degerlendirme-360/acik-uclu.ts`).
+- **23 Aralık (PO, Sıla Aktaş):** Değerlendirme sonuçları ekranında "Envanter cevapları" ve "Envanter ilerlemesi · bölüm bazında" bölümleri gösterilmez. Hesap ve okuma kodu duruyor.
 - Kişisel veri: her basış önce erişim kaydına (`degerlendirme_360`, katılımcı kimliğiyle) yazılır; kayıt yazılamazsa cevap gösterilmez. Rol ve kişi düzeyi izni (`degerlendirme_kisi_sonuc`) yeniden kontrol edilir.
 - Yalnız yayımlanmış envanterin cevabı gösterilir; iki envanterde de cevabı olmayan soru listelenmez. Ekip ve program düzeyinde cevap metni yoktur.
 - "İlerleme yok" işaretleri (E5-T06) dönem içi envanter farkını artık bölüm adıyla kullanır; bölümün yetkinlik eşiği olmadığı için varsayılan eşik geçerlidir.

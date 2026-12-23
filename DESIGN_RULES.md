@@ -276,7 +276,7 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
 - Kaynak: tuval "Direktörlük özeti V1 · temalar" (PO seçimi, 21 Aralık). Üst bardaki Gündüz/Gece anahtarı 22 Aralık'ta kalktı; tema Ayarlar › Görünüm'den seçilir ve tarayıcıda saklanır.
 - Açık temalar: Su yeşili (`asagi`), Bambu (`aotake`), Kum, **Buz (varsayılan)**, Kâğıt. Koyu temalar: Bordo (`urushi`), Ember, Grafit, Gece mavisi. Eskiden Gece'yi seçmiş kişi Ember'le açılır.
 - `<html data-tema>` renkleri, `<html data-mode>` temanın açık mı koyu mu olduğunu söyler (logo ve koyuya özel kurallar buna bakar).
-- Su yeşili, Bambu ve Bordo'da tema rengi **yalnız kartlarda** durur; sayfa zemini, menü ve üst bar nötrdür, renk geçişi yoktur. İç içe kutularda sıra: sayfa nötr, kart tema renginde, kartın içindeki kutu (`ic-kutu` sınıfı) nötr; onun içindekiler de nötr kalır. Kart içindeki düğme ve alanlar da nötrdür, yalnız seçili olan tema tonunu alır. Tabloda başlık tema renginde, satırlar nötr, seçili satır açık tema tonundadır; başlık ile seçili satır aynı zemini almaz. Kart içine yeni kutu ekleyen `ic-kutu` sınıfını verir.
+- Su yeşili, Bambu, Bordo ve Gece mavisi'nde tema rengi **yalnız kartlarda** durur; sayfa zemini, menü ve üst bar nötrdür, renk geçişi yoktur. İç içe kutularda sıra: sayfa nötr, kart tema renginde, kartın içindeki kutu (`ic-kutu` sınıfı) nötr; onun içindekiler de nötr kalır. Kart içindeki düğme ve alanlar da nötrdür, yalnız seçili olan tema tonunu alır. Tabloda başlık tema renginde, satırlar nötr, seçili satır açık tema tonundadır; başlık ile seçili satır aynı zemini almaz. Kart içine yeni kutu ekleyen `ic-kutu` sınıfını verir.
 - **Her temanın kendi vurgu rengi vardır.** `brand`, `btn`, `kehribar` ve `sonuc-dolu` aynı değerdir; menüde seçili satır, üst çizgi, ana düğme, avatar, takvimde bugün ve tek serili grafik bu renkten gelir. (`kehribar` adı eskiden kalmadır; temanın vurgusu demektir.) Üstündeki yazı `btn-text`tir, elle `text-siyah` yazılmaz. Kart zemininde vurgu renginde kısa yazı `vurgu-yazi` ile yazılır.
 
   | Tema | Zemin | Vurgu |
@@ -289,13 +289,13 @@ Logo yeniden renklendirilmez, gerilmez; çevresinde en az yüksekliğinin yarıs
   | Bordo | Nötr siyah, renkli kart | Mercan `#f08a6c` |
   | Ember | Sıcak siyah | Marka sarısı `#fdb247` |
   | Grafit | Nötr koyu gri | Gümüş `#d3dae4` |
-  | Gece mavisi | Lacivert | Gök mavisi `#74b6ff` |
+  | Gece mavisi | Nötr koyu gri, lacivert kart | Gök mavisi `#74b6ff` |
 
 - Simgelerin ikinci rengi ve değerlendirme grafikleri `canli` ile boyanır. `canli` vurguyla aynıdır; yalnız Grafit'te, vurgu gümüş olduğu için paletin sarısıdır (`#ffc857`). Grafit'te `grafik` ve `vurgu-yazi` da bu sarıdır; menü seçimi, düğme ve odak gümüş kalır.
 - Aynı kipteki (açık / koyu) iki temanın vurgusu birbirine yakın olamaz; vurgu olumsuz durum kırmızısıyla karışamaz. İkisini de `lib/tema-kontrast.test.ts` ölçer.
 - Tabloda seçili ya da üzerine gelinen satır (`uzerine`) vurgunun soluk tonudur ve başlık şeridiyle (`krem`) aynı olamaz; bunu da test ölçer.
 - Marka sarısı değişmeyen yerler: logo ve metalik marka yüzeyleri (`yuzey-sprint`, `yuzey-siyah`). Durum renkleri de temayla değişmez.
-- Ember, Grafit ve Gece mavisi'nde sayfanın üstünden çok hafif bir vurgu ışığı iner (`--tema-zemin`). Öteki temalarda zemin düzdür.
+- Ember ve Grafit'te sayfanın üstünden çok hafif bir vurgu ışığı iner (`--tema-zemin`). Öteki temalarda zemin düzdür.
 - Tema seçilince yeni görünüm seçilen örnekten daire olarak açılır (600 ms); hareketi azaltma tercihinde hemen değişir. Ayarlar'daki örnek, temanın küçük bir ekranıdır.
 - Tema yalnız renk token'larını ve gölgeyi değiştirir. Şekil, yazı ve yerleşim aynı kalır. Yazdırırken varsayılan açık temaya geçilir.
 - Yeni bir renk kararı dokuz temada da denenir; temaya göre değişen token bütün `[data-tema]` bloklarına aynı PR'da eklenir.
