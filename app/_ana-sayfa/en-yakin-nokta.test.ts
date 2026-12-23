@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { enYakinNokta } from "./en-yakin-nokta";
+import { enYakinNokta, sonVeriliNokta } from "./en-yakin-nokta";
+
+describe("sonVeriliNokta", () => {
+  it("sondaki boş dönemleri atlar; aradaki boşluğa bakmaz", () => {
+    expect(sonVeriliNokta([80, 85, null])).toBe(1);
+    expect(sonVeriliNokta([80, null, 0, null, null])).toBe(2);
+    expect(sonVeriliNokta([80, 85])).toBe(1);
+  });
+
+  it("hiç veri yoksa son dönem", () => {
+    expect(sonVeriliNokta([null, null])).toBe(1);
+    expect(sonVeriliNokta([])).toBe(-1);
+  });
+});
 
 describe("enYakinNokta", () => {
   it("iki nokta arasında yakın olanı seçer", () => {
