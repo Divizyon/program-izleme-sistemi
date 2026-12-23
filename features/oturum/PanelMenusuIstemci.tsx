@@ -19,10 +19,14 @@ export function PanelMenusuIstemci({
   // Kapalı grupların (ve dar menünün) bağlantıları görünmediği için Link
   // onları önceden yüklemez; tıklamada sayfa kabuğu gelene kadar ~0,3–0,4 s
   // hiçbir şey olmaz. Bütün menü adresleri yalnız statik kabukla (Link'in
-  // varsayılanı, veri okumaz) bir kez önceden yüklenir.
+  // varsayılanı, veri okumaz) bir kez önceden yüklenir. /degerlendirme/
+  // adresleri hariç: dinamik parçaları (@modal ile) ön yüklemeyi durmadan
+  // yineliyor (e2e/istek-sayisi.spec.ts).
   useEffect(() => {
     for (const grup of gruplar)
-      for (const oge of grup.ogeler) if (oge.adres) router.prefetch(oge.adres);
+      for (const oge of grup.ogeler)
+        if (oge.adres && !oge.adres.startsWith("/degerlendirme/"))
+          router.prefetch(oge.adres);
   }, [router, gruplar]);
 
   return <PanelMenusu gruplar={gruplar} aktif={aktifAdres(gruplar, yol)} />;
