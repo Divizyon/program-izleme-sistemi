@@ -25,8 +25,6 @@ test("menü grupları açıkken sayfa durmadan istek atmaz", async ({ page }) =>
   await page.getByRole("button", { name: /Devam et/ }).click();
   await expect(page).toHaveURL(/\/program\/plan$/, { timeout: 20_000 });
 
-  const turuAtla = page.getByRole("button", { name: "Turu atla" });
-  await turuAtla.click();
   const kapali = page
     .getByRole("navigation", { name: "Panel menüsü" })
     .locator("button[aria-expanded=false]");
