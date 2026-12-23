@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { AcilirSecim } from "@/components/AcilirSecim";
 import { KUTU } from "@/components/gorunum";
 import {
   gerideMi,
@@ -17,8 +16,10 @@ import {
 import { formatGunAraligi } from "@/lib/tarih";
 
 // Sprint ilerlemesi (tuval "Sprint ilerlemesi (sprint akışı, squad seçimli)
-// V1", 20.12 14.45): sprint akışı şeridi (squad seçici + hafta seçici), dört
-// gösterge, squad kartları, geride / planda listeleri. Geride durumu kırmızı.
+// V1", 20.12 14.45): sprint akışı şeridi (hafta seçici), dört gösterge, squad
+// kartları, squad durumu listesi. Geride durumu kırmızı. Squad seçimi, "SQUAD
+// 01" yazıları ve göstergelerin alt yazıları kalktı; geride / planda listeleri
+// tek kart oldu (Sıla Aktaş, 23 Aralık).
 
 // Tuvaldeki squad paleti (01–04 sırasıyla); kartın halkası, çubuğu ve
 // sütunları bu rengi kullanır. Kartın kenarında renkli çizgi yok (§1).
@@ -41,7 +42,6 @@ const UST_ETIKET = "sp-ust";
 const ESIK = Math.round(PLANDA_ESIGI * 100);
 const BOS = "Veri yok";
 const yuzdeMetni = (y: number | null) => (y === null ? BOS : `%${y}`);
-const kod = (id: number) => String(id).padStart(2, "0");
 
 export function SprintIlerlemesiGorunumu({
   haftalar,
@@ -53,18 +53,11 @@ export function SprintIlerlemesiGorunumu({
   /** Gelinen hafta: sonrası şeritte ve grafiklerde yer almaz. */
   varsayilan: number;
 }) {
-  // Varsayılan squad: programı en uzun olan (bütün haftalar seçilebilir).
-  // Squad seçimi şeridin haftalarını belirler (tuval).
-  const [secili, setSecili] = useState(() =>
-    String(
-      squadlar.reduce((a, s) => (s.haftaSayisi > a.haftaSayisi ? s : a)).id,
-    ),
+  const [w, setW] = useState(varsayilan);
+  const seridi = haftalar.slice(
+    0,
+    Math.max(...squadlar.map((s) => gorunenHafta(s, varsayilan))),
   );
-  const [wSecim, setW] = useState(varsayilan);
-  const S = squadlar.find((s) => String(s.id) === secili) ?? squadlar[0];
-  const nSel = gorunenHafta(S, varsayilan);
-  const w = Math.min(wSecim, nSel - 1);
-  const seridi = haftalar.slice(0, nSel);
   // Seçili haftada programı süren squadlar; işi biten squad ekrandan çıkar.
   const etkin = squadlar.filter((s) => w < s.haftaSayisi);
   const solo = etkin.length === 1;
@@ -73,11 +66,11 @@ export function SprintIlerlemesiGorunumu({
   const yanda = etkin.length > 2;
   const renkSirasi = (s: SquadIlerlemesi) => squadlar.indexOf(s);
 
-  // Üstteki dört kutu seçili squad'ın verisi (seçili haftaya kadar birikimli).
-  const toplam = S.toplam;
-  const tamam = S.tamamlanan[w];
-  const eksik = Math.max(0, S.plan[w] - S.tamamlanan[w]);
-  const seciliGeride = gerideMi(S, w);
+  // Üstteki dört kutu bütün squad'ların toplamı (seçili haftaya kadar birikimli).
+  const topla = (f: (s: SquadIlerlemesi) => number) =>
+    squadlar.reduce((a, s) => a + f(s), 0);
+  const toplam = topla((s) => s.toplam);
+  const tamam = topla((s) => s.tamamlanan[w]);
   const geride = etkin
     .filter((s) => gerideMi(s, w))
     .sort(
@@ -95,29 +88,12 @@ export function SprintIlerlemesiGorunumu({
     ),
   );
   const gostergeler = [
-    {
-      ad: "Toplam iş",
-      deger: String(toplam),
-      birim: "iş",
-      alt: S.ad,
-    },
-    {
-      ad: "Tamamlanan",
-      deger: String(tamam),
-      birim: "iş",
-      alt: `${yuzdeMetni(yuzde(tamam, toplam))} ilerleme`,
-    },
-    {
-      ad: "Bekleyen",
-      deger: String(toplam - tamam),
-      birim: "iş",
-      alt: `Plana göre ${eksik} iş eksik`,
-    },
+    { ad: "Toplam iş", deger: toplam },
+    { ad: "Tamamlanan", deger: tamam },
+    { ad: "Bekleyen", deger: toplam - tamam },
     {
       ad: "Geride iş",
-      deger: String(seciliGeride ? eksik : 0),
-      birim: "iş",
-      alt: seciliGeride ? `Planın %${ESIK}'ının altında` : "Planda",
+      deger: geride.reduce((a, s) => a + s.plan[w] - s.tamamlanan[w], 0),
     },
   ];
 
@@ -128,22 +104,11 @@ export function SprintIlerlemesiGorunumu({
         className={`${KUTU} @container rounded-sprint! p-3!`}
       >
         <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center">
-          <div className="flex shrink-0 items-center gap-1 pl-2 @3xl:w-44">
-            <span className={`${UST_ETIKET} flex-1 text-foreground`}>
-              SPRINT AKIŞI
-            </span>
-            <AcilirSecim
-              yalnizOk
-              className="rounded-sprint"
-              aria-label="Squad seç"
-              secenekler={squadlar.map((s) => ({
-                deger: String(s.id),
-                etiket: `${s.ad} · ${s.haftaSayisi} hafta`,
-              }))}
-              deger={String(S.id)}
-              degisince={setSecili}
-            />
-          </div>
+          <span
+            className={`${UST_ETIKET} shrink-0 pl-2 text-foreground @3xl:w-32`}
+          >
+            SPRINT AKIŞI
+          </span>
           <div className="sp-akis min-w-0 flex-1">
             {seridi.map((h, g) => (
               <button
@@ -177,10 +142,9 @@ export function SprintIlerlemesiGorunumu({
             <span className="sp-gosterge-deger text-foreground tabular-nums">
               {k.deger}
               <span className="ml-1.5 font-sans text-body-sm font-medium text-muted-foreground">
-                {k.birim}
+                iş
               </span>
             </span>
-            <span className="text-body-sm text-muted-foreground">{k.alt}</span>
           </section>
         ))}
       </div>
@@ -216,36 +180,18 @@ export function SprintIlerlemesiGorunumu({
             />
           ))}
         </div>
-        {/* Geride ve planda olanlar yan yana, squad kartlarıyla aynı hizada; çok
-            geniş ekranda sağ sütunda, her biri bir squad sırasının yanında. */}
+        {/* Squad durumu altta; çok geniş ekranda sağ sütunda, squad kartlarının
+            yüksekliğinde. */}
         <div
-          className={`flex flex-col gap-3 ${solo ? "2xl:*:last:grow" : "lg:grid lg:grid-cols-2"} ${yanda ? "2xl:contents" : ""}`}
+          className={`flex flex-col gap-3 ${solo ? "2xl:*:last:grow" : ""} ${yanda ? "2xl:contents" : ""}`}
         >
-          {(!solo || geride.length > 0) && (
-            <Liste
-              baslik="Geride olan squadlar"
-              aciklama={`Seçili haftanın planının %${ESIK}'ının altında kalanlar`}
-              bos="Bu hafta geride kalan squad yok"
-              squadlar={geride}
-              tum={squadlar}
-              w={w}
-              geride
-              yer={yanda ? "2xl:col-start-3 2xl:row-start-1" : ""}
-            />
-          )}
-          {(!solo || planda.length > 0) && (
-            <Liste
-              baslik="Planda olan squadlar"
-              aciklama={`Seçili haftanın planının %${ESIK}'ına ulaşanlar`}
-              bos="Bu hafta planda olan squad yok"
-              squadlar={planda}
-              tum={squadlar}
-              w={w}
-              yer={
-                yanda ? "2xl:col-start-3 2xl:row-start-2 2xl:-row-end-1" : ""
-              }
-            />
-          )}
+          <SquadDurumu
+            geride={geride}
+            planda={planda}
+            tum={squadlar}
+            w={w}
+            yanda={yanda}
+          />
           {solo && (
             <HaftaHaftaDurum
               s={etkin[0]}
@@ -375,14 +321,12 @@ function SquadKarti({
       style={{ animationDelay: `${i * 90}ms` }}
     >
       <div className="flex items-start gap-2.5">
-        <div className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className={`${UST_ETIKET} text-menu-secili-yazi`}>
-            SQUAD {kod(s.id)}
-          </span>
-          <h2 id={`squad-${s.id}`} className="sp-squad-ad text-foreground">
-            {s.ad}
-          </h2>
-        </div>
+        <h2
+          id={`squad-${s.id}`}
+          className="sp-squad-ad min-w-0 flex-1 text-foreground"
+        >
+          {s.ad}
+        </h2>
         <Durum
           geride={geride}
           metin={geride ? `Geride · -${fark} iş` : "Planda"}
@@ -540,102 +484,91 @@ function SquadKarti({
   );
 }
 
-function Liste({
-  baslik,
-  aciklama,
-  bos,
-  squadlar,
+/** Bütün squad'lar tek kartta: en çok geride olan üstte, planda olanlar altta. */
+function SquadDurumu({
+  geride,
+  planda,
   tum,
   w,
-  geride = false,
-  yer = "",
+  yanda,
 }: {
-  baslik: string;
-  aciklama: string;
-  bos: string;
-  squadlar: readonly SquadIlerlemesi[];
+  geride: readonly SquadIlerlemesi[];
+  planda: readonly SquadIlerlemesi[];
   tum: readonly SquadIlerlemesi[];
   w: number;
-  geride?: boolean;
-  /** Izgaradaki yer sınıfları. */
-  yer?: string;
+  /** Çok geniş ekranda squad kartlarının sağındaki sütun. */
+  yanda: boolean;
 }) {
   return (
     <section
-      aria-label={baslik}
-      className={`${KUTU} flex flex-col gap-3 rounded-sprint! ${yer}`}
+      aria-label="Squad durumu"
+      className={`${KUTU} flex flex-col gap-3 rounded-sprint! ${
+        yanda ? "2xl:col-start-3 2xl:row-start-1 2xl:-row-end-1" : ""
+      }`}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
         <h2 className="flex-1 font-heading text-heading-md font-bold text-foreground">
-          {baslik}
+          Squad durumu
         </h2>
-        <span
-          className={`inline-flex h-6 min-w-6 items-center justify-center rounded-sprint px-1.5 sp-sayac ${
-            geride && squadlar.length
-              ? GERIDE_ROZET
-              : "bg-menu-alt-secili text-menu-secili-yazi"
-          }`}
-        >
-          {squadlar.length}
-        </span>
+        <Durum geride={geride.length > 0} metin={`${geride.length} geride`} />
+        <Durum geride={false} metin={`${planda.length} planda`} />
       </div>
-      <p className="-mt-1.5 text-label text-muted-foreground">{aciklama}</p>
-      {squadlar.length === 0 ? (
-        <p className="flex grow items-center justify-center border border-dashed border-border p-4 text-center text-body-sm text-muted-foreground">
-          {bos}
-        </p>
-      ) : (
-        <ul className="flex grow flex-col gap-3">
-          {squadlar.map((s) => {
-            const d = s.tamamlanan[w];
-            const p = s.plan[w];
-            const r = renk(tum.indexOf(s));
-            return (
-              <li
-                key={s.id}
-                className="ic-kutu flex max-h-28 grow flex-col justify-center gap-2 rounded-sprint border border-border bg-muted px-3 py-2.5"
+      <p className="-mt-1.5 text-label text-muted-foreground">
+        Seçili haftanın planının %{ESIK}&apos;ının altında kalanlar geride
+      </p>
+      <ul
+        className={`grid gap-3 lg:grid-cols-2 ${yanda ? "2xl:flex 2xl:grow 2xl:flex-col" : ""}`}
+      >
+        {[...geride, ...planda].map((s) => {
+          const geriKaldi = geride.includes(s);
+          const d = s.tamamlanan[w];
+          const p = s.plan[w];
+          const r = renk(tum.indexOf(s));
+          return (
+            <li
+              key={s.id}
+              className="ic-kutu flex max-h-28 grow flex-col justify-center gap-2 rounded-sprint border border-border bg-muted px-3 py-2.5"
+            >
+              <div className="flex items-center gap-2">
+                <b className="min-w-0 flex-1 font-heading text-heading-sm font-bold text-foreground">
+                  {s.ad}
+                </b>
+                <Durum
+                  geride={geriKaldi}
+                  metin={geriKaldi ? `-${p - d} iş` : "Planda"}
+                />
+              </div>
+              <div
+                className="relative h-2.5 rounded-sprint bg-card"
+                aria-hidden="true"
               >
-                <div className="flex items-center gap-2">
-                  <b className="min-w-0 flex-1 font-heading text-heading-sm font-bold text-foreground">
-                    {s.ad}
-                  </b>
-                  <Durum
-                    geride={geride}
-                    metin={geride ? `-${p - d} iş` : "Planda"}
-                  />
-                </div>
-                <div
-                  className="relative h-2.5 rounded-sprint bg-card"
-                  aria-hidden="true"
-                >
-                  <i
-                    className={`absolute inset-0 block rounded-sprint ${r.zemin} ${BEKLEYEN_TONU}`}
-                  />
-                  <i
-                    className={`absolute inset-y-0 left-0 block origin-left rounded-sprint motion-safe:animate-cubuk-dol ${r.zemin}`}
-                    style={{ width: `${s.toplam ? (d / s.toplam) * 100 : 0}%` }}
-                  />
-                  <i
-                    className="absolute -inset-y-1 block w-0.5 bg-foreground"
-                    style={{ left: `${s.toplam ? (p / s.toplam) * 100 : 0}%` }}
-                  />
-                </div>
-                <div className="sp-kucuk flex gap-3 text-muted-foreground tabular-nums">
-                  <span>
-                    Tamamlanan <b className="text-foreground">{d}</b>
-                  </span>
-                  <span>
-                    Bekleyen <b className="text-foreground">{s.toplam - d}</b>
-                  </span>
-                  <span>
-                    Plan <b className="text-foreground">{p}</b>
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                <i
+                  className={`absolute inset-0 block rounded-sprint ${r.zemin} ${BEKLEYEN_TONU}`}
+                />
+                <i
+                  className={`absolute inset-y-0 left-0 block origin-left rounded-sprint motion-safe:animate-cubuk-dol ${r.zemin}`}
+                  style={{ width: `${s.toplam ? (d / s.toplam) * 100 : 0}%` }}
+                />
+                <i
+                  className="absolute -inset-y-1 block w-0.5 bg-foreground"
+                  style={{ left: `${s.toplam ? (p / s.toplam) * 100 : 0}%` }}
+                />
+              </div>
+              <div className="sp-kucuk flex gap-3 text-muted-foreground tabular-nums">
+                <span>
+                  Tamamlanan <b className="text-foreground">{d}</b>
+                </span>
+                <span>
+                  Bekleyen <b className="text-foreground">{s.toplam - d}</b>
+                </span>
+                <span>
+                  Plan <b className="text-foreground">{p}</b>
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

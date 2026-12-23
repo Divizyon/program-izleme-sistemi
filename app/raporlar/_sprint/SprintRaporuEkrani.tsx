@@ -59,9 +59,11 @@ export async function SprintRaporuEkrani({
 
         <div className="flex flex-col gap-5">
           <RaporSeridi
-            ust="Program raporu"
-            baslik={model?.baslik ?? "Program raporu"}
-            alt={model?.aralik}
+            donem={
+              model && sprint?.id !== veri.sprintler[0]?.id
+                ? `${model.baslik} · ${model.aralik}`
+                : undefined
+            }
             araclar={
               <>
                 <ArsivPenceresi
