@@ -27,8 +27,12 @@ import {
   kisiEtiketleri,
   ozFarkiOzeti,
   puanBandi,
+  puanDilimi,
   rolSatirlari,
+  iterasyonluAd,
   seviyeDagilimi,
+  yetkinlikAdi,
+  yetkinlikSirasi,
 } from "./sonuc-sayfalari";
 
 function donem(ek: Partial<DonemGorunumu>): DonemGorunumu {
@@ -346,7 +350,7 @@ describe("ekipListesi", () => {
   });
 });
 
-it("ekipKarsilastirmasi: sonucu olmayan ekipte yalnız program dolu", () => {
+it("ekipKarsilastirmasi: ekip sütunları; sonucu olmayan seçili ekipte fark yok", () => {
   const o = (deger: number) => ({ deger, sayi: 1 });
   const tur = (d: number) => ({
     toplam: o(d),
@@ -359,10 +363,69 @@ it("ekipKarsilastirmasi: sonucu olmayan ekipte yalnız program dolu", () => {
       yetkinlikler: [{ id: "1", ad: "İletişim", turler: tur(3) }],
       genel: tur(4),
     },
-    ekipler: [],
+    ekipler: [
+      {
+        ekip: "Günlük",
+        yetkinlikler: [{ id: "1", ad: "İletişim", turler: tur(3.5) }],
+        genel: tur(3),
+      },
+    ],
   } as unknown as Parameters<typeof ekipKarsilastirmasi>[0];
+  const [iletisim, genel] = [
+    new Map([["Günlük", 3.5]]),
+    new Map([["Günlük", 3]]),
+  ];
   expect(ekipKarsilastirmasi(sonuc, "Marketplace")).toEqual([
-    { ad: "İletişim", ekip: null, program: 3, fark: null },
-    { ad: GENEL_PUAN, ekip: null, program: 4, fark: null },
+    { ad: "İletişim", ekip: null, program: 3, fark: null, ekipler: iletisim },
+    { ad: GENEL_PUAN, ekip: null, program: 4, fark: null, ekipler: genel },
+  ]);
+  expect(ekipKarsilastirmasi(sonuc, "Günlük")).toEqual([
+    { ad: "İletişim", ekip: 3.5, program: 3, fark: 0.5, ekipler: iletisim },
+    { ad: GENEL_PUAN, ekip: 3, program: 4, fark: -1, ekipler: genel },
+  ]);
+});
+
+describe("ekrandaki adlar (PO, 23 Aralık)", () => {
+  it("360 yetkinlikleri yeni adları ve sırasıyla; bilinmeyen ad sonda, aynen", () => {
+    const adlar = [
+      "Yeni yetkinlik",
+      "Teknik kararlar",
+      "Ürün kararları",
+      "Kendi işin",
+      "İş ve ekip",
+      "Teknik derinlik",
+      "İletişim",
+    ];
+    expect(adlar.sort(yetkinlikSirasi).map(yetkinlikAdi)).toEqual([
+      "İletişim",
+      "Teknik derinlik",
+      "Takım çalışması",
+      "Sahiplik",
+      "Problem çözme",
+      "Geri bildirim",
+      "Yeni yetkinlik",
+    ]);
+  });
+
+  it("dönem adında Sprint yerine İterasyon", () => {
+    expect(
+      [
+        "Sprint 5",
+        "Hazırlık Sprinti 3",
+        "Demo · Sprint 1",
+        "Bitiş envanteri",
+      ].map(iterasyonluAd),
+    ).toEqual([
+      "İterasyon 5",
+      "Hazırlık İterasyonu 3",
+      "Demo · İterasyon 1",
+      "Bitiş envanteri",
+    ]);
+  });
+});
+
+it("puanDilimi: alt sınır dilime dahil", () => {
+  expect([1, 1.99, 2, 2.99, 3, 3.99, 4, 4.49, 4.5, 5].map(puanDilimi)).toEqual([
+    0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
   ]);
 });

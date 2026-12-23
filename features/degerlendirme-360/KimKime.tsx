@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { AcilirFiltre } from "@/components/AcilirFiltre";
+import { AcilirSecim } from "@/components/AcilirSecim";
 import type {
   DonemGorunumu,
   IliskiGorunumu,
@@ -20,6 +22,7 @@ import {
   kisiEtiketleri,
   type DegerlendiriciFiltresi,
   type Yon,
+  yetkinlikAdi,
 } from "./sonuc-sayfalari";
 import {
   AD_HUCRESI,
@@ -54,7 +57,12 @@ const YONLER = [
   { deger: "verdigi", ad: "Verdiği puan" },
 ] as const satisfies readonly { deger: Yon; ad: string }[];
 
-/** 3. sayfa: ekip ve kişi seçilir, kim kime hangi puanı verdi görünür. */
+const TUM_EKIPLER = "";
+
+/**
+ * 3. sayfa: kişi seçilir, kim kime hangi puanı verdi görünür. Liste bütün
+ * ekiplerle açılır, ekibe göre daraltılır (PO, 23 Aralık).
+ */
 export function KimKime({
   donemler,
   programEkipleri,
@@ -67,28 +75,30 @@ export function KimKime({
   baslik: BaslikYaz;
 }) {
   const puanlar = donemler.flatMap((d) => d.kisiPuanlari);
-  const { ekipler, varsayilan } = ekipListesi(
+  const { ekipler } = ekipListesi(
     programEkipleri,
     [...new Set(puanlar.map((p) => p.ekip))].sort((a, b) =>
       a.localeCompare(b, "tr"),
     ),
   );
   const etiketler = kisiEtiketleri(donemler);
-  const [ekipSecimi, setEkip] = useState<string | null>(null);
+  const [ekipSecimi, setEkip] = useState(TUM_EKIPLER);
   const [filtre, setFiltre] = useState<DegerlendiriciFiltresi>("hepsi");
   const [yon, setYon] = useState<Yon>("aldigi");
   const [arama, setArama] = useState("");
   const [kisiSecimi, setKisi] = useState<string | null>(null);
 
-  const ekip = ekipler.find((e) => e === ekipSecimi) ?? varsayilan;
+  const ekip = ekipler.includes(ekipSecimi) ? ekipSecimi : TUM_EKIPLER;
   const uyeler = puanlar
-    .filter((p) => p.ekip === ekip)
-    .map((p) => ({ id: p.katilimciId, ad: p.katilimci }));
+    .filter((p) => ekip === TUM_EKIPLER || p.ekip === ekip)
+    .map((p) => ({ id: p.katilimciId, ad: p.katilimci, ekip: p.ekip }))
+    // İki ekipte sonucu olan kişi "Tümü"nde bir kez.
+    .filter((u, i, l) => l.findIndex((x) => x.id === u.id) === i);
   const gorunen = adAra(uyeler, arama);
   const kisi = uyeler.find((u) => u.id === kisiSecimi) ?? uyeler[0] ?? null;
   const ozet = kisi ? kimKimeOzeti(iliskiler, kisi.id, yon, filtre) : null;
 
-  if (ekip === null || puanlar.length === 0) {
+  if (puanlar.length === 0) {
     return (
       <>
         {baslik()}
@@ -121,7 +131,11 @@ export function KimKime({
             [
               "Ekibin verdiği ort.",
               ortYaz(
-                ortalamasi(uyeler.map((u) => akranVerdigi(u.id).digerleri)),
+                ortalamasi(
+                  puanlar
+                    .filter((p) => p.ekip === kisi.ekip)
+                    .map((p) => akranVerdigi(p.katilimciId).digerleri),
+                ),
               ),
             ],
             ["Kendine verdiği", puanYaz(ozet.oz)],
@@ -129,48 +143,7 @@ export function KimKime({
 
   return (
     <>
-      {baslik({
-        etkin:
-          Number(ekip !== varsayilan) +
-          Number(filtre !== "hepsi") +
-          Number(yon !== "aldigi"),
-        filtreler: (
-          <>
-            <FiltreAlani ad="Ekip">
-              <Secimler
-                ad="Ekip"
-                secenekler={ekipler.map((e) => ({
-                  deger: e,
-                  ad: e,
-                  sayi: puanlar.filter((p) => p.ekip === e).length,
-                }))}
-                secili={ekip}
-                sec={(e) => {
-                  setEkip(e);
-                  setKisi(null);
-                  setArama("");
-                }}
-              />
-            </FiltreAlani>
-            <FiltreAlani ad="Değerlendirici">
-              <Secimler
-                ad="Değerlendirici"
-                secenekler={DEGERLENDIRICILER}
-                secili={filtre}
-                sec={setFiltre}
-              />
-            </FiltreAlani>
-            <FiltreAlani ad="Yön">
-              <Secimler
-                ad="Yön"
-                secenekler={YONLER}
-                secili={yon}
-                sec={setYon}
-              />
-            </FiltreAlani>
-          </>
-        ),
-      })}
+      {baslik()}
       <dl
         className={`${VURGU_KART} grid gap-3 sm:grid-cols-2 lg:grid-cols-4`}
         aria-label="Değerlendirme özeti"
@@ -208,8 +181,22 @@ export function KimKime({
           className={`${KART} flex max-h-128 flex-col gap-3 lg:max-h-none lg:contain-size`}
         >
           <h2 id="ekip-uyeleri" className={KART_BASLIGI}>
-            {ekip} · {uyeler.length} kişi
+            {ekip || "Tümü"} · {uyeler.length} kişi
           </h2>
+          <AcilirSecim
+            aria-label="Ekip"
+            secenekler={[
+              { deger: TUM_EKIPLER, etiket: "Tümü" },
+              ...ekipler.map((e) => ({ deger: e, etiket: e })),
+            ]}
+            deger={ekip}
+            degisince={(e) => {
+              setEkip(e);
+              setKisi(null);
+              setArama("");
+            }}
+            className="w-full"
+          />
           <AramaKutusu deger={arama} degisti={setArama} />
           {gorunen.length === 0 && (
             <Bos>
@@ -236,7 +223,7 @@ export function KimKime({
                       {u.ad}
                     </span>
                     <span className={`block ${SOLUK}`}>
-                      {ekip} ·{" "}
+                      {u.ekip} ·{" "}
                       {yon === "aldigi"
                         ? `${akranSayisi(iliskiler, u.id)} akran`
                         : `${akranVerdigi(u.id).kisi} kişiye verdi`}
@@ -271,18 +258,33 @@ export function KimKime({
             aria-live="polite"
             className={`${KART} flex flex-col gap-4`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="kisi-puanlari" className={KART_BASLIGI}>
-                {kisi.ad} · {yon === "aldigi" ? "aldığı" : "verdiği"} puanlar
-              </h2>
-              <span className="flex flex-wrap gap-1">
-                {(etiketler.get(kisi.id) ?? []).map((e) => (
-                  <Rozet key={e} tur={e === KOR_NOKTA ? "vurgu" : "olumlu"}>
-                    {e}
-                  </Rozet>
-                ))}
-              </span>
-            </div>
+            <AcilirFiltre
+              sol={
+                <h2 id="kisi-puanlari" className={KART_BASLIGI}>
+                  {kisi.ad} · {yon === "aldigi" ? "aldığı" : "verdiği"} puanlar
+                </h2>
+              }
+              etkinSayisi={
+                Number(filtre !== "hepsi") + Number(yon !== "aldigi")
+              }
+            >
+              <FiltreAlani ad="Değerlendirici">
+                <Secimler
+                  ad="Değerlendirici"
+                  secenekler={DEGERLENDIRICILER}
+                  secili={filtre}
+                  sec={setFiltre}
+                />
+              </FiltreAlani>
+              <FiltreAlani ad="Yön">
+                <Secimler
+                  ad="Yön"
+                  secenekler={YONLER}
+                  secili={yon}
+                  sec={setYon}
+                />
+              </FiltreAlani>
+            </AcilirFiltre>
             <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {kutucuklar.map(([ad, deger]) => (
                 <Kutucuk key={ad} ad={ad} deger={deger} />
@@ -306,7 +308,7 @@ export function KimKime({
                         scope="col"
                         className={`${BASLIK} text-center`}
                       >
-                        {y}
+                        {yetkinlikAdi(y)}
                       </th>
                     ))}
                     <th scope="col" className={`${BASLIK} text-center`}>
