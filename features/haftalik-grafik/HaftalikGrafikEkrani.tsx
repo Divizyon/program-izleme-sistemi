@@ -98,7 +98,7 @@ export async function HaftalikGrafikEkrani({
           baslik={gorunum === "hafta" ? "Haftalık Devam" : "Sprint Bazlı Devam"}
           aciklama={[
             gorunum === "hafta"
-              ? "Program başından bugüne her hafta için ortalama devam oranı (Pazartesi–Pazar, Türkiye saati)."
+              ? "Program başından bugüne her hafta için ortalama devam oranı (pazartesi–pazar, Türkiye saati)."
               : "Programın her sprinti için ortalama devam oranı ve önceki sprinte göre değişim; sprint tarihleri Ortak Veri'den.",
             "Oranlar etkinlik bazında ortak devam kuralıyla hesaplanır; kişi bazlı veri gösterilmez.",
           ]}

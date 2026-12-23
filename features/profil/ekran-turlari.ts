@@ -227,7 +227,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: BASLIK,
       baslik: "Program İlerlemesi",
       metin:
-        "Squad'ların planladığı ve tamamladığı işler. Tamamlanan, ClickUp'ta Closed olan kartlardır.",
+        "Squadların planladığı ve tamamladığı işler. Tamamlanan, ClickUp'ta Closed olan kartlardır.",
     },
     {
       hedef: { css: "main .sp-akis" },
@@ -239,7 +239,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: etiket("Toplam iş"),
       baslik: "Dört sayı",
       metin:
-        "Bütün squad'ların toplam, tamamlanan, bekleyen ve geride kalan işleri yan yana durur.",
+        "Bütün squadların toplam, tamamlanan, bekleyen ve geride kalan işleri yan yana durur.",
     },
     {
       hedef: { css: 'main svg[aria-label*="iş tamamlandı"]', kap: "section" },
@@ -251,7 +251,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: etiket("Squad durumu"),
       baslik: "Squad durumu",
       metin:
-        "Seçili haftada planının %90'ının altında kalan squad'lar geride sayılır. En çok geride olan üstte durur.",
+        "Seçili haftada planının %90'ının altında kalan squadlar geride sayılır. En çok geride olan üstte durur.",
     },
   ],
 
@@ -284,7 +284,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: BASLIK,
       baslik: "Program Sonucu",
       metin:
-        "Program bittiğinde hangi squad'ın ne kadar iş tamamladığını gösterir.",
+        "Program bittiğinde hangi squadın ne kadar iş tamamladığını gösterir.",
     },
     {
       hedef: etiket("Sprint sonunda tamamlanan"),
@@ -296,7 +296,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: bolum("Squad bazında iş sonucu"),
       baslik: "Squad bazında sonuç",
       metin:
-        "Her satırda squad'ın tamamlanan, sonradan tamamlanan ve açık kalan işleri ile toplamı var.",
+        "Her satırda squadın tamamlanan, sonradan tamamlanan ve açık kalan işleri ile toplamı var.",
     },
     {
       hedef: bolum("Başarı oranı karşılaştırması"),
@@ -308,7 +308,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: bolum("Genel sonuç"),
       baslik: "Genel sonuç",
       metin:
-        "Bütün squad'ların işleri tek halkada: sprint sonunda tamamlanan, sonradan tamamlanan ve hâlâ açık olan.",
+        "Bütün squadların işleri tek halkada: sprint sonunda tamamlanan, sonradan tamamlanan ve hâlâ açık olan.",
     },
   ],
 
@@ -656,12 +656,12 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
     {
       hedef: bolum("Program Geneli Ortalama Devam"),
       baslik: "Program geneli",
-      metin: "Bütün squad'ların ortalama devam oranı.",
+      metin: "Bütün squadların ortalama devam oranı.",
     },
     {
       hedef: bolum("Squad Bazlı Toplu Oranlar"),
-      baslik: "Squad'lar",
-      metin: "Her squad'ın kendi ortalama devam oranı.",
+      baslik: "Squadlar",
+      metin: "Her squadın kendi ortalama devam oranı.",
     },
   ],
 
@@ -735,7 +735,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
     {
       hedef: { css: 'main svg[aria-label*="ortalama devam oranı"]' },
       baslik: "Devam grafiği",
-      metin: "Her nokta bir haftadır. Haftalar Pazartesi başlar.",
+      metin: "Her nokta bir haftadır. Haftalar pazartesi başlar.",
     },
     {
       hedef: { css: 'main ul[aria-label$="ortalama devam"]' },
@@ -982,7 +982,7 @@ export const EKRAN_TURLARI: Record<string, readonly Adim[]> = {
       hedef: BASLIK,
       baslik: "Plan ve Gerçekleşme",
       metin:
-        "Sprint başında planlanan epic'lerin kaçı teslim edildi. Her epic bir kez sayılır.",
+        "Sprint başında planlanan epiclerin kaçı teslim edildi. Her epic bir kez sayılır.",
     },
     {
       hedef: etiket("Plan ve gerçekleşme sekmeleri"),

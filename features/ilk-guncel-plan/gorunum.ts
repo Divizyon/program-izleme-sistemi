@@ -17,7 +17,7 @@ export const MESAJLAR = {
   tabloYok: "Başlangıç planı kaydı henüz kurulmadı.",
   planOkunamadi: "Başlangıç planı okunamadı. Sayfayı yenileyip tekrar deneyin.",
   epicYok:
-    "Plandaki kartların hiçbirinde epic etiketi yok; plan epic'lere göre gösterilir.",
+    "Plandaki kartların hiçbirinde epic etiketi yok; plan epiclere göre gösterilir.",
 } as const;
 
 export type EkranGorunumu =

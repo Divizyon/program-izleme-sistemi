@@ -151,7 +151,8 @@ export async function ErisimKayitlariEkrani({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-body-md text-muted-foreground">
-              {sonuc.toplam} kayıt · {suzgecOzeti(suzgec)} · en yeni üstte
+              {sonuc.toplam.toLocaleString("tr-TR")} kayıt ·{" "}
+              {suzgecOzeti(suzgec)} · en yeni üstte
               {sonuc.aramaKesildi &&
                 " · arama çok sayıda katılımcıyla eşleşti, ilk eşleşenler gösteriliyor; aramayı daraltın"}
             </p>
