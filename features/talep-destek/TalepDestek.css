@@ -141,6 +141,7 @@
 .tdes .cizim .hafta text {
   font-size: 12.5px;
 }
+.tdes .cizim .hafta.one text,
 .tdes .cizim .hafta[aria-pressed="true"] text {
   font-weight: 700;
   fill: var(--color-foreground);
@@ -154,17 +155,6 @@
 .tdes .cizim .hafta:focus-visible text {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-}
-.tdes .cizim .ipucu {
-  pointer-events: none;
-}
-.tdes .cizim .ipucu rect {
-  fill: var(--color-card);
-  stroke: var(--color-border);
-}
-.tdes .cizim .ipucu .deger {
-  font: 700 13px var(--font-heading);
-  fill: var(--color-foreground);
 }
 .tdes .izgara {
   stroke: var(--color-border);
@@ -191,9 +181,23 @@
 .tdes .oneri {
   stroke: var(--color-chart-3);
 }
-.tdes .dolu.destek {
+/* Fare bir haftanın üzerindeyken o hafta öne çıkar, kalanı soluklaşır
+   (Direktörlük Özeti'ndeki katılım grafiğiyle aynı). */
+.tdes .uzerinde .cizgi:not(.one),
+.tdes .uzerinde .hafta:not(.one) .nokta {
+  opacity: 0.4;
+}
+.tdes .cizgi.one {
+  stroke-width: 5;
+}
+.tdes .hafta.one .nokta.destek {
   fill: var(--color-chart-1);
 }
-.tdes .dolu.oneri {
+.tdes .hafta.one .nokta.oneri {
   fill: var(--color-chart-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tdes .cizgi:not(.one) {
+    transition: opacity 200ms;
+  }
 }
