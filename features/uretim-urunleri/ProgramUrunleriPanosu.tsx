@@ -80,7 +80,8 @@ function KutuDugmesi({ k }: { k: Kutu }) {
       aria-pressed={k.secili}
       onClick={k.sec}
     >
-      <span>{k.ad}</span>
+      {/* Dar kutuda "Araç/Kütüphane" eğik çizgiden bölünür. */}
+      <span>{k.ad.replace("/", "/\u200b")}</span>
       <b>{k.sayi}</b>
     </button>
   );
