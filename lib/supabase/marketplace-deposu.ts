@@ -40,6 +40,7 @@ import { ekranLogunuYaz } from "@/lib/supabase/ekran-logu-deposu";
 import { izlemeIzniVar } from "@/lib/supabase/kabuk";
 import { servisIstemcisi } from "@/lib/supabase/servis";
 import { sunucuIstemcisi } from "@/lib/supabase/sunucu";
+import { MARKETPLACE_ADRESI } from "@/lib/urun-kurallari";
 import { kisiselVeriyiGorebilir } from "@/lib/yetki";
 
 // Marketplace ürün görünümünün veritabanı işleri (T-4.3 · T-4.4, K4).
@@ -157,7 +158,7 @@ export const marketplaceBagimliliklari: MarketplaceOkumaBagimliliklari = {
   },
 
   siteAdresi() {
-    return getServerEnv().MARKETPLACE_SITE_URL ?? null;
+    return getServerEnv().MARKETPLACE_SITE_URL ?? MARKETPLACE_ADRESI;
   },
 
   logYaz: (log) => ekranLogunuYaz(MARKETPLACE_KAYNAGI, log),

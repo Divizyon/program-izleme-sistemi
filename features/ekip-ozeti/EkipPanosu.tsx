@@ -6,17 +6,16 @@ import { EKRANLAR } from "@/lib/yetki";
 
 import { yuzdeMetni, type Pano, type PanoEkibi } from "./pano";
 
-// Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint", 20.12): dört
-// halka kart, ekiplerin haftalık devam grafiği ve katılım
-// tablosu. Ölçüler ve animasyon tasarımdan (globals.css · .eo-*), renkler
-// token'lardan. Yalnız ekip ve toplu sayılar; kişi verisi yok.
+// Sprint › Ekip özeti V1 (tuval "AysegulEkipOzetiSprint", 20.12): dört halka
+// kart ve ekiplerin haftalık devam grafiği. Kart notları ve katılım tablosu PO
+// isteğiyle kalktı (23 Aralık). Ölçüler ve animasyon tasarımdan (globals.css ·
+// .eo-*), renkler token'lardan. Yalnız ekip ve toplu sayılar; kişi verisi yok.
 
 /** Üretim kartı; Marketplace okunamadıysa null. */
 export interface UretimOzeti {
   gerceklesen: number;
   hedef: number | null;
   hedefMetni: string;
-  yuzde: number | null;
   /** Önceki ay sonundan bu yana; ay sonu kaydı yoksa null. */
   oncekiAyFarki: number | null;
 }
@@ -91,25 +90,13 @@ export function EkipPanosu({
 }) {
   return (
     <div className="flex flex-col gap-4.5">
-      <span className="eo-sekme self-end bg-brand font-bold text-btn-text">
-        Ekipler
-      </span>
-      <Kartlar pano={pano} uretim={uretim} esik={esik} />
+      <Kartlar pano={pano} uretim={uretim} />
       <HaftalikDevam pano={pano} esik={esik} />
-      <KatilimTablosu ekipler={pano.ekipler} />
     </div>
   );
 }
 
-function Kartlar({
-  pano,
-  uretim,
-  esik,
-}: {
-  pano: Pano;
-  uretim: UretimOzeti | null;
-  esik: number;
-}) {
+function Kartlar({ pano, uretim }: { pano: Pano; uretim: UretimOzeti | null }) {
   const { dagilim: d, durumlar, aktivasyon: a } = pano;
   const kayit = d.katildi + d.online + d.mazeretli + d.katilmadi;
   const pay = (ad: string, renk: Dilim["renk"], sayi: number): Dilim => ({
@@ -132,7 +119,6 @@ function Kartlar({
       <HalkaKart
         sira={0}
         ad="Ortalama devam"
-        kaynak="Dijital Günlük"
         deger={yuzdeMetni(pano.oran)}
         alt="geldi"
         dilimler={[
@@ -141,16 +127,10 @@ function Kartlar({
           pay("Mazeretli", "gri", d.mazeretli),
           pay("Katılmadı", "kotu", d.katilmadi),
         ]}
-        dip={
-          pano.fark === null
-            ? "Önceki sprint verisi yok"
-            : `${yonu(pano.fark).ikon} ${farkMetni(pano.fark)} puan son sprintte`
-        }
-        dipSinifi={yonu(pano.fark).yazi}
       />
       <HalkaKart
         sira={1}
-        ad="Üretim · yayındaki ürün"
+        ad="Üretilen ürün"
         kaynak="Marketplace"
         deger={uretim ? String(uretim.gerceklesen) : "—"}
         alt={
@@ -188,9 +168,7 @@ function Kartlar({
                 uretim.oncekiAyFarki === null
                   ? null
                   : `${yonu(uretim.oncekiAyFarki).ikon} ${farkMetni(uretim.oncekiAyFarki)} önceki aya göre`,
-                uretim.yuzde === null
-                  ? uretim.hedefMetni
-                  : `%${uretim.yuzde} gerçekleşme`,
+                uretim.hedef === null ? uretim.hedefMetni : null,
               ]
                 .filter(Boolean)
                 .join(" · ")
@@ -214,8 +192,6 @@ function Kartlar({
           kisi("Sınırda", "uyari", durumlar.sinirda),
           kisi("Kritik", "kotu", durumlar.kritik),
         ]}
-        dip={`${pano.kisi} kişiden · eşik %${esik}`}
-        dipSinifi={YON.ayni.yazi}
       />
       <HalkaKart
         sira={3}
@@ -236,17 +212,12 @@ function Kartlar({
               ]
             : []
         }
-        dip={
-          a?.fark == null
-            ? "Önceki sprint verisi yok"
-            : `${yonu(a.fark).ikon} ${farkMetni(a.fark)} aktif kişi önceki sprinte göre`
-        }
-        dipSinifi={yonu(a?.fark ?? null).yazi}
       />
     </section>
   );
 }
 
+/** Başlık, halka ve not satırları yan yana kartlarda aynı hizada (subgrid). */
 function HalkaKart({
   sira,
   ad,
@@ -255,17 +226,19 @@ function HalkaKart({
   alt,
   dilimler,
   dip,
-  dipSinifi,
+  dipSinifi = "",
   kenar = "border-border",
 }: {
   sira: number;
   ad: string;
-  kaynak: keyof typeof KAYNAK;
+  /** Sayının geldiği ürün; yoksa rozet çıkmaz. */
+  kaynak?: keyof typeof KAYNAK;
   deger: string;
   alt: string;
   dilimler: readonly Dilim[];
-  dip: string;
-  dipSinifi: string;
+  /** Kartın altındaki not; boşsa çıkmaz. */
+  dip?: string;
+  dipSinifi?: string;
   kenar?: string;
 }) {
   const toplam = dilimler.reduce((t, d) => t + d.sayi, 0);
@@ -274,20 +247,22 @@ function HalkaKart({
   );
   return (
     <article
-      className={`ic-kutu eo-giris flex min-w-0 flex-col gap-4 rounded-md border bg-card px-6 py-5.5 ${kenar}`}
+      className={`ic-kutu eo-giris row-span-3 grid min-w-0 grid-rows-subgrid rounded-md border bg-card px-6 py-5.5 ${kenar}`}
       style={{ animationDelay: `${sira * 150}ms` }}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="eo-kart-ad text-muted-foreground">{ad}</h2>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2 font-mono text-label whitespace-nowrap text-muted-foreground ${KAYNAK[kaynak].kenar}`}
-        >
-          <i
-            aria-hidden="true"
-            className={`block size-1.5 rounded-full ${KAYNAK[kaynak].nokta}`}
-          />
-          {kaynak}
-        </span>
+        {kaynak && (
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 font-mono text-label whitespace-nowrap text-muted-foreground ${KAYNAK[kaynak].kenar}`}
+          >
+            <i
+              aria-hidden="true"
+              className={`block size-1.5 rounded-full ${KAYNAK[kaynak].nokta}`}
+            />
+            {kaynak}
+          </span>
+        )}
       </div>
       <div className="flex flex-col items-center gap-4">
         <svg
@@ -361,7 +336,9 @@ function HalkaKart({
           ))}
         </ul>
       </div>
-      <p className={`mt-auto text-body-md font-semibold ${dipSinifi}`}>{dip}</p>
+      {dip && (
+        <p className={`text-body-md font-semibold ${dipSinifi}`}>{dip}</p>
+      )}
     </article>
   );
 }
@@ -446,7 +423,7 @@ function HaftalikDevam({ pano, esik }: { pano: Pano; esik: number }) {
                     )}
                   </span>
                   <span className="text-right">
-                    <KritikRozeti sayi={e.kritik} yok="yok" />
+                    <KritikRozeti sayi={e.kritik} />
                   </span>
                 </li>
               ))}
@@ -549,7 +526,7 @@ function HaftaCizgisi({
   );
 }
 
-function KritikRozeti({ sayi, yok }: { sayi: number; yok: string }) {
+function KritikRozeti({ sayi }: { sayi: number }) {
   return (
     <span
       className={`inline-flex h-6 items-center rounded-md px-2.5 text-label font-bold whitespace-nowrap ${
@@ -558,82 +535,7 @@ function KritikRozeti({ sayi, yok }: { sayi: number; yok: string }) {
           : "bg-muted text-muted-foreground"
       }`}
     >
-      {sayi > 0 ? `${sayi} kişi` : yok}
-    </span>
-  );
-}
-
-function KatilimTablosu({ ekipler }: { ekipler: readonly PanoEkibi[] }) {
-  return (
-    <section aria-labelledby="ekip-katilim" className={KUTU}>
-      <h2 id="ekip-katilim" className="eo-baslik mb-4 text-foreground">
-        Ekiplerin katılımı
-      </h2>
-      <div className="overflow-x-auto">
-        <table className="eo-tablo w-full text-body-md">
-          <thead>
-            <tr className="text-left text-label font-bold text-muted-foreground">
-              <th scope="col">Ekip</th>
-              <th scope="col" className="text-center">
-                Üye
-              </th>
-              <th scope="col">Program günlerine katılım</th>
-              <th scope="col">Diğer etkinliklere katılım</th>
-              <th scope="col" className="text-center">
-                Kritik eşiğin altında
-              </th>
-              <th scope="col" className="text-center">
-                Son sprint
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ekipler.map((e) => (
-              <tr key={e.id} className="hover:bg-uzerine">
-                <th scope="row" className="text-left font-bold text-foreground">
-                  {e.ad}
-                </th>
-                <td className="text-center font-mono">{e.uye}</td>
-                <td>
-                  <Cubuk oran={e.programGunu} renk="marka" />
-                </td>
-                <td>
-                  <Cubuk oran={e.diger} renk="ikinci" />
-                </td>
-                <td className="text-center">
-                  <KritikRozeti sayi={e.kritik} yok="—" />
-                </td>
-                <td className={`text-center font-mono ${yonu(e.fark).yazi}`}>
-                  {e.fark === null ? "—" : `${farkMetni(e.fark)} puan`}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function Cubuk({
-  oran,
-  renk,
-}: {
-  oran: number | null;
-  renk: "marka" | "ikinci";
-}) {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <span
-        aria-hidden="true"
-        className="eo-cubuk relative block h-2 w-30 overflow-hidden bg-muted"
-      >
-        <i
-          className={`absolute inset-y-0 left-0 block ${RENK[renk].zemin}`}
-          style={{ width: `${oran ?? 0}%` }}
-        />
-      </span>
-      <span className="font-mono">{yuzdeMetni(oran)}</span>
+      {sayi > 0 ? `${sayi} kişi` : "yok"}
     </span>
   );
 }

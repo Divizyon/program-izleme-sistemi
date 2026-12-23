@@ -10,10 +10,13 @@
 // - Dönem seçimi kümülatiftir: seçilen döneme kadar (o dönem dahil) başlayan
 //   bütün ürünler.
 // - Olgunluk = Marketplace olgunluğu (Yayında, Beta, Demo, Durduruldu).
-//   Olgunluğu girilmemiş ürün tuvalde yok; ayrı bir "Belirtilmemiş" kutusunda
-//   sayılır (PR açık sorusu).
+//   Olgunluğu girilmemiş ürüne örnek seviye verilir (ornekOlgunluk).
 
-import type { OlgunlukSeviyesi } from "@/lib/urun-kurallari";
+import { yuzdelik } from "@/lib/ornek-program-verisi";
+import {
+  MARKETPLACE_ADRESI,
+  type OlgunlukSeviyesi,
+} from "@/lib/urun-kurallari";
 
 import { DALLAR, VERI_YOK, type DalKodu } from "./sprint-urunleri";
 import { URETIM_METINLERI } from "./urunler";
@@ -24,9 +27,9 @@ export interface ProgramUrunu {
   donem: string;
   dal: DalKodu;
   kategori: string;
-  olgunluk: OlgunlukSeviyesi | null;
-  /** Marketplace sayfası; yoksa null ("Bağlantı yok"). */
-  baglanti: string | null;
+  olgunluk: OlgunlukSeviyesi;
+  /** Ürünün Marketplace sayfası; yoksa Marketplace ana sayfası. */
+  baglanti: string;
   /** "Ad Soyad · Ekip" ya da yalnız ekip adı (kişi verisi rol matrisine göre). */
   altYazi: string;
   /** Kapak görselinin süreli bağlantısı; yoksa null (yer tutucu). */
@@ -44,6 +47,18 @@ export const OLGUNLUK_KUTULARI = [
   ad: string;
   aciklama: string;
 }[];
+
+/**
+ * ÖRNEK VERİ: olgunluğu Marketplace'te girilmemiş ürünün seviyesi (PO, 23
+ * Aralık: 2024 Güz boş kalmasın). Ürün kimliğinden, her açılışta aynı; hiçbir
+ * yere kaydedilmez, yalnız Ürünler ekranında. Gerçek seviyeler girilince silinir.
+ */
+export function ornekOlgunluk(urunId: string): OlgunlukSeviyesi {
+  const n = yuzdelik(urunId);
+  if (n < 45) return "live";
+  if (n < 70) return "beta";
+  return n < 90 ? "demo" : "discontinued";
+}
 
 /** Ürün satırlarından ekrana giden ürünler. */
 export function programUrunleri(
@@ -70,8 +85,8 @@ export function programUrunleri(
         donem: ek.donem,
         dal,
         kategori: u.kategori ?? VERI_YOK,
-        olgunluk: u.olgunluk,
-        baglanti: u.baglanti,
+        olgunluk: u.olgunluk ?? ornekOlgunluk(u.id),
+        baglanti: u.baglanti ?? MARKETPLACE_ADRESI,
         altYazi: altYazi(u.uyeler, u.ekipAdi),
         gorsel: u.gorseller[0] ?? null,
       },
@@ -133,17 +148,4 @@ export function ikiSutun<T extends { sayi: number }>(
     }
   }
   return { sol, sag, solOran: sl || 1, sagOran: sr || 1 };
-}
-
-/** Bağlantı metni: Yayında "Siteye git ↗", Beta/Demo "Demoya git ↗". */
-export function baglantiMetni(u: Pick<ProgramUrunu, "olgunluk" | "baglanti">): {
-  metin: string;
-  adres: string | null;
-} {
-  if (u.olgunluk === "discontinued" || !u.baglanti)
-    return { metin: "Bağlantı yok", adres: null };
-  return {
-    metin: u.olgunluk === "live" ? "Siteye git ↗" : "Demoya git ↗",
-    adres: u.baglanti,
-  };
 }

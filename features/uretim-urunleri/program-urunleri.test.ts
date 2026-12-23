@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { MARKETPLACE_ADRESI } from "@/lib/urun-kurallari";
+
 import {
   altYazi,
-  baglantiMetni,
   ikiSutun,
   kategoriler,
   kumulatif,
+  ornekOlgunluk,
   programUrunleri,
 } from "./program-urunleri";
 import { donemler } from "./sprint-urunleri";
@@ -122,21 +124,31 @@ describe("altYazi", () => {
   });
 });
 
-describe("baglantiMetni", () => {
-  it("olgunluğa göre metin; durdurulan ya da bağlantısız ürün bağlantısız", () => {
-    expect(baglantiMetni({ olgunluk: "live", baglanti: "x" })).toEqual({
-      metin: "Siteye git ↗",
-      adres: "x",
-    });
-    expect(baglantiMetni({ olgunluk: "beta", baglanti: "x" }).metin).toBe(
-      "Demoya git ↗",
+describe("ornekOlgunluk", () => {
+  it("olgunluğu boş ürün her açılışta aynı örnek seviyeyi alır; gerçek seviye değişmez", () => {
+    expect(urunler[1]!.olgunluk).toBe(ornekOlgunluk("2"));
+    expect(ornekOlgunluk("2")).toBe(ornekOlgunluk("2"));
+    expect(urunler[0]!.olgunluk).toBe("live");
+  });
+
+  it("dört seviyenin dördünü de üretir", () => {
+    const seviyeler = Array.from({ length: 200 }, (_, i) =>
+      ornekOlgunluk(`urun-${i}`),
     );
-    expect(baglantiMetni({ olgunluk: "discontinued", baglanti: "x" })).toEqual({
-      metin: "Bağlantı yok",
-      adres: null,
-    });
-    expect(baglantiMetni({ olgunluk: "demo", baglanti: null }).adres).toBe(
-      null,
+    expect(new Set(seviyeler).size).toBe(4);
+  });
+});
+
+describe("bağlantı", () => {
+  it("ürünün sayfası; yoksa Marketplace ana sayfası, durdurulan üründe de", () => {
+    const [a, b] = programUrunleri(
+      [
+        satir("1", { olgunluk: "discontinued" }),
+        satir("2", { baglanti: null }),
+      ],
+      dalDonem,
     );
+    expect(a!.baglanti).toBe("https://mp.test/showcase/1");
+    expect(b!.baglanti).toBe(MARKETPLACE_ADRESI);
   });
 });

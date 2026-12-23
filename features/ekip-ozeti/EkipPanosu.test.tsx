@@ -8,9 +8,8 @@ const pano: Pano = {
   kisi: 2,
   dagilim: { katildi: 7, online: 1, mazeretli: 1, katilmadi: 3 },
   oran: 66.7,
-  fark: -25,
   durumlar: { normal: 1, sinirda: 0, kritik: 1 },
-  aktivasyon: { aktif: 1, dusuk: 0, pasif: 1, fark: -1 },
+  aktivasyon: { aktif: 1, dusuk: 0, pasif: 1 },
   haftalar: [1, 2, 4],
   ekipler: [
     {
@@ -19,8 +18,6 @@ const pano: Pano = {
       uye: 2,
       oran: 66.7,
       haftalik: [75, null, 50],
-      programGunu: 83.3,
-      diger: null,
       kritik: 1,
       fark: -25,
     },
@@ -30,17 +27,16 @@ const ciz = (p: Pano, uretim: UretimOzeti | null) =>
   renderToStaticMarkup(<EkipPanosu pano={p} uretim={uretim} esik={80} />);
 
 describe("EkipPanosu", () => {
-  it("üretim: hedef, önceki ay farkı ve gerçekleşme", () => {
+  it("üretim: hedef ve önceki ay farkı", () => {
     const html = ciz(pano, {
       gerceklesen: 44,
       hedef: 53,
       hedefMetni: "53",
-      yuzde: 83,
       oncekiAyFarki: 11,
     });
     expect(html).toContain("/ 53 hedef");
     expect(html).toContain("9 ürün");
-    expect(html).toContain("▲ +11 önceki aya göre · %83 gerçekleşme");
+    expect(html).toContain("▲ +11 önceki aya göre<");
   });
 
   it("hedef ve ay sonu kaydı yoksa fark uydurulmaz", () => {
@@ -48,12 +44,31 @@ describe("EkipPanosu", () => {
       gerceklesen: 11,
       hedef: null,
       hedefMetni: "Hedef girilmedi",
-      yuzde: null,
       oncekiAyFarki: null,
     });
     expect(html).toContain("Hedef girilmedi");
     expect(html).not.toContain("önceki aya göre");
     expect(html).not.toContain("Hedefe kalan");
+  });
+
+  it("PO'nun kaldırdığı yazılar çıkmaz (23 Aralık)", () => {
+    const html = ciz(pano, {
+      gerceklesen: 11,
+      hedef: 33,
+      hedefMetni: "33",
+      oncekiAyFarki: null,
+    });
+    expect(html).toContain("Üretilen ürün");
+    for (const yazi of [
+      "Ekipler<",
+      "yayındaki ürün",
+      "gerçekleşme",
+      "son sprintte",
+      "önceki sprint",
+      "kişiden",
+      "Ekiplerin katılımı",
+    ])
+      expect(html).not.toContain(yazi);
   });
 
   it("haftalık çizgi eksik haftayı atlar; değer yoksa —", () => {
@@ -68,7 +83,6 @@ describe("EkipPanosu", () => {
       {
         ...pano,
         oran: null,
-        fark: null,
         aktivasyon: null,
         haftalar: [],
         dagilim: { katildi: 0, online: 0, mazeretli: 0, katilmadi: 0 },

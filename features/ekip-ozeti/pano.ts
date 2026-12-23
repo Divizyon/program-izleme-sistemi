@@ -11,8 +11,8 @@ import { durumSiniflandir, karsilastirmaOrani, type Durum } from "@/lib/durum";
 
 import type { EkipOzetiGirdisi } from "./ozet";
 
-// Sprint › Ekip özeti V1 (tuval, Ayşegül Kocabaş 20.12): kartların, haftalık
-// grafiğin ve tablonun sayıları. Oranlar ortak devam kuralından (lib/devam.ts):
+// Sprint › Ekip özeti V1 (tuval, Ayşegül Kocabaş 20.12): kartların ve
+// haftalık grafiğin sayıları. Oranlar ortak devam kuralından (lib/devam.ts):
 // Katıldı ve Online geldi, Katılmadı ve Mazeretli gelmedi sayılır; toplu oran
 // kişilerin gelme toplamı / payda toplamıdır. Kişi düzeyi veri ekrana gitmez.
 //
@@ -24,8 +24,6 @@ export const HAFTA_SAYISI = 5;
 const AKTIF_PAYI = 50;
 
 export interface PanoGirdisi extends EkipOzetiGirdisi {
-  /** Türü program günü olan etkinliklerin kimlikleri. */
-  programGunleri: ReadonlySet<string>;
   /** Programın sprintleri. */
   sprintler: readonly { baslangic: Gun; bitis: Gun }[];
 }
@@ -37,8 +35,6 @@ export interface PanoEkibi {
   oran: number | null;
   /** Haftaların oranı (Pano.haftalar sırasıyla). */
   haftalik: (number | null)[];
-  programGunu: number | null;
-  diger: number | null;
   kritik: number;
   /** Son sprint − önceki sprint, tam puan. */
   fark: number | null;
@@ -54,15 +50,12 @@ export interface Pano {
     katilmadi: number;
   };
   oran: number | null;
-  fark: number | null;
   durumlar: Record<Durum, number>;
   /** Sprintte etkinlik yoksa null. */
   aktivasyon: {
     aktif: number;
     dusuk: number;
     pasif: number;
-    /** Aktif kişi − önceki sprintteki aktif kişi. */
-    fark: number | null;
   } | null;
   /** Programın kaçıncı haftası. */
   haftalar: number[];
@@ -124,17 +117,12 @@ export function ekipPanosu(girdi: PanoGirdisi, esik: number): Pano {
     1;
   const haftalar = haftaBaslari.slice(-HAFTA_SAYISI);
 
-  const programGunleri = etkinlikler.filter((e) =>
-    girdi.programGunleri.has(e.id),
-  );
-
   const kritikMi = (u: Uye) =>
     durumSiniflandir(say(u, etkinlikler).oran, esik) === "kritik";
 
   const ekipler = girdi.ekipler.map((e): PanoEkibi => {
     const uyeler = e.katilimcilar;
     const toplam = topla(uyeler, etkinlikler);
-    const pg = topla(uyeler, programGunleri);
     return {
       id: e.id,
       ad: e.ad,
@@ -143,11 +131,6 @@ export function ekipPanosu(girdi: PanoGirdisi, esik: number): Pano {
       haftalik: haftalar.map((bas) =>
         oran(topla(uyeler, aralik({ baslangic: bas, bitis: gunEkle(bas, 6) }))),
       ),
-      programGunu: oran(pg),
-      diger: oran({
-        katildi: toplam.katildi - pg.katildi,
-        payda: toplam.payda - pg.payda,
-      }),
       kritik: uyeler.filter(kritikMi).length,
       fark: sprintFarki(uyeler),
     };
@@ -176,7 +159,6 @@ export function ekipPanosu(girdi: PanoGirdisi, esik: number): Pano {
     }
     return r;
   };
-  const son = sonSprint ? aktiflik(sonSprint) : null;
 
   return {
     kisi: herkes.length,
@@ -187,12 +169,8 @@ export function ekipPanosu(girdi: PanoGirdisi, esik: number): Pano {
       katilmadi: toplam.katilmadi - toplam.mazeretli,
     },
     oran: oran(toplam),
-    fark: sprintFarki(herkes),
     durumlar,
-    aktivasyon: son && {
-      ...son,
-      fark: oncekiSprint ? son.aktif - aktiflik(oncekiSprint).aktif : null,
-    },
+    aktivasyon: sonSprint ? aktiflik(sonSprint) : null,
     haftalar: haftalar.map(haftaNo),
     ekipler: ekipler.sort((a, b) => a.ad.localeCompare(b.ad, "tr")),
   };

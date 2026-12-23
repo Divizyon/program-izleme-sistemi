@@ -48,7 +48,7 @@ export async function ekipOzetiVerisiniOku(): Promise<PanoGirdisi | null> {
         .from("squad_members")
         .select("squad_id, user_id, member_role, joined_on, left_on"),
       ortak.from("iterations").select("id, name, starts_on, ends_on"),
-      ortak.from("events").select("id, iteration_id, kind"),
+      ortak.from("events").select("id, iteration_id"),
       ortak.from("sprints").select("iteration_id, starts_on, ends_on"),
       gunlukKatiliminiOku(),
     ]);
@@ -83,11 +83,6 @@ export async function ekipOzetiVerisiniOku(): Promise<PanoGirdisi | null> {
         kullanicilar: [],
       },
       devam,
-    ),
-    programGunleri: new Set(
-      olaylar.data
-        .filter((o) => o.kind === "program_gunu")
-        .map((o) => String(o.id)),
     ),
     sprintler: sprintler.data
       .filter((s) => kapsam?.kimlikler.has(s.iteration_id))

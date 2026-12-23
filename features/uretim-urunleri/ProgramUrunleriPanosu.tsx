@@ -13,7 +13,6 @@ import {
 import "./ProgramUrunleriPanosu.css";
 import {
   OLGUNLUK_KUTULARI,
-  baglantiMetni,
   ikiSutun,
   kategoriler,
   kumulatif,
@@ -81,7 +80,8 @@ function KutuDugmesi({ k }: { k: Kutu }) {
       aria-pressed={k.secili}
       onClick={k.sec}
     >
-      <span>{k.ad}</span>
+      {/* Dar kutuda "Araç/Kütüphane" eğik çizgiden bölünür. */}
+      <span>{k.ad.replace("/", "/\u200b")}</span>
       <b>{k.sayi}</b>
     </button>
   );
@@ -325,7 +325,6 @@ export function ProgramUrunleriPanosu({
 
         <Kart
           baslik={`${P.ad} · olgunluk seviyesi`}
-          // Olgunluğu girilmemiş ürün kutularda ve bu toplamda yok (PO, 22 Aralık).
           sag={<span>{solToplam + sagToplam} ürün</span>}
         >
           {solToplam + sagToplam === 0 ? (
@@ -396,7 +395,6 @@ export function ProgramUrunleriPanosu({
           </div>
           <ul className="popListe">
             {penceredekiler.map((u) => {
-              const bag = baglantiMetni(u);
               const programAdi = DALLAR.find((d) => d.kod === u.dal)?.ad;
               return (
                 <li key={u.id} className="pr">
@@ -445,18 +443,14 @@ export function ProgramUrunleriPanosu({
                       </span>
                     </span>
                   </span>
-                  {bag.adres ? (
-                    <a
-                      className="go"
-                      href={bag.adres}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {bag.metin}
-                    </a>
-                  ) : (
-                    <span className="go yok">{bag.metin}</span>
-                  )}
+                  <a
+                    className="go"
+                    href={u.baglanti}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Ürüne git ↗
+                  </a>
                 </li>
               );
             })}
