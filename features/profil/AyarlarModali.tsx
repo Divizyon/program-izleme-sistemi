@@ -462,48 +462,85 @@ function OrnekEkran() {
   );
 }
 
+const TEMA_GRUPLARI = [
+  { ad: "Açık temalar", temalar: TEMALAR.filter((t) => !t.koyu) },
+  { ad: "Koyu temalar", temalar: TEMALAR.filter((t) => t.koyu) },
+];
+
 function GorunumBolumu() {
   const secili = useTema();
   const seciliYazi = useYaziTipi();
   return (
     <>
       <h3 className="font-heading text-heading-md text-foreground">Görünüm</h3>
-      <fieldset>
-        <legend className="sr-only">Renk teması</legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {TEMALAR.map((t) => (
-            <label
-              key={t.anahtar}
-              className="flex min-w-0 cursor-pointer flex-col gap-0.5 rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring"
-            >
-              <input
-                type="radio"
-                name="tema"
-                value={t.anahtar}
-                checked={secili === t.anahtar}
-                onChange={(e) =>
-                  temaSec(t.anahtar, e.currentTarget.nextElementSibling)
-                }
-                className="peer sr-only"
-              />
-              {/* Örnek kutusu renklerini kendi data-tema'sından alır. */}
-              <span
-                aria-hidden="true"
-                data-tema={t.anahtar}
-                className="tema-ornegi mb-1.5 flex h-24 overflow-hidden rounded-md border border-border outline-offset-2 outline-foreground transition-transform duration-200 peer-checked:outline-2 hover:-translate-y-0.5 motion-reduce:transition-none"
-              >
-                <OrnekEkran />
-              </span>
-              <span className="font-heading text-body-sm font-bold text-foreground">
-                {t.ad}
-              </span>
-              <span className="text-label text-muted-foreground">
-                {t.aciklama}
-              </span>
-            </label>
-          ))}
+      <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
+        <fieldset className="min-w-0 flex-1">
+          <legend className="sr-only">Renk teması</legend>
+          <div className="flex flex-col gap-3">
+            {TEMA_GRUPLARI.map((g) => (
+              <div key={g.ad} role="group" aria-label={g.ad}>
+                <p
+                  aria-hidden="true"
+                  className="pb-1 text-label text-muted-foreground"
+                >
+                  {g.ad}
+                </p>
+                {g.temalar.map((t) => (
+                  <label
+                    key={t.anahtar}
+                    className="flex h-9 cursor-pointer items-center gap-3 rounded-md border border-transparent px-2 transition-colors duration-200 hover:bg-muted has-checked:border-brand has-checked:bg-brand/12 has-focus-visible:outline-2 has-focus-visible:outline-ring motion-reduce:transition-none"
+                  >
+                    <input
+                      type="radio"
+                      name="tema"
+                      value={t.anahtar}
+                      checked={secili === t.anahtar}
+                      onChange={(e) =>
+                        temaSec(t.anahtar, e.currentTarget.nextElementSibling)
+                      }
+                      className="peer sr-only"
+                    />
+                    {/* Şerit renklerini kendi data-tema'sından alır. */}
+                    <span
+                      aria-hidden="true"
+                      data-tema={t.anahtar}
+                      className="flex h-5 w-10 shrink-0 overflow-hidden rounded-md border border-border"
+                    >
+                      <span className="flex-1 bg-page" />
+                      <span className="flex-1 bg-card" />
+                      <span className="flex-1 bg-chart-1" />
+                      <span className="flex-1 bg-chart-4" />
+                      <span className="flex-1 bg-brand" />
+                    </span>
+                    <span className="min-w-0 flex-1 font-heading text-body-sm font-bold text-foreground">
+                      {t.ad}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 rounded-full border border-muted-foreground peer-checked:border-4 peer-checked:border-brand"
+                    />
+                  </label>
+                ))}
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <div
+          aria-hidden="true"
+          className="flex shrink-0 flex-col items-center justify-center gap-3 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
+        >
+          {/* Örnek kutusu renklerini kendi data-tema'sından alır. */}
+          <span
+            data-tema={secili}
+            className="tema-ornegi flex h-26 w-42 overflow-hidden rounded-md border border-border outline-2 outline-offset-2 outline-brand"
+          >
+            <OrnekEkran />
+          </span>
+          <span className="w-42 font-heading text-heading-sm text-foreground">
+            {TEMALAR.find((t) => t.anahtar === secili)?.ad}
+          </span>
         </div>
-      </fieldset>
+      </div>
       <fieldset>
         <legend className="mb-3 text-body-md text-muted-foreground">
           Yazı tipi. Örnekteki sayı ekranlardaki gösterge boyundadır.
