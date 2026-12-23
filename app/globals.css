@@ -672,7 +672,7 @@ html[data-tema="gecemavisi"] {
   }
 }
 
-/* Yazı tipi seçenekleri (DESIGN_RULES §6, lib/yazi-tipi.ts). Tek aileli
+/* Yazı tipi seçenekleri (DESIGN_RULES §6; seçim kapalı, hep jakarta). Tek aileli
    seçeneklerde başlık, gövde ve sayı aynı yazı tipindedir. */
 [data-yazi="divizyon"] {
   --yazi-govde: var(--font-open-sans);
