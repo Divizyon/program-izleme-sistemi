@@ -68,6 +68,9 @@ export function SprintIlerlemesiGorunumu({
   // Seçili haftada programı süren squadlar; işi biten squad ekrandan çıkar.
   const etkin = squadlar.filter((s) => w < s.haftaSayisi);
   const solo = etkin.length === 1;
+  // Çok geniş ekranda listeler sağa geçer: iki liste iki squad sırasına oturur.
+  // Tek sıra squad varsa altta yan yana kalır.
+  const yanda = etkin.length > 2;
   const renkSirasi = (s: SquadIlerlemesi) => squadlar.indexOf(s);
 
   // Üstteki dört kutu seçili squad'ın verisi (seçili haftaya kadar birikimli).
@@ -182,8 +185,25 @@ export function SprintIlerlemesiGorunumu({
         ))}
       </div>
 
-      <div className="grid gap-3 2xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className={`grid gap-3 ${solo ? "" : "lg:grid-cols-2"}`}>
+      {/* Yanda: squad kartları ve listeler aynı ızgaradadır; sıralar eşit
+          yükseklikte olduğu için bütün kartlar aynı hizada başlar ve biter. */}
+      <div
+        className={`grid gap-3 ${
+          solo
+            ? "2xl:grid-cols-[minmax(0,1fr)_360px]"
+            : yanda
+              ? "2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_360px] 2xl:grid-rows-(--satirlar)"
+              : ""
+        }`}
+        style={
+          {
+            "--satirlar": `repeat(${Math.ceil(etkin.length / 2)}, 1fr)`,
+          } as React.CSSProperties
+        }
+      >
+        <div
+          className={`grid gap-3 ${solo ? "" : "lg:grid-cols-2"} ${yanda ? "2xl:contents" : ""}`}
+        >
           {etkin.map((s) => (
             <SquadKarti
               key={s.id}
@@ -197,9 +217,9 @@ export function SprintIlerlemesiGorunumu({
           ))}
         </div>
         {/* Geride ve planda olanlar yan yana, squad kartlarıyla aynı hizada; çok
-            geniş ekranda sağdaki dar sütunda alt alta. */}
+            geniş ekranda sağ sütunda, her biri bir squad sırasının yanında. */}
         <div
-          className={`flex flex-col gap-3 ${solo ? "" : "lg:max-2xl:grid lg:max-2xl:grid-cols-2"}`}
+          className={`flex flex-col gap-3 ${solo ? "2xl:*:last:grow" : "lg:grid lg:grid-cols-2"} ${yanda ? "2xl:contents" : ""}`}
         >
           {(!solo || geride.length > 0) && (
             <Liste
@@ -210,6 +230,7 @@ export function SprintIlerlemesiGorunumu({
               tum={squadlar}
               w={w}
               geride
+              yer={yanda ? "2xl:col-start-3 2xl:row-start-1" : ""}
             />
           )}
           {(!solo || planda.length > 0) && (
@@ -220,6 +241,9 @@ export function SprintIlerlemesiGorunumu({
               squadlar={planda}
               tum={squadlar}
               w={w}
+              yer={
+                yanda ? "2xl:col-start-3 2xl:row-start-2 2xl:-row-end-1" : ""
+              }
             />
           )}
           {solo && (
@@ -463,7 +487,7 @@ function SquadKarti({
         </span>
       </div>
       <div
-        className={`grid pt-4 ${solo ? "h-72" : "h-28"} ${sik ? "gap-1.5" : "gap-3"}`}
+        className={`grid grid-rows-1 pt-4 ${solo ? "h-72" : "min-h-28 grow"} ${sik ? "gap-1.5" : "gap-3"}`}
         style={{
           gridTemplateColumns: `repeat(${haftalar.length}, minmax(0, 1fr))`,
         }}
@@ -524,6 +548,7 @@ function Liste({
   tum,
   w,
   geride = false,
+  yer = "",
 }: {
   baslik: string;
   aciklama: string;
@@ -532,11 +557,13 @@ function Liste({
   tum: readonly SquadIlerlemesi[];
   w: number;
   geride?: boolean;
+  /** Izgaradaki yer sınıfları. */
+  yer?: string;
 }) {
   return (
     <section
       aria-label={baslik}
-      className={`${KUTU} flex flex-col gap-3 rounded-sprint!`}
+      className={`${KUTU} flex flex-col gap-3 rounded-sprint! ${yer}`}
     >
       <div className="flex items-center gap-2.5">
         <h2 className="flex-1 font-heading text-heading-md font-bold text-foreground">
@@ -554,11 +581,11 @@ function Liste({
       </div>
       <p className="-mt-1.5 text-label text-muted-foreground">{aciklama}</p>
       {squadlar.length === 0 ? (
-        <p className="border border-dashed border-border p-4 text-center text-body-sm text-muted-foreground">
+        <p className="flex grow items-center justify-center border border-dashed border-border p-4 text-center text-body-sm text-muted-foreground">
           {bos}
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex grow flex-col gap-3">
           {squadlar.map((s) => {
             const d = s.tamamlanan[w];
             const p = s.plan[w];
@@ -566,7 +593,7 @@ function Liste({
             return (
               <li
                 key={s.id}
-                className={`ic-kutu flex flex-col gap-2 rounded-sprint border border-border bg-muted px-3 py-2.5`}
+                className="ic-kutu flex max-h-28 grow flex-col justify-center gap-2 rounded-sprint border border-border bg-muted px-3 py-2.5"
               >
                 <div className="flex items-center gap-2">
                   <b className="min-w-0 flex-1 font-heading text-heading-sm font-bold text-foreground">
