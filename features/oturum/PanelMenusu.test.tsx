@@ -29,6 +29,9 @@ describe("PanelMenusu", () => {
       expect(html).toContain(ad);
     }
     expect(html).toContain('aria-label="Panel menüsü"');
+    // Genel tur bu başlıkları işaretle bulur; işaretsiz adım sessizce atlanır.
+    expect(html).toContain('data-tur="Katılımcılar"');
+    expect(html).toContain('data-tur="Yazılım Programı"');
   });
 
   it("yalnız üç programda ok (açılır düğme) var (23 Ara)", () => {

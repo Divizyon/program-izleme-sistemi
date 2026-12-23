@@ -154,7 +154,7 @@ function TekSatir({
 
   if (!oge?.adres) {
     return (
-      <li>
+      <li data-tur={grup.baslik}>
         <span
           role="link"
           aria-disabled="true"
@@ -168,7 +168,7 @@ function TekSatir({
   }
 
   return (
-    <li>
+    <li data-tur={grup.baslik}>
       <Link
         href={oge.adres}
         aria-current={aktifiIcerir ? "page" : undefined}
