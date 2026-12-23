@@ -1,13 +1,36 @@
 import { describe, expect, it } from "vitest";
 
-import { basamak, ornekSonradan } from "./SprintSonucuGorunumu";
+import { basamak, ornekliSquadlar } from "./SprintSonucuGorunumu";
 
-describe("ornekSonradan (halkadaki örnek dilim)", () => {
-  it("yalnız sonradan tamamlanan yokken ve iş varken çizilir", () => {
-    expect(ornekSonradan(0, 24)).toBe(3);
-    expect(ornekSonradan(0, 2)).toBe(1);
-    expect(ornekSonradan(2, 24)).toBe(0);
-    expect(ornekSonradan(0, 0)).toBe(0);
+const sq = (id: number, sonradan: number, acik: number) => ({
+  id,
+  ad: `Ekip ${id}`,
+  toplam: 10,
+  plan: [],
+  tamamlanan: [],
+  tamamlananToplam: 10 - acik,
+  sprintSonu: 10 - acik - sonradan,
+  sonradan,
+  acik,
+  haftaSayisi: 4,
+});
+
+describe("ornekliSquadlar (örnek sonradan tamamlanan)", () => {
+  it("hiç sonradan yokken açık işi olan her squad'a 1 sonradan; toplam tutar", () => {
+    const o = ornekliSquadlar([sq(1, 0, 3), sq(2, 0, 1), sq(3, 0, 0)]);
+    expect(o.map((s) => [s.sonradan, s.acik, s.tamamlananToplam])).toEqual([
+      [1, 2, 8],
+      [1, 0, 10],
+      [0, 0, 10],
+    ]);
+    for (const s of o) {
+      expect(s.sprintSonu + s.sonradan + s.acik).toBe(s.toplam);
+    }
+  });
+
+  it("gerçek sonradan varsa değişmez", () => {
+    const g = [sq(1, 2, 3), sq(2, 0, 1)];
+    expect(ornekliSquadlar(g)).toBe(g);
   });
 });
 
